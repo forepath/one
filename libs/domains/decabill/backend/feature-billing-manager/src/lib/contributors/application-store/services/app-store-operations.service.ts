@@ -1,0 +1,838 @@
+import { randomUUID } from 'node:crypto';
+
+import { HttpException, Injectable, Logger, Optional } from '@nestjs/common';
+
+import { BillingEmailPublisher } from '../../../email/billing-email.publisher';
+import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
+import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
+import {
+  ContainerManagerModuleApi,
+  type ComposeHostTarget,
+} from '../../container-manager/services/container-manager-module-api.service';
+import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
+import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
+import {
+  APP_STORE_MODULE_KEY,
+  INGRESS_INSTALLATION_NAME,
+  type AppOperationKind,
+} from '../constants/application-store.constants';
+import type { AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
+import type { AppStoreOperationEntity } from '../entities/app-store-operation.entity';
+import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
+import { AppStoreOperationsRepository } from '../repositories/app-store-operations.repository';
+import {
+  COMPOSE_AVAILABLE_SCRIPT,
+  HOST_ADDRESSES_SCRIPT,
+  hostPreparationScript,
+  LISTENING_PORTS_SCRIPT,
+  logTail,
+  networksExistScript,
+  parseListeningPorts,
+  parseProjectStatus,
+  projectStatusScript,
+  updateStepScript,
+} from '../utils/app-store-host.utils';
+
+import { AppStoreAccessService, type AppStoreServiceContext } from './app-store-access.service';
+import { AppStoreCatalogService } from './app-store-catalog.service';
+import { AppStoreEventsService } from './app-store-events.service';
+import { AppStorePlannerService } from './app-store-planner.service';
+
+const STATUS_WAIT_MS = 90_000;
+const STATUS_POLL_MS = 5_000;
+const STALE_OPERATION_MS = 45 * 60_000;
+const HOST_SCRIPT_TIMEOUT_MS = 10 * 60_000;
+
+/** Failure of one step, with a customer-facing message. */
+class OperationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'OperationError';
+  }
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof HttpException) {
+    const response = error.getResponse();
+
+    if (typeof response === 'object' && response && 'message' in response) {
+      const message = (response as { message: unknown }).message;
+
+      return Array.isArray(message) ? message.join('; ') : String(message);
+    }
+
+    return error.message;
+  }
+
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Runs the queued operations of installations, one at a time per service, in the request process right after a
+ * change (kick) and from the reconcile job (restart-safe: claims are atomic, stale `running` rows fail after a
+ * timeout). Deployments go through the Container Manager's module API (the projects are owned by the store), DNS
+ * records through the DNS Manager's and firewall openings through the Network Manager's, when those are active.
+ */
+@Injectable()
+export class AppStoreOperationsService {
+  private readonly logger = new Logger(AppStoreOperationsService.name);
+  private draining = false;
+  private drainAgain = false;
+
+  constructor(
+    private readonly installations: AppStoreInstallationsRepository,
+    private readonly operations: AppStoreOperationsRepository,
+    private readonly access: AppStoreAccessService,
+    private readonly catalog: AppStoreCatalogService,
+    private readonly planner: AppStorePlannerService,
+    private readonly events: AppStoreEventsService,
+    private readonly containerManager: ContainerManagerModuleApi,
+    private readonly auditLog: BillingAuditLogService,
+    private readonly publisher: BillingNotificationPublisher,
+    @Optional() private readonly dnsApi?: DnsManagerModuleApi,
+    @Optional() private readonly networkApi?: NetworkManagerModuleApi,
+    @Optional() private readonly emailPublisher?: BillingEmailPublisher,
+  ) {}
+
+  async enqueue(
+    installation: AppStoreInstallationEntity,
+    kind: AppOperationKind,
+    params: AppStoreOperationEntity['params'],
+    actor: { actorUserId?: string; asAdmin?: boolean },
+  ): Promise<AppStoreOperationEntity> {
+    return await this.operations.create({
+      installationId: installation.id,
+      subscriptionItemId: installation.subscriptionItemId,
+      kind,
+      status: 'queued',
+      params,
+      actorUserId: actor.actorUserId ?? null,
+      asAdmin: actor.asAdmin === true,
+    });
+  }
+
+  /** Starts working through the queue in the background (no-op while it runs; runs again afterwards). */
+  kick(): void {
+    if (this.draining) {
+      this.drainAgain = true;
+
+      return;
+    }
+
+    void this.drain().catch((error: unknown) =>
+      this.logger.warn(`Application Store queue failed: ${errorMessage(error)}`),
+    );
+  }
+
+  /** Reconcile job: fails stale operations, then works through the queue. */
+  async reconcileTenant(): Promise<void> {
+    const stale = await this.operations.failStale(new Date(Date.now() - STALE_OPERATION_MS));
+
+    if (stale > 0) this.logger.warn(`${stale} interrupted Application Store operations marked failed`);
+
+    await this.drain();
+  }
+
+  private async drain(): Promise<void> {
+    if (this.draining) {
+      this.drainAgain = true;
+
+      return;
+    }
+
+    this.draining = true;
+
+    try {
+      do {
+        this.drainAgain = false;
+
+        for (const operation of await this.operations.findQueued(20)) {
+          if (await this.operations.findRunningByItem(operation.subscriptionItemId)) continue;
+
+          if (!(await this.operations.claim(operation.id))) continue;
+
+          await this.execute(operation);
+        }
+      } while (this.drainAgain);
+    } finally {
+      this.draining = false;
+    }
+  }
+
+  private async execute(operation: AppStoreOperationEntity): Promise<void> {
+    const installation = await this.installations.findById(operation.installationId);
+    const log: string[] = [];
+
+    if (!installation) {
+      await this.operations.finish(operation.id, { status: 'failed', error: 'The installation no longer exists' });
+
+      return;
+    }
+
+    try {
+      if (operation.kind === 'uninstall') {
+        await this.uninstall(installation, operation, log);
+      } else {
+        await this.deploy(installation, operation, log);
+      }
+
+      await this.operations.finish(operation.id, { status: 'succeeded', log: logTail(log.join('\n')) });
+    } catch (error) {
+      const message = errorMessage(error).slice(0, 1500);
+
+      this.logger.warn(`Application Store ${operation.kind} of ${installation.project} failed: ${message}`);
+      await this.operations.finish(operation.id, { status: 'failed', error: message, log: logTail(log.join('\n')) });
+
+      const current = await this.installations.findById(installation.id);
+
+      if (current) {
+        // A failed update stays on the previous version (rolled back) unless nothing ran before.
+        const status = current.lastDeployedAt && operation.kind !== 'install' ? 'degraded' : 'failed';
+
+        await this.installations.updateStatus(current.id, { status, statusMessage: message.slice(0, 500) });
+        this.events.installation('app_installation.failed', current, {
+          operation: operation.kind,
+          errorMessage: message,
+        });
+        await this.sendFailureEmail(current, operation.kind);
+      }
+
+      await this.audit(installation, operation, 'warn', message);
+    }
+  }
+
+  // ---- Deploy (install, update, reconfigure, redeploy) ----
+
+  private async deploy(
+    installation: AppStoreInstallationEntity,
+    operation: AppStoreOperationEntity,
+    log: string[],
+  ): Promise<void> {
+    const targetVersion = operation.params.targetVersion ?? installation.version;
+    const updating = operation.kind === 'update' && targetVersion !== installation.version;
+
+    await this.installations.updateStatus(installation.id, {
+      status: operation.kind === 'install' ? 'installing' : 'updating',
+      statusMessage: null,
+    });
+
+    if (!installation.repositoryId) throw new OperationError('The template repository was removed');
+
+    const template = await this.catalog.requireVersion(installation.repositoryId, installation.app, targetVersion);
+
+    if (!template.installable)
+      throw new OperationError(`Version ${targetVersion} cannot be installed (policy check failed)`);
+
+    const service = await this.access.assertService(installation.subscriptionId, installation.subscriptionItemId, {
+      asAdmin: true,
+    });
+    const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
+    const manifest = template.manifest;
+
+    await this.requireCompose(target);
+
+    for (const preparation of manifest.requires.host) {
+      log.push(`Preparing the host: ${preparation}`);
+
+      const result = await this.containerManager.exec(target, hostPreparationScript(preparation), {
+        timeoutMs: HOST_SCRIPT_TIMEOUT_MS,
+      });
+
+      if (result.code !== 0) throw new OperationError(`Host preparation ${preparation} failed`);
+    }
+
+    const usesIngress =
+      installation.role === 'app' && Object.values(installation.bindings.http).some((entry) => entry.enabled);
+
+    if (usesIngress) await this.ensureIngress(service, target, operation, log);
+
+    await this.checkHost(target, installation, log);
+
+    // Plan with the values of the last render (generated secrets stay).
+    const planned = await this.planner.plan({
+      installation,
+      manifest,
+      composeYaml: template.composeYaml,
+      bindings: installation.bindings,
+      userValues: installation.userValues,
+      previous: installation.values,
+      regenerate: installation.regenerate,
+      service,
+      owner: this.planner.owner(installation.id),
+    });
+
+    if (updating && installation.lastDeployedAt) {
+      await this.runSteps(
+        target,
+        installation,
+        manifest.updates.steps.filter((step) => step.phase === 'before'),
+        log,
+      );
+    }
+
+    await this.applyDns(service, installation, operation, log);
+
+    const previous = {
+      version: installation.version,
+      appVersion: installation.appVersion,
+      composeYaml: installation.composeYaml,
+      envFile: installation.envFile,
+      values: installation.values,
+    };
+    const owner = this.planner.owner(installation.id);
+
+    try {
+      log.push(`Deploying ${installation.project} (${installation.app} ${targetVersion})`);
+      await this.containerManager.deployOwned(
+        target,
+        owner,
+        { name: installation.project, composeYaml: planned.composeYaml, env: planned.env, pull: true },
+        { actorUserId: operation.actorUserId ?? undefined, asAdmin: operation.asAdmin },
+      );
+    } catch (error) {
+      if (updating && previous.composeYaml && previous.envFile !== null) {
+        log.push(`Deployment failed, restoring ${previous.version}: ${errorMessage(error)}`);
+
+        await this.containerManager
+          .deployOwned(target, owner, {
+            name: installation.project,
+            composeYaml: previous.composeYaml,
+            env: previous.envFile ?? '',
+          })
+          .catch((rollbackError: unknown) => log.push(`Restoring failed: ${errorMessage(rollbackError)}`));
+
+        throw new OperationError(`The update failed and ${previous.version} was restored: ${errorMessage(error)}`);
+      }
+
+      throw error;
+    }
+
+    const fresh = (await this.installations.findById(installation.id)) ?? installation;
+
+    fresh.version = template.version;
+    fresh.appVersion = manifest.appVersion;
+    fresh.values = planned.values;
+    fresh.outputs = planned.outputs;
+    fresh.composeYaml = planned.composeYaml;
+    fresh.envFile = planned.env;
+    fresh.regenerate = [];
+    fresh.lastDeployedAt = new Date();
+
+    if (updating) {
+      fresh.previousVersion = previous.version;
+      fresh.previousComposeYaml = previous.composeYaml;
+      fresh.previousEnvFile = previous.envFile;
+      fresh.previousValues = previous.values;
+    }
+
+    await this.installations.save(fresh);
+
+    if (updating) {
+      await this.runSteps(
+        target,
+        fresh,
+        manifest.updates.steps.filter((step) => step.phase === 'after'),
+        log,
+      );
+    }
+
+    await this.applyFirewall(service, fresh, log);
+
+    const status = await this.waitForContainers(target, fresh.project);
+
+    await this.installations.updateStatus(fresh.id, {
+      status: status.healthy ? 'running' : 'degraded',
+      statusMessage: status.healthy ? null : status.message,
+      runningCount: status.running,
+      containerCount: status.total,
+      lastCheckedAt: new Date(),
+    });
+
+    if (operation.kind === 'install') {
+      this.events.installation('app_installation.installed', fresh, { operation: operation.kind });
+    } else {
+      this.events.installation('app_installation.updated', fresh, {
+        operation: operation.kind,
+        ...(updating ? { previousVersion: previous.version } : {}),
+      });
+    }
+
+    await this.audit(fresh, operation, 'info');
+  }
+
+  private async requireCompose(target: ComposeHostTarget): Promise<void> {
+    const result = await this.containerManager.exec(target, COMPOSE_AVAILABLE_SCRIPT);
+
+    if (result.code !== 0) {
+      throw new OperationError('Docker Compose is not available on the server yet (the Container Manager installs it)');
+    }
+  }
+
+  /** Port conflicts with other processes, addresses and networks that must exist. */
+  private async checkHost(
+    target: ComposeHostTarget,
+    installation: AppStoreInstallationEntity,
+    log: string[],
+  ): Promise<void> {
+    const published = Object.entries(installation.bindings.ports).filter(([, binding]) => binding.mode !== 'private');
+
+    if (published.length > 0) {
+      const status = parseProjectStatus(
+        (await this.containerManager.exec(target, projectStatusScript(installation.project))).stdout ?? '',
+      );
+      // Ports of the installation itself are in use while it runs: only check them when it is not running.
+      const listening =
+        status.running > 0
+          ? new Set<string>()
+          : parseListeningPorts((await this.containerManager.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '');
+
+      for (const [name, binding] of published) {
+        if (
+          binding.hostPort !== null &&
+          (listening.has(`tcp:${binding.hostPort}`) || listening.has(`udp:${binding.hostPort}`))
+        ) {
+          throw new OperationError(`Host port ${binding.hostPort} (${name}) is already in use on the server`);
+        }
+      }
+
+      const addresses = published
+        .filter(([, binding]) => binding.mode === 'address')
+        .map(([, binding]) => binding.address);
+
+      if (addresses.length > 0) {
+        const own = new Set(
+          ((await this.containerManager.exec(target, HOST_ADDRESSES_SCRIPT)).stdout ?? '')
+            .split('\n')
+            .map((line) => line.trim().toLowerCase())
+            .filter(Boolean),
+        );
+
+        for (const address of addresses) {
+          if (!own.has(address.toLowerCase())) throw new OperationError(`The server has no address ${address}`);
+        }
+      }
+    }
+
+    if (installation.bindings.networks.length > 0) {
+      const result = await this.containerManager.exec(target, networksExistScript(installation.bindings.networks));
+
+      if (result.code !== 0) {
+        throw new OperationError(
+          `Docker networks not found on the server: ${logTail(result.stdout, 300).replace(/\n/g, ', ')}`,
+        );
+      }
+    }
+
+    log.push('Host checks passed');
+  }
+
+  private async runSteps(
+    target: ComposeHostTarget,
+    installation: AppStoreInstallationEntity,
+    steps: Array<{ name: string; service: string; command: string[] }>,
+    log: string[],
+  ): Promise<void> {
+    for (const step of steps) {
+      log.push(`Update step: ${step.name}`);
+
+      const result = await this.containerManager.exec(
+        target,
+        updateStepScript(installation.project, `/opt/compose/${installation.project}`, step.service, step.command),
+        { timeoutMs: HOST_SCRIPT_TIMEOUT_MS },
+      );
+
+      log.push(logTail(result.stdout, 1000));
+
+      if (result.code !== 0)
+        throw new OperationError(`Update step "${step.name}" failed: ${logTail(result.stderr, 300)}`);
+    }
+  }
+
+  /** The shared Traefik ingress of the service: installed once, before the first HTTP app. */
+  private async ensureIngress(
+    service: AppStoreServiceContext,
+    target: ComposeHostTarget,
+    operation: AppStoreOperationEntity,
+    log: string[],
+  ): Promise<void> {
+    const existing = await this.installations.findByItemAndName(service.item.id, INGRESS_INSTALLATION_NAME);
+
+    if (existing?.status === 'running' || existing?.status === 'degraded') return;
+
+    const listening = parseListeningPorts(
+      (await this.containerManager.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '',
+    );
+
+    if (!existing && (listening.has('tcp:80') || listening.has('tcp:443'))) {
+      throw new OperationError(
+        'Ports 80 and 443 are used by another program on the server (e.g. an integrated stack): the shared ingress cannot start',
+      );
+    }
+
+    // Official repository first (the catalog lists it first).
+    const ingressApp = (await this.catalog.listApps({ includeSystem: true })).find(
+      (app) => app.role === 'ingress' && app.latestVersion,
+    );
+
+    if (!ingressApp?.latestVersion) throw new OperationError('No ingress template is available in the repositories');
+
+    let ingress = existing;
+
+    if (!ingress) {
+      const id = randomUUID();
+
+      ingress = await this.installations.create({
+        id,
+        subscriptionId: service.subscription.id,
+        subscriptionItemId: service.item.id,
+        userId: service.ownerUserId,
+        repositoryId: ingressApp.repositoryId,
+        repositoryName: ingressApp.repositoryName,
+        app: ingressApp.name,
+        version: ingressApp.latestVersion,
+        appVersion:
+          ingressApp.versions.find((version) => version.version === ingressApp.latestVersion)?.appVersion ?? '',
+        name: INGRESS_INSTALLATION_NAME,
+        project: this.planner.projectName(INGRESS_INSTALLATION_NAME),
+        role: 'ingress',
+        status: 'installing',
+        userValues: {},
+        values: null,
+        outputs: null,
+        bindings: { ports: {}, http: {}, dependencies: {}, networks: [] },
+        regenerate: [],
+      });
+
+      const template = await this.catalog.requireVersion(
+        ingressApp.repositoryId,
+        ingressApp.name,
+        ingressApp.latestVersion,
+      );
+
+      ingress.bindings = await this.planner.buildBindings(
+        template.manifest,
+        {},
+        service,
+        { asAdmin: true },
+        undefined,
+        'ingress',
+      );
+      await this.installations.save(ingress);
+    }
+
+    log.push(`Installing the shared ingress (${ingressApp.name} ${ingress.version})`);
+
+    const ingressOperation = await this.operations.create({
+      installationId: ingress.id,
+      subscriptionItemId: service.item.id,
+      kind: 'install',
+      status: 'running',
+      params: {},
+      actorUserId: operation.actorUserId,
+      asAdmin: operation.asAdmin,
+      startedAt: new Date(),
+    });
+
+    try {
+      await this.deploy(ingress, ingressOperation, log);
+      await this.operations.finish(ingressOperation.id, { status: 'succeeded' });
+    } catch (error) {
+      await this.operations.finish(ingressOperation.id, {
+        status: 'failed',
+        error: errorMessage(error).slice(0, 1500),
+      });
+      await this.installations.updateStatus(ingress.id, {
+        status: 'failed',
+        statusMessage: errorMessage(error).slice(0, 500),
+      });
+      throw new OperationError(`The shared ingress could not be installed: ${errorMessage(error)}`);
+    }
+  }
+
+  /** DNS Manager records of `dns` hostnames (owned by the installation); stale ones are removed first. */
+  private async applyDns(
+    service: AppStoreServiceContext,
+    installation: AppStoreInstallationEntity,
+    operation: AppStoreOperationEntity,
+    log: string[],
+  ): Promise<void> {
+    const wanted = Object.values(installation.bindings.http).filter((entry) => entry.enabled && entry.kind === 'dns');
+    const random = Object.values(installation.bindings.http).filter(
+      (entry) => entry.enabled && entry.kind === 'random' && entry.fqdn,
+    );
+    // Random addresses: records in the hostname zone for the leased labels; leases no longer used go back.
+    const released = await this.planner.releaseLeases(
+      service.item.id,
+      installation.id,
+      random.map((entry) => entry.fqdn),
+    );
+
+    if (released.length > 0) log.push(`Released ${released.join(', ')}`);
+
+    if (random.length > 0) {
+      const ip = this.access.publicIpv4(service.item);
+
+      if (!ip) throw new OperationError('The server has no public IPv4 address for DNS records');
+
+      await this.planner.publishLeases(
+        service.item.id,
+        installation.id,
+        random.map((entry) => entry.fqdn),
+        ip,
+      );
+      log.push(`DNS records ${random.map((entry) => entry.fqdn).join(', ')} → ${ip}`);
+    }
+
+    if (!this.dnsApi || !service.modules.dnsManager) {
+      if (wanted.length > 0) throw new OperationError('DNS names need the DNS Manager on this service');
+
+      return;
+    }
+
+    const owner = this.planner.owner(installation.id);
+    const existing = await this.dnsApi.listOwnedRecords(service.subscription.id, APP_STORE_MODULE_KEY);
+    const mine = existing.filter((row) => row.ownerRef === installation.id);
+    const desiredNames = new Set(wanted.map((entry) => entry.fqdn));
+
+    if (mine.some((row) => !desiredNames.has(row.name))) {
+      await this.dnsApi.removeOwnedRecords(service.subscription.id, owner);
+    }
+
+    const ipv4 = this.access.publicIpv4(service.item);
+
+    if (wanted.length > 0 && !ipv4) throw new OperationError('The server has no public IPv4 address for DNS records');
+
+    for (const entry of wanted) {
+      if (!entry.grantId || !entry.recordName) continue;
+
+      log.push(`DNS record ${entry.fqdn} → ${ipv4}`);
+      await this.dnsApi.ensureOwnedRecord(
+        service.subscription.id,
+        service.item.id,
+        owner,
+        { grantId: entry.grantId, type: 'A', name: entry.recordName === '@' ? '@' : entry.recordName, content: ipv4 },
+        operation.asAdmin ? { asAdmin: true } : { userId: service.ownerUserId },
+      );
+    }
+  }
+
+  /** Network Manager openings of public ports (owned rules; replaced on every deployment). */
+  private async applyFirewall(
+    service: AppStoreServiceContext,
+    installation: AppStoreInstallationEntity,
+    log: string[],
+  ): Promise<void> {
+    if (!this.networkApi || !service.modules.networkManager) return;
+
+    const target = { subscriptionId: service.subscription.id, itemId: service.item.id };
+
+    if ((await this.networkApi.peekReadiness(target.subscriptionId, target.itemId)) !== 'ready') {
+      log.push('Network Manager not ready: firewall openings skipped');
+
+      return;
+    }
+
+    const owner = this.planner.owner(installation.id);
+    const publicPorts = Object.entries(installation.bindings.ports).filter(
+      ([, binding]) => binding.mode === 'public' && binding.hostPort !== null,
+    );
+    const ingressPorts = installation.role === 'ingress' ? [80, 443] : [];
+    const ports = [...new Set([...publicPorts.map(([, binding]) => binding.hostPort as number), ...ingressPorts])];
+
+    try {
+      await this.networkApi.applyOwnedChange(target, owner, {
+        kind: 'application-store.ports',
+        removeRuleRefs: [installation.id],
+        addRules: ports.map((port) => ({
+          ref: installation.id,
+          action: 'allow',
+          protocol: 'tcp',
+          port: String(port),
+          family: 'both',
+          comment: `Application Store ${installation.name}`.slice(0, 60),
+        })),
+      });
+      log.push(ports.length > 0 ? `Firewall openings: ${ports.join(', ')}` : 'No firewall openings');
+    } catch (error) {
+      // Docker publishes ports itself; a refused opening is reported, not fatal.
+      log.push(`Firewall openings not applied: ${errorMessage(error)}`);
+    }
+  }
+
+  private async waitForContainers(
+    target: ComposeHostTarget,
+    project: string,
+  ): Promise<{ healthy: boolean; running: number; total: number; message: string }> {
+    const deadline = Date.now() + STATUS_WAIT_MS;
+    let last = { total: 0, running: 0, unhealthy: 0, starting: 0 };
+
+    while (Date.now() < deadline) {
+      last = parseProjectStatus((await this.containerManager.exec(target, projectStatusScript(project))).stdout ?? '');
+
+      if (last.total > 0 && last.running === last.total && last.starting === 0 && last.unhealthy === 0) {
+        return { healthy: true, running: last.running, total: last.total, message: '' };
+      }
+
+      if (last.unhealthy > 0) break;
+
+      await new Promise((resolve) => setTimeout(resolve, STATUS_POLL_MS));
+    }
+
+    return {
+      healthy: false,
+      running: last.running,
+      total: last.total,
+      message:
+        last.unhealthy > 0
+          ? `${last.unhealthy} of ${last.total} containers are unhealthy`
+          : `${last.running} of ${last.total} containers are running`,
+    };
+  }
+
+  // ---- Uninstall ----
+
+  private async uninstall(
+    installation: AppStoreInstallationEntity,
+    operation: AppStoreOperationEntity,
+    log: string[],
+  ): Promise<void> {
+    await this.installations.updateStatus(installation.id, { status: 'removing', statusMessage: null });
+
+    const owner = this.planner.owner(installation.id);
+    const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
+
+    log.push(`Removing ${installation.project}${operation.params.deleteData ? ' with its data' : ''}`);
+    await this.containerManager.removeOwned(
+      target,
+      owner,
+      installation.project,
+      { volumes: operation.params.deleteData === true },
+      { actorUserId: operation.actorUserId ?? undefined, asAdmin: operation.asAdmin },
+    );
+
+    if (this.dnsApi) {
+      const removed = await this.dnsApi.removeOwnedRecords(installation.subscriptionId, owner).catch(() => 0);
+
+      if (removed > 0) log.push(`${removed} DNS records removed`);
+    }
+
+    const releasedLeases = await this.planner
+      .releaseLeases(installation.subscriptionItemId, installation.id)
+      .catch((error: unknown) => {
+        log.push(`Random addresses not released: ${errorMessage(error)}`);
+
+        return [];
+      });
+
+    if (releasedLeases.length > 0) log.push(`Released ${releasedLeases.join(', ')}`);
+
+    if (this.networkApi) {
+      await this.networkApi
+        .removeOwned(
+          { subscriptionId: installation.subscriptionId, itemId: installation.subscriptionItemId },
+          APP_STORE_MODULE_KEY,
+          installation.id,
+        )
+        .catch((error: unknown) => log.push(`Firewall openings not removed: ${errorMessage(error)}`));
+    }
+
+    await this.audit(installation, operation, 'info');
+    this.events.installation('app_installation.uninstalled', installation, { operation: 'uninstall' });
+    await this.installations.delete(installation.id);
+  }
+
+  // ---- Status (collect job) ----
+
+  /** Container status of every settled installation of a service. */
+  async refreshStatus(installation: AppStoreInstallationEntity): Promise<void> {
+    if (!['running', 'degraded', 'stopped'].includes(installation.status)) return;
+
+    const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
+    const status = parseProjectStatus(
+      (await this.containerManager.exec(target, projectStatusScript(installation.project))).stdout ?? '',
+    );
+    const next =
+      status.total === 0 || status.running === 0
+        ? 'stopped'
+        : status.running === status.total && status.unhealthy === 0
+          ? 'running'
+          : 'degraded';
+
+    await this.installations.updateStatus(installation.id, {
+      status: next,
+      statusMessage:
+        next === 'running'
+          ? null
+          : status.unhealthy > 0
+            ? `${status.unhealthy} of ${status.total} containers are unhealthy`
+            : `${status.running} of ${status.total} containers are running`,
+      runningCount: status.running,
+      containerCount: status.total,
+      lastCheckedAt: new Date(),
+    });
+
+    if (next !== installation.status && next !== 'running') {
+      this.events.installation('app_installation.failed', installation, {
+        operation: 'status',
+        errorMessage: `${installation.name} is ${next}`,
+      });
+    }
+  }
+
+  /** Failure email to the owner (best effort; SERVICE routing group). */
+  private async sendFailureEmail(installation: AppStoreInstallationEntity, operation: string): Promise<void> {
+    try {
+      const app = installation.repositoryId
+        ? await this.catalog.getApp(installation.repositoryId, installation.app).catch(() => null)
+        : null;
+      const service = await this.access
+        .assertService(installation.subscriptionId, installation.subscriptionItemId, { asAdmin: true })
+        .catch(() => null);
+
+      await this.emailPublisher?.publishAppInstallationFailed(installation.userId, {
+        appTitle: app?.title.en ?? installation.app,
+        installationName: installation.name,
+        serviceName: service
+          ? ((await this.access.serviceFqdn(service.item)) ?? service.item.hostname ?? installation.subscriptionItemId)
+          : installation.subscriptionItemId,
+        operation,
+      });
+    } catch (error) {
+      this.logger.warn(`Application Store failure email not sent: ${errorMessage(error)}`);
+    }
+  }
+
+  private async audit(
+    installation: AppStoreInstallationEntity,
+    operation: AppStoreOperationEntity,
+    level: 'info' | 'warn',
+    error?: string,
+  ): Promise<void> {
+    const event = {
+      subscriptionId: installation.subscriptionId,
+      itemId: installation.subscriptionItemId,
+      addonKey: APP_STORE_MODULE_KEY,
+      moduleKey: APP_STORE_MODULE_KEY,
+      action: operation.kind,
+      resourceType: 'app_installation',
+      resourceId: installation.id,
+      status: level === 'info' ? 'succeeded' : 'failed',
+    };
+
+    try {
+      await this.auditLog.log({
+        process: `application_store.installation.${operation.kind}`,
+        level,
+        message: `Application Store: ${operation.kind} ${installation.app} ${installation.version} as ${installation.name}${error ? ` failed: ${error.slice(0, 300)}` : ''}`,
+        userId: installation.userId,
+        correlationId: `application-store:${installation.id}`,
+        context: { ...event, actorUserId: operation.actorUserId, asAdmin: operation.asAdmin },
+      });
+
+      // Failures are announced by `app_installation.failed` (one notification, not two).
+      if (level === 'info') this.publisher.publish('addon.action_performed', event, installation.userId);
+    } catch (auditError) {
+      this.logger.warn(`Application Store audit failed: ${errorMessage(auditError)}`);
+    }
+  }
+}

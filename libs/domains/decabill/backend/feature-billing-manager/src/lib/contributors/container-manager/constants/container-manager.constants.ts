@@ -16,3 +16,21 @@ export const DOCKER_NETWORK_ID_PATTERN = /^[a-f0-9]{12,64}$/i;
 
 /** Docker volume names (`[a-zA-Z0-9][a-zA-Z0-9_.-]+`). */
 export const DOCKER_VOLUME_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,254}$/;
+
+/**
+ * Ownership labels: another add-on (e.g. the Application Store) stamps them on the services, volumes and networks of
+ * the compose projects it manages. The Container Manager lists such resources read-only and refuses changes to them
+ * (enforced on the host, so a label set by the owner is checked even for resources Decabill has no row for).
+ */
+export const CONTAINER_OWNER_LABEL = 'io.decabill.owner';
+export const CONTAINER_OWNER_REF_LABEL = 'io.decabill.owner-ref';
+/** Owner module keys (labels and `owner_module`). */
+export const CONTAINER_OWNER_MODULE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
+/** Owner references (e.g. an installation id). */
+export const CONTAINER_OWNER_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+/** Exit code of a host-side ownership refusal (the resource carries an owner label). */
+export const CONTAINER_OWNED_EXIT_CODE = 42;
+/** API error code of a refused change to a resource another add-on manages. */
+export const CONTAINER_MANAGER_OWNED_BY_MODULE_CODE = 'CONTAINER_MANAGER_OWNED_BY_MODULE';
+/** Informational origin of a project created from a template (`<module>:<app>@<version>`). */
+export const CONTAINER_COMPOSE_ORIGIN_PATTERN = /^[a-z][a-z0-9-]{0,63}:[a-z0-9][a-z0-9._-]{0,62}@[0-9A-Za-z.+-]{1,64}$/;

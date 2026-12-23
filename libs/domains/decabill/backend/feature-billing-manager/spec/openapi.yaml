@@ -34868,6 +34868,1763 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store:
+    get:
+      summary: 'Applications tab of a service'
+      operationId: appStoreGetServiceOverview
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'Installations of the service (the shared ingress included), active optional add-ons (DNS Manager, Network Manager, Interconnect), the service hostname and the DNS Manager domains the caller can use. User must own the subscription; 403 while the service is suspended.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreServiceOverview'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options:
+    get:
+      summary: 'Addresses, Docker networks and a free name for installations'
+      operationId: appStoreHostOptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:read
+      description: "The server's addresses (Network Manager) and joinable Docker networks (Container Manager), read live, plus a suggested installation name. The install and change requests accept only these addresses and networks (values already used by an installation are kept). User must own the subscription."
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreHostOptions'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations:
+    post:
+      summary: 'Install an application'
+      operationId: appStoreInstall
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:write
+      description: 'Validates the values and access choices against the template, generates the secrets and queues the install (202). The project is a Container Manager compose project owned by the store (read-only there). User must own the subscription; 403 while the service is suspended.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationCreateRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview:
+    post:
+      summary: 'Render an installation (advanced mode)'
+      operationId: appStorePreviewInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:write
+      description: 'Renders the compose file and .env of the choices as a detached project (no owner labels) for the Container Manager editor. Nothing is stored or deployed. Returns generated secrets: write scope.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationCreateRequest'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallationPreview'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}:
+    get:
+      summary: 'Installation'
+      operationId: appStoreGetInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'Installation with status, bindings, customer values and outputs (secrets masked).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: 'Change an installation'
+      operationId: appStoreChangeInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:write
+      description: 'Changes values, ports, hostnames, dependencies and networks and regenerates chosen secrets; redeploys in the background (202).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationChangeRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal:
+    post:
+      summary: 'Installation with secrets'
+      operationId: appStoreRevealInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:write
+      description: 'The installation with secret values and outputs revealed.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations:
+    get:
+      summary: 'Operation history'
+      operationId: appStoreListInstallationOperations
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'Recent operations (install, update, reconfigure, redeploy, uninstall) with status, error and a sanitized log tail.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppOperation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update:
+    post:
+      summary: 'Update to a newer version'
+      operationId: appStoreUpdateInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:write
+      description: 'Updates to a newer installable version allowed by its updates.from range; a failed update restores the previous version (202).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationUpdateRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy:
+    post:
+      summary: 'Redeploy'
+      operationId: appStoreRedeployInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:write
+      description: 'Pulls the images and recreates the containers; retries a failed install (202).'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove:
+    post:
+      summary: 'Remove an installation'
+      operationId: appStoreRemoveInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:write
+      description: 'Removes the project, its DNS records and firewall openings. Volumes are deleted only with deleteData and the typed installation name (202). Refused while other installations use it.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationRemoveRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store:
+    get:
+      summary: 'Applications tab of a service'
+      operationId: appStoreAdminGetServiceOverview
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Installations of the service (the shared ingress included), active optional add-ons (DNS Manager, Network Manager, Interconnect), the service hostname and the DNS Manager domains the caller can use. Admins and managers, any service.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreServiceOverview'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options:
+    get:
+      summary: 'Addresses, Docker networks and a free name for installations'
+      operationId: adminAppStoreHostOptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: "The server's addresses (Network Manager) and joinable Docker networks (Container Manager), read live, plus a suggested installation name. The install and change requests accept only these addresses and networks (values already used by an installation are kept). Admins and managers only."
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreHostOptions'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations:
+    post:
+      summary: 'Install an application'
+      operationId: appStoreAdminInstall
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Validates the values and access choices against the template, generates the secrets and queues the install (202). The project is a Container Manager compose project owned by the store (read-only there). Admins and managers, any service.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationCreateRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview:
+    post:
+      summary: 'Render an installation (advanced mode)'
+      operationId: appStoreAdminPreviewInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Renders the compose file and .env of the choices as a detached project (no owner labels) for the Container Manager editor. Nothing is stored or deployed. Returns generated secrets: write scope.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationCreateRequest'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallationPreview'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}:
+    get:
+      summary: 'Installation'
+      operationId: appStoreAdminGetInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Installation with status, bindings, customer values and outputs (secrets masked).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: 'Change an installation'
+      operationId: appStoreAdminChangeInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Changes values, ports, hostnames, dependencies and networks and regenerates chosen secrets; redeploys in the background (202).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationChangeRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal:
+    post:
+      summary: 'Installation with secrets'
+      operationId: appStoreAdminRevealInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'The installation with secret values and outputs revealed.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations:
+    get:
+      summary: 'Operation history'
+      operationId: appStoreAdminListInstallationOperations
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Recent operations (install, update, reconfigure, redeploy, uninstall) with status, error and a sanitized log tail.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppOperation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update:
+    post:
+      summary: 'Update to a newer version'
+      operationId: appStoreAdminUpdateInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Updates to a newer installable version allowed by its updates.from range; a failed update restores the previous version (202).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationUpdateRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy:
+    post:
+      summary: 'Redeploy'
+      operationId: appStoreAdminRedeployInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Pulls the images and recreates the containers; retries a failed install (202).'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove:
+    post:
+      summary: 'Remove an installation'
+      operationId: appStoreAdminRemoveInstallation
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: installationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Removes the project, its DNS records and firewall openings. Volumes are deleted only with deleteData and the typed installation name (202). Refused while other installations use it.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppInstallationRemoveRequest'
+      responses:
+        '202':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/application-store/catalog:
+    get:
+      summary: 'Store catalog'
+      operationId: appStoreListCatalog
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'Applications of every enabled repository with a verified index.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppStoreApp'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/application-store/catalog/{repositoryId}/{app}/icon:
+    get:
+      summary: 'Application icon'
+      operationId: appStoreGetAppIcon
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,40}$' }
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'SVG icon, served as an image (CSP sandbox, nosniff).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}:
+    get:
+      summary: 'Template version'
+      operationId: appStoreGetTemplate
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,40}$' }
+        - name: version
+          in: path
+          required: true
+          schema: { type: string, example: 1.0.0 }
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'Install form of a version: settings (.env entries), ports, HTTP endpoints, dependencies, outputs and requirements.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreTemplate'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/application-store/installations:
+    get:
+      summary: 'Installations'
+      operationId: appStoreListInstallations
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'Installations of the caller (admins: every installation of the tenant).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/application-store/catalog:
+    get:
+      summary: 'Store catalog'
+      operationId: appStoreAdminListCatalog
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Applications of every enabled repository with a verified index, system apps (shared ingress) included.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppStoreApp'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon:
+    get:
+      summary: 'Application icon'
+      operationId: appStoreAdminGetAppIcon
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,40}$' }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'SVG icon, served as an image (CSP sandbox, nosniff).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: string
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}:
+    get:
+      summary: 'Template version'
+      operationId: appStoreAdminGetTemplate
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,40}$' }
+        - name: version
+          in: path
+          required: true
+          schema: { type: string, example: 1.0.0 }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Install form of a version: settings (.env entries), ports, HTTP endpoints, dependencies, outputs and requirements, with the policy findings.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreTemplate'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/application-store/installations:
+    get:
+      summary: 'Installations'
+      operationId: appStoreAdminListInstallations
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Installations of the caller (admins: every installation of the tenant).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppInstallation'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/application-store/targets:
+    get:
+      summary: 'Install targets'
+      operationId: appStoreListTargets
+      parameters:
+        - {
+            name: repositoryId,
+            in: query,
+            required: false,
+            schema: { type: string, format: uuid },
+          }
+        - { name: app, in: query, required: false, schema: { type: string } }
+        - {
+            name: version,
+            in: query,
+            required: false,
+            schema: { type: string },
+          }
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'Services of the caller with the Application Store active, with the compatibility of a template version (repositoryId, app, version query).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppStoreServiceTarget'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/application-store/repositories:
+    get:
+      summary: 'Template repositories'
+      operationId: appStoreAdminListRepositories
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'The default repository (URL, ref and keys from the settings) and added ones with sync status, resolved commit and key fingerprint.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppStoreRepository'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Add a repository'
+      operationId: appStoreAdminCreateRepository
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Adds a template repository (https or SSH URL without credentials, branch or tag, Ed25519 public keys). Its index must be signed with one of the keys.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppStoreRepositoryCreateRequest'
+      responses:
+        '201':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreRepository'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/application-store/repositories/{repositoryId}:
+    put:
+      summary: 'Change a repository'
+      operationId: appStoreAdminChangeRepository
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Changes URL, ref, keys or the enabled state (the default repository: keys and state only).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppStoreRepositoryChangeRequest'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreRepository'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Remove a repository'
+      operationId: appStoreAdminDeleteRepository
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Removes an added repository (refused while installations from it exist).'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Busy, name taken, dependency in use, not installable or update not allowed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync:
+    post:
+      summary: 'Fetch a repository now'
+      operationId: appStoreAdminSyncRepository
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - applications:admin
+      description: 'Fetches, verifies (signature, file digests, rollback protection) and lints the repository.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppRepositorySyncResult'
+        '400':
+          description: 'Invalid input (APP_STORE_INVALID_VALUES lists every problem in issues)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -35287,6 +37044,465 @@ components:
         pattern: '^[A-Za-z0-9_-]{43}$'
       description: Signing link token from the invitation email (only its hash is stored)
   schemas:
+    ResourceOwner:
+      type: object
+      required: [module, label]
+      properties:
+        module: { type: string, example: application-store }
+        label: { type: string, example: Application Store }
+    LocalizedText:
+      type: object
+      required: [en]
+      properties:
+        en: { type: string }
+        de: { type: string }
+    AppStoreVersionSummary:
+      type: object
+      required: [version, appVersion, channel, installable, deprecated]
+      properties:
+        version: { type: string, example: 1.0.0 }
+        appVersion: { type: string, example: 9.2.2 }
+        channel: { type: string, enum: [stable, beta] }
+        installable: { type: boolean, description: 'Passed the policy check' }
+        deprecated: { type: string, nullable: true }
+    AppStoreApp:
+      type: object
+      required:
+        [
+          repositoryId,
+          repositoryName,
+          official,
+          name,
+          title,
+          summary,
+          categories,
+          license,
+          role,
+          hasIcon,
+          latestVersion,
+          versions,
+        ]
+      properties:
+        repositoryId: { type: string, format: uuid }
+        repositoryName: { type: string }
+        official: { type: boolean }
+        name: { type: string, example: valkey }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        summary: { $ref: '#/components/schemas/LocalizedText' }
+        categories: { type: array, items: { type: string } }
+        license: { type: string, example: BSD-3-Clause }
+        homepage: { type: string, nullable: true }
+        source: { type: string, nullable: true }
+        publisher: { type: string, nullable: true }
+        role: { type: string, enum: [app, ingress] }
+        deprecated: { type: string, nullable: true }
+        hasIcon: { type: boolean }
+        latestVersion: { type: string, nullable: true }
+        versions:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/AppStoreVersionSummary' },
+          }
+    AppStoreTemplate:
+      type: object
+      description: 'Install form of a template version (see the template format in the Application Store docs).'
+      required:
+        [
+          app,
+          version,
+          appVersion,
+          channel,
+          installable,
+          env,
+          ports,
+          http,
+          dependencies,
+          outputs,
+          requires,
+          attachNetworks,
+        ]
+      properties:
+        app: { $ref: '#/components/schemas/AppStoreApp' }
+        version: { type: string }
+        appVersion: { type: string }
+        channel: { type: string, enum: [stable, beta] }
+        installable: { type: boolean }
+        readme:
+          {
+            allOf: [{ $ref: '#/components/schemas/LocalizedText' }],
+            nullable: true,
+          }
+        releaseNotes:
+          {
+            allOf: [{ $ref: '#/components/schemas/LocalizedText' }],
+            nullable: true,
+          }
+        requires:
+          type: object
+          properties:
+            modules:
+              {
+                type: array,
+                items:
+                  {
+                    type: string,
+                    enum: [dns-manager, network-manager, interconnect],
+                  },
+              }
+            host:
+              {
+                type: array,
+                items: { type: string, enum: [vm-max-map-count, gvisor] },
+              }
+        resources:
+          {
+            type: object,
+            nullable: true,
+            additionalProperties: { type: number },
+          }
+        compatibleOsImages:
+          { type: array, nullable: true, items: { type: string } }
+        env:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              type: { type: string }
+              required: { type: boolean }
+              secret: { type: boolean }
+              editable: { type: string, enum: [always, advanced, never] }
+              generated: { type: boolean }
+              defaultValue: { type: string, nullable: true }
+              derived: { type: boolean }
+        ports:
+          { type: array, items: { type: object, additionalProperties: true } }
+        http:
+          { type: array, items: { type: object, additionalProperties: true } }
+        dependencies:
+          { type: array, items: { type: object, additionalProperties: true } }
+        outputs:
+          { type: array, items: { type: object, additionalProperties: true } }
+        attachNetworks: { type: boolean }
+        updatesFrom: { type: string, nullable: true }
+        lint:
+          type: array
+          description: 'Admins only: policy findings'
+          items:
+            type: object
+            properties:
+              rule: { type: string }
+              severity: { type: string, enum: [error, warning] }
+              message: { type: string }
+              service: { type: string }
+    AppInstallationBindings:
+      type: object
+      properties:
+        ports:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              mode:
+                { type: string, enum: [private, localhost, address, public] }
+              hostPort: { type: integer, nullable: true }
+              address: { type: string }
+        http:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              enabled: { type: boolean }
+              kind:
+                {
+                  type: string,
+                  enum: [service, random, dns, custom],
+                  description: 'random: a generated label of the hostname zone, leased for the installation (not in preview)',
+                }
+              fqdn: { type: string }
+              grantId: { type: string, format: uuid }
+              recordName: { type: string }
+        dependencies:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              mode: { type: string, enum: [bundled, app] }
+              installationId: { type: string, format: uuid }
+        networks: { type: array, maxItems: 8, items: { type: string } }
+    AppInstallationCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/AppInstallationBindings'
+        - type: object
+          required: [repositoryId, app, version]
+          properties:
+            repositoryId: { type: string, format: uuid }
+            app: { type: string, pattern: '^[a-z][a-z0-9-]{0,40}$' }
+            version: { type: string }
+            name:
+              {
+                type: string,
+                pattern: '^[a-z][a-z0-9-]{0,40}$',
+                description: 'Unique per service; project as-<name>. Left out: a free adjective-noun name is generated',
+              }
+            values:
+              {
+                type: object,
+                additionalProperties: { type: string },
+                description: '.env entries entered by the customer',
+              }
+    AppInstallationChangeRequest:
+      allOf:
+        - $ref: '#/components/schemas/AppInstallationBindings'
+        - type: object
+          properties:
+            values: { type: object, additionalProperties: { type: string } }
+            regenerate:
+              {
+                type: array,
+                items: { type: string },
+                description: 'Generated keys to create anew',
+              }
+    AppInstallationUpdateRequest:
+      type: object
+      required: [version]
+      properties:
+        version: { type: string }
+    AppInstallationRemoveRequest:
+      type: object
+      properties:
+        deleteData: { type: boolean }
+        confirm:
+          {
+            type: string,
+            description: 'Installation name, required with deleteData',
+          }
+    AppInstallation:
+      type: object
+      required:
+        [
+          id,
+          subscriptionId,
+          itemId,
+          app,
+          version,
+          appVersion,
+          name,
+          project,
+          role,
+          status,
+          bindings,
+          values,
+          outputs,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        itemId: { type: string, format: uuid }
+        repositoryId: { type: string, format: uuid, nullable: true }
+        repositoryName: { type: string }
+        app: { type: string }
+        title:
+          {
+            allOf: [{ $ref: '#/components/schemas/LocalizedText' }],
+            nullable: true,
+          }
+        version: { type: string }
+        appVersion: { type: string }
+        name: { type: string }
+        project: { type: string, example: as-cache }
+        role: { type: string, enum: [app, ingress] }
+        status:
+          {
+            type: string,
+            enum:
+              [
+                queued,
+                installing,
+                running,
+                degraded,
+                stopped,
+                updating,
+                removing,
+                failed,
+              ],
+          }
+        statusMessage: { type: string, nullable: true }
+        takedownReason: { type: string, nullable: true }
+        updateAvailable: { type: string, nullable: true }
+        runningCount: { type: integer }
+        containerCount: { type: integer }
+        bindings: { $ref: '#/components/schemas/AppInstallationBindings' }
+        values:
+          {
+            type: object,
+            additionalProperties: { type: string },
+            description: 'Secrets masked unless revealed',
+          }
+        outputs:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              value: { type: string }
+              secret: { type: boolean }
+        pendingOperation:
+          { type: object, nullable: true, additionalProperties: true }
+        lastDeployedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    AppOperation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind:
+          {
+            type: string,
+            enum: [install, update, reconfigure, redeploy, uninstall],
+          }
+        status: { type: string, enum: [queued, running, succeeded, failed] }
+        params: { type: object, additionalProperties: true }
+        error: { type: string, nullable: true }
+        log: { type: string, nullable: true }
+        queuedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+    AppStoreServiceOverview:
+      type: object
+      properties:
+        installations:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/AppInstallation' },
+          }
+        modules:
+          type: object
+          properties:
+            dnsManager: { type: boolean }
+            networkManager: { type: boolean }
+            interconnect: { type: boolean }
+        serviceFqdn: { type: string, nullable: true }
+        serviceHostnameUsedBy: { type: string, nullable: true }
+        dnsGrants:
+          type: array
+          description: "Writable DNS Manager domains: subdomains of platform zones and the customer's own zones"
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              root: { type: string }
+              zoneKind: { type: string, enum: [platform, customer] }
+              zoneStatus: { type: string, enum: [pending, active, error] }
+        randomHostnames:
+          type: boolean
+          description: 'Random web addresses can be leased (usable hostname zone and a public IPv4 address)'
+        limits:
+          type: object
+          properties:
+            maxInstallations: { type: integer }
+    AppStoreHostOptions:
+      type: object
+      description: 'What installations of a service can bind to, read live from the server'
+      properties:
+        addresses:
+          type: array
+          nullable: true
+          description: 'Addresses of the server (Network Manager); null when they could not be read. Public ones are accepted only for ports the template offers publicly'
+          items:
+            type: object
+            properties:
+              address: { type: string }
+              family: { type: string, enum: [ipv4, ipv6] }
+              interface: { type: string }
+              kind: { type: string, enum: [interconnect, private, public] }
+        networks:
+          type: array
+          nullable: true
+          description: 'Existing Docker networks applications can join (no Docker, ingress or add-on networks); null when they could not be read'
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              driver: { type: string }
+              scope: { type: string }
+              internal: { type: boolean }
+              project: { type: string, nullable: true }
+        suggestedName:
+          {
+            type: string,
+            description: 'Free installation name (adjective-noun, not reserved)',
+          }
+    AppStoreServiceTarget:
+      type: object
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        itemId: { type: string, format: uuid }
+        label: { type: string }
+        osImage: { type: string, nullable: true }
+        compatible: { type: boolean }
+        modules: { type: object, additionalProperties: { type: boolean } }
+    AppInstallationPreview:
+      type: object
+      properties:
+        project: { type: string }
+        composeYaml: { type: string }
+        env: { type: string }
+        origin: { type: string, example: 'application-store:uptime-kuma@1.0.0' }
+        warnings: { type: array, items: { type: string } }
+    AppStoreRepository:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        url: { type: string }
+        ref: { type: string }
+        publicKeys: { type: string }
+        keysFromSettings: { type: boolean }
+        trusted: { type: boolean }
+        isDefault: { type: boolean }
+        enabled: { type: boolean }
+        status:
+          { type: string, enum: [pending, ok, error, untrusted, disabled] }
+        error: { type: string, nullable: true }
+        resolvedCommit: { type: string, nullable: true }
+        keyFingerprint: { type: string, nullable: true }
+        transport:
+          { type: string, nullable: true, enum: [ssh, https, http, null] }
+        generatedAt: { type: string, format: date-time, nullable: true }
+        lastAttemptAt: { type: string, format: date-time, nullable: true }
+        lastSuccessAt: { type: string, format: date-time, nullable: true }
+        apps: { type: integer }
+        versions: { type: integer }
+        installable: { type: integer }
+    AppStoreRepositoryCreateRequest:
+      type: object
+      required: [name, url, ref, publicKeys]
+      properties:
+        name: { type: string, pattern: '^[a-z][a-z0-9-]{0,63}$' }
+        url:
+          {
+            type: string,
+            description: 'https://host/path.git or git@host:path (no credentials)',
+          }
+        ref: { type: string, example: main }
+        publicKeys: { type: string, description: 'Ed25519 public keys (PEM)' }
+        enabled: { type: boolean }
+    AppStoreRepositoryChangeRequest:
+      type: object
+      properties:
+        url: { type: string }
+        ref: { type: string }
+        publicKeys: { type: string }
+        enabled: { type: boolean }
+    AppRepositorySyncResult:
+      type: object
+      properties:
+        status:
+          { type: string, enum: [pending, ok, error, untrusted, disabled] }
+        error: { type: string, nullable: true }
+        apps: { type: integer }
+        versions: { type: integer }
+        installable: { type: integer }
     ActionCenterView:
       type: object
       required:
@@ -38504,6 +40720,10 @@ components:
       type: object
       required: [id, name, image, state, status, createdAt, stats]
       properties:
+        owner:
+          allOf: [{ $ref: '#/components/schemas/ResourceOwner' }]
+          nullable: true
+          description: 'Set when another add-on (e.g. the Application Store) manages the resource: read-only here, changes are refused with CONTAINER_MANAGER_OWNED_BY_MODULE.'
         id: { type: string }
         name: { type: string }
         image: { type: string }
@@ -38784,6 +41004,10 @@ components:
         proxied: { type: boolean, nullable: true }
         protected:
           { type: boolean, description: Managed by the platform (not editable) }
+        owner:
+          allOf: [{ $ref: '#/components/schemas/ResourceOwner' }]
+          nullable: true
+          description: 'Set when another add-on (e.g. the Application Store) manages the record: read-only here (DNS_RECORD_OWNED_BY_MODULE).'
     DnsRecordRequest:
       type: object
       required: [type, content]
@@ -38899,6 +41123,10 @@ components:
         createdAt: { type: string, nullable: true }
         composeProject: { type: string, nullable: true }
         containerIds: { type: array, items: { type: string } }
+        owner:
+          allOf: [{ $ref: '#/components/schemas/ResourceOwner' }]
+          nullable: true
+          description: 'Set when another add-on (e.g. the Application Store) manages the resource: read-only here, changes are refused with CONTAINER_MANAGER_OWNED_BY_MODULE.'
     ContainerManagerNetwork:
       type: object
       required:
@@ -38929,6 +41157,10 @@ components:
         gateways: { type: array, items: { type: string } }
         composeProject: { type: string, nullable: true }
         containerIds: { type: array, items: { type: string } }
+        owner:
+          allOf: [{ $ref: '#/components/schemas/ResourceOwner' }]
+          nullable: true
+          description: 'Set when another add-on (e.g. the Application Store) manages the resource: read-only here, changes are refused with CONTAINER_MANAGER_OWNED_BY_MODULE.'
     ContainerManagerComposeProject:
       type: object
       required:
@@ -38951,6 +41183,10 @@ components:
         runningCount: { type: integer }
         volumeNames: { type: array, items: { type: string } }
         networkIds: { type: array, items: { type: string } }
+        owner:
+          allOf: [{ $ref: '#/components/schemas/ResourceOwner' }]
+          nullable: true
+          description: 'Set when another add-on (e.g. the Application Store) manages the resource: read-only here, changes are refused with CONTAINER_MANAGER_OWNED_BY_MODULE.'
     ContainerManagerResourcesResponse:
       type: object
       required:
@@ -39012,6 +41248,11 @@ components:
           required: [name]
           properties:
             name: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+            origin:
+              type: string
+              maxLength: 192
+              pattern: '^[a-z][a-z0-9-]{0,63}:[a-z0-9][a-z0-9._-]{0,62}@[0-9A-Za-z.+-]{1,64}$'
+              description: 'Template the project was prefilled from (Application Store advanced mode). Informational only: the project stays a normal Container Manager project. Composes may not set io.decabill.owner labels.'
     ContainerManagerComposeFiles:
       type: object
       required:
@@ -39039,6 +41280,14 @@ components:
         composeYaml: { type: string }
         env: { type: string }
         lastDeployedAt: { type: string, format: date-time, nullable: true }
+        owner:
+          allOf: [{ $ref: '#/components/schemas/ResourceOwner' }]
+          nullable: true
+          description: 'Set when another add-on (e.g. the Application Store) manages the resource: read-only here, changes are refused with CONTAINER_MANAGER_OWNED_BY_MODULE.'
+        origin:
+          type: string
+          nullable: true
+          description: 'Informational: template a detached project was prefilled from (application-store:<app>@<version>).'
     ContainerManagerActionResponse:
       type: object
       required: [action, resourceType, resourceId, performedAt]
@@ -47226,6 +49475,13 @@ components:
         - interconnect_peering.requested
         - interconnect_peering.accepted
         - interconnect_peering.revoked
+        - app_installation.installed
+        - app_installation.updated
+        - app_installation.uninstalled
+        - app_installation.failed
+        - app_installation.taken_down
+        - app_repository.synced
+        - app_repository.sync_failed
         - meter.created
         - meter.updated
         - meter.deleted

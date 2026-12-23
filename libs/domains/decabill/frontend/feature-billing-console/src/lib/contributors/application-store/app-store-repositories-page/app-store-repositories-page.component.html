@@ -1,0 +1,136 @@
+<div class="d-flex flex-column flex-grow-1 min-h-0" data-testid="app-store-repositories-page">
+  <fpc-page-header [title]="t.title" />
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="t.title"
+    [columns]="columns"
+    [rows]="rows()"
+    paging="client"
+    persistKey="decabill-app-store-repositories"
+    [(query)]="searchQuery"
+    [searchPlaceholder]="t.search"
+    [loading]="loading()"
+    refreshable
+    (refresh)="reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="onRowAction($event, 'edit')"
+    emptyIcon="git"
+    data-testid="app-store-repositories"
+  >
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [title]="t.add"
+      [ariaLabel]="t.add"
+      (clicked)="openCreate()"
+      data-testid="app-store-repository-add"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+    <ng-template fpcTableCell="name" let-row>
+      <span class="fw-medium">{{ row.name }}</span>
+      @if (row.isDefault) {
+        <fpc-badge size="sm" tone="primary" class="ms-1">{{ t.default }}</fpc-badge>
+      }
+      @if (row.trusted) {
+        <fpc-badge size="sm" tone="neutral" class="ms-1">{{ t.trusted }}</fpc-badge>
+      }
+    </ng-template>
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="git" [message]="t.empty" />
+    </span>
+  </fpc-data-table>
+</div>
+
+<fpc-modal size="lg" [(open)]="modalOpen" [title]="editing() ? t.edit : t.add" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3">
+    @if (modalError(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (editing()?.isDefault) {
+      <fpc-alert flush variant="info" [message]="t.defaultFromSettings" />
+    }
+    <fpc-item-card [title]="t.details">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <fpc-form-field forId="appRepoName" [label]="t.name" required>
+            <fpc-form-control
+              controlId="appRepoName"
+              name="appRepoName"
+              [(ngModel)]="form.name"
+              [readOnly]="!!editing()"
+              placeholder="acme"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field forId="appRepoRef" [label]="t.ref" required>
+            <fpc-form-control
+              controlId="appRepoRef"
+              name="appRepoRef"
+              [(ngModel)]="form.ref"
+              [readOnly]="!!editing()?.isDefault"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-field forId="appRepoUrl" [label]="t.url" [hint]="t.urlHint" required>
+            <fpc-form-control
+              controlId="appRepoUrl"
+              name="appRepoUrl"
+              [(ngModel)]="form.url"
+              [readOnly]="!!editing()?.isDefault"
+              placeholder="https://github.com/acme/application-templates.git"
+              data-testid="app-store-repository-url"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          @if (editing()?.keysFromSettings) {
+            <fpc-alert flush variant="info" [message]="t.keysFromSettings" />
+          } @else {
+            <fpc-form-field forId="appRepoKeys" [label]="t.keys" [hint]="t.keysHint" [required]="!editing()?.isDefault">
+              <fpc-form-control
+                controlType="textarea"
+                [rows]="5"
+                controlId="appRepoKeys"
+                name="appRepoKeys"
+                [(ngModel)]="form.publicKeys"
+                placeholder="-----BEGIN PUBLIC KEY-----"
+                controlClass="font-monospace small"
+                data-testid="app-store-repository-keys"
+              />
+            </fpc-form-field>
+          }
+        </div>
+        <div class="col-12">
+          <fpc-form-switch
+            switchId="appRepoEnabled"
+            [label]="t.enabled"
+            [checked]="form.enabled"
+            (checkedChange)="form.enabled = $event"
+          />
+        </div>
+      </div>
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="modalOpen.set(false)">{{ t.cancel }}</fpc-button>
+    <fpc-button variant="primary" [loading]="busy()" (clicked)="save()" data-testid="app-store-repository-save">{{
+      t.save
+    }}</fpc-button>
+  </ng-container>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="t.delete"
+  [message]="t.deleteText"
+  [confirmLabel]="t.delete"
+  [danger]="true"
+  (confirmed)="confirmDelete()"
+  (cancelled)="confirmOpen.set(false)"
+/>

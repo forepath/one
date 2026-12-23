@@ -31174,6 +31174,786 @@
       <trans-unit id="featureInterconnect-backToDashboard" datatype="html">
         <source>Back to dashboard</source>
       </trans-unit>
+      <trans-unit id="featureAppStore-sectionSettings" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-sectionAdvanced" datatype="html">
+        <source>Advanced settings</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noSettings" datatype="html">
+        <source>This application needs no settings: everything is set automatically.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-generatedHint" datatype="html">
+        <source>Leave empty to generate a random value.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-generatedKept" datatype="html">
+        <source>Generated. Leave empty to keep it.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-regenerate" datatype="html">
+        <source>Generate a new value on save</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-sectionPorts" datatype="html">
+        <source>Ports</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portMode" datatype="html">
+        <source>Reachable from</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-hostPort" datatype="html">
+        <source>Port on the server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portAddressLabel" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-sectionHostnames" datatype="html">
+        <source>Web address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-httpEnabled" datatype="html">
+        <source>Publish over HTTPS</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-hostnameKind" datatype="html">
+        <source>Hostname</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-kindService" datatype="html">
+        <source>The service's hostname</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-kindDns" datatype="html">
+        <source>A domain of the DNS Manager</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-kindCustom" datatype="html">
+        <source>My own hostname</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-domain" datatype="html">
+        <source>Domain</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-recordName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-recordNameHint" datatype="html">
+        <source>Leave empty to use the domain itself.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-customHostname" datatype="html">
+        <source>Hostname</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-customHostnameHint" datatype="html">
+        <source>Point its A record to the server; the certificate is issued once it resolves.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-serviceHostnameTaken" datatype="html">
+        <source>The service's hostname is used by another application.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-sectionDependencies" datatype="html">
+        <source>Uses</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-depBundled" datatype="html">
+        <source>Included in this application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-depInstalled" datatype="html">
+        <source>An installed application of this service</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-depNoneInstalled" datatype="html">
+        <source>No matching application is installed on this service.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-depInstallation" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-sectionNetworks" datatype="html">
+        <source>Docker networks</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networksLabel" datatype="html">
+        <source>Join existing networks</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installTitle" datatype="html">
+        <source>Install an application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-stepApp" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-stepSettings" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-stepAccess" datatype="html">
+        <source>Access</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-stepReview" datatype="html">
+        <source>Review</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-back" datatype="html">
+        <source>Back</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-next" datatype="html">
+        <source>Next</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-install" datatype="html">
+        <source>Install</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-advanced" datatype="html">
+        <source>Customize in Container Manager</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-advancedHint" datatype="html">
+        <source>Opens the Container Manager's editor with the compose file and .env of these choices. The project is then yours to edit; the store does not manage or update it.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-application" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-chooseApp" datatype="html">
+        <source>Choose an application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-version" datatype="html">
+        <source>Version</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-beta" datatype="html">
+        <source>beta</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-service" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-chooseService" datatype="html">
+        <source>Choose a service</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noServices" datatype="html">
+        <source>None of your services has the Application Store. Add the add-on to a service first.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-incompatible" datatype="html">
+        <source>not supported</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-nameHint" datatype="html">
+        <source>Lower-case letters, digits and -. Unique on the service.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-invalidName" datatype="html">
+        <source>Use lower-case letters, digits and - (starting with a letter).</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-requires" datatype="html">
+        <source>Requires</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-missingModule" datatype="html">
+        <source>This application needs add-ons the service does not have.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-notInstallable" datatype="html">
+        <source>This version did not pass the policy check and cannot be installed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-summary" datatype="html">
+        <source>Summary</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-webAddress" datatype="html">
+        <source>Web address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installStarted" datatype="html">
+        <source>The installation started. The Applications tab shows its progress.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-license" datatype="html">
+        <source>Licence</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-overview" datatype="html">
+        <source>Overview</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-values" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-outputs" datatype="html">
+        <source>Connection details</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-history" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reveal" datatype="html">
+        <source>Show secrets</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-close" datatype="html">
+        <source>Close</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noHistory" datatype="html">
+        <source>No changes yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-project" datatype="html">
+        <source>Compose project</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colVersion" datatype="html">
+        <source>Version</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colStatus" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-containers" datatype="html">
+        <source>Containers running</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repository" datatype="html">
+        <source>Repository</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-managedHint" datatype="html">
+        <source>The store manages this project: it is read-only in the Container Manager and its DNS records and firewall openings are read-only in the DNS and Network Manager.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opSucceeded" datatype="html">
+        <source>Done</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opQueued" datatype="html">
+        <source>Queued</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-removeTitle" datatype="html">
+        <source>Remove the application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-deleteData" datatype="html">
+        <source>Delete its data (volumes) as well</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-deleteDataWarning" datatype="html">
+        <source>The data cannot be restored afterwards.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-cancel" datatype="html">
+        <source>Cancel</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-removeAction" datatype="html">
+        <source>Remove</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-removeStarted" datatype="html">
+        <source>The application is being removed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-removeText" datatype="html">
+        <source><x id="name" equiv-text="name"/> is stopped and removed from the server, with its DNS records and firewall openings. Its data is kept unless you delete it.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-removeConfirm" datatype="html">
+        <source>Type <x id="name" equiv-text="name"/> to confirm</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-settingsTitle" datatype="html">
+        <source>Change settings</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-saveRedeploy" datatype="html">
+        <source>Save and redeploy</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-operationStarted" datatype="html">
+        <source>The change started. This tab shows its progress.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-catalogTitle" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-catalogAdminTitle" datatype="html">
+        <source>Application Store (templates)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noApps" datatype="html">
+        <source>No applications available yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colApp" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colCategories" datatype="html">
+        <source>Categories</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colLatest" datatype="html">
+        <source>Latest version</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-official" datatype="html">
+        <source>Official</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-system" datatype="html">
+        <source>System</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-homepage" datatype="html">
+        <source>Website</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-source" datatype="html">
+        <source>Source code</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-findings" datatype="html">
+        <source>Policy check</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noFindings" datatype="html">
+        <source>No findings: every version can be installed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-myApplications" datatype="html">
+        <source>My applications</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-notInstallableShort" datatype="html">
+        <source>Not installable</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installationsTitle" datatype="html">
+        <source>My applications</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installationsAdminTitle" datatype="html">
+        <source>Applications (all customers)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noInstallations" datatype="html">
+        <source>No applications installed yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-openStore" datatype="html">
+        <source>Open the Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-openService" datatype="html">
+        <source>Open service</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colAddress" datatype="html">
+        <source>Web address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-updateAvailable" datatype="html">
+        <source>Update available</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoriesTitle" datatype="html">
+        <source>Template repositories</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-addRepository" datatype="html">
+        <source>Add repository</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-editRepository" datatype="html">
+        <source>Edit repository</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-syncRepository" datatype="html">
+        <source>Fetch now</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-deleteRepository" datatype="html">
+        <source>Remove repository</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-deleteRepositoryText" datatype="html">
+        <source>Its templates leave the store. Installations from it must be removed first.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noRepositories" datatype="html">
+        <source>No repositories yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colUrl" datatype="html">
+        <source>Repository</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colApps" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colCommit" datatype="html">
+        <source>Commit</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-colSynced" datatype="html">
+        <source>Last fetched</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-defaultRepository" datatype="html">
+        <source>Default</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-trusted" datatype="html">
+        <source>Trusted</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoryDetails" datatype="html">
+        <source>Repository</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoryUrl" datatype="html">
+        <source>Git URL</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoryUrlHint" datatype="html">
+        <source>https or SSH (git@host:path). SSH needs the SSH key of the environment.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoryRef" datatype="html">
+        <source>Branch or tag</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoryKeys" datatype="html">
+        <source>Signing keys (Ed25519, PEM)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoryKeysHint" datatype="html">
+        <source>The repository's index.yaml must be signed with one of these keys; unsigned or differently signed repositories are not fetched.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-keysFromSettings" datatype="html">
+        <source>The keys of the default repository are set in the settings (Application Store).</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-defaultFromSettings" datatype="html">
+        <source>URL and branch of the default repository are set in the settings (Application Store).</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositoryEnabled" datatype="html">
+        <source>Enabled</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositorySynced" datatype="html">
+        <source>The repository was fetched.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repositorySaved" datatype="html">
+        <source>The repository was saved.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repoOk" datatype="html">
+        <source>Verified</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repoPending" datatype="html">
+        <source>Not fetched yet</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repoError" datatype="html">
+        <source>Fetch failed</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repoUntrusted" datatype="html">
+        <source>No signing key</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-repoDisabled" datatype="html">
+        <source>Disabled</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-tabTitle" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installApp" datatype="html">
+        <source>Install an application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-ingress" datatype="html">
+        <source>Shared ingress</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-details" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-settingsAction" datatype="html">
+        <source>Change settings</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-updateAction" datatype="html">
+        <source>Update</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-redeployAction" datatype="html">
+        <source>Redeploy</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-retryAction" datatype="html">
+        <source>Retry</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-takenDown" datatype="html">
+        <source>Withdrawn by the publisher</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-updateTitle" datatype="html">
+        <source>Update the application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-redeployTitle" datatype="html">
+        <source>Redeploy the application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-redeployText" datatype="html">
+        <source>Pulls the images again and recreates the containers. Data in volumes is kept.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-limitReached" datatype="html">
+        <source>This service has reached the maximum number of applications.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-updateText" datatype="html">
+        <source><x id="name" equiv-text="row.name"/> is updated from <x id="from" equiv-text="row.version"/> to <x id="to" equiv-text="row.updateAvailable"/>. If the update fails, the current version is restored.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_REPOSITORY_URL" datatype="html">
+        <source>Template repository</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_REPOSITORY_URL" datatype="html">
+        <source>Git repository of the official templates (https or SSH). With an SSH key configured it is cloned over SSH first, otherwise (or when SSH fails) over https.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_REPOSITORY_REF" datatype="html">
+        <source>Template repository branch or tag</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_REPOSITORY_REF" datatype="html">
+        <source>Branch or tag of the official templates.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_PUBLIC_KEYS" datatype="html">
+        <source>Template signing keys</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_PUBLIC_KEYS" datatype="html">
+        <source>Ed25519 public keys (PEM) the index of the official templates must be signed with. Without a key the repository is not fetched.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_REFRESH_MINUTES" datatype="html">
+        <source>Repository refresh (minutes)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_REFRESH_MINUTES" datatype="html">
+        <source>How often template repositories are fetched.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_RECONCILE_INTERVAL" datatype="html">
+        <source>Installation queue interval (ms)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_RECONCILE_INTERVAL" datatype="html">
+        <source>How often queued installs, updates and removals are picked up when no request started them.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_COLLECT_INTERVAL" datatype="html">
+        <source>Installation status interval (ms)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_COLLECT_INTERVAL" datatype="html">
+        <source>How often the status of installed applications is checked.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_MAX_INSTALLATIONS_PER_SERVICE" datatype="html">
+        <source>Installations per service</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_MAX_INSTALLATIONS_PER_SERVICE" datatype="html">
+        <source>Most applications on one service (the shared ingress included).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_APP_STORE_ALLOW_INSECURE_SOURCES" datatype="html">
+        <source>Allow insecure repositories (development)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_APP_STORE_ALLOW_INSECURE_SOURCES" datatype="html">
+        <source>Allows http and private-network repository URLs. Only for local development: repositories are fetched without TLS.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navStore" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navStoreTitle" datatype="html">
+        <source>Ready-made applications for your services</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navAdminStore" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navAdminStoreTitle" datatype="html">
+        <source>Templates of the Application Store and their policy check</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navApplications" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navApplicationsTitle" datatype="html">
+        <source>Applications installed on your services</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navAdminApplications" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navAdminApplicationsTitle" datatype="html">
+        <source>Applications of all customers</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navRepositories" datatype="html">
+        <source>Template repositories</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-navRepositoriesTitle" datatype="html">
+        <source>Signed template repositories of the Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusQueued" datatype="html">
+        <source>Queued</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusInstalling" datatype="html">
+        <source>Installing</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusDegraded" datatype="html">
+        <source>Needs attention</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusStopped" datatype="html">
+        <source>Stopped</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusUpdating" datatype="html">
+        <source>Updating</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusRemoving" datatype="html">
+        <source>Removing</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portPrivate" datatype="html">
+        <source>Private (only other containers of the app)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portLocalhost" datatype="html">
+        <source>This server only (127.0.0.1)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portAddress" datatype="html">
+        <source>One address of the server (e.g. a private network)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portPublic" datatype="html">
+        <source>Public (every address of the server)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opInstall" datatype="html">
+        <source>Installation</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opUpdate" datatype="html">
+        <source>Update</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opReconfigure" datatype="html">
+        <source>Settings change</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opRedeploy" datatype="html">
+        <source>Redeployment</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-opUninstall" datatype="html">
+        <source>Removal</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-moduleDnsManager" datatype="html">
+        <source>DNS Manager</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-moduleNetworkManager" datatype="html">
+        <source>Network Manager</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-moduleInterconnect" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appInstalledTitle" datatype="html">
+        <source>Application installed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appInstalledMessage" datatype="html">
+        <source>An application of the Application Store is installed and running.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appUpdatedTitle" datatype="html">
+        <source>Application updated</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appUpdatedMessage" datatype="html">
+        <source>The change of an application was applied.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appUninstalledTitle" datatype="html">
+        <source>Application removed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appUninstalledMessage" datatype="html">
+        <source>An application was removed from the service.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appFailedTitle" datatype="html">
+        <source>Application needs attention</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appFailedMessage" datatype="html">
+        <source>A change of an application failed or it no longer runs. The Applications tab shows why.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appTakenDownTitle" datatype="html">
+        <source>Application version withdrawn</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appTakenDownMessage" datatype="html">
+        <source>The publisher withdrew the installed version of an application. Update or remove it.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appRepositoryFailedTitle" datatype="html">
+        <source>Template repository not fetched</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appRepositoryFailedMessage" datatype="html">
+        <source>A template repository of the Application Store could not be fetched or verified.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-sourceApplicationStore" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-ownedTitle" datatype="html">
+        <source>Managed by <x id="module" equiv-text="owner.label"/>. Change it there.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-originTitle" datatype="html">
+        <source>Prefilled from the template <x id="template" equiv-text="template"/>. Once saved, this is a normal compose project of the Container Manager: the store does not update or manage it.</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-ownedTitle" datatype="html">
+        <source>Managed by <x id="module" equiv-text="owner.label"/></source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-applications-label" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-applications-description" datatype="html">
+        <source>Applications of services installed from the Application Store, the catalog and template repositories (Application Store add-on)</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-installed-label" datatype="html">
+        <source>Application installed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-installed-description" datatype="html">
+        <source>Sent when an application of the Application Store was installed on a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-updated-label" datatype="html">
+        <source>Application updated</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-updated-description" datatype="html">
+        <source>Sent when an application was updated, reconfigured or redeployed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-uninstalled-label" datatype="html">
+        <source>Application removed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-uninstalled-description" datatype="html">
+        <source>Sent when an application was removed from a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-failed-label" datatype="html">
+        <source>Application failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-failed-description" datatype="html">
+        <source>Sent when an install, update or change of an application failed or it stopped running.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-taken_down-label" datatype="html">
+        <source>Application version withdrawn</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-taken_down-description" datatype="html">
+        <source>Sent when the publisher withdrew the installed version of an application.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-synced-label" datatype="html">
+        <source>Template repository fetched</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-synced-description" datatype="html">
+        <source>Sent when a template repository of the Application Store was fetched and verified.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-sync_failed-label" datatype="html">
+        <source>Template repository fetch failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-sync_failed-description" datatype="html">
+        <source>Sent when a template repository could not be fetched or its signature did not verify.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAppInstallationsFailingTitle" datatype="html">
+        <source>Applications need attention</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAppInstallationsFailingDescription" datatype="html">
+        <source>Applications of the Application Store on these servers failed to install, update or run. Check the Applications tab of the service.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAppInstallationsFailingCount" datatype="html">
+        <source><x id="count" equiv-text="paramText(item.params, &#x27;count&#x27;)"/> applications failing</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appRepositorySyncedTitle" datatype="html">
+        <source>Template repository fetched</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appRepositorySyncedMessage" datatype="html">
+        <source>A template repository of the Application Store was fetched and verified again.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-searchApps" datatype="html">
+        <source>Search applications</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noAppsFound" datatype="html">
+        <source>No application matches the search.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-randomAddressSummary" datatype="html">
+        <source>a random address (assigned on install)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-chooseAddress" datatype="html">
+        <source>Choose an address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-addressesLoading" datatype="html">
+        <source>Reading the addresses of the server...</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-addressesUnavailable" datatype="html">
+        <source>The addresses of the server could not be read (Network Manager). Try again later.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noAddresses" datatype="html">
+        <source>The server has no address this port can be published on. Public addresses are only offered for ports the application allows publicly.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-addressMissing" datatype="html">
+        <source>not found on the server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-addressInterconnect" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-addressPrivate" datatype="html">
+        <source>private</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-addressPublic" datatype="html">
+        <source>public</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-kindRandom" datatype="html">
+        <source>A random address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-randomHint" datatype="html">
+        <source>A generated address like calm-otter-7jrxg under the platform's domain, with its DNS record. It is assigned when the application is installed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-zonePlatform" datatype="html">
+        <source>platform domain</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-zoneCustomer" datatype="html">
+        <source>own domain</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-zonePending" datatype="html">
+        <source>not delegated yet</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networksLoading" datatype="html">
+        <source>Reading the networks of the server...</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networksUnavailable" datatype="html">
+        <source>The networks of the server could not be read (Container Manager). Try again later.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-noNetworks" datatype="html">
+        <source>The server has no networks applications can join.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networksSearch" datatype="html">
+        <source>Search networks</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networkMissing" datatype="html">
+        <source>Not found on the server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networkProject" datatype="html">
+        <source>Project</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networkInternal" datatype="html">
+        <source>internal</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

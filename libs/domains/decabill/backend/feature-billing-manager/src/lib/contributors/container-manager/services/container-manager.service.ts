@@ -26,6 +26,8 @@ import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-
 import {
   CONTAINER_MANAGER_HISTORY_MAX_POINTS,
   CONTAINER_MANAGER_MODULE_KEY,
+  CONTAINER_MANAGER_OWNED_BY_MODULE_CODE,
+  CONTAINER_OWNED_EXIT_CODE,
   DOCKER_CONTAINER_ID_PATTERN,
   DOCKER_IMAGE_ID_PATTERN,
   DOCKER_NETWORK_ID_PATTERN,
@@ -36,11 +38,14 @@ import type {
   ContainerManagerLogsResponseDto,
   ContainerManagerActionResponseDto,
   ContainerManagerContainerAction,
+  ContainerManagerOwnerDto,
   ContainerManagerResourcesResponseDto,
   ContainerManagerStatsHistoryResponseDto,
 } from '../dto/container-manager.dto';
+import { ContainerComposeProjectsRepository } from '../repositories/container-compose-projects.repository';
 import { ContainerStatsSamplesRepository } from '../repositories/container-stats-samples.repository';
 import { ContainerStatsSummariesRepository } from '../repositories/container-stats-summaries.repository';
+import { ownedGuardScript, parseOwnedRefusal } from '../utils/container-manager-compose.utils';
 import {
   DOCKER_NOT_INSTALLED_CODE,
   DOCKER_NOT_RUNNING_CODE,
@@ -80,7 +85,13 @@ export class ContainerManagerService {
     private readonly summariesRepository: ContainerStatsSummariesRepository,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly dockerService?: ContainerManagerDockerService,
+    @Optional() private readonly composeProjects?: ContainerComposeProjectsRepository,
   ) {}
+
+  /** Owner of a resource another add-on manages (display label from the module registry). */
+  ownerOf(module: string): ContainerManagerOwnerDto {
+    return { module, label: this.addonModuleRegistry.get(module)?.displayName ?? module };
+  }
 
   async getCachedSummary(itemId: string): Promise<{
     containerCount: number;
@@ -247,7 +258,20 @@ export class ContainerManagerService {
         throw new Error(`Docker command failed: exit ${result.code}`);
       }
 
-      return buildResourcesResponse(result.stdout ?? '', new Date().toISOString());
+      const response = buildResourcesResponse(
+        result.stdout ?? '',
+        new Date().toISOString(),
+        (module) => this.ownerOf(module).label,
+      );
+
+      // Stored owners cover projects whose resources lost their labels (e.g. nothing running yet).
+      for (const stored of (await this.composeProjects?.findOwnedByItem(itemId)) ?? []) {
+        const project = response.composeProjects.find((entry) => entry.name === stored.name);
+
+        if (project && !project.owner && stored.ownerModule) project.owner = this.ownerOf(stored.ownerModule);
+      }
+
+      return response;
     } catch (error: unknown) {
       if (error instanceof BadRequestException || error instanceof ConflictException) {
         throw error;
@@ -272,7 +296,7 @@ export class ContainerManagerService {
       action,
       resourceType: 'container',
       resourceId: safeId,
-      command: `docker ${action} ${safeId}`,
+      command: `${ownedGuardScript({ kind: 'container', id: safeId })}\ndocker ${action} ${safeId}`,
     });
   }
 
@@ -290,7 +314,11 @@ export class ContainerManagerService {
       action: 'remove',
       resourceType,
       resourceId: id,
-      command: `docker ${resourceType} rm ${id}`,
+      // Images are shared between projects and carry no owner; volumes and networks are checked on the host.
+      command:
+        resourceType === 'image'
+          ? `docker ${resourceType} rm ${id}`
+          : `${ownedGuardScript({ kind: resourceType, id })}\ndocker ${resourceType} rm ${id}`,
     });
   }
 
@@ -307,6 +335,19 @@ export class ContainerManagerService {
   ): Promise<ContainerManagerActionResponseDto> {
     const { item, ownerUserId } = await this.assertContainerManagerAccessWithOwner(subscriptionId, itemId, options);
     const result = await this.runOnHost(item, target.command);
+    const ownedBy = result.code === CONTAINER_OWNED_EXIT_CODE ? parseOwnedRefusal(result.stderr) : null;
+
+    if (ownedBy) {
+      const owner = this.ownerOf(ownedBy);
+
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: CONTAINER_MANAGER_OWNED_BY_MODULE_CODE,
+        message: `Managed by ${owner.label}`,
+        owner,
+      });
+    }
 
     if (result.code !== 0) {
       // Docker explains refusals (resource in use, not found): pass its first line on, without host details.
@@ -345,6 +386,19 @@ export class ContainerManagerService {
     await this.assertReachable(item);
 
     return { item, ownerUserId };
+  }
+
+  /**
+   * Host target for another add-on's module API: the same checks as an admin request (live subscription, active
+   * Container Manager, active item), no owner check (the calling add-on authorizes its own users).
+   */
+  async resolveModuleTarget(
+    subscriptionId: string,
+    itemId: string,
+  ): Promise<{ subscriptionId: string; itemId: string; item: SubscriptionItemEntity; ownerUserId: string }> {
+    const { item, ownerUserId } = await this.resolveHostTarget(subscriptionId, itemId, { asAdmin: true });
+
+    return { subscriptionId, itemId, item, ownerUserId };
   }
 
   /**

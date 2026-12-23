@@ -144,8 +144,38 @@ describe('container manager resources', () => {
         runningCount: 1,
         volumeNames: ['shop_data'],
         networkIds: [NET],
+        owner: null,
       },
     ]);
+  });
+
+  it('marks containers, volumes, networks and their project owned by an add-on label', () => {
+    const owned = buildResourcesResponse(
+      output().replace(
+        /"com\.docker\.compose\.project":"shop"/g,
+        '"com.docker.compose.project":"shop","io.decabill.owner":"application-store"',
+      ),
+      '2026-12-14T12:00:00.000Z',
+      (module) => (module === 'application-store' ? 'Application Store' : module),
+    );
+    const expected = { module: 'application-store', label: 'Application Store' };
+
+    expect(owned.composeProjects[0]?.owner).toEqual(expected);
+    expect(owned.volumes.find((volume) => volume.name === 'shop_data')?.owner).toEqual(expected);
+    expect(owned.networks.find((network) => network.id === NET)?.owner).toEqual(expected);
+    expect(owned.networks.find((network) => network.name === 'bridge')?.owner).toBeNull();
+  });
+
+  it('ignores malformed owner labels', () => {
+    const owned = buildResourcesResponse(
+      output().replace(
+        /"com\.docker\.compose\.project":"shop"/g,
+        '"com.docker.compose.project":"shop","io.decabill.owner":"$(reboot)"',
+      ),
+      '2026-12-14T12:00:00.000Z',
+    );
+
+    expect(owned.composeProjects[0]?.owner).toBeNull();
   });
 
   it('merges image tags, keeps dangling images and links containers', () => {

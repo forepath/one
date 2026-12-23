@@ -56,6 +56,8 @@ export class AddonService {
     childAddons: Array<{ addonKey: string; mandatory: boolean }>;
     /** Modules the module requires on the same service (`BillingAddonModule.requiredModules`). */
     requiredModules: Array<{ moduleKey: string }>;
+    /** Modules the module integrates with when present (`BillingAddonModule.optionalModules`). */
+    optionalModules: Array<{ moduleKey: string }>;
     meters: Array<{
       key: string;
       name: string;
@@ -76,6 +78,9 @@ export class AddonService {
       requiredModules: normalizeRequiredModuleKeys(module.requiredModules, module.key).map((moduleKey) => ({
         moduleKey,
       })),
+      optionalModules: normalizeRequiredModuleKeys(module.optionalModules, module.key)
+        .filter((moduleKey) => !normalizeRequiredModuleKeys(module.requiredModules, module.key).includes(moduleKey))
+        .map((moduleKey) => ({ moduleKey })),
       meters: (module.meters ?? []).map((meter) => ({
         key: meter.key,
         name: meter.name,

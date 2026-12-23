@@ -59,7 +59,14 @@ describe('ReservedHostnamesRepository', () => {
     mockRepository.save.mockResolvedValue(entity);
     const result = await reservedHostnamesRepository.create('bar', 'sub-1');
 
-    expect(mockRepository.create).toHaveBeenCalledWith({ hostname: 'bar', subscriptionItemId: 'sub-1' });
+    expect(mockRepository.create).toHaveBeenCalledWith({
+      hostname: 'bar',
+      subscriptionItemId: 'sub-1',
+      ownerModule: null,
+      ownerRef: null,
+      dnsZoneId: null,
+      dnsRecordRef: null,
+    });
     expect(result).toEqual(entity);
   });
 

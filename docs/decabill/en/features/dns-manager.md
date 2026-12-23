@@ -135,6 +135,10 @@ Each grant has its own access, `read` (**Read-only**) or `write` (**Writable**).
 
 Record names are entered relative to the grant (`@` for its root). Before an update or delete, the record is read again from the provider and checked against the grant.
 
+### Owned records
+
+Records another add-on creates through the DNS Manager's internal module API (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), for example the hostnames of [Application Store](./application-store.md) installations, are marked in `billing_dns_owned_records` (grant, provider record id, owner module and reference; no record contents). The tab shows them with a lock and the owner's name and without edit or delete; the API refuses changes with `403` and `code: DNS_RECORD_OWNED_BY_MODULE`, through every grant that covers the zone. The owner acts for the customer: records go only into grants the customer can write, the record quota applies, and an existing record of the same name is never taken over. Releasing a grant removes its rows with its records.
+
 ### Security
 
 - Customer routes require ownership of the subscription (otherwise 404) and a live subscription status. Without an active DNS Manager add-on they answer 404.

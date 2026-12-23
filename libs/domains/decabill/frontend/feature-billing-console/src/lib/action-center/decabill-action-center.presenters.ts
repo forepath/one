@@ -601,6 +601,20 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             paramText(item.params, 'customer'),
           ),
       },
+      'decabill.services.app_installations_failing': {
+        icon: 'grid-3x3-gap',
+        title: $localize`:@@featureBillingActionCenter-servicesAppInstallationsFailingTitle:Applications need attention`,
+        description: $localize`:@@featureBillingActionCenter-servicesAppInstallationsFailingDescription:Applications of the Application Store on these servers failed to install, update or run. Check the Applications tab of the service.`,
+        ...serviceItem('application-store'),
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'count')
+              ? $localize`:@@featureBillingActionCenter-servicesAppInstallationsFailingCount:${paramText(item.params, 'count')}:count: applications failing`
+              : null,
+            paramText(item.params, 'number'),
+            paramText(item.params, 'customer'),
+          ),
+      },
       'decabill.services.interconnect_link_down': {
         icon: 'diagram-3',
         title: $localize`:@@featureBillingActionCenter-servicesInterconnectLinkDownTitle:Interconnect links down`,

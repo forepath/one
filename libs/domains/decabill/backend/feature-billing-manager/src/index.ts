@@ -186,6 +186,7 @@ export * from './lib/metrics/addon-metrics-collector.service';
 export * from './lib/metrics/service-metrics.types';
 export * from './lib/dns/entities/dns-zone-grant.entity';
 export * from './lib/contributors/dns-manager/entities/dns-label-hold.entity';
+export * from './lib/contributors/dns-manager/entities/dns-owned-record.entity';
 export * from './lib/contributors/dns-manager/constants/dns-manager.constants';
 export * from './lib/dns/entities/service-plan-dns-zone.entity';
 export * from './lib/dns/constants/dns.constants';
@@ -396,6 +397,10 @@ export type {
   NetworkOwnedRuleInput,
   NetworkOwnedRuleRow,
 } from './lib/contributors/network-manager/services/network-manager.service';
+export * from './lib/contributors/application-store/entities/app-store-repository.entity';
+export * from './lib/contributors/application-store/entities/app-store-template-version.entity';
+export * from './lib/contributors/application-store/entities/app-store-installation.entity';
+export * from './lib/contributors/application-store/entities/app-store-operation.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-network.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-member.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-link.entity';

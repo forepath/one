@@ -29,6 +29,7 @@ import { ContainerStatsSummariesRepository } from './repositories/container-stat
 import { ContainerManagerCollectService } from './services/container-manager-collect.service';
 import { ContainerManagerComposeService } from './services/container-manager-compose.service';
 import { ContainerManagerDockerService } from './services/container-manager-docker.service';
+import { ContainerManagerModuleApi } from './services/container-manager-module-api.service';
 import { ContainerManagerService } from './services/container-manager.service';
 
 export const CONTAINER_MANAGER_CONTRIBUTOR_KEY = 'container-manager';
@@ -63,8 +64,9 @@ export const CONTAINER_MANAGER_CONTRIBUTOR_KEY = 'container-manager';
     ContainerStatsSummariesRepository,
     ContainerManagerService,
     ContainerManagerCollectService,
+    ContainerManagerModuleApi,
   ],
-  exports: [ContainerManagerService, ContainerManagerCollectService],
+  exports: [ContainerManagerService, ContainerManagerCollectService, ContainerManagerModuleApi],
 })
 export class ContainerManagerContributorModule implements OnModuleInit {
   constructor(

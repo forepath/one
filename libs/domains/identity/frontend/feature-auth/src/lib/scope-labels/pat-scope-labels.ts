@@ -247,6 +247,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-interconnect-label:Interconnect`,
       description: $localize`:@@identityPatScope-interconnect-description:Private networks across services: members, links, routing and peerings (Interconnect add-on)`,
     },
+    applications: {
+      label: $localize`:@@identityPatScope-applications-label:Applications`,
+      description: $localize`:@@identityPatScope-applications-description:Applications of services installed from the Application Store, the catalog and template repositories (Application Store add-on)`,
+    },
     cost_centers: {
       label: $localize`:@@identityPatScope-cost_centers-label:Cost centers`,
       description: $localize`:@@identityPatScope-cost_centers-description:Cost centers, budgets, journal and allocations`,

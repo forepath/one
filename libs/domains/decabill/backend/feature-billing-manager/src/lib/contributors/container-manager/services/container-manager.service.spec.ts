@@ -23,6 +23,7 @@ describe('ContainerManagerService', () => {
   };
   const addonModuleRegistry = {
     has: jest.fn().mockReturnValue(true),
+    get: jest.fn().mockReturnValue(undefined),
   };
   const billingNotificationPublisher = {
     publish: jest.fn(),
@@ -320,7 +321,7 @@ describe('ContainerManagerService', () => {
       22,
       'root',
       expect.any(String),
-      'docker restart abcdef123456',
+      expect.stringMatching(/io\.decabill\.owner[\s\S]*\ndocker restart abcdef123456$/),
       expect.any(Object),
     );
     expect(result).toEqual(expect.objectContaining({ action: 'restart', resourceType: 'container' }));
@@ -332,6 +333,21 @@ describe('ContainerManagerService', () => {
       expect.objectContaining({ moduleKey: 'container-manager', action: 'restart', resourceId: 'abcdef123456' }),
       'user-1',
     );
+  });
+
+  it('refuses actions on resources another add-on owns (host-side label check) and publishes nothing', async () => {
+    sshExecutor.exec.mockResolvedValue({ code: 42, stdout: '', stderr: 'owned:application-store\n' });
+
+    await expect(
+      service.runContainerAction('sub-1', 'item-1', 'abcdef123456', 'stop', { userId: 'user-1' }),
+    ).rejects.toMatchObject({
+      response: expect.objectContaining({
+        code: 'CONTAINER_MANAGER_OWNED_BY_MODULE',
+        owner: { module: 'application-store', label: 'application-store' },
+      }),
+    });
+    expect(billingNotificationPublisher.publish).not.toHaveBeenCalled();
+    expect(auditLog.log).not.toHaveBeenCalled();
   });
 
   it('passes Docker refusals on as conflicts and publishes nothing', async () => {
@@ -365,11 +381,15 @@ describe('ContainerManagerService', () => {
     await service.removeResource('sub-1', 'item-1', 'network', 'abcdef123456', { userId: 'user-1' });
     await service.removeResource('sub-1', 'item-1', 'volume', 'shop_data.v1', { userId: 'user-1' });
 
-    expect(sshExecutor.exec.mock.calls.map((call) => call[4])).toEqual([
+    expect(sshExecutor.exec.mock.calls.map((call) => String(call[4]).split('\n').at(-1))).toEqual([
       `docker image rm ${image}`,
       'docker network rm abcdef123456',
       'docker volume rm shop_data.v1',
     ]);
+    // Images are shared and carry no owner; volumes and networks are checked for an owner label on the host.
+    expect(String(sshExecutor.exec.mock.calls[0][4])).not.toContain('io.decabill.owner');
+    expect(String(sshExecutor.exec.mock.calls[1][4])).toContain(`docker network inspect -f`);
+    expect(String(sshExecutor.exec.mock.calls[2][4])).toContain(`docker volume inspect -f`);
 
     sshExecutor.exec.mockClear();
 

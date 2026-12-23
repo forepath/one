@@ -222,6 +222,35 @@ describe('Decabill action center sources', () => {
     expect(sql).toContain("ad.module_key = 'interconnect'");
   });
 
+  it('lists services with failing Application Store installations (active add-on only)', async () => {
+    const { runner, captured } = recordingRunner((sql) =>
+      sql.includes('billing_app_store_installations')
+        ? [
+            {
+              id: 'item-5',
+              subscription_id: 'sub-5',
+              number: 'SUB-5',
+              label: 'apps-1',
+              customer: 'ACME',
+              count: '1',
+              at: new Date('2026-12-23T09:00:00Z'),
+              total: '1',
+            },
+          ]
+        : [],
+    );
+    const groups = await new BillingServicesActionSource(runner as never).collect(context);
+
+    expect(groups.map((group) => [group.type, group.severity, group.total])).toEqual([
+      ['decabill.services.app_installations_failing', 'warning', 1],
+    ]);
+
+    const sql = captured.find((entry) => entry.sql.includes('billing_app_store_installations'))?.sql ?? '';
+
+    expect(sql).toContain("i.status IN ('failed', 'degraded', 'stopped')");
+    expect(sql).toContain("ad.module_key = 'application-store'");
+  });
+
   it('lists failed spool jobs and letters that need attention', async () => {
     const { runner } = recordingRunner((sql) =>
       sql.includes('billing_spool_jobs')

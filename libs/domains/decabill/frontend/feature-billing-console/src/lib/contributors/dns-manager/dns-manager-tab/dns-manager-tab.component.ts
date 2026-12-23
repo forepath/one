@@ -214,13 +214,17 @@ export class DnsManagerTabComponent implements OnChanges {
   ];
 
   readonly copyNameLabel = $localize`:@@featureDnsManager-copyRecordName:Copy name`;
+
+  ownedTitle(owner: { label: string }): string {
+    return $localize`:@@featureDnsManager-ownedTitle:Managed by ${owner.label}:module:`;
+  }
   readonly copyContentLabel = $localize`:@@featureDnsManager-copyRecordContent:Copy content`;
 
   /** Copy actions for every record (also read-only); edit / delete where the grant is writable. */
   readonly rowMenu = (record: DnsRecord): FpcMenuItem[] => [
     { id: 'copy-name', label: this.copyNameLabel, icon: 'clipboard' },
     { id: 'copy-content', label: this.copyContentLabel, icon: 'clipboard' },
-    ...(this.writable() && !record.protected
+    ...(this.writable() && !record.protected && !record.owner
       ? [
           { id: 'edit', label: DB_DL_EDIT, icon: 'pencil', dividerBefore: true },
           { id: 'delete', label: DB_DL_DELETE, icon: 'trash', danger: true, dividerBefore: true },

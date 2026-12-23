@@ -67,6 +67,8 @@ export interface DnsRecord {
   priority: number | null;
   proxied: boolean | null;
   protected: boolean;
+  /** Set when another add-on manages the record (read-only here). */
+  owner?: { module: string; label: string } | null;
 }
 
 export interface DnsRecordInput {

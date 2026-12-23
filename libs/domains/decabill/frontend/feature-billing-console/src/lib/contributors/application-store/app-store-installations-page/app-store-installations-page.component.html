@@ -1,0 +1,65 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="app-store-installations-page">
+  <fpc-page-header [title]="adminMode ? t.adminTitle : t.title">
+    @if (!adminMode) {
+      <a
+        fpcPageHeaderBreadcrumbs
+        routerLink="/dashboard"
+        [queryParams]="{ tab: 'addons' }"
+        class="small text-decoration-none d-inline-flex align-items-center"
+      >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        <span>{{ t.backToDashboard }}</span>
+      </a>
+    }
+  </fpc-page-header>
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="adminMode ? t.adminTitle : t.title"
+    [columns]="columns"
+    [rows]="rows()"
+    paging="client"
+    [persistKey]="adminMode ? 'decabill-app-store-admin-installations' : 'decabill-app-store-my-installations'"
+    [(query)]="searchQuery"
+    [searchPlaceholder]="t.search"
+    [loading]="loading()"
+    refreshable
+    (refresh)="reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="openService($event.row)"
+    (rowActivate)="openService($event)"
+    emptyIcon="boxes"
+    data-testid="app-store-installations"
+  >
+    @if (!adminMode) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [title]="t.store"
+        [ariaLabel]="t.store"
+        (clicked)="openStore()"
+        data-testid="app-store-open-store"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <ng-template fpcTableCell="name" let-row>
+      <div class="d-flex flex-column">
+        <span class="fw-medium">{{ row.name }}</span>
+        @if (row.statusMessage) {
+          <small class="text-body-secondary text-truncate">{{ row.statusMessage }}</small>
+        }
+      </div>
+    </ng-template>
+    <ng-template fpcTableCell="version" let-row>
+      {{ row.version }}
+      @if (row.updateAvailable) {
+        <fpc-badge size="sm" tone="info" class="ms-1">{{ t.updateAvailable }}</fpc-badge>
+      }
+    </ng-template>
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="boxes" [message]="t.empty" />
+    </span>
+  </fpc-data-table>
+</div>

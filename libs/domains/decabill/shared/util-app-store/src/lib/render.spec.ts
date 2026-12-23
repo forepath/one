@@ -1,0 +1,89 @@
+import { parse } from 'yaml';
+
+import { WEB_COMPOSE, webContext, webManifest } from './__fixtures__';
+import { parseEnvFile } from './env-file';
+import { renderInstallation } from './render';
+
+describe('renderInstallation', () => {
+  const base = {
+    manifest: webManifest(),
+    composeYaml: WEB_COMPOSE,
+    values: [
+      ['DB_PASSWORD', 'p$ss'],
+      ['PUBLIC_URL', 'https://shop.abc.spirde.com'],
+    ] as Array<[string, string]>,
+    context: webContext(),
+    owner: { module: 'application-store', ref: 'inst-1' },
+    role: 'app' as const,
+    attachNetworks: [] as string[],
+    dependencyNetworks: {},
+  };
+
+  it('adds aliases, ingress labels and owner labels; keeps values in the .env file', () => {
+    const result = renderInstallation(base);
+    const compose = parse(result.composeYaml);
+
+    expect(compose.services.web.networks.default.aliases).toEqual(['as-shop-web']);
+    expect(compose.services.web.networks['decabill-ingress']).toEqual({});
+    expect(compose.services.web.labels['traefik.http.routers.as-shop-web.rule']).toBe('Host(`shop.abc.spirde.com`)');
+    expect(compose.services.web.labels['io.decabill.owner']).toBe('application-store');
+    expect(compose.volumes.db_data.labels['io.decabill.owner-ref']).toBe('inst-1');
+    expect(compose.networks['decabill-ingress']).toEqual({ external: true, name: 'decabill-ingress' });
+    expect(compose.services.web.ports).toBeUndefined();
+    expect(result.composeYaml).not.toContain('p$ss');
+    expect(parseEnvFile(result.env).get('DB_PASSWORD')).toBe('p$ss');
+    expect(result.env).toContain("DB_PASSWORD='p$ss'");
+  });
+
+  it('publishes ports as chosen', () => {
+    const at = (mode: 'localhost' | 'address' | 'public') =>
+      parse(
+        renderInstallation({
+          ...base,
+          context: webContext({ ports: { api: { mode, hostPort: 18080, address: '10.0.0.5' } } }),
+        }).composeYaml,
+      ).services.web.ports[0];
+
+    expect(at('localhost')).toEqual({
+      target: 8080,
+      published: '18080',
+      protocol: 'tcp',
+      host_ip: '127.0.0.1',
+    });
+    expect(at('address').host_ip).toBe('10.0.0.5');
+    expect(at('public').host_ip).toBeUndefined();
+  });
+
+  it('removes bundled dependencies satisfied by another installation and joins its network', () => {
+    const compose = parse(
+      renderInstallation({
+        ...base,
+        context: webContext({ dependencies: { postgres: { mode: 'app', outputs: {} } } }),
+        dependencyNetworks: { postgres: 'as-db_default' },
+        attachNetworks: ['overlay-net'],
+      }).composeYaml,
+    );
+
+    expect(compose.services.db).toBeUndefined();
+    expect(compose.volumes).toBeUndefined();
+    expect(compose.services.web.depends_on).toBeUndefined();
+    expect(compose.networks['dep-postgres']).toEqual({ external: true, name: 'as-db_default' });
+    expect(compose.networks['ext-1']).toEqual({ external: true, name: 'overlay-net' });
+    expect(Object.keys(compose.services.web.networks)).toEqual([
+      'default',
+      'decabill-ingress',
+      'dep-postgres',
+      'ext-1',
+    ]);
+  });
+
+  it('renders detached projects without owner labels and refuses unsafe names', () => {
+    const detached = parse(renderInstallation({ ...base, owner: null }).composeYaml);
+
+    expect(detached.services.web.labels['io.decabill.owner']).toBeUndefined();
+    expect(() =>
+      renderInstallation({ ...base, context: webContext({ http: { web: { fqdn: 'x`) || Host(`evil' } } }) }),
+    ).toThrow('Invalid hostname');
+    expect(() => renderInstallation({ ...base, attachNetworks: ['bad name'] })).toThrow('Invalid network');
+  });
+});

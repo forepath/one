@@ -71,6 +71,7 @@ describe('DnsManagerService', () => {
   let zonesService: Record<string, jest.Mock>;
   let notifications: Record<string, jest.Mock>;
   let items: Record<string, jest.Mock>;
+  let owned: Record<string, jest.Mock>;
   let service: DnsManagerService;
 
   beforeEach(() => {
@@ -143,11 +144,23 @@ describe('DnsManagerService', () => {
       findByIdAndSubscriptionId: jest.fn().mockResolvedValue({ id: 'item-1', suspendedAt: null }),
     };
 
+    owned = {
+      findByZone: jest.fn().mockResolvedValue([]),
+      findByZoneAndRecord: jest.fn().mockResolvedValue(null),
+      findOwned: jest.fn().mockResolvedValue([]),
+      create: jest.fn(async (data) => ({ id: 'own-1', createdAt: new Date(), ...data })),
+      delete: jest.fn(),
+      deleteOwnedByItem: jest.fn(),
+    };
+
     service = new DnsManagerService(
       { findByIdOrThrow: jest.fn().mockResolvedValue(subscription) } as never,
       items as never,
       { findActiveBySubscriptionId: jest.fn().mockResolvedValue([moduleRow]) } as never,
-      { has: jest.fn().mockReturnValue(true) } as never,
+      {
+        has: jest.fn().mockReturnValue(true),
+        get: jest.fn((key: string) => (key === 'application-store' ? { displayName: 'Application Store' } : undefined)),
+      } as never,
       zones as never,
       grants as never,
       planZones as never,
@@ -155,6 +168,7 @@ describe('DnsManagerService', () => {
       zonesService as never,
       notifications as never,
       holds as never,
+      owned as never,
     );
   });
 
@@ -545,6 +559,125 @@ describe('DnsManagerService', () => {
         ).rejects.toBeInstanceOf(ConflictException);
         expect(zonesService['create']).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('owned records', () => {
+    const owner = { module: 'application-store', ref: 'inst-1' };
+    const appRecord = { id: 'rec-app', type: 'A', name: 'shop.acme.spirde.com', content: '203.0.113.5', ttl: 1 };
+    const ownedRow = {
+      id: 'own-1',
+      grantId: 'grant-1',
+      recordId: 'rec-app',
+      recordType: 'A',
+      name: 'shop.acme.spirde.com',
+      ownerModule: 'application-store',
+      ownerRef: 'inst-1',
+    };
+
+    it('creates an owned record for the customer and marks it', async () => {
+      const view = await service.ensureOwnedRecord(
+        'sub-1',
+        'item-1',
+        owner,
+        { grantId: 'grant-1', type: 'A', name: 'shop', content: '203.0.113.5' },
+        customer,
+      );
+
+      expect(provider['createRecord']).toHaveBeenCalledWith(
+        ZONE_REF,
+        expect.objectContaining({ type: 'A', name: 'shop.acme.spirde.com', content: '203.0.113.5', proxied: false }),
+      );
+      expect(owned['create']).toHaveBeenCalledWith(
+        expect.objectContaining({ grantId: 'grant-1', recordId: 'rec-new', ownerModule: 'application-store' }),
+      );
+      expect(view.owner).toEqual({ module: 'application-store', label: 'Application Store' });
+    });
+
+    it('never takes over foreign records and keeps its own idempotent', async () => {
+      provider['listRecords'].mockResolvedValue([appRecord]);
+
+      await expect(
+        service.ensureOwnedRecord(
+          'sub-1',
+          'item-1',
+          owner,
+          { grantId: 'grant-1', type: 'A', name: 'shop', content: '203.0.113.5' },
+          customer,
+        ),
+      ).rejects.toBeInstanceOf(ConflictException);
+
+      owned['findByZone'].mockResolvedValue([ownedRow]);
+
+      await service.ensureOwnedRecord(
+        'sub-1',
+        'item-1',
+        owner,
+        { grantId: 'grant-1', type: 'A', name: 'shop', content: '203.0.113.5' },
+        customer,
+      );
+
+      expect(provider['createRecord']).not.toHaveBeenCalled();
+      expect(provider['updateRecord']).not.toHaveBeenCalled();
+    });
+
+    it('refuses owned records in read-only grants for customers and invalid owners', async () => {
+      grants['findByIdAndSubscriptionId'].mockResolvedValue(grant({ access: 'read' }));
+
+      await expect(
+        service.ensureOwnedRecord(
+          'sub-1',
+          'item-1',
+          owner,
+          { grantId: 'grant-1', type: 'A', name: 'shop', content: '203.0.113.5' },
+          customer,
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(
+        service.ensureOwnedRecord(
+          'sub-1',
+          'item-1',
+          { module: 'dns-manager', ref: 'x' },
+          { grantId: 'grant-1', type: 'A', name: 'shop', content: '203.0.113.5' },
+          { asAdmin: true },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('lists owned records read-only and refuses DNS Manager changes to them', async () => {
+      provider['listRecords'].mockResolvedValue([appRecord]);
+      provider['getRecord'].mockResolvedValue(appRecord);
+      owned['findByZone'].mockResolvedValue([ownedRow]);
+      owned['findByZoneAndRecord'].mockResolvedValue(ownedRow);
+
+      const [view] = await service.listRecords('sub-1', 'item-1', 'grant-1', customer);
+
+      expect(view?.owner).toEqual({ module: 'application-store', label: 'Application Store' });
+      await expect(service.deleteRecord('sub-1', 'item-1', 'grant-1', 'rec-app', customer)).rejects.toMatchObject({
+        response: expect.objectContaining({ code: 'DNS_RECORD_OWNED_BY_MODULE' }),
+      });
+      await expect(
+        service.updateRecord(
+          'sub-1',
+          'item-1',
+          'grant-1',
+          'rec-app',
+          { type: 'A', content: '1.2.3.4' },
+          { asAdmin: true },
+        ),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(provider['deleteRecord']).not.toHaveBeenCalled();
+    });
+
+    it('removes the owner records at the provider and drops rows of records already gone', async () => {
+      owned['findOwned'].mockResolvedValue([ownedRow, { ...ownedRow, id: 'own-2', recordId: 'rec-gone' }]);
+      provider['getRecord'].mockImplementation(async (_ref: string, id: string) =>
+        id === 'rec-app' ? appRecord : null,
+      );
+
+      await expect(service.removeOwnedRecords('sub-1', { module: 'application-store' })).resolves.toBe(2);
+      expect(provider['deleteRecord']).toHaveBeenCalledTimes(1);
+      expect(owned['delete']).toHaveBeenCalledTimes(2);
     });
   });
 });

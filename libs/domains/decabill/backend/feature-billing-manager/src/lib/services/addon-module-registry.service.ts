@@ -108,6 +108,13 @@ export interface BillingAddonModule {
    */
   readonly requiredModules?: readonly AddonRequiredModule[];
   /**
+   * Modules this module integrates with when they are active on the same service (soft dependency): never selected,
+   * required or ordered automatically. Shown as hints in the admin catalog; the module checks at runtime whether they
+   * are active and offers the related features only then (e.g. the Application Store publishes hostnames through the
+   * DNS Manager when it is there).
+   */
+  readonly optionalModules?: readonly AddonRequiredModule[];
+  /**
    * Optional runtime guards, evaluated at order, config change and again by the worker right before provisioning /
    * teardown (not on subscription teardown). A refusal (or a guard failing or exceeding its time budget) rejects the
    * change with `ADDON_GUARD_REFUSED` and the module's message. Keep them cheap: cached state only.

@@ -1,0 +1,378 @@
+import { parseManifest } from '@forepath/decabill/shared/util-app-store';
+import { BadRequestException } from '@nestjs/common';
+
+import { AppStorePlannerService, secureRandomString } from './app-store-planner.service';
+
+const MANIFEST = parseManifest(`apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: shop
+version: 1.0.0
+appVersion: "1"
+env:
+  - { key: SECRET, secret: true, generate: { length: 24, charset: hex } }
+  - { key: URL, value: "\${http.web.url}" }
+ports:
+  - { name: api, service: web, target: 8080, hostPort: 18080 }
+http:
+  - { name: web, service: web, port: 8080 }
+dependencies:
+  - name: cache
+    app: valkey
+    version: ">=1.0.0"
+    bundled: { services: [cache] }
+    provides:
+      HOST: { bundled: "\${host.cache}", app: "\${app.outputs.HOST}" }
+`);
+const COMPOSE = `services:
+  web:
+    image: ghcr.io/acme/shop:1.0
+    environment: { SECRET: "\${SECRET}", URL: "\${URL}" }
+  cache:
+    image: valkey/valkey:9.0.6
+`;
+
+describe('AppStorePlannerService', () => {
+  let installations: Record<string, jest.Mock>;
+  let access: Record<string, jest.Mock>;
+  let dnsApi: Record<string, jest.Mock>;
+  let hostOptions: { load: jest.Mock };
+  let planner: AppStorePlannerService;
+  const service = {
+    subscription: { id: 'sub-1' },
+    item: { id: 'item-1', hostname: 'abc', dnsZoneId: null, serverInfoSnapshot: { publicIp: '203.0.113.5' } },
+    ownerUserId: 'user-1',
+    asAdmin: false,
+    modules: { dnsManager: true, networkManager: false, interconnect: false, containerManager: true },
+  };
+  const actor = { userId: 'user-1' };
+
+  beforeEach(() => {
+    installations = { findByItem: jest.fn(async () => []), findByItemAndId: jest.fn(async () => null) };
+    access = {
+      serviceFqdn: jest.fn(async () => 'abc.spirde.com'),
+      publicIpv4: jest.fn(() => '203.0.113.5'),
+    };
+    dnsApi = {
+      overview: jest.fn(async () => ({
+        grants: [
+          { id: 'grant-1', root: 'acme.spirde.com', writable: true },
+          { id: 'grant-ro', root: 'ro.spirde.com', writable: false },
+        ],
+      })),
+    };
+    hostOptions = {
+      load: jest.fn(async () => ({
+        addresses: [
+          { address: '10.0.0.2', family: 'ipv4', interface: 'ens10', kind: 'private' },
+          { address: '10.200.0.1', family: 'ipv4', interface: 'dic-0a1b2c3d', kind: 'interconnect' },
+          { address: '203.0.113.7', family: 'ipv4', interface: 'eth0', kind: 'public' },
+        ],
+        networks: [{ name: 'shared-net', driver: 'bridge', scope: 'local', internal: false, project: 'mine' }],
+      })),
+    };
+    planner = new AppStorePlannerService(
+      installations as never,
+      access as never,
+      hostOptions as never,
+      dnsApi as never,
+    );
+  });
+
+  const build = (request: object) => planner.buildBindings(MANIFEST, request, service as never, actor);
+  const issuesOf = async (request: object) => {
+    try {
+      await build(request);
+
+      return [];
+    } catch (error) {
+      expect(error).toBeInstanceOf(BadRequestException);
+
+      return ((error as BadRequestException).getResponse() as { issues: Array<{ key: string }> }).issues.map(
+        (issue) => issue.key,
+      );
+    }
+  };
+
+  it('defaults to private ports, the service hostname and bundled dependencies', async () => {
+    expect(await build({})).toEqual({
+      ports: { api: { mode: 'private', hostPort: null, address: '' } },
+      http: { web: { enabled: true, kind: 'service', fqdn: 'abc.spirde.com' } },
+      dependencies: { cache: { mode: 'bundled' } },
+      networks: [],
+    });
+  });
+
+  it('uses DNS Manager grants and checks they are writable', async () => {
+    const bindings = await build({ http: { web: { kind: 'dns', grantId: 'grant-1', recordName: 'shop' } } });
+
+    expect(bindings.http['web']).toEqual({
+      enabled: true,
+      kind: 'dns',
+      fqdn: 'shop.acme.spirde.com',
+      grantId: 'grant-1',
+      recordName: 'shop',
+    });
+    expect(await issuesOf({ http: { web: { kind: 'dns', grantId: 'grant-ro' } } })).toEqual(['http.web']);
+    expect(await issuesOf({ http: { web: { kind: 'dns', grantId: 'grant-1', recordName: 'a b' } } })).toEqual([
+      'http.web',
+    ]);
+    expect(await issuesOf({ http: { web: { kind: 'custom', fqdn: 'x`) || Host(`evil' } } })).toEqual(['http.web']);
+  });
+
+  it('refuses reserved, taken and invalid host ports and unknown modes', async () => {
+    installations['findByItem'].mockResolvedValue([
+      {
+        id: 'other',
+        name: 'other',
+        bindings: {
+          ports: { p: { mode: 'public', hostPort: 18080, address: '' } },
+          http: {},
+          dependencies: {},
+          networks: [],
+        },
+      },
+    ]);
+
+    expect(await issuesOf({ ports: { api: { mode: 'public' } } })).toEqual(['ports.api']);
+    expect(await issuesOf({ ports: { api: { mode: 'public', hostPort: 443 } } })).toEqual(['ports.api']);
+    expect(await issuesOf({ ports: { api: { mode: 'public', hostPort: 70000 } } })).toEqual(['ports.api']);
+    expect(await issuesOf({ ports: { api: { mode: 'address', hostPort: 19000, address: 'nope' } } })).toEqual([
+      'ports.api',
+    ]);
+    expect(await issuesOf({ ports: { api: { mode: 'everywhere' } } })).toEqual(['ports.api']);
+  });
+
+  it('binds ports only to addresses of the server; public ones only when the port is offered publicly', async () => {
+    const privateOnly = parseManifest(`apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: db
+version: 1.0.0
+appVersion: "1"
+ports:
+  - { name: sql, service: db, target: 5432, hostPort: 15432, modes: [private, localhost, address], default: private }
+`);
+    const issues = async (manifest: typeof MANIFEST, address: string) => {
+      try {
+        await planner.buildBindings(
+          manifest,
+          { ports: { [manifest.ports[0]!.name]: { mode: 'address', hostPort: 19000, address } } },
+          service as never,
+          actor,
+        );
+
+        return [];
+      } catch (error) {
+        return ((error as BadRequestException).getResponse() as { issues: Array<{ message: string }> }).issues.map(
+          (issue) => issue.message,
+        );
+      }
+    };
+
+    expect(await issues(privateOnly, '10.0.0.2')).toEqual([]);
+    expect(await issues(privateOnly, '10.200.0.1')).toEqual([]);
+    expect(await issues(privateOnly, '203.0.113.7')).toEqual([
+      '203.0.113.7 is a public address; this port is not offered publicly',
+    ]);
+    expect(await issues(MANIFEST, '203.0.113.7')).toEqual([]);
+    expect(await issues(MANIFEST, '10.9.9.9')).toEqual(['10.9.9.9 is not an address of the server']);
+
+    hostOptions.load.mockResolvedValue({ addresses: null, networks: null });
+    expect((await issues(MANIFEST, '10.0.0.2'))[0]).toContain('could not be read');
+  });
+
+  it('keeps an address and networks the installation already uses without reading the server', async () => {
+    const current = {
+      installationId: 'inst-1',
+      bindings: {
+        ports: { api: { mode: 'address' as const, hostPort: 19000, address: '10.5.5.5' } },
+        http: {},
+        dependencies: {},
+        networks: ['gone-net'],
+      },
+    };
+    const bindings = await planner.buildBindings(MANIFEST, {}, service as never, actor, current);
+
+    expect(bindings.ports['api']).toEqual({ mode: 'address', hostPort: 19000, address: '10.5.5.5' });
+    expect(bindings.networks).toEqual(['gone-net']);
+    expect(hostOptions.load).not.toHaveBeenCalled();
+  });
+
+  it('joins only existing user networks of the server', async () => {
+    expect(await issuesOf({ networks: ['shared-net'] })).toEqual([]);
+    expect(await issuesOf({ networks: ['shared-net', 'nope'] })).toEqual(['networks']);
+  });
+
+  it('leases random addresses only for store installations, after the request is valid, and releases unused ones', async () => {
+    const leases: Array<{ id: string; hostname: string; dnsZoneId: string | null; dnsRecordRef: string | null }> = [];
+    const hostnames = {
+      leaseLabel: jest.fn(async () => {
+        const lease = {
+          id: `lease-${leases.length + 1}`,
+          hostname: `calm-otter-${leases.length + 1}a2b3`,
+          dnsZoneId: null,
+          dnsRecordRef: null,
+        };
+
+        leases.push(lease);
+
+        return lease.hostname;
+      }),
+      listLeases: jest.fn(async () => [...leases]),
+      releaseLease: jest.fn(
+        async (id: string) =>
+          void leases.splice(
+            leases.findIndex((lease) => lease.id === id),
+            1,
+          ),
+      ),
+      recordLeaseDns: jest.fn(),
+    };
+    const leasedDns = {
+      fqdnOf: jest.fn(async (label: string) => `${label}.spirde.com`),
+      publish: jest.fn(async (label: string) => ({
+        fqdn: `${label}.spirde.com`,
+        dnsZoneId: 'zone-1',
+        dnsRecordRef: 'rec-1',
+      })),
+      unpublish: jest.fn(),
+    };
+    const withLeases = new AppStorePlannerService(
+      installations as never,
+      access as never,
+      hostOptions as never,
+      dnsApi as never,
+      hostnames as never,
+      leasedDns as never,
+    );
+    const random = { http: { web: { enabled: true, kind: 'random' as const } } };
+
+    // Preview (advanced mode) leases nothing.
+    await expect(withLeases.buildBindings(MANIFEST, random, service as never, actor)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    // An invalid request leases nothing either.
+    await expect(
+      withLeases.buildBindings(
+        MANIFEST,
+        { ...random, ports: { api: { mode: 'everywhere' } } } as never,
+        service as never,
+        actor,
+        undefined,
+        'app',
+        { leaseFor: 'inst-1' },
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(hostnames.leaseLabel).not.toHaveBeenCalled();
+
+    const bindings = await withLeases.buildBindings(MANIFEST, random, service as never, actor, undefined, 'app', {
+      leaseFor: 'inst-1',
+    });
+
+    expect(bindings.http['web']).toEqual({ enabled: true, kind: 'random', fqdn: 'calm-otter-1a2b3.spirde.com' });
+    expect(hostnames.leaseLabel).toHaveBeenCalledWith('item-1', { module: 'application-store', ref: 'inst-1' });
+
+    // A change keeps the leased address.
+    const again = await withLeases.buildBindings(
+      MANIFEST,
+      random,
+      service as never,
+      actor,
+      { installationId: 'inst-1', bindings },
+      'app',
+      { leaseFor: 'inst-1' },
+    );
+
+    expect(again.http['web']?.fqdn).toBe('calm-otter-1a2b3.spirde.com');
+    expect(hostnames.leaseLabel).toHaveBeenCalledTimes(1);
+
+    await withLeases.publishLeases('item-1', 'inst-1', ['calm-otter-1a2b3.spirde.com'], '203.0.113.5');
+    expect(hostnames.recordLeaseDns).toHaveBeenCalledWith('lease-1', 'zone-1', 'rec-1');
+
+    expect(await withLeases.releaseLeases('item-1', 'inst-1', ['calm-otter-1a2b3.spirde.com'])).toEqual([]);
+    expect(await withLeases.releaseLeases('item-1', 'inst-1')).toEqual(['calm-otter-1a2b3.spirde.com']);
+    expect(leases).toEqual([]);
+  });
+
+  it('allows the service hostname once per service', async () => {
+    installations['findByItem'].mockResolvedValue([
+      {
+        id: 'other',
+        name: 'blog',
+        bindings: {
+          ports: {},
+          http: { web: { enabled: true, kind: 'service', fqdn: 'abc.spirde.com' } },
+          dependencies: {},
+          networks: [],
+        },
+      },
+    ]);
+
+    // Without a choice the planner falls back to the DNS Manager, which needs a grant.
+    expect(await issuesOf({})).toEqual(['http.web']);
+    expect(await issuesOf({ http: { web: { kind: 'service' } } })).toEqual(['http.web']);
+  });
+
+  it('accepts only matching, running installations as dependencies', async () => {
+    installations['findByItem'].mockResolvedValue([
+      {
+        id: 'cache-1',
+        app: 'valkey',
+        version: '1.2.0',
+        status: 'running',
+        bindings: { ports: {}, http: {}, dependencies: {}, networks: [] },
+      },
+      {
+        id: 'pg-1',
+        app: 'postgres',
+        version: '1.0.0',
+        status: 'running',
+        bindings: { ports: {}, http: {}, dependencies: {}, networks: [] },
+      },
+      {
+        id: 'old-1',
+        app: 'valkey',
+        version: '0.9.0',
+        status: 'running',
+        bindings: { ports: {}, http: {}, dependencies: {}, networks: [] },
+      },
+    ]);
+
+    expect(
+      (await build({ dependencies: { cache: { mode: 'app', installationId: 'cache-1' } } })).dependencies['cache'],
+    ).toEqual({
+      mode: 'app',
+      installationId: 'cache-1',
+    });
+    expect(await issuesOf({ dependencies: { cache: { mode: 'app', installationId: 'pg-1' } } })).toEqual([
+      'dependencies.cache',
+    ]);
+    expect(await issuesOf({ dependencies: { cache: { mode: 'app', installationId: 'old-1' } } })).toEqual([
+      'dependencies.cache',
+    ]);
+  });
+
+  it('plans values, outputs and the owned compose file', async () => {
+    const bindings = await build({});
+    const planned = await planner.plan({
+      installation: { id: 'inst-1', name: 'shop', project: 'as-shop', role: 'app' },
+      manifest: MANIFEST,
+      composeYaml: COMPOSE,
+      bindings,
+      userValues: {},
+      service: service as never,
+      owner: planner.owner('inst-1'),
+    });
+
+    expect(planned.values['SECRET']).toMatch(/^[0-9a-f]{24}$/);
+    expect(planned.values['URL']).toBe('https://abc.spirde.com');
+    expect(planned.composeYaml).toContain('io.decabill.owner: application-store');
+    expect(planned.composeYaml).not.toContain(planned.values['SECRET']);
+    expect(planned.env).toContain(`SECRET='${planned.values['SECRET']}'`);
+  });
+
+  it('creates uniform random strings of the requested charset', () => {
+    expect(secureRandomString(64, 'hex')).toMatch(/^[0-9a-f]{64}$/);
+    expect(secureRandomString(40, 'safe')).not.toMatch(/['"$\\\s]/);
+    expect(new Set(Array.from({ length: 20 }, () => secureRandomString(16, 'alnum'))).size).toBe(20);
+  });
+});

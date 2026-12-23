@@ -1,0 +1,182 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  FpcBadgeComponent,
+  FpcButtonComponent,
+  FpcDataTableComponent,
+  FpcEmptyStateComponent,
+  FpcItemCardComponent,
+  FpcModalComponent,
+  FpcPageHeaderComponent,
+  FpcTableCellDirective,
+  type FpcMenuItem,
+  type FpcTableColumn,
+} from '@forepath/shared/frontend/ui-components';
+
+import { contributorPageLink } from '../../contributor-ui.registry';
+import { AppStoreIconComponent } from '../app-icon/app-icon.component';
+import { AppInstallModalComponent } from '../app-install-modal/app-install-modal.component';
+import { APP_STORE_ADMIN_ROUTE_DATA_KEY, APP_STORE_INSTALLATIONS_PAGE_ID } from '../application-store.constants';
+import { appStoreErrorMessage, appText } from '../application-store.labels';
+import { ApplicationStoreService } from '../application-store.service';
+import type { AppStoreApp, AppTemplate } from '../application-store.types';
+
+/**
+ * The store (customer `/addons/application-store`): every installable application of the template repositories with
+ * its licence and versions; installing opens the wizard. Admins (`/administration/extensions/application-store`)
+ * see system apps and the policy findings of each version instead of installing.
+ */
+@Component({
+  selector: 'framework-app-store-catalog-page',
+  standalone: true,
+  imports: [
+    CommonModule,
+    AppInstallModalComponent,
+    AppStoreIconComponent,
+    FpcBadgeComponent,
+    FpcButtonComponent,
+    FpcDataTableComponent,
+    FpcEmptyStateComponent,
+    FpcItemCardComponent,
+    FpcModalComponent,
+    FpcPageHeaderComponent,
+    FpcTableCellDirective,
+    RouterLink,
+  ],
+  templateUrl: './app-store-catalog-page.component.html',
+  host: { class: 'd-flex flex-column flex-grow-1 min-h-0' },
+  changeDetection: ChangeDetectionStrategy.Eager,
+})
+export class AppStoreCatalogPageComponent implements OnInit {
+  private readonly service = inject(ApplicationStoreService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly adminMode = this.route.snapshot.data?.[APP_STORE_ADMIN_ROUTE_DATA_KEY] === true;
+  readonly t = {
+    title: $localize`:@@featureAppStore-catalogTitle:Application Store`,
+    adminTitle: $localize`:@@featureAppStore-catalogAdminTitle:Application Store (templates)`,
+    backToDashboard: $localize`:@@featureAppStore-backToDashboard:Back to dashboard`,
+    search: $localize`:@@featureAppStore-search:Search`,
+    empty: $localize`:@@featureAppStore-noApps:No applications available yet.`,
+    colApp: $localize`:@@featureAppStore-colApp:Application`,
+    colCategories: $localize`:@@featureAppStore-colCategories:Categories`,
+    colLicense: $localize`:@@featureAppStore-license:Licence`,
+    colVersion: $localize`:@@featureAppStore-colLatest:Latest version`,
+    colRepository: $localize`:@@featureAppStore-repository:Repository`,
+    official: $localize`:@@featureAppStore-official:Official`,
+    system: $localize`:@@featureAppStore-system:System`,
+    install: $localize`:@@featureAppStore-install:Install`,
+    homepage: $localize`:@@featureAppStore-homepage:Website`,
+    source: $localize`:@@featureAppStore-source:Source code`,
+    findings: $localize`:@@featureAppStore-findings:Policy check`,
+    noFindings: $localize`:@@featureAppStore-noFindings:No findings: every version can be installed.`,
+    close: $localize`:@@featureAppStore-close:Close`,
+    myApps: $localize`:@@featureAppStore-myApplications:My applications`,
+    notInstallable: $localize`:@@featureAppStore-notInstallableShort:Not installable`,
+  };
+
+  readonly apps = signal<AppStoreApp[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly searchQuery = signal('');
+  readonly installOpen = signal(false);
+  readonly installApp = signal<AppStoreApp | null>(null);
+  readonly findingsOpen = signal(false);
+  readonly findings = signal<AppTemplate[]>([]);
+  readonly findingsApp = signal<AppStoreApp | null>(null);
+
+  readonly columns: FpcTableColumn<AppStoreApp>[] = [
+    {
+      id: 'app',
+      label: this.t.colApp,
+      value: (row) => `${this.text(row.title, row.name)} ${this.text(row.summary)}`,
+      required: true,
+    },
+    { id: 'categories', label: this.t.colCategories, value: (row) => row.categories.join(', '), priority: 3 },
+    { id: 'license', label: this.t.colLicense, value: (row) => row.license, priority: 2, mono: true },
+    { id: 'version', label: this.t.colVersion, value: (row) => row.latestVersion ?? '', align: 'end' },
+    ...(this.adminMode
+      ? [{ id: 'repository', label: this.t.colRepository, value: (row: AppStoreApp) => row.repositoryName }]
+      : []),
+  ];
+
+  readonly rowMenu = (row: AppStoreApp): FpcMenuItem[] => [
+    ...(!this.adminMode && row.role === 'app'
+      ? [{ id: 'install', label: this.t.install, icon: 'download', disabled: !row.latestVersion }]
+      : []),
+    ...(this.adminMode ? [{ id: 'findings', label: this.t.findings, icon: 'shield-check' }] : []),
+    ...(row.homepage
+      ? [{ id: 'homepage', label: this.t.homepage, icon: 'box-arrow-up-right', dividerBefore: true }]
+      : []),
+    ...(row.source ? [{ id: 'source', label: this.t.source, icon: 'code-slash' }] : []),
+  ];
+
+  ngOnInit(): void {
+    this.reload();
+  }
+
+  text(value: Parameters<typeof appText>[0], fallback = ''): string {
+    return appText(value, this.locale, fallback);
+  }
+
+  installationsLink(): string[] {
+    return contributorPageLink(this.adminMode ? 'admin' : 'customer', APP_STORE_INSTALLATIONS_PAGE_ID);
+  }
+
+  reload(): void {
+    this.loading.set(true);
+    this.service
+      .catalog(this.adminMode)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (apps) => {
+          this.loading.set(false);
+          this.error.set(null);
+          this.apps.set(apps);
+        },
+        error: (error: unknown) => {
+          this.loading.set(false);
+          this.error.set(appStoreErrorMessage(error));
+        },
+      });
+  }
+
+  onActivate(row: AppStoreApp): void {
+    this.onRowAction(row, this.adminMode ? 'findings' : 'install');
+  }
+
+  onRowAction(row: AppStoreApp, action: string): void {
+    if (action === 'install' && row.latestVersion && row.role === 'app') {
+      this.installApp.set(row);
+      this.installOpen.set(true);
+    } else if (action === 'findings') {
+      this.openFindings(row);
+    } else if (action === 'homepage' && row.homepage) {
+      window.open(row.homepage, '_blank', 'noopener,noreferrer');
+    } else if (action === 'source' && row.source) {
+      window.open(row.source, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  installed(): void {
+    void this.router.navigate(this.installationsLink());
+  }
+
+  private openFindings(row: AppStoreApp): void {
+    this.findingsApp.set(row);
+    this.findings.set([]);
+    this.findingsOpen.set(true);
+
+    for (const version of row.versions) {
+      this.service
+        .template(row.repositoryId, row.name, version.version, true)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: (template) => this.findings.update((list) => [...list, template]) });
+    }
+  }
+}

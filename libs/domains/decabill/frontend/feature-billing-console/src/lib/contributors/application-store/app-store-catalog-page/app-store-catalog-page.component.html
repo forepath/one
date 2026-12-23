@@ -1,0 +1,104 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="app-store-catalog-page">
+  <fpc-page-header [title]="adminMode ? t.adminTitle : t.title">
+    @if (!adminMode) {
+      <a
+        fpcPageHeaderBreadcrumbs
+        routerLink="/dashboard"
+        [queryParams]="{ tab: 'addons' }"
+        class="small text-decoration-none d-inline-flex align-items-center"
+      >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        <span>{{ t.backToDashboard }}</span>
+      </a>
+    }
+  </fpc-page-header>
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="adminMode ? t.adminTitle : t.title"
+    [columns]="columns"
+    [rows]="apps()"
+    paging="client"
+    [persistKey]="adminMode ? 'decabill-app-store-admin-catalog' : 'decabill-app-store-catalog'"
+    [(query)]="searchQuery"
+    [searchPlaceholder]="t.search"
+    [loading]="loading()"
+    refreshable
+    (refresh)="reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="onActivate($event)"
+    emptyIcon="grid-3x3-gap"
+    data-testid="app-store-catalog"
+  >
+    @if (!adminMode) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="dark"
+        iconOnly
+        [title]="t.myApps"
+        [ariaLabel]="t.myApps"
+        (clicked)="installed()"
+        data-testid="app-store-my-apps"
+      >
+        <i class="bi bi-boxes" aria-hidden="true"></i>
+      </fpc-button>
+    }
+
+    <ng-template fpcTableCell="app" let-row>
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        <framework-app-store-icon
+          [repositoryId]="row.repositoryId"
+          [app]="row.name"
+          [hasIcon]="row.hasIcon"
+          [adminMode]="adminMode"
+        />
+        <div class="d-flex flex-column min-w-0">
+          <span class="fw-medium">
+            {{ text(row.title, row.name) }}
+            @if (row.official) {
+              <fpc-badge size="sm" tone="primary" class="ms-1">{{ t.official }}</fpc-badge>
+            }
+            @if (row.role !== 'app') {
+              <fpc-badge size="sm" tone="neutral" class="ms-1">{{ t.system }}</fpc-badge>
+            }
+            @if (!row.latestVersion) {
+              <fpc-badge size="sm" tone="danger" class="ms-1">{{ t.notInstallable }}</fpc-badge>
+            }
+          </span>
+          <small class="text-body-secondary text-truncate">{{ text(row.summary) }}</small>
+        </div>
+      </div>
+    </ng-template>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="grid-3x3-gap" [message]="t.empty" />
+    </span>
+  </fpc-data-table>
+</div>
+
+<framework-app-install-modal [(open)]="installOpen" [app]="installApp()" (installed)="installed()" />
+
+<fpc-modal size="lg" [(open)]="findingsOpen" [title]="t.findings" data-testid="app-store-findings">
+  <div class="d-flex flex-column gap-3">
+    @for (template of findings(); track template.version) {
+      <fpc-item-card [title]="template.version + ' (' + template.appVersion + ')'">
+        @if (!template.lint?.length) {
+          <span class="small text-body-secondary">{{ t.noFindings }}</span>
+        } @else {
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+            @for (issue of template.lint; track $index) {
+              <li class="d-flex gap-2 align-items-baseline">
+                <fpc-badge size="sm" [tone]="issue.severity === 'error' ? 'danger' : 'warning'">{{
+                  issue.rule
+                }}</fpc-badge>
+                <span class="small">{{ issue.service ? issue.service + ': ' : '' }}{{ issue.message }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </fpc-item-card>
+    }
+  </div>
+</fpc-modal>

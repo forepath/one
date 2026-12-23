@@ -27,7 +27,10 @@ import { DNS_MANAGER_MODULE_KEY } from './constants/dns-manager.constants';
 import { AdminDnsManagerController } from './controllers/admin-dns-manager.controller';
 import { DnsManagerController } from './controllers/dns-manager.controller';
 import { DnsLabelHoldEntity } from './entities/dns-label-hold.entity';
+import { DnsOwnedRecordEntity } from './entities/dns-owned-record.entity';
 import { DnsLabelHoldsRepository } from './repositories/dns-label-holds.repository';
+import { DnsOwnedRecordsRepository } from './repositories/dns-owned-records.repository';
+import { DnsManagerModuleApi } from './services/dns-manager-module-api.service';
 import { DnsManagerService } from './services/dns-manager.service';
 
 export const DNS_MANAGER_CONTRIBUTOR_KEY = DNS_MANAGER_MODULE_KEY;
@@ -50,6 +53,7 @@ export const DNS_MANAGER_CONTRIBUTOR_KEY = DNS_MANAGER_MODULE_KEY;
       DnsZoneGrantEntity,
       ServicePlanDnsZoneEntity,
       DnsLabelHoldEntity,
+      DnsOwnedRecordEntity,
     ]),
   ],
   controllers: [DnsManagerController, AdminDnsManagerController],
@@ -64,10 +68,12 @@ export const DNS_MANAGER_CONTRIBUTOR_KEY = DNS_MANAGER_MODULE_KEY;
     DnsZoneGrantsRepository,
     ServicePlanDnsZonesRepository,
     DnsLabelHoldsRepository,
+    DnsOwnedRecordsRepository,
     DnsZonesService,
     DnsManagerService,
+    DnsManagerModuleApi,
   ],
-  exports: [DnsManagerService],
+  exports: [DnsManagerService, DnsManagerModuleApi],
 })
 export class DnsManagerContributorModule implements OnModuleInit {
   constructor(

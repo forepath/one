@@ -17992,6 +17992,70 @@
         <source>Sent to both network owners when a peering is revoked.</source>
         <target>Wird an beide Netzwerkinhaber gesendet, wenn ein Peering widerrufen wird.</target>
       </trans-unit>
+      <trans-unit id="identityPatScope-applications-label" datatype="html">
+        <source>Applications</source>
+        <target>Anwendungen</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-applications-description" datatype="html">
+        <source>Applications of services installed from the Application Store, the catalog and template repositories (Application Store add-on)</source>
+        <target>Aus dem Application Store installierte Anwendungen von Diensten, der Katalog und Vorlagen-Repositories (Application-Store-Add-on)</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-installed-label" datatype="html">
+        <source>Application installed</source>
+        <target>Anwendung installiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-installed-description" datatype="html">
+        <source>Sent when an application of the Application Store was installed on a service.</source>
+        <target>Wird gesendet, wenn eine Anwendung aus dem Application Store auf einem Dienst installiert wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-updated-label" datatype="html">
+        <source>Application updated</source>
+        <target>Anwendung aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-updated-description" datatype="html">
+        <source>Sent when an application was updated, reconfigured or redeployed.</source>
+        <target>Wird gesendet, wenn eine Anwendung aktualisiert, neu konfiguriert oder neu bereitgestellt wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-uninstalled-label" datatype="html">
+        <source>Application removed</source>
+        <target>Anwendung entfernt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-uninstalled-description" datatype="html">
+        <source>Sent when an application was removed from a service.</source>
+        <target>Wird gesendet, wenn eine Anwendung von einem Dienst entfernt wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-failed-label" datatype="html">
+        <source>Application failed</source>
+        <target>Anwendung fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-failed-description" datatype="html">
+        <source>Sent when an install, update or change of an application failed or it stopped running.</source>
+        <target>Wird gesendet, wenn eine Installation, ein Update oder eine Änderung einer Anwendung fehlgeschlagen ist oder sie nicht mehr läuft.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-taken_down-label" datatype="html">
+        <source>Application version withdrawn</source>
+        <target>Anwendungsversion zurückgezogen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-taken_down-description" datatype="html">
+        <source>Sent when the publisher withdrew the installed version of an application.</source>
+        <target>Wird gesendet, wenn der Herausgeber die installierte Version einer Anwendung zurückgezogen hat.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-synced-label" datatype="html">
+        <source>Template repository fetched</source>
+        <target>Vorlagen-Repository abgerufen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-synced-description" datatype="html">
+        <source>Sent when a template repository of the Application Store was fetched and verified.</source>
+        <target>Wird gesendet, wenn ein Vorlagen-Repository des Application Stores abgerufen und verifiziert wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-sync_failed-label" datatype="html">
+        <source>Template repository fetch failed</source>
+        <target>Abruf des Vorlagen-Repositorys fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-sync_failed-description" datatype="html">
+        <source>Sent when a template repository could not be fetched or its signature did not verify.</source>
+        <target>Wird gesendet, wenn ein Vorlagen-Repository nicht abgerufen werden konnte oder seine Signatur nicht verifiziert wurde.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

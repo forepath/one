@@ -135,6 +135,10 @@ Jede Freigabe hat einen eigenen Zugriff, `read` (**Nur lesen**) oder `write` (**
 
 Eintragsnamen werden relativ zur Freigabe angegeben (`@` für ihre Wurzel). Vor dem Ändern oder Löschen wird der Eintrag erneut beim Provider gelesen und gegen die Freigabe geprüft.
 
+### Verwaltete Einträge
+
+Einträge, die ein anderes Add-on über die interne Modul-API des DNS Managers anlegt (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), z. B. die Hostnamen von Installationen des [Application Stores](./application-store.md), sind in `billing_dns_owned_records` gekennzeichnet (Freigabe, Eintrags-ID beim Provider, Eigentümer-Modul und Referenz; keine Inhalte). Der Tab zeigt sie mit Schloss und dem Namen des Eigentümers und ohne Bearbeiten oder Löschen; die API lehnt Änderungen mit `403` und `code: DNS_RECORD_OWNED_BY_MODULE` ab, über jede Freigabe, die die Zone abdeckt. Der Eigentümer handelt für den Kunden: Einträge kommen nur in Freigaben, die der Kunde beschreiben darf, das Kontingent gilt, und ein bestehender Eintrag gleichen Namens wird nie übernommen. Wird eine Freigabe zurückgegeben, verschwinden ihre Zeilen mit ihren Einträgen.
+
 ### Sicherheit
 
 - Kunden-Routen setzen voraus, dass das Abonnement dem Aufrufer gehört (sonst 404) und einen aktiven Status hat. Ohne aktives Add-on DNS Manager antworten sie mit 404.

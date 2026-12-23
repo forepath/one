@@ -44,6 +44,7 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **[Update Manager](./update-manager.md)** Paketverwaltungen des Servers: ausstehende Updates, Upgrades, Sperren, automatische Updates und Neustarts
 - **[Network Manager](./network-manager.md)** Firewall-Regeln, Schnittstellen, Adressen, Routen und NAT des Servers mit automatischem Zurücksetzen
 - **[Interconnect](./interconnect.md)** Private Netze über die Server und Geräte eines Kunden: WireGuard-Mesh oder Hub and Spoke, dynamisches Routing, Peering zwischen Kunden
+- **[Application Store](./application-store.md)** Fertige Anwendungen aus signierten Vorlagen-Repositories: erzeugte Geheimnisse, Hostnamen, Ports, Abhängigkeiten, Updates mit Wiederherstellung
 - **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
 - **[Node-Agent](./node-agent.md)** Agent auf bereitgestellten Servern: Skripte und spätere Vorgänge über eine ausgehende, Ende-zu-Ende verschlüsselte Verbindung statt cloud-init und SSH
 - **Skripte** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
@@ -487,6 +488,17 @@ Private Netze über mehrere Services eines Kunden, in einem eigenen Bereich **Ne
 - Externe Geräte mit im Browser erzeugten Schlüsseln (Konfiguration als Download und QR-Code), Pre-Shared Keys nur auf der Durchreise
 - Geordnete Mesh-Richtlinie, angekündigte Subnetze, dynamisches Routing mit FRR (OSPF, BGP, BFD) und Peering zwischen Kunden per Einmal-Einladung
 - Setzt den Network Manager voraus (`requiredModules`, nicht blockierender Beitritt); Webhooks `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` und `interconnect_peering.*`; Scopes `interconnect:*`
+
+### [Application Store](./application-store.md)
+
+Fertige Anwendungen aus signierten Vorlagen-Repositories, als Docker-Compose-Projekte auf den Diensten eines Kunden installiert.
+
+**Wichtigste Funktionen**:
+
+- Store und Installationsassistent: Einstellungen mit erzeugten Geheimnissen, Hostnamen (Hostname des Dienstes, zufällige Adresse, DNS Manager oder eigener), Ports (privat, dieser Server, eine der Adressen des Servers, öffentlich), Abhängigkeiten zwischen Anwendungen und die Docker-Netzwerke des Servers
+- Gemeinsamer Traefik-Ingress pro Dienst mit Let's-Encrypt-Zertifikaten; Updates mit Update-Schritten und automatischer Wiederherstellung
+- Vorlagen pro Ordner versioniert, geprüft über einen mit Ed25519 signierten Index und eine Richtlinienprüfung; der erweiterte Modus öffnet den Editor des Container Managers vorausgefüllt
+- Benötigt den Container Manager; die angelegten Projekte, DNS-Einträge und Firewall-Freigaben sind dort schreibgeschützt; Webhooks `app_installation.*` und `app_repository.*`; Scopes `applications:*`
 
 ### [Service-Metriken](./service-metrics.md)
 

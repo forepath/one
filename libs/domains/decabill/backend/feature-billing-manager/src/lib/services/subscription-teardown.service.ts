@@ -1,5 +1,6 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { SubscriptionStatus } from '../entities/subscription.entity';
@@ -50,6 +51,7 @@ export class SubscriptionTeardownService {
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() private readonly leasedHostnameDns?: LeasedHostnameDnsService,
   ) {}
 
   /**
@@ -167,6 +169,10 @@ export class SubscriptionTeardownService {
         }
       }
 
+      // Labels add-ons leased for the service (e.g. web addresses of applications) and their records; modules
+      // normally clean up in their own teardown, this catches what they left.
+      await this.releaseLeasedLabels(item.id, subscription.id);
+
       // A removed service never fetches its cloud-init payload anymore (never throws).
       await this.scriptDeliveryService?.wipeForItem(item.id);
       // Its node agent is refused from now on, open operations are canceled (never throws).
@@ -238,5 +244,28 @@ export class SubscriptionTeardownService {
     serviceType?: { provider?: string | null; allowedProviders?: string[] | null } | null;
   }): string | null {
     return resolveSubscriptionItemProvider(item);
+  }
+
+  private async releaseLeasedLabels(itemId: string, subscriptionId: string): Promise<void> {
+    let leases: Awaited<ReturnType<HostnameReservationService['listLeases']>> = [];
+
+    try {
+      leases = await this.hostnameReservationService.listLeases(itemId);
+    } catch (error) {
+      this.logger.warn(`Failed to list leased labels of item ${itemId}: ${(error as Error).message}`);
+
+      return;
+    }
+
+    for (const lease of leases) {
+      try {
+        await this.leasedHostnameDns?.unpublish(lease);
+        await this.hostnameReservationService.releaseLease(lease.id);
+      } catch (error) {
+        this.logger.warn(
+          `Failed to release leased label ${lease.hostname} (subscription ${subscriptionId}): ${(error as Error).message}`,
+        );
+      }
+    }
   }
 }

@@ -1,0 +1,11 @@
+@if (url(); as src) {
+  <img [src]="src" alt="" [width]="size()" [height]="size()" class="rounded flex-shrink-0" />
+} @else {
+  <span
+    class="d-inline-flex align-items-center justify-content-center rounded bg-body-tertiary text-body-secondary flex-shrink-0"
+    [style.width.px]="size()"
+    [style.height.px]="size()"
+    aria-hidden="true"
+    ><i class="bi bi-box-seam"></i
+  ></span>
+}

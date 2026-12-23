@@ -158,6 +158,15 @@
               i18n-title="@@featureDnsManager-protected"
               title="Managed by the platform"
             ></i>
+          } @else if (row.owner; as owner) {
+            <fpc-badge
+              size="sm"
+              tone="info"
+              class="ms-2"
+              [title]="ownedTitle(owner)"
+              data-testid="dns-manager-record-owner"
+              ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ owner.label }}</fpc-badge
+            >
           }
         </ng-template>
         <span fpcDataTableEmpty>

@@ -755,6 +755,42 @@ export class BillingEmailPublisher {
     });
   }
 
+  /**
+   * Application Store add-on: an install, update or change of an application failed (SERVICE routing group).
+   * Application, installation and service names only; never values, secrets or host output.
+   */
+  async publishAppInstallationFailed(
+    userId: string,
+    details: { appTitle: string; installationName: string; serviceName: string; operation: string },
+  ): Promise<void> {
+    const eventType = 'app_installation.failed';
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipient(eventType, userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey: 'app-installation-failed',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        appTitle: details.appTitle,
+        installationName: details.installationName,
+        serviceName: details.serviceName,
+        operation: appOperationLabel(details.operation, language),
+      },
+    });
+  }
+
   async publishSubscriptionWithdrawn(subscription: SubscriptionEntity, planName: string): Promise<void> {
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
     const recipient = await this.resolveRecipient('subscription.withdrawn', subscription.userId, profile);
@@ -1459,4 +1495,19 @@ function customerReferenceContext(document: CustomerReferenceSnapshot): { custom
 /** Number and title of a document email. */
 function documentContext(document: DocumentEmailInput['document']): { documentNumber: string; documentTitle: string } {
   return { documentNumber: document.number, documentTitle: document.title };
+}
+
+const APP_OPERATION_LABELS: Record<string, { en: string; de: string }> = {
+  install: { en: 'installation', de: 'Installation' },
+  update: { en: 'update', de: 'Aktualisierung' },
+  reconfigure: { en: 'settings change', de: 'Änderung der Einstellungen' },
+  redeploy: { en: 'redeployment', de: 'Neubereitstellung' },
+  uninstall: { en: 'removal', de: 'Entfernung' },
+};
+
+/** Localized name of an Application Store operation for emails. */
+function appOperationLabel(operation: string, language: string): string {
+  const label = APP_OPERATION_LABELS[operation] ?? APP_OPERATION_LABELS['install']!;
+
+  return language.toLowerCase().startsWith('de') ? label.de : label.en;
 }

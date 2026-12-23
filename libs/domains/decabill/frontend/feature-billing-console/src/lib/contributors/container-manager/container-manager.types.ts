@@ -43,6 +43,7 @@ export interface ContainerManagerContainer {
   networks?: string[];
   ports?: ContainerManagerPort[];
   mounts?: ContainerManagerMount[];
+  owner?: ContainerManagerOwner | null;
 }
 
 export interface ContainerManagerContainersResponse {
@@ -90,6 +91,7 @@ export interface ContainerManagerVolume {
   createdAt: string | null;
   composeProject: string | null;
   containerIds: string[];
+  owner?: ContainerManagerOwner | null;
 }
 
 export interface ContainerManagerNetwork {
@@ -103,6 +105,13 @@ export interface ContainerManagerNetwork {
   gateways: string[];
   composeProject: string | null;
   containerIds: string[];
+  owner?: ContainerManagerOwner | null;
+}
+
+/** Add-on that manages a resource (read-only here; changed in that add-on). */
+export interface ContainerManagerOwner {
+  module: string;
+  label: string;
 }
 
 export interface ContainerManagerComposeProject {
@@ -114,6 +123,7 @@ export interface ContainerManagerComposeProject {
   runningCount: number;
   volumeNames: string[];
   networkIds: string[];
+  owner?: ContainerManagerOwner | null;
 }
 
 export interface ContainerManagerResourcesResponse {
@@ -152,6 +162,9 @@ export interface ContainerManagerComposeFiles {
   composeYaml: string;
   env: string;
   lastDeployedAt: string | null;
+  owner?: ContainerManagerOwner | null;
+  /** Template a detached project was prefilled from (informational). */
+  origin?: string | null;
 }
 
 /** Options of create, update and redeploy. */
@@ -165,4 +178,6 @@ export interface ContainerManagerComposeDeployOptions {
 export interface ContainerManagerComposeSave extends ContainerManagerComposeDeployOptions {
   composeYaml: string;
   env: string;
+  /** Create only: template the project was prefilled from (`application-store:<app>@<version>`). */
+  origin?: string;
 }

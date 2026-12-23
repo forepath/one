@@ -27,10 +27,50 @@ export class ReservedHostnamesRepository {
     return count > 0;
   }
 
-  async create(hostname: string, subscriptionItemId: string): Promise<ReservedHostnameEntity> {
-    const entity = this.repository.create({ hostname, subscriptionItemId });
+  async create(
+    hostname: string,
+    subscriptionItemId: string,
+    owner?: { module: string; ref: string },
+  ): Promise<ReservedHostnameEntity> {
+    const entity = this.repository.create({
+      hostname,
+      subscriptionItemId,
+      ownerModule: owner?.module ?? null,
+      ownerRef: owner?.ref ?? null,
+      dnsZoneId: null,
+      dnsRecordRef: null,
+    });
 
     return await this.repository.save(entity);
+  }
+
+  /** Labels leased by modules for an item (optionally of one owner module / reference). */
+  async findOwnedByItem(
+    subscriptionItemId: string,
+    owner?: { module: string; ref?: string },
+  ): Promise<ReservedHostnameEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('host')
+      .innerJoin('host.subscriptionItem', 'item')
+      .innerJoin('item.subscription', 'sub')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .where('host.subscription_item_id = :subscriptionItemId', { subscriptionItemId })
+      .andWhere('host.owner_module IS NOT NULL')
+      .andWhere('user.tenant_id = :tenantId', { tenantId: getRequiredTenantId() });
+
+    if (owner) qb.andWhere('host.owner_module = :module', { module: owner.module });
+
+    if (owner?.ref) qb.andWhere('host.owner_ref = :ref', { ref: owner.ref });
+
+    return await qb.getMany();
+  }
+
+  async updateDnsRecord(id: string, dnsZoneId: string | null, dnsRecordRef: string | null): Promise<void> {
+    await this.repository.update(id, { dnsZoneId, dnsRecordRef });
+  }
+
+  async deleteById(id: string): Promise<void> {
+    await this.repository.delete(id);
   }
 
   async deleteBySubscriptionItemId(subscriptionItemId: string): Promise<void> {
@@ -48,6 +88,8 @@ export class ReservedHostnamesRepository {
       .innerJoin('item.subscription', 'sub')
       .innerJoin('users', 'user', 'user.id = sub.user_id')
       .where('host.subscription_item_id = :subscriptionItemId', { subscriptionItemId })
+      // The service's own hostname (labels leased by modules have an owner).
+      .andWhere('host.owner_module IS NULL')
       .andWhere('user.tenant_id = :tenantId', { tenantId: getRequiredTenantId() });
 
     return await qb.getOne();

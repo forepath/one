@@ -176,6 +176,7 @@ import { DnsZoneGrantsRepository } from './dns/repositories/dns-zone-grants.repo
 import { DnsZonesRepository } from './dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from './dns/repositories/service-plan-dns-zones.repository';
 import { DnsZonesService } from './dns/services/dns-zones.service';
+import { LeasedHostnameDnsService } from './dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
 import { DOCUMENT_CONTROLLERS, DOCUMENT_PROVIDERS } from './documents/documents.providers';
 import { DocumentBuildingBlockVersionEntity } from './documents/entities/document-building-block-version.entity';
@@ -1077,6 +1078,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     },
     DnsZonesService,
     ServiceHostnameDnsService,
+    LeasedHostnameDnsService,
     NodeAgentsRepository,
     NodeActionsRepository,
     NodeAgentServerKeysRepository,

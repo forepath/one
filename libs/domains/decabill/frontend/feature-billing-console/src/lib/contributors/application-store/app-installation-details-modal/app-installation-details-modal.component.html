@@ -1,0 +1,73 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title()" data-testid="app-installation-details">
+  @if (current(); as row) {
+    <div class="d-flex flex-column gap-3">
+      @if (error(); as message) {
+        <fpc-alert class="mb-0" variant="danger" [message]="message" />
+      }
+      @if (row.statusMessage) {
+        <fpc-alert
+          class="mb-0"
+          [variant]="row.status === 'failed' ? 'danger' : 'warning'"
+          [message]="row.statusMessage"
+        />
+      }
+      @if (row.takedownReason) {
+        <fpc-alert class="mb-0" variant="danger" [message]="row.takedownReason" />
+      }
+      <fpc-item-card [title]="t.overview">
+        <div class="mb-2">
+          <fpc-badge size="sm" [tone]="statusTone(row.status)">{{ statusLabels[row.status] }}</fpc-badge>
+        </div>
+        <fpc-key-value-list [items]="facts()" [columns]="2" />
+        <p class="small text-body-secondary mb-0 mt-2">{{ t.managedHint }}</p>
+      </fpc-item-card>
+      @if (values().length > 0) {
+        <fpc-item-card [title]="t.values">
+          <fpc-key-value-list [items]="values()" data-testid="app-installation-values" />
+        </fpc-item-card>
+      }
+      @if (outputs().length > 0) {
+        <fpc-item-card [title]="t.outputs">
+          <fpc-key-value-list [items]="outputs()" data-testid="app-installation-outputs" />
+        </fpc-item-card>
+      }
+      <fpc-item-card [title]="t.history">
+        @if (history().length === 0) {
+          <span class="small text-body-secondary">{{ t.noHistory }}</span>
+        } @else {
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-2" data-testid="app-installation-history">
+            @for (operation of history(); track operation.id) {
+              <li>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-medium">{{ operations[operation.kind] }}</span>
+                  <fpc-badge
+                    size="sm"
+                    [tone]="
+                      operation.status === 'succeeded' ? 'success' : operation.status === 'failed' ? 'danger' : 'info'
+                    "
+                    >{{ opStatus(operation.status) }}</fpc-badge
+                  >
+                  <small class="text-body-secondary ms-auto">{{ operation.queuedAt | date: 'short' }}</small>
+                </div>
+                @if (operation.error) {
+                  <small class="d-block text-danger">{{ operation.error }}</small>
+                }
+                @if (operation.log) {
+                  <pre class="small bg-body-tertiary rounded p-2 mb-0 mt-1 text-wrap">{{ operation.log }}</pre>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </fpc-item-card>
+    </div>
+  }
+  <ng-container *fpcModalFooter>
+    @if (!revealed() && (values().length > 0 || outputs().length > 0)) {
+      <fpc-button variant="secondary" (clicked)="reveal()" data-testid="app-installation-reveal">
+        <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ t.reveal }}
+      </fpc-button>
+    }
+    <fpc-button variant="primary" (clicked)="open.set(false)">{{ t.close }}</fpc-button>
+  </ng-container>
+</fpc-modal>

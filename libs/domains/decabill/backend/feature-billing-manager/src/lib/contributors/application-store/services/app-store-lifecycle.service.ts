@@ -1,0 +1,141 @@
+import { Injectable, Logger, Optional } from '@nestjs/common';
+
+import type { AddonGuardContext, AddonGuardResult } from '../../../services/addon-module-registry.service';
+import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
+import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
+import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
+import { APP_STORE_ERROR_CODES, APP_STORE_MODULE_KEY } from '../constants/application-store.constants';
+import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
+
+import { AppStoreOperationsService } from './app-store-operations.service';
+import { AppStorePlannerService } from './app-store-planner.service';
+import { AppStoreSyncService } from './app-store-sync.service';
+
+/**
+ * Add-on lifecycle of the Application Store: activation starts a repository sync (nothing on the host: the Container
+ * Manager brings Docker); removing the add-on is refused while applications are installed (the shared ingress alone
+ * is removed with it); subscription teardown only drops database rows (the server goes away).
+ */
+@Injectable()
+export class AppStoreLifecycleService {
+  private readonly logger = new Logger(AppStoreLifecycleService.name);
+
+  constructor(
+    private readonly installations: AppStoreInstallationsRepository,
+    private readonly sync: AppStoreSyncService,
+    private readonly runner: AppStoreOperationsService,
+    private readonly containerManager: ContainerManagerModuleApi,
+    private readonly planner: AppStorePlannerService,
+    @Optional() private readonly dnsApi?: DnsManagerModuleApi,
+    @Optional() private readonly networkApi?: NetworkManagerModuleApi,
+  ) {}
+
+  async provision(): Promise<void> {
+    void this.sync
+      .syncDue()
+      .catch((error: unknown) =>
+        this.logger.warn(`Repository sync after activation failed: ${(error as Error).message}`),
+      );
+  }
+
+  async canDeactivate(ctx: AddonGuardContext): Promise<AddonGuardResult> {
+    if (!ctx.subscriptionId) return { allowed: true };
+
+    const apps = (await this.installations.findBySubscription(ctx.subscriptionId)).filter(
+      (installation) =>
+        installation.role === 'app' &&
+        (!ctx.subscriptionItemId || installation.subscriptionItemId === ctx.subscriptionItemId),
+    );
+
+    return apps.length === 0
+      ? { allowed: true }
+      : {
+          allowed: false,
+          code: APP_STORE_ERROR_CODES.dependencyInUse,
+          message: `Remove the installed applications first (${apps
+            .slice(0, 5)
+            .map((installation) => installation.name)
+            .join(', ')})`,
+        };
+  }
+
+  async teardown(params: {
+    subscriptionId: string;
+    itemId?: string;
+    reason?: 'deactivation' | 'subscription-teardown';
+  }): Promise<void> {
+    const rows = (await this.installations.findBySubscription(params.subscriptionId)).filter(
+      (installation) => !params.itemId || installation.subscriptionItemId === params.itemId,
+    );
+    const itemIds = [...new Set(rows.map((row) => row.subscriptionItemId))];
+
+    if (params.reason === 'deactivation') {
+      // Only the shared ingress can be left (the guard refuses while apps exist): remove it from the host.
+      for (const row of rows) {
+        try {
+          const target = await this.containerManager.target(row.subscriptionId, row.subscriptionItemId);
+
+          await this.containerManager.removeOwned(
+            target,
+            { module: APP_STORE_MODULE_KEY, ref: row.id },
+            row.project,
+            {},
+          );
+          await this.networkApi
+            ?.removeOwned(
+              { subscriptionId: row.subscriptionId, itemId: row.subscriptionItemId },
+              APP_STORE_MODULE_KEY,
+              row.id,
+            )
+            .catch(() => undefined);
+        } catch (error) {
+          this.logger.warn(`Removing ${row.project} on deactivation failed: ${(error as Error).message}`);
+        }
+      }
+    }
+
+    // Random web addresses: their records live at the DNS provider, not on the server.
+    for (const row of rows) {
+      await this.planner
+        .releaseLeases(row.subscriptionItemId, row.id)
+        .catch((error: unknown) =>
+          this.logger.warn(`Releasing the addresses of ${row.project} failed: ${(error as Error).message}`),
+        );
+    }
+
+    for (const itemId of itemIds) {
+      await this.containerManager.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
+      await this.dnsApi?.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
+
+      if (params.reason === 'subscription-teardown') {
+        await this.networkApi
+          ?.deleteOwnedRows({ subscriptionId: params.subscriptionId, itemId }, APP_STORE_MODULE_KEY)
+          .catch(() => undefined);
+      }
+
+      await this.installations.deleteByItem(itemId);
+    }
+  }
+
+  async summary(itemId: string): Promise<Record<string, unknown>> {
+    const rows = (await this.installations.findByItem(itemId)).filter((row) => row.role === 'app');
+
+    return {
+      installations: rows.length,
+      running: rows.filter((row) => row.status === 'running').length,
+      attention: rows.filter((row) => ['failed', 'degraded', 'stopped'].includes(row.status)).length,
+      updatesPending: 0,
+    };
+  }
+
+  /** Collect job: refreshes the container status of settled installations. */
+  async collectTenant(): Promise<void> {
+    for (const row of await this.installations.findByStatuses(['running', 'degraded', 'stopped'])) {
+      await this.runner
+        .refreshStatus(row)
+        .catch((error: unknown) =>
+          this.logger.debug(`Status of ${row.project} not collected: ${(error as Error).message}`),
+        );
+    }
+  }
+}

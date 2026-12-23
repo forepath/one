@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-22T20:07:40.637Z",
+  "generatedAt": "2026-12-23T09:59:24.633Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1348,6 +1348,29 @@
           "build"
         ],
         "domain": "shared",
+        "context": "shared",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:decabill-shared-util-app-store",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-shared-util-app-store",
+        "root": "libs/domains/decabill/shared/util-app-store",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:shared",
+          "type:util"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test",
+          "build"
+        ],
+        "domain": "decabill",
         "context": "shared",
         "featureGroup": "util"
       }
@@ -3387,6 +3410,14 @@
       "attrs": {
         "name": "xmlbuilder2",
         "version": "4.0.3"
+      }
+    },
+    {
+      "id": "package:yaml",
+      "type": "package",
+      "attrs": {
+        "name": "yaml",
+        "version": "2.9.1"
       }
     },
     {
@@ -8611,6 +8642,24 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/application-store/application-store.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/application-store/application-store.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-feature-billing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/compose-draft-handoff.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/compose-draft-handoff.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-feature-billing-console"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager.service.ts",
       "type": "service",
       "attrs": {
@@ -9838,6 +9887,231 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store-service.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store-service.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/app-store-controller.utils.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/app-store-controller.utils.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store-service.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store-service.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/dto/application-store.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/dto/application-store.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-installation.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-installation.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-operation.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-operation.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-repository.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-repository.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-template-version.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-template-version.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-operations.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-operations.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-repositories.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-repositories.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-template-versions.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-template-versions.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-events.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-events.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-git.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-git.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-operations.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-operations.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "type": "module",
       "attrs": {
@@ -9973,6 +10247,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager.service.ts",
       "type": "service",
       "attrs": {
@@ -10063,10 +10346,37 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/entities/dns-owned-record.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/entities/dns-owned-record.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
       "type": "repository",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-owned-records.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-owned-records.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -11291,6 +11601,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -19768,6 +20087,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/shared/util-app-store/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/shared/util-app-store/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-shared-util-app-store"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/frontend/feature-auth/README.md",
       "type": "readme",
       "attrs": {
@@ -21310,6 +21638,20 @@
         "memberFiles": [
           "antivirus-threat-detected.template.html",
           "antivirus-threat-detected.template.txt"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/app-installation-failed",
+      "type": "email",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/app-installation-failed",
+        "languageOrKind": "template",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "templateName": "app-installation-failed",
+        "memberFiles": [
+          "app-installation-failed.template.html",
+          "app-installation-failed.template.txt"
         ]
       }
     },
@@ -23316,6 +23658,14 @@
       }
     },
     {
+      "id": "file:docs/decabill/de/features/application-store.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/de/features/application-store.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/decabill/de/features/application-updates.md",
       "type": "doc",
       "attrs": {
@@ -24120,6 +24470,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/en/features/antivirus.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/en/features/application-store.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/en/features/application-store.md",
         "languageOrKind": "md"
       }
     },
@@ -40469,6 +40827,402 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+        "operationId": "appStoreGetServiceOverview",
+        "summary": "Applications tab of a service",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+        "operationId": "appStoreHostOptions",
+        "summary": "Addresses, Docker networks and a free name for installations",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+        "operationId": "appStoreInstall",
+        "summary": "Install an application",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+        "operationId": "appStorePreviewInstallation",
+        "summary": "Render an installation (advanced mode)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+        "operationId": "appStoreGetInstallation",
+        "summary": "Installation",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+        "operationId": "appStoreChangeInstallation",
+        "summary": "Change an installation",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+        "operationId": "appStoreRevealInstallation",
+        "summary": "Installation with secrets",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+        "operationId": "appStoreListInstallationOperations",
+        "summary": "Operation history",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+        "operationId": "appStoreUpdateInstallation",
+        "summary": "Update to a newer version",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+        "operationId": "appStoreRedeployInstallation",
+        "summary": "Redeploy",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+        "operationId": "appStoreRemoveInstallation",
+        "summary": "Remove an installation",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+        "operationId": "appStoreAdminGetServiceOverview",
+        "summary": "Applications tab of a service",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+        "operationId": "adminAppStoreHostOptions",
+        "summary": "Addresses, Docker networks and a free name for installations",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+        "operationId": "appStoreAdminInstall",
+        "summary": "Install an application",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+        "operationId": "appStoreAdminPreviewInstallation",
+        "summary": "Render an installation (advanced mode)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+        "operationId": "appStoreAdminGetInstallation",
+        "summary": "Installation",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+        "operationId": "appStoreAdminChangeInstallation",
+        "summary": "Change an installation",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+        "operationId": "appStoreAdminRevealInstallation",
+        "summary": "Installation with secrets",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+        "operationId": "appStoreAdminListInstallationOperations",
+        "summary": "Operation history",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+        "operationId": "appStoreAdminUpdateInstallation",
+        "summary": "Update to a newer version",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+        "operationId": "appStoreAdminRedeployInstallation",
+        "summary": "Redeploy",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+        "operationId": "appStoreAdminRemoveInstallation",
+        "summary": "Remove an installation",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/contributor/addon/application-store/catalog",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/contributor/addon/application-store/catalog",
+        "operationId": "appStoreListCatalog",
+        "summary": "Store catalog",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+        "operationId": "appStoreGetAppIcon",
+        "summary": "Application icon",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+        "operationId": "appStoreGetTemplate",
+        "summary": "Template version",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/contributor/addon/application-store/installations",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/contributor/addon/application-store/installations",
+        "operationId": "appStoreListInstallations",
+        "summary": "Installations",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/catalog",
+        "operationId": "appStoreAdminListCatalog",
+        "summary": "Store catalog",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+        "operationId": "appStoreAdminGetAppIcon",
+        "summary": "Application icon",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+        "operationId": "appStoreAdminGetTemplate",
+        "summary": "Template version",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/installations",
+        "operationId": "appStoreAdminListInstallations",
+        "summary": "Installations",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/contributor/addon/application-store/targets",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/contributor/addon/application-store/targets",
+        "operationId": "appStoreListTargets",
+        "summary": "Install targets",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/repositories",
+        "operationId": "appStoreAdminListRepositories",
+        "summary": "Template repositories",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/repositories",
+        "operationId": "appStoreAdminCreateRepository",
+        "summary": "Add a repository",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+        "operationId": "appStoreAdminChangeRepository",
+        "summary": "Change a repository",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+        "operationId": "appStoreAdminDeleteRepository",
+        "summary": "Remove a repository",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
+        "operationId": "appStoreAdminSyncRepository",
+        "summary": "Fetch a repository now",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.created",
       "type": "webhook-event",
       "attrs": {
@@ -40842,6 +41596,69 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "antivirus_threat.detected",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:app_installation.failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "app_installation.failed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:app_installation.installed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "app_installation.installed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:app_installation.taken_down",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "app_installation.taken_down",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:app_installation.uninstalled",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "app_installation.uninstalled",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:app_installation.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "app_installation.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:app_repository.sync_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "app_repository.sync_failed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:app_repository.synced",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "app_repository.synced",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -57435,6 +58252,86 @@
       }
     },
     {
+      "id": "concept:decabill-application-store",
+      "type": "concept",
+      "attrs": {
+        "title": "Application Store",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "application-store",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-berblick",
+      "type": "concept",
+      "attrs": {
+        "title": "Überblick",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "berblick",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-ablauf",
+      "type": "concept",
+      "attrs": {
+        "title": "Ablauf",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "ablauf",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-vorlagen-repositories",
+      "type": "concept",
+      "attrs": {
+        "title": "Vorlagen-Repositories",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "vorlagen-repositories",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-einstellungen",
+      "type": "concept",
+      "attrs": {
+        "title": "Einstellungen",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "einstellungen",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-api-scopes-und-ereignisse",
+      "type": "concept",
+      "attrs": {
+        "title": "API, Scopes und Ereignisse",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "api-scopes-und-ereignisse",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-daten-und-geheimnisse",
+      "type": "concept",
+      "attrs": {
+        "title": "Daten und Geheimnisse",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "daten-und-geheimnisse",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-verh-ltnis-zu-den-integrierten-stacks",
+      "type": "concept",
+      "attrs": {
+        "title": "Verhältnis zu den integrierten Stacks",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "verh-ltnis-zu-den-integrierten-stacks",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-anwendungsupdates-decabill",
       "type": "concept",
       "attrs": {
@@ -58821,16 +59718,6 @@
         "title": "Add-on DNS Manager",
         "docPath": "docs/decabill/de/features/dns-manager.md",
         "sectionAnchor": "add-on-dns-manager",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-einstellungen",
-      "type": "concept",
-      "attrs": {
-        "title": "Einstellungen",
-        "docPath": "docs/decabill/de/features/dns-manager.md",
-        "sectionAnchor": "einstellungen",
         "domain": "decabill"
       }
     },
@@ -60975,16 +61862,6 @@
       }
     },
     {
-      "id": "concept:decabill-ablauf",
-      "type": "concept",
-      "attrs": {
-        "title": "Ablauf",
-        "docPath": "docs/decabill/de/features/public-withdrawal.md",
-        "sectionAnchor": "ablauf",
-        "domain": "decabill"
-      }
-    },
-    {
       "id": "concept:decabill-sitzung-fortsetzen",
       "type": "concept",
       "attrs": {
@@ -61371,16 +62248,6 @@
         "title": "Echtzeit",
         "docPath": "docs/decabill/de/features/service-details.md",
         "sectionAnchor": "echtzeit",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-berblick",
-      "type": "concept",
-      "attrs": {
-        "title": "Überblick",
-        "docPath": "docs/decabill/de/features/service-metrics.md",
-        "sectionAnchor": "berblick",
         "domain": "decabill"
       }
     },
@@ -64915,6 +65782,66 @@
       }
     },
     {
+      "id": "concept:decabill-how-it-works",
+      "type": "concept",
+      "attrs": {
+        "title": "How it works",
+        "docPath": "docs/decabill/en/features/application-store.md",
+        "sectionAnchor": "how-it-works",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-template-repositories",
+      "type": "concept",
+      "attrs": {
+        "title": "Template repositories",
+        "docPath": "docs/decabill/en/features/application-store.md",
+        "sectionAnchor": "template-repositories",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-settings",
+      "type": "concept",
+      "attrs": {
+        "title": "Settings",
+        "docPath": "docs/decabill/en/features/application-store.md",
+        "sectionAnchor": "settings",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-api-scopes-and-events",
+      "type": "concept",
+      "attrs": {
+        "title": "API, scopes and events",
+        "docPath": "docs/decabill/en/features/application-store.md",
+        "sectionAnchor": "api-scopes-and-events",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-data-and-secrets",
+      "type": "concept",
+      "attrs": {
+        "title": "Data and secrets",
+        "docPath": "docs/decabill/en/features/application-store.md",
+        "sectionAnchor": "data-and-secrets",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-relation-to-the-integrated-stacks",
+      "type": "concept",
+      "attrs": {
+        "title": "Relation to the integrated stacks",
+        "docPath": "docs/decabill/en/features/application-store.md",
+        "sectionAnchor": "relation-to-the-integrated-stacks",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-application-updates-decabill",
       "type": "concept",
       "attrs": {
@@ -66115,16 +67042,6 @@
       }
     },
     {
-      "id": "concept:decabill-settings",
-      "type": "concept",
-      "attrs": {
-        "title": "Settings",
-        "docPath": "docs/decabill/en/features/dns-manager.md",
-        "sectionAnchor": "settings",
-        "domain": "decabill"
-      }
-    },
-    {
       "id": "concept:decabill-document-branding",
       "type": "concept",
       "attrs": {
@@ -66881,16 +67798,6 @@
         "title": "Multi-tenant views",
         "docPath": "docs/decabill/en/features/file-explorer.md",
         "sectionAnchor": "multi-tenant-views",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-how-it-works",
-      "type": "concept",
-      "attrs": {
-        "title": "How it works",
-        "docPath": "docs/decabill/en/features/interconnect.md",
-        "sectionAnchor": "how-it-works",
         "domain": "decabill"
       }
     },
@@ -70638,6 +71545,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:decabill-shared-util-app-store",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-backend-util-queue",
       "type": "depends_on"
     },
@@ -73124,6 +74036,16 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "package:xmlbuilder2",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:yaml",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:zod",
       "type": "depends_on"
     },
     {
@@ -77073,6 +77995,16 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/application-store/application-store.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/compose-draft-handoff.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager.service.ts",
       "type": "contains"
     },
@@ -77728,6 +78660,131 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store-service.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/app-store-controller.utils.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store-service.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/dto/application-store.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-installation.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-operation.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-repository.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/entities/app-store-template-version.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-operations.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-repositories.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-template-versions.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-events.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-git.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-operations.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "type": "contains"
     },
@@ -77803,6 +78860,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager.service.ts",
       "type": "contains"
     },
@@ -77853,7 +78915,22 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/entities/dns-owned-record.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-owned-records.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
       "type": "contains"
     },
     {
@@ -78534,6 +79611,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
       "type": "contains"
     },
     {
@@ -83212,6 +84294,11 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-shared-util-app-store",
+      "to": "file:libs/domains/decabill/shared/util-app-store/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:identity-frontend-feature-auth",
       "to": "file:libs/domains/identity/frontend/feature-auth/README.md",
       "type": "contains"
@@ -84054,6 +85141,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/antivirus-threat-detected",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/app-installation-failed",
       "type": "contains"
     },
     {
@@ -91887,6 +92979,186 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/installations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/targets",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
+      "type": "contains"
+    },
+    {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:accounting.account.created",
       "type": "contains"
@@ -92094,6 +93366,41 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:antivirus_threat.detected",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:app_installation.failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:app_installation.installed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:app_installation.taken_down",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:app_installation.uninstalled",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:app_installation.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:app_repository.sync_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:app_repository.synced",
       "type": "contains"
     },
     {
@@ -103867,6 +105174,51 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-application-store",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-berblick",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-ablauf",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-vorlagen-repositories",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-einstellungen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-api-scopes-und-ereignisse",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-daten-und-geheimnisse",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-sicherheit",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-verh-ltnis-zu-den-integrierten-stacks",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/decabill/de/features/application-updates.md",
       "to": "concept:decabill-anwendungsupdates-decabill",
       "type": "contains"
@@ -109499,6 +110851,51 @@
     {
       "from": "file:docs/decabill/en/features/antivirus.md",
       "to": "concept:decabill-related",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-application-store",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-overview",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-how-it-works",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-template-repositories",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-settings",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-api-scopes-and-events",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-data-and-secrets",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-security",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-relation-to-the-integrated-stacks",
       "type": "contains"
     },
     {
@@ -117822,6 +119219,146 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/targets",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/targets",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/interconnect/controllers/admin-interconnect.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/contributor/addon/interconnect/services",
       "type": "implements"
@@ -124434,6 +125971,161 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/interconnect/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
       "type": "implements"
     },
     {
@@ -125227,6 +126919,61 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters/history",
       "type": "implements"
@@ -125714,6 +127461,61 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/interconnect/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
       "type": "implements"
     },
     {
@@ -128894,6 +130696,106 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/interconnect/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
       "type": "implements"
     },
     {
@@ -130934,6 +132836,116 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/interconnect/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:PUT:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PUT:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/subscriptions.controller.ts",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
       "type": "implements"
     },
     {
@@ -135012,6 +137024,106 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters/history",
       "type": "implements"
@@ -138189,6 +140301,106 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/interconnect/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
       "type": "implements"
     },
     {
@@ -142019,6 +144231,106 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/interconnect/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/host-options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/reveal",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/update",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/redeploy",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store/installations/{installationId}/remove",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog/{repositoryId}/{app}/versions/{version}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/installations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
       "type": "implements"
     },
     {
@@ -148292,6 +150604,231 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store-service.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-repositories.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store-service.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zones.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-repositories.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-template-versions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/network-manager/services/network-manager-module-api.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-operations.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-operations.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-operations.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/network-manager/services/network-manager-module-api.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/hostname-reservation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-repositories.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-template-versions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-git.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-events.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/controllers/admin-container-manager.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager.service.ts",
       "type": "injects"
@@ -148357,6 +150894,16 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-compose.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -148407,6 +150954,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/repositories/container-compose-projects.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digital-ocean-catalog.service.ts",
       "to": "file:libs/domains/shared/backend/util-redis-cache/src/lib/redis-cache.service.ts",
       "type": "injects"
@@ -148423,6 +150975,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/dns-manager.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
       "type": "injects"
     },
@@ -148474,6 +151031,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-owned-records.repository.ts",
       "type": "injects"
     },
     {
@@ -150004,6 +152566,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zones.repository.ts",
       "type": "injects"
     },
     {
@@ -155742,6 +158309,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-withdrawal.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -160118,6 +162690,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/repositories/node-agents.repository.ts",
       "type": "provides"
     },
@@ -161962,6 +164539,156 @@
       "type": "provides"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store-service.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store-service.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-addons.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zones.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zone-grants.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/reserved-hostnames.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/hostname-reservation.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/leased-hostname-dns.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/billing-audit-logs.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-repositories.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-template-versions.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-installations.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/repositories/app-store-operations.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-access.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-git.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-events.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-sync.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-catalog.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-host-options.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-planner.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-operations.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-installations.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/application-store.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/services/app-store-lifecycle.service.ts",
+      "type": "provides"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
       "type": "provides"
@@ -162087,6 +164814,11 @@
       "type": "provides"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/container-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-module-api.service.ts",
+      "type": "provides"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digital-ocean.contributor.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digitalocean-provisioning.service.ts",
       "type": "provides"
@@ -162158,12 +164890,22 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-owned-records.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
       "type": "provides"
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager-module-api.service.ts",
       "type": "provides"
     },
     {
@@ -172757,6 +175499,71 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-ablauf",
+      "to": "api:HTTP:GET:/admin/billing/supplier-invoices",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ablauf",
+      "to": "api:HTTP:POST:/admin/billing/supplier-invoices",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ablauf",
+      "to": "api:HTTP:POST:/admin/billing/supplier-invoices/parse-document",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ablauf",
+      "to": "api:HTTP:GET:/admin/billing/supplier-invoices/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ablauf",
+      "to": "api:HTTP:POST:/admin/billing/supplier-invoices/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ablauf",
+      "to": "api:HTTP:DELETE:/admin/billing/supplier-invoices/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ablauf",
+      "to": "api:HTTP:POST:/admin/billing/supplier-invoices/{id}/issue",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-zugriff-nur-f-r-admins",
       "to": "api:HTTP:GET:/admin/billing/updates",
       "type": "documents"
@@ -176439,41 +179246,6 @@
     {
       "from": "concept:decabill-ffentlicher-gesetzlicher-widerruf",
       "to": "api:HTTP:POST:/article-orders/{id}/withdraw",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-ablauf",
-      "to": "api:HTTP:GET:/admin/billing/supplier-invoices",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-ablauf",
-      "to": "api:HTTP:POST:/admin/billing/supplier-invoices",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-ablauf",
-      "to": "api:HTTP:POST:/admin/billing/supplier-invoices/parse-document",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-ablauf",
-      "to": "api:HTTP:GET:/admin/billing/supplier-invoices/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-ablauf",
-      "to": "api:HTTP:POST:/admin/billing/supplier-invoices/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-ablauf",
-      "to": "api:HTTP:DELETE:/admin/billing/supplier-invoices/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-ablauf",
-      "to": "api:HTTP:POST:/admin/billing/supplier-invoices/{id}/issue",
       "type": "documents"
     },
     {
@@ -180392,6 +183164,51 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-how-it-works",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-how-it-works",
+      "to": "api:HTTP:POST:/contributor/addon/interconnect/peerings/accept",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-how-it-works",
+      "to": "api:HTTP:GET:/config",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "api:HTTP:GET:/subscriptions/{subscriptionId}/items/{itemId}/application-store",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-application-updates-decabill",
       "to": "api:HTTP:POST:/auth/login",
       "type": "documents"
@@ -182539,21 +185356,6 @@
     {
       "from": "concept:decabill-authenticity-verify",
       "to": "api:HTTP:GET:/documents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-how-it-works",
-      "to": "api:HTTP:POST:/auth/register",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-how-it-works",
-      "to": "api:HTTP:POST:/contributor/addon/interconnect/peerings/accept",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-how-it-works",
-      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -187152,6 +189954,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:decabill-shared-util-app-store",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-shared-util-app-store",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-shared-util-app-store",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:identity-frontend-feature-auth",
       "to": "domain:identity",
       "type": "belongs_to"
@@ -188652,6 +191469,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "file:docs/decabill/de/features/application-updates.md",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -189153,6 +191975,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/antivirus.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -195642,6 +198469,46 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-application-store",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-berblick",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-ablauf",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-vorlagen-repositories",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-einstellungen",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-daten-und-geheimnisse",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-verh-ltnis-zu-den-integrierten-stacks",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-anwendungsupdates-decabill",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -196333,11 +199200,6 @@
     },
     {
       "from": "concept:decabill-add-on-dns-manager",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-einstellungen",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -197412,11 +200274,6 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-ablauf",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
       "from": "concept:decabill-sitzung-fortsetzen",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -197608,11 +200465,6 @@
     },
     {
       "from": "concept:decabill-echtzeit",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-berblick",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -199382,6 +202234,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-how-it-works",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-template-repositories",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-settings",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-data-and-secrets",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-relation-to-the-integrated-stacks",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-application-updates-decabill",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -199982,11 +202864,6 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-settings",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
       "from": "concept:decabill-document-branding",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -200363,11 +203240,6 @@
     },
     {
       "from": "concept:decabill-multi-tenant-views",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-how-it-works",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

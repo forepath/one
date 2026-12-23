@@ -1,0 +1,19 @@
+{
+  "name": "decabill-shared-util-app-store",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/shared/util-app-store/src",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:shared", "type:util"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/shared/util-app-store",
+        "main": "libs/domains/decabill/shared/util-app-store/src/index.ts",
+        "tsConfig": "libs/domains/decabill/shared/util-app-store/tsconfig.lib.json",
+        "assets": ["libs/domains/decabill/shared/util-app-store/*.md"]
+      }
+    }
+  }
+}
