@@ -1,9 +1,11 @@
+import { CONTAINER_OWNER_LABEL, CONTAINER_OWNER_MODULE_PATTERN } from '../constants/container-manager.constants';
 import type {
   ContainerManagerComposeProjectDto,
   ContainerManagerContainerDto,
   ContainerManagerImageDto,
   ContainerManagerMountDto,
   ContainerManagerNetworkDto,
+  ContainerManagerOwnerDto,
   ContainerManagerPortDto,
   ContainerManagerResourcesResponseDto,
   ContainerManagerResourceStatsDto,
@@ -177,6 +179,19 @@ function labelsOf(value: unknown): Record<string, string> {
   return result;
 }
 
+/** Display label of an owner module (defaults to the module key). */
+export type ContainerOwnerLabelResolver = (module: string) => string;
+
+/** Owner from the ownership label of a container, volume or network (null when absent or malformed). */
+export function ownerFromLabels(
+  labels: Record<string, string>,
+  resolveLabel: ContainerOwnerLabelResolver = (module) => module,
+): ContainerManagerOwnerDto | null {
+  const module = labels[CONTAINER_OWNER_LABEL]?.trim() ?? '';
+
+  return CONTAINER_OWNER_MODULE_PATTERN.test(module) ? { module, label: resolveLabel(module) } : null;
+}
+
 function mapPorts(value: unknown): ContainerManagerPortDto[] {
   const ports: ContainerManagerPortDto[] = [];
 
@@ -223,7 +238,11 @@ function mapMounts(value: unknown): ContainerManagerMountDto[] {
 }
 
 /** Builds the full resource listing from the command output (pure; exported for tests). */
-export function buildResourcesResponse(raw: string, collectedAt: string): ContainerManagerResourcesResponseDto {
+export function buildResourcesResponse(
+  raw: string,
+  collectedAt: string,
+  resolveOwnerLabel?: ContainerOwnerLabelResolver,
+): ContainerManagerResourcesResponseDto {
   const sections = splitResourceSections(raw);
   const psByName = new Map<string, Record<string, unknown>>();
 
@@ -267,6 +286,7 @@ export function buildResourcesResponse(raw: string, collectedAt: string): Contai
       ports: mapPorts(networkSettings['Ports']),
       mounts: mapMounts(inspected['Mounts']),
       stats: statsByName.get(name) ?? null,
+      owner: ownerFromLabels(labels, resolveOwnerLabel),
     };
   });
   const containersByImage = new Map<string, string[]>();
@@ -319,14 +339,17 @@ export function buildResourcesResponse(raw: string, collectedAt: string): Contai
 
     if (!name) return [];
 
+    const labels = labelsOf(inspected['Labels']);
+
     return [
       {
         name,
         driver: str(inspected['Driver']) ?? 'local',
         mountpoint: str(inspected['Mountpoint']),
         createdAt: str(inspected['CreatedAt']),
-        composeProject: labelsOf(inspected['Labels'])[COMPOSE_PROJECT_LABEL] ?? null,
+        composeProject: labels[COMPOSE_PROJECT_LABEL] ?? null,
         containerIds: containersByVolume.get(name) ?? [],
+        owner: ownerFromLabels(labels, resolveOwnerLabel),
       },
     ];
   });
@@ -337,6 +360,7 @@ export function buildResourcesResponse(raw: string, collectedAt: string): Contai
 
     if (!id || !name) return [];
 
+    const labels = labelsOf(inspected['Labels']);
     const ipamConfig = Array.isArray(record(inspected['IPAM'])['Config'])
       ? (record(inspected['IPAM'])['Config'] as unknown[]).map(record)
       : [];
@@ -351,10 +375,11 @@ export function buildResourcesResponse(raw: string, collectedAt: string): Contai
         builtin: BUILTIN_NETWORKS.has(name),
         subnets: ipamConfig.map((config) => str(config['Subnet'])).filter((value): value is string => !!value),
         gateways: ipamConfig.map((config) => str(config['Gateway'])).filter((value): value is string => !!value),
-        composeProject: labelsOf(inspected['Labels'])[COMPOSE_PROJECT_LABEL] ?? null,
+        composeProject: labels[COMPOSE_PROJECT_LABEL] ?? null,
         containerIds: Object.keys(record(inspected['Containers'])).filter((containerId) =>
           containerIdSet.has(containerId),
         ),
+        owner: ownerFromLabels(labels, resolveOwnerLabel),
       },
     ];
   });
@@ -393,6 +418,7 @@ function buildComposeProjects(
         runningCount: 0,
         volumeNames: [],
         networkIds: [],
+        owner: null,
       };
       projects.set(name, entry);
     }
@@ -409,6 +435,7 @@ function buildComposeProjects(
     entry.containerIds.push(container.id);
     entry.runningCount += container.state === 'running' ? 1 : 0;
     entry.workingDir ??= labels[COMPOSE_WORKING_DIR_LABEL] ?? null;
+    entry.owner ??= container.owner ?? null;
 
     if (container.composeService && !entry.services.includes(container.composeService)) {
       entry.services.push(container.composeService);
@@ -420,11 +447,21 @@ function buildComposeProjects(
   }
 
   for (const volume of volumes) {
-    if (volume.composeProject) project(volume.composeProject).volumeNames.push(volume.name);
+    if (!volume.composeProject) continue;
+
+    const entry = project(volume.composeProject);
+
+    entry.volumeNames.push(volume.name);
+    entry.owner ??= volume.owner;
   }
 
   for (const network of networks) {
-    if (network.composeProject) project(network.composeProject).networkIds.push(network.id);
+    if (!network.composeProject) continue;
+
+    const entry = project(network.composeProject);
+
+    entry.networkIds.push(network.id);
+    entry.owner ??= network.owner;
   }
 
   return [...projects.values()]

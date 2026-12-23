@@ -13701,6 +13701,54 @@
       <trans-unit id="webhookEvent-interconnect_peering-revoked-description" datatype="html">
         <source>Sent to both network owners when a peering is revoked.</source>
       </trans-unit>
+      <trans-unit id="identityPatScope-applications-label" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-applications-description" datatype="html">
+        <source>Applications of services installed from the Application Store, the catalog and template repositories (Application Store add-on)</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-installed-label" datatype="html">
+        <source>Application installed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-installed-description" datatype="html">
+        <source>Sent when an application of the Application Store was installed on a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-updated-label" datatype="html">
+        <source>Application updated</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-updated-description" datatype="html">
+        <source>Sent when an application was updated, reconfigured or redeployed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-uninstalled-label" datatype="html">
+        <source>Application removed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-uninstalled-description" datatype="html">
+        <source>Sent when an application was removed from a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-failed-label" datatype="html">
+        <source>Application failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-failed-description" datatype="html">
+        <source>Sent when an install, update or change of an application failed or it stopped running.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-taken_down-label" datatype="html">
+        <source>Application version withdrawn</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_installation-taken_down-description" datatype="html">
+        <source>Sent when the publisher withdrew the installed version of an application.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-synced-label" datatype="html">
+        <source>Template repository fetched</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-synced-description" datatype="html">
+        <source>Sent when a template repository of the Application Store was fetched and verified.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-sync_failed-label" datatype="html">
+        <source>Template repository fetch failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-app_repository-sync_failed-description" datatype="html">
+        <source>Sent when a template repository could not be fetched or its signature did not verify.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

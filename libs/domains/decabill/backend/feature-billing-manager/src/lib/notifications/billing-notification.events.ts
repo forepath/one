@@ -125,6 +125,14 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'interconnect_peering.requested',
   'interconnect_peering.accepted',
   'interconnect_peering.revoked',
+  // Application Store (ids, names, versions and statuses only, never values, secrets or outputs).
+  'app_installation.installed',
+  'app_installation.updated',
+  'app_installation.uninstalled',
+  'app_installation.failed',
+  'app_installation.taken_down',
+  'app_repository.synced',
+  'app_repository.sync_failed',
   // Node agents (ids and hostname only, never keys, tokens or script content). node_action.failed: durable actions only.
   'node_agent.enrolled',
   'node_agent.online',

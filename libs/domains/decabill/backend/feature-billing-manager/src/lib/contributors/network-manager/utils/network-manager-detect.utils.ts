@@ -988,3 +988,71 @@ function asString(value: unknown): string | null {
 function asNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
+
+/** An address of the server that services can bind to (for modules that publish ports on one address). */
+export interface BindableAddress {
+  address: string;
+  family: 'ipv4' | 'ipv6';
+  interface: string;
+  interfaceKind: NetworkInterfaceKind | null;
+  /** RFC 1918, CGNAT or ULA. */
+  private: boolean;
+  /** On the interface of the default route (the server's main uplink). */
+  primary: boolean;
+}
+
+/** Container plumbing: their addresses belong to Docker / Kubernetes, not to the server. */
+const CONTAINER_INTERFACE_PREFIXES = [
+  'docker',
+  'br-',
+  'veth',
+  'virbr',
+  'lxcbr',
+  'lxdbr',
+  'cni',
+  'flannel',
+  'cali',
+  'cilium',
+  'kube',
+  'podman',
+];
+
+/**
+ * Addresses of the server's own interfaces with global scope (no loopback or link-local addresses; container bridges
+ * and veths excluded), sorted private first, then by interface and address.
+ */
+export function bindableAddresses(
+  interfaces: readonly DetectedInterface[],
+  primaryInterface: string | null,
+): BindableAddress[] {
+  const result: BindableAddress[] = [];
+  const seen = new Set<string>();
+
+  for (const iface of interfaces) {
+    if (iface.loopback || iface.kind === 'loopback' || iface.kind === 'veth' || iface.kind === 'bridge') continue;
+
+    if (CONTAINER_INTERFACE_PREFIXES.some((prefix) => iface.name.startsWith(prefix))) continue;
+
+    for (const entry of iface.addresses) {
+      if (entry.scope !== 'global' || seen.has(entry.address) || isIP(entry.address) === 0) continue;
+
+      seen.add(entry.address);
+      result.push({
+        address: entry.address,
+        family: entry.family,
+        interface: iface.name,
+        interfaceKind: iface.kind ?? null,
+        private: isPrivateAddress(entry.address),
+        primary: iface.name === primaryInterface,
+      });
+    }
+  }
+
+  return result.sort(
+    (a, b) =>
+      Number(a.private === false) - Number(b.private === false) ||
+      a.interface.localeCompare(b.interface) ||
+      a.family.localeCompare(b.family) ||
+      a.address.localeCompare(b.address),
+  );
+}

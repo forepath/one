@@ -1,0 +1,42 @@
+<fpc-modal size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()" data-testid="app-installation-settings">
+  <div class="d-flex flex-column gap-3">
+    @if (error(); as message) {
+      <fpc-alert class="mb-0" variant="danger" [message]="message" />
+    }
+    @if (template(); as current) {
+      <framework-app-install-form
+        section="settings"
+        [template]="current"
+        [overview]="overview()"
+        [values]="values"
+        [bindings]="bindings"
+        [installation]="installation()"
+        [regenerate]="regenerate"
+        (changed)="revision.set(revision() + 1)"
+      />
+      <framework-app-install-form
+        section="access"
+        [template]="current"
+        [overview]="overview()"
+        [hostOptions]="hostOptions()"
+        [values]="values"
+        [bindings]="bindings"
+        [installation]="installation()"
+        (changed)="revision.set(revision() + 1)"
+      />
+    } @else {
+      <fpc-spinner size="sm" />
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="open.set(false)">{{ t.cancel }}</fpc-button>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="busy() || !valid()"
+      (clicked)="save()"
+      data-testid="app-installation-settings-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

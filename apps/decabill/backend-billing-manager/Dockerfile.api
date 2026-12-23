@@ -38,9 +38,11 @@ RUN apt-get update && \
     curl \
     bash \
     ca-certificates \
+    git \
     gnupg \
     lsb-release \
     libatomic1 \
+    openssh-client \
     util-linux && \
     groupadd --gid "${APP_GID}" decabill && \
     useradd --uid "${APP_UID}" --gid "${APP_GID}" --create-home --home-dir /home/decabill --shell /bin/bash decabill && \

@@ -1,0 +1,374 @@
+@if (section() === 'settings') {
+  @let groups = fields();
+  <div class="d-flex flex-column gap-3" data-testid="app-install-settings">
+    @if (groups.store.length === 0 && groups.advanced.length === 0) {
+      <fpc-alert class="mb-0" variant="info" [message]="t.noSettings" />
+    }
+
+    @if (groups.store.length > 0) {
+      <fpc-item-card [title]="t.settings">
+        <div class="row g-3">
+          @for (field of groups.store; track field.key) {
+            <div class="col-12" [class.col-md-6]="field.type !== 'text'">
+              <ng-container *ngTemplateOutlet="envField; context: { $implicit: field }"></ng-container>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+    }
+
+    @if (groups.advanced.length > 0) {
+      <fpc-collapsible-card [title]="t.advanced" collapseId="appInstallAdvanced" data-testid="app-install-advanced">
+        <div class="row g-3">
+          @for (field of groups.advanced; track field.key) {
+            <div class="col-12">
+              <ng-container *ngTemplateOutlet="envField; context: { $implicit: field }"></ng-container>
+              @if (field.generated && installation()) {
+                <fpc-form-switch
+                  class="d-block mt-2"
+                  [switchId]="'appRegen-' + field.key"
+                  [label]="t.regenerate"
+                  [checked]="isRegenerating(field.key)"
+                  (checkedChange)="toggleRegenerate(field.key, $event)"
+                  [attr.data-testid]="'app-install-regenerate-' + field.key"
+                />
+              }
+            </div>
+          }
+        </div>
+      </fpc-collapsible-card>
+    }
+  </div>
+}
+
+@if (section() === 'access') {
+  <div class="d-flex flex-column gap-3" data-testid="app-install-access">
+    @if (template().http.length > 0) {
+      <fpc-item-card [title]="t.hostnames">
+        <div class="d-flex flex-column gap-3">
+          @for (endpoint of template().http; track endpoint.name) {
+            @let binding = http(endpoint.name);
+            <div class="row g-3">
+              @if (template().http.length > 1 || endpoint.label) {
+                <div class="col-12 fw-medium">{{ text(endpoint.label, endpoint.name) }}</div>
+              }
+              @if (endpoint.hostname === 'optional') {
+                <div class="col-12">
+                  <fpc-form-switch
+                    [switchId]="'appHttpOn-' + endpoint.name"
+                    [label]="t.httpEnabled"
+                    [checked]="binding.enabled !== false"
+                    (checkedChange)="binding.enabled = $event; changed.emit()"
+                  />
+                </div>
+              }
+              @if (binding.enabled !== false) {
+                <div class="col-md-6">
+                  <fpc-form-field [forId]="'appHttpKind-' + endpoint.name" [label]="t.hostnameKind" required>
+                    <fpc-form-control
+                      controlType="select"
+                      [controlId]="'appHttpKind-' + endpoint.name"
+                      [name]="'appHttpKind-' + endpoint.name"
+                      [(ngModel)]="binding.kind"
+                      (ngModelChange)="changed.emit()"
+                      [attr.data-testid]="'app-install-hostname-kind-' + endpoint.name"
+                    >
+                      @if (serviceHostnameFree()) {
+                        <option value="service">{{ t.kindService }}</option>
+                      }
+                      @if (overview()?.randomHostnames || binding.kind === 'random') {
+                        <option value="random">{{ t.kindRandom }}</option>
+                      }
+                      @if (overview()?.dnsGrants?.length) {
+                        <option value="dns">{{ t.kindDns }}</option>
+                      }
+                      <option value="custom">{{ t.kindCustom }}</option>
+                    </fpc-form-control>
+                  </fpc-form-field>
+                </div>
+                @if (binding.kind === 'dns') {
+                  <div class="col-md-3">
+                    <fpc-form-field
+                      [forId]="'appHttpRecord-' + endpoint.name"
+                      [label]="t.recordName"
+                      [hint]="t.recordNameHint"
+                    >
+                      <fpc-form-control
+                        [controlId]="'appHttpRecord-' + endpoint.name"
+                        [name]="'appHttpRecord-' + endpoint.name"
+                        [(ngModel)]="binding.recordName"
+                        (ngModelChange)="changed.emit()"
+                        placeholder="app"
+                        [attr.data-testid]="'app-install-record-' + endpoint.name"
+                      />
+                    </fpc-form-field>
+                  </div>
+                  <div class="col-md-3">
+                    <fpc-form-field [forId]="'appHttpGrant-' + endpoint.name" [label]="t.domain" required>
+                      <fpc-form-control
+                        controlType="select"
+                        [controlId]="'appHttpGrant-' + endpoint.name"
+                        [name]="'appHttpGrant-' + endpoint.name"
+                        [(ngModel)]="binding.grantId"
+                        (ngModelChange)="changed.emit()"
+                        [attr.data-testid]="'app-install-grant-' + endpoint.name"
+                      >
+                        @for (grant of overview()?.dnsGrants ?? []; track grant.id) {
+                          <option [value]="grant.id">{{ grantLabel(grant) }}</option>
+                        }
+                      </fpc-form-control>
+                    </fpc-form-field>
+                  </div>
+                }
+                @if (binding.kind === 'custom') {
+                  <div class="col-md-6">
+                    <fpc-form-field
+                      [forId]="'appHttpFqdn-' + endpoint.name"
+                      [label]="t.customHostname"
+                      [hint]="t.customHostnameHint"
+                      required
+                    >
+                      <fpc-form-control
+                        [controlId]="'appHttpFqdn-' + endpoint.name"
+                        [name]="'appHttpFqdn-' + endpoint.name"
+                        [(ngModel)]="binding.fqdn"
+                        (ngModelChange)="changed.emit()"
+                        placeholder="app.example.com"
+                        [attr.data-testid]="'app-install-fqdn-' + endpoint.name"
+                      />
+                    </fpc-form-field>
+                  </div>
+                }
+                @if (binding.kind === 'random' && !binding.fqdn) {
+                  <div class="col-12 small text-body-secondary">{{ t.randomHint }}</div>
+                }
+                @if (preview(endpoint.name); as fqdn) {
+                  <div class="col-12 small text-body-secondary font-monospace">https://{{ fqdn }}</div>
+                }
+                @if (!serviceHostnameFree() && overview()?.serviceFqdn) {
+                  <div class="col-12 small text-body-secondary">{{ t.serviceHostnameTaken }}</div>
+                }
+              }
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+    }
+
+    @if (template().ports.length > 0) {
+      <fpc-item-card [title]="t.ports">
+        <div class="d-flex flex-column gap-3">
+          @for (port of template().ports; track port.name) {
+            @let binding = port.name ? this.port(port.name) : null;
+            @if (binding) {
+              <div class="row g-3">
+                <div class="col-12 fw-medium">
+                  {{ text(port.label, port.name) }}
+                  <span class="text-body-secondary small font-monospace ms-1"
+                    >{{ port.target }}/{{ port.protocol }}</span
+                  >
+                </div>
+                @if (port.description) {
+                  <div class="col-12 small text-body-secondary mt-0">{{ text(port.description) }}</div>
+                }
+                <div class="col-md-6">
+                  <fpc-form-field [forId]="'appPortMode-' + port.name" [label]="t.portMode">
+                    <fpc-form-control
+                      controlType="select"
+                      [controlId]="'appPortMode-' + port.name"
+                      [name]="'appPortMode-' + port.name"
+                      [(ngModel)]="binding.mode"
+                      (ngModelChange)="changed.emit()"
+                      [attr.data-testid]="'app-install-port-mode-' + port.name"
+                    >
+                      @for (mode of port.modes; track mode) {
+                        <option [value]="mode">{{ portModes[mode] }}</option>
+                      }
+                    </fpc-form-control>
+                  </fpc-form-field>
+                </div>
+                @if (binding.mode && binding.mode !== 'private') {
+                  <div class="col-md-3">
+                    <fpc-form-field [forId]="'appPortHost-' + port.name" [label]="t.hostPort">
+                      <fpc-form-control
+                        inputType="number"
+                        [min]="1"
+                        [max]="65535"
+                        [controlId]="'appPortHost-' + port.name"
+                        [name]="'appPortHost-' + port.name"
+                        [(ngModel)]="binding.hostPort"
+                        (ngModelChange)="changed.emit()"
+                      />
+                    </fpc-form-field>
+                  </div>
+                }
+                @if (binding.mode === 'address') {
+                  @let addresses = addressOptions(port);
+                  <div class="col-md-6">
+                    <fpc-form-field [forId]="'appPortAddress-' + port.name" [label]="t.address" required>
+                      <fpc-form-control
+                        controlType="select"
+                        [controlId]="'appPortAddress-' + port.name"
+                        [name]="'appPortAddress-' + port.name"
+                        [(ngModel)]="binding.address"
+                        (ngModelChange)="changed.emit()"
+                        [disabled]="addresses.length === 0"
+                        [attr.data-testid]="'app-install-port-address-' + port.name"
+                      >
+                        <option value="" disabled>{{ t.chooseAddress }}</option>
+                        @for (option of addresses; track option.value) {
+                          <option [value]="option.value">{{ option.label }}</option>
+                        }
+                      </fpc-form-control>
+                    </fpc-form-field>
+                  </div>
+                  @if (!hostOptions()) {
+                    <div class="col-12 small text-body-secondary">{{ t.addressesLoading }}</div>
+                  } @else if (hostOptions()?.addresses === null) {
+                    <div class="col-12">
+                      <fpc-alert class="mb-0" variant="warning" [message]="t.addressesUnavailable" />
+                    </div>
+                  } @else if (addresses.length === 0) {
+                    <div class="col-12 small text-body-secondary">{{ t.noAddresses }}</div>
+                  }
+                }
+              </div>
+            }
+          }
+        </div>
+      </fpc-item-card>
+    }
+
+    @if (template().dependencies.length > 0) {
+      <fpc-item-card [title]="t.dependencies">
+        <div class="d-flex flex-column gap-3">
+          @for (dependency of template().dependencies; track dependency.name) {
+            @let binding = this.dependency(dependency.name);
+            @let installed = candidates(dependency.app);
+            <div class="row g-3">
+              <div class="col-12 fw-medium">{{ text(dependency.label, dependency.app) }}</div>
+              <div class="col-md-6">
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="'appDepMode-' + dependency.name"
+                  [name]="'appDepMode-' + dependency.name"
+                  [ariaLabel]="text(dependency.label, dependency.app)"
+                  [(ngModel)]="binding.mode"
+                  (ngModelChange)="changed.emit()"
+                  [attr.data-testid]="'app-install-dependency-' + dependency.name"
+                >
+                  @if (dependency.bundled) {
+                    <option value="bundled">{{ t.bundled }}</option>
+                  }
+                  <option value="app">{{ t.useInstalled }}</option>
+                </fpc-form-control>
+              </div>
+              @if (binding.mode === 'app') {
+                <div class="col-md-6">
+                  @if (installed.length > 0) {
+                    <fpc-form-control
+                      controlType="select"
+                      [controlId]="'appDepTarget-' + dependency.name"
+                      [name]="'appDepTarget-' + dependency.name"
+                      [ariaLabel]="t.installation"
+                      [(ngModel)]="binding.installationId"
+                      (ngModelChange)="changed.emit()"
+                    >
+                      <option value="" disabled>{{ t.installation }}</option>
+                      @for (candidate of installed; track candidate.id) {
+                        <option [value]="candidate.id">{{ candidate.label }}</option>
+                      }
+                    </fpc-form-control>
+                  } @else {
+                    <span class="small text-body-secondary">{{ t.noInstalled }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+    }
+
+    @if (template().attachNetworks) {
+      <fpc-collapsible-card [title]="t.networks" collapseId="appInstallNetworks">
+        <div class="d-flex flex-column gap-2">
+          <span class="form-label mb-0">{{ t.networksLabel }}</span>
+          @if (!hostOptions()) {
+            <span class="small text-body-secondary">{{ t.networksLoading }}</span>
+          } @else if (hostOptions()?.networks === null) {
+            <fpc-alert class="mb-0" variant="warning" [message]="t.networksUnavailable" />
+          } @else {
+            <fpc-check-picker
+              idPrefix="appNetworks"
+              [items]="networkItems()"
+              [selected]="selectedNetworks()"
+              [selectAll]="false"
+              [searchPlaceholder]="t.networksSearch"
+              [emptyText]="t.noNetworks"
+              emptyIcon="diagram-3"
+              (selectedChange)="setNetworks($event)"
+              data-testid="app-install-networks"
+            />
+          }
+        </div>
+      </fpc-collapsible-card>
+    }
+  </div>
+}
+
+<ng-template #envField let-field>
+  <fpc-form-field
+    [forId]="'appEnv-' + field.key"
+    [label]="text(field.label, field.key)"
+    [hint]="text(field.description) || null"
+    [required]="field.required && !field.generated"
+  >
+    @if (field.type === 'enum') {
+      <fpc-form-control
+        controlType="select"
+        [controlId]="'appEnv-' + field.key"
+        [name]="'appEnv-' + field.key"
+        [(ngModel)]="values()[field.key]"
+        (ngModelChange)="changed.emit()"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      >
+        @if (!field.required) {
+          <option value=""></option>
+        }
+        @for (option of field.options; track option.value) {
+          <option [value]="option.value">{{ text(option.label, option.value) }}</option>
+        }
+      </fpc-form-control>
+    } @else if (field.type === 'boolean') {
+      <fpc-form-switch
+        [switchId]="'appEnv-' + field.key"
+        [checked]="(values()[field.key] ?? field.defaultValue) === 'true'"
+        (checkedChange)="values()[field.key] = $event ? 'true' : 'false'; changed.emit()"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      />
+    } @else if (field.type === 'text') {
+      <fpc-form-control
+        controlType="textarea"
+        [controlId]="'appEnv-' + field.key"
+        [name]="'appEnv-' + field.key"
+        [(ngModel)]="values()[field.key]"
+        (ngModelChange)="changed.emit()"
+        [placeholder]="placeholder(field)"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      />
+    } @else {
+      <fpc-form-control
+        [inputType]="inputType(field)"
+        [controlId]="'appEnv-' + field.key"
+        [name]="'appEnv-' + field.key"
+        [(ngModel)]="values()[field.key]"
+        (ngModelChange)="changed.emit()"
+        [placeholder]="placeholder(field)"
+        [maxLength]="field.maxLength"
+        autocomplete="off"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      />
+    }
+  </fpc-form-field>
+</ng-template>

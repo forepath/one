@@ -59,6 +59,15 @@ Die Liste kennzeichnet Netzwerke als **Intern** (Docker-Netzwerke mit `internal`
 
 Anlegen, Bearbeiten und Neu bereitstellen können zuerst neue Images laden und anonyme Volumes neu erstellen (`--renew-anon-volumes`, deren Daten gehen verloren). Aus mehreren Compose-Dateien gestartete Projekte lassen sich neu bereitstellen und entfernen, aber nicht bearbeiten. Die zuletzt gespeicherte Compose-Datei und `.env` liegen zusätzlich verschlüsselt (AES-256-GCM) in Decabill; sie erscheinen nie in Webhooks oder Audit-Einträgen.
 
+### Verwaltete Projekte
+
+Projekte, die ein anderes Add-on über die interne Modul-API des Container Managers bereitstellt (`ContainerManagerModuleApi`: `deployOwned`, `redeployOwned`, `removeOwned`, `listOwned`; `listNetworks` listet die Docker-Netzwerke des Hosts mit ihren Eigentümern), gehören diesem Add-on, z. B. die Installationen des [Application Stores](./application-store.md). Die Projektzeile speichert `owner_module` / `owner_ref`, und der Eigentümer setzt die Labels `io.decabill.owner` / `io.decabill.owner-ref` auf die Services, Volumes und Netzwerke des Projekts.
+
+- Der Tab listet verwaltete Projekte, Container, Volumes und Netzwerke mit Schloss und "Verwaltet von …"; Bearbeiten, Neu bereitstellen und Entfernen des Projekts, Starten / Stoppen / Neustarten seiner Container und das Entfernen seiner Volumes oder Netzwerke sind deaktiviert. Logs, Auslastung und Details bleiben verfügbar.
+- Die API lehnt solche Änderungen mit `409` und `code: CONTAINER_MANAGER_OWNED_BY_MODULE` ab (Eigentümer in `owner`). Die Prüfung läuft auch auf dem Host: Aktionen auf einem Container, Volume oder Netzwerk mit Eigentümer-Label werden abgelehnt, bevor Docker aufgerufen wird.
+- Hier gespeicherte Compose-Dateien dürfen die Labels `io.decabill.owner` nicht setzen (`400`).
+- Ein Projekt, das im erweiterten Modus des Stores aus einer Vorlage entsteht, ist ein normales Projekt; `origin` (`application-store:<app>@<version>`) hält nur zur Information fest, woher es stammt.
+
 ## REST-API
 
 Voraussetzung ist ein **aktives** Abonnement-Add-on mit `moduleKey: container-manager` sowie eine erreichbare öffentliche IP und der private SSH-Schlüssel der Position.

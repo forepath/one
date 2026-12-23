@@ -90,6 +90,7 @@ export const NOTIFICATION_ROUTING_GROUP_BY_EVENT: Readonly<Record<RoutableEmailE
   'addon.teardown_failed': NotificationRoutingGroup.SERVICE,
   'antivirus_threat.detected': NotificationRoutingGroup.SERVICE,
   'interconnect_peering.accepted': NotificationRoutingGroup.SERVICE,
+  'app_installation.failed': NotificationRoutingGroup.SERVICE,
   'interconnect_peering.revoked': NotificationRoutingGroup.SERVICE,
   'document.signature_requested': NotificationRoutingGroup.DOCUMENTS,
   'document.signature_reminder': NotificationRoutingGroup.DOCUMENTS,

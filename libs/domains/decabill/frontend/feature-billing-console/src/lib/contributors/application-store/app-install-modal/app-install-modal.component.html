@@ -1,0 +1,229 @@
+<fpc-modal size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()" data-testid="app-install-modal">
+  @if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" class="d-block mb-3" data-testid="app-install-error" />
+  }
+
+  <fpc-stepper
+    [steps]="steps()"
+    [(active)]="active"
+    [busy]="busy()"
+    [backLabel]="t.back"
+    [nextLabel]="t.next"
+    [finishLabel]="t.install"
+    (finished)="install()"
+  >
+    @if (template() && chosenTarget()) {
+      <fpc-button
+        fpcStepperActions
+        variant="secondary"
+        [title]="t.advancedHint"
+        [disabled]="busy() || loading() || steps()[1].invalid || steps()[2].invalid"
+        (clicked)="customize()"
+        data-testid="app-install-advanced-mode"
+      >
+        <i class="bi bi-code-square me-1" aria-hidden="true"></i>{{ t.advanced }}
+      </fpc-button>
+    }
+
+    @switch (steps()[active()]?.id) {
+      @case ('app') {
+        <div class="d-flex flex-column gap-3">
+          <fpc-item-card [title]="t.application">
+            <div class="row g-3">
+              @if (!app()) {
+                <div class="col-12 d-flex flex-column gap-2">
+                  <fpc-form-control
+                    controlId="appInstallSearch"
+                    name="appInstallSearch"
+                    inputType="search"
+                    [ariaLabel]="t.searchApps"
+                    [placeholder]="t.searchApps"
+                    [ngModel]="appSearch()"
+                    (ngModelChange)="appSearch.set($event)"
+                    data-testid="app-install-app-search"
+                  />
+                  <div class="app-choices" role="radiogroup" [attr.aria-label]="t.choose" data-testid="app-install-app">
+                    @for (candidate of visibleApps(); track appKey(candidate)) {
+                      @let selected = appKey(candidate) === appKey(chosenApp());
+                      <button
+                        type="button"
+                        role="radio"
+                        class="app-choice"
+                        [class.app-choice--selected]="selected"
+                        [attr.aria-checked]="selected"
+                        (click)="chooseApp(appKey(candidate))"
+                        [attr.data-testid]="'app-install-app-' + candidate.name"
+                      >
+                        <framework-app-store-icon
+                          [repositoryId]="candidate.repositoryId"
+                          [app]="candidate.name"
+                          [hasIcon]="candidate.hasIcon"
+                          [adminMode]="adminMode()"
+                          [size]="48"
+                        />
+                        <span class="app-choice__body">
+                          <span class="app-choice__title">
+                            {{ text(candidate.title, candidate.name) }}
+                            @if (candidate.official) {
+                              <fpc-badge size="sm" tone="primary" class="ms-1">{{ t.official }}</fpc-badge>
+                            }
+                          </span>
+                          <span class="app-choice__summary">{{ text(candidate.summary) }}</span>
+                          <span class="app-choice__meta">
+                            {{ candidate.categories.join(', ') }}
+                            @if (candidate.latestVersion) {
+                              <span class="font-monospace">{{ candidate.latestVersion }}</span>
+                            }
+                          </span>
+                        </span>
+                        @if (selected) {
+                          @if (loading()) {
+                            <fpc-spinner size="sm" class="app-choice__check" />
+                          } @else {
+                            <i class="bi bi-check-circle-fill app-choice__check" aria-hidden="true"></i>
+                          }
+                        }
+                      </button>
+                    } @empty {
+                      <span class="small text-body-secondary">{{ t.noAppsFound }}</span>
+                    }
+                  </div>
+                </div>
+              }
+              @if (chosenApp(); as current) {
+                @if (app()) {
+                  <div class="col-12 d-flex align-items-center gap-3">
+                    <framework-app-store-icon
+                      [repositoryId]="current.repositoryId"
+                      [app]="current.name"
+                      [hasIcon]="current.hasIcon"
+                      [adminMode]="adminMode()"
+                      [size]="40"
+                    />
+                    <div class="d-flex flex-column min-w-0">
+                      <span class="fw-medium">{{ text(current.title, current.name) }}</span>
+                      <small class="text-body-secondary">{{ text(current.summary) }}</small>
+                      <small class="text-body-secondary">{{ t.license }}: {{ current.license }}</small>
+                    </div>
+                  </div>
+                }
+                <div class="col-md-6">
+                  <fpc-form-field forId="appInstallVersion" [label]="t.version" required>
+                    <fpc-form-control
+                      controlType="select"
+                      controlId="appInstallVersion"
+                      name="appInstallVersion"
+                      [ngModel]="version()"
+                      (ngModelChange)="chooseVersion($event)"
+                      [disabled]="loading()"
+                      data-testid="app-install-version"
+                    >
+                      @for (candidate of current.versions; track candidate.version) {
+                        <option [value]="candidate.version" [disabled]="!candidate.installable">
+                          {{ candidate.version }} ({{ candidate.appVersion }}){{
+                            candidate.channel === 'beta' ? ' ' + t.beta : ''
+                          }}
+                        </option>
+                      }
+                    </fpc-form-control>
+                  </fpc-form-field>
+                </div>
+              }
+              @if (!target()) {
+                <div class="col-md-6">
+                  @if (targets().length === 0) {
+                    <fpc-alert class="mb-0" variant="info" [message]="t.noServices" />
+                  } @else {
+                    <fpc-form-field forId="appInstallService" [label]="t.service" required>
+                      <fpc-form-control
+                        controlType="select"
+                        controlId="appInstallService"
+                        name="appInstallService"
+                        [ngModel]="targetKey()"
+                        (ngModelChange)="chooseTarget($event)"
+                        [disabled]="loading()"
+                        data-testid="app-install-service"
+                      >
+                        <option value="" disabled>{{ t.chooseService }}</option>
+                        @for (candidate of targets(); track candidate.itemId) {
+                          <option
+                            [value]="candidate.subscriptionId + '/' + candidate.itemId"
+                            [disabled]="!candidate.compatible"
+                          >
+                            {{ candidate.label }}{{ candidate.compatible ? '' : ' (' + t.incompatible + ')' }}
+                          </option>
+                        }
+                      </fpc-form-control>
+                    </fpc-form-field>
+                  }
+                </div>
+              }
+              <div class="col-md-6">
+                <fpc-form-field
+                  forId="appInstallName"
+                  [label]="t.name"
+                  [hint]="t.nameHint"
+                  required
+                  [error]="name && !nameValid() ? t.invalidName : null"
+                >
+                  <fpc-form-control
+                    controlId="appInstallName"
+                    name="appInstallName"
+                    [(ngModel)]="name"
+                    (ngModelChange)="nameChanged()"
+                    [maxLength]="41"
+                    [disabled]="loading()"
+                    data-testid="app-install-name"
+                  />
+                </fpc-form-field>
+              </div>
+            </div>
+          </fpc-item-card>
+
+          @if (template(); as current) {
+            @if (!current.installable) {
+              <fpc-alert class="mb-0" variant="danger" [message]="t.notInstallable" />
+            }
+            @if (missingModules().length > 0) {
+              <fpc-alert class="mb-0" variant="warning" [message]="t.missingModule">
+                @for (module of missingModules(); track module) {
+                  <fpc-badge size="sm" tone="warning" class="me-1">{{ modules[module] ?? module }}</fpc-badge>
+                }
+              </fpc-alert>
+            }
+          }
+        </div>
+      }
+      @case ('settings') {
+        @if (template(); as current) {
+          <framework-app-install-form
+            section="settings"
+            [template]="current"
+            [overview]="overview()"
+            [values]="values"
+            [bindings]="bindings"
+            (changed)="changed()"
+          />
+        }
+      }
+      @case ('access') {
+        @if (template(); as current) {
+          <framework-app-install-form
+            section="access"
+            [template]="current"
+            [overview]="overview()"
+            [hostOptions]="hostOptions()"
+            [values]="values"
+            [bindings]="bindings"
+            (changed)="changed()"
+          />
+        }
+      }
+      @case ('review') {
+        <fpc-item-card [title]="t.summary">
+          <fpc-key-value-list [items]="summaryItems()" data-testid="app-install-summary" />
+        </fpc-item-card>
+      }
+    }
+  </fpc-stepper>
+</fpc-modal>

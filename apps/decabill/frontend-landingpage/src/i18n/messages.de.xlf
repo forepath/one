@@ -3218,6 +3218,34 @@
         <source>The page you are looking for does not exist or has moved.</source>
         <target state="translated">Die gesuchte Seite existiert nicht oder wurde verschoben.</target>
       </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStoreBadge" datatype="html">
+        <source>Application Store add-on</source>
+        <target>Application-Store-Add-on</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStoreTitle" datatype="html">
+        <source>Ready-made applications in a few clicks</source>
+        <target>Fertige Anwendungen mit wenigen Klicks</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStoreLead" datatype="html">
+        <source>Your customers install open source applications on the servers you sell, from signed templates you control.</source>
+        <target>Ihre Kunden installieren Open-Source-Anwendungen auf den Servern, die Sie verkaufen, aus signierten Vorlagen, die Sie kontrollieren.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStorePoint1" datatype="html">
+        <source>Settings with generated passwords, private or public ports and applications that use each other</source>
+        <target>Einstellungen mit erzeugten Passwörtern, privaten oder öffentlichen Ports und Anwendungen, die einander nutzen</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStorePoint2" datatype="html">
+        <source>HTTPS with Let's Encrypt certificates and hostnames from the DNS Manager</source>
+        <target>HTTPS mit Let's-Encrypt-Zertifikaten und Hostnamen aus dem DNS Manager</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStorePoint3" datatype="html">
+        <source>Versioned templates with updates that restore the previous version when they fail</source>
+        <target>Versionierte Vorlagen mit Updates, die bei einem Fehler die vorherige Version wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStorePoint4" datatype="html">
+        <source>Templates come from your own Git repository and are verified by signature before anything runs</source>
+        <target>Vorlagen kommen aus Ihrem eigenen Git-Repository und werden per Signatur geprüft, bevor etwas ausgeführt wird</target>
+      </trans-unit>
   </body>
   </file>
 </xliff>

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { ContainerComposeProjectEntity } from '../entities/container-compose-project.entity';
@@ -17,20 +17,52 @@ export class ContainerComposeProjectsRepository {
     return await this.repository.findOne({ where: { subscriptionItemId, name, tenantId: getRequiredTenantId() } });
   }
 
-  /** Creates or replaces the stored copy of a project. */
+  /** Projects of a service that another add-on manages (all owners, or one). */
+  async findOwnedByItem(subscriptionItemId: string, ownerModule?: string): Promise<ContainerComposeProjectEntity[]> {
+    return await this.repository.find({
+      where: {
+        subscriptionItemId,
+        tenantId: getRequiredTenantId(),
+        ownerModule: ownerModule ?? Not(IsNull()),
+      },
+      order: { name: 'ASC' },
+    });
+  }
+
+  /**
+   * Creates or replaces the stored copy of a project. Owner and origin are kept when the caller leaves them out (a
+   * Container Manager save never clears another add-on's ownership; owned projects are refused before this anyway).
+   */
   async upsert(
     data: Pick<
       ContainerComposeProjectEntity,
       'subscriptionItemId' | 'name' | 'directory' | 'managed' | 'composeYaml' | 'envFile' | 'lastDeployedAt'
-    >,
+    > &
+      Partial<Pick<ContainerComposeProjectEntity, 'ownerModule' | 'ownerRef' | 'origin'>>,
   ): Promise<ContainerComposeProjectEntity> {
     const existing = await this.findByItemAndName(data.subscriptionItemId, data.name);
 
     return await this.repository.save(
       existing
-        ? Object.assign(existing, data, { managed: existing.managed || data.managed })
-        : this.repository.create({ ...data, tenantId: getRequiredTenantId() }),
+        ? Object.assign(existing, data, {
+            managed: existing.managed || data.managed,
+            ownerModule: data.ownerModule !== undefined ? data.ownerModule : existing.ownerModule,
+            ownerRef: data.ownerRef !== undefined ? data.ownerRef : existing.ownerRef,
+            origin: data.origin !== undefined ? data.origin : existing.origin,
+          })
+        : this.repository.create({
+            ownerModule: null,
+            ownerRef: null,
+            origin: null,
+            ...data,
+            tenantId: getRequiredTenantId(),
+          }),
     );
+  }
+
+  /** Removes every stored project of one owner on a service (subscription teardown: database only). */
+  async deleteOwned(subscriptionItemId: string, ownerModule: string): Promise<void> {
+    await this.repository.delete({ subscriptionItemId, ownerModule, tenantId: getRequiredTenantId() });
   }
 
   async markDeployed(subscriptionItemId: string, name: string, at: Date): Promise<void> {

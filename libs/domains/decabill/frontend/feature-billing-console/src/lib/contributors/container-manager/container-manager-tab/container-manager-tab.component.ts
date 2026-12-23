@@ -70,6 +70,7 @@ import { BILLING_CHART_RESPONSIVE } from '../../../billing-chart';
 import { MonacoEditorWrapperComponent } from '../../../monaco-editor-wrapper/monaco-editor-wrapper.component';
 import { highlightLogLine } from '../../../shared/log-output/log-highlight';
 import { MetricRangeSelectorComponent } from '../../../shared/metric-range-selector/metric-range-selector.component';
+import { ComposeDraftHandoffService } from '../../compose-draft-handoff.service';
 import { toastContributorFeedback } from '../../contributor-feedback';
 import type {
   ContainerManagerComposeProject,
@@ -81,6 +82,7 @@ import type {
   ContainerManagerResourceRef,
   ContainerManagerResourceType,
   ContainerManagerStatsHistoryPoint,
+  ContainerManagerOwner,
   ContainerManagerVolume,
 } from '../container-manager.types';
 import { ContainerManagerFacade } from '../state/container-manager.facade';
@@ -167,6 +169,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   @Input() adminMode = false;
 
   private readonly facade = inject(ContainerManagerFacade);
+  private readonly composeDraftHandoff = inject(ComposeDraftHandoffService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly notify = inject(NotifyService);
   private readonly logsViewport = viewChild<ElementRef<HTMLPreElement>>('logsViewport');
@@ -255,6 +258,20 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   readonly copiedValue = signal<string | null>(null);
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
   readonly inUseHint = $localize`:@@featureContainerManager-inUseHint:In use by containers: remove or recreate them first`;
+
+  /** Template the new project was prefilled from (advanced mode of the Application Store). */
+  composeOrigin: string | null = null;
+  composeNotes: string[] = [];
+
+  ownedTitle(owner: ContainerManagerOwner): string {
+    return $localize`:@@featureContainerManager-ownedTitle:Managed by ${owner.label}:module:. Change it there.`;
+  }
+
+  originTitle(origin: string): string {
+    const template = origin.replace(/^[^:]+:/, '').replace('@', ' ');
+
+    return $localize`:@@featureContainerManager-originTitle:Prefilled from the template ${template}:template:. Once saved, this is a normal compose project of the Container Manager: the store does not update or manage it.`;
+  }
   readonly cpuChartTitle = $localize`:@@featureContainerManager-cpuHistoryTitle:CPU`;
   readonly memoryChartTitle = $localize`:@@featureContainerManager-memoryHistoryTitle:Memory`;
 
@@ -458,6 +475,8 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   }
 
   newCompose(): void {
+    this.composeOrigin = null;
+    this.composeNotes = [];
     this.envRevealed.set(true);
     this.composeName = '';
     this.composeYaml = NEW_COMPOSE_TEMPLATE;
@@ -498,6 +517,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
       env: this.composeEnv,
       pull: this.composePull,
       renewVolumes: this.composeRenewVolumes,
+      ...(create && this.composeOrigin ? { origin: this.composeOrigin } : {}),
     });
   }
 
@@ -899,6 +919,19 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
     this.enteredKey = key;
     this.facade.enter(subscriptionId, itemId, this.adminMode);
+
+    // A draft handed over by another add-on (Application Store advanced mode) opens the new-project editor prefilled.
+    const draft = this.composeDraftHandoff.take(subscriptionId, itemId);
+
+    if (draft) {
+      this.newCompose();
+      this.composeName = draft.name;
+      this.composeYaml = draft.composeYaml;
+      this.composeEnv = draft.env;
+      this.composeOrigin = draft.origin ?? null;
+      this.composeNotes = draft.notes ?? [];
+      this.envRevealed.set(false);
+    }
   }
 
   private buildCpuChart(points: ContainerManagerStatsHistoryPoint[]) {

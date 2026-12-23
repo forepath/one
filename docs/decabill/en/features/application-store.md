@@ -1,0 +1,150 @@
+<!-- nav: Application Store -->
+
+# Application Store
+
+First-party Decabill add-on module that installs **ready-made applications** on a customer's servers: open source software such as PostgreSQL, Valkey or Uptime Kuma, and Decabill and Agenstra themselves. Each application is a Docker Compose project with a manifest that tells Decabill which settings to ask for, which secrets to generate, which ports and hostnames to publish and which other applications it can use. The templates come from **signed Git repositories**; Decabill verifies them before anything is offered.
+
+Customers open the **Application Store** and **Applications** areas from the dashboard's **Add-ons** tab; each service shows an **Applications** tab on the [service details](./service-details.md) page. Admins find the store, all installations and the **Template repositories** in the **Extensions** area of the sidebar.
+
+The Application Store is a **self-contained first-party contributor**:
+
+- **Backend** (`contributors/application-store`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. Deployments go through the internal module API of the [Container Manager](./container-manager.md#owned-projects), hostnames through the [DNS Manager](./dns-manager.md#owned-records) and firewall openings through the [Network Manager](./network-manager.md#internal-module-api).
+- **Shared format library** (`libs/domains/decabill/shared/util-app-store`): manifest schema, value expressions, `.env` rendering, the policy lint and the compose renderer (browser safe, used by the billing manager and the console).
+- **Console** (`contributors/application-store`): the service tab, the store, the installations and repositories pages, the install wizard, setting labels and notifications. The advanced mode hands drafts to the Container Manager through a neutral compose draft handoff; nothing outside the folder knows the store.
+
+## Overview
+
+| Aspect           | Detail                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog key      | `application-store`                                                                                                                                                                               |
+| Module key       | `application-store`                                                                                                                                                                               |
+| Type             | `module` (first-party contributor), integrated add-on (always in the catalog, not deletable)                                                                                                      |
+| Required modules | `container-manager` (installations are Container Manager compose projects) and `network-manager` (addresses of the server, firewall openings of public ports) (`requiredModules`)                 |
+| Optional modules | `dns-manager` (hostnames of the DNS Manager) (`optionalModules`: never selected automatically, the store uses it when it is active)                                                               |
+| Service tab      | `id: application-store`, label `Applications`, `order: 105`                                                                                                                                       |
+| Navigation       | Customer: `application-store` (store), `applications` (own installations). Admin: `application-store` (catalog with policy findings), `applications` (all installations), `template-repositories` |
+| Operating system | Ubuntu 22.04 and later, Debian 12 and later, Rocky Linux, AlmaLinux and CentOS Stream 9 and later (a template may narrow this with `compatibleOsImages`)                                          |
+| Removal          | Refused while applications are installed (`APP_STORE_DEPENDENCY_IN_USE`); the shared ingress alone is removed with the add-on                                                                     |
+
+## How it works
+
+1. **Repositories.** The `sync-application-store` job fetches every enabled repository (shallow Git clone over SSH or https), verifies the signature of `index.yaml` with the configured public keys, checks every file against its sha256 in the index, parses each manifest and runs the policy lint. Versions that fail the lint are listed but cannot be installed. A failed fetch keeps serving the last verified index; an index older than the cached one is refused (rollback protection, takedowns stick). When the key that signed the cached index is removed from the trusted keys, the cached templates are dropped (installed applications keep running). A repository that keeps failing raises `app_repository.sync_failed` once, not on every refresh.
+2. **Install.** The wizard asks for the application (cards with the applications' icons, searchable) and version, the service and a name (a free `adjective-noun` name is suggested; left out, the server generates one), the settings (the template's `.env` entries; generated secrets and advanced fields are folded away) and the access (hostnames, ports, dependencies, networks). The request is validated completely (values, ports, hostnames, dependencies, OS image) and the generated secrets are fixed; then the install is queued.
+3. **Operation.** The `reconcile-application-store` job (and the request itself, right away) works through the queue, one operation per service at a time: host preparations, the shared ingress when HTTP is needed, host checks (port conflicts, addresses, networks), DNS records, the deployment as an owned Container Manager project (`/opt/compose/as-<name>`), firewall openings, and a wait for the containers. Updates run the template's update steps and restore the previous version when the deployment fails.
+4. **Status.** The `collect-application-store` job checks the containers of every installation (`running`, `degraded`, `stopped`).
+
+### Shared ingress
+
+Applications with HTTP endpoints are published over HTTPS through one **Traefik** installation per service (`ingress`, a system application of the repository with `role: ingress`). The store installs it before the first HTTP application. It listens on ports 80 and 443, redirects HTTP to HTTPS and obtains Let's Encrypt certificates (HTTP-01; the contact is the platform's `LETS_ENCRYPT_EMAIL`). Only containers of the store are routed. Servers whose ports 80 or 443 are taken (for example by an integrated stack's nginx) refuse the ingress with a clear error.
+
+### Hostnames
+
+Each HTTP endpoint uses one of:
+
+- **The service's hostname** (`<hostname>.<zone>`): one application per service.
+- **A random address**: a generated label like `calm-otter-7jrxg.<zone>` in the hostname zone of the platform, leased like service host names (`billing_reserved_hostnames`, owner `application-store`, so no service, other application or DNS Manager subdomain gets it) with an A record to the server. The address is assigned when the application is installed, kept on changes and updates, and released with its record when the endpoint changes or the application is removed (also at subscription teardown). Needs a usable hostname zone and a public IPv4 address of the server; not available in advanced mode.
+- **A domain of the DNS Manager**: a record name in a writable domain of the service: subdomains of platform zones and the customer's own zones alike (the wizard shows which, and whether an own zone is delegated yet). The store creates an owned A record (read-only in the DNS Manager) and removes it with the installation.
+- **An own hostname**: the customer points its A record to the server; the certificate is issued once it resolves.
+
+### Ports
+
+Every port of a template is published as chosen: **private** (only the project network), **this server only** (`127.0.0.1`), **one address** of the server or **public**. The addresses come from the Network Manager (global addresses of the server's interfaces, Interconnect, private and public; container bridges excluded); a public address is only offered, and accepted, when the template also offers the port publicly. Addresses that are not on the server are refused: Docker cannot bind them. Host ports are checked against other installations and the server's listening sockets; 22, 80 and 443 are reserved. Public ports get an owned firewall allow rule of the Network Manager. Docker publishes ports itself (see [Security](#security)).
+
+### Networks
+
+Templates that allow it can also join existing Docker networks of the server (for example a network of the customer's own Container Manager project). The wizard lists the networks the Container Manager reports; Docker's own networks (`bridge`, `host`, `none`), the shared ingress network and networks an add-on manages (for example other installations; dependencies have their own binding) are not offered, and the server refuses them. A network that does not exist cannot be joined: Docker Compose refuses external networks it cannot find. Addresses and networks an installation already uses are kept on changes even when they cannot be read at that moment (`GET .../application-store/host-options`).
+
+### Dependencies
+
+A template can use another application: bundled in its own compose file (for example Decabill's PostgreSQL) or an installed application of the same service (for example the PostgreSQL application). With an installed one, the bundled services and volumes are removed, the services join the other project's network and the values come from its outputs (`${dep.postgres.PASSWORD}`). An application others use cannot be removed.
+
+### Advanced mode
+
+**Customize in Container Manager** renders the same choices as a **detached** compose project and opens the Container Manager's new-project editor prefilled with the compose file and `.env` (generated secrets included). Once saved, it is a normal Container Manager project: the store does not manage or update it; the template it came from is shown for information (`origin`). DNS records are not created for detached projects.
+
+### Read-only elsewhere
+
+The store owns what it creates:
+
+| Resource                                        | Where             | Marking                                                                                   |
+| ----------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
+| Compose project                                 | Container Manager | `owner_module` / `owner_ref` and the labels `io.decabill.owner` / `io.decabill.owner-ref` |
+| Containers, volumes and networks of the project | Container Manager | Owner labels, checked on the host before any change (`CONTAINER_MANAGER_OWNED_BY_MODULE`) |
+| DNS records                                     | DNS Manager       | `billing_dns_owned_records` (`DNS_RECORD_OWNED_BY_MODULE`)                                |
+| Firewall rules                                  | Network Manager   | Owned rules (`owner_module = application-store`)                                          |
+
+Composes saved in the Container Manager may not set the `io.decabill.owner` labels.
+
+## Template repositories
+
+The default repository follows the settings (`BILLING_APP_STORE_REPOSITORY_URL`, `BILLING_APP_STORE_REPOSITORY_REF`, default `https://github.com/forepath/application-templates.git` on `main`). With `BILLING_APP_STORE_SSH_PRIVATE_KEY` set (environment only), Decabill clones over SSH first (`git@host:path`, GitHub's published host keys plus `BILLING_APP_STORE_SSH_KNOWN_HOSTS`) and falls back to https. The default repository is **trusted**: its templates may waive a few lint rules with a reason (for example the Docker socket of the Agenstra worker).
+
+Admins add further repositories under **Administration → Template repositories** (URL, branch or tag, Ed25519 public keys). Added repositories are not trusted. A repository without a key is never fetched (`untrusted`).
+
+### Signing
+
+`index.yaml` lists every application, version and file with its sha256 and is signed with Ed25519 (`index.yaml.sig`, base64 over the raw bytes). Decabill trusts only the configured keys (setting `BILLING_APP_STORE_PUBLIC_KEYS` for the default repository, or the keys of the repository entry); keys inside the repository are never trusted by themselves. Decabill ships the public key of the official forepath templates as the default of that setting. The repository's CI builds and signs the index with a secret key.
+
+### Template format
+
+```
+apps/<app>/app.yaml             title, summary, categories, licence (SPDX), homepage, source, role (app | ingress)
+apps/<app>/icon.svg             optional icon (served as an image only)
+apps/<app>/<version>/           manifest.yaml, compose.yaml, README.md, README.de.md
+```
+
+Every version has its own folder (template version, semver) next to the application's version (`appVersion`). The manifest declares:
+
+- `env`: the `.env` entries with type (`string`, `password`, `text`, `integer`, `boolean`, `enum`, `email`, `url`, `hostname`), `default`, computed `value`, random `generate` (`alnum`, `hex`, `base64url`, `safe`), `secret`, `editable` (`always`, `advanced`, `never`), validation and `when` conditions
+- `ports`, `http`, `dependencies` (bundled services and `provides`), `outputs`
+- `requires.modules` (`dns-manager`, `network-manager`, `interconnect`) and `requires.host` (`vm-max-map-count`, `gvisor`)
+- `updates.from` (versions that may update to it) and `updates.steps` (commands before or after the deployment)
+- `compatibleOsImages`, `resources`, `channel`, `deprecated`
+
+Values may reference `${env.KEY}`, `${install.project}`, `${service.fqdn}`, `${http.<name>.url}`, `${port.<name>.hostPort}`, `${host.<service>}`, `${dep.<name>.<KEY>}` and `${platform.acmeEmail}`; there are no functions and no code. Decabill writes the values into `.env` single-quoted (Docker Compose reads them literally) and adds ports, Traefik labels, owner labels, network aliases and networks to the compose tree itself, so a value can never inject structure.
+
+### Policy check
+
+A version is installable only when its compose file passes the lint: images with a version tag (digest pinning recommended), no `build`, `ports`, `container_name`, `extends`, `profiles`, `links`, `volumes_from` or `cgroup_parent`, no privileged containers, host namespaces, host devices, extra capabilities, host paths or Docker socket (trusted repositories may declare exceptions with a reason), no external or fixed-name networks and volumes, no file-based `configs` / `secrets`, no `io.decabill.*` or `traefik.*` labels, every `${VAR}` declared in the manifest and used only in `environment`, `command`, `entrypoint`, `healthcheck` or config `content` (Compose resolves variables before it applies a key, so every other key must be literal), and an OSI-approved licence (source-available licences such as SSPL, BUSL, Elastic License or the Sustainable Use License are refused).
+
+## Settings
+
+The settings appear under **Administration → Settings → Add-ons → Application Store**.
+
+| Setting                                           | Default                                                 | Meaning                                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `BILLING_APP_STORE_REPOSITORY_URL`                | `https://github.com/forepath/application-templates.git` | Default template repository (https or SSH)                                                                  |
+| `BILLING_APP_STORE_REPOSITORY_REF`                | `main`                                                  | Branch or tag of the default repository                                                                     |
+| `BILLING_APP_STORE_PUBLIC_KEYS`                   | key of the official templates (`keys/official.pub`)     | Ed25519 public keys (PEM) of the default repository; replace it for your own templates, empty = not fetched |
+| `BILLING_APP_STORE_REFRESH_MINUTES`               | `360`                                                   | Repository refresh (5 to 10080)                                                                             |
+| `BILLING_APP_STORE_RECONCILE_INTERVAL`            | `30000`                                                 | Queue interval in ms when no request started an operation (restart required)                                |
+| `BILLING_APP_STORE_COLLECT_INTERVAL`              | `300000`                                                | Installation status interval in ms (restart required)                                                       |
+| `BILLING_APP_STORE_MAX_INSTALLATIONS_PER_SERVICE` | `25`                                                    | Most applications on one service (the shared ingress included)                                              |
+| `BILLING_APP_STORE_ALLOW_INSECURE_SOURCES`        | `false`                                                 | Development only: http and private-network repository URLs                                                  |
+
+Environment only: `BILLING_APP_STORE_SSH_PRIVATE_KEY` (SSH key for clones, `\n` escapes allowed) and `BILLING_APP_STORE_SSH_KNOWN_HOSTS` (known_hosts lines of other SSH hosts).
+
+## API, scopes and events
+
+- Customer: `GET|POST /subscriptions/{subscriptionId}/items/{itemId}/application-store[/installations...]` and `GET /contributor/addon/application-store/{catalog,targets,installations}`; scopes `applications:read` (catalog, installations, status) and `applications:write` (install, change, update, redeploy, remove, reveal secrets, preview).
+- Admin: the same service routes under `/admin/billing/...` and `/admin/billing/contributor/addon/application-store/{catalog,installations,repositories}`; scope `applications:admin`.
+- Webhooks (ids, names, versions and statuses only): `app_installation.installed`, `app_installation.updated`, `app_installation.uninstalled`, `app_installation.failed`, `app_installation.taken_down`, `app_repository.synced`, `app_repository.sync_failed`.
+- In-app notifications for installations (customer) and failed repository syncs (staff); an email for failed operations (routing group **Service**); the action center lists services with failing applications.
+- Errors: `APP_STORE_INVALID_VALUES` (with `issues`), `APP_STORE_TEMPLATE_NOT_INSTALLABLE`, `APP_STORE_NAME_TAKEN`, `APP_STORE_INSTALLATION_BUSY`, `APP_STORE_DEPENDENCY_IN_USE`, `APP_STORE_UPDATE_NOT_ALLOWED`, `APP_STORE_CONFIRM_NAME`.
+
+## Data and secrets
+
+Customer values, generated secrets, outputs and the rendered files are stored AES-256-GCM encrypted (`billing_app_store_installations`); the previous render is kept for the automatic rollback of failed updates. The console masks secrets until they are revealed (write scope). Webhooks, logs and the audit trail never carry values. Repository caches hold the verified index and files only; no credentials are stored.
+
+## Security
+
+- **Trust:** only repositories with configured Ed25519 keys are fetched; the index signature is verified before parsing and every file against its sha256; older indexes are refused. Keys inside a repository are never trusted by themselves. A compromised signing key of a trusted repository, or a malicious template of it, could still deploy containers with the rules that repository may waive (the shared ingress and the Agenstra worker mount the Docker socket).
+- **Templates:** the policy lint refuses privileged containers, host namespaces, devices, extra capabilities, host paths, the Docker socket, unpinned images, file-based configs, reserved labels, undeclared variables, variables in keys the check must read literally and source-available licences; only trusted repositories may waive a few rules, each with a reason. Values are written single-quoted into `.env`; structure is only added to the parsed compose tree. Template `pattern` checks run with a time limit on the server, so a pattern with catastrophic backtracking only fails the value.
+- **Ports:** ports are private by default; 22, 80 and 443 are reserved for SSH and the ingress. Docker publishes **public** ports itself (iptables), independent of the host firewall rules of the Network Manager: prefer "this server only" or one private address for databases and keep provider firewalls as an outer layer.
+- **Fetching:** shallow clones without submodules, hooks, symlinks or local transports, pinned SSH host keys, size limits, https or SSH only (http and private addresses only with `BILLING_APP_STORE_ALLOW_INSECURE_SOURCES` in development). Repository hostnames are checked for public addresses before `git` runs; `git` resolves them again.
+- **Secrets:** encrypted at rest, masked in the console until revealed (write scope), never in webhooks, logs or the audit trail.
+- **Recommendations:** keep the signing key in CI secrets only and rotate it on suspicion; add third-party repositories only after review (they are never trusted); monitor `app_installation.failed` and `app_repository.sync_failed`.
+
+## Relation to the integrated stacks
+
+The integrated cloud-init stacks (Decabill, Agenstra controller and manager) stay as they are. The official repository offers the same software as store applications (`decabill`, `agenstra-controller`, `agenstra-manager`), with generated database passwords, password-protected Valkey and the APIs behind the shared ingress instead of published ports.

@@ -85,11 +85,15 @@ function randomSuffix(length: number): string {
  * No dots allowed so the result is a valid single subdomain for SSL.
  */
 export function generateHostnameCandidate(): string {
-  const adjective = pick(ADJECTIVES);
-  const noun = pick(NOUNS);
-  const suffix = randomSuffix(SUFFIX_LENGTH);
+  return `${generateNameCandidate()}-${randomSuffix(SUFFIX_LENGTH)}`;
+}
 
-  return `${adjective}-${noun}-${suffix}`;
+/**
+ * The readable part of a generated hostname (`adjective-noun`, lowercase letters and one dash), e.g. for default names
+ * that only need to be unique within one scope (no reservation).
+ */
+export function generateNameCandidate(): string {
+  return `${pick(ADJECTIVES)}-${pick(NOUNS)}`;
 }
 
 /**

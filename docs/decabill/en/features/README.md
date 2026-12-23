@@ -44,6 +44,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Update Manager](./update-manager.md)** Package managers of the server: pending updates, upgrades, holds, automatic updates and reboots
 - **[Network Manager](./network-manager.md)** Firewall rules, interfaces, addresses, routes and NAT of the server with automatic rollback
 - **[Interconnect](./interconnect.md)** Private networks across a customer's servers and devices: WireGuard mesh or hub and spoke, dynamic routing, peering between customers
+- **[Application Store](./application-store.md)** Ready-made applications from signed template repositories: generated secrets, hostnames, ports, dependencies, updates with rollback
 - **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
 - **[Node agent](./node-agent.md)** Agent on provisioned servers: scripts and later operations over an outbound, end-to-end encrypted connection instead of cloud-init and SSH
 - **Scripts** Admin-managed Docker templates for the custom service kind
@@ -487,6 +488,17 @@ Private networks across several services of a customer, in their own **Networks*
 - External devices with keys generated in the browser (configuration download and QR code), transit-only pre-shared keys
 - Ordered mesh policy, announced subnets, dynamic routing with FRR (OSPF, BGP, BFD) and peering between customers by single-use invitation
 - Requires the Network Manager (`requiredModules`, non-blocking join); `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` and `interconnect_peering.*` webhooks; scopes `interconnect:*`
+
+### [Application Store](./application-store.md)
+
+Ready-made applications from signed template repositories, installed as Docker Compose projects on a customer's services.
+
+**Key Capabilities**:
+
+- Store and install wizard: settings with generated secrets, hostnames (service hostname, random address, DNS Manager or own), ports (private, this server, one of the server's addresses, public), dependencies between applications and the server's Docker networks
+- Shared Traefik ingress per service with Let's Encrypt certificates; updates with update steps and automatic rollback
+- Templates versioned per folder, verified by an Ed25519-signed index and a policy check; advanced mode opens the Container Manager editor prefilled
+- Requires the Container Manager; projects, DNS records and firewall openings it creates are read-only there; `app_installation.*` and `app_repository.*` webhooks; scopes `applications:*`
 
 ### [Service metrics](./service-metrics.md)
 

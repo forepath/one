@@ -19,6 +19,7 @@ import { SubscriptionItemEntity } from '../../../entities/subscription-item.enti
  */
 @Entity('billing_container_compose_projects')
 @Index('uq_billing_container_compose_projects_item_name', ['subscriptionItemId', 'name'], { unique: true })
+@Index('idx_billing_container_compose_projects_owner', ['subscriptionItemId', 'ownerModule'])
 export class ContainerComposeProjectEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id!: string;
@@ -44,6 +45,21 @@ export class ContainerComposeProjectEntity {
   /** Created by the Container Manager (directory under `/opt/compose`, removed with the project). */
   @Column({ type: 'boolean', name: 'managed', default: false })
   managed!: boolean;
+
+  /**
+   * Add-on that manages the project (e.g. `application-store`): read-only in the Container Manager, changed only
+   * through that add-on. Null for projects the Container Manager owns or merely found on the host.
+   */
+  @Column({ type: 'varchar', length: 64, name: 'owner_module', nullable: true })
+  ownerModule!: string | null;
+
+  /** The owner's reference (e.g. installation id). */
+  @Column({ type: 'varchar', length: 128, name: 'owner_ref', nullable: true })
+  ownerRef!: string | null;
+
+  /** Informational origin of a project created from a template (`<module>:<app>@<version>`); not an owner. */
+  @Column({ type: 'varchar', length: 192, name: 'origin', nullable: true })
+  origin!: string | null;
 
   @Column({ type: 'text', name: 'compose_yaml', transformer: createAes256GcmTransformer() })
   composeYaml!: string;

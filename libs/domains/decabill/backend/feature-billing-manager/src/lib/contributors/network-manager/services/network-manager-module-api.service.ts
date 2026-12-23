@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { AddonReadiness } from '../../../services/addon-module-registry.service';
 import type { NetworkManagerChangeStatus } from '../entities/network-manager-change.entity';
+import { type BindableAddress, bindableAddresses } from '../utils/network-manager-detect.utils';
 import type { NetworkHostState } from '../utils/network-manager-overview.utils';
 
 import {
@@ -129,5 +130,15 @@ export class NetworkManagerModuleApi {
    */
   async detect(target: NetworkManagerTarget): Promise<NetworkHostState> {
     return await this.networkManager.detectForModule(target.subscriptionId, target.itemId);
+  }
+
+  /**
+   * Addresses of the server that services can bind to (global unicast addresses of its own interfaces; container
+   * bridges excluded), from the live host state. Throws ConflictException when the server cannot be reached.
+   */
+  async bindableAddresses(target: NetworkManagerTarget): Promise<BindableAddress[]> {
+    const state = await this.detect(target);
+
+    return bindableAddresses(state.interfaces, state.primaryInterface);
   }
 }

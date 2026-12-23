@@ -59,6 +59,15 @@ The list marks networks **Internal** (Docker `internal` networks and `none`) or 
 
 Create, edit and redeploy can pull newer images first and recreate anonymous volumes (`--renew-anon-volumes`, their data is lost). Projects started from several compose files can be redeployed and removed but not edited. The last saved compose file and `.env` are also stored in Decabill, encrypted (AES-256-GCM); they never appear in webhooks or audit entries.
 
+### Owned projects
+
+Projects another add-on deploys through the Container Manager's internal module API (`ContainerManagerModuleApi`: `deployOwned`, `redeployOwned`, `removeOwned`, `listOwned`; `listNetworks` lists the host's Docker networks with their owners) are **owned** by that add-on, for example the installations of the [Application Store](./application-store.md). The project row stores `owner_module` / `owner_ref`, and the owner stamps the labels `io.decabill.owner` / `io.decabill.owner-ref` on the project's services, volumes and networks.
+
+- The tab lists owned projects, containers, volumes and networks with a lock and "Managed by …"; edit, redeploy and remove of the project, start / stop / restart of its containers and removing its volumes or networks are disabled. Logs, usage and details stay available.
+- The API refuses such changes with `409` and `code: CONTAINER_MANAGER_OWNED_BY_MODULE` (the owner in `owner`). The check also runs on the host: actions on a container, volume or network carrying an owner label are refused before Docker is called.
+- Composes saved here may not set the `io.decabill.owner` labels (`400`).
+- A project created from a template in the store's advanced mode is a normal project; `origin` (`application-store:<app>@<version>`) records where it came from, for information only.
+
 ## REST API
 
 Requires an **active** subscription add-on with `moduleKey: container-manager`, plus a reachable public IP and item SSH private key.

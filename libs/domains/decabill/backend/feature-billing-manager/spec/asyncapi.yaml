@@ -710,7 +710,11 @@ components:
               network ids); member joins / failures and link health arrive only as its module notices
               `interconnect.join_failed`, `interconnect.link_down` and `interconnect.wireguard_unavailable` (with
               recovery notices `<code>.resolved`; params: network, member and link ids, `interfaceName`); the
-              `interconnect_member.*` and `interconnect_link.*` events are webhooks only
+              `interconnect_member.*` and `interconnect_link.*` events are webhooks only. The Application Store relays
+              `app_installation.installed` / `updated` / `uninstalled` / `failed` / `taken_down` to the customer (params:
+              `subscriptionId`, `itemId`, `installationId`, `app`, `name`, `version`, `previousVersion`, `operation`;
+              failed ends with the next successful operation) and `app_repository.sync_failed` to staff;
+              `app_repository.synced` is a webhook only
           severity:
             type: string
             enum: [success, info, warning, danger]

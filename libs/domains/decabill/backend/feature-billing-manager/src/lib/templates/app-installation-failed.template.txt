@@ -1,0 +1,5 @@
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
+
+{{{t "email.appInstallationFailed.body" operation=operation appTitle=appTitle installationName=installationName serviceName=serviceName}}}
+
+{{{t "email.appInstallationFailed.action"}}}

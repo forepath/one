@@ -52,6 +52,12 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.interconnectPeeringRevoked.bodyPlain': 'A peering of your Interconnect network {networkName} was revoked.',
     'email.interconnectPeeringRevoked.action':
       'The link between the gateways was removed. Traffic between the two networks is no longer routed.',
+    'email.appInstallationFailed.subject': 'Application problem: {installationName}',
+    'email.appInstallationFailed.title': 'An application needs your attention',
+    'email.appInstallationFailed.body':
+      'The {operation} of {appTitle} ({installationName}) on {serviceName} did not complete. A failed update keeps the previous version running.',
+    'email.appInstallationFailed.action':
+      'Open the Applications tab of the service to see what went wrong, then retry or change the settings.',
     'email.addonTeardownFailed.subject': 'Addon teardown failed: {addonName}',
     'email.addonTeardownFailed.title': 'Addon teardown failed',
     'email.addonTeardownFailed.body':
@@ -321,6 +327,12 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'ein Peering Ihres Interconnect-Netzwerks {networkName} wurde widerrufen.',
     'email.interconnectPeeringRevoked.action':
       'Die Verbindung zwischen den Gateways wurde entfernt. Datenverkehr zwischen den beiden Netzwerken wird nicht mehr geroutet.',
+    'email.appInstallationFailed.subject': 'Problem mit einer Anwendung: {installationName}',
+    'email.appInstallationFailed.title': 'Eine Anwendung braucht Ihre Aufmerksamkeit',
+    'email.appInstallationFailed.body':
+      'Der Vorgang {operation} von {appTitle} ({installationName}) auf {serviceName} wurde nicht abgeschlossen. Nach einem fehlgeschlagenen Update läuft die vorherige Version weiter.',
+    'email.appInstallationFailed.action':
+      'Im Tab Anwendungen des Dienstes sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
     'email.addonTeardownFailed.subject': 'Deaktivierung des Add-ons fehlgeschlagen: {addonName}',
     'email.addonTeardownFailed.title': 'Deaktivierung des Add-ons fehlgeschlagen',
     'email.addonTeardownFailed.body':

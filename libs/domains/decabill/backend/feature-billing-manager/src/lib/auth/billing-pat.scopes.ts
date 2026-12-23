@@ -62,6 +62,11 @@ export const BILLING_PAT_SCOPES = [
   'interconnect:read',
   'interconnect:write',
   'interconnect:admin',
+  // Application Store: read = catalog, own installations and their status, write = install, change, update and remove
+  // applications (and reveal their generated secrets), admin = template repositories and every customer's installations
+  'applications:read',
+  'applications:write',
+  'applications:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions

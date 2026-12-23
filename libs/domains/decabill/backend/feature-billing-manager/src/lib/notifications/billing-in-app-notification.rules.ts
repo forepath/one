@@ -75,6 +75,8 @@ export const BILLING_RESOLVE_KEYS = {
   paymentFailed: keyed('payment.failed', 'id'),
   nodeAgentOffline: keyed('node_agent.offline', 'nodeAgentId'),
   systemUpdateFailed: keyed('system_update.failed', 'itemId', 'action'),
+  appInstallationFailed: keyed('app_installation.failed', 'installationId'),
+  appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
 } as const;
 
 /** Resolve key of open Antivirus threats of a service (resolved by the Antivirus service, not by an event). */
@@ -83,6 +85,13 @@ export function antivirusThreatResolveKey(itemId: string): string {
 }
 
 const SERVICE_ITEM: readonly BillingInAppParamSpec[] = ['subscriptionId', 'itemId'];
+const APP_INSTALLATION: readonly BillingInAppParamSpec[] = [
+  ...SERVICE_ITEM,
+  'installationId',
+  'app',
+  'name',
+  'version',
+];
 const SUBSCRIPTION: readonly BillingInAppParamSpec[] = [
   ['subscriptionId', 'id'],
   ['subscriptionNumber', 'number'],
@@ -199,6 +208,40 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   'interconnect_peering.requested': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
   'interconnect_peering.accepted': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
   'interconnect_peering.revoked': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
+  // Application Store (values, secrets and outputs are never in the payload).
+  'app_installation.installed': {
+    audience: 'customer',
+    severity: 'success',
+    params: APP_INSTALLATION,
+    resolves: BILLING_RESOLVE_KEYS.appInstallationFailed,
+  },
+  'app_installation.updated': {
+    audience: 'customer',
+    severity: 'success',
+    params: [...APP_INSTALLATION, 'previousVersion'],
+    resolves: BILLING_RESOLVE_KEYS.appInstallationFailed,
+  },
+  'app_installation.uninstalled': { audience: 'customer', severity: 'info', params: APP_INSTALLATION },
+  'app_installation.failed': {
+    audience: 'customer',
+    severity: 'danger',
+    params: [...APP_INSTALLATION, 'operation'],
+    resolveKey: BILLING_RESOLVE_KEYS.appInstallationFailed,
+  },
+  'app_installation.taken_down': { audience: 'customer', severity: 'warning', params: APP_INSTALLATION },
+  'app_repository.synced': {
+    audience: 'staff',
+    // Routine refreshes stay quiet; a sync after a failure ends the failure.
+    severity: () => null,
+    params: ['repositoryId', 'name'],
+    resolves: BILLING_RESOLVE_KEYS.appRepositorySyncFailed,
+  },
+  'app_repository.sync_failed': {
+    audience: 'staff',
+    severity: 'warning',
+    params: ['repositoryId', 'name'],
+    resolveKey: BILLING_RESOLVE_KEYS.appRepositorySyncFailed,
+  },
   // Add-on lifecycle.
   'addon.activated': {
     audience: 'customer',

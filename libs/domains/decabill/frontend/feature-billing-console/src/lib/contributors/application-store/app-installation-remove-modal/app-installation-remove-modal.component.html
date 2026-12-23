@@ -1,0 +1,44 @@
+<fpc-modal
+  [(open)]="open"
+  [title]="t.title"
+  accent="danger"
+  [guardClose]="busy()"
+  data-testid="app-installation-remove"
+>
+  <div class="d-flex flex-column gap-3">
+    @if (error(); as message) {
+      <fpc-alert class="mb-0" variant="danger" [message]="message" />
+    }
+    <p class="mb-0">{{ text() }}</p>
+    <fpc-form-switch
+      switchId="appRemoveData"
+      [label]="t.deleteData"
+      [checked]="deleteData()"
+      (checkedChange)="deleteData.set($event)"
+      data-testid="app-installation-remove-data"
+    />
+    @if (deleteData()) {
+      <fpc-alert class="mb-0" variant="danger" [message]="t.deleteDataWarning" />
+      <fpc-form-field forId="appRemoveConfirm" [label]="confirmLabel()" required>
+        <fpc-form-control
+          controlId="appRemoveConfirm"
+          name="appRemoveConfirm"
+          [(ngModel)]="confirm"
+          autocomplete="off"
+          data-testid="app-installation-remove-confirm"
+        />
+      </fpc-form-field>
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="open.set(false)">{{ t.cancel }}</fpc-button>
+    <fpc-button
+      variant="danger"
+      [loading]="busy()"
+      [disabled]="busy() || (deleteData() && confirm.trim() !== installation().name)"
+      (clicked)="remove()"
+      data-testid="app-installation-remove-submit"
+      >{{ t.remove }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

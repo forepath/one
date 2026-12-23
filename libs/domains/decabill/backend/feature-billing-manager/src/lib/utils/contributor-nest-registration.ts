@@ -3,6 +3,7 @@ import type { Type } from '@nestjs/common';
 import { AGENSTRA_CONTROLLER_NEST_REGISTRATION } from '../contributors/agenstra-controller/agenstra-controller.contributor.module';
 import { AGENSTRA_MANAGER_NEST_REGISTRATION } from '../contributors/agenstra-manager/agenstra-manager.contributor.module';
 import { ANTIVIRUS_NEST_REGISTRATION } from '../contributors/antivirus/antivirus.contributor.module';
+import { APPLICATION_STORE_NEST_REGISTRATION } from '../contributors/application-store/application-store.contributor.module';
 import { CONTAINER_MANAGER_NEST_REGISTRATION } from '../contributors/container-manager/container-manager.contributor.module';
 import { DECABILL_BILLING_NEST_REGISTRATION } from '../contributors/decabill-billing/decabill-billing.contributor.module';
 import { DIGITAL_OCEAN_NEST_REGISTRATION } from '../contributors/digital-ocean/digital-ocean.contributor.module';
@@ -23,6 +24,7 @@ const FIRST_PARTY_CONTRIBUTOR_NEST_REGISTRATIONS: RegisteredContributorNestModul
   UPDATE_MANAGER_NEST_REGISTRATION,
   NETWORK_MANAGER_NEST_REGISTRATION,
   INTERCONNECT_NEST_REGISTRATION,
+  APPLICATION_STORE_NEST_REGISTRATION,
   AGENSTRA_CONTROLLER_NEST_REGISTRATION,
   AGENSTRA_MANAGER_NEST_REGISTRATION,
   DECABILL_BILLING_NEST_REGISTRATION,

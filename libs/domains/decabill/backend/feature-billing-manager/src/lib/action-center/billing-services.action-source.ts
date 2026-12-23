@@ -45,7 +45,8 @@ const SIGNATURES_OUTDATED_INTERVAL = `interval '3 days'`;
 /**
  * Services that need attention while a condition lasts (derived from the stored host state, so entries disappear on
  * their own once the condition is over): open Antivirus findings, a stopped resident scanner, outdated signatures, a
- * required reboot and pending security updates (Update Manager) and Interconnect links that are down.
+ * required reboot and pending security updates (Update Manager), Interconnect links that are down and failing
+ * Application Store installations.
  */
 @Injectable()
 export class BillingServicesActionSource implements ActionCenterSource {
@@ -57,6 +58,7 @@ export class BillingServicesActionSource implements ActionCenterSource {
     T.servicesRebootRequired,
     T.servicesSecurityUpdatesPending,
     T.servicesInterconnectLinkDown,
+    T.servicesAppInstallationsFailing,
   ];
 
   /** At most a few concurrent queries per source (see `limitActionCenterSql`). */
@@ -134,6 +136,16 @@ export class BillingServicesActionSource implements ActionCenterSource {
           WHERE l.tenant_id = $1 AND l.status = 'down' AND m.kind = 'server' AND m.item_id IS NOT NULL
           GROUP BY m.item_id`,
         'interconnect',
+      ),
+      // Applications of the Application Store that failed or no longer run (the shared ingress included).
+      this.services(
+        { type: T.servicesAppInstallationsFailing, category: 'subscriptions', severity: 'warning' },
+        context,
+        `SELECT i.subscription_item_id AS item_id, COUNT(*) AS count, MAX(i.updated_at) AS at
+           FROM billing_app_store_installations i
+          WHERE i.tenant_id = $1 AND i.status IN ('failed', 'degraded', 'stopped')
+          GROUP BY i.subscription_item_id`,
+        'application-store',
       ),
     ]);
 

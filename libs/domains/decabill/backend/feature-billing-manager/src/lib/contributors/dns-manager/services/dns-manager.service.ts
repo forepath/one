@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import {
@@ -57,7 +58,20 @@ import {
   MAX_DNS_RECORD_QUOTA,
   MAX_DNS_SUBDOMAIN_LIMIT,
 } from '../constants/dns-manager.constants';
+import type { DnsOwnedRecordEntity } from '../entities/dns-owned-record.entity';
 import { DnsLabelHoldsRepository } from '../repositories/dns-label-holds.repository';
+import { DnsOwnedRecordsRepository } from '../repositories/dns-owned-records.repository';
+
+/** API error code of a refused change to a record another add-on manages. */
+export const DNS_RECORD_OWNED_BY_MODULE_CODE = 'DNS_RECORD_OWNED_BY_MODULE';
+const OWNER_MODULE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
+const OWNER_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+
+/** Owner of a record deployed through the module API. */
+export interface DnsRecordOwner {
+  module: string;
+  ref: string;
+}
 
 const MAX_LABEL_ATTEMPTS = 50;
 
@@ -135,6 +149,8 @@ export interface DnsRecordView {
   proxied: boolean | null;
   /** Managed by the platform (zone apex SOA / NS): never editable here. */
   protected: boolean;
+  /** Set when another add-on manages the record (read-only here). */
+  owner: { module: string; label: string } | null;
 }
 
 export interface DnsRecordInput {
@@ -182,6 +198,7 @@ export class DnsManagerService {
     private readonly zonesService: DnsZonesService,
     private readonly notifications: BillingNotificationPublisher,
     private readonly labelHoldsRepository: DnsLabelHoldsRepository,
+    @Optional() private readonly ownedRecordsRepository?: DnsOwnedRecordsRepository,
   ) {}
 
   // ---- Overview ----
@@ -462,8 +479,11 @@ export class DnsManagerService {
     actor: DnsManagerActor,
   ): Promise<DnsRecordView[]> {
     const ctx = await this.resolveGrant(subscriptionId, itemId, grantId, actor, 'read');
+    const owned = new Map(
+      ((await this.ownedRecordsRepository?.findByZone(ctx.zone.id)) ?? []).map((row) => [row.recordId, row]),
+    );
 
-    return (await this.listGrantRecords(ctx)).map((record) => this.toRecordView(record, ctx));
+    return (await this.listGrantRecords(ctx)).map((record) => this.toRecordView(record, ctx, owned.get(record.id)));
   }
 
   async createRecord(
@@ -539,6 +559,172 @@ export class DnsManagerService {
     }
 
     this.publishRecord('dns_zone.record.deleted', ctx, record);
+  }
+
+  // ---- Owned records (module API of another add-on) ----
+
+  /** True when the DNS Manager is active on the subscription (optional integrations check this first). */
+  async isEnabled(subscriptionId: string): Promise<boolean> {
+    return this.addonModuleRegistry.has(DNS_MANAGER_MODULE_KEY) && !!(await this.findModuleRow(subscriptionId));
+  }
+
+  /**
+   * Creates (or keeps) an A / AAAA / CNAME record another add-on manages in a grant of the service. The actor is the
+   * customer (or an admin) the owner acts for: customers need a writable grant, like in the DNS Manager itself. An
+   * existing record of the same name and type is reused only when it already belongs to the same owner; foreign
+   * records are never taken over. Idempotent per (grant, name, type).
+   */
+  async ensureOwnedRecord(
+    subscriptionId: string,
+    itemId: string,
+    owner: DnsRecordOwner,
+    input: { grantId: string; type: 'A' | 'AAAA' | 'CNAME'; name: string; content: string; ttl?: number },
+    actor: DnsManagerActor,
+  ): Promise<DnsRecordView> {
+    const repository = this.requireOwnedRepository();
+    const checkedOwner = this.assertOwner(owner);
+    const ctx = await this.resolveGrant(subscriptionId, itemId, input.grantId, actor, 'write');
+    const normalized = this.normalizeRecordInput(ctx, {
+      type: input.type,
+      name: input.name,
+      content: input.content,
+      ttl: input.ttl,
+      proxied: false,
+    });
+    const existing = (await this.listGrantRecords(ctx)).filter(
+      (record) =>
+        record.name === normalized.name &&
+        (record.type === normalized.type || record.type === 'CNAME' || normalized.type === 'CNAME'),
+    );
+    const ownedRows = await repository.findByZone(ctx.zone.id);
+
+    for (const record of existing) {
+      const row = ownedRows.find((candidate) => candidate.recordId === record.id);
+
+      if (!row || row.ownerModule !== checkedOwner.module || row.ownerRef !== checkedOwner.ref) {
+        throw new ConflictException(`A ${record.type} record named ${record.name} already exists`);
+      }
+
+      if (record.type === normalized.type) {
+        if (record.content === normalized.content) {
+          return this.toRecordView(record, ctx, row);
+        }
+
+        let updated: DnsProviderRecord;
+
+        try {
+          updated = await ctx.provider.updateRecord(ctx.zone.providerZoneRef, record.id, normalized);
+        } catch (error) {
+          throw toDnsHttpException(error);
+        }
+
+        this.publishRecord('dns_zone.record.updated', ctx, updated);
+
+        return this.toRecordView(updated, ctx, row);
+      }
+    }
+
+    if (!ctx.asAdmin) {
+      const all = await this.listGrantRecords(ctx);
+
+      if (all.filter((record) => !this.isProtected(record, ctx)).length >= ctx.limits.recordQuota) {
+        throw new BadRequestException(`The record limit of ${ctx.limits.recordQuota} is reached`);
+      }
+    }
+
+    let created: DnsProviderRecord;
+
+    try {
+      created = await ctx.provider.createRecord(ctx.zone.providerZoneRef, normalized);
+    } catch (error) {
+      throw toDnsHttpException(error);
+    }
+
+    const row = await repository.create({
+      subscriptionId,
+      itemId,
+      grantId: ctx.grant.id,
+      recordId: created.id,
+      recordType: created.type,
+      name: created.name,
+      ownerModule: checkedOwner.module,
+      ownerRef: checkedOwner.ref,
+    });
+
+    this.publishRecord('dns_zone.record.created', ctx, created);
+
+    return this.toRecordView(created, ctx, row);
+  }
+
+  /**
+   * Removes the records of one owner (all of its references, or one) at the provider and their rows. Best effort per
+   * record: records already gone at the provider (or grants already released) only lose their rows.
+   */
+  async removeOwnedRecords(subscriptionId: string, owner: { module: string; ref?: string }): Promise<number> {
+    const repository = this.requireOwnedRepository();
+    const rows = await repository.findOwned(subscriptionId, owner.module, owner.ref);
+    let removed = 0;
+
+    for (const row of rows) {
+      try {
+        const grant = await this.grantsRepository.findByIdAndSubscriptionId(row.grantId, subscriptionId);
+
+        if (grant?.zone) {
+          const provider = this.zonesService.requireConfiguredProvider(grant.zone.providerType);
+          const record = await provider.getRecord(grant.zone.providerZoneRef, row.recordId);
+
+          if (record) {
+            await provider.deleteRecord(grant.zone.providerZoneRef, record.id);
+            this.notifications.publishDnsRecord('dns_zone.record.deleted', {
+              subscriptionId,
+              grantId: grant.id,
+              zoneId: grant.zone.id,
+              recordId: record.id,
+              recordType: record.type,
+              name: record.name,
+              actor: 'admin',
+            });
+          }
+        }
+
+        await repository.delete(row.id);
+        removed += 1;
+      } catch (error) {
+        this.logger.warn(`Removing owned DNS record ${row.name} failed: ${(error as Error).message}`);
+      }
+    }
+
+    return removed;
+  }
+
+  /** Owned record rows of a subscription (one owner). */
+  async listOwnedRecords(subscriptionId: string, ownerModule: string): Promise<DnsOwnedRecordEntity[]> {
+    return await this.requireOwnedRepository().findOwned(subscriptionId, ownerModule);
+  }
+
+  /** Database only (subscription teardown). */
+  async deleteOwnedRows(itemId: string, ownerModule: string): Promise<void> {
+    await this.ownedRecordsRepository?.deleteOwnedByItem(itemId, ownerModule);
+  }
+
+  private requireOwnedRepository(): DnsOwnedRecordsRepository {
+    if (!this.ownedRecordsRepository) {
+      throw new BadRequestException('Owned DNS records are not available');
+    }
+
+    return this.ownedRecordsRepository;
+  }
+
+  private assertOwner(owner: DnsRecordOwner): DnsRecordOwner {
+    if (
+      !OWNER_MODULE_PATTERN.test(owner?.module ?? '') ||
+      owner.module === DNS_MANAGER_MODULE_KEY ||
+      !OWNER_REF_PATTERN.test(owner?.ref ?? '')
+    ) {
+      throw new BadRequestException('Invalid DNS record owner');
+    }
+
+    return owner;
   }
 
   // ---- Add-on lifecycle ----
@@ -847,7 +1033,25 @@ export class DnsManagerService {
       throw new ForbiddenException('This record is managed by the platform');
     }
 
+    const owned = await this.ownedRecordsRepository?.findByZoneAndRecord(ctx.zone.id, record.id);
+
+    if (owned) {
+      const owner = this.ownerOf(owned.ownerModule);
+
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        code: DNS_RECORD_OWNED_BY_MODULE_CODE,
+        message: `Managed by ${owner.label}`,
+        owner,
+      });
+    }
+
     return record;
+  }
+
+  private ownerOf(module: string): { module: string; label: string } {
+    return { module, label: this.addonModuleRegistry.get(module)?.displayName ?? module };
   }
 
   private isProtected(record: DnsProviderRecord, ctx: GrantContext): boolean {
@@ -967,7 +1171,7 @@ export class DnsManagerService {
     };
   }
 
-  private toRecordView(record: DnsProviderRecord, ctx: GrantContext): DnsRecordView {
+  private toRecordView(record: DnsProviderRecord, ctx: GrantContext, owned?: DnsOwnedRecordEntity): DnsRecordView {
     return {
       id: record.id,
       type: record.type,
@@ -978,6 +1182,7 @@ export class DnsManagerService {
       priority: record.priority ?? null,
       proxied: record.proxied ?? null,
       protected: this.isProtected(record, ctx) || !this.isTypeManageable(record.type, ctx),
+      owner: owned ? this.ownerOf(owned.ownerModule) : null,
     };
   }
 

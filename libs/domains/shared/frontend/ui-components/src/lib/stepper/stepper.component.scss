@@ -6,17 +6,17 @@
 }
 
 .fpc-stepper__strip {
-  // One row, scrolled sideways (`fpcStepStrip`), chevrons while it overflows (`fpc-step-strip`).
-  padding: 0.25rem 0.5rem;
-  border-bottom: 1px solid var(--bs-border-color);
-  background-color: var(--bs-tertiary-bg);
+  // One row, scrolled sideways (`fpcStepStrip`), chevrons while it overflows (`fpc-step-strip`). Plain like the order
+  // wizard's steps: no background or border, aligned with the host's content.
+  padding: 0;
 }
 
 .fpc-stepper__steps {
   display: flex;
-  gap: 0.25rem 1rem;
-  padding: 0.25rem 0.5rem;
-  margin-block: 0;
+  gap: 0.5rem 1rem;
+  // Block padding keeps focus rings inside the clipped strip; the negative margin keeps the layout.
+  padding: 0.25rem 0;
+  margin: -0.25rem 0;
 }
 
 .fpc-stepper__step-button {
@@ -71,14 +71,16 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 1rem;
+  // Content (cards, forms) sits flush with the host's padding; only the gap below the steps.
+  padding: 1.5rem 0 0;
 }
 
 .fpc-stepper__footer {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0 0;
   border-top: 1px solid var(--bs-border-color);
 }
 

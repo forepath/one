@@ -1,0 +1,116 @@
+@if (error(); as message) {
+  <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="app-store-tab-error" />
+} @else if (overview() && !canInstall()) {
+  <fpc-alert [flush]="true" variant="info" [message]="t.limitReached" />
+}
+
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="t.title"
+  [columns]="columns"
+  [rows]="installations()"
+  paging="client"
+  persistKey="decabill-app-store-installations"
+  [(query)]="searchQuery"
+  [searchPlaceholder]="t.search"
+  [loading]="loading() && !overview()"
+  refreshable
+  (refresh)="reload()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="onRowAction($event, 'details')"
+  emptyIcon="grid-3x3-gap"
+  data-testid="app-store-tab"
+>
+  @if (canInstall()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [title]="t.install"
+      [ariaLabel]="t.install"
+      (clicked)="installOpen.set(true)"
+      data-testid="app-store-tab-install"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+
+  <ng-template fpcTableCell="name" let-row>
+    <div class="d-flex flex-column">
+      <span class="fw-medium">
+        {{ row.name }}
+        @if (row.role === 'ingress') {
+          <fpc-badge size="sm" tone="neutral" class="ms-1">{{ t.ingress }}</fpc-badge>
+        }
+      </span>
+      @if (row.statusMessage) {
+        <small class="text-body-secondary text-truncate">{{ row.statusMessage }}</small>
+      }
+    </div>
+  </ng-template>
+  <ng-template fpcTableCell="version" let-row>
+    <span>{{ row.version }}</span>
+    <small class="text-body-secondary ms-1">({{ row.appVersion }})</small>
+    @if (row.updateAvailable) {
+      <fpc-badge size="sm" tone="info" class="ms-1" data-testid="app-store-update-available">{{
+        t.updateAvailable
+      }}</fpc-badge>
+    }
+    @if (row.takedownReason) {
+      <fpc-badge size="sm" tone="danger" class="ms-1" [title]="row.takedownReason">{{ t.takenDown }}</fpc-badge>
+    }
+  </ng-template>
+  <ng-template fpcTableCell="address" let-row>
+    @for (fqdn of addresses(row); track fqdn) {
+      <a [href]="'https://' + fqdn" target="_blank" rel="noopener noreferrer" class="d-block text-truncate">{{
+        fqdn
+      }}</a>
+    }
+  </ng-template>
+
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="grid-3x3-gap" [message]="t.empty" />
+  </span>
+</fpc-data-table>
+
+<framework-app-install-modal
+  [(open)]="installOpen"
+  [target]="target()"
+  [adminMode]="adminMode"
+  (installed)="reload()"
+/>
+
+@if (selected(); as row) {
+  <framework-app-installation-details-modal [(open)]="detailsOpen" [installation]="row" [adminMode]="adminMode" />
+  <framework-app-installation-settings-modal
+    [(open)]="settingsOpen"
+    [installation]="row"
+    [overview]="overview()"
+    [adminMode]="adminMode"
+    (saved)="reload()"
+  />
+  <framework-app-installation-remove-modal
+    [(open)]="removeOpen"
+    [installation]="row"
+    [adminMode]="adminMode"
+    (removed)="reload()"
+  />
+}
+
+<fpc-confirm-dialog
+  [(open)]="updateOpen"
+  [title]="t.updateTitle"
+  [message]="updateText()"
+  [confirmLabel]="t.update"
+  (confirmed)="confirmUpdate()"
+  (cancelled)="updateOpen.set(false)"
+/>
+<fpc-confirm-dialog
+  [(open)]="redeployOpen"
+  [title]="t.redeployTitle"
+  [message]="t.redeployText"
+  [confirmLabel]="t.redeploy"
+  (confirmed)="confirmRedeploy()"
+  (cancelled)="redeployOpen.set(false)"
+/>

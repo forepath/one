@@ -27,6 +27,12 @@ export interface ContainerManagerMountDto {
   readOnly: boolean;
 }
 
+/** Add-on that manages a resource (read-only in the Container Manager). */
+export interface ContainerManagerOwnerDto {
+  module: string;
+  label: string;
+}
+
 export interface ContainerManagerContainerDto {
   id: string;
   name: string;
@@ -47,6 +53,8 @@ export interface ContainerManagerContainerDto {
   networks?: string[];
   ports?: ContainerManagerPortDto[];
   mounts?: ContainerManagerMountDto[];
+  /** Set when another add-on manages the container (resource listing only). */
+  owner?: ContainerManagerOwnerDto | null;
 }
 
 export interface ContainerManagerContainersResponseDto {
@@ -101,6 +109,7 @@ export interface ContainerManagerVolumeDto {
   composeProject: string | null;
   /** Containers mounting this volume. */
   containerIds: string[];
+  owner: ContainerManagerOwnerDto | null;
 }
 
 export interface ContainerManagerNetworkDto {
@@ -115,6 +124,7 @@ export interface ContainerManagerNetworkDto {
   gateways: string[];
   composeProject: string | null;
   containerIds: string[];
+  owner: ContainerManagerOwnerDto | null;
 }
 
 /** Docker Compose project, aggregated from the compose labels of its containers, volumes and networks. */
@@ -127,6 +137,8 @@ export interface ContainerManagerComposeProjectDto {
   runningCount: number;
   volumeNames: string[];
   networkIds: string[];
+  /** Set when another add-on manages the project: listed read-only, changes are refused. */
+  owner: ContainerManagerOwnerDto | null;
 }
 
 export interface ContainerManagerResourcesResponseDto {
@@ -161,4 +173,8 @@ export interface ContainerManagerComposeFilesDto {
   composeYaml: string;
   env: string;
   lastDeployedAt: string | null;
+  /** Set when another add-on manages the project (read-only here). */
+  owner: ContainerManagerOwnerDto | null;
+  /** Informational origin of a project created from a template (`<module>:<app>@<version>`), not an owner. */
+  origin: string | null;
 }

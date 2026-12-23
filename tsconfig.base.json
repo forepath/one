@@ -313,6 +313,9 @@
       "@forepath/agenstra/backend/util-microvm-bridge": [
         "libs/domains/agenstra/backend/util-microvm-bridge/src/index.ts"
       ],
+      "@forepath/decabill/shared/util-app-store": [
+        "libs/domains/decabill/shared/util-app-store/src/index.ts"
+      ],
       "@forepath/decabill/shared/util-node-agent-protocol": [
         "libs/domains/decabill/shared/util-node-agent-protocol/src/index.ts"
       ],

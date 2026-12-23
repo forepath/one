@@ -30,20 +30,38 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   });
 
   it('includes empty first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(11);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(12);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);
     expect(routes.admin).toEqual([]);
   });
 
-  it('registers the Interconnect "networks" pages in both areas (the only add-on pages so far)', () => {
+  it('registers the Interconnect "networks" pages in both areas', () => {
     const pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
-    expect(Object.keys(pages.customer)).toEqual(['networks']);
-    expect(Object.keys(pages.admin)).toEqual(['networks']);
+    expect(Object.keys(pages.customer)).toEqual(['networks', 'application-store', 'applications']);
+    expect(Object.keys(pages.admin)).toEqual([
+      'networks',
+      'application-store',
+      'applications',
+      'template-repositories',
+    ]);
     expect(pages.customer['networks'].routes.map((route) => route.path)).toEqual(['', ':networkId']);
     expect(pages.admin['networks'].routes.every((route) => route.data?.['interconnectAdmin'] === true)).toBe(true);
     expect(tabsOf()[INTERCONNECT_TAB_ID]).toBeDefined();
+  });
+
+  it('registers the Application Store tab and pages (admin pages flagged by route data)', () => {
+    const pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+
+    expect(tabsOf()['application-store']).toBeDefined();
+    expect(pages.admin['template-repositories'].routes.every((route) => route.data?.['appStoreAdmin'] === true)).toBe(
+      true,
+    );
+    expect(pages.admin['application-store'].routes.every((route) => route.data?.['appStoreAdmin'] === true)).toBe(true);
+    expect(pages.customer['application-store'].routes.every((route) => route.data?.['appStoreAdmin'] !== true)).toBe(
+      true,
+    );
   });
 });

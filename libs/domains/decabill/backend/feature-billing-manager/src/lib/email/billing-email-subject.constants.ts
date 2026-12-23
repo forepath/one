@@ -163,6 +163,11 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Network peering accepted: ${asString(ctx.networkName)}`,
     (ctx) => ({ networkName: asString(ctx.networkName) }),
   ),
+  'app-installation-failed': subject(
+    'email.appInstallationFailed.subject',
+    (ctx) => `Application problem: ${asString(ctx.installationName)}`,
+    (ctx) => ({ installationName: asString(ctx.installationName) }),
+  ),
   'interconnect-peering-revoked': subject(
     'email.interconnectPeeringRevoked.subject',
     (ctx) => `Network peering revoked: ${asString(ctx.networkName)}`,
@@ -265,6 +270,7 @@ export const BILLING_EMAIL_EVENTS = [
   'antivirus_threat.detected',
   'interconnect_peering.accepted',
   'interconnect_peering.revoked',
+  'app_installation.failed',
   'dunning_notice.issued',
   'collection_case.submitted',
   'customer_profile.notification_routing_changed',

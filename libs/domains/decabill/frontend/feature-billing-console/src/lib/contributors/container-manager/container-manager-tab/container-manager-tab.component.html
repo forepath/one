@@ -52,6 +52,17 @@
                     <span i18n="@@featureContainerManager-loadingCompose">Loading compose files...</span>
                   </div>
                 } @else {
+                  @if (editor.name === null && composeOrigin) {
+                    <fpc-alert
+                      flush
+                      variant="info"
+                      [message]="originTitle(composeOrigin)"
+                      data-testid="container-manager-compose-origin"
+                    />
+                    @for (note of composeNotes; track note) {
+                      <fpc-alert flush variant="warning" [message]="note" />
+                    }
+                  }
                   @if (editor.name === null) {
                     <fpc-form-field
                       forId="cmComposeName"
@@ -168,9 +179,9 @@
                           class="fpc-action-solid"
                           variant="success"
                           iconOnly
-                          [title]="startLabel"
+                          [title]="container.owner ? ownedTitle(container.owner) : startLabel"
                           [ariaLabel]="startLabel"
-                          [disabled]="isPending('container', container.id)"
+                          [disabled]="!!container.owner || isPending('container', container.id)"
                           (clicked)="containerAction(container, 'start')"
                           data-testid="container-manager-start"
                         >
@@ -181,9 +192,9 @@
                           class="fpc-action-solid"
                           variant="danger"
                           iconOnly
-                          [title]="stopLabel"
+                          [title]="container.owner ? ownedTitle(container.owner) : stopLabel"
                           [ariaLabel]="stopLabel"
-                          [disabled]="isPending('container', container.id)"
+                          [disabled]="!!container.owner || isPending('container', container.id)"
                           (clicked)="containerAction(container, 'stop')"
                           data-testid="container-manager-stop"
                         >
@@ -194,9 +205,9 @@
                         class="fpc-action-solid"
                         variant="warning"
                         iconOnly
-                        [title]="restartLabel"
+                        [title]="container.owner ? ownedTitle(container.owner) : restartLabel"
                         [ariaLabel]="restartLabel"
-                        [disabled]="isPending('container', container.id)"
+                        [disabled]="!!container.owner || isPending('container', container.id)"
                         (clicked)="containerAction(container, 'restart')"
                         data-testid="container-manager-restart"
                       >
@@ -395,14 +406,28 @@
               <!-- Compose project: aggregate facts, its containers, volumes and networks -->
               @if (selectedCompose(); as project) {
                 <fpc-panel [title]="project.name" [span]="2" data-testid="container-manager-compose">
+                  @if (project.owner; as owner) {
+                    <fpc-alert
+                      flush
+                      variant="info"
+                      [message]="ownedTitle(owner)"
+                      data-testid="container-manager-compose-owner"
+                    />
+                  }
                   <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="composeActionsLabel">
                     <ng-container *ngTemplateOutlet="copyButton; context: { $implicit: project.name }"></ng-container>
                     <fpc-button
                       variant="secondary"
                       iconOnly
-                      [title]="composeEditable(project) ? editComposeLabel : multiFileHint"
+                      [title]="
+                        project.owner
+                          ? ownedTitle(project.owner)
+                          : composeEditable(project)
+                            ? editComposeLabel
+                            : multiFileHint
+                      "
                       [ariaLabel]="editComposeLabel"
-                      [disabled]="!composeEditable(project) || isPending('compose', project.name)"
+                      [disabled]="!!project.owner || !composeEditable(project) || isPending('compose', project.name)"
                       (clicked)="editCompose(project.name)"
                       data-testid="container-manager-compose-edit"
                     >
@@ -412,9 +437,9 @@
                       class="fpc-action-solid"
                       variant="warning"
                       iconOnly
-                      [title]="redeployLabel"
+                      [title]="project.owner ? ownedTitle(project.owner) : redeployLabel"
                       [ariaLabel]="redeployLabel"
-                      [disabled]="isPending('compose', project.name)"
+                      [disabled]="!!project.owner || isPending('compose', project.name)"
                       [loading]="isPending('compose', project.name)"
                       (clicked)="openRedeploy(project.name)"
                       data-testid="container-manager-compose-redeploy"
@@ -425,9 +450,9 @@
                       class="fpc-action-solid"
                       variant="danger"
                       iconOnly
-                      [title]="removeComposeLabel"
+                      [title]="project.owner ? ownedTitle(project.owner) : removeComposeLabel"
                       [ariaLabel]="removeComposeLabel"
-                      [disabled]="isPending('compose', project.name)"
+                      [disabled]="!!project.owner || isPending('compose', project.name)"
                       (clicked)="openRemoveCompose(project.name)"
                       data-testid="container-manager-compose-remove"
                     >
@@ -498,6 +523,7 @@
                           id: volume.name,
                           name: volume.name,
                           inUse: volume.containerIds.length > 0,
+                          owner: volume.owner,
                         }
                       "
                     ></ng-container>
@@ -531,6 +557,7 @@
                             id: network.id,
                             name: network.name,
                             inUse: network.containerIds.length > 0,
+                            owner: network.owner,
                           }
                         "
                       ></ng-container>
@@ -717,14 +744,14 @@
   </fpc-button>
 </ng-template>
 
-<ng-template #removeButton let-type="type" let-id="id" let-name="name" let-inUse="inUse">
+<ng-template #removeButton let-type="type" let-id="id" let-name="name" let-inUse="inUse" let-owner="owner">
   <fpc-button
     class="fpc-action-solid"
     variant="danger"
     iconOnly
-    [title]="inUse ? inUseHint : removeLabel"
+    [title]="owner ? ownedTitle(owner) : inUse ? inUseHint : removeLabel"
     [ariaLabel]="removeLabel"
-    [disabled]="inUse || isPending(type, id)"
+    [disabled]="!!owner || inUse || isPending(type, id)"
     (clicked)="remove(type, id, name)"
     data-testid="container-manager-remove"
   >
