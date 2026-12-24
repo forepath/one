@@ -16,6 +16,8 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { normalizeCustomerCloudPricingMode } from '../cloud-accounts/constants/customer-cloud.constants';
+import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { AddonResponseDto } from '../dto/addon-response.dto';
 import { CreateAddonDto } from '../dto/create-addon.dto';
@@ -49,6 +51,7 @@ export class AddonsController {
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
+    @Optional() private readonly customerCloudSettings?: CustomerCloudCatalogSettingsService,
   ) {}
 
   @Get()
@@ -105,7 +108,11 @@ export class AddonsController {
   ): Promise<AttachedMeterResponseDto> {
     await this.addonsRepository.findByIdOrThrow(id);
 
-    return await this.meterService.attachAddonMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
+    return await this.meterService.applyCustomerCloudOverride(
+      'addon',
+      await this.meterService.attachAddonMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage, dto.prices),
+      dto,
+    );
   }
 
   @Post(':id/meters/:meterId')
@@ -117,7 +124,11 @@ export class AddonsController {
   ): Promise<AttachedMeterResponseDto> {
     await this.addonsRepository.findByIdOrThrow(id);
 
-    return await this.meterService.updateAddonMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
+    return await this.meterService.applyCustomerCloudOverride(
+      'addon',
+      await this.meterService.updateAddonMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices),
+      dto,
+    );
   }
 
   @Delete(':id/meters/:meterId')
@@ -146,6 +157,8 @@ export class AddonsController {
     this.catalogPriceViews.validateInput(CatalogPriceTargetType.ADDON, dto.prices, dto.baseCurrency);
 
     const priceColumns = await this.baseCurrency.resolveAddon(dto);
+    const customerCloudColumns =
+      (await this.customerCloudSettings?.resolveAddonColumns({ dto, baseCurrency: priceColumns.baseCurrency })) ?? {};
     const sanitized = this.addonService.resolveConfigForWrite({
       implementationType: dto.implementationType,
       moduleKey: dto.moduleKey,
@@ -187,11 +200,13 @@ export class AddonsController {
       childAddonIds: childLists.childAddonIds,
       mandatoryChildAddonIds: childLists.mandatoryChildAddonIds,
       isActive: dto.isActive ?? true,
+      ...customerCloudColumns,
     });
 
     await this.meterService.syncAddonModuleMeters(row);
     await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices, row.baseCurrency);
     await this.baseCurrency.syncAddonManagedPrice(row);
+    await this.customerCloudSettings?.syncAddonPrices(row, dto.customerCloudPrices);
     this.notificationPublisher?.publishCatalogAddon('addon.created', row);
 
     return await this.mapToResponse(row, true);
@@ -338,6 +353,15 @@ export class AddonsController {
       updatePayload.mandatoryChildAddonIds = childLists.mandatoryChildAddonIds;
     }
 
+    Object.assign(
+      updatePayload,
+      (await this.customerCloudSettings?.resolveAddonColumns({
+        dto,
+        existing,
+        baseCurrency: updatePayload.baseCurrency ?? existing.baseCurrency,
+      })) ?? {},
+    );
+
     const row = await this.addonsRepository.update(id, updatePayload);
 
     await this.meterService.syncAddonModuleMeters(row);
@@ -355,6 +379,7 @@ export class AddonsController {
     }
 
     await this.baseCurrency.syncAddonManagedPrice(row);
+    await this.customerCloudSettings?.syncAddonPrices(row, dto.customerCloudPrices);
     this.notificationPublisher?.publishCatalogAddon('addon.updated', row);
 
     return await this.mapToResponse(row, true);
@@ -446,6 +471,10 @@ export class AddonsController {
       updatedAt: row.updatedAt,
       prices: priceViews?.prices ?? [],
       currencyPrices: priceViews?.currencyPrices ?? [],
+      customerCloudPricingMode: normalizeCustomerCloudPricingMode(row.customerCloudPricingMode),
+      customerCloudBasePrice: row.customerCloudBasePrice ?? null,
+      customerCloudBaseCurrencyBasePrice: row.customerCloudBaseCurrencyBasePrice ?? null,
+      customerCloudPrices: (await this.customerCloudSettings?.addonPrices(row.id)) ?? [],
     };
   }
 

@@ -7,6 +7,8 @@ import {
   type ActionCenterPresenterSet,
 } from '@forepath/shared/frontend/feature-action-center';
 
+import { cloudVerificationErrorLabel } from '../cloud-accounts/cloud-accounts.util';
+
 /** Comma-joined non-empty parts (meta lines). */
 function joinParts(...parts: Array<string | null | undefined>): string | null {
   const present = parts.filter((part): part is string => !!part && part.trim().length > 0);
@@ -484,6 +486,46 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         icon: 'hdd-network',
         title: $localize`:@@featureBillingActionCenter-provisioningFailedTitle:Provisioning failed`,
         description: $localize`:@@featureBillingActionCenter-provisioningFailedDescription:Servers of active subscriptions could not be created.`,
+        link: () => link(['/administration/subscriptions']),
+        ...subscriptionItem,
+        itemLink: (item) =>
+          paramText(item.params, 'subscriptionId')
+            ? link([
+                '/administration/subscriptions',
+                paramText(item.params, 'subscriptionId'),
+                'services',
+                item.id,
+                'details',
+              ])
+            : link(['/administration/subscriptions']),
+      },
+      'decabill.subscriptions.customer_cloud_account_invalid': {
+        icon: 'cloud-slash',
+        title: $localize`:@@featureBillingActionCenter-customerCloudAccountInvalidTitle:Customer cloud accounts invalid`,
+        description: $localize`:@@featureBillingActionCenter-customerCloudAccountInvalidDescription:Services run in customer cloud accounts whose credentials the provider rejects.`,
+        link: () => link(['/administration/subscriptions']),
+        ...subscriptionItem,
+        // The verification error is a code: shown as the label the cloud account pages use.
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'customer'),
+            cloudVerificationErrorLabel(paramText(item.params, 'error')) ?? paramText(item.params, 'error'),
+          ),
+        itemLink: (item) =>
+          paramText(item.params, 'subscriptionId')
+            ? link([
+                '/administration/subscriptions',
+                paramText(item.params, 'subscriptionId'),
+                'services',
+                item.id,
+                'details',
+              ])
+            : link(['/administration/subscriptions']),
+      },
+      'decabill.subscriptions.left_in_customer_cloud': {
+        icon: 'cloud-arrow-down',
+        title: $localize`:@@featureBillingActionCenter-leftInCustomerCloudTitle:Servers left in customer clouds`,
+        description: $localize`:@@featureBillingActionCenter-leftInCustomerCloudDescription:Ended services whose server could not be deleted in the customer's cloud account (last 30 days).`,
         link: () => link(['/administration/subscriptions']),
         ...subscriptionItem,
         itemLink: (item) =>

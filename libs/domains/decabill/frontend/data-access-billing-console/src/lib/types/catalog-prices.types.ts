@@ -18,7 +18,13 @@ export type CatalogPriceTargetType =
   | 'project_hourly_rate'
   | 'project_travel_km'
   | 'project_travel_hour'
-  | 'employee_hourly_rate';
+  | 'employee_hourly_rate'
+  // Customer cloud price set (services in the customer's own cloud account).
+  | 'service_plan_customer_cloud'
+  | 'addon_customer_cloud'
+  | 'service_plan_meter_customer_cloud'
+  | 'service_type_meter_customer_cloud'
+  | 'addon_meter_customer_cloud';
 
 /** Rates of projects and employees: edited like catalog prices, never previewed (no catalog items). */
 export const RATE_PRICE_TARGET_TYPES: ReadonlySet<CatalogPriceTargetType> = new Set<CatalogPriceTargetType>([

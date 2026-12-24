@@ -25,6 +25,13 @@ export interface ProviderAvailabilityResult {
   rawResponse?: Record<string, unknown>;
 }
 
+/** Result of verifying customer cloud account credentials (client-safe error code, never raw provider text). */
+export interface ProviderCredentialsVerification {
+  valid: boolean;
+  /** `CustomerCloudVerificationError` value when invalid. */
+  error?: string;
+}
+
 export interface ProviderChangeServerTypeOptions {
   isUpgrade?: boolean;
   credentials?: ProvisioningCredentials;
@@ -102,6 +109,11 @@ export interface BillingProviderModule {
    */
   readonly catalogCurrency?: string;
   checkAvailability?(params: ProviderAvailabilityParams): Promise<ProviderAvailabilityResult>;
+  /**
+   * Verifies credentials of a customer cloud account without side effects: valid, and allowed to create servers
+   * (read-only tokens are rejected). Required for providers that set `supportsCustomerCloudAccounts`.
+   */
+  verifyCredentials?(credentials: ProvisioningCredentials): Promise<ProviderCredentialsVerification>;
 }
 
 /**

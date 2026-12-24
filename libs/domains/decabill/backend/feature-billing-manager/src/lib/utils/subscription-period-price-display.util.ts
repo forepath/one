@@ -1,3 +1,4 @@
+import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { CurrencyPriceUnavailableException } from '../services/currency-pricing.service';
 import type { ProviderServerTypesService } from '../services/provider-server-types.service';
@@ -20,6 +21,8 @@ import { extractSubscriptionCurrencyPricing } from './subscription-currency-pric
 export async function resolvePeriodTotalPriceInCurrency(params: {
   currency: string;
   plan: ServicePlanEntity;
+  /** Price set of the subscription (customer cloud prices for `customer_cloud`). */
+  priceVariant?: string | null;
   items: SubscriptionItemBillingContext[];
   subscriptionCurrencyPricing: SubscriptionCurrencyPricingService | undefined;
   providerServerTypesService: ProviderServerTypesService;
@@ -34,7 +37,7 @@ export async function resolvePeriodTotalPriceInCurrency(params: {
     const eurBase = await resolveSubscriptionBillingBaseOverride(params.items, params.providerServerTypesService);
     const net = await params.subscriptionCurrencyPricing.planPeriodNet({
       currency: params.currency,
-      plan: params.plan,
+      plan: planPricingViewFor(params.plan, params.priceVariant),
       eurBase,
       snapshot: extractSubscriptionCurrencyPricing(params.items),
     });

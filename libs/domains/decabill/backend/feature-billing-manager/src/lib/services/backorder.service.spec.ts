@@ -257,6 +257,23 @@ describe('BackorderService fulfilment claim', () => {
     });
   });
 
+  it('never fulfils a backorder of a plan that requires a customer cloud account on the platform', async () => {
+    backordersRepository.claimForFulfilment.mockResolvedValue(true);
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'plan-1',
+      isActive: true,
+      customerCloudAccountMode: 'required',
+    });
+
+    const result = await service.retry('bo-1');
+
+    expect(result.status).toBe(BackorderStatus.RETRYING);
+    expect(backordersRepository.update).toHaveBeenCalledWith('bo-1', {
+      status: BackorderStatus.RETRYING,
+      failureReason: "This plan runs in the customer's own cloud account and cannot be backordered",
+    });
+  });
+
   it('releases the claim to the previous status when fulfilment throws', async () => {
     backordersRepository.claimForFulfilment.mockResolvedValue(true);
     servicePlansRepository.findByIdOrThrow.mockRejectedValue(new Error('db down'));

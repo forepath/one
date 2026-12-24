@@ -147,6 +147,10 @@ Empty aggregates and usage fully covered by included allowance (`billableValue =
 
 No new webhook event types. Existing meter and attachment events gain `defaultIncludedUsage` (catalog) and nullable `includedUsage` (link attach/update). `subscription.period_charged` `meterCharges[]` entries include `attachmentType`, optional `addonId`, `aggregatedValue`, `effectiveIncludedUsage`, `billableValue`, and charge amounts.
 
+## Customer cloud services
+
+Meter links carry an optional customer cloud unit price and included usage (`customerCloudUnitPriceNet`, `customerCloudIncludedUsage`, explicit prices on `*_meter_customer_cloud`). Customer cloud subscriptions use them; without them a meter keeps its standard price, except provider-sourced meters, which are not charged (the customer pays the provider). See [Customer cloud accounts](./customer-cloud-accounts.md).
+
 ## Related docs
 
 - [Addons](./addons.md)

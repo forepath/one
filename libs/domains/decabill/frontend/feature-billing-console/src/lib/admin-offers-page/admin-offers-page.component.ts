@@ -29,6 +29,7 @@ import {
   type BillingAuditLogResponse,
   type CreateAdminOfferDto,
   type HeldOfferInvoice,
+  type OfferLineResponse,
   type OfferStatisticsSeriesPoint,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
@@ -145,6 +146,11 @@ import {
   offerInvoicingFormToDto,
   type OfferInvoicingFormModel,
 } from '../offer-invoicing/offer-invoicing.util';
+import {
+  buildCloudAccountSelections,
+  cloudAccountSelectionsComplete,
+} from '../plan-order-configurator/customer-cloud-order.util';
+import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import {
   DB_DL_ARCHIVE,
@@ -194,6 +200,7 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   selector: 'framework-admin-offers-page',
   standalone: true,
   imports: [
+    OfferCloudAccountChoicesComponent,
     FpcCollapsibleCardComponent,
     LinkedDocumentsComponent,
     CustomerReferencesFieldsComponent,
@@ -589,6 +596,9 @@ export class AdminOffersPageComponent implements OnInit {
   readonly acceptDocument = signal<File | null>(null);
   readonly acceptUploading = signal(false);
   readonly acceptError = signal<string | null>(null);
+  /** Lines of the offer being accepted (customer cloud plan lines need an account choice). */
+  readonly acceptLines = signal<OfferLineResponse[]>([]);
+  readonly acceptCloudSelections = signal<Record<string, string>>({});
   readonly acceptScope = computed<CustomerReferenceScope | null>(() => {
     const offer = this.pendingAccept();
 
@@ -1055,7 +1065,13 @@ export class AdminOffersPageComponent implements OnInit {
     this.acceptReferences.set(customerReferencesToForm(offer.customerReferences));
     this.acceptDocument.set(null);
     this.acceptError.set(null);
+    this.acceptLines.set([]);
+    this.acceptCloudSelections.set({});
     this.pendingAccept.set(offer);
+    this.adminOffersService
+      .get(offer.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (detail) => this.acceptLines.set(detail.lineItems ?? []), error: () => undefined });
   }
 
   /** Stores the purchase order document (if any) in the customer's registry first, then records the acceptance. */
@@ -1072,8 +1088,16 @@ export class AdminOffersPageComponent implements OnInit {
       return;
     }
 
+    if (!cloudAccountSelectionsComplete(this.acceptLines(), this.acceptCloudSelections())) {
+      this.acceptError.set(this.acceptCloudAccountMissing);
+      queueMicrotask(() => this.pendingAccept.set(offer));
+
+      return;
+    }
+
     const input = customerReferencesFormToInput(this.acceptReferences());
     const document = this.acceptDocument();
+    const cloudAccountSelections = buildCloudAccountSelections(this.acceptLines(), this.acceptCloudSelections());
     const accept = () => {
       this.pendingAccept.set(null);
       this.respondingKind = 'accept';
@@ -1081,6 +1105,7 @@ export class AdminOffersPageComponent implements OnInit {
         notifyCustomer: this.acceptNotifyCustomer,
         notifyInvoices: this.acceptNotifyInvoices,
         ...(hasCustomerReferences(input) ? { customerReferences: input } : {}),
+        ...(cloudAccountSelections ? { cloudAccountSelections } : {}),
       });
     };
 
@@ -1110,6 +1135,7 @@ export class AdminOffersPageComponent implements OnInit {
   }
 
   readonly acceptReferenceMissing = $localize`:@@featureAdminOffers-acceptReferenceMissing:This offer needs the customer's order reference.`;
+  readonly acceptCloudAccountMissing = $localize`:@@featureAdminOffers-customerCloudAcceptMissing:Choose a cloud account of the customer for every service that runs in their cloud.`;
 
   openDeclineDialog(offer: AdminOfferListItem): void {
     if (!this.canDeclineOffer(offer)) return;

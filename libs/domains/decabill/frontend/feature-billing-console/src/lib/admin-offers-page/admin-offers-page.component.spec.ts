@@ -54,7 +54,13 @@ describe('AdminOffersPageComponent (data list)', () => {
 
   beforeEach(() => {
     notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
-    service = { archive: jest.fn(), revoke: jest.fn(), delete: jest.fn(), get: jest.fn(), downloadPdf: jest.fn() };
+    service = {
+      archive: jest.fn(),
+      revoke: jest.fn(),
+      delete: jest.fn(),
+      get: jest.fn(() => of({ lineItems: [] })),
+      downloadPdf: jest.fn(),
+    };
     facade = new Proxy(
       {
         offers$: of([offer('d1', 'draft'), offer('d2', 'draft'), offer('p1', 'archived'), offer('a1', 'accepted')]),

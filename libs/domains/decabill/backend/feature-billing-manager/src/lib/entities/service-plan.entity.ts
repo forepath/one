@@ -150,6 +150,47 @@ export class ServicePlanEntity {
   @Column({ type: 'jsonb', name: 'allowed_providers', default: () => "'[]'::jsonb" })
   allowedProviders!: string[];
 
+  /**
+   * Whether customers may run the plan's services in their own cloud account (`prohibited` | `optional` |
+   * `required`, see `CustomerCloudAccountMode`). Default prohibited.
+   */
+  @Column({ type: 'varchar', length: 16, name: 'customer_cloud_account_mode', default: 'prohibited' })
+  customerCloudAccountMode!: string;
+
+  /** Price set of customer cloud subscriptions: `standard` (same prices, default) or `custom` (fields below). */
+  @Column({ type: 'varchar', length: 16, name: 'customer_cloud_pricing_mode', default: 'standard' })
+  customerCloudPricingMode!: string;
+
+  /** Custom pricing: EUR base price; never derived from server types (the customer pays the provider). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_base_price' })
+  customerCloudBasePrice?: string | null;
+
+  @Column({ type: 'numeric', precision: 8, scale: 4, nullable: true, name: 'customer_cloud_margin_percent' })
+  customerCloudMarginPercent?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_margin_fixed' })
+  customerCloudMarginFixed?: string | null;
+
+  /** Custom pricing in a non-EUR base currency: the entered amounts (see `baseCurrencyBasePrice`). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_base_currency_base_price' })
+  customerCloudBaseCurrencyBasePrice?: string | null;
+
+  @Column({
+    type: 'numeric',
+    precision: 12,
+    scale: 4,
+    nullable: true,
+    name: 'customer_cloud_base_currency_margin_fixed',
+  })
+  customerCloudBaseCurrencyMarginFixed?: string | null;
+
+  /**
+   * Runtime marker of a pricing view (`customerCloudPlanPricingView`): the customer cloud price set is applied, the
+   * server type infrastructure base is ignored and explicit prices come from the customer cloud catalog target.
+   * Not a column.
+   */
+  pricingVariant?: 'customer_cloud';
+
   @Column({
     type: 'enum',
     enum: TaxCategory,

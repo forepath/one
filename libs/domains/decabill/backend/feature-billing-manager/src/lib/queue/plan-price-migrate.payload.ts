@@ -9,6 +9,11 @@ export interface PlanCommercialPricingSnapshot {
   marginPercent?: string | null;
   marginFixed?: string | null;
   taxCategory: TaxCategory;
+  /** Customer cloud price set before the change (missing in jobs queued before customer cloud pricing existed). */
+  customerCloudPricingMode?: string | null;
+  customerCloudBasePrice?: string | null;
+  customerCloudMarginPercent?: string | null;
+  customerCloudMarginFixed?: string | null;
 }
 
 export interface PlanPriceMigrateUnitPayload {

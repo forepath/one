@@ -192,6 +192,7 @@ export class BillingConsoleContainerComponent implements OnInit {
             url.includes('/offers') ||
             url.includes('/invoices') ||
             url.startsWith('/documents') ||
+            url.startsWith('/cloud-accounts') ||
             url.includes('/projects') ||
             url.includes('/administration') ||
             url.includes('/users') ||
@@ -213,6 +214,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         this.router.url.includes('/offers') ||
         this.router.url.includes('/invoices') ||
         this.router.url.startsWith('/documents') ||
+        this.router.url.startsWith('/cloud-accounts') ||
         this.router.url.includes('/projects') ||
         this.router.url.includes('/administration') ||
         this.router.url.includes('/users') ||

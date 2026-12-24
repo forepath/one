@@ -609,6 +609,14 @@
                   [disabled]="disabled === true || serviceTypeMeterBusy"
                 />
               }
+              <framework-meter-customer-cloud-override
+                [meter]="row"
+                [mode]="mode"
+                [priceRows]="customerCloudOverridePrices"
+                targetType="service_type_meter_customer_cloud"
+                [idPrefix]="mode + 'ServiceTypeMeterCustomerCloud' + row.meterId"
+                [disabled]="disabled === true || serviceTypeMeterBusy"
+              />
             </div>
           }
         </div>

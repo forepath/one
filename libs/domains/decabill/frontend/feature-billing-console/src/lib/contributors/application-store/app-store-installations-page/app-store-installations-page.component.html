@@ -21,6 +21,11 @@
     [persistKey]="adminMode ? 'decabill-app-store-admin-installations' : 'decabill-app-store-my-installations'"
     [(query)]="searchQuery"
     [searchPlaceholder]="t.search"
+    [showFilterButton]="adminMode"
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="userFilter() ? 1 : 0"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
     [loading]="loading()"
     refreshable
     (refresh)="reload()"
@@ -31,6 +36,16 @@
     emptyIcon="boxes"
     data-testid="app-store-installations"
   >
+    @if (adminMode) {
+      <fpc-form-field fpcDataTableFilters forId="appStoreInstallationsCustomer" [label]="t.filterCustomer">
+        <framework-billing-admin-user-select
+          inputId="appStoreInstallationsCustomer"
+          [selectedUserId]="userFilterDraft"
+          (selectedUserIdChange)="onCustomerPicked($event)"
+          data-testid="app-store-installations-filter"
+        />
+      </fpc-form-field>
+    }
     @if (!adminMode) {
       <fpc-button
         fpcDataTableToolbar

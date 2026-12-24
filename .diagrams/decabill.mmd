@@ -8,7 +8,7 @@ flowchart TB
   Otel(["OpenTelemetry collector<br/>OTLP export, metrics scrape"])
   Stripe(["Stripe<br/>Checkout, setup sessions, off-session charges, refunds"])
   PaymentPlugins(["Dynamic payment processors<br/>DYNAMIC_PAYMENT_PROCESSORS"])
-  CloudProviders(["Server providers<br/>Hetzner Cloud, DigitalOcean, provider plugins"])
+  CloudProviders(["Server providers<br/>Hetzner Cloud, DigitalOcean, provider plugins<br/>(platform account or customer cloud accounts)"])
   Cloudflare(["Cloudflare DNS<br/>hostnames below DNS_BASE_DOMAIN"])
   Vies(["EU VIES<br/>VAT id validation"])
   GitHubReleases(["GitHub Releases<br/>update checks"])
@@ -19,7 +19,7 @@ flowchart TB
   AgenstraFrontends(["Agenstra landing page + billing console build<br/>public plan offerings, portal"])
 
   subgraph Frontends["Frontends (Angular SSR, Express)"]
-    Console["Billing console (:4202)<br/>dashboard + server control, plan order wizard, subscriptions,<br/>service details (contributor tabs), invoices, offers, projects + board,<br/>promotions, usage, customer profile + auto-billing, /withdrawal (public);<br/>administration: catalog, meters, addons, cloud-init configs, billing,<br/>customer + supplier profiles, supplier invoices, DATEV, file explorer, updates"]
+    Console["Billing console (:4202)<br/>dashboard + server control, plan order wizard, subscriptions,<br/>service details (contributor tabs), invoices, offers, projects + board,<br/>promotions, usage, customer profile + auto-billing, cloud accounts (own provider credentials), /withdrawal (public);<br/>administration: catalog, meters, addons, cloud-init configs, billing,<br/>customer + supplier profiles, supplier invoices, DATEV, file explorer, updates"]
     Landing["Landing page (:4200)<br/>home, pricing, comparisons, legal, portal"]
     Docs["Docs (:4201)<br/>markdown + OpenAPI / AsyncAPI renderers"]
   end
@@ -35,9 +35,9 @@ flowchart TB
     StatusGw["Socket.IO socket/billing<br/>dashboard server status, live meter updates"]
     BoardGw["Socket.IO socket/projects<br/>live project board"]
     NotifyGw["Socket.IO socket/notifications<br/>in-app events (toasts + notification center):<br/>customer events (profile + staff rooms), ops events, add-on notices"]
-    Catalog["Service catalog<br/>service types + plans, provider defaults, allowed OS images,<br/>addons, meters, scripts (admin + integrated), promotions;<br/>OS image compatibility of scripts, addons + stacks"]
+    Catalog["Service catalog<br/>service types + plans, provider defaults, allowed OS images,<br/>addons, meters, scripts (admin + integrated), promotions;<br/>customer cloud modes + customer cloud price sets (plans, addons, meters);<br/>OS image compatibility of scripts, addons + stacks"]
     Subs["Subscriptions<br/>order, backorders, config changes (resize),<br/>cancel / instant cancel, statutory withdrawal + refunds,<br/>renewal, expiration, teardown"]
-    Provisioning["Provisioning dispatch<br/>provider modules, provider catalogs (server types, locations,<br/>OS images; Valkey cache), OS image resolution, hostname reservation,<br/>cloud-init user data, encrypted SSH keys + config snapshots"]
+    Provisioning["Provisioning dispatch<br/>provider modules, provider catalogs (server types, locations,<br/>OS images; Valkey cache), OS image resolution, hostname reservation,<br/>cloud-init user data, encrypted SSH keys + config snapshots;<br/>credential resolver: customer cloud accounts (strict, encrypted) above service type defaults"]
     Invoicing["Invoicing<br/>billing schedule, open positions, metered usage,<br/>manual invoices, void + credit documents,<br/>PDF + e-invoice XML (EN16931), numbering"]
     Tax["Tax treatment<br/>EU VAT rates, reverse charge, OSS threshold ledger"]
     Payments["Payment orchestration<br/>processor factory, checkout, auto-billing,<br/>webhook events, payment attempts, refunds"]

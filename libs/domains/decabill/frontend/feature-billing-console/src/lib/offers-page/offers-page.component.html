@@ -320,6 +320,14 @@
         [(file)]="acceptDocument"
       />
     </fpc-item-card>
+    @if (acceptTarget(); as target) {
+      <framework-offer-cloud-account-choices
+        prefix="offerAccept"
+        [lines]="target.lineItems"
+        [disabled]="acceptUploading()"
+        [(selections)]="acceptCloudSelections"
+      />
+    }
   }
   <div *fpcModalFooter>
     <fpc-button-group>

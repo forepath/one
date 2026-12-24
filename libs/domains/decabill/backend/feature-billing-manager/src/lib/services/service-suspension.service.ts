@@ -1,7 +1,18 @@
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
 import {
   ProvisioningStatus,
   ServiceSuspensionSource,
@@ -10,7 +21,6 @@ import {
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
@@ -58,6 +68,7 @@ export class ServiceSuspensionService {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly auditLog: BillingAuditLogService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   /** Customer paths: rejects actions on a suspended service. */
@@ -88,6 +99,15 @@ export class ServiceSuspensionService {
   async suspend(params: SuspendServiceParams): Promise<SuspensionResult> {
     const { item, ownerUserId } = await this.loadItem(params.subscriptionId, params.itemId);
     const reason = this.normalizeReason(params.reason);
+
+    // Services in the customer's own cloud account: no manual suspension (incl. taking over a dunning suspension).
+    // Automated suspensions (dunning) still apply.
+    if (params.source === ServiceSuspensionSource.ADMIN && item.customerCloudAccountId) {
+      throw new BadRequestException({
+        message: 'Services running in a customer cloud account cannot be suspended manually',
+        code: 'customer_cloud_manual_suspension',
+      });
+    }
 
     if (item.suspendedAt) {
       // An admin taking over a dunning suspension keeps the service off but stops automatic lifting.
@@ -136,7 +156,7 @@ export class ServiceSuspensionService {
         state = await this.provisioningDispatchService.suspendServer(
           provider,
           item.providerReference,
-          getProvisioningCredentials(provider, item.serviceType?.providerDefaults),
+          await resolveItemCredentials(this.cloudCredentials, item, provider),
         );
         providerApplied = true;
       } catch (error) {
@@ -208,7 +228,7 @@ export class ServiceSuspensionService {
           provider,
           item.providerReference,
           (item.suspensionState ?? {}) as ProviderSuspensionState,
-          getProvisioningCredentials(provider, item.serviceType?.providerDefaults),
+          await resolveItemCredentials(this.cloudCredentials, item, provider),
         );
         providerApplied = true;
       } catch (error) {

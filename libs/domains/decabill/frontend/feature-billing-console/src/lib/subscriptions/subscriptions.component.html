@@ -524,6 +524,14 @@
                           <div class="mt-auto">
                             @if (isOrderPlanSelectable(plan)) {
                               <span class="fw-semibold">{{ formatPlanPriceLabel(plan) }}</span>
+                              @if (orderPlanCustomerCloudPriceLabel(plan); as cloudPrice) {
+                                <div class="small text-body-secondary" data-testid="plan-card-cloud-price">
+                                  <span i18n="@@featureSubscriptions-customerCloudCardPrice"
+                                    >In your cloud account:</span
+                                  >
+                                  {{ cloudPrice }}
+                                </div>
+                              }
                             } @else {
                               <span class="small text-body-secondary" i18n="@@featureSubscriptions-planPriceUnavailable"
                                 >Not available in your currency</span
@@ -827,6 +835,56 @@
                       i18n-title="@@featureSubscriptions-orderServerCardTitle"
                       data-testid="order-server-card"
                     >
+                      @if (orderHasCloudAccountChoice()) {
+                        <fpc-form-field
+                          forId="orderCloudAccount"
+                          i18n-label="@@featureSubscriptions-customerCloudAccountLabel"
+                          label="Cloud account"
+                          i18n-hint="@@featureSubscriptions-customerCloudAccountHelp"
+                          hint="Run the service in one of your own cloud provider accounts."
+                        >
+                          <fpc-form-control
+                            controlType="select"
+                            controlId="orderCloudAccount"
+                            name="orderCloudAccount"
+                            [(ngModel)]="orderCloudAccountId"
+                            (ngModelChange)="onOrderCloudAccountChange()"
+                            [disabled]="(subscriptionsCreating$ | async) === true || orderCloudAccountsLoading()"
+                            data-testid="order-cloud-account"
+                          >
+                            @if (!orderCloudAccountRequired()) {
+                              <option value="" i18n="@@featureSubscriptions-customerCloudPlatformOption">
+                                Platform infrastructure
+                              </option>
+                            }
+                            @for (account of orderCloudAccountOptions(); track account.id) {
+                              <option [value]="account.id">{{ account.name }}</option>
+                            }
+                          </fpc-form-control>
+                        </fpc-form-field>
+                        @if (
+                          orderCloudAccountRequired() &&
+                          !orderCloudAccountsLoading() &&
+                          orderCloudAccountOptions().length === 0
+                        ) {
+                          <fpc-alert variant="warning" class="d-block mb-3" data-testid="order-cloud-account-missing">
+                            <span i18n="@@featureSubscriptions-customerCloudAccountMissing"
+                              >This plan runs in your own cloud account. Add a verified cloud account for it
+                              first.</span
+                            >
+                          </fpc-alert>
+                        }
+                        <div class="small mb-3">
+                          <a
+                            routerLink="/cloud-accounts"
+                            target="_blank"
+                            rel="noopener"
+                            i18n="@@featureSubscriptions-customerCloudManageAccounts"
+                            data-testid="order-manage-cloud-accounts"
+                            >Manage cloud accounts</a
+                          >
+                        </div>
+                      }
                       @if (orderHasProviderSelection()) {
                         <fpc-form-field
                           forId="orderProvisioningProvider"
@@ -1635,6 +1693,17 @@
                             <dt class="text-body-secondary" i18n="@@featureShop-orderSummaryBilling">Billing</dt>
                             <dd class="mb-0 text-end">{{ billingIntervalLabel(plan) }}</dd>
                           </div>
+                          @if (orderHasCloudAccountChoice()) {
+                            <div
+                              class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2"
+                              data-testid="order-summary-cloud-account"
+                            >
+                              <dt class="text-body-secondary" i18n="@@featureSubscriptions-customerCloudAccountSummary">
+                                Cloud account
+                              </dt>
+                              <dd class="mb-0 text-end">{{ orderCloudAccountSummaryLabel() }}</dd>
+                            </div>
+                          }
                           @if (orderHasProviderSelection()) {
                             <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
                               <dt class="text-body-secondary" i18n="@@featureSubscriptions-orderProvider">Provider</dt>

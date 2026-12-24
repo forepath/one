@@ -521,6 +521,12 @@
         </div>
       </fpc-item-card>
       <ng-container
+        *ngTemplateOutlet="
+          planCustomerCloudPricing;
+          context: { mode: 'create', disabled: (creating$ | async) === true }
+        "
+      ></ng-container>
+      <ng-container
         *ngTemplateOutlet="planInventoryArticles; context: { form: 'create', disabled: (creating$ | async) === true }"
       ></ng-container>
       <fpc-item-card
@@ -537,6 +543,7 @@
       </fpc-item-card>
       @if (
         supportsCustomerProviderSelection(data.serviceTypes, createForm.serviceTypeId) ||
+        supportsCustomerCloudAccounts(data.serviceTypes, data.providerDetails, createForm.serviceTypeId) ||
         supportsCustomerLocationSelection(
           data.serviceTypes,
           data.providerDetails,
@@ -672,6 +679,14 @@
                 Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
               </div>
             </fpc-form-check>
+          }
+          @if (supportsCustomerCloudAccounts(data.serviceTypes, data.providerDetails, createForm.serviceTypeId)) {
+            <ng-container
+              *ngTemplateOutlet="
+                planCustomerCloudChoice;
+                context: { mode: 'create', disabled: (creating$ | async) === true }
+              "
+            ></ng-container>
           }
         </fpc-item-card>
       }
@@ -1609,6 +1624,9 @@
         </div>
       </fpc-item-card>
       <ng-container
+        *ngTemplateOutlet="planCustomerCloudPricing; context: { mode: 'edit', disabled: (updating$ | async) === true }"
+      ></ng-container>
+      <ng-container
         *ngTemplateOutlet="planInventoryArticles; context: { form: 'edit', disabled: (updating$ | async) === true }"
       ></ng-container>
       <fpc-item-card
@@ -1626,6 +1644,7 @@
       @if (
         editingPlan &&
         (supportsCustomerProviderSelection(data.serviceTypes, editingPlan.serviceTypeId) ||
+          supportsCustomerCloudAccounts(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId) ||
           supportsCustomerLocationSelection(
             data.serviceTypes,
             data.providerDetails,
@@ -1761,6 +1780,14 @@
                 Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
               </div>
             </fpc-form-check>
+          }
+          @if (supportsCustomerCloudAccounts(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId)) {
+            <ng-container
+              *ngTemplateOutlet="
+                planCustomerCloudChoice;
+                context: { mode: 'edit', disabled: (updating$ | async) === true }
+              "
+            ></ng-container>
           }
         </fpc-item-card>
       }
@@ -2500,6 +2527,16 @@
                   [disabled]="disabled === true || planMeterBusy"
                 />
               }
+              @if (showCustomerCloudMeterOverrides(mode)) {
+                <framework-meter-customer-cloud-override
+                  [meter]="row"
+                  [mode]="mode"
+                  [priceRows]="customerCloudOverridePrices"
+                  targetType="service_plan_meter_customer_cloud"
+                  [idPrefix]="mode + 'PlanMeterCustomerCloud' + row.meterId"
+                  [disabled]="disabled === true || planMeterBusy"
+                />
+              }
             </div>
           }
         </div>
@@ -2603,4 +2640,155 @@
       </div>
     </ng-template>
   </fpc-list-editor>
+</ng-template>
+
+<!-- Customer cloud accounts: whether customers may / must run the service in their own provider account. -->
+<ng-template #planCustomerCloudChoice let-mode="mode" let-disabled="disabled">
+  <div class="mb-3" [attr.data-testid]="mode + '-plan-customer-cloud-mode'">
+    <fpc-form-check-group
+      [legendId]="mode + 'CustomerCloudModeLegend'"
+      i18n-label="@@featureServicePlans-customerCloudAccounts"
+      label="Customer cloud accounts"
+    >
+      @for (option of customerCloudModeOptions; track option.value) {
+        <fpc-form-check
+          type="radio"
+          [name]="mode + 'CustomerCloudMode'"
+          [checkId]="mode + 'CustomerCloudMode_' + option.value"
+          [value]="option.value"
+          [checked]="customerCloudModeOf(mode) === option.value"
+          (valueSelect)="setCustomerCloudMode(mode, $any($event))"
+          [disabled]="disabled"
+          [label]="option.label"
+        />
+      }
+    </fpc-form-check-group>
+    <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-customerCloudAccountsHelp">
+      Customers run the service in their own cloud provider account (e.g. their Hetzner project). With Required, the
+      plan can only be ordered with a cloud account of the customer.
+    </div>
+  </div>
+</ng-template>
+
+<!-- Price set of customer cloud subscriptions (standard prices unless custom prices are set). -->
+<ng-template #planCustomerCloudPricing let-mode="mode" let-disabled="disabled">
+  @if (customerCloudModeOf(mode) !== 'prohibited') {
+    @let ccForm = planFormFor(mode);
+    <fpc-collapsible-card
+      class="d-block mb-3"
+      title="Pricing for customer cloud accounts"
+      i18n-title="@@featureServicePlans-customerCloudPricingTitle"
+      [collapseId]="mode + 'PlanCustomerCloudPricing'"
+      [expanded]="customerCloudPricingOpen(mode)"
+      (expandedChange)="setCustomerCloudPricingOpen(mode, $event)"
+      [attr.data-testid]="mode + '-plan-customer-cloud-pricing'"
+    >
+      <div class="mb-3">
+        <fpc-form-check-group
+          [legendId]="mode + 'CustomerCloudPricingLegend'"
+          i18n-label="@@featureServicePlans-customerCloudPricingMode"
+          label="Prices"
+        >
+          @for (option of customerCloudPricingOptions; track option.value) {
+            <fpc-form-check
+              type="radio"
+              [name]="mode + 'CustomerCloudPricing'"
+              [checkId]="mode + 'CustomerCloudPricing_' + option.value"
+              [value]="option.value"
+              [checked]="(ccForm.customerCloudPricingMode ?? 'standard') === option.value"
+              (valueSelect)="setCustomerCloudPricingMode(mode, $any($event))"
+              [disabled]="disabled"
+              [label]="option.label"
+            />
+          }
+        </fpc-form-check-group>
+        @if (customerCloudCustomPricing(mode)) {
+          <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-customerCloudPricingCustomHelp">
+            Server type prices are never added: the customer pays their provider directly. Add-ons, cloud-init
+            configurations and usage meters keep their standard prices unless overridden in their own settings.
+          </div>
+        } @else {
+          <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-customerCloudPricingStandardHelp">
+            The same prices as on platform infrastructure apply, including add-ons and usage meters.
+          </div>
+        }
+      </div>
+      @if (customerCloudCustomPricing(mode)) {
+        <div class="row g-2">
+          <div class="col-md-4">
+            <fpc-form-field
+              [forId]="mode + 'CustomerCloudBasePrice'"
+              i18n-label="@@featureServicePlans-customerCloudBasePrice"
+              label="Base price"
+            >
+              <fpc-input-group>
+                <fpc-form-control
+                  [controlId]="mode + 'CustomerCloudBasePrice'"
+                  [value]="ccForm.customerCloudBasePrice ?? ''"
+                  (valueChange)="setCustomerCloudAmount(mode, 'customerCloudBasePrice', $event)"
+                  [disabled]="disabled"
+                />
+                <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency(mode) }}</span>
+              </fpc-input-group>
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field
+              [forId]="mode + 'CustomerCloudMarginPercent'"
+              i18n-label="@@featureServicePlans-customerCloudMarginPercent"
+              label="Margin %"
+            >
+              <fpc-form-control
+                [controlId]="mode + 'CustomerCloudMarginPercent'"
+                [value]="ccForm.customerCloudMarginPercent ?? ''"
+                (valueChange)="setCustomerCloudAmount(mode, 'customerCloudMarginPercent', $event)"
+                [disabled]="disabled"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field
+              [forId]="mode + 'CustomerCloudMarginFixed'"
+              i18n-label="@@featureServicePlans-customerCloudMarginFixed"
+              label="Margin fixed"
+            >
+              <fpc-input-group>
+                <fpc-form-control
+                  [controlId]="mode + 'CustomerCloudMarginFixed'"
+                  [value]="ccForm.customerCloudMarginFixed ?? ''"
+                  (valueChange)="setCustomerCloudAmount(mode, 'customerCloudMarginFixed', $event)"
+                  [disabled]="disabled"
+                />
+                <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency(mode) }}</span>
+              </fpc-input-group>
+            </fpc-form-field>
+          </div>
+        </div>
+        <div class="mb-3">
+          <span class="text-body-secondary" i18n="@@featureServicePlans-customerCloudEstimatedPrice"
+            >Estimated price</span
+          >
+          <strong class="ms-2">{{
+            formatEstimatedPriceBreakdown(
+              ccForm.customerCloudBasePrice ?? undefined,
+              ccForm.customerCloudMarginPercent ?? undefined,
+              ccForm.customerCloudMarginFixed ?? undefined,
+              ccForm.taxCategory,
+              planBaseCurrency(mode)
+            )
+          }}</strong>
+        </div>
+        <framework-catalog-currency-prices
+          class="d-block mb-3"
+          targetType="service_plan_customer_cloud"
+          [idPrefix]="mode + 'PlanCustomerCloudPrices'"
+          [baseCurrency]="planBaseCurrency(mode)"
+          [eurAmount]="customerCloudEstimate(mode)"
+          [rows]="customerCloudPriceRowsFor(mode)"
+          (rowsChange)="setCustomerCloudPriceRows(mode, $event)"
+          [disabled]="disabled"
+        />
+      }
+    </fpc-collapsible-card>
+  }
 </ng-template>

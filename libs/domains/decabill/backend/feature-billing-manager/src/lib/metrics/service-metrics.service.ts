@@ -1,5 +1,9 @@
 import { ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
@@ -13,7 +17,6 @@ import { AddonModuleRegistryService } from '../services/addon-module-registry.se
 import { ProviderModuleRegistryService } from '../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { SUSPENDED_SERVICE_MESSAGE } from '../services/service-suspension.service';
-import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
@@ -111,6 +114,7 @@ export class ServiceMetricsService {
     @Optional() private readonly nodeAgentSamples?: NodeAgentMetricSamplesRepository,
     @Optional() private readonly nodeAgents?: NodeAgentsRepository,
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   async getMetrics(
@@ -221,7 +225,7 @@ export class ServiceMetricsService {
     }
 
     try {
-      const credentials = getProvisioningCredentials(provider, item.serviceType?.providerDefaults);
+      const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
       const charts = sanitizeMetricCharts(
         await withTimeout(module.getServerMetrics(item.providerReference, query, credentials), SOURCE_TIMEOUT_MS),
         query,

@@ -53,4 +53,13 @@ describe('mapOfferFormLinesToDto', () => {
 
     expect(mapOfferFormLinesToDto([line])[0]?.payload).not.toHaveProperty('targetHours');
   });
+
+  it('sends customer cloud plan lines with the recommended account', () => {
+    const line = { ...createEmptyOfferFormLine('plan_template'), description: 'VM', planId: 'p1' };
+
+    expect(mapOfferFormLinesToDto([line])[0].payload).not.toHaveProperty('customerCloud');
+    expect(
+      mapOfferFormLinesToDto([{ ...line, customerCloud: true, recommendedCloudAccountId: 'acc-1' }])[0].payload,
+    ).toEqual(expect.objectContaining({ customerCloud: true, recommendedCloudAccountId: 'acc-1' }));
+  });
 });

@@ -43,6 +43,7 @@ import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/c
 import { CustomerReferenceDialogsComponent } from '../../customer-references/customer-reference-dialogs/customer-reference-dialogs.component';
 import { CustomerReferencesRegistryComponent } from '../../customer-references/customer-references-registry/customer-references-registry.component';
 import { LinkedDocumentsComponent } from '../../documents/linked-documents/linked-documents.component';
+import { CustomerCloudAccountsComponent } from '../customer-cloud-accounts/customer-cloud-accounts.component';
 import { CustomerDunningCasesComponent } from '../customer-dunning-cases/customer-dunning-cases.component';
 import { ProfileAccountActionsComponent } from '../profile-account-actions/profile-account-actions.component';
 import { ProfileAccountPanelComponent } from '../profile-account-panel/profile-account-panel.component';
@@ -62,6 +63,7 @@ export const CUSTOMER_PROFILE_TABS = [
   'projects',
   'documents',
   'references',
+  'cloud-accounts',
 ] as const;
 export type CustomerProfileTab = (typeof CUSTOMER_PROFILE_TABS)[number];
 
@@ -77,6 +79,7 @@ const LIST_ROOT = '/administration/customer-profiles';
   selector: 'framework-customer-profile-detail-page',
   standalone: true,
   imports: [
+    CustomerCloudAccountsComponent,
     RouterLink,
     AdminBillingPageComponent,
     AdminSubscriptionsPageComponent,
@@ -259,6 +262,8 @@ export class CustomerProfileDetailPageComponent {
         return $localize`:@@featureProfileDetail-tabDocuments:Documents`;
       case 'references':
         return $localize`:@@featureProfileDetail-tabReferences:References`;
+      case 'cloud-accounts':
+        return $localize`:@@featureProfileDetail-tabCloudAccounts:Cloud accounts`;
     }
   }
 

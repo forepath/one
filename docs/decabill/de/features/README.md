@@ -158,6 +158,10 @@ Zahlungsbedingungen (zahlbar innerhalb von N Tagen) und Lieferbedingungen (Incot
 
 Optionale Freitextnotizen auf manuellen Rechnungen und Projektrechnungen, Gutschriften und Angeboten. Sie werden auf den PDFs gedruckt und als Rechnungshinweis nach EN 16931 (BT-22) eingebettet.
 
+### [Kunden-Cloud-Konten](./customer-cloud-accounts.md)
+
+Kunden betreiben Dienste in ihren eigenen Cloud-Anbieter-Konten (zum Beispiel im eigenen Hetzner-Projekt): nur schreibbare, geprüfte Zugangsdaten je Konto und Diensttyp, Tarifmodi verboten, optional oder Pflicht, ein Kunden-Cloud-Preisset für Tarife, Add-ons und Zähler in jeder Währung, Kontowahl bei Bestellungen und Angeboten, strikte Zugangsdaten für jeden Anbieteraufruf.
+
 ### [Kundenreferenzen](./customer-references.md)
 
 Die eigenen Referenzen des Kunden (Bestellung, Vertrag, Projekt, Käuferreferenz) vom Angebot oder Checkout über Auftragsbestätigungen, Abonnements, Projekte und Rechnungen bis in die PDFs und die E-Rechnung (BT-13 / BT-12 / BT-11 / BT-10), mit wiederverwendbarem Register und archivierten Referenzdokumenten wie der unterschriebenen Bestellung.

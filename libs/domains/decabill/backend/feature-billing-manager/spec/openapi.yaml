@@ -26136,6 +26136,344 @@ paths:
       responses:
         '204':
           description: Deleted
+  /customer-cloud-accounts:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: List own cloud accounts
+      description: >-
+        The caller's cloud provider accounts (credentials are never returned, only `credentialsConfigured`). Requires `cloud_accounts:read` scope for PAT callers.
+      operationId: listCustomerCloudAccounts
+      security:
+        - bearerAuth: [cloud_accounts:read]
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+          description: Matches the account name (case-insensitive).
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Cloud accounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccountList'
+    post:
+      tags: [Customer Cloud Accounts]
+      summary: Add a cloud account
+      description: >-
+        Stores the credentials of an own cloud provider account (encrypted at rest) and verifies them: rejected, read-only or incomplete credentials are refused (400 with `code`), an unreachable provider stores the account as `unverified`. Requires `cloud_accounts:write` scope for PAT callers.
+      operationId: createCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerCloudAccountDto'
+      responses:
+        '201':
+          description: Created account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccount'
+  /customer-cloud-accounts/options:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: Cloud account options
+      description: >-
+        Providers that support customer cloud accounts (with their credential fields) and the service types with plans that allow them. Requires `cloud_accounts:read` scope for PAT callers.
+      operationId: getCustomerCloudAccountOptions
+      security:
+        - bearerAuth: [cloud_accounts:read]
+      responses:
+        '200':
+          description: Options
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccountOptions'
+  /customer-cloud-accounts/choices:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: Cloud accounts for an order
+      description: >-
+        Valid, active accounts of the caller assigned to the service type (names only), for the order forms. Requires `cloud_accounts:read` scope for PAT callers.
+      operationId: listCustomerCloudAccountChoices
+      security:
+        - bearerAuth: [cloud_accounts:read]
+      parameters:
+        - name: serviceTypeId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: providerId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Choices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerCloudAccountChoice'
+  /customer-cloud-accounts/{id}:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: Get own cloud account
+      description: >-
+        One of the caller's cloud accounts. Requires `cloud_accounts:read` scope for PAT callers.
+      operationId: getCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccount'
+    patch:
+      tags: [Customer Cloud Accounts]
+      summary: Update own cloud account
+      description: >-
+        Renames, reassigns service types, (de)activates or rotates the credentials. Rotated credentials are verified and must see every running server of the account (else 400 `project_mismatch`); service types with running services cannot be removed (409). Requires `cloud_accounts:write` scope for PAT callers.
+      operationId: updateCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerCloudAccountDto'
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccount'
+    delete:
+      tags: [Customer Cloud Accounts]
+      summary: Delete own cloud account
+      description: >-
+        Deletes an account without running services (409 with `blockers` otherwise); ended services lose the link. Requires `cloud_accounts:write` scope for PAT callers.
+      operationId: deleteCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+  /customer-cloud-accounts/{id}/verify:
+    post:
+      tags: [Customer Cloud Accounts]
+      summary: Verify own cloud account
+      description: >-
+        Verifies the stored credentials with the provider (rate limited) and updates the status. Requires `cloud_accounts:write` scope for PAT callers.
+      operationId: verifyCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccount'
+  /customer-cloud-accounts/{id}/services:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: Services of own cloud account
+      description: >-
+        Services that run (or ran) in the account. Requires `cloud_accounts:read` scope for PAT callers.
+      operationId: listCustomerCloudAccountServices
+      security:
+        - bearerAuth: [cloud_accounts:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerCloudAccountService'
+  /admin/billing/customer-cloud-accounts:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: List a customer's cloud accounts
+      description: >-
+        Cloud accounts of a customer of the tenant (admins and managers; never the credentials). Requires `cloud_accounts:admin` scope for PAT callers.
+      operationId: adminListCustomerCloudAccounts
+      security:
+        - bearerAuth: [cloud_accounts:admin]
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: search
+          in: query
+          schema: { type: string }
+          description: Matches the account name (case-insensitive).
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Cloud accounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccountList'
+  /admin/billing/customer-cloud-accounts/choices:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: Cloud accounts to recommend
+      description: >-
+        Valid, active accounts of the customer for the service type (offer line recommendations). Requires `cloud_accounts:admin` scope for PAT callers.
+      operationId: adminListCustomerCloudAccountChoices
+      security:
+        - bearerAuth: [cloud_accounts:admin]
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: serviceTypeId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Choices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerCloudAccountChoice'
+  /admin/billing/customer-cloud-accounts/{id}:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: Get a customer's cloud account
+      description: >-
+        One cloud account of the tenant. Requires `cloud_accounts:admin` scope for PAT callers.
+      operationId: adminGetCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccount'
+    patch:
+      tags: [Customer Cloud Accounts]
+      summary: Deactivate / reactivate a cloud account
+      description: >-
+        Admins may only change `isActive` (inactive accounts cannot be chosen for new orders). Requires `cloud_accounts:admin` scope for PAT callers.
+      operationId: adminUpdateCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUpdateCustomerCloudAccountDto'
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccount'
+  /admin/billing/customer-cloud-accounts/{id}/verify:
+    post:
+      tags: [Customer Cloud Accounts]
+      summary: Verify a customer's cloud account
+      description: >-
+        Verifies the stored credentials with the provider. Requires `cloud_accounts:admin` scope for PAT callers.
+      operationId: adminVerifyCustomerCloudAccount
+      security:
+        - bearerAuth: [cloud_accounts:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerCloudAccount'
+  /admin/billing/customer-cloud-accounts/{id}/services:
+    get:
+      tags: [Customer Cloud Accounts]
+      summary: Services of a customer's cloud account
+      description: >-
+        Services that run (or ran) in the account. Requires `cloud_accounts:admin` scope for PAT callers.
+      operationId: adminListCustomerCloudAccountServices
+      security:
+        - bearerAuth: [cloud_accounts:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerCloudAccountService'
   /admin/billing/customer-references:
     get:
       tags: [Admin Billing]
@@ -36300,7 +36638,15 @@ paths:
       security:
         - bearerAuth:
             - applications:admin
-      description: 'Installations of the caller (admins: every installation of the tenant).'
+      description: 'Every installation of the tenant, optionally of one customer (`userId`).'
+      parameters:
+        - in: query
+          name: userId
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: 'Only installations of this customer (the owner).'
       responses:
         '200':
           description: 'OK'
@@ -38785,6 +39131,15 @@ components:
       required: [id, displayName]
       description: A registered provisioning provider (e.g. Hetzner) with id, display name, and optional config schema.
       properties:
+        supportsCustomerCloudAccounts:
+          {
+            type: boolean,
+            description: Customers may run services of this provider in their own cloud account.,
+          }
+        accountScopedConfigKeys:
+          type: array
+          items: { type: string }
+          description: Config keys referring to platform account resources (removed for customer cloud services).
         id:
           type: string
           description: Provider identifier (e.g. hetzner, digital-ocean). Used as the value for service type provider field.
@@ -39419,6 +39774,27 @@ components:
       type: object
       required: [name, billingIntervalType, billingIntervalValue]
       properties:
+        customerCloudAccountMode:
+          type: string
+          enum: [prohibited, optional, required]
+          description: Whether customers may / must run the service in their own cloud account (default prohibited).
+        customerCloudPricingMode:
+          type: string
+          enum: [standard, custom]
+          description: Price set of customer cloud subscriptions (standard = same prices).
+        customerCloudBasePrice:
+          {
+            type: string,
+            nullable: true,
+            description: Custom pricing,
+            in the plan base currency; never derived from server types.,
+          }
+        customerCloudMarginPercent: { type: string, nullable: true }
+        customerCloudMarginFixed: { type: string, nullable: true }
+        customerCloudPrices:
+          type: array
+          description: Explicit customer cloud prices per period in other currencies (replaces all when sent).
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
         inventoryArticles:
           type: array
           nullable: true
@@ -39573,6 +39949,27 @@ components:
     UpdateServicePlanDto:
       type: object
       properties:
+        customerCloudAccountMode:
+          type: string
+          enum: [prohibited, optional, required]
+          description: Whether customers may / must run the service in their own cloud account (default prohibited).
+        customerCloudPricingMode:
+          type: string
+          enum: [standard, custom]
+          description: Price set of customer cloud subscriptions (standard = same prices).
+        customerCloudBasePrice:
+          {
+            type: string,
+            nullable: true,
+            description: Custom pricing,
+            in the plan base currency; never derived from server types.,
+          }
+        customerCloudMarginPercent: { type: string, nullable: true }
+        customerCloudMarginFixed: { type: string, nullable: true }
+        customerCloudPrices:
+          type: array
+          description: Explicit customer cloud prices per period in other currencies (replaces all when sent).
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
         inventoryArticles:
           type: array
           nullable: true
@@ -39676,6 +40073,27 @@ components:
         `basePrice`, `marginPercent`, `marginFixed` and `inventoryArticles` are internal and only returned to admins
         (and the static API key). Everyone gets `customerPrice`.
       properties:
+        customerCloudAccountMode:
+          { type: string, enum: [prohibited, optional, required] }
+        customerCloudPricingMode: { type: string, enum: [standard, custom] }
+        customerCloudCustomerPrice:
+          type: number
+          nullable: true
+          description: Customer price per period (net, in `currency`) when the service runs in the customer's own cloud account.
+        customerCloudBasePrice:
+          { type: string, nullable: true, description: Admins only (EUR). }
+        customerCloudMarginPercent:
+          { type: string, nullable: true, description: Admins only. }
+        customerCloudMarginFixed:
+          { type: string, nullable: true, description: Admins only (EUR). }
+        customerCloudBaseCurrencyBasePrice:
+          { type: string, nullable: true, description: Admins only. }
+        customerCloudBaseCurrencyMarginFixed:
+          { type: string, nullable: true, description: Admins only. }
+        customerCloudPrices:
+          type: array
+          description: Admins only; explicit customer cloud prices in other currencies.
+          items: { $ref: '#/components/schemas/CatalogPrice' }
         customerPrice:
           type: number
           nullable: true
@@ -40045,6 +40463,12 @@ components:
     SubscriptionResponse:
       type: object
       properties:
+        priceVariant:
+          {
+            type: string,
+            enum: [standard, customer_cloud],
+            description: Price set the subscription bills with.,
+          }
         customerReferences:
           description: The customer's references used by the subscription's future invoices; null when none.
           oneOf:
@@ -40330,6 +40754,22 @@ components:
     SubscriptionItemResponse:
       type: object
       properties:
+        customerCloudAccountId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: Customer cloud account the service runs in (null = platform infrastructure).,
+          }
+        customerCloudAccountName:
+          { type: string, nullable: true, description: Detail responses only. }
+        leftInCustomerCloudAt:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: The teardown left the server in the customer's cloud account.,
+          }
         id: { type: string, format: uuid }
         subscriptionId: { type: string, format: uuid }
         serviceTypeId:
@@ -40667,6 +41107,11 @@ components:
       type: object
       required: [suspensionSource, suspensionReason, suspensionSupported]
       properties:
+        manualSuspensionAllowed:
+          {
+            type: boolean,
+            description: False for services in a customer cloud account (no manual suspension).,
+          }
         suspensionSource:
           type: string
           enum: [admin, dunning]
@@ -41448,6 +41893,7 @@ components:
       type: object
       description: '`basePrice`, `marginPercent` and `marginFixed` are internal and only returned to admins.'
       properties:
+        priceVariant: { type: string, enum: [standard, customer_cloud] }
         basePrice: { type: number, description: Admins only }
         marginPercent: { type: number, description: Admins only }
         marginFixed: { type: number, description: Admins only }
@@ -41522,6 +41968,11 @@ components:
           updatedAt,
         ]
       properties:
+        customerCloudPricingMode: { type: string, enum: [standard, custom] }
+        customerCloudBasePrice: { type: string, nullable: true }
+        customerCloudBaseCurrencyBasePrice: { type: string, nullable: true }
+        customerCloudPrices:
+          { type: array, items: { $ref: '#/components/schemas/CatalogPrice' } }
         id: { type: string, format: uuid }
         key: { type: string }
         name: { type: string }
@@ -41662,6 +42113,22 @@ components:
       type: object
       required: [key, name, implementationType]
       properties:
+        customerCloudPricingMode:
+          {
+            type: string,
+            enum: [standard, custom],
+            description: Price set on customer cloud subscriptions.,
+          }
+        customerCloudBasePrice:
+          {
+            type: string,
+            nullable: true,
+            description: Custom pricing,
+            in the addon base currency.,
+          }
+        customerCloudPrices:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
         key: { type: string }
         name: { type: string }
         description: { type: string }
@@ -41712,6 +42179,22 @@ components:
     UpdateAddonDto:
       type: object
       properties:
+        customerCloudPricingMode:
+          {
+            type: string,
+            enum: [standard, custom],
+            description: Price set on customer cloud subscriptions.,
+          }
+        customerCloudBasePrice:
+          {
+            type: string,
+            nullable: true,
+            description: Custom pricing,
+            in the addon base currency.,
+          }
+        customerCloudPrices:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogPriceInput' }
         name: { type: string }
         description: { type: string }
         implementationType: { type: string, enum: [module, script] }
@@ -42398,6 +42881,16 @@ components:
       type: object
       required: [meterId]
       properties:
+        customerCloudUnitPriceNet:
+          type: number
+          nullable: true
+          description: Unit price on customer cloud subscriptions (null clears; provider meters are then not charged).
+        customerCloudIncludedUsage: { type: number, nullable: true }
+        customerCloudPrices:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/CatalogPriceInput' },
+          }
         meterId: { type: string, format: uuid }
         unitPriceNet: { type: number, nullable: true }
         includedUsage: { type: number, nullable: true, minimum: 0 }
@@ -42411,6 +42904,16 @@ components:
     UpdateAttachedMeterDto:
       type: object
       properties:
+        customerCloudUnitPriceNet:
+          type: number
+          nullable: true
+          description: Unit price on customer cloud subscriptions (null clears; provider meters are then not charged).
+        customerCloudIncludedUsage: { type: number, nullable: true }
+        customerCloudPrices:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/CatalogPriceInput' },
+          }
         unitPriceNet: { type: number, nullable: true }
         includedUsage: { type: number, nullable: true, minimum: 0 }
         prices:
@@ -42437,6 +42940,16 @@ components:
           required,
         ]
       properties:
+        customerCloudUnitPriceNetOverride: { type: number, nullable: true }
+        customerCloudIncludedUsageOverride: { type: number, nullable: true }
+        customerCloudEffectiveUnitPriceNet:
+          {
+            type: number,
+            description: Unit price on customer cloud subscriptions (provider meters 0 without an override).,
+          }
+        customerCloudEffectiveIncludedUsage: { type: number }
+        customerCloudPrices:
+          { type: array, items: { $ref: '#/components/schemas/CatalogPrice' } }
         attachmentId:
           type: string
           format: uuid
@@ -47241,6 +47754,13 @@ components:
     AdminOfferLineResponseDto:
       type: object
       properties:
+        customerCloud:
+          {
+            type: boolean,
+            description: Plan line runs in a customer cloud account.,
+          }
+        recommendedCloudAccountId:
+          { type: string, format: uuid, nullable: true }
         id: { type: string, format: uuid }
         position: { type: integer }
         lineType:
@@ -47424,6 +47944,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        cloudAccountSelections:
+          type: object
+          additionalProperties: { type: string, format: uuid }
+          description: Customer cloud plan lines, chosen cloud account by line id (default the recommended account).
         customerReferences:
           description: The customer's references given with the acceptance (e.g. their purchase order); merged over the offer's own references and the profile's standing order reference.
           allOf:
@@ -47742,6 +48266,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        cloudAccountSelections:
+          type: object
+          additionalProperties: { type: string, format: uuid }
+          description: Customer cloud plan lines, chosen cloud account by line id (default the recommended account).
         customerReferences:
           description: >-
             The customer's references for the order (purchase order number, ...); merged over the references already
@@ -47795,6 +48323,149 @@ components:
             False once the reference is used by an accepted offer, a subscription, a project, an article order or an
             issued invoice (supplier documents: once the supplier invoice left its draft); the document is archived.
         createdAt: { type: string, format: date-time }
+    CustomerCloudAccountStatus:
+      type: string
+      enum: [unverified, valid, invalid]
+    CustomerCloudAccount:
+      type: object
+      description: A customer's own cloud provider account. Credentials are write-only and never returned.
+      required:
+        [
+          id,
+          userId,
+          name,
+          providerId,
+          providerName,
+          status,
+          isActive,
+          serviceTypeIds,
+          serviceTypes,
+          credentialsConfigured,
+          activeServicesCount,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        providerId: { type: string, example: hetzner }
+        providerName: { type: string }
+        status: { $ref: '#/components/schemas/CustomerCloudAccountStatus' }
+        lastVerifiedAt: { type: string, format: date-time, nullable: true }
+        lastVerificationError:
+          type: string
+          nullable: true
+          enum:
+            [
+              credentials_rejected,
+              credentials_read_only,
+              credentials_missing,
+              provider_unreachable,
+              project_mismatch,
+              provider_unsupported,
+              null,
+            ]
+        isActive: { type: boolean }
+        serviceTypeIds: { type: array, items: { type: string, format: uuid } }
+        serviceTypes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+        credentialsConfigured:
+          type: object
+          additionalProperties: { type: boolean }
+          description: Which credential fields have a value (e.g. `HETZNER_API_TOKEN`).
+        activeServicesCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CustomerCloudAccountList:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/CustomerCloudAccount' },
+          }
+        total: { type: integer }
+    CreateCustomerCloudAccountDto:
+      type: object
+      required: [name, providerId, credentials, serviceTypeIds]
+      properties:
+        name: { type: string, maxLength: 100 }
+        providerId: { type: string }
+        credentials:
+          type: object
+          additionalProperties: { type: string, maxLength: 512 }
+          description: Values by the provider's credential field key; every field is required.
+        serviceTypeIds:
+          type: array
+          maxItems: 100
+          items: { type: string, format: uuid }
+    UpdateCustomerCloudAccountDto:
+      type: object
+      properties:
+        name: { type: string, maxLength: 100 }
+        credentials:
+          type: object
+          additionalProperties: { type: string, maxLength: 512 }
+          description: Rotation; omitted keeps the stored credentials.
+        serviceTypeIds:
+          { type: array, maxItems: 100, items: { type: string, format: uuid } }
+        isActive: { type: boolean }
+    AdminUpdateCustomerCloudAccountDto:
+      type: object
+      required: [isActive]
+      properties:
+        isActive: { type: boolean }
+    CustomerCloudAccountOptions:
+      type: object
+      properties:
+        providers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              displayName: { type: string }
+              credentialFields:
+                {
+                  type: array,
+                  items:
+                    { $ref: '#/components/schemas/ProviderEnvDefaultField' },
+                }
+        serviceTypes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              description: { type: string, nullable: true }
+              providerIds: { type: array, items: { type: string } }
+    CustomerCloudAccountChoice:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        providerId: { type: string }
+    CustomerCloudAccountService:
+      type: object
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        subscriptionNumber: { type: string, nullable: true }
+        itemId: { type: string, format: uuid }
+        planName: { type: string }
+        displayName: { type: string, nullable: true }
+        hostname: { type: string, nullable: true }
+        subscriptionStatus: { type: string }
+        provisioningStatus: { type: string }
+        leftInCustomerCloudAt:
+          { type: string, format: date-time, nullable: true }
     CustomerReference:
       type: object
       description: Registry entry of a customer reference (unique per customer, kind and value, case-insensitive).
@@ -49435,6 +50106,7 @@ components:
         - subscription.service.suspended
         - subscription.service.unsuspended
         - subscription.service.removed
+        - subscription.service.left_in_customer_cloud
         - service_plan.price_recalculated
         - subscription.price_changed
         - addon.activated
@@ -49703,6 +50375,11 @@ components:
         - customer_reference.created
         - customer_reference.updated
         - customer_reference.deleted
+        - customer_cloud_account.created
+        - customer_cloud_account.updated
+        - customer_cloud_account.deleted
+        - customer_cloud_account.verified
+        - customer_cloud_account.verification_failed
         - reference_document.uploaded
         - reference_document.deleted
         - document.created

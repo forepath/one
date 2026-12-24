@@ -528,6 +528,9 @@ describe('AddonsPageComponent (data list)', () => {
         unitPriceNet: null,
         includedUsage: 25,
         prices: undefined,
+        customerCloudUnitPriceNet: null,
+        customerCloudIncludedUsage: null,
+        customerCloudPrices: undefined,
       });
       expect(facade['updateAddon']).toHaveBeenCalledWith('a1', expect.anything());
       expect(service.listAddonMeters).toHaveBeenCalledWith('a1');

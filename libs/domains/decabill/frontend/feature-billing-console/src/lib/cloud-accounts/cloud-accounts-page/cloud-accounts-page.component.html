@@ -1,0 +1,80 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="cloud-accounts-page">
+  <fpc-page-header [title]="pageTitle" />
+  @if (noAccountsYet()) {
+    <fpc-alert
+      [flush]="true"
+      variant="warning"
+      i18n-message="@@featureCloudAccounts-sharedInfrastructureInfo"
+      message="Without a cloud account, your services run on our shared platform infrastructure. Add an account to run services of plans that support it in your own cloud provider account; plans that require one can only be ordered with one."
+      data-testid="cloud-accounts-shared-infrastructure-info"
+    />
+  }
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="accounts()"
+    [clientSort]="false"
+    paging="server"
+    [total]="total()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    persistKey="decabill-cloud-accounts"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    [loading]="loading()"
+    refreshable
+    (refresh)="reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="openDetail($event)"
+    emptyIcon="cloud"
+    data-testid="cloud-accounts-list"
+  >
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="busy()"
+      [title]="createLabel"
+      [ariaLabel]="createLabel"
+      (clicked)="openCreate()"
+      data-testid="cloud-accounts-create"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+
+    <ng-template fpcTableCell="name" let-row>
+      <span class="fw-medium">{{ row.name }}</span>
+      @if (!row.isActive) {
+        <fpc-badge class="ms-2" size="sm" tone="neutral">{{ inactiveLabel }}</fpc-badge>
+      }
+    </ng-template>
+    <ng-template fpcTableCell="status" let-row>
+      <fpc-badge size="sm" [tone]="statusTone(row)">{{ statusLabel(row) }}</fpc-badge>
+    </ng-template>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        size="sm"
+        icon="cloud"
+        i18n-message="@@featureCloudAccounts-empty"
+        message="No cloud accounts yet."
+      />
+    </span>
+  </fpc-data-table>
+</div>
+
+<framework-cloud-account-modal [(open)]="modalOpen" [account]="editing()" [options]="options()" (saved)="reload()" />
+
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="deleteTitle"
+  [message]="deleteMessage()"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="busy()"
+  (confirmed)="confirmDelete()"
+/>

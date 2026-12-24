@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterAttachmentSource } from '../constants/meter-attachment.constants';
 import type { CatalogPriceInputDto } from '../dto/catalog-price.dto';
 import { assertDeclaredMeterCollectionInterval, type DeclaredMeterDefinition } from '../dto/declared-meter.dto';
@@ -50,6 +50,39 @@ function patchNullableNumericColumn(
   }
 
   return String(value);
+}
+
+/**
+ * Customer cloud fields of an attached meter: own overrides, and the effective values on customer cloud
+ * subscriptions (override, else standard; provider-sourced meters are not charged without an override because the
+ * customer pays the provider directly).
+ */
+export function customerCloudMeterFields(
+  link: Pick<MeterLinkEntity, 'customerCloudUnitPriceNet' | 'customerCloudIncludedUsage'>,
+  standard: { source: MeterAttachmentSource; effectiveUnitPriceNet: number; effectiveIncludedUsage: number },
+): Pick<
+  AttachedMeterResponseDto,
+  | 'customerCloudUnitPriceNetOverride'
+  | 'customerCloudIncludedUsageOverride'
+  | 'customerCloudEffectiveUnitPriceNet'
+  | 'customerCloudEffectiveIncludedUsage'
+> {
+  const unitOverride =
+    link.customerCloudUnitPriceNet === null || link.customerCloudUnitPriceNet === undefined
+      ? null
+      : Number(link.customerCloudUnitPriceNet);
+  const usageOverride =
+    link.customerCloudIncludedUsage === null || link.customerCloudIncludedUsage === undefined
+      ? null
+      : Number(link.customerCloudIncludedUsage);
+
+  return {
+    customerCloudUnitPriceNetOverride: unitOverride,
+    customerCloudIncludedUsageOverride: usageOverride,
+    customerCloudEffectiveUnitPriceNet:
+      unitOverride ?? (standard.source === 'provider' ? 0 : standard.effectiveUnitPriceNet),
+    customerCloudEffectiveIncludedUsage: usageOverride ?? standard.effectiveIncludedUsage,
+  };
 }
 
 @Injectable()
@@ -113,7 +146,88 @@ export class MeterService {
       source: link.source ?? 'manual',
       required: link.required === true,
       inherited: options?.inherited === true ? true : undefined,
+      ...customerCloudMeterFields(link, {
+        source: link.source ?? 'manual',
+        effectiveUnitPriceNet: resolveEffectiveUnitPriceNet(unitPriceNetOverride, defaultUnitPriceNet),
+        effectiveIncludedUsage: resolveEffectiveIncludedUsage(includedUsageOverride, defaultIncludedUsage),
+      }),
     };
+  }
+
+  /**
+   * Customer cloud override of an attached meter (unit price, included usage, explicit prices in other currencies of
+   * the customer cloud price set). Fields left undefined stay unchanged; null clears them. Explicit prices need an own
+   * customer cloud unit price and are removed with it.
+   */
+  async applyCustomerCloudOverride(
+    kind: 'service_plan' | 'service_type' | 'addon',
+    attached: AttachedMeterResponseDto,
+    input: {
+      customerCloudUnitPriceNet?: number | null;
+      customerCloudIncludedUsage?: number | null;
+      customerCloudPrices?: CatalogPriceInputDto[] | null;
+    },
+  ): Promise<AttachedMeterResponseDto> {
+    const attachmentId = attached.attachmentId;
+    const standardTarget =
+      kind === 'service_plan'
+        ? CatalogPriceTargetType.SERVICE_PLAN_METER
+        : kind === 'service_type'
+          ? CatalogPriceTargetType.SERVICE_TYPE_METER
+          : CatalogPriceTargetType.ADDON_METER;
+    const targetType = CUSTOMER_CLOUD_CATALOG_TARGET[standardTarget]!;
+
+    if (
+      !attachmentId ||
+      (input.customerCloudUnitPriceNet === undefined &&
+        input.customerCloudIncludedUsage === undefined &&
+        input.customerCloudPrices === undefined)
+    ) {
+      return attached;
+    }
+
+    const repository =
+      kind === 'service_plan'
+        ? this.servicePlanMetersRepository
+        : kind === 'service_type'
+          ? this.serviceTypeMetersRepository
+          : this.addonMetersRepository;
+    const nextUnitPrice =
+      input.customerCloudUnitPriceNet !== undefined
+        ? input.customerCloudUnitPriceNet
+        : (attached.customerCloudUnitPriceNetOverride ?? null);
+
+    this.validateOverridePrices(targetType, input.customerCloudPrices, nextUnitPrice !== null);
+
+    const updated = await (repository as ServicePlanMetersRepository).update(attachmentId, {
+      ...(input.customerCloudUnitPriceNet !== undefined
+        ? { customerCloudUnitPriceNet: toNullableNumericColumn(input.customerCloudUnitPriceNet) }
+        : {}),
+      ...(input.customerCloudIncludedUsage !== undefined
+        ? { customerCloudIncludedUsage: toNullableNumericColumn(input.customerCloudIncludedUsage) }
+        : {}),
+    });
+
+    if (this.catalogPrices) {
+      if (nextUnitPrice === null) {
+        await this.catalogPrices.deleteForTarget(targetType, attachmentId);
+      } else if (input.customerCloudPrices !== undefined) {
+        await this.catalogPrices.replaceAll(targetType, attachmentId, input.customerCloudPrices ?? []);
+      }
+    }
+
+    const [withPrices] = await this.withOverridePrices(standardTarget, [
+      {
+        ...attached,
+        ...customerCloudMeterFields(updated, {
+          source: attached.source,
+          effectiveUnitPriceNet: attached.effectiveUnitPriceNet,
+          effectiveIncludedUsage: attached.effectiveIncludedUsage,
+        }),
+      },
+    ]);
+
+    return withPrices ?? attached;
   }
 
   /**
@@ -130,10 +244,17 @@ export class MeterService {
 
     const ids = meters.map((meter) => meter.attachmentId).filter((id): id is string => !!id);
     const prices = await this.catalogPrices.listForTargets(targetType, ids);
+    const customerCloudTarget = CUSTOMER_CLOUD_CATALOG_TARGET[targetType];
+    const customerCloudPrices = customerCloudTarget
+      ? await this.catalogPrices.listForTargets(customerCloudTarget, ids)
+      : undefined;
 
     return meters.map((meter) => ({
       ...meter,
       prices: (meter.attachmentId ? prices.get(meter.attachmentId) : undefined) ?? [],
+      ...(customerCloudPrices
+        ? { customerCloudPrices: (meter.attachmentId ? customerCloudPrices.get(meter.attachmentId) : undefined) ?? [] }
+        : {}),
     }));
   }
 
@@ -202,6 +323,12 @@ export class MeterService {
   private async deletePrices(targetType: CatalogPriceTargetType, targetId: string | undefined): Promise<void> {
     if (this.catalogPrices && targetId) {
       await this.catalogPrices.deleteForTarget(targetType, targetId);
+
+      const customerCloudTarget = CUSTOMER_CLOUD_CATALOG_TARGET[targetType];
+
+      if (customerCloudTarget) {
+        await this.catalogPrices.deleteForTarget(customerCloudTarget, targetId);
+      }
     }
   }
 

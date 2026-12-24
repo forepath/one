@@ -1,0 +1,10 @@
+<framework-profile-related-list
+  [ariaLabel]="ariaLabel()"
+  [columns]="columns"
+  [load]="load"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.action)"
+  emptyIcon="cloud"
+  [emptyMessage]="emptyMessage"
+  data-testid="profile-cloud-accounts"
+/>

@@ -23,6 +23,16 @@ import {
   Req,
 } from '@nestjs/common';
 
+import {
+  normalizeCustomerCloudAccountMode,
+  normalizeCustomerCloudPricingMode,
+} from '../cloud-accounts/constants/customer-cloud.constants';
+import {
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+} from '../cloud-accounts/constants/customer-cloud.constants';
+import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
+import { customerCloudPlanPricingView } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
@@ -117,6 +127,14 @@ import {
   resolvePlanProvisioningOptions,
 } from '../utils/scripts/plan-provisioning-options.utils';
 
+/** Plans whose customer cloud subscriptions have their own prices. */
+function hasCustomCustomerCloudPricing(plan: ServicePlanEntity): boolean {
+  return (
+    normalizeCustomerCloudAccountMode(plan.customerCloudAccountMode) !== CustomerCloudAccountMode.PROHIBITED &&
+    normalizeCustomerCloudPricingMode(plan.customerCloudPricingMode) === CustomerCloudPricingMode.CUSTOM
+  );
+}
+
 @Controller('service-plans')
 export class ServicePlansController {
   private readonly logger = new Logger(ServicePlansController.name);
@@ -145,7 +163,17 @@ export class ServicePlansController {
     private readonly planImages: ServicePlanImagesService,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
+    @Optional() private readonly customerCloudSettings?: CustomerCloudCatalogSettingsService,
   ) {}
+
+  /** Providers a plan offers: its own allowlist, else every provider of the service type. */
+  private async planProvidersFor(serviceTypeId: string, planAllowedProviders: string[]): Promise<string[]> {
+    if (planAllowedProviders.length > 0) {
+      return planAllowedProviders;
+    }
+
+    return resolveServiceTypeAllowedProviders(await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId));
+  }
 
   /**
    * Plan defaults as persisted: reconciled addon lists (add-on modules may react through `onPlanSaved`) and mandatory
@@ -241,7 +269,11 @@ export class ServicePlansController {
   ): Promise<AttachedMeterResponseDto> {
     await this.servicePlansRepository.findByIdOrThrow(id);
 
-    return await this.meterService.attachPlanMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
+    return await this.meterService.applyCustomerCloudOverride(
+      'service_plan',
+      await this.meterService.attachPlanMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage, dto.prices),
+      dto,
+    );
   }
 
   @RequireScopes('catalog:admin')
@@ -254,7 +286,11 @@ export class ServicePlansController {
   ): Promise<AttachedMeterResponseDto> {
     await this.servicePlansRepository.findByIdOrThrow(id);
 
-    return await this.meterService.updatePlanMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
+    return await this.meterService.applyCustomerCloudOverride(
+      'service_plan',
+      await this.meterService.updatePlanMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices),
+      dto,
+    );
   }
 
   @RequireScopes('catalog:admin')
@@ -444,6 +480,13 @@ export class ServicePlansController {
     const allowedOsImages = allowCustomerOsImageSelection
       ? this.normalizeAllowedOsImagesInput(dto.allowedOsImages)
       : [];
+    const customerCloudColumns =
+      (await this.customerCloudSettings?.resolvePlanColumns({
+        dto,
+        isNone,
+        planProviders: isNone ? [] : await this.planProvidersFor(dbServiceTypeId as string, allowedProviders),
+        baseCurrency: normalizeCurrency(dto.baseCurrency),
+      })) ?? {};
 
     if (!isNone && dbServiceTypeId) {
       await this.scriptService.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
@@ -502,6 +545,7 @@ export class ServicePlansController {
       orderHandling: dto.orderHandling ?? OrderHandling.INSTANT,
       ...oneTimeIntervalDefaults(dto.billingIntervalType),
       ...priceColumns,
+      ...customerCloudColumns,
     });
 
     this.notificationPublisher.publishServicePlanAllowedProvidersChanged({
@@ -532,6 +576,7 @@ export class ServicePlansController {
 
     await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices, row.baseCurrency);
     await this.planBaseCurrency.syncManagedPrice(row);
+    await this.customerCloudSettings?.syncPlanPrices(row, dto.customerCloudPrices);
 
     const [response] = await this.withImages([await this.mapToResponse(row)], [row]);
 
@@ -679,6 +724,15 @@ export class ServicePlansController {
       : dto.allowedOsImages !== undefined
         ? this.normalizeAllowedOsImagesInput(dto.allowedOsImages)
         : normalizeAllowedOsImages(existing.allowedOsImages);
+    // Customer cloud settings (amounts converted to EUR before the price change detection below).
+    const customerCloudColumns =
+      (await this.customerCloudSettings?.resolvePlanColumns({
+        dto,
+        existing,
+        isNone,
+        planProviders: isNone ? [] : await this.planProvidersFor(existing.serviceTypeId as string, allowedProviders),
+        baseCurrency,
+      })) ?? {};
     // Prepared once (add-on modules react to it through `onPlanSaved`): validated below and persisted as is.
     const preparedDefaults =
       dto.providerConfigDefaults !== undefined && !isNone
@@ -785,6 +839,7 @@ export class ServicePlansController {
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       ...(dto.orderHandling !== undefined ? { orderHandling: dto.orderHandling } : {}),
       ...baseColumns,
+      ...customerCloudColumns,
       // One-time plans: the recurring settings are reset whatever the request sends.
       ...oneTimeIntervalDefaults(dto.billingIntervalType ?? existing.billingIntervalType),
     });
@@ -850,6 +905,7 @@ export class ServicePlansController {
     }
 
     await this.planBaseCurrency.syncManagedPrice(row);
+    await this.customerCloudSettings?.syncPlanPrices(row, dto.customerCloudPrices);
 
     if (shouldMigrate && previousPricing) {
       const changeId = randomUUID();
@@ -950,6 +1006,21 @@ export class ServicePlansController {
       rows.map((plan) => ({ plan })),
       currency,
     );
+    // Customer cloud price set of plans that allow customer cloud accounts with custom pricing (standard = same).
+    const customCloudIndexes = rows
+      .map((plan, index) => (hasCustomCustomerCloudPricing(plan) ? index : -1))
+      .filter((index) => index >= 0);
+    const customCloudPrices = customCloudIndexes.length
+      ? await this.customerCatalogPricing.planPrices(
+          customCloudIndexes.map((index) => ({ plan: customerCloudPlanPricingView(rows[index]) })),
+          currency,
+        )
+      : [];
+    const customerCloudPrices = rows.map((_, index) => {
+      const position = customCloudIndexes.indexOf(index);
+
+      return position >= 0 ? (customCloudPrices[position] ?? null) : (prices[index] ?? null);
+    });
 
     return await Promise.all(
       responses.map(async (response, index) => {
@@ -958,6 +1029,7 @@ export class ServicePlansController {
         return {
           ...response,
           customerPrice,
+          customerCloudCustomerPrice: customerCloudPrices[index] ?? null,
           currency,
           ...(customerPrice === null ? { priceUnavailable: true } : {}),
           meters: await this.customerCatalogPricing.priceAttachedMeters(
@@ -1016,6 +1088,14 @@ export class ServicePlansController {
       baseCurrency: normalizeCurrency(row.baseCurrency),
       baseCurrencyBasePrice: row.baseCurrencyBasePrice ?? null,
       baseCurrencyMarginFixed: row.baseCurrencyMarginFixed ?? null,
+      customerCloudAccountMode: normalizeCustomerCloudAccountMode(row.customerCloudAccountMode),
+      customerCloudPricingMode: normalizeCustomerCloudPricingMode(row.customerCloudPricingMode),
+      customerCloudBasePrice: row.customerCloudBasePrice ?? null,
+      customerCloudMarginPercent: row.customerCloudMarginPercent ?? null,
+      customerCloudMarginFixed: row.customerCloudMarginFixed ?? null,
+      customerCloudBaseCurrencyBasePrice: row.customerCloudBaseCurrencyBasePrice ?? null,
+      customerCloudBaseCurrencyMarginFixed: row.customerCloudBaseCurrencyMarginFixed ?? null,
+      customerCloudCustomerPrice: this.pricingService.calculate(customerCloudPlanPricingView(row)).totalPrice,
       ...mapDocumentTermsToResponse(row),
       effectiveDocumentTerms: mapEffectiveDocumentTermsToResponse(
         this.documentTermsConfig.resolve(documentTermsLayerFromFields(row)),
@@ -1035,6 +1115,11 @@ export class ServicePlansController {
       delete response.inventoryArticles;
       delete response.baseCurrencyBasePrice;
       delete response.baseCurrencyMarginFixed;
+      delete response.customerCloudBasePrice;
+      delete response.customerCloudMarginPercent;
+      delete response.customerCloudMarginFixed;
+      delete response.customerCloudBaseCurrencyBasePrice;
+      delete response.customerCloudBaseCurrencyMarginFixed;
       response.providerConfigDefaults = customerVisibleProviderConfigDefaults(row.providerConfigDefaults);
     }
 
@@ -1043,6 +1128,7 @@ export class ServicePlansController {
 
       response.prices = priceViews?.prices ?? [];
       response.currencyPrices = priceViews?.currencyPrices ?? [];
+      response.customerCloudPrices = (await this.customerCloudSettings?.planPrices(row.id)) ?? [];
     }
 
     return response;

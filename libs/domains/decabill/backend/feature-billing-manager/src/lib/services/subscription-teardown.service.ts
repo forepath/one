@@ -1,8 +1,15 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS } from '../cloud-accounts/constants/customer-cloud.constants';
+import { CustomerCloudAccountNoticesService } from '../cloud-accounts/services/customer-cloud-account-notices.service';
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
+import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
@@ -14,7 +21,6 @@ import { SubscriptionShippingService } from '../shipping/services/subscription-s
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { openPositionCurrency } from '../utils/currency-amount.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
-import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
@@ -52,6 +58,8 @@ export class SubscriptionTeardownService {
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
     @Optional() private readonly leasedHostnameDns?: LeasedHostnameDnsService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly cloudAccountNotices?: CustomerCloudAccountNoticesService,
   ) {}
 
   /**
@@ -180,9 +188,11 @@ export class SubscriptionTeardownService {
 
       const provider = this.resolveItemProvider(item);
 
-      if (item.providerReference && provider && item.serviceType) {
+      if (item.providerReference && provider && item.serviceType && item.customerCloudAccountId) {
+        await this.deprovisionInCustomerCloud(subscription, item, provider);
+      } else if (item.providerReference && provider && item.serviceType) {
         try {
-          const credentials = getProvisioningCredentials(provider, item.serviceType.providerDefaults);
+          const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
 
           await this.provisioningDispatchService.deprovision(provider, item.providerReference, credentials);
           await this.subscriptionItemsRepository.clearProviderReference(item.id);
@@ -238,6 +248,66 @@ export class SubscriptionTeardownService {
       await this.billingEmailPublisher.publishSubscriptionCanceled(canceled, plan.name);
     }
   }
+
+  /**
+   * Deletes the server of a service that runs in the customer's own cloud account. The account's credentials may be
+   * revoked meanwhile: up to `CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS` tries (short backoff), then the subscription ends
+   * anyway and the server is left in the customer's cloud (customer and staff are notified; it is their account).
+   */
+  private async deprovisionInCustomerCloud(
+    subscription: { id: string; userId: string },
+    item: SubscriptionItemEntity,
+    provider: string,
+  ): Promise<void> {
+    let lastError: unknown;
+    let attempts = item.customerCloudTeardownAttempts ?? 0;
+
+    for (let attempt = 0; attempt < CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS; attempt += 1) {
+      try {
+        const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
+
+        await this.provisioningDispatchService.deprovision(provider, item.providerReference!, credentials);
+        await this.subscriptionItemsRepository.clearProviderReference(item.id);
+        this.billingNotificationPublisher.publish(
+          'subscription.service.removed',
+          { subscriptionId: subscription.id, itemId: item.id },
+          subscription.userId,
+        );
+
+        return;
+      } catch (error) {
+        lastError = error;
+        attempts += 1;
+        await this.subscriptionItemsRepository
+          .recordCustomerCloudTeardownFailure(item.id, attempts)
+          .catch(() => undefined);
+
+        if (attempt < CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS - 1) {
+          await new Promise((resolve) => setTimeout(resolve, this.customerCloudTeardownBackoffMs * (attempt + 1)));
+        }
+      }
+    }
+
+    this.logger.warn(
+      `Failed to delete server ${item.providerReference} in customer cloud account ${item.customerCloudAccountId} ` +
+        `(subscription ${subscription.id}); left in the customer's cloud: ${(lastError as Error)?.message ?? lastError}`,
+    );
+    await this.subscriptionItemsRepository.markLeftInCustomerCloud(item.id, new Date()).catch(() => undefined);
+    this.billingNotificationPublisher.publish(
+      'subscription.service.left_in_customer_cloud',
+      {
+        subscriptionId: subscription.id,
+        itemId: item.id,
+        customerCloudAccountId: item.customerCloudAccountId,
+        providerReference: item.providerReference,
+      },
+      subscription.userId,
+    );
+    await this.cloudAccountNotices?.serverLeftInCustomerCloud(subscription, item).catch(() => undefined);
+  }
+
+  /** Backoff between customer cloud teardown attempts (ms × attempt); tests set it to 0. */
+  customerCloudTeardownBackoffMs = 5_000;
 
   private resolveItemProvider(item: {
     configSnapshot?: Record<string, unknown> | null;

@@ -613,6 +613,9 @@ describe('ServicePlansPageComponent (data list)', () => {
       unitPriceNet: null,
       includedUsage: 10,
       prices: undefined,
+      customerCloudUnitPriceNet: null,
+      customerCloudIncludedUsage: null,
+      customerCloudPrices: undefined,
     });
     expect(plansFacade['updateServicePlan']).toHaveBeenCalledWith('p1', expect.objectContaining({ name: 'Plan p1' }));
   });

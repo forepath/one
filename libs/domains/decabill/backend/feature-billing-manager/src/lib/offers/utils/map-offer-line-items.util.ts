@@ -101,5 +101,7 @@ export function mapOfferLineItemToResponse(
     requestedConfig: line.effectiveConfigSnapshot ?? undefined,
     addonIds: line.addonIds ?? undefined,
     addonConfigs: line.addonConfigsSnapshot ?? undefined,
+    customerCloud: line.customerCloud === true,
+    recommendedCloudAccountId: line.recommendedCloudAccountId ?? null,
   };
 }

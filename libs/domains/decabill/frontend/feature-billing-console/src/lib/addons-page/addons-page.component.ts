@@ -31,6 +31,7 @@ import {
   type CreateAddonDto,
   type MeterResponse,
   type ProviderDetail,
+  type CustomerCloudPricingMode,
   type UpdateAddonDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
@@ -39,7 +40,9 @@ import {
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcEmptyStateComponent,
+  FpcCollapsibleCardComponent,
   FpcFormCheckComponent,
+  FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
@@ -103,6 +106,7 @@ import {
   saveMeterAttachments,
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
+import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import {
   loadOsImageCatalogsByProvider,
@@ -115,6 +119,13 @@ import {
 import { dbPagedList } from '../shared/paged-list-loader';
 import { activeState } from '../shared/table-states';
 
+import {
+  addonCustomerCloudFormFields,
+  addonCustomerCloudPayload,
+  emptyAddonCustomerCloudForm,
+  type AddonCustomerCloudForm,
+} from './addon-customer-cloud.util';
+
 interface EnvVariableFormRow {
   key: string;
   label: string;
@@ -126,7 +137,7 @@ interface EnvVariableFormRow {
   randomDefaultSpecialChars: boolean;
 }
 
-interface AddonForm {
+interface AddonForm extends AddonCustomerCloudForm {
   key: string;
   name: string;
   description: string;
@@ -174,6 +185,9 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcAlertComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
+    FpcCollapsibleCardComponent,
+    FpcFormCheckGroupComponent,
+    MeterCustomerCloudOverrideComponent,
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
@@ -337,6 +351,14 @@ export class AddonsPageComponent implements OnInit {
   editForm: AddonForm & { id: string } = { ...this.defaultForm(), id: '' };
   /** Currency prices of the meter overrides being edited (per modal and meter). */
   readonly overridePrices = new MeterOverridePriceRows();
+  /** Currency prices of the customer cloud meter overrides being edited (per modal and meter). */
+  readonly customerCloudOverridePrices = new MeterOverridePriceRows();
+  /** Whether the "Pricing for customer cloud accounts" card is open (per modal). */
+  readonly customerCloudPricingExpanded: Record<string, boolean> = {};
+  readonly customerCloudPricingOptions: ReadonlyArray<{ value: CustomerCloudPricingMode; label: string }> = [
+    { value: 'standard', label: $localize`:@@featureAddons-customerCloudPricingStandard:Standard price` },
+    { value: 'custom', label: $localize`:@@featureAddons-customerCloudPricingCustom:Custom price` },
+  ];
   addonToDelete: AddonResponse | null = null;
   readonly noMetersAttachedText = $localize`:@@featureAddons-noMetersYet:No meters attached yet.`;
   private readonly envVariableWord = $localize`:@@featureAddons-envVariableItem:Variable`;
@@ -422,6 +444,7 @@ export class AddonsPageComponent implements OnInit {
               ? (detail.baseCurrencyBasePrice ?? detail.basePrice)
               : detail.basePrice) ?? '',
           prices: catalogPriceRows(detail.prices),
+          ...addonCustomerCloudFormFields(detail, this.addonBaseCurrencyOf(detail)),
           priceIntervalType: detail.priceIntervalType ?? 'month',
           priceIntervalValue: detail.priceIntervalValue ?? 1,
           isActive: detail.isActive,
@@ -518,6 +541,7 @@ export class AddonsPageComponent implements OnInit {
     this.editMeterSnapshot = cloneAttachedMeters(meters);
     this.editAttachedMeters = cloneAttachedMeters(meters);
     this.overridePrices.reset('edit');
+    this.customerCloudOverridePrices.reset('edit');
     this.clearMeterEdits('edit');
     this.meterExpansion.reset('edit');
     this.meterDraftOpen['edit'] = false;
@@ -527,6 +551,7 @@ export class AddonsPageComponent implements OnInit {
   private resetCreateAttachedMeters(): void {
     this.createAttachedMeters = [];
     this.overridePrices.reset('create');
+    this.customerCloudOverridePrices.reset('create');
     this.clearMeterEdits('create');
     this.meterExpansion.reset('create');
     this.meterDraftOpen['create'] = false;
@@ -601,6 +626,7 @@ export class AddonsPageComponent implements OnInit {
     this.meterEdits.delete(`${mode}:${row.meterId}`);
     // A re-added meter starts without override prices.
     this.overridePrices.set(mode, row.meterId, []);
+    this.customerCloudOverridePrices.set(mode, row.meterId, []);
   }
 
   /** Drops the override inputs as typed of a mode (fresh server data, reopened modal). */
@@ -668,6 +694,7 @@ export class AddonsPageComponent implements OnInit {
         this.overridePrices,
         'edit',
         (update) => (this.editMeterSnapshot = update(this.editMeterSnapshot)),
+        this.customerCloudOverridePrices,
       ),
       of(true),
     ).pipe(
@@ -718,7 +745,10 @@ export class AddonsPageComponent implements OnInit {
           return forkJoin(
             pending.map((meter) =>
               this.addonsService
-                .attachAddonMeter(addon.id, attachMeterPayload(meter, this.overridePrices, 'create'))
+                .attachAddonMeter(
+                  addon.id,
+                  attachMeterPayload(meter, this.overridePrices, 'create', this.customerCloudOverridePrices),
+                )
                 .pipe(catchError(() => of(null))),
             ),
           );
@@ -1037,6 +1067,7 @@ export class AddonsPageComponent implements OnInit {
       mandatoryChildAddonIds: childAddons.mandatoryChildAddonIds,
       isActive: form.isActive,
       prices: catalogPricesPayload(form.prices, this.addonBaseCurrency(form)),
+      ...addonCustomerCloudPayload(form, this.addonBaseCurrency(form)),
     };
 
     this.applyConfigPayload(dto, form);
@@ -1072,6 +1103,9 @@ export class AddonsPageComponent implements OnInit {
             isActive: createDto.isActive,
           }),
       prices: createDto.prices,
+      customerCloudPricingMode: createDto.customerCloudPricingMode,
+      customerCloudBasePrice: createDto.customerCloudBasePrice,
+      customerCloudPrices: createDto.customerCloudPrices,
     };
   }
 
@@ -1185,6 +1219,7 @@ export class AddonsPageComponent implements OnInit {
       childAddons: emptyChildAddonSelection(),
       declaredChildAddons: [],
       integrated: false,
+      ...emptyAddonCustomerCloudForm(),
     };
   }
 

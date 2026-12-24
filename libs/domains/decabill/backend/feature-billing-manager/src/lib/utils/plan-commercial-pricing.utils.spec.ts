@@ -35,7 +35,17 @@ describe('plan-commercial-pricing.utils', () => {
       marginPercent: '5',
       marginFixed: '1',
       taxCategory: TaxCategory.STANDARD,
+      customerCloudPricingMode: null,
+      customerCloudBasePrice: null,
+      customerCloudMarginPercent: null,
+      customerCloudMarginFixed: null,
     });
+  });
+
+  it('detects customer cloud price set changes', () => {
+    expect(commercialPricingFieldsChanged(plan, { customerCloudPricingMode: 'custom' as never })).toBe(true);
+    expect(commercialPricingFieldsChanged(plan, { customerCloudBasePrice: '2' })).toBe(true);
+    expect(commercialPricingFieldsChanged(plan, { customerCloudBasePrice: null })).toBe(false);
   });
 
   it('detects base price, margin, and tax category changes', () => {

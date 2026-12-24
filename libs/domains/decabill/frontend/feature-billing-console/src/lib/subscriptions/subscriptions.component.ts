@@ -47,6 +47,9 @@ import {
   type PricingPreviewResponse,
   type ProviderDetail,
   type ServicePlanResponse,
+  type CustomerCloudAccountChoice,
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  CustomerCloudAccountsService,
   type ShippingPreview,
   type ServiceTypeResponse,
   type ServerType,
@@ -202,6 +205,13 @@ import { NotificationRoutingFieldsComponent } from '../notification-routing/noti
 import { requiredNumberInput } from '../optional-number-input.util';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
 import {
+  customerCloudPriceDiffers,
+  filterCloudAccountChoices,
+  planAllowsCustomerCloud,
+  planRequiresCustomerCloud,
+  resolveCloudAccountSelection,
+} from '../plan-order-configurator/customer-cloud-order.util';
+import {
   orderAddonLockHint,
   resolveOrderAddonState,
   switchProvisioningOptionPicks,
@@ -222,6 +232,7 @@ import {
   buildOrderAuthProviderConfig,
   createDefaultOidcOrderConfig,
   createDefaultSamlOrderConfig,
+  attachCustomerCloudAccount,
   isOrderAuthMethodSupported,
   orderStackReadsField,
   supportedOrderAuthMethod,
@@ -488,6 +499,7 @@ export class SubscriptionsComponent implements OnInit {
   private readonly serverInfoFacade = inject(SubscriptionServerInfoFacade);
   private readonly servicePlansFacade = inject(ServicePlansFacade);
   private readonly servicePlansService = inject(ServicePlansService);
+  private readonly cloudAccountsService = inject(CustomerCloudAccountsService);
   private readonly serviceTypesFacade = inject(ServiceTypesFacade);
   private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly availabilityService = inject(AvailabilityService);
@@ -1053,6 +1065,12 @@ export class SubscriptionsComponent implements OnInit {
   orderProvisioningLocation = '';
   orderLocationCatalog: ProviderLocationCatalog = new Map();
   orderProvisioningProvider = '';
+  /** Customer cloud account the ordered service runs in (empty: platform infrastructure). */
+  orderCloudAccountId = '';
+  readonly orderCloudAccountChoices = signal<CustomerCloudAccountChoice[]>([]);
+  readonly orderCloudAccountsLoading = signal(false);
+  /** Service type the loaded account choices belong to (avoids reloading per provider change). */
+  private orderCloudAccountsServiceTypeId: string | null = null;
   orderProvisioningServerType = '';
   orderServerTypeOptions: ServerType[] = [];
   orderServerTypesLoading = false;
@@ -2618,7 +2636,7 @@ export class SubscriptionsComponent implements OnInit {
       return false;
     }
 
-    if (this.orderHasProviderSelection()) {
+    if (this.orderHasProviderSelection() || this.orderHasCloudAccountChoice()) {
       return true;
     }
 
@@ -2807,6 +2825,10 @@ export class SubscriptionsComponent implements OnInit {
       return false;
     }
 
+    if (this.orderCloudAccountsLoading() || (this.orderCloudAccountRequired() && !this.orderCloudAccountId.trim())) {
+      return false;
+    }
+
     if (needsServerType && !this.orderProvisioningServerType.trim()) {
       return false;
     }
@@ -2829,6 +2851,9 @@ export class SubscriptionsComponent implements OnInit {
 
   private resetOrderFormState(): void {
     this.orderPlanId = '';
+    this.orderCloudAccountId = '';
+    this.orderCloudAccountChoices.set([]);
+    this.orderCloudAccountsServiceTypeId = null;
     this.resetOrderPlanCatalog();
     this.orderShippingPreview.set(null);
     this.orderPricingPreview.set(null);
@@ -3450,9 +3475,116 @@ export class SubscriptionsComponent implements OnInit {
     if (this.orderHasProviderSelection() && this.orderProvisioningProvider.trim()) {
       requestedConfig['provider'] = this.orderProvisioningProvider.trim();
     }
+
+    attachCustomerCloudAccount(requestedConfig, this.orderHasCloudAccountChoice() ? this.orderCloudAccountId : null);
+  }
+
+  // ---- Customer cloud accounts ----
+
+  /** The plan lets (or makes) the customer run the service in their own cloud account. */
+  orderHasCloudAccountChoice(): boolean {
+    return planAllowsCustomerCloud(this.getCurrentOrderPlan());
+  }
+
+  orderCloudAccountRequired(): boolean {
+    return planRequiresCustomerCloud(this.getCurrentOrderPlan());
+  }
+
+  /** The customer's valid accounts for the plan (providers the plan offers). */
+  orderCloudAccountOptions(): CustomerCloudAccountChoice[] {
+    const plan = this.getCurrentOrderPlan();
+    const providers = plan ? this.resolvePlanAllowedProvidersForOrder(plan, this.serviceTypes()) : [];
+
+    return filterCloudAccountChoices(this.orderCloudAccountChoices(), providers);
+  }
+
+  orderCloudAccountSummaryLabel(): string {
+    const account = this.orderCloudAccountOptions().find((choice) => choice.id === this.orderCloudAccountId);
+
+    return account
+      ? account.name
+      : $localize`:@@featureSubscriptions-customerCloudPlatformInfrastructure:Platform infrastructure`;
+  }
+
+  /** Catalog card: price when the service runs in the customer's own cloud account (only when it differs). */
+  orderPlanCustomerCloudPriceLabel(plan: ServicePlanResponse): string | null {
+    if (!customerCloudPriceDiffers(plan)) {
+      return null;
+    }
+
+    const interval = getBillingIntervalLabel(plan.billingIntervalValue, plan.billingIntervalType);
+
+    return `${this.formatCurrencyAmount(plan.customerCloudCustomerPrice ?? 0, plan.currency)} / ${interval}`;
+  }
+
+  onOrderCloudAccountChange(): void {
+    const account = this.orderCloudAccountOptions().find((choice) => choice.id === this.orderCloudAccountId);
+
+    // The account decides the provider: switch the provider selection along.
+    if (account && this.orderHasProviderSelection() && account.providerId !== this.orderProvisioningProvider) {
+      this.orderProvisioningProvider = account.providerId;
+      this.onOrderProviderChange();
+
+      return;
+    }
+
+    this.syncOrderPricingPreview();
+  }
+
+  /** Loads the account choices of the plan's service type and keeps a valid selection. */
+  private syncOrderCloudAccountState(): void {
+    const plan = this.getCurrentOrderPlan();
+
+    if (!planAllowsCustomerCloud(plan) || !plan?.serviceTypeId) {
+      this.orderCloudAccountId = '';
+      this.orderCloudAccountChoices.set([]);
+      this.orderCloudAccountsServiceTypeId = null;
+
+      return;
+    }
+
+    const serviceTypeId = plan.serviceTypeId;
+    const apply = () => {
+      this.orderCloudAccountId = resolveCloudAccountSelection(
+        this.orderCloudAccountId,
+        this.orderCloudAccountOptions(),
+        {
+          required: planRequiresCustomerCloud(plan),
+          prefill: this.cartPrefillString(CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY),
+        },
+      );
+      this.onOrderCloudAccountChange();
+      this.cdr.markForCheck();
+    };
+
+    if (this.orderCloudAccountsServiceTypeId === serviceTypeId) {
+      apply();
+
+      return;
+    }
+
+    this.orderCloudAccountsServiceTypeId = serviceTypeId;
+    this.orderCloudAccountsLoading.set(true);
+    this.cloudAccountsService
+      .choices(serviceTypeId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (choices) => {
+          this.orderCloudAccountChoices.set(choices);
+          this.orderCloudAccountsLoading.set(false);
+          apply();
+        },
+        error: () => {
+          this.orderCloudAccountChoices.set([]);
+          this.orderCloudAccountsLoading.set(false);
+          apply();
+        },
+      });
   }
 
   private syncOrderProviderState(): void {
+    this.syncOrderCloudAccountState();
+
     const plan = this.getCurrentOrderPlan();
 
     if (!plan?.allowCustomerProviderSelection) {

@@ -48,6 +48,17 @@ export class AddonMeterEntity {
   @Column({ type: 'boolean', name: 'required', default: false })
   required!: boolean;
 
+  /**
+   * Unit price on customer cloud subscriptions. Null ⇒ like standard, except provider-sourced meters, which are not
+   * charged (the customer pays the provider directly).
+   */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_unit_price_net' })
+  customerCloudUnitPriceNet?: string | null;
+
+  /** Included usage on customer cloud subscriptions. Null ⇒ like standard. */
+  @Column({ type: 'numeric', precision: 18, scale: 6, nullable: true, name: 'customer_cloud_included_usage' })
+  customerCloudIncludedUsage?: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

@@ -1,6 +1,11 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+  resolveItemProviderDefaults,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { CONFIG_CHANGE_ERROR_CODES } from '../constants/config-change-error.constants';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -12,7 +17,6 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionConfigChangesRepository } from '../repositories/subscription-config-changes.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { getProvisioningCredentials, normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { BILLING_BASE_PRICE_CONFIG_KEY, resolveServerTypePriceMonthly } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
@@ -62,6 +66,7 @@ export class SubscriptionConfigChangeJobHandler {
     private readonly configChangeBillingService: SubscriptionConfigChangeBillingService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   async findPendingConfigChangeIds(): Promise<string[]> {
@@ -279,7 +284,7 @@ export class SubscriptionConfigChangeJobHandler {
       throw new Error(`Subscription item ${item.id} has no provisioned server to resize`);
     }
 
-    const providerDefaults = normalizeStoredProviderDefaults(item.serviceType?.providerDefaults);
+    const providerDefaults = await resolveItemProviderDefaults(this.cloudCredentials, item, provider);
     const currentServerType = this.readServerType(item);
     const currentPrice = currentServerType
       ? await resolveServerTypePriceMonthly(
@@ -310,7 +315,7 @@ export class SubscriptionConfigChangeJobHandler {
 
     await this.provisioningDispatchService.changeServerType(provider, item.providerReference, targetServerType, {
       isUpgrade: currentPrice == null || newPrice > currentPrice,
-      credentials: getProvisioningCredentials(provider, item.serviceType?.providerDefaults),
+      credentials: await resolveItemCredentials(this.cloudCredentials, item, provider),
       sshPrivateKey: item.sshPrivateKey,
     });
 

@@ -193,6 +193,12 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 
 Payloads of `offer.*`, `invoice.*`, `subscription.*`, `project.*` and `article_order.*` events include `customerReferences` (`orderReference`, `orderDate`, `contractReference`, `projectReference`, `buyerReference`, or `null`). Unlike other free text, reference values are part of payloads on purpose: a purchase order number is the business identifier integrations (ERP, procurement) match documents by. See [Customer references](./customer-references.md).
 
+### Customer cloud accounts
+
+- `customer_cloud_account.created`, `customer_cloud_account.updated`, `customer_cloud_account.deleted`: a customer's own cloud provider accounts (`customerCloudAccountId`, `userId`, `name`, `providerId`, `status`, `isActive`, `verificationErrorCode`; never credentials)
+- `customer_cloud_account.verified`, `customer_cloud_account.verification_failed`: result of a credential verification (same fields)
+- `subscription.service.left_in_customer_cloud`: the teardown could not delete the server in the customer's cloud account (`subscriptionId`, `itemId`, `customerCloudAccountId`, `providerReference`)
+
 ### Documents and e-signatures
 
 - `document.created`, `document.updated`, `document.deleted`: drafts created, changed or deleted

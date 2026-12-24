@@ -87,6 +87,8 @@ export const NOTIFICATION_ROUTING_GROUP_BY_EVENT: Readonly<Record<RoutableEmailE
   'addon.activated': NotificationRoutingGroup.SERVICE,
   'addon.deactivated': NotificationRoutingGroup.SERVICE,
   'addon.provision_failed': NotificationRoutingGroup.SERVICE,
+  'customer_cloud_account.verification_failed': NotificationRoutingGroup.SERVICE,
+  'subscription.service.left_in_customer_cloud': NotificationRoutingGroup.SERVICE,
   'addon.teardown_failed': NotificationRoutingGroup.SERVICE,
   'antivirus_threat.detected': NotificationRoutingGroup.SERVICE,
   'interconnect_peering.accepted': NotificationRoutingGroup.SERVICE,

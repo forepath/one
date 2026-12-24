@@ -17,7 +17,9 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AdminBillingService,
+  CustomerCloudAccountsService,
   ServicePlansFacade,
+  type CustomerCloudAccountChoice,
   rateForTaxCategory,
   type InventoryArticle,
   type OfferLineType,
@@ -37,6 +39,10 @@ import { BillingAdminPromotionSelectComponent } from '../../billing-admin-promot
 import { InventoryArticleSelectComponent } from '../../inventory/inventory-article-select/inventory-article-select.component';
 import { inventoryUnitLabel } from '../../inventory/inventory-labels';
 import { applyInventoryArticlePrefill } from '../../inventory-line-prefill.util';
+import {
+  planAllowsCustomerCloud,
+  planCustomerCloudMode,
+} from '../../plan-order-configurator/customer-cloud-order.util';
 import { PlanOrderConfiguratorComponent } from '../../plan-order-configurator/plan-order-configurator.component';
 import { PricingTotalsSummaryComponent } from '../../pricing-totals-summary/pricing-totals-summary.component';
 import type { PricingTotalsLeadingRow } from '../../pricing-totals-summary/pricing-totals.util';
@@ -78,6 +84,10 @@ import {
 export class AdminOfferLineEditorComponent implements OnInit, OnChanges {
   private readonly servicePlansFacade = inject(ServicePlansFacade);
   private readonly adminBillingService = inject(AdminBillingService);
+  private readonly cloudAccountsService = inject(CustomerCloudAccountsService);
+  /** Valid accounts of the customer per service type (recommendation choices). */
+  private readonly cloudAccountChoices = signal<Record<string, CustomerCloudAccountChoice[]>>({});
+  private readonly cloudAccountChoicesRequested = new Set<string>();
   private readonly destroyRef = inject(DestroyRef);
 
   @Input({ required: true }) prefix!: string;
@@ -158,6 +168,60 @@ export class AdminOfferLineEditorComponent implements OnInit, OnChanges {
     line.requestedConfig = {};
     line.addonIds = [];
     line.addonConfigs = {};
+    line.customerCloud = this.lineCloudMode(line) === 'required';
+    line.recommendedCloudAccountId = null;
+  }
+
+  /** Customer cloud mode of the line's plan (`prohibited` while the plan is unknown). */
+  lineCloudMode(line: OfferFormLineItem): 'prohibited' | 'optional' | 'required' {
+    const plan = this.servicePlans().find((entry) => entry.id === line.planId);
+
+    return planAllowsCustomerCloud(plan) ? planCustomerCloudMode(plan) : 'prohibited';
+  }
+
+  /** Whether the line runs in the customer's cloud account (forced for plans that require it). */
+  lineRunsInCustomerCloud(line: OfferFormLineItem): boolean {
+    const mode = this.lineCloudMode(line);
+
+    return mode === 'required' || (mode === 'optional' && line.customerCloud);
+  }
+
+  onLineCustomerCloudChange(line: OfferFormLineItem, value: boolean, lineIndex?: number): void {
+    line.customerCloud = value;
+
+    if (!value) {
+      line.recommendedCloudAccountId = null;
+    }
+
+    // The line price follows the price set (customer cloud prices before the account is chosen).
+    if (lineIndex !== undefined) {
+      this.configurators?.find((entry) => entry.lineIndex === lineIndex)?.refreshPricing();
+    }
+  }
+
+  /** The customer's valid accounts for the line's service type (loaded once per customer and service type). */
+  lineCloudAccountChoices(line: OfferFormLineItem): CustomerCloudAccountChoice[] {
+    const serviceTypeId = this.servicePlans().find((entry) => entry.id === line.planId)?.serviceTypeId;
+    const userId = this.customerUserId?.trim();
+
+    if (!serviceTypeId || !userId) {
+      return [];
+    }
+
+    const key = `${userId}:${serviceTypeId}`;
+
+    if (!this.cloudAccountChoicesRequested.has(key)) {
+      this.cloudAccountChoicesRequested.add(key);
+      this.cloudAccountsService
+        .adminChoices(userId, serviceTypeId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (choices) => this.cloudAccountChoices.update((map) => ({ ...map, [key]: choices })),
+          error: () => this.cloudAccountChoices.update((map) => ({ ...map, [key]: [] })),
+        });
+    }
+
+    return this.cloudAccountChoices()[key] ?? [];
   }
 
   isStandardLike(line: OfferFormLineItem): boolean {

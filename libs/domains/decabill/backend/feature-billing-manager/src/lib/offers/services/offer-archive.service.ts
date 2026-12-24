@@ -305,7 +305,12 @@ export class OfferArchiveService {
           autoBackorder: line.autoBackorder,
           promotionCode: line.promotionCode ?? undefined,
         },
-        { throwOnUnavailable: true, lineDescription: line.description, allowInactivePlan: true },
+        {
+          throwOnUnavailable: true,
+          lineDescription: line.description,
+          allowInactivePlan: true,
+          customerCloudPending: line.customerCloud === true,
+        },
       );
 
       await this.offerLineItemsRepository.update(line.id, {

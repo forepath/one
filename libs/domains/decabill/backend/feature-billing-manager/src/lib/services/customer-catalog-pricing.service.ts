@@ -2,6 +2,11 @@ import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepa
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import {
+  addonCatalogTarget,
+  ignoresInfrastructureBase,
+  planCatalogTarget,
+} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import type { CustomerPricedAttachedMeterDto } from '../dto/customer-pricing.dto';
 import type { AttachedMeterResponseDto } from '../dto/meter-response.dto';
@@ -82,23 +87,43 @@ export class CustomerCatalogPricingService {
     plans: Array<{ plan: ServicePlanEntity; basePriceOverride?: number }>,
     currency: string,
   ): Promise<Array<number | null>> {
-    const items = plans.map(({ plan, basePriceOverride }) => ({
-      targetId: basePriceOverride === undefined ? plan.id : null,
-      eurAmount: (basePriceOverride === undefined
-        ? this.pricingService.calculate(plan)
-        : this.pricingService.calculate(plan, basePriceOverride)
-      ).totalPrice,
-    }));
+    const items = plans.map(({ plan, basePriceOverride }) => {
+      // Customer cloud views ignore the infrastructure base: their own explicit price applies.
+      const override = ignoresInfrastructureBase(plan) ? undefined : basePriceOverride;
+
+      return {
+        target: planCatalogTarget(plan),
+        targetId: override === undefined ? plan.id : null,
+        eurAmount: (override === undefined
+          ? this.pricingService.calculate(plan)
+          : this.pricingService.calculate(plan, override)
+        ).totalPrice,
+      };
+    });
 
     if (normalizeCurrency(currency) === DEFAULT_CURRENCY) {
       return items.map((item) => item.eurAmount);
     }
 
-    const prices = await this.currencyPricing.priceMany(CatalogPriceTargetType.SERVICE_PLAN, items, currency, {
-      allowMissing: true,
-    });
+    const out: Array<number | null> = new Array(items.length).fill(null);
 
-    return prices.map((price) => (price ? price.amount : null));
+    for (const target of new Set(items.map((item) => item.target))) {
+      const indexes = items.map((item, index) => (item.target === target ? index : -1)).filter((index) => index >= 0);
+      const prices = await this.currencyPricing.priceMany(
+        target,
+        indexes.map((index) => ({ targetId: items[index].targetId, eurAmount: items[index].eurAmount })),
+        currency,
+        { allowMissing: true },
+      );
+
+      indexes.forEach((itemIndex, position) => {
+        const price = prices[position];
+
+        out[itemIndex] = price ? price.amount : null;
+      });
+    }
+
+    return out;
   }
 
   /** Net customer price of one plan per billing period in `currency` (`null`: not available). */
@@ -111,7 +136,7 @@ export class CustomerCatalogPricingService {
    * available (price 0); `undefined` marks an addon whose price is not available in `currency`.
    */
   async addonBasePrices(
-    addons: Array<Pick<AddonEntity, 'id' | 'basePrice'>>,
+    addons: Array<Pick<AddonEntity, 'id' | 'basePrice' | 'pricingVariant'>>,
     currency: string,
   ): Promise<Map<string, string | null | undefined>> {
     const out = new Map<string, string | null | undefined>();
@@ -125,18 +150,22 @@ export class CustomerCatalogPricingService {
       return out;
     }
 
-    const prices = await this.currencyPricing.priceMany(
-      CatalogPriceTargetType.ADDON,
-      priced.map((addon) => ({ targetId: addon.id, eurAmount: Number(addon.basePrice) })),
-      currency,
-      { allowMissing: true },
-    );
+    // Customer cloud views price from their own catalog target.
+    for (const target of new Set(priced.map((addon) => addonCatalogTarget(addon)))) {
+      const group = priced.filter((addon) => addonCatalogTarget(addon) === target);
+      const prices = await this.currencyPricing.priceMany(
+        target,
+        group.map((addon) => ({ targetId: addon.id, eurAmount: Number(addon.basePrice) })),
+        currency,
+        { allowMissing: true },
+      );
 
-    priced.forEach((addon, index) => {
-      const price = prices[index];
+      group.forEach((addon, index) => {
+        const price = prices[index];
 
-      out.set(addon.id, price ? String(price.amount) : undefined);
-    });
+        out.set(addon.id, price ? String(price.amount) : undefined);
+      });
+    }
 
     return out;
   }

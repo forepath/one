@@ -147,8 +147,18 @@ export class OffersFacade {
     this.store.dispatch(loadOfferDetails({ offerId, silent: options?.silent === true }));
   }
 
-  acceptOffer(offerId: string, customerReferences?: CustomerReferencesInput): void {
-    this.store.dispatch(acceptOffer({ offerId, ...(customerReferences ? { customerReferences } : {}) }));
+  acceptOffer(
+    offerId: string,
+    customerReferences?: CustomerReferencesInput,
+    cloudAccountSelections?: Record<string, string>,
+  ): void {
+    this.store.dispatch(
+      acceptOffer({
+        offerId,
+        ...(customerReferences ? { customerReferences } : {}),
+        ...(cloudAccountSelections ? { cloudAccountSelections } : {}),
+      }),
+    );
   }
 
   declineOffer(offerId: string): void {

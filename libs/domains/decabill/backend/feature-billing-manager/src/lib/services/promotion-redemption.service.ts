@@ -2,6 +2,7 @@ import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/uti
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
+import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import {
   PROMOTION_INVALID_CODE_MESSAGE,
@@ -429,7 +430,10 @@ export class PromotionRedemptionService {
 
     if (redemptionContext === PromotionRedemptionContext.EXISTING && target.subscriptionId) {
       const subscription = await this.subscriptionsRepository.findByIdOrThrow(target.subscriptionId);
-      const plan = await this.servicePlansRepository.findByIdOrThrow(target.planId);
+      const plan = planPricingViewFor(
+        await this.servicePlansRepository.findByIdOrThrow(target.planId),
+        subscription.priceVariant,
+      );
       const pricing = await this.pricingService.calculate(plan);
       const chargePeriod = await this.subscriptionChargePeriodService.resolveChargePeriod(
         subscription,

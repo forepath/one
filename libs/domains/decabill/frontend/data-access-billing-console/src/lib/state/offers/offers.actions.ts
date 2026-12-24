@@ -52,7 +52,12 @@ export const loadOfferDetailsFailure = createAction('[Offers] Load Offer Details
 
 export const acceptOffer = createAction(
   '[Offers] Accept Offer',
-  props<{ offerId: string; customerReferences?: CustomerReferencesInput }>(),
+  props<{
+    offerId: string;
+    customerReferences?: CustomerReferencesInput;
+    /** Customer cloud plan lines: the cloud account per line id. */
+    cloudAccountSelections?: Record<string, string>;
+  }>(),
 );
 export const acceptOfferSuccess = createAction(
   '[Offers] Accept Offer Success',

@@ -35,6 +35,10 @@ export interface OfferFormLineItem {
   addonConfigs: Record<string, Record<string, string>>;
   autoBackorder: boolean;
   scheduledAt: string;
+  /** Plan lines: the service runs in the customer's own cloud account (the customer picks it when accepting). */
+  customerCloud: boolean;
+  /** Plan lines: account the employee recommends (preselected at acceptance); null for none. */
+  recommendedCloudAccountId: string | null;
 }
 
 export function createEmptyOfferFormLine(lineType: OfferLineType = 'standard'): OfferFormLineItem {
@@ -59,6 +63,8 @@ export function createEmptyOfferFormLine(lineType: OfferLineType = 'standard'): 
     addonConfigs: {},
     autoBackorder: false,
     scheduledAt: '',
+    customerCloud: false,
+    recommendedCloudAccountId: null,
   };
 }
 
@@ -120,6 +126,11 @@ export function mapOfferFormLinesToDto(lines: OfferFormLineItem[]): OfferLineInp
 
         if (line.promotionCode.trim()) {
           payload.promotionCode = line.promotionCode.trim();
+        }
+
+        if (line.customerCloud) {
+          payload.customerCloud = true;
+          payload.recommendedCloudAccountId = line.recommendedCloudAccountId?.trim() || null;
         }
 
         if (line.scheduledAt.trim()) {
@@ -207,6 +218,8 @@ export function mapOfferDetailLinesToForm(lines: OfferLineResponse[]): OfferForm
       base.addonIds = line.addonIds ? [...line.addonIds] : [];
       base.addonConfigs = line.addonConfigs ? structuredClone(line.addonConfigs) : {};
       base.autoBackorder = false;
+      base.customerCloud = line.customerCloud === true;
+      base.recommendedCloudAccountId = line.recommendedCloudAccountId ?? null;
     }
 
     return base;

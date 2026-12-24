@@ -30254,7 +30254,7 @@
         <source>Networks</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-adminPageTitle" datatype="html">
-        <source>Networks (all customers)</source>
+        <source>Networks</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-search" datatype="html">
         <source>Search</source>
@@ -31481,7 +31481,7 @@
         <source>My applications</source>
       </trans-unit>
       <trans-unit id="featureAppStore-installationsAdminTitle" datatype="html">
-        <source>Applications (all customers)</source>
+        <source>Applications</source>
       </trans-unit>
       <trans-unit id="featureAppStore-noInstallations" datatype="html">
         <source>No applications installed yet.</source>
@@ -31953,6 +31953,387 @@
       </trans-unit>
       <trans-unit id="featureAppStore-networkInternal" datatype="html">
         <source>internal</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-statusValid" datatype="html">
+        <source>Verified</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-statusInvalid" datatype="html">
+        <source>Rejected</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-statusUnverified" datatype="html">
+        <source>Not verified</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorRejected" datatype="html">
+        <source>The provider rejected the credentials.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorReadOnly" datatype="html">
+        <source>The credentials are read-only; servers cannot be created with them.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorMissing" datatype="html">
+        <source>The credentials are incomplete.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorUnreachable" datatype="html">
+        <source>The provider could not be reached.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorProjectMismatch" datatype="html">
+        <source>The credentials cannot see the servers running in this account.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorUnsupported" datatype="html">
+        <source>This provider does not support cloud accounts.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-createTitle" datatype="html">
+        <source>Add cloud account</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-editTitle" datatype="html">
+        <source>Edit cloud account</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-serviceTypes" datatype="html">
+        <source>Service types</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-serviceTypesEmpty" datatype="html">
+        <source>No service types of this provider allow cloud accounts.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-credentialKeep" datatype="html">
+        <source>Configured. Leave blank to keep.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-saved" datatype="html">
+        <source>Cloud account saved.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-created" datatype="html">
+        <source>Cloud account added and verified.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-generalCardTitle" datatype="html">
+        <source>General</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-provider" datatype="html">
+        <source>Provider</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-credentialsCardTitle" datatype="html">
+        <source>Credentials</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-createSubmit" datatype="html">
+        <source>Add and verify</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-verify" datatype="html">
+        <source>Verify</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-activate" datatype="html">
+        <source>Activate</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-deactivate" datatype="html">
+        <source>Deactivate</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colProvider" datatype="html">
+        <source>Provider</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colStatus" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colServiceTypes" datatype="html">
+        <source>Service types</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colServices" datatype="html">
+        <source>Services</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-title" datatype="html">
+        <source>Cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-search" datatype="html">
+        <source>Search name or provider</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-deleteTitle" datatype="html">
+        <source>Delete cloud account</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-inactive" datatype="html">
+        <source>Inactive</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-deleteMessage" datatype="html">
+        <source>Delete the cloud account <x id="name" equiv-text="name"/>? Accounts with running services cannot be deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-activated" datatype="html">
+        <source>Cloud account activated.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-deactivated" datatype="html">
+        <source>Cloud account deactivated.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-deleted" datatype="html">
+        <source>Cloud account deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-verified" datatype="html">
+        <source>Cloud account checked: <x id="status" equiv-text="status"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-empty" datatype="html">
+        <source>No cloud accounts yet.</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-lastVerified" datatype="html">
+        <source>Last verified</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-lastError" datatype="html">
+        <source>Last verification problem</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-activeServices" datatype="html">
+        <source>Running services</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-availability" datatype="html">
+        <source>Available for new orders</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-yes" datatype="html">
+        <source>Yes</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-no" datatype="html">
+        <source>No</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-createdAt" datatype="html">
+        <source>Added</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-detailTitle" datatype="html">
+        <source>Cloud account</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-back" datatype="html">
+        <source>Back to cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-detailsTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-leftInCloud" datatype="html">
+        <source>Left in your cloud</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colService" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colPlan" datatype="html">
+        <source>Plan</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colSubscription" datatype="html">
+        <source>Subscription</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-tabOverview" datatype="html">
+        <source>Overview</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-tabServices" datatype="html">
+        <source>Services</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-servicesEmpty" datatype="html">
+        <source>No services run in this cloud account yet.</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-cloudAccountsPage" datatype="html">
+        <source>Cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-cloudAccountPage" datatype="html">
+        <source>Cloud account</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-cloudAccountsTitle" datatype="html">
+        <source>Cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-cloudAccounts" datatype="html">
+        <source>Cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabCloudAccounts" datatype="html">
+        <source>Cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-cloudAccountsEmpty" datatype="html">
+        <source>This customer has no cloud accounts.</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudAccounts" datatype="html">
+        <source>Customer cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudPricingTitle" datatype="html">
+        <source>Pricing for customer cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudPricingMode" datatype="html">
+        <source>Prices</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudBasePrice" datatype="html">
+        <source>Base price</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudMarginPercent" datatype="html">
+        <source>Margin %</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudMarginFixed" datatype="html">
+        <source>Margin fixed</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudAccountsHelp" datatype="html">
+        <source> Customers run the service in their own cloud provider account (e.g. their Hetzner project). With Required, the plan can only be ordered with a cloud account of the customer. </source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudPricingCustomHelp" datatype="html">
+        <source> Server type prices are never added: the customer pays their provider directly. Add-ons, cloud-init configurations and usage meters keep their standard prices unless overridden in their own settings. </source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudPricingStandardHelp" datatype="html">
+        <source> The same prices as on platform infrastructure apply, including add-ons and usage meters. </source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudEstimatedPrice" datatype="html">
+        <source>Estimated price</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-customerCloudPricingTitle" datatype="html">
+        <source>Pricing for customer cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-customerCloudPricingMode" datatype="html">
+        <source>Price</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-customerCloudBasePrice" datatype="html">
+        <source>Base price</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-customerCloudPricingHelp" datatype="html">
+        <source> On services in the customer's own cloud account, add-ons (also as children of cloud-init configurations) keep their standard price unless a custom price is set here. Usage meters can be priced in their rows below. </source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-customerCloudUnitPrice" datatype="html">
+        <source>Unit price (net)</source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-customerCloudIncludedUsage" datatype="html">
+        <source>Included usage</source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-customerCloudTitle" datatype="html">
+        <source>Customer cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-customerCloudProviderHint" datatype="html">
+        <source> Not charged by default: the customer pays this usage to their provider. Set a unit price to charge it anyway. </source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-customerCloudHint" datatype="html">
+        <source> Prices on services in the customer's own cloud account. Empty fields keep the standard values. </source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudModeProhibited" datatype="html">
+        <source>Prohibited</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudModeOptional" datatype="html">
+        <source>Optional</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudModeRequired" datatype="html">
+        <source>Required</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudPricingStandard" datatype="html">
+        <source>Standard prices</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerCloudPricingCustom" datatype="html">
+        <source>Custom prices</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-customerCloudPricingStandard" datatype="html">
+        <source>Standard price</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-customerCloudPricingCustom" datatype="html">
+        <source>Custom price</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudPlatformInfrastructure" datatype="html">
+        <source>Platform infrastructure</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudPlatformOption" datatype="html">
+        <source> Platform infrastructure </source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudCardPrice" datatype="html">
+        <source>In your cloud account:</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudAccountLabel" datatype="html">
+        <source>Cloud account</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudAccountSummary" datatype="html">
+        <source> Cloud account </source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudAccountHelp" datatype="html">
+        <source>Run the service in one of your own cloud provider accounts.</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudAccountMissing" datatype="html">
+        <source>This plan runs in your own cloud account. Add a verified cloud account for it first.</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerCloudManageAccounts" datatype="html">
+        <source>Manage cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-customerCloudNoManualSuspension" datatype="html">
+        <source>Services in a customer cloud account cannot be suspended manually</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-customerCloudAccount" datatype="html">
+        <source> Cloud account </source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-customerCloudBadge" datatype="html">
+        <source>Customer cloud</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-customerCloudLeftMessage" datatype="html">
+        <source>The server could not be deleted in your cloud account and was left there. Delete it with your provider to avoid further costs.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-customerCloudLine" datatype="html">
+        <source>Runs in the customer's cloud account</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-customerCloudLineHelp" datatype="html">
+        <source> Customer cloud prices apply. The customer chooses one of their cloud accounts when accepting the offer. </source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-customerCloudRecommended" datatype="html">
+        <source>Recommended cloud account (optional)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-customerCloudRecommendedHelp" datatype="html">
+        <source>Preselected for the customer when accepting; they can choose another account.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-customerCloudNoRecommendation" datatype="html">
+        <source>No recommendation</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-customerCloudAcceptMissing" datatype="html">
+        <source>Choose a cloud account of the customer for every service that runs in their cloud.</source>
+      </trans-unit>
+      <trans-unit id="featureOffers-customerCloudAcceptTitle" datatype="html">
+        <source>Cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureOffers-customerCloudAcceptHelp" datatype="html">
+        <source> These services run in your own cloud account. Choose the account for each of them. </source>
+      </trans-unit>
+      <trans-unit id="featureOffers-customerCloudRecommendedSuffix" datatype="html">
+        <source>(recommended)</source>
+      </trans-unit>
+      <trans-unit id="featureOffers-customerCloudAcceptMissingAdmin" datatype="html">
+        <source>The customer has no verified cloud account for this service yet.</source>
+      </trans-unit>
+      <trans-unit id="featureOffers-customerCloudAcceptMissing" datatype="html">
+        <source>You have no verified cloud account for this service yet.</source>
+      </trans-unit>
+      <trans-unit id="featureOffers-customerCloudAcceptAddAccount" datatype="html">
+        <source>Add a cloud account</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-serviceLeftInCustomerCloudTitle" datatype="html">
+        <source>Server left in your cloud account</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-serviceLeftInCustomerCloudMessage" datatype="html">
+        <source>A service ended, but its server could not be deleted in the cloud account. Delete it with the provider.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountInvalidTitle" datatype="html">
+        <source>Cloud account credentials rejected</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountInvalidMessage" datatype="html">
+        <source>The provider rejected the credentials of the cloud account &quot;<x id="name" equiv-text="notificationParam(event, &#x27;name&#x27;)"/>&quot;. Update them to manage its services again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountVerifiedTitle" datatype="html">
+        <source>Cloud account verified</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountVerifiedMessage" datatype="html">
+        <source>The credentials of the cloud account &quot;<x id="name" equiv-text="notificationParam(event, &#x27;name&#x27;)"/>&quot; work again.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-customerCloudAccountInvalidTitle" datatype="html">
+        <source>Customer cloud accounts invalid</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-customerCloudAccountInvalidDescription" datatype="html">
+        <source>Services run in customer cloud accounts whose credentials the provider rejects.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-leftInCustomerCloudTitle" datatype="html">
+        <source>Servers left in customer clouds</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-leftInCustomerCloudDescription" datatype="html">
+        <source>Ended services whose server could not be deleted in the customer's cloud account (last 30 days).</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-colCustomerCloud" datatype="html">
+        <source>Customer cloud</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-sharedInfrastructureInfo" datatype="html">
+        <source>Without a cloud account, your services run on our shared platform infrastructure. Add an account to run services of plans that support it in your own cloud provider account; plans that require one can only be ordered with one.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-filterCustomer" datatype="html">
+        <source>Customer</source>
       </trans-unit>
     </body>
   </file>

@@ -1,0 +1,83 @@
+<fpc-modal [(open)]="open" size="lg" [title]="creating() ? createTitle : editTitle" data-testid="cloud-account-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="cloud-account-modal-error" />
+  }
+  <fpc-item-card class="d-block mb-3" title="General" i18n-title="@@featureCloudAccounts-generalCardTitle">
+    <fpc-form-field forId="cloudAccountName" i18n-label="@@featureCloudAccounts-name" label="Name" required>
+      <fpc-form-control
+        controlId="cloudAccountName"
+        name="cloudAccountName"
+        [(ngModel)]="form.name"
+        (ngModelChange)="touch()"
+        [maxLength]="100"
+        data-testid="cloud-account-name"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="cloudAccountProvider" i18n-label="@@featureCloudAccounts-provider" label="Provider" required>
+      @if (creating()) {
+        <fpc-form-control
+          controlType="select"
+          controlId="cloudAccountProvider"
+          name="cloudAccountProvider"
+          [ngModel]="form.providerId"
+          (ngModelChange)="onProviderChange($event)"
+          data-testid="cloud-account-provider"
+        >
+          @for (option of providers(); track option.id) {
+            <option [value]="option.id">{{ option.displayName }}</option>
+          }
+        </fpc-form-control>
+      } @else {
+        <fpc-form-control
+          controlId="cloudAccountProvider"
+          name="cloudAccountProvider"
+          [ngModel]="account()?.providerName ?? form.providerId"
+          readOnly
+        />
+      }
+    </fpc-form-field>
+  </fpc-item-card>
+
+  <fpc-item-card class="d-block mb-3" title="Credentials" i18n-title="@@featureCloudAccounts-credentialsCardTitle">
+    @for (field of provider()?.credentialFields ?? []; track field.envKey) {
+      <fpc-form-field [forId]="'cloudAccountCredential' + field.envKey" [label]="field.label" [required]="creating()">
+        <fpc-form-control
+          [controlId]="'cloudAccountCredential' + field.envKey"
+          [name]="'cloudAccountCredential' + field.envKey"
+          [inputType]="field.sensitive ? 'password' : 'text'"
+          autocomplete="off"
+          [placeholder]="credentialPlaceholder(field.envKey)"
+          [(ngModel)]="form.credentials[field.envKey]"
+          (ngModelChange)="touch()"
+          [attr.data-testid]="'cloud-account-credential-' + field.envKey"
+        />
+      </fpc-form-field>
+    }
+  </fpc-item-card>
+
+  <fpc-label forId="cloudAccountServiceTypes">{{ serviceTypesLabel }}</fpc-label>
+  <fpc-check-picker
+    idPrefix="cloudAccountServiceTypes"
+    [items]="serviceTypeItems()"
+    [selected]="selectedServiceTypes()"
+    [emptyText]="serviceTypesEmpty"
+    (selectedChange)="setServiceTypes($event)"
+    data-testid="cloud-account-service-types"
+  />
+
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!valid() || saving()"
+      [loading]="saving()"
+      (clicked)="submit()"
+      data-testid="cloud-account-submit"
+    >
+      @if (creating()) {
+        <span i18n="@@featureCloudAccounts-createSubmit">Add and verify</span>
+      } @else {
+        <span i18n="@@featureCloudAccounts-save">Save</span>
+      }
+    </fpc-button>
+  </div>
+</fpc-modal>

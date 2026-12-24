@@ -1,4 +1,5 @@
 import {
+  attachCustomerCloudAccount,
   buildOrderAuthProviderConfig,
   buildPlanOrderRequestedConfig,
   createDefaultIntegratedOrderConfig,
@@ -208,5 +209,22 @@ describe('buildPlanOrderRequestedConfig for plans without provisioning', () => {
       osImage: 'ubuntu-24.04',
     });
     expect(buildPlanOrderRequestedConfig({ ...baseParams, integrated, osImage: '' })).toEqual({ service: 'none' });
+  });
+});
+
+describe('customer cloud account in the requested config', () => {
+  it('carries the chosen account and drops an empty one', () => {
+    const integrated = { ...createDefaultIntegratedOrderConfig(), service: 'none' as const };
+
+    expect(buildPlanOrderRequestedConfig({ ...baseParams, integrated, customerCloudAccountId: ' acc-1 ' })).toEqual({
+      service: 'none',
+      customerCloudAccountId: 'acc-1',
+    });
+    expect(buildPlanOrderRequestedConfig({ ...baseParams, integrated, customerCloudAccountId: '' })).toEqual({
+      service: 'none',
+    });
+    expect(attachCustomerCloudAccount({ customerCloudAccountId: 'old', provider: 'x' }, null)).toEqual({
+      provider: 'x',
+    });
   });
 });

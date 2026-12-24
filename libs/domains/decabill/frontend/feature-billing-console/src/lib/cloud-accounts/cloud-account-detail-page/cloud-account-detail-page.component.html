@@ -1,0 +1,114 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="cloud-account-detail-page">
+  <fpc-page-header [title]="account()?.name ?? pageTitle">
+    <a
+      fpcPageHeaderTitle
+      routerLink="/cloud-accounts"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="cloud-account-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (account(); as a) {
+      <fpc-badge fpcPageHeaderContext size="sm" [tone]="statusTone(a)">{{ statusLabel(a) }}</fpc-badge>
+    }
+    @if (account()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="secondary"
+        iconOnly
+        [title]="verifyLabel"
+        [ariaLabel]="verifyLabel"
+        [disabled]="busy()"
+        (clicked)="verify()"
+        data-testid="cloud-account-verify"
+      >
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (account()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="primary"
+        iconOnly
+        [title]="editLabel"
+        [ariaLabel]="editLabel"
+        (clicked)="editOpen.set(true)"
+        data-testid="cloud-account-edit"
+      >
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+      </fpc-button>
+    }
+  </fpc-page-header>
+
+  @if (error(); as errorText) {
+    <fpc-alert [flush]="true" variant="danger" [message]="errorText" data-testid="cloud-account-error" />
+  }
+
+  @if (loading() && !account()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (account()) {
+    <fpc-tab-group
+      class="flex-grow-1 min-h-0 overflow-hidden"
+      [activeId]="activeTab()"
+      (activeIdChange)="onTabChange($event)"
+    >
+      @for (tab of tabs; track tab) {
+        <fpc-tab [id]="tab" [label]="tabLabel(tab)">
+          @if (activeTab() === tab) {
+            @switch (tab) {
+              @case ('overview') {
+                <div class="overflow-auto h-100">
+                  <fpc-panel-grid [columns]="3">
+                    <fpc-panel [title]="detailsTitle">
+                      <fpc-key-value-list
+                        [items]="overviewItems()"
+                        [columns]="1"
+                        data-testid="cloud-account-overview"
+                      />
+                    </fpc-panel>
+                  </fpc-panel-grid>
+                </div>
+              }
+              @case ('services') {
+                <div class="d-flex flex-column flex-grow-1 min-h-0">
+                  <fpc-data-table
+                    class="flex-grow-1 min-h-0"
+                    [ariaLabel]="tabLabel(tab)"
+                    [columns]="serviceColumns"
+                    [rows]="services()"
+                    paging="client"
+                    [loading]="loading()"
+                    refreshable
+                    (refresh)="reload()"
+                    (rowActivate)="openService($event)"
+                    emptyIcon="hdd-stack"
+                    data-testid="cloud-account-services"
+                  >
+                    <ng-template fpcTableCell="service" let-row>
+                      <span class="fw-medium">{{ row.displayName || row.hostname || row.planName }}</span>
+                      @if (row.leftInCustomerCloudAt) {
+                        <fpc-badge class="ms-2" size="sm" tone="warning">{{ leftLabel }}</fpc-badge>
+                      }
+                    </ng-template>
+                    <span fpcDataTableEmpty>
+                      <fpc-empty-state
+                        size="sm"
+                        icon="hdd-stack"
+                        i18n-message="@@featureCloudAccounts-servicesEmpty"
+                        message="No services run in this cloud account yet."
+                      />
+                    </span>
+                  </fpc-data-table>
+                </div>
+              }
+            }
+          }
+        </fpc-tab>
+      }
+    </fpc-tab-group>
+  }
+</div>
+
+<framework-cloud-account-modal [(open)]="editOpen" [account]="account()" [options]="options()" (saved)="reload()" />

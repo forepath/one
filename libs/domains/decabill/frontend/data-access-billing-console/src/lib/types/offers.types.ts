@@ -106,6 +106,10 @@ export interface OfferLineResponse {
   requestedConfig?: Record<string, unknown>;
   addonIds?: string[];
   addonConfigs?: Record<string, Record<string, string>>;
+  /** Plan line runs in a customer cloud account (the customer picks the account when accepting). */
+  customerCloud?: boolean;
+  /** Account the employee recommends (preselected at acceptance). */
+  recommendedCloudAccountId?: string | null;
 }
 
 export interface CustomerOfferDetailResponse extends CustomerOfferListItem {
@@ -194,11 +198,15 @@ export interface AcceptAdminOfferDto {
   notifyInvoices?: boolean;
   /** The customer's references given with the acceptance (e.g. their purchase order). */
   customerReferences?: CustomerReferencesInput;
+  /** Customer cloud plan lines: the cloud account per line id (default: the recommended account). */
+  cloudAccountSelections?: Record<string, string>;
 }
 
 /** Customer acceptance (`POST /offers/:id/accept`): references merged over the offer's own. */
 export interface AcceptOfferDto {
   customerReferences?: CustomerReferencesInput;
+  /** Customer cloud plan lines: the cloud account per line id. */
+  cloudAccountSelections?: Record<string, string>;
 }
 
 /** Records the customer's decline; omitted flag defaults to `true` on the server. */
@@ -270,6 +278,10 @@ export interface OfferPlanTemplateLineDto {
   promotionCode?: string;
   promotionBenefitStartsAt?: string;
   scheduledAt?: string;
+  /** Runs in a customer cloud account; the customer picks the account when accepting. */
+  customerCloud?: boolean;
+  /** Account the employee recommends (one of the customer's valid accounts). */
+  recommendedCloudAccountId?: string | null;
 }
 
 export interface OfferLineInputDto {

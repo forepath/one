@@ -2,6 +2,7 @@ import type { OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { OpenPositionEntity } from '../entities/open-position.entity';
@@ -915,9 +916,11 @@ export class InvoiceCreationService {
    * subscription's infrastructure base (unchanged); other currencies: the frozen currency pricing snapshot.
    */
   private async resolveSubscriptionPricing(
-    subscription: Pick<SubscriptionEntity, 'id' | 'currency'>,
-    plan: ServicePlanEntity,
+    subscription: Pick<SubscriptionEntity, 'id' | 'currency' | 'priceVariant'>,
+    standardPlan: ServicePlanEntity,
   ): Promise<{ totalPrice: number }> {
+    // Customer cloud subscriptions bill the plan's customer cloud price set.
+    const plan = planPricingViewFor(standardPlan, subscription.priceVariant);
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
     const basePriceOverride = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
     const currency = normalizeCurrency(subscription.currency);

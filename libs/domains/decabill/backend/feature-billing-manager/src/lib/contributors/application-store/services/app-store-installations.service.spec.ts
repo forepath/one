@@ -63,6 +63,8 @@ describe('AppStoreInstallationsService', () => {
       countByItem: jest.fn(async () => 0),
       create: jest.fn(async (data) => ({ ...stored, ...data, createdAt: new Date() })),
       findByItem: jest.fn(async () => [stored]),
+      findAll: jest.fn(async () => [stored]),
+      findByUser: jest.fn(async () => [stored]),
       findByItemAndId: jest.fn(async () => stored),
       findById: jest.fn(async () => stored),
       updateStatus: jest.fn(),
@@ -101,6 +103,17 @@ describe('AppStoreInstallationsService', () => {
       { findLiveProvisionedWithActiveModule: jest.fn(async () => []) } as never,
       { load: jest.fn(async () => ({ addresses: [], networks: [] })) } as never,
     );
+  });
+
+  it('admin list: every installation of the tenant, or those of one customer', async () => {
+    await service.listAll();
+
+    expect(installations['findAll']).toHaveBeenCalled();
+    expect(installations['findByUser']).not.toHaveBeenCalled();
+
+    await service.listAll({ userId: 'user-9' });
+
+    expect(installations['findByUser']).toHaveBeenCalledWith('user-9');
   });
 
   it('suggests a free adjective-noun name and generates one when an install leaves the name out', async () => {

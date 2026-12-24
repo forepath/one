@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
+import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
@@ -503,7 +504,10 @@ export class WithdrawalRefundService {
       return undefined;
     }
 
-    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const plan = planPricingViewFor(
+      await this.servicePlansRepository.findByIdOrThrow(subscription.planId),
+      subscription.priceVariant,
+    );
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
     const basePriceOverride = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
     // The refund is in the subscription currency (the currency its period invoices are in).

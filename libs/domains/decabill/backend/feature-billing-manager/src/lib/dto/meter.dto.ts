@@ -132,6 +132,24 @@ export class AttachMeterDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   prices?: CatalogPriceInputDto[];
+
+  /** Customer cloud price set: unit price (net, EUR) on customer cloud subscriptions; null clears (⇒ standard). */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  customerCloudUnitPriceNet?: number | null;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  customerCloudIncludedUsage?: number | null;
+
+  /** Explicit customer cloud unit prices in currencies other than EUR (need an own customer cloud unit price). */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  customerCloudPrices?: CatalogPriceInputDto[];
 }
 
 export class UpdateAttachedMeterDto {
@@ -154,6 +172,24 @@ export class UpdateAttachedMeterDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   prices?: CatalogPriceInputDto[];
+
+  /** Customer cloud price set: unit price (net, EUR) on customer cloud subscriptions; null clears (⇒ standard). */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  customerCloudUnitPriceNet?: number | null;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  customerCloudIncludedUsage?: number | null;
+
+  /** Explicit customer cloud unit prices in currencies other than EUR (need an own customer cloud unit price). */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  customerCloudPrices?: CatalogPriceInputDto[];
 }
 
 export class MeterAttachmentInputDto {

@@ -162,9 +162,12 @@ describe('CatalogPriceViewsService', () => {
 
       await service.deleteForTargets(CatalogPriceTargetType.SERVICE_PLAN_METER, ['a', undefined, 'a', 'b', null]);
 
+      // The customer cloud price set of each item goes with it.
       expect(deleteForTarget.mock.calls).toEqual([
         ['service_plan_meter', 'a'],
+        ['service_plan_meter_customer_cloud', 'a'],
         ['service_plan_meter', 'b'],
+        ['service_plan_meter_customer_cloud', 'b'],
       ]);
       deleteForTarget.mockRestore();
     });

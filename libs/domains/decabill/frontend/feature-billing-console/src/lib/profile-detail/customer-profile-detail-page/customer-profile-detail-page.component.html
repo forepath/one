@@ -248,6 +248,11 @@
                 />
               }
             }
+            @case ('cloud-accounts') {
+              @if (userId()) {
+                <framework-customer-cloud-accounts [userId]="userId()" [ariaLabel]="tabLabel(tab)" />
+              }
+            }
           }
         }
       </fpc-tab>

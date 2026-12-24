@@ -1,4 +1,4 @@
-import { ArrayUnique, IsArray, IsObject, IsOptional, IsString, IsUUID } from 'class-validator';
+import { ArrayUnique, IsArray, IsBoolean, IsObject, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class PricingPreviewDto {
   @IsOptional()
@@ -14,4 +14,12 @@ export class PricingPreviewDto {
   @ArrayUnique()
   @IsUUID('4', { each: true, message: 'Each addon ID must be a UUID' })
   addonIds?: string[];
+
+  /**
+   * Preview the customer cloud price set before an account is chosen (admin offer lines marked "customer cloud" on
+   * plans with the optional mode). Ignored for plans that prohibit customer cloud accounts.
+   */
+  @IsOptional()
+  @IsBoolean({ message: 'customerCloud must be a boolean' })
+  customerCloud?: boolean;
 }

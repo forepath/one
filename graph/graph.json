@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T09:59:24.633Z",
+  "generatedAt": "2026-12-23T15:09:19.165Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -4027,6 +4027,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/contributor-navigation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-cloud-accounts.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-cloud-accounts.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -8987,6 +8996,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-cloud-accounts.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/docs/customer-cloud-accounts.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-location-selection.md",
       "type": "readme",
       "attrs": {
@@ -9729,6 +9747,69 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/checkout.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/dto/customer-cloud-account.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/dto/customer-cloud-account.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/entities/customer-cloud-account.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/entities/customer-cloud-account.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -21670,6 +21751,34 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/customer-cloud-account-invalid",
+      "type": "email",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/customer-cloud-account-invalid",
+        "languageOrKind": "template",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "templateName": "customer-cloud-account-invalid",
+        "memberFiles": [
+          "customer-cloud-account-invalid.template.html",
+          "customer-cloud-account-invalid.template.txt"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/customer-cloud-server-left",
+      "type": "email",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/customer-cloud-server-left",
+        "languageOrKind": "template",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "templateName": "customer-cloud-server-left",
+        "memberFiles": [
+          "customer-cloud-server-left.template.html",
+          "customer-cloud-server-left.template.txt"
+        ]
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/document-completed",
       "type": "email",
       "attrs": {
@@ -23738,6 +23847,14 @@
       }
     },
     {
+      "id": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/decabill/de/features/customer-os-image-selection.md",
       "type": "doc",
       "attrs": {
@@ -24550,6 +24667,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/en/features/cost-accounting.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/en/features/customer-cloud-accounts.md",
         "languageOrKind": "md"
       }
     },
@@ -38913,6 +39038,171 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/customer-cloud-accounts",
+        "operationId": "listCustomerCloudAccounts",
+        "summary": "List own cloud accounts",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/customer-cloud-accounts",
+        "operationId": "createCustomerCloudAccount",
+        "summary": "Add a cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/customer-cloud-accounts/options",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/customer-cloud-accounts/options",
+        "operationId": "getCustomerCloudAccountOptions",
+        "summary": "Cloud account options",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/customer-cloud-accounts/choices",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/customer-cloud-accounts/choices",
+        "operationId": "listCustomerCloudAccountChoices",
+        "summary": "Cloud accounts for an order",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/customer-cloud-accounts/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/customer-cloud-accounts/{id}",
+        "operationId": "getCustomerCloudAccount",
+        "summary": "Get own cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PATCH:/customer-cloud-accounts/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PATCH",
+        "pathOrChannel": "/customer-cloud-accounts/{id}",
+        "operationId": "updateCustomerCloudAccount",
+        "summary": "Update own cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/customer-cloud-accounts/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/customer-cloud-accounts/{id}",
+        "operationId": "deleteCustomerCloudAccount",
+        "summary": "Delete own cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/customer-cloud-accounts/{id}/verify",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/customer-cloud-accounts/{id}/verify",
+        "operationId": "verifyCustomerCloudAccount",
+        "summary": "Verify own cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/customer-cloud-accounts/{id}/services",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/customer-cloud-accounts/{id}/services",
+        "operationId": "listCustomerCloudAccountServices",
+        "summary": "Services of own cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/customer-cloud-accounts",
+        "operationId": "adminListCustomerCloudAccounts",
+        "summary": "List a customer's cloud accounts",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/customer-cloud-accounts/choices",
+        "operationId": "adminListCustomerCloudAccountChoices",
+        "summary": "Cloud accounts to recommend",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/customer-cloud-accounts/{id}",
+        "operationId": "adminGetCustomerCloudAccount",
+        "summary": "Get a customer's cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PATCH",
+        "pathOrChannel": "/admin/billing/customer-cloud-accounts/{id}",
+        "operationId": "adminUpdateCustomerCloudAccount",
+        "summary": "Deactivate / reactivate a cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/customer-cloud-accounts/{id}/verify",
+        "operationId": "adminVerifyCustomerCloudAccount",
+        "summary": "Verify a customer's cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/customer-cloud-accounts/{id}/services",
+        "operationId": "adminListCustomerCloudAccountServices",
+        "summary": "Services of a customer's cloud account",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/admin/billing/customer-references",
       "type": "endpoint",
       "attrs": {
@@ -42006,6 +42296,51 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "customer_cloud_account.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "customer_cloud_account.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "customer_cloud_account.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.verification_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "customer_cloud_account.verification_failed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.verified",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "customer_cloud_account.verified",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:customer_profile.created",
       "type": "webhook-event",
       "attrs": {
@@ -43603,6 +43938,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "subscription.resumed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:subscription.service.left_in_customer_cloud",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "subscription.service.left_in_customer_cloud",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -59132,6 +59476,66 @@
       }
     },
     {
+      "id": "concept:decabill-kunden-cloud-konten",
+      "type": "concept",
+      "attrs": {
+        "title": "Kunden-Cloud-Konten",
+        "docPath": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "sectionAnchor": "kunden-cloud-konten",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-tarife",
+      "type": "concept",
+      "attrs": {
+        "title": "Tarife",
+        "docPath": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "sectionAnchor": "tarife",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-konten",
+      "type": "concept",
+      "attrs": {
+        "title": "Konten",
+        "docPath": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "sectionAnchor": "konten",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-bestellungen-angebote-und-bereitstellung",
+      "type": "concept",
+      "attrs": {
+        "title": "Bestellungen, Angebote und Bereitstellung",
+        "docPath": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "sectionAnchor": "bestellungen-angebote-und-bereitstellung",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-benachrichtigungen-und-webhooks",
+      "type": "concept",
+      "attrs": {
+        "title": "Benachrichtigungen und Webhooks",
+        "docPath": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "sectionAnchor": "benachrichtigungen-und-webhooks",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-siehe-auch",
+      "type": "concept",
+      "attrs": {
+        "title": "Siehe auch",
+        "docPath": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "sectionAnchor": "siehe-auch",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-betriebssystemwahl-durch-kunden",
       "type": "concept",
       "attrs": {
@@ -59598,16 +60002,6 @@
         "title": "Erweiterbarkeit",
         "docPath": "docs/decabill/de/features/customer-trust-score.md",
         "sectionAnchor": "erweiterbarkeit",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-siehe-auch",
-      "type": "concept",
-      "attrs": {
-        "title": "Siehe auch",
-        "docPath": "docs/decabill/de/features/customer-trust-score.md",
-        "sectionAnchor": "siehe-auch",
         "domain": "decabill"
       }
     },
@@ -60938,6 +61332,16 @@
         "title": "Landingpages",
         "docPath": "docs/decabill/de/features/multi-currency.md",
         "sectionAnchor": "landingpages",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-kunden-cloud-preise",
+      "type": "concept",
+      "attrs": {
+        "title": "Kunden-Cloud-Preise",
+        "docPath": "docs/decabill/de/features/multi-currency.md",
+        "sectionAnchor": "kunden-cloud-preise",
         "domain": "decabill"
       }
     },
@@ -62312,16 +62716,6 @@
       }
     },
     {
-      "id": "concept:decabill-tarife",
-      "type": "concept",
-      "attrs": {
-        "title": "Tarife",
-        "docPath": "docs/decabill/de/features/service-types-and-plans.md",
-        "sectionAnchor": "tarife",
-        "domain": "decabill"
-      }
-    },
-    {
       "id": "concept:decabill-verf-gbarkeit-und-preise",
       "type": "concept",
       "attrs": {
@@ -62888,6 +63282,16 @@
         "title": "Abrechnung auf der Rechnung (nachträglich)",
         "docPath": "docs/decabill/de/features/usage-meters.md",
         "sectionAnchor": "abrechnung-auf-der-rechnung-nachtr-glich",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-kunden-cloud-dienste",
+      "type": "concept",
+      "attrs": {
+        "title": "Kunden-Cloud-Dienste",
+        "docPath": "docs/decabill/de/features/usage-meters.md",
+        "sectionAnchor": "kunden-cloud-dienste",
         "domain": "decabill"
       }
     },
@@ -66502,6 +66906,56 @@
       }
     },
     {
+      "id": "concept:decabill-customer-cloud-accounts",
+      "type": "concept",
+      "attrs": {
+        "title": "Customer cloud accounts",
+        "docPath": "docs/decabill/en/features/customer-cloud-accounts.md",
+        "sectionAnchor": "customer-cloud-accounts",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-plans",
+      "type": "concept",
+      "attrs": {
+        "title": "Plans",
+        "docPath": "docs/decabill/en/features/customer-cloud-accounts.md",
+        "sectionAnchor": "plans",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-accounts",
+      "type": "concept",
+      "attrs": {
+        "title": "Accounts",
+        "docPath": "docs/decabill/en/features/customer-cloud-accounts.md",
+        "sectionAnchor": "accounts",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-orders-offers-and-provisioning",
+      "type": "concept",
+      "attrs": {
+        "title": "Orders, offers and provisioning",
+        "docPath": "docs/decabill/en/features/customer-cloud-accounts.md",
+        "sectionAnchor": "orders-offers-and-provisioning",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-notifications-and-webhooks",
+      "type": "concept",
+      "attrs": {
+        "title": "Notifications and webhooks",
+        "docPath": "docs/decabill/en/features/customer-cloud-accounts.md",
+        "sectionAnchor": "notifications-and-webhooks",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-customer-operating-system-selection",
       "type": "concept",
       "attrs": {
@@ -68148,6 +68602,16 @@
         "title": "Landing pages",
         "docPath": "docs/decabill/en/features/multi-currency.md",
         "sectionAnchor": "landing-pages",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-customer-cloud-prices",
+      "type": "concept",
+      "attrs": {
+        "title": "Customer cloud prices",
+        "docPath": "docs/decabill/en/features/multi-currency.md",
+        "sectionAnchor": "customer-cloud-prices",
         "domain": "decabill"
       }
     },
@@ -69898,6 +70362,16 @@
         "title": "Invoice charge path (arrear)",
         "docPath": "docs/decabill/en/features/usage-meters.md",
         "sectionAnchor": "invoice-charge-path-arrear",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-customer-cloud-services",
+      "type": "concept",
+      "attrs": {
+        "title": "Customer cloud services",
+        "docPath": "docs/decabill/en/features/usage-meters.md",
+        "sectionAnchor": "customer-cloud-services",
         "domain": "decabill"
       }
     },
@@ -75815,6 +76289,11 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-cloud-accounts.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
       "type": "contains"
     },
@@ -78160,6 +78639,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-cloud-accounts.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-location-selection.md",
       "type": "contains"
     },
@@ -78571,6 +79055,41 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cart/services/checkout.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/dto/customer-cloud-account.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/entities/customer-cloud-account.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
       "type": "contains"
     },
     {
@@ -85151,6 +85670,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/collection-case-file",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/customer-cloud-account-invalid",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/customer-cloud-server-left",
       "type": "contains"
     },
     {
@@ -92110,6 +92639,81 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/options",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/choices",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/customer-cloud-accounts/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/customer-cloud-accounts/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/customer-cloud-accounts/{id}/verify",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/{id}/services",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/billing/customer-references",
       "type": "contains"
     },
@@ -93595,6 +94199,31 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.verification_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:customer_cloud_account.verified",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:customer_profile.created",
       "type": "contains"
     },
@@ -94481,6 +95110,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.resumed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.service.left_in_customer_cloud",
       "type": "contains"
     },
     {
@@ -105799,6 +106433,41 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-kunden-cloud-konten",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-tarife",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-preise",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-konten",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-bestellungen-angebote-und-bereitstellung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-benachrichtigungen-und-webhooks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-siehe-auch",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
       "to": "concept:decabill-betriebssystemwahl-durch-kunden",
       "type": "contains"
@@ -105981,6 +106650,11 @@
     {
       "from": "file:docs/decabill/de/features/customer-provider-selection.md",
       "to": "concept:decabill-zugeh-riger-code",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-provider-selection.md",
+      "to": "concept:decabill-kunden-cloud-konten",
       "type": "contains"
     },
     {
@@ -106560,6 +107234,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/dynamic-provider-plugins.md",
+      "to": "concept:decabill-kunden-cloud-konten",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/dynamic-provider-plugins.md",
       "to": "concept:decabill-billing-provider-metadaten",
       "type": "contains"
     },
@@ -107001,6 +107680,11 @@
     {
       "from": "file:docs/decabill/de/features/multi-currency.md",
       "to": "concept:decabill-weiterf-hrende-dokumentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/multi-currency.md",
+      "to": "concept:decabill-kunden-cloud-preise",
       "type": "contains"
     },
     {
@@ -108611,6 +109295,11 @@
     {
       "from": "file:docs/decabill/de/features/usage-meters.md",
       "to": "concept:decabill-weiterf-hrende-dokumentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/usage-meters.md",
+      "to": "concept:decabill-kunden-cloud-dienste",
       "type": "contains"
     },
     {
@@ -111479,6 +112168,41 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-customer-cloud-accounts",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-plans",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-pricing",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-accounts",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-orders-offers-and-provisioning",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-notifications-and-webhooks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-related",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
       "to": "concept:decabill-customer-operating-system-selection",
       "type": "contains"
@@ -111656,6 +112380,11 @@
     {
       "from": "file:docs/decabill/en/features/customer-provider-selection.md",
       "to": "concept:decabill-public-catalog",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-provider-selection.md",
+      "to": "concept:decabill-customer-cloud-accounts",
       "type": "contains"
     },
     {
@@ -112240,6 +112969,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/dynamic-provider-plugins.md",
+      "to": "concept:decabill-customer-cloud-accounts",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/dynamic-provider-plugins.md",
       "to": "concept:decabill-billing-provider-metadata",
       "type": "contains"
     },
@@ -112676,6 +113410,11 @@
     {
       "from": "file:docs/decabill/en/features/multi-currency.md",
       "to": "concept:decabill-landing-pages",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/multi-currency.md",
+      "to": "concept:decabill-customer-cloud-prices",
       "type": "contains"
     },
     {
@@ -114286,6 +115025,11 @@
     {
       "from": "file:docs/decabill/en/features/usage-meters.md",
       "to": "concept:decabill-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/usage-meters.md",
+      "to": "concept:decabill-customer-cloud-services",
       "type": "contains"
     },
     {
@@ -119219,6 +119963,156 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/options",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:PATCH:/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PATCH:/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:DELETE:/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:POST:/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/{id}/services",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/{id}/services",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/admin-application-store.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/contributor/addon/application-store/catalog",
       "type": "implements"
@@ -125216,6 +126110,36 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
       "type": "implements"
     },
     {
@@ -130236,6 +131160,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
       "type": "implements"
     },
     {
@@ -136565,6 +137519,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-references",
       "type": "implements"
     },
@@ -139841,6 +140825,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
       "type": "implements"
     },
     {
@@ -143771,6 +144785,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/inventory/articles/{articleId}/images/{imageId}/content",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/choices",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/customer-cloud-accounts/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/customer-cloud-accounts/{id}/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts/{id}/services",
       "type": "implements"
     },
     {
@@ -150504,6 +151548,76 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-module-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provisioning-dispatch.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-prices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/catalog-price-views.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/pricing.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/agenstra-controller/agenstra-controller.contributor.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
       "type": "injects"
@@ -151754,6 +152868,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/addons.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
       "type": "injects"
@@ -152381,6 +153500,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
       "type": "injects"
     },
     {
@@ -154629,6 +155753,16 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-response.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-response.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offer-line-items.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-statistics-query.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
       "type": "injects"
@@ -154856,6 +155990,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-runtime-guard.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
       "type": "injects"
     },
     {
@@ -158314,6 +159453,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-withdrawal.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -158516,6 +159660,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
       "type": "injects"
     },
     {
@@ -162445,6 +163594,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/customer-cloud-accounts.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/controllers/admin-customer-cloud-accounts.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
       "type": "provides"
     },
@@ -163886,6 +165045,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-references.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-accounts.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
       "type": "provides"
     },
     {
@@ -174469,6 +175643,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-funktionen",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-funktionen",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-ports-und-netzwerkschnittstellen",
       "to": "api:HTTP:GET:/projects",
       "type": "documents"
@@ -175115,22 +176299,17 @@
     },
     {
       "from": "concept:decabill-preise",
-      "to": "api:HTTP:GET:/service-types",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-preise",
-      "to": "api:HTTP:POST:/service-types",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-preise",
       "to": "api:HTTP:GET:/addons",
       "type": "documents"
     },
     {
       "from": "concept:decabill-preise",
       "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-preise",
+      "to": "api:HTTP:POST:/pricing/preview",
       "type": "documents"
     },
     {
@@ -176636,6 +177815,221 @@
     {
       "from": "concept:decabill-statistiken",
       "to": "api:HTTP:GET:/employee-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kunden-cloud-konten",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kunden-cloud-konten",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-types/{id}/meters",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/service-types/{id}/meters",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-types/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/service-types/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:DELETE:/service-types/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:DELETE:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-plans/{id}/order-provisioning-options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/meters",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/meters",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-plans/{id}/meters",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/service-plans/{id}/meters",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/admin/billing/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/admin/billing/catalog-prices/preview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-konten",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-konten",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-konten",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-konten",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/choices",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-konten",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bestellungen-angebote-und-bereitstellung",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bestellungen-angebote-und-bereitstellung",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-benachrichtigungen-und-webhooks",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-benachrichtigungen-und-webhooks",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-siehe-auch",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-siehe-auch",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -178504,6 +179898,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-kunden-cloud-preise",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kunden-cloud-preise",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-mandantenf-higkeit",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
@@ -179984,146 +181388,6 @@
       "type": "documents"
     },
     {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-types",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/service-types",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-types/providers",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-types/{id}/meters",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/service-types/{id}/meters",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-types/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/service-types/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:DELETE:/service-types/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-plans",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/service-plans",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-plans/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/service-plans/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:DELETE:/service-plans/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-plans/{id}/order-provisioning-options",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/scripts",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/scripts",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/meters",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/meters",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/addons",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/addons",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/service-plans/{id}/meters",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/service-plans/{id}/meters",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/admin/billing/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/admin/billing/catalog-prices/preview",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:GET:/shop/plan-articles/{planId}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-tarife",
-      "to": "api:HTTP:POST:/admin/billing/subscriptions/{id}/confirm",
-      "type": "documents"
-    },
-    {
       "from": "concept:decabill-verf-gbarkeit-und-preise",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
@@ -181474,6 +182738,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-kunden-cloud-dienste",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kunden-cloud-dienste",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-steuermodi",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
       "type": "documents"
@@ -182399,6 +183673,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-features",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-features",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-ports-and-network-surfaces",
       "to": "api:HTTP:GET:/projects",
       "type": "documents"
@@ -182855,22 +184139,17 @@
     },
     {
       "from": "concept:decabill-pricing",
-      "to": "api:HTTP:GET:/service-types",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-pricing",
-      "to": "api:HTTP:POST:/service-types",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-pricing",
       "to": "api:HTTP:GET:/addons",
       "type": "documents"
     },
     {
       "from": "concept:decabill-pricing",
       "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-pricing",
+      "to": "api:HTTP:POST:/pricing/preview",
       "type": "documents"
     },
     {
@@ -184011,6 +185290,86 @@
     {
       "from": "concept:decabill-statistics",
       "to": "api:HTTP:GET:/employee-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-accounts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-accounts",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-plans",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-plans",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-plans",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-plans",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-plans",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-accounts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-accounts",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-accounts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-accounts",
+      "to": "api:HTTP:GET:/customer-cloud-accounts/choices",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-accounts",
+      "to": "api:HTTP:GET:/admin/billing/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-orders-offers-and-provisioning",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-orders-offers-and-provisioning",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-notifications-and-webhooks",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-notifications-and-webhooks",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -185826,6 +187185,16 @@
     {
       "from": "concept:decabill-landing-pages",
       "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-prices",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-prices",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -188561,6 +189930,16 @@
     {
       "from": "concept:decabill-subscription-views",
       "to": "api:HTTP:GET:/admin/billing/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-services",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-services",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -191519,6 +192898,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -192025,6 +193409,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/cost-accounting.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -198909,6 +200298,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-kunden-cloud-konten",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-konten",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-bestellungen-angebote-und-bereitstellung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-benachrichtigungen-und-webhooks",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-siehe-auch",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-betriebssystemwahl-durch-kunden",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -199140,11 +200559,6 @@
     },
     {
       "from": "concept:decabill-erweiterbarkeit",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-siehe-auch",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -199810,6 +201224,11 @@
     },
     {
       "from": "concept:decabill-landingpages",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-kunden-cloud-preise",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -200499,11 +201918,6 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-tarife",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
       "from": "concept:decabill-verf-gbarkeit-und-preise",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -200785,6 +202199,11 @@
     },
     {
       "from": "concept:decabill-abrechnung-auf-der-rechnung-nachtr-glich",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-kunden-cloud-dienste",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -202594,6 +204013,31 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-customer-cloud-accounts",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-plans",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-accounts",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-orders-offers-and-provisioning",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-notifications-and-webhooks",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-customer-operating-system-selection",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -203415,6 +204859,11 @@
     },
     {
       "from": "concept:decabill-landing-pages",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-prices",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -204290,6 +205739,11 @@
     },
     {
       "from": "concept:decabill-invoice-charge-path-arrear",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-customer-cloud-services",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

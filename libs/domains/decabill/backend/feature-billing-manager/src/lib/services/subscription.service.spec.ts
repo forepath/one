@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
@@ -1837,6 +1837,69 @@ describe('SubscriptionService', () => {
       expect(billingNotificationPublisher.publishSubscriptionProvisioned).toHaveBeenCalledWith(
         expect.objectContaining({ osImage: null }),
       );
+    });
+  });
+
+  describe('plans that ship goods out of stock', () => {
+    const shortage = { articleId: 'art-1', name: 'Router', missing: 1, allowBackorders: true };
+    const subscriptionShop = {
+      shipsGoods: jest.fn().mockReturnValue(true),
+      resolveDeliveryAddress: jest.fn().mockResolvedValue({ name: 'Customer' }),
+      assertShippable: jest.fn().mockResolvedValue(undefined),
+      withReservationLock: jest.fn((fn: () => unknown) => fn()),
+      shortages: jest.fn().mockResolvedValue([shortage]),
+    };
+    const withShop = () =>
+      Object.assign(Object.create(Object.getPrototypeOf(service)), service, {
+        subscriptionShop,
+      }) as SubscriptionService;
+    const plan = { id: 'plan-g', serviceTypeId: 'st-1', billingIntervalType: BillingIntervalType.MONTH };
+
+    it('never backorders an order into a customer cloud account (the backorder would run on the platform)', async () => {
+      (backorderService.create as jest.Mock).mockClear();
+      jest.spyOn(subscriptionOrderPreparationService, 'prepareForUser').mockResolvedValue({
+        plan,
+        selectedAddons: [],
+        sanitizedRequested: {},
+        effectiveConfig: {},
+        customerCloudAccountId: 'cca-1',
+        priceVariant: 'customer_cloud',
+      } as never);
+
+      await expect(withShop().createSubscription('user-1', 'plan-g', {}, true)).rejects.toThrow(ConflictException);
+      expect(backorderService.create).not.toHaveBeenCalled();
+    });
+
+    it('never backorders a pending customer cloud order without an account yet', async () => {
+      (backorderService.create as jest.Mock).mockClear();
+      jest.spyOn(subscriptionOrderPreparationService, 'prepareForUser').mockResolvedValue({
+        plan,
+        selectedAddons: [],
+        sanitizedRequested: {},
+        effectiveConfig: {},
+        customerCloudAccountId: null,
+        priceVariant: 'customer_cloud',
+      } as never);
+
+      await expect(withShop().createSubscription('user-1', 'plan-g', {}, true)).rejects.toThrow(ConflictException);
+      expect(backorderService.create).not.toHaveBeenCalled();
+    });
+
+    it('still backorders platform orders', async () => {
+      (backorderService.create as jest.Mock).mockClear();
+      jest.spyOn(subscriptionOrderPreparationService, 'prepareForUser').mockResolvedValue({
+        plan,
+        selectedAddons: [],
+        sanitizedRequested: {},
+        effectiveConfig: {},
+        customerCloudAccountId: null,
+        priceVariant: 'standard',
+      } as never);
+
+      await withShop()
+        .createSubscription('user-1', 'plan-g', {}, true)
+        .catch(() => undefined);
+      expect(backorderService.create).toHaveBeenCalledWith(expect.objectContaining({ planId: 'plan-g' }));
     });
   });
 

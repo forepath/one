@@ -88,6 +88,7 @@ import {
   saveMeterAttachments,
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
+import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { activeState } from '../shared/table-states';
@@ -101,6 +102,7 @@ const NONE_PROVIDER_SENTINEL = '';
   selector: 'framework-billing-service-types-page',
   standalone: true,
   imports: [
+    MeterCustomerCloudOverrideComponent,
     FpcCollapsibleCardComponent,
     ProvidersNavComponent,
     CatalogCurrencyPricesComponent,
@@ -277,6 +279,8 @@ export class ServiceTypesPageComponent implements OnInit {
   private editMeterSnapshot: AttachedMeterResponse[] = [];
   /** Currency prices of the meter overrides being edited (per modal and meter). */
   readonly overridePrices = new MeterOverridePriceRows();
+  /** Currency prices of the customer cloud meter overrides being edited (per modal and meter). */
+  readonly customerCloudOverridePrices = new MeterOverridePriceRows();
   meterAttachLoading = false;
   /** The modal's Save is sending the meter changes. */
   meterSaving = false;
@@ -699,6 +703,7 @@ export class ServiceTypesPageComponent implements OnInit {
     this.editMeterSnapshot = cloneAttachedMeters(meters);
     this.editAttachedMeters = cloneAttachedMeters(meters);
     this.overridePrices.reset('edit');
+    this.customerCloudOverridePrices.reset('edit');
     this.clearMeterEdits('edit');
     this.meterExpansion.reset('edit');
     this.meterDraftOpen['edit'] = false;
@@ -708,6 +713,7 @@ export class ServiceTypesPageComponent implements OnInit {
   private resetCreateAttachedMeters(): void {
     this.createAttachedMeters = [];
     this.overridePrices.reset('create');
+    this.customerCloudOverridePrices.reset('create');
     this.clearMeterEdits('create');
     this.meterExpansion.reset('create');
     this.meterDraftOpen['create'] = false;
@@ -782,6 +788,7 @@ export class ServiceTypesPageComponent implements OnInit {
     this.meterEdits.delete(`${mode}:${row.meterId}`);
     // A re-added meter starts without override prices.
     this.overridePrices.set(mode, row.meterId, []);
+    this.customerCloudOverridePrices.set(mode, row.meterId, []);
   }
 
   /** Drops the override inputs as typed of a mode (fresh server data, reopened modal). */
@@ -854,6 +861,7 @@ export class ServiceTypesPageComponent implements OnInit {
         this.overridePrices,
         'edit',
         (update) => (this.editMeterSnapshot = update(this.editMeterSnapshot)),
+        this.customerCloudOverridePrices,
       ),
       of(true),
     ).pipe(
@@ -965,7 +973,10 @@ export class ServiceTypesPageComponent implements OnInit {
           return forkJoin(
             pending.map((meter) =>
               this.serviceTypesService
-                .attachServiceTypeMeter(serviceType.id, attachMeterPayload(meter, this.overridePrices, 'create'))
+                .attachServiceTypeMeter(
+                  serviceType.id,
+                  attachMeterPayload(meter, this.overridePrices, 'create', this.customerCloudOverridePrices),
+                )
                 .pipe(catchError(() => of(null))),
             ),
           );

@@ -81,6 +81,19 @@ export class AddonEntity {
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_base_price' })
   baseCurrencyBasePrice?: string | null;
 
+  /** Price set on customer cloud subscriptions: `standard` (same price, default) or `custom`. */
+  @Column({ type: 'varchar', length: 16, name: 'customer_cloud_pricing_mode', default: 'standard' })
+  customerCloudPricingMode!: string;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_base_price' })
+  customerCloudBasePrice?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_base_currency_base_price' })
+  customerCloudBaseCurrencyBasePrice?: string | null;
+
+  /** Runtime marker of a customer cloud pricing view (`customerCloudAddonPricingView`). Not a column. */
+  pricingVariant?: 'customer_cloud';
+
   @Column({ type: 'varchar', length: 16, nullable: true, name: 'price_interval_type' })
   priceIntervalType?: BillingIntervalType | null;
 

@@ -43,4 +43,7 @@ export const HETZNER_PROVIDER_METADATA = {
   supportsNodeAgent: true,
   // OS image catalog via getOsImages; the chosen image is passed to provision().
   supportsOsImageSelection: true,
+  // Customers may run services in their own account (credentials verified through verifyCredentials).
+  supportsCustomerCloudAccounts: true,
+  accountScopedConfigKeys: ['firewallId'],
 } as const;

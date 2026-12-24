@@ -217,4 +217,48 @@ describe('ServiceSuspensionService', () => {
     await expect(service.assertItemNotSuspended('s1', 'i1')).rejects.toBeInstanceOf(ForbiddenException);
     await expect(service.assertSubscriptionNotSuspended('s1')).rejects.toBeInstanceOf(ForbiddenException);
   });
+
+  describe('customer cloud services', () => {
+    const cloudCredentials = { credentialsFor: jest.fn(async () => ({ apiToken: 'customer', strict: true })) };
+    const cloudService = new ServiceSuspensionService(
+      subscriptionsRepository as never,
+      itemsRepository as never,
+      dispatch as never,
+      publisher as never,
+      auditLog as never,
+      cloudCredentials as never,
+    );
+
+    it('refuses manual (admin) suspensions, including taking over a dunning suspension', async () => {
+      itemsRepository.findByIdAndSubscriptionId.mockResolvedValue(item({ customerCloudAccountId: 'acc-1' }));
+
+      await expect(
+        cloudService.suspend({ subscriptionId: 's1', itemId: 'i1', source: ServiceSuspensionSource.ADMIN }),
+      ).rejects.toMatchObject({ response: expect.objectContaining({ code: 'customer_cloud_manual_suspension' }) });
+
+      itemsRepository.findByIdAndSubscriptionId.mockResolvedValue(
+        item({
+          customerCloudAccountId: 'acc-1',
+          suspendedAt: new Date(),
+          suspensionSource: ServiceSuspensionSource.DUNNING,
+        }),
+      );
+
+      await expect(
+        cloudService.suspend({ subscriptionId: 's1', itemId: 'i1', source: ServiceSuspensionSource.ADMIN }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(itemsRepository.claimSuspension).not.toHaveBeenCalled();
+      expect(itemsRepository.updateSuspension).not.toHaveBeenCalled();
+    });
+
+    it('keeps dunning suspensions, applied with the customer account credentials', async () => {
+      itemsRepository.findByIdAndSubscriptionId.mockResolvedValue(item({ customerCloudAccountId: 'acc-1' }));
+      dispatch.suspendServer.mockResolvedValue({ wasRunning: true });
+
+      await expect(
+        cloudService.suspend({ subscriptionId: 's1', itemId: 'i1', source: ServiceSuspensionSource.DUNNING }),
+      ).resolves.toMatchObject({ suspended: true, providerApplied: true });
+      expect(dispatch.suspendServer).toHaveBeenCalledWith('hetzner', '123', { apiToken: 'customer', strict: true });
+    });
+  });
 });

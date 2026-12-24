@@ -1,6 +1,11 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
+import { addonPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { AddonEntity } from '../entities/addon.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -18,7 +23,6 @@ import {
 } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
-import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolvePlainTextUserData } from '../utils/scripts/user-data.utils';
 
 import { AddonModuleRegistryService, type AddonLifecycleContext } from './addon-module-registry.service';
@@ -75,6 +79,7 @@ export class AddonLifecycleService {
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   /** Required modules first (provisioning order); entries without a module keep their position. */
@@ -104,8 +109,11 @@ export class AddonLifecycleService {
     currency?: string | null;
     /** Frozen rate for addons added later (see `AddonMidLifeProvisionParams.addonRate`). */
     addonRate?: number | null;
+    /** Price set of the subscription: customer cloud subscriptions freeze the addons' customer cloud prices. */
+    priceVariant?: string | null;
   }): Promise<SubscriptionAddonEntity[]> {
-    const { subscriptionId, addons, plan, addonConfigs } = params;
+    const { subscriptionId, plan, addonConfigs } = params;
+    const addons = params.addons.map((addon) => addonPricingViewFor(addon, params.priceVariant));
     const currency = normalizeCurrency(params.currency);
 
     if (addons.length === 0) {
@@ -330,6 +338,7 @@ export class AddonLifecycleService {
       plan: params.plan,
       addonConfigs: params.addonConfigs,
       currency: params.subscription.currency,
+      priceVariant: params.subscription.priceVariant,
       ...(params.addonRate !== undefined ? { addonRate: params.addonRate } : {}),
     });
     const rows = this.runtimeGuard
@@ -737,7 +746,7 @@ export class AddonLifecycleService {
       return undefined;
     }
 
-    const credentials = getProvisioningCredentials(provider, item.serviceType?.providerDefaults);
+    const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
     const info = await this.provisioningDispatchService.getServerInfo(provider, item.providerReference, credentials);
 
     return info?.publicIp?.trim() || undefined;

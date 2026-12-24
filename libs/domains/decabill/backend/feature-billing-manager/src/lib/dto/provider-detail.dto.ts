@@ -78,6 +78,18 @@ export class ProviderDetailDto {
   supportsOsImageSelection?: boolean;
 
   /**
+   * When true, customers may run services of this provider in their own cloud account (credentials from
+   * `envDefaultFields`, verified through the `verifyCredentials` module hook). Fail-closed: omitted / false.
+   */
+  supportsCustomerCloudAccounts?: boolean;
+
+  /**
+   * Provider config keys referring to resources of the platform account (e.g. Hetzner `firewallId`); removed from the
+   * configuration of services that run in a customer cloud account.
+   */
+  accountScopedConfigKeys?: readonly string[];
+
+  /**
    * Required usage meters declared by the provider (or product) implementation.
    * Sideloaded onto service types as non-removable attachments.
    */

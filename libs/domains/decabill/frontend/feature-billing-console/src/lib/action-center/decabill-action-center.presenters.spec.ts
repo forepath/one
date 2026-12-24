@@ -26,6 +26,13 @@ describe('decabillActionCenterPresenters', () => {
     expect(Object.keys(set.types).filter((type) => !types.includes(type))).toEqual([]);
   });
 
+  it('shows the verification error of invalid customer cloud accounts as text', () => {
+    const presenter = set.types['decabill.subscriptions.customer_cloud_account_invalid'];
+    const item = { id: 'i1', params: { customer: 'ACME', error: 'credentials_rejected' } } as never;
+
+    expect(presenter.itemMeta?.(item, {} as never)).toBe('ACME, The provider rejected the credentials.');
+  });
+
   it('names every category the billing manager reports', () => {
     const file = readFileSync(
       join(
