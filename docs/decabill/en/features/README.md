@@ -158,6 +158,10 @@ Payment terms (payable within N days) and delivery terms (Incoterms® 2020 or cu
 
 Optional free-text notes on manual and project invoices, credit notes, and offers. Printed on PDFs and embedded as EN 16931 invoice note (BT-22).
 
+### [Customer cloud accounts](./customer-cloud-accounts.md)
+
+Customers run services in their own cloud provider accounts (for example their own Hetzner project): write-only verified credentials per account and service type, plan modes prohibited, optional or required, a customer cloud price set for plans, add-ons and meters in every currency, account choice in orders and offers, strict credentials for every provider call.
+
 ### [Customer references](./customer-references.md)
 
 The customer's own references (purchase order, contract, project, buyer reference) carried from the offer or checkout through order confirmations, subscriptions, projects and invoices into the PDFs and the e-invoice (BT-13 / BT-12 / BT-11 / BT-10), with a reusable registry and archived reference documents such as the signed purchase order.

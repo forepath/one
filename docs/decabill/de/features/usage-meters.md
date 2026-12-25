@@ -157,3 +157,7 @@ Es gibt keine neuen Webhook-Event-Typen. Bestehende Zähler- und Bindungs-Events
 - [Rechnungen](./invoices.md)
 - [Vorauszahlung und jährliches Intervall](./advance-billing-and-yearly-interval.md)
 - [Webhooks](./webhooks.md)
+
+## Kunden-Cloud-Dienste
+
+Zähler-Verknüpfungen haben optional einen Kunden-Cloud-Stückpreis und eine Freimenge (`customerCloudUnitPriceNet`, `customerCloudIncludedUsage`, explizite Preise an `*_meter_customer_cloud`). Kunden-Cloud-Abonnements nutzen sie; ohne sie behält ein Zähler seinen Standardpreis, außer vom Anbieter gelieferte Zähler: Sie werden nicht berechnet (der Kunde bezahlt den Anbieter). Siehe [Kunden-Cloud-Konten](./customer-cloud-accounts.md).

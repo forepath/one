@@ -72,3 +72,7 @@ Ermittelt den Provider aus der Erlaubnisliste des Servicetyps und optional aus `
 - `src/lib/utils/provider-selection.utils.ts`
 - Controller für Servicetypen und Tarife, `subscription.service.ts`, `backorder.service.ts`, `availability.controller.ts`
 - Migration `1776900000000_AddMultiProviderSelection`
+
+## Kunden-Cloud-Konten
+
+Mit Kunden-Cloud-Konten (Tarifmodus `optional` / `required`) bestimmt das gewählte Konto den Anbieter: Er muss in den `allowedProviders` des Tarifs stehen. Siehe [Kunden-Cloud-Konten](./customer-cloud-accounts.md).

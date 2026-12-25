@@ -10,6 +10,8 @@ describe('SubscriptionTeardownService', () => {
   const subscriptionItemsRepository = {
     findBySubscription: jest.fn(),
     clearProviderReference: jest.fn(),
+    recordCustomerCloudTeardownFailure: jest.fn().mockResolvedValue(undefined),
+    markLeftInCustomerCloud: jest.fn().mockResolvedValue(undefined),
   };
   const servicePlansRepository = {
     findByIdOrThrow: jest.fn(),
@@ -397,6 +399,75 @@ describe('SubscriptionTeardownService', () => {
       expect(openPositionsRepository.create).not.toHaveBeenCalled();
       expect(billingEmailPublisher.publishSubscriptionCanceled).toHaveBeenCalled();
       expect(billingEmailPublisher.publishSubscriptionWithdrawn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('customer cloud services', () => {
+    const cloudCredentials = { credentialsFor: jest.fn(async () => ({ apiToken: 'customer', strict: true })) };
+    const cloudAccountNotices = { serverLeftInCustomerCloud: jest.fn().mockResolvedValue(undefined) };
+    const cloudService = new SubscriptionTeardownService(
+      subscriptionsRepository as never,
+      subscriptionItemsRepository as never,
+      servicePlansRepository as never,
+      provisioningService as never,
+      openPositionsRepository as never,
+      hostnameReservationService as never,
+      serviceHostnameDnsService as never,
+      withdrawalRefundService as never,
+      billingNotificationPublisher as never,
+      billingEmailPublisher as never,
+      addonLifecycleService as never,
+      subscriptionShop as never,
+      undefined,
+      scriptDeliveryService as never,
+      undefined,
+      undefined,
+      undefined,
+      cloudCredentials as never,
+      cloudAccountNotices as never,
+    );
+
+    beforeEach(() => {
+      cloudService.customerCloudTeardownBackoffMs = 0;
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        {
+          id: 'item-1',
+          providerReference: 'srv-1',
+          customerCloudAccountId: 'acc-1',
+          customerCloudTeardownAttempts: 0,
+          serviceType: { provider: 'hetzner' },
+        },
+      ]);
+    });
+
+    it('deletes the server with the customer account credentials', async () => {
+      await cloudService.teardownImmediate('sub-1');
+
+      expect(provisioningService.deprovision).toHaveBeenCalledWith('hetzner', 'srv-1', {
+        apiToken: 'customer',
+        strict: true,
+      });
+      expect(subscriptionItemsRepository.markLeftInCustomerCloud).not.toHaveBeenCalled();
+    });
+
+    it('retries, then ends the subscription and leaves the server in the customer cloud', async () => {
+      provisioningService.deprovision.mockRejectedValue(new Error('401 unauthorized'));
+
+      await cloudService.teardownImmediate('sub-1');
+
+      expect(provisioningService.deprovision).toHaveBeenCalledTimes(3);
+      expect(subscriptionItemsRepository.recordCustomerCloudTeardownFailure).toHaveBeenLastCalledWith('item-1', 3);
+      expect(subscriptionItemsRepository.markLeftInCustomerCloud).toHaveBeenCalledWith('item-1', expect.any(Date));
+      expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
+        'subscription.service.left_in_customer_cloud',
+        expect.objectContaining({ itemId: 'item-1', customerCloudAccountId: 'acc-1' }),
+        'user-1',
+      );
+      expect(cloudAccountNotices.serverLeftInCustomerCloud).toHaveBeenCalled();
+      expect(subscriptionsRepository.update).toHaveBeenCalledWith(
+        'sub-1',
+        expect.objectContaining({ status: SubscriptionStatus.CANCELED }),
+      );
     });
   });
 });

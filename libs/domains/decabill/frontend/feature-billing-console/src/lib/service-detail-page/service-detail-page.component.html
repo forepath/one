@@ -198,7 +198,7 @@
               <i class="bi bi-play-circle me-1" aria-hidden="true"></i>
               <span>{{ unsuspendLabel }}</span>
             </fpc-button>
-          } @else if (detailValue.provisioningStatus === 'active') {
+          } @else if (canSuspendManually(detailValue)) {
             <fpc-button
               variant="outline-danger"
               [disabled]="suspendBusy()"
@@ -209,6 +209,13 @@
               <i class="bi bi-pause-circle me-1" aria-hidden="true"></i>
               <span>{{ suspendLabel }}</span>
             </fpc-button>
+          } @else if (detailValue.provisioningStatus === 'active') {
+            <span
+              class="small text-body-secondary align-self-center"
+              data-testid="service-suspend-unavailable"
+              i18n="@@featureServiceDetail-customerCloudNoManualSuspension"
+              >Services in a customer cloud account cannot be suspended manually</span
+            >
           }
         }
       </div>
@@ -225,6 +232,14 @@
       [heading]="suspensionReason() ? suspensionMessage() : null"
       [message]="suspensionReason() ?? suspensionMessage()"
       data-testid="service-suspended-alert"
+    />
+  }
+  @if (detail()?.leftInCustomerCloudAt) {
+    <fpc-alert
+      [flush]="true"
+      variant="warning"
+      [message]="leftInCustomerCloudMessage"
+      data-testid="service-left-in-customer-cloud-alert"
     />
   }
 
@@ -273,6 +288,17 @@
                   @if (providerLabel(detailValue); as providerName) {
                     <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-provider">Provider</dt>
                     <dd class="col-sm-9">{{ providerName }}</dd>
+                  }
+                  @if (detailValue.customerCloudAccountId) {
+                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-customerCloudAccount">
+                      Cloud account
+                    </dt>
+                    <dd class="col-sm-9" data-testid="service-cloud-account">
+                      <fpc-badge class="d-inline-flex me-2" tone="info" i18n="@@featureServiceDetail-customerCloudBadge"
+                        >Customer cloud</fpc-badge
+                      >
+                      {{ detailValue.customerCloudAccountName ?? '' }}
+                    </dd>
                   }
                   @if (detailValue.serverInfo; as serverInfo) {
                     @if (serverInfo.publicIp) {

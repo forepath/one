@@ -74,9 +74,11 @@ export class ApplicationStoreService {
     return this.http.get<AppStoreServiceTarget[]>(`${this.storePath(false)}/targets`, params ? { params } : {});
   }
 
-  /** Customer: own installations; admin: every installation of the tenant. */
-  installations(adminMode = false): Observable<AppInstallation[]> {
-    return this.http.get<AppInstallation[]>(`${this.storePath(adminMode)}/installations`);
+  /** Customer: own installations; admin: every installation of the tenant (optionally of one customer). */
+  installations(adminMode = false, userId?: string | null): Observable<AppInstallation[]> {
+    const filter = adminMode && userId?.trim() ? { params: { userId: userId.trim() } } : {};
+
+    return this.http.get<AppInstallation[]>(`${this.storePath(adminMode)}/installations`, filter);
   }
 
   // ---- Service ----

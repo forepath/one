@@ -67,6 +67,10 @@ Resolves the provider from the service type allowlist and optional `requestedCon
 
 `PublicServicePlanOffering` includes `allowCustomerProviderSelection` and `allowedProviders` for checkout UIs.
 
+## Customer cloud accounts
+
+With customer cloud accounts (plan mode `optional` / `required`) the chosen account decides the provider: it must be in the plan's `allowedProviders`. See [Customer cloud accounts](./customer-cloud-accounts.md).
+
 ## Related code
 
 - `src/lib/utils/provider-selection.utils.ts`

@@ -118,6 +118,16 @@ export function decabillNotificationPresenters(
 
     return contributed.sources[moduleKey] ?? moduleKey;
   };
+  const cloudAccountLink = (event: ServerNotificationEvent): NotificationLink => {
+    const accountId = notificationParam(event, 'customerCloudAccountId');
+
+    // Staff open the customer's accounts from the customer profile; customers their own account page.
+    if (staff()) {
+      return link(['/administration/customer-profiles']);
+    }
+
+    return accountId ? link(['/cloud-accounts', accountId]) : link(['/cloud-accounts']);
+  };
   const types: Record<string, NotificationPresenter> = {
     // Add-ons.
     'addon.activated': {
@@ -210,6 +220,24 @@ export function decabillNotificationPresenters(
       title: $localize`:@@decabillNotifications-serviceUnsuspendedTitle:Service reactivated`,
       message: $localize`:@@decabillNotifications-serviceUnsuspendedMessage:A suspended service is available again.`,
       link: (event) => context.serviceLink(event),
+    },
+    'subscription.service.left_in_customer_cloud': {
+      title: $localize`:@@decabillNotifications-serviceLeftInCustomerCloudTitle:Server left in your cloud account`,
+      message: $localize`:@@decabillNotifications-serviceLeftInCustomerCloudMessage:A service ended, but its server could not be deleted in the cloud account. Delete it with the provider.`,
+      link: (event) => context.serviceLink(event),
+    },
+    // Customer cloud accounts.
+    'customer_cloud_account.verification_failed': {
+      title: $localize`:@@decabillNotifications-customerCloudAccountInvalidTitle:Cloud account credentials rejected`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerCloudAccountInvalidMessage:The provider rejected the credentials of the cloud account "${notificationParam(event, 'name')}:name:". Update them to manage its services again.`,
+      link: cloudAccountLink,
+    },
+    'customer_cloud_account.verified': {
+      title: $localize`:@@decabillNotifications-customerCloudAccountVerifiedTitle:Cloud account verified`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerCloudAccountVerifiedMessage:The credentials of the cloud account "${notificationParam(event, 'name')}:name:" work again.`,
+      link: cloudAccountLink,
     },
     // Payments and documents.
     'payment.succeeded': {

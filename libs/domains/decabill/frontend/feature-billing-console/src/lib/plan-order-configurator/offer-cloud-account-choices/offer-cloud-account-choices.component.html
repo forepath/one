@@ -1,0 +1,54 @@
+@if (cloudLines().length > 0) {
+  <div class="mt-3" [attr.data-testid]="prefix() + '-cloud-accounts'">
+    <h6 class="mb-2" i18n="@@featureOffers-customerCloudAcceptTitle">Cloud accounts</h6>
+    <p class="small text-body-secondary mb-2" i18n="@@featureOffers-customerCloudAcceptHelp">
+      These services run in your own cloud account. Choose the account for each of them.
+    </p>
+    @if (loading()) {
+      <div class="text-body-secondary small d-flex align-items-center gap-2">
+        <fpc-spinner size="sm" />
+      </div>
+    } @else {
+      @for (line of cloudLines(); track line.id) {
+        @if (choicesOf(line.id).length > 0) {
+          <fpc-form-field [forId]="prefix() + 'CloudAccount' + line.id" [label]="line.description">
+            <fpc-form-control
+              controlType="select"
+              [controlId]="prefix() + 'CloudAccount' + line.id"
+              [name]="prefix() + 'CloudAccount' + line.id"
+              [ngModel]="selections()[line.id] ?? ''"
+              (ngModelChange)="select(line.id, $event)"
+              [disabled]="disabled()"
+              [attr.data-testid]="prefix() + '-cloud-account-' + line.id"
+            >
+              @for (account of choicesOf(line.id); track account.id) {
+                <option [value]="account.id">
+                  {{ account.name }}
+                  @if (isRecommended(line, account.id)) {
+                    <ng-container i18n="@@featureOffers-customerCloudRecommendedSuffix">(recommended)</ng-container>
+                  }
+                </option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        } @else {
+          <fpc-alert variant="warning" class="d-block mb-2" [attr.data-testid]="prefix() + '-cloud-account-missing'">
+            <strong>{{ line.description }}:</strong>
+            @if (mode() === 'admin') {
+              <span i18n="@@featureOffers-customerCloudAcceptMissingAdmin"
+                >The customer has no verified cloud account for this service yet.</span
+              >
+            } @else {
+              <span i18n="@@featureOffers-customerCloudAcceptMissing"
+                >You have no verified cloud account for this service yet.</span
+              >
+              <a routerLink="/cloud-accounts" class="ms-1" i18n="@@featureOffers-customerCloudAcceptAddAccount"
+                >Add a cloud account</a
+              >
+            }
+          </fpc-alert>
+        }
+      }
+    }
+  </div>
+}

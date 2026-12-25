@@ -3,6 +3,11 @@ import { Injectable } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { toBookingDate } from '../accounting/utils/accounting-date.util';
+import {
+  addonCatalogTarget,
+  ignoresInfrastructureBase,
+  planCatalogTarget,
+} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../constants/catalog-price.constants';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -59,7 +64,9 @@ export class SubscriptionCurrencyPricingService {
     currency: string | null | undefined;
     configSnapshot: Record<string, unknown>;
     serviceType?: SubscriptionItemBillingContext['serviceType'];
-    addons?: Array<Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue'>>;
+    addons?: Array<
+      Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue' | 'pricingVariant'>
+    >;
     fixedPeriodNet?: number | null;
   }): Promise<{ configSnapshot: Record<string, unknown>; snapshot: SubscriptionCurrencyPricingSnapshot | null }> {
     const code = normalizeCurrency(params.currency);
@@ -109,7 +116,9 @@ export class SubscriptionCurrencyPricingService {
     currency: string | null | undefined;
     configSnapshot: Record<string, unknown>;
     serviceType?: SubscriptionItemBillingContext['serviceType'];
-    addons?: Array<Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue'>>;
+    addons?: Array<
+      Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue' | 'pricingVariant'>
+    >;
   }): Promise<number> {
     const code = normalizeCurrency(params.currency);
     const eurBase = await resolveSubscriptionBillingBaseOverride(
@@ -151,7 +160,8 @@ export class SubscriptionCurrencyPricingService {
     const planBase = this.pricingService.calculate(plan).basePrice;
     // Like the customer price lists / order preview: the plan's explicit price applies to the plan without a server
     // type price of its own; a server type price (infrastructure base) is always derived from the EUR total.
-    const hasInfraBase = options.eurBase != null;
+    // Customer cloud prices never carry the infrastructure base: their explicit price always applies.
+    const hasInfraBase = options.eurBase != null && !ignoresInfrastructureBase(plan);
     const eurBase = options.eurBase ?? planBase;
 
     if (options.fixedPlanAmount != null && Number.isFinite(options.fixedPlanAmount)) {
@@ -168,7 +178,7 @@ export class SubscriptionCurrencyPricingService {
     }
 
     const price = await this.currencyPricing.price(
-      CatalogPriceTargetType.SERVICE_PLAN,
+      planCatalogTarget(plan),
       hasInfraBase ? null : plan.id,
       this.pricingService.calculate(plan, hasInfraBase ? eurBase : undefined).totalPrice,
       code,
@@ -262,7 +272,7 @@ export class SubscriptionCurrencyPricingService {
    * @throws CurrencyPriceUnavailableException (400) when a rate is needed and none exists.
    */
   async addonPeriodPrice(
-    addon: Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue'>,
+    addon: Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue' | 'pricingVariant'>,
     plan: Pick<ServicePlanEntity, 'billingIntervalType' | 'billingIntervalValue'>,
     currency: string | null | undefined,
     date?: Date | string,
@@ -275,7 +285,7 @@ export class SubscriptionCurrencyPricingService {
 
     const eurBasePrice = Number(addon.basePrice ?? 0);
     const price = await this.currencyPricing.price(
-      CatalogPriceTargetType.ADDON,
+      addonCatalogTarget(addon),
       addon.id,
       Number.isFinite(eurBasePrice) ? eurBasePrice : 0,
       code,
@@ -314,7 +324,7 @@ export class SubscriptionCurrencyPricingService {
    * @throws CurrencyPriceUnavailableException (400) when no explicit price exists and `rate` is null.
    */
   async addonPeriodPriceAtRate(
-    addon: Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue'>,
+    addon: Pick<AddonEntity, 'id' | 'basePrice' | 'priceIntervalType' | 'priceIntervalValue' | 'pricingVariant'>,
     plan: Pick<ServicePlanEntity, 'billingIntervalType' | 'billingIntervalValue'>,
     currency: string | null | undefined,
     rate: number | null,
@@ -328,7 +338,7 @@ export class SubscriptionCurrencyPricingService {
     const eurBasePrice = Number(addon.basePrice ?? 0);
     const eur = Number.isFinite(eurBasePrice) ? eurBasePrice : 0;
     const [listed] = await this.currencyPricing.priceMany(
-      CatalogPriceTargetType.ADDON,
+      addonCatalogTarget(addon),
       [{ targetId: addon.id, eurAmount: eur }],
       code,
       { allowMissing: true },

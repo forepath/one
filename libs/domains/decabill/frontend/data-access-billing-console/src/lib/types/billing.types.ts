@@ -1,6 +1,7 @@
 // Types based on OpenAPI spec for Billing Service API
 
 import type { CatalogCurrencyPrice, CatalogPrice } from './catalog-prices.types';
+import type { CustomerCloudAccountMode, CustomerCloudPricingMode } from './customer-cloud-accounts.types';
 import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type {
   DeliveryTermsCode,
@@ -62,6 +63,8 @@ export interface ProviderDetail {
   meters?: DeclaredMeterDefinition[];
   /** Provider offers an operating system image catalog (GET .../providers/:id/os-images). */
   supportsOsImageSelection?: boolean;
+  /** Customers may run services of this provider in their own cloud account (credentials verified by Decabill). */
+  supportsCustomerCloudAccounts?: boolean;
 }
 
 /** Operating system image a provider offers (GET /service-types/providers/:providerId/os-images). */
@@ -448,6 +451,13 @@ export interface AddonResponse {
   prices?: CatalogPrice[];
   /** Effective base price per relevant currency (explicit or derived from EUR; amount null without rate). */
   currencyPrices?: CatalogCurrencyPrice[];
+  /** Price set on customer cloud subscriptions: `standard` (same price) or `custom`. */
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+  /** Custom customer cloud base price (EUR) and the entered amount of a non-EUR base currency. */
+  customerCloudBasePrice?: string | null;
+  customerCloudBaseCurrencyBasePrice?: string | null;
+  /** Explicit customer cloud base prices in currencies other than EUR. */
+  customerCloudPrices?: CatalogPrice[];
 }
 
 // Usage meters
@@ -522,9 +532,24 @@ export interface AttachedMeterResponse {
   priceUnavailable?: boolean;
   /** Explicit unit prices of the override in currencies other than EUR (only with an own unit price). */
   prices?: CatalogPrice[];
+  /** Customer cloud price set: own unit price (null: standard; provider meters are then not charged). */
+  customerCloudUnitPriceNetOverride?: number | null;
+  customerCloudIncludedUsageOverride?: number | null;
+  /** Unit price / included usage on customer cloud subscriptions (EUR). */
+  customerCloudEffectiveUnitPriceNet?: number;
+  customerCloudEffectiveIncludedUsage?: number;
+  /** Explicit customer cloud unit prices in currencies other than EUR. */
+  customerCloudPrices?: CatalogPrice[];
 }
 
-export interface AttachMeterDto {
+/** Customer cloud override of a meter link (unit price, included usage, explicit prices). */
+export interface CustomerCloudMeterOverrideInput {
+  customerCloudUnitPriceNet?: number | null;
+  customerCloudIncludedUsage?: number | null;
+  customerCloudPrices?: CatalogPrice[];
+}
+
+export interface AttachMeterDto extends CustomerCloudMeterOverrideInput {
   meterId: string;
   unitPriceNet?: number | null;
   includedUsage?: number | null;
@@ -532,7 +557,7 @@ export interface AttachMeterDto {
   prices?: CatalogPrice[];
 }
 
-export interface UpdateAttachedMeterDto {
+export interface UpdateAttachedMeterDto extends CustomerCloudMeterOverrideInput {
   unitPriceNet?: number | null;
   includedUsage?: number | null;
   /** Explicit override unit prices in other currencies (replaces all when sent; cleared with the override). */
@@ -700,6 +725,12 @@ export interface CreateAddonDto {
   isActive?: boolean;
   /** Explicit base prices in other currencies (replaces all when sent). */
   prices?: CatalogPrice[];
+  /** Price set on customer cloud subscriptions (default standard). */
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+  /** Custom customer cloud base price in the addon's base currency. */
+  customerCloudBasePrice?: string | null;
+  /** Explicit customer cloud base prices in other currencies (replaces all when sent). */
+  customerCloudPrices?: CatalogPrice[];
 }
 
 export interface UpdateAddonDto {
@@ -725,6 +756,12 @@ export interface UpdateAddonDto {
   isActive?: boolean;
   /** Explicit base prices in other currencies (replaces all when sent). */
   prices?: CatalogPrice[];
+  /** Price set on customer cloud subscriptions (default standard). */
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+  /** Custom customer cloud base price in the addon's base currency. */
+  customerCloudBasePrice?: string | null;
+  /** Explicit customer cloud base prices in other currencies (replaces all when sent). */
+  customerCloudPrices?: CatalogPrice[];
 }
 
 // Service Plans
@@ -826,6 +863,19 @@ export interface ServicePlanResponse extends DocumentTerms {
   prices?: CatalogPrice[];
   /** Admins only: effective customer price per relevant currency (explicit or derived; amount null without rate). */
   currencyPrices?: CatalogCurrencyPrice[];
+  /** Whether customers may / must run the service in their own cloud account. */
+  customerCloudAccountMode?: CustomerCloudAccountMode;
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+  /** Admins only: custom customer cloud amounts (EUR) and entered amounts of a non-EUR base currency. */
+  customerCloudBasePrice?: string | null;
+  customerCloudMarginPercent?: string | null;
+  customerCloudMarginFixed?: string | null;
+  customerCloudBaseCurrencyBasePrice?: string | null;
+  customerCloudBaseCurrencyMarginFixed?: string | null;
+  /** Customer price per period (net, in `currency`) when the service runs in the customer's own cloud account. */
+  customerCloudCustomerPrice?: number | null;
+  /** Admins only: explicit customer cloud prices per period in other currencies. */
+  customerCloudPrices?: CatalogPrice[];
 }
 
 export interface CreateServicePlanDto extends DocumentTermsInput {
@@ -863,6 +913,16 @@ export interface CreateServicePlanDto extends DocumentTermsInput {
   isActive?: boolean;
   /** Explicit customer prices per period in other currencies (replaces all when sent). */
   prices?: CatalogPrice[];
+  /** Customer cloud accounts: `prohibited` (default), `optional` or `required`. */
+  customerCloudAccountMode?: CustomerCloudAccountMode;
+  /** Price set of customer cloud subscriptions (default standard). */
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+  /** Custom customer cloud amounts in the plan's base currency (never derived from server types). */
+  customerCloudBasePrice?: string | null;
+  customerCloudMarginPercent?: string | null;
+  customerCloudMarginFixed?: string | null;
+  /** Explicit customer cloud prices per period in other currencies (replaces all when sent). */
+  customerCloudPrices?: CatalogPrice[];
 }
 
 export interface UpdateServicePlanDto extends DocumentTermsInput {
@@ -900,6 +960,16 @@ export interface UpdateServicePlanDto extends DocumentTermsInput {
   isActive?: boolean;
   /** Explicit customer prices per period in other currencies (replaces all when sent). */
   prices?: CatalogPrice[];
+  /** Customer cloud accounts: `prohibited` (default), `optional` or `required`. */
+  customerCloudAccountMode?: CustomerCloudAccountMode;
+  /** Price set of customer cloud subscriptions (default standard). */
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+  /** Custom customer cloud amounts in the plan's base currency (never derived from server types). */
+  customerCloudBasePrice?: string | null;
+  customerCloudMarginPercent?: string | null;
+  customerCloudMarginFixed?: string | null;
+  /** Explicit customer cloud prices per period in other currencies (replaces all when sent). */
+  customerCloudPrices?: CatalogPrice[];
 }
 
 // Subscriptions
@@ -928,6 +998,8 @@ export interface SubscriptionResponse {
   withdrawalResult?: WithdrawalResult;
   /** Gross price per billing period in `currency`. */
   periodTotalPrice?: number;
+  /** Price set: `standard` or `customer_cloud` (the service runs in the customer's own cloud account). */
+  priceVariant?: 'standard' | 'customer_cloud';
   /** Currency the subscription bills in (customer currency at order time; EUR when missing). */
   currency?: string;
   meters?: SubscriptionMeterSummary[];
@@ -1069,6 +1141,12 @@ export interface SubscriptionItemResponse {
   suspendedAt?: string | null;
   /** `payment` (dunning) or `administrative` (suspended by an admin); null when not suspended. */
   suspensionCause?: ServiceSuspensionCause | null;
+  /** Customer cloud account the service runs in (null: platform infrastructure). */
+  customerCloudAccountId?: string | null;
+  /** Account name (detail responses). */
+  customerCloudAccountName?: string | null;
+  /** The teardown left the server in the customer's cloud account (credentials rejected). */
+  leftInCustomerCloudAt?: string | null;
 }
 
 /** Why a service is suspended, as customers see it. */
@@ -1080,6 +1158,8 @@ export interface AdminServiceSuspensionDetails {
   suspensionReason: string | null;
   /** Whether the provider can power the service off / on for a suspension. */
   suspensionSupported: boolean;
+  /** False for services in a customer cloud account: no manual suspension. */
+  manualSuspensionAllowed?: boolean;
 }
 
 /** Admin detail: how the cloud-init user data reached the server. */
@@ -1237,6 +1317,8 @@ export interface PricingPreviewDto {
   planId: string;
   addonIds?: string[];
   requestedConfig?: Record<string, unknown>;
+  /** Preview the customer cloud price set before an account is chosen (offer lines marked customer cloud). */
+  customerCloud?: boolean;
 }
 
 export interface PricingPreviewAddonLine {

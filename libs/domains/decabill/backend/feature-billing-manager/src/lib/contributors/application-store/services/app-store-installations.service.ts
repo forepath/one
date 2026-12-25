@@ -186,9 +186,13 @@ export class AppStoreInstallationsService {
     return await Promise.all((await this.installations.findByUser(userId)).map((row) => this.toDto(row, false)));
   }
 
-  /** Every installation of the tenant (admin page). */
-  async listAll(): Promise<AppInstallationDto[]> {
-    return await Promise.all((await this.installations.findAll()).map((row) => this.toDto(row, false)));
+  /** Every installation of the tenant (admin page), optionally of one customer. */
+  async listAll(filter: { userId?: string } = {}): Promise<AppInstallationDto[]> {
+    const rows = filter.userId
+      ? await this.installations.findByUser(filter.userId)
+      : await this.installations.findAll();
+
+    return await Promise.all(rows.map((row) => this.toDto(row, false)));
   }
 
   /** Services of the customer the store can install on (store wizard), with template compatibility. */

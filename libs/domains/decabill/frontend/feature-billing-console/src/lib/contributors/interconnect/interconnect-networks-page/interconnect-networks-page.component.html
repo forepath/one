@@ -21,18 +21,6 @@
     <fpc-alert [flush]="true" variant="info" [message]="t.limitReached" data-testid="interconnect-networks-limit" />
   }
 
-  @if (adminMode) {
-    <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom" data-testid="interconnect-networks-filter">
-      <label class="small text-body-secondary mb-0" for="icNetworksCustomer">{{ t.filterCustomer }}</label>
-      <framework-billing-admin-user-select
-        class="flex-grow-1"
-        inputId="icNetworksCustomer"
-        [selectedUserId]="userFilter()"
-        (selectedUserIdChange)="onUserFilter($event)"
-      />
-    </div>
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="adminMode ? t.adminTitle : t.title"
@@ -42,6 +30,11 @@
     [persistKey]="adminMode ? 'decabill-interconnect-admin-networks' : 'decabill-interconnect-networks'"
     [(query)]="searchQuery"
     [searchPlaceholder]="t.search"
+    [showFilterButton]="adminMode"
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="userFilter() ? 1 : 0"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
     [loading]="loading()"
     refreshable
     (refresh)="reload()"
@@ -52,6 +45,16 @@
     emptyIcon="diagram-3"
     data-testid="interconnect-networks-list"
   >
+    @if (adminMode) {
+      <fpc-form-field fpcDataTableFilters forId="icNetworksCustomer" [label]="t.filterCustomer">
+        <framework-billing-admin-user-select
+          inputId="icNetworksCustomer"
+          [selectedUserId]="userFilterDraft"
+          (selectedUserIdChange)="onCustomerPicked($event)"
+          data-testid="interconnect-networks-filter"
+        />
+      </fpc-form-field>
+    }
     @if (canCreate()) {
       <fpc-button
         fpcDataTableToolbar

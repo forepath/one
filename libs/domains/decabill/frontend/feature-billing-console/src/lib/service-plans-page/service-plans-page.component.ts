@@ -37,6 +37,8 @@ import {
   type ChildAddonLink,
   type ScriptResponse,
   type CreateServicePlanDto,
+  type CustomerCloudAccountMode,
+  type CustomerCloudPricingMode,
   type MeterResponse,
   type ProviderDetail,
   type ProviderLocation,
@@ -162,6 +164,7 @@ import {
   saveMeterAttachments,
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
+import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { activeState } from '../shared/table-states';
@@ -176,6 +179,11 @@ import {
   type PlanAddonLocks,
   type PlanChildAddonSources,
 } from './plan-addon-children.util';
+import {
+  buildCustomerCloudPlanPayload,
+  customerCloudPlanFormFields,
+  planCustomerCloudModeLabel,
+} from './plan-customer-cloud.util';
 import { PlanDnsZoneOffers } from './plan-dns-zone-offers';
 import {
   planAllowedOsImageOptions,
@@ -241,6 +249,7 @@ interface ServerTypeProviderGroup {
     FpcFormCheckComponent,
     FpcFormCheckGroupComponent,
     FpcFormControlComponent,
+    MeterCustomerCloudOverrideComponent,
     FpcFormFieldComponent,
     FpcInputGroupComponent,
     FpcModalComponent,
@@ -425,6 +434,12 @@ export class ServicePlansPageComponent implements OnInit {
       priority: 3,
     },
     {
+      id: 'customerCloud',
+      label: $localize`:@@featureServicePlans-colCustomerCloud:Customer cloud`,
+      value: (plan) => planCustomerCloudModeLabel(plan),
+      priority: 3,
+    },
+    {
       id: 'meters',
       label: $localize`:@@featureAddons-colMeters:Meters`,
       value: (plan) => this.planMeterCount(plan),
@@ -494,6 +509,38 @@ export class ServicePlansPageComponent implements OnInit {
   editCurrencyPrices: CatalogPriceRow[] = [];
   /** Currency prices of the plan meter overrides being edited (per modal and meter). */
   readonly overridePrices = new MeterOverridePriceRows();
+  /** Currency prices of the customer cloud meter overrides being edited (per modal and meter). */
+  readonly customerCloudOverridePrices = new MeterOverridePriceRows();
+  /** Explicit customer cloud prices per period in other currencies (create / edit form). */
+  customerCloudPriceRows: Record<'create' | 'edit', CatalogPriceRow[]> = { create: [], edit: [] };
+  /** Whether the "Pricing for customer cloud accounts" card is open (per modal). */
+  readonly customerCloudPricingExpanded: Record<'create' | 'edit', boolean> = { create: true, edit: true };
+
+  /** Template helpers (the shared ng-template's `mode` context is untyped). */
+  customerCloudPricingOpen(mode: 'create' | 'edit'): boolean {
+    return this.customerCloudPricingExpanded[mode];
+  }
+
+  setCustomerCloudPricingOpen(mode: 'create' | 'edit', expanded: boolean): void {
+    this.customerCloudPricingExpanded[mode] = expanded;
+  }
+
+  customerCloudPriceRowsFor(mode: 'create' | 'edit'): CatalogPriceRow[] {
+    return this.customerCloudPriceRows[mode];
+  }
+
+  setCustomerCloudPriceRows(mode: 'create' | 'edit', rows: CatalogPriceRow[]): void {
+    this.customerCloudPriceRows = { ...this.customerCloudPriceRows, [mode]: rows };
+  }
+  readonly customerCloudModeOptions: ReadonlyArray<{ value: CustomerCloudAccountMode; label: string }> = [
+    { value: 'prohibited', label: $localize`:@@featureServicePlans-customerCloudModeProhibited:Prohibited` },
+    { value: 'optional', label: $localize`:@@featureServicePlans-customerCloudModeOptional:Optional` },
+    { value: 'required', label: $localize`:@@featureServicePlans-customerCloudModeRequired:Required` },
+  ];
+  readonly customerCloudPricingOptions: ReadonlyArray<{ value: CustomerCloudPricingMode; label: string }> = [
+    { value: 'standard', label: $localize`:@@featureServicePlans-customerCloudPricingStandard:Standard prices` },
+    { value: 'custom', label: $localize`:@@featureServicePlans-customerCloudPricingCustom:Custom prices` },
+  ];
   planMeterAttachLoading = false;
   /** The modal's Save is sending the meter changes. */
   planMeterSaving = false;
@@ -1036,6 +1083,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.editMeterSnapshot = cloneAttachedMeters(meters);
     this.editAttachedMeters = cloneAttachedMeters(meters);
     this.overridePrices.reset('edit');
+    this.customerCloudOverridePrices.reset('edit');
     this.clearMeterEdits('edit');
     this.meterExpansion.reset('edit');
     this.meterDraftOpen['edit'] = false;
@@ -1045,6 +1093,7 @@ export class ServicePlansPageComponent implements OnInit {
   private resetCreateAttachedMeters(): void {
     this.createAttachedMeters = [];
     this.overridePrices.reset('create');
+    this.customerCloudOverridePrices.reset('create');
     this.clearMeterEdits('create');
     this.meterExpansion.reset('create');
     this.meterDraftOpen['create'] = false;
@@ -1119,6 +1168,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.meterEdits.delete(`${mode}:${row.meterId}`);
     // A re-added meter starts without override prices.
     this.overridePrices.set(mode, row.meterId, []);
+    this.customerCloudOverridePrices.set(mode, row.meterId, []);
   }
 
   /** Drops the override inputs as typed of a mode (fresh server data, reopened modal). */
@@ -1190,6 +1240,7 @@ export class ServicePlansPageComponent implements OnInit {
         this.overridePrices,
         'edit',
         (update) => (this.editMeterSnapshot = update(this.editMeterSnapshot)),
+        this.customerCloudOverridePrices,
       ),
       of(true),
     ).pipe(
@@ -1268,7 +1319,10 @@ export class ServicePlansPageComponent implements OnInit {
           return forkJoin(
             pending.map((meter) =>
               this.servicePlansService
-                .attachPlanMeter(plan.id, attachMeterPayload(meter, this.overridePrices, 'create'))
+                .attachPlanMeter(
+                  plan.id,
+                  attachMeterPayload(meter, this.overridePrices, 'create', this.customerCloudOverridePrices),
+                )
                 .pipe(catchError(() => of(null))),
             ),
           );
@@ -1545,6 +1599,89 @@ export class ServicePlansPageComponent implements OnInit {
     }
 
     return normalizeAllowedProviders(serviceType.provider ? [serviceType.provider] : []);
+  }
+
+  /** Whether a provider of the service type lets customers run services in their own cloud account. */
+  supportsCustomerCloudAccounts(
+    serviceTypes: ServiceTypeResponse[] | null,
+    providerDetails: ProviderDetail[] | null | undefined,
+    serviceTypeId: string | null | undefined,
+  ): boolean {
+    if (isNoneServiceTypeId(serviceTypeId)) return false;
+
+    return this.getServiceTypeAllowedProviders(serviceTypes, serviceTypeId).some(
+      (providerId) =>
+        providerDetails?.find((detail) => detail.id === providerId)?.supportsCustomerCloudAccounts === true,
+    );
+  }
+
+  /** The plan form of a modal (customer cloud fields are the same on create and edit). */
+  planFormFor(mode: 'create' | 'edit'): CreateServicePlanDto | UpdateServicePlanDto {
+    return mode === 'create' ? this.createForm : this.editForm;
+  }
+
+  customerCloudModeOf(mode: 'create' | 'edit'): CustomerCloudAccountMode {
+    return this.planFormFor(mode).customerCloudAccountMode ?? 'prohibited';
+  }
+
+  setCustomerCloudMode(mode: 'create' | 'edit', value: string): void {
+    this.planFormFor(mode).customerCloudAccountMode = value as CustomerCloudAccountMode;
+  }
+
+  /** Customer cloud subscriptions have their own prices (plan allows accounts, custom pricing). */
+  customerCloudCustomPricing(mode: 'create' | 'edit'): boolean {
+    const form = this.planFormFor(mode);
+
+    return this.customerCloudModeOf(mode) !== 'prohibited' && form.customerCloudPricingMode === 'custom';
+  }
+
+  setCustomerCloudPricingMode(mode: 'create' | 'edit', value: string): void {
+    this.planFormFor(mode).customerCloudPricingMode = value as CustomerCloudPricingMode;
+  }
+
+  setCustomerCloudAmount(
+    mode: 'create' | 'edit',
+    field: 'customerCloudBasePrice' | 'customerCloudMarginPercent' | 'customerCloudMarginFixed',
+    value: string | null | undefined,
+  ): void {
+    this.planFormFor(mode)[field] = value ?? null;
+  }
+
+  /** Estimated customer price per period of the customer cloud price set (base currency). */
+  customerCloudEstimate(mode: 'create' | 'edit'): number | null {
+    const form = this.planFormFor(mode);
+
+    return this.getEstimatedPrice(
+      form.customerCloudBasePrice ?? undefined,
+      form.customerCloudMarginPercent ?? undefined,
+      form.customerCloudMarginFixed ?? undefined,
+    );
+  }
+
+  /** Customer cloud fields of the save payload (amounts null when empty; prices only with custom pricing). */
+  customerCloudPayload(
+    mode: 'create' | 'edit',
+    isNone: boolean,
+  ): Pick<
+    CreateServicePlanDto,
+    | 'customerCloudAccountMode'
+    | 'customerCloudPricingMode'
+    | 'customerCloudBasePrice'
+    | 'customerCloudMarginPercent'
+    | 'customerCloudMarginFixed'
+    | 'customerCloudPrices'
+  > {
+    return buildCustomerCloudPlanPayload(
+      this.planFormFor(mode),
+      isNone,
+      this.customerCloudPriceRows[mode],
+      this.planBaseCurrency(mode),
+    );
+  }
+
+  /** Customer cloud meter overrides are shown while customer cloud subscriptions have their own prices. */
+  showCustomerCloudMeterOverrides(mode: 'create' | 'edit'): boolean {
+    return this.customerCloudCustomPricing(mode);
   }
 
   supportsCustomerProviderSelection(
@@ -2009,6 +2146,7 @@ export class ServicePlansPageComponent implements OnInit {
       this.createForm.allowCustomerServerTypeSelection = false;
       this.createForm.allowCustomerProviderSelection = false;
       this.createForm.allowCustomerOsImageSelection = false;
+      this.createForm.customerCloudAccountMode = 'prohibited';
       this.createForm.autoRecalculatePriceDaily = false;
       this.createAllowedServerTypes = [];
       this.createAllowedOsImages = [];
@@ -2028,6 +2166,10 @@ export class ServicePlansPageComponent implements OnInit {
     if (!this.providerSupportsAddons(serviceTypes, providerDetails, this.createForm.serviceTypeId, 'create')) {
       delete this.createForm.providerConfigDefaults['allowedAddonIds'];
       delete this.createForm.providerConfigDefaults['mandatoryAddonIds'];
+    }
+
+    if (!this.supportsCustomerCloudAccounts(serviceTypes, providerDetails, this.createForm.serviceTypeId)) {
+      this.createForm.customerCloudAccountMode = 'prohibited';
     }
 
     if (!this.supportsCustomerProviderSelection(serviceTypes, this.createForm.serviceTypeId)) {
@@ -3287,6 +3429,7 @@ export class ServicePlansPageComponent implements OnInit {
     // Reopening discards unsaved meter changes: the loaded meters are the new snapshot and working copy.
     this.setEditAttachedMeters(plan.meters ?? []);
     this.editCurrencyPrices = catalogPriceRows(plan.prices);
+    this.customerCloudPriceRows = { ...this.customerCloudPriceRows, edit: catalogPriceRows(plan.customerCloudPrices) };
     this.loadPlanAttachedMeters(plan.id);
     this.currentServerTypes = [];
     this.currentServerTypeGroups = [];
@@ -3340,6 +3483,7 @@ export class ServicePlansPageComponent implements OnInit {
       orderHandling: plan.orderHandling ?? 'instant',
       migrateExistingSubscriptions: false,
       isActive: plan.isActive,
+      ...customerCloudPlanFormFields(plan, enteredInBase),
     };
     this.editInventoryArticles = servicePlanInventoryArticleRowsFromPlan(plan.inventoryArticles);
     combineLatest([this.typesAndProviders$, this.scripts$])
@@ -3441,6 +3585,7 @@ export class ServicePlansPageComponent implements OnInit {
           ...documentTermsFormToInput(this.createTermsForm),
           isActive: this.createForm.isActive ?? true,
           prices: catalogPricesPayload(this.createCurrencyPrices, this.planBaseCurrency('create')),
+          ...this.customerCloudPayload('create', isNone),
         });
       });
     });
@@ -3513,6 +3658,7 @@ export class ServicePlansPageComponent implements OnInit {
           migrateExistingSubscriptions: this.editForm.migrateExistingSubscriptions === true,
           isActive: this.editForm.isActive,
           prices: catalogPricesPayload(this.editCurrencyPrices, this.planBaseCurrency('edit')),
+          ...this.customerCloudPayload('edit', isNone),
         };
 
         this.savePlanMeterChanges(planId)
@@ -3715,6 +3861,7 @@ export class ServicePlansPageComponent implements OnInit {
   private resetCreateForm(): void {
     this.createForm = this.getDefaultCreateForm();
     this.createCurrencyPrices = [];
+    this.customerCloudPriceRows = { ...this.customerCloudPriceRows, create: [] };
     this.resetCreateAttachedMeters();
     this.createTermsForm = emptyDocumentTermsForm();
     this.createInventoryArticles = [];

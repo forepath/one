@@ -104,6 +104,13 @@ export class SubscriptionEntity {
   @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
   currency!: string;
 
+  /**
+   * Price set the subscription bills with, frozen at order time: `standard` or `customer_cloud` (the service runs in
+   * the customer's own cloud account; see `SubscriptionPriceVariant`).
+   */
+  @Column({ type: 'varchar', length: 16, name: 'price_variant', default: 'standard' })
+  priceVariant!: string;
+
   /** Where the plan's articles ship to (snapshot at order time; null for plans without articles). */
   @Column({ type: 'jsonb', nullable: true, name: 'delivery_address' })
   deliveryAddress?: DeliveryAddressSnapshot | null;

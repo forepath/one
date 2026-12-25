@@ -11,6 +11,7 @@ import {
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormFieldComponent,
   FpcPageHeaderComponent,
   FpcTableCellDirective,
   type FpcMenuItem,
@@ -46,6 +47,7 @@ const ADMIN_LIST_LIMIT = 200;
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
+    FpcFormFieldComponent,
     FpcPageHeaderComponent,
     FpcTableCellDirective,
     InterconnectNetworkFormModalComponent,
@@ -76,7 +78,7 @@ export class InterconnectNetworksPageComponent implements OnInit {
   readonly t = {
     backToDashboard: $localize`:@@featureInterconnect-backToDashboard:Back to dashboard`,
     title: $localize`:@@featureInterconnect-pageTitle:Networks`,
-    adminTitle: $localize`:@@featureInterconnect-adminPageTitle:Networks (all customers)`,
+    adminTitle: $localize`:@@featureInterconnect-adminPageTitle:Networks`,
     search: $localize`:@@featureInterconnect-search:Search`,
     create: $localize`:@@featureInterconnect-createNetwork:Create network`,
     empty: $localize`:@@featureInterconnect-noNetworks:No networks yet.`,
@@ -100,6 +102,9 @@ export class InterconnectNetworksPageComponent implements OnInit {
 
   readonly owners = signal<Record<string, string>>({});
   readonly userFilter = signal('');
+  readonly filtersOpen = signal(false);
+  /** Draft of the customer filter in the filter panel. */
+  userFilterDraft = '';
   readonly searchQuery = signal('');
   readonly createOpen = signal(false);
   readonly confirmOpen = signal(false);
@@ -189,6 +194,23 @@ export class InterconnectNetworksPageComponent implements OnInit {
 
   reload(): void {
     this.facade.reloadNetworks();
+  }
+
+  /** Admin filter panel: the customer filter applies on "Apply", clears on "Reset". */
+  applyFilters(): void {
+    this.onUserFilter(this.userFilterDraft.trim());
+    this.filtersOpen.set(false);
+  }
+
+  /** Picking (or clearing) a customer in the drawer applies at once, like the drawer's other fields. */
+  onCustomerPicked(userId: string): void {
+    this.userFilterDraft = userId ?? '';
+    this.onUserFilter(this.userFilterDraft.trim());
+  }
+
+  clearFilters(): void {
+    this.userFilterDraft = '';
+    this.onUserFilter('');
   }
 
   onUserFilter(userId: string): void {

@@ -37,6 +37,12 @@ export interface SubscriptionItemResponseDto {
   suspendedAt: string | null;
   /** `payment` (dunning) or `administrative` (suspended by an admin); null when not suspended. */
   suspensionCause: 'payment' | 'administrative' | null;
+  /** Customer cloud account the service runs in (null: platform infrastructure). */
+  customerCloudAccountId?: string | null;
+  /** Account name (detail responses). */
+  customerCloudAccountName?: string | null;
+  /** The teardown left the server in the customer's cloud account (credentials rejected). */
+  leftInCustomerCloudAt?: string | null;
 }
 
 /** Admin detail adds the suspension's source and internal reason. */
@@ -45,6 +51,8 @@ export interface AdminSuspensionDetailsDto {
   suspensionReason: string | null;
   /** Whether the provider can power the service off / on for a suspension. */
   suspensionSupported: boolean;
+  /** False for services in a customer cloud account: admins cannot suspend them manually. */
+  manualSuspensionAllowed?: boolean;
 }
 
 /** How the cloud-init user data reached the server (admin detail only). */

@@ -77,6 +77,7 @@ export const BILLING_RESOLVE_KEYS = {
   systemUpdateFailed: keyed('system_update.failed', 'itemId', 'action'),
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
   appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
+  customerCloudAccountInvalid: keyed('customer_cloud_account.verification_failed', 'customerCloudAccountId'),
 } as const;
 
 /** Resolve key of open Antivirus threats of a service (resolved by the Antivirus service, not by an event). */
@@ -300,6 +301,25 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     severity: 'success',
     params: [...SERVICE_ITEM, 'source'],
     resolves: BILLING_RESOLVE_KEYS.serviceSuspended,
+  },
+  'subscription.service.left_in_customer_cloud': {
+    audience: 'customer',
+    severity: 'warning',
+    params: [...SERVICE_ITEM, 'customerCloudAccountId'],
+  },
+  // Customer cloud accounts (own provider credentials): names and codes only, never credentials.
+  'customer_cloud_account.verification_failed': {
+    audience: 'customer',
+    severity: 'danger',
+    params: ['customerCloudAccountId', 'name', 'providerId', 'verificationErrorCode'],
+    resolveKey: BILLING_RESOLVE_KEYS.customerCloudAccountInvalid,
+  },
+  'customer_cloud_account.verified': {
+    audience: 'customer',
+    // Routine verifications stay quiet; a successful one ends a rejected-credentials problem.
+    severity: () => null,
+    params: ['customerCloudAccountId', 'name', 'providerId'],
+    resolves: BILLING_RESOLVE_KEYS.customerCloudAccountInvalid,
   },
   // Payments and documents.
   'payment.succeeded': {

@@ -57,7 +57,11 @@ export function toPendingAttachedMeter(
 
 /** Own (mutable) copies of loaded meters: the working copy the editor changes in place. */
 export function cloneAttachedMeters(meters: readonly AttachedMeterResponse[]): AttachedMeterResponse[] {
-  return meters.map((meter) => ({ ...meter, prices: meter.prices ? [...meter.prices] : meter.prices }));
+  return meters.map((meter) => ({
+    ...meter,
+    prices: meter.prices ? [...meter.prices] : meter.prices,
+    customerCloudPrices: meter.customerCloudPrices ? [...meter.customerCloudPrices] : meter.customerCloudPrices,
+  }));
 }
 
 /** An override input as typed: empty / invalid = no override. */
@@ -87,6 +91,52 @@ export function applyMeterIncludedUsageOverride(meter: AttachedMeterResponse, in
 
   meter.includedUsageOverride = override;
   meter.effectiveIncludedUsage = override ?? meter.defaultIncludedUsage;
+}
+
+/**
+ * Effective unit price of a row on customer cloud subscriptions: the customer cloud override, else the standard
+ * price; provider-sourced meters are not charged without an override (the customer pays the provider directly).
+ */
+export function customerCloudEffectiveUnitPrice(meter: AttachedMeterResponse): number {
+  if (meter.customerCloudUnitPriceNetOverride != null) return meter.customerCloudUnitPriceNetOverride;
+
+  return meter.source === 'provider' ? 0 : meter.effectiveUnitPriceNet;
+}
+
+/** Sets the customer cloud unit price override of a working-copy row (and its effective price). */
+export function applyMeterCustomerCloudUnitPriceOverride(meter: AttachedMeterResponse, input: string): void {
+  meter.customerCloudUnitPriceNetOverride = meterOverrideValue(input);
+  meter.customerCloudEffectiveUnitPriceNet = customerCloudEffectiveUnitPrice(meter);
+}
+
+/** Sets the customer cloud included usage override of a working-copy row. */
+export function applyMeterCustomerCloudIncludedUsageOverride(meter: AttachedMeterResponse, input: string): void {
+  const override = meterOverrideValue(input);
+
+  meter.customerCloudIncludedUsageOverride = override;
+  meter.customerCloudEffectiveIncludedUsage = override ?? meter.effectiveIncludedUsage;
+}
+
+/** Sets the customer cloud currency prices of a working-copy row from the editor rows. */
+export function applyMeterCustomerCloudPrices(meter: AttachedMeterResponse, rows: CatalogPriceRow[]): void {
+  meter.customerCloudPrices = catalogPricesPayload(rows);
+}
+
+/** Editor rows of a row's customer cloud currency prices (stable per modal and meter). */
+export function customerCloudPriceRows(
+  rows: MeterOverridePriceRows,
+  mode: string,
+  meter: AttachedMeterResponse,
+): CatalogPriceRow[] {
+  return rows.get(mode, { meterId: meter.meterId, prices: meter.customerCloudPrices });
+}
+
+/** Override input of a row's customer cloud fields as stored (empty without an override). */
+export function customerCloudOverrideInput(meter: AttachedMeterResponse, field: 'ccPrice' | 'ccIncluded'): string {
+  const value =
+    field === 'ccPrice' ? meter.customerCloudUnitPriceNetOverride : meter.customerCloudIncludedUsageOverride;
+
+  return value == null ? '' : String(value);
 }
 
 /** Sets the override currency prices of a working-copy row from the editor rows. */
@@ -145,11 +195,15 @@ function pricesKey(prices: readonly CatalogPrice[] | null | undefined): string {
 
 function overridesChanged(before: AttachedMeterResponse, after: AttachedMeterResponse): boolean {
   const unitAfter = after.unitPriceNetOverride ?? null;
+  const cloudUnitAfter = after.customerCloudUnitPriceNetOverride ?? null;
 
   return (
     (before.unitPriceNetOverride ?? null) !== unitAfter ||
     (before.includedUsageOverride ?? null) !== (after.includedUsageOverride ?? null) ||
-    (unitAfter != null && pricesKey(before.prices) !== pricesKey(after.prices))
+    (unitAfter != null && pricesKey(before.prices) !== pricesKey(after.prices)) ||
+    (before.customerCloudUnitPriceNetOverride ?? null) !== cloudUnitAfter ||
+    (before.customerCloudIncludedUsageOverride ?? null) !== (after.customerCloudIncludedUsageOverride ?? null) ||
+    (cloudUnitAfter != null && pricesKey(before.customerCloudPrices) !== pricesKey(after.customerCloudPrices))
   );
 }
 
@@ -188,14 +242,27 @@ export function attachMeterPayload(
   meter: AttachedMeterResponse,
   overridePrices: MeterOverridePriceRows,
   mode: string,
+  customerCloudPrices?: MeterOverridePriceRows,
 ): AttachMeterDto {
   const unitPrice = meter.unitPriceNetOverride ?? null;
+  const cloudUnitPrice = meter.customerCloudUnitPriceNetOverride ?? null;
 
   return {
     meterId: meter.meterId,
     unitPriceNet: unitPrice ?? undefined,
     includedUsage: meter.includedUsageOverride ?? undefined,
     prices: unitPrice != null ? (overridePrices.payload(mode, meter.meterId, true) ?? meter.prices) : undefined,
+    // Customer cloud price set: only sent when set (the API keeps the standard prices otherwise).
+    ...(cloudUnitPrice != null ? { customerCloudUnitPriceNet: cloudUnitPrice } : {}),
+    ...(meter.customerCloudIncludedUsageOverride != null
+      ? { customerCloudIncludedUsage: meter.customerCloudIncludedUsageOverride }
+      : {}),
+    ...(cloudUnitPrice != null
+      ? {
+          customerCloudPrices:
+            customerCloudPrices?.payload(mode, meter.meterId, true) ?? meter.customerCloudPrices ?? undefined,
+        }
+      : {}),
   };
 }
 
@@ -204,13 +271,19 @@ export function updateMeterPayload(
   meter: AttachedMeterResponse,
   overridePrices: MeterOverridePriceRows,
   mode: string,
+  customerCloudPrices?: MeterOverridePriceRows,
 ): UpdateAttachedMeterDto {
   const unitPrice = meter.unitPriceNetOverride ?? null;
+  const cloudUnitPrice = meter.customerCloudUnitPriceNetOverride ?? null;
 
   return {
     unitPriceNet: unitPrice,
     includedUsage: meter.includedUsageOverride ?? null,
     prices: overridePrices.payload(mode, meter.meterId, unitPrice != null),
+    // null clears the customer cloud override (the API removes its currency prices with it).
+    customerCloudUnitPriceNet: cloudUnitPrice,
+    customerCloudIncludedUsage: meter.customerCloudIncludedUsageOverride ?? null,
+    customerCloudPrices: customerCloudPrices?.payload(mode, meter.meterId, cloudUnitPrice != null),
   };
 }
 
@@ -243,6 +316,7 @@ export function saveMeterAttachments(
   overridePrices: MeterOverridePriceRows,
   mode: string,
   onApplied: (update: SnapshotUpdate) => void,
+  customerCloudPrices?: MeterOverridePriceRows,
 ): Observable<never> {
   const step = (call: () => Observable<unknown>, fallback: string, update: SnapshotUpdate): Observable<never> =>
     defer(call).pipe(
@@ -262,14 +336,14 @@ export function saveMeterAttachments(
     ),
     ...changes.attach.map((meter) =>
       step(
-        () => api.attach(attachMeterPayload(meter, overridePrices, mode)),
+        () => api.attach(attachMeterPayload(meter, overridePrices, mode, customerCloudPrices)),
         'Failed to attach meter',
         (snapshot) => [...snapshot, copy(meter)],
       ),
     ),
     ...changes.update.map((meter) =>
       step(
-        () => api.update(meter.meterId, updateMeterPayload(meter, overridePrices, mode)),
+        () => api.update(meter.meterId, updateMeterPayload(meter, overridePrices, mode, customerCloudPrices)),
         'Failed to update meter price',
         (snapshot) => snapshot.map((item) => (item.meterId === meter.meterId ? copy(meter) : item)),
       ),

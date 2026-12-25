@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '../../cloud-accounts/constants/customer-cloud.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -16,13 +17,16 @@ import {
   toCustomerReferencesPayload,
 } from '../../utils/customer-reference.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
+import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
+import { OfferLineItemsRepository } from '../repositories/offer-line-items.repository';
 import { OffersRepository } from '../repositories/offers.repository';
 import { isOfferPastExpiry } from '../utils/offer-capabilities.util';
 
 import { OfferConfirmationService } from './offer-confirmation.service';
 import { OfferFulfillmentService } from './offer-fulfillment.service';
+import { SubscriptionOrderPreparationService } from './subscription-order-preparation.service';
 
 /** Who answered the offer: the customer in their account, or an admin recording an answer given outside of it. */
 export type OfferResponseActor = { kind: 'customer' } | { kind: 'admin'; adminUserId?: string };
@@ -37,6 +41,8 @@ export interface OfferAcceptOptions {
    * profile's standing order reference, then frozen onto the offer (order confirmation, fulfillment, invoices).
    */
   customerReferences?: CustomerReferencesPayload | null;
+  /** Customer cloud plan lines: the chosen cloud account by line id (default: the employee's recommendation). */
+  cloudAccountSelections?: Record<string, string> | null;
 }
 
 export interface OfferDeclineOptions {
@@ -56,6 +62,46 @@ const NOT_MODIFIABLE = 'Offer cannot be modified in its current status';
 export class OfferResponseService {
   private readonly logger = new Logger(OfferResponseService.name);
 
+  /**
+   * Freezes the cloud account of each customer cloud plan line into its configuration (fulfillment provisions into
+   * it). The account must belong to the customer, be valid and active, cover the plan's service type and use one of
+   * its providers; without a choice the recommended account is used, without both the acceptance is refused.
+   */
+  private async applyCloudAccountSelections(offer: OfferEntity, selections: Record<string, string>): Promise<void> {
+    const lines = (
+      offer.lineItems ??
+      (await this.offersRepository.findByIdOrThrow(offer.id, true)).lineItems ??
+      []
+    ).filter((line) => line.lineType === OfferLineType.PLAN_TEMPLATE && line.customerCloud === true && line.planId);
+
+    if (!lines.length) {
+      return;
+    }
+
+    if (!this.orderPreparation || !this.offerLineItemsRepository) {
+      throw new BadRequestException('Customer cloud accounts are not available');
+    }
+
+    for (const line of lines) {
+      const chosen =
+        (typeof selections[line.id] === 'string' ? selections[line.id].trim() : '') || line.recommendedCloudAccountId;
+
+      if (!chosen) {
+        throw new BadRequestException(`Choose the cloud account for "${line.description}"`);
+      }
+
+      const plan = await this.orderPreparation.planForOfferLine(line.planId!);
+      const accountId = await this.orderPreparation.assertRecommendedCloudAccount(offer.userId, plan, chosen);
+
+      await this.offerLineItemsRepository.update(line.id, {
+        effectiveConfigSnapshot: {
+          ...(line.effectiveConfigSnapshot ?? {}),
+          [CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY]: accountId,
+        },
+      });
+    }
+  }
+
   constructor(
     private readonly offersRepository: OffersRepository,
     private readonly customerProfilesService: CustomerProfilesService,
@@ -66,6 +112,8 @@ export class OfferResponseService {
     private readonly billingSearchIndexService: BillingSearchIndexService,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly customerReferencesService?: CustomerReferencesService,
+    @Optional() private readonly orderPreparation?: SubscriptionOrderPreparationService,
+    @Optional() private readonly offerLineItemsRepository?: OfferLineItemsRepository,
   ) {}
 
   async accept(offer: OfferEntity, actor: OfferResponseActor, options: OfferAcceptOptions = {}): Promise<OfferEntity> {
@@ -91,6 +139,9 @@ export class OfferResponseService {
     if ((offer.customerReferenceRequired || profile?.orderReferenceRequired) && !references.customerOrderReference) {
       throw new BadRequestException('An order reference (your purchase order number) is required to accept this offer');
     }
+
+    // Customer cloud lines: the customer's account choice is checked and frozen before the acceptance is recorded.
+    await this.applyCloudAccountSelections(offer, options.cloudAccountSelections ?? {});
 
     if (
       !(await this.offersRepository.claimResponse(offer.id, {

@@ -1,4 +1,8 @@
 import {
+  buildStrictProviderDefaults,
+  CustomerCloudCredentialsMissingError,
+  getProvisioningCredentials,
+  requireProviderApiToken,
   getProviderEnvDefaultFieldKeys,
   maskProviderDefaultsForResponse,
   resolveProviderApiToken,
@@ -68,6 +72,50 @@ describe('provider-env-defaults.utils', () => {
 
       expect(masked).toEqual({ providerDefaultsConfigured: { HETZNER_API_TOKEN: true } });
       expect(masked).not.toHaveProperty('HETZNER_API_TOKEN');
+    });
+  });
+
+  describe('strict (customer cloud) credentials', () => {
+    it('never resolves the platform env token for strict defaults', () => {
+      process.env.HETZNER_API_TOKEN = 'platform';
+
+      expect(resolveProviderApiToken('hetzner', buildStrictProviderDefaults({}))).toBeUndefined();
+      expect(resolveProviderApiToken('hetzner', buildStrictProviderDefaults({ HETZNER_API_TOKEN: ' c ' }))).toBe('c');
+    });
+
+    it('drops prototype keys from stored credentials', () => {
+      const defaults = buildStrictProviderDefaults(
+        JSON.parse('{"__proto__":{"polluted":"x"},"constructor":"y","HETZNER_API_TOKEN":"c"}') as Record<
+          string,
+          string
+        >,
+      );
+
+      expect(defaults).toEqual({ HETZNER_API_TOKEN: 'c', __decabillCustomerCloudCredentials: 'true' });
+      expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+    });
+
+    it('throws instead of returning empty strict credentials', () => {
+      process.env.HETZNER_API_TOKEN = 'platform';
+
+      expect(() => getProvisioningCredentials('hetzner', buildStrictProviderDefaults({}))).toThrow(
+        CustomerCloudCredentialsMissingError,
+      );
+      expect(getProvisioningCredentials('hetzner', buildStrictProviderDefaults({ HETZNER_API_TOKEN: 'c' }))).toEqual({
+        apiToken: 'c',
+        strict: true,
+        values: { HETZNER_API_TOKEN: 'c' },
+      });
+    });
+
+    it('lets provider modules fall back only for platform credentials', () => {
+      expect(requireProviderApiToken(undefined)).toBeUndefined();
+      expect(requireProviderApiToken({})).toBeUndefined();
+      expect(requireProviderApiToken({ apiToken: 't' })).toBe('t');
+      expect(() => requireProviderApiToken({ strict: true })).toThrow(CustomerCloudCredentialsMissingError);
+      expect(() => requireProviderApiToken({ strict: true, apiToken: '  ' })).toThrow(
+        CustomerCloudCredentialsMissingError,
+      );
     });
   });
 });

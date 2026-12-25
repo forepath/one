@@ -2423,6 +2423,27 @@
       <trans-unit id="featureDecabillCloud-infraStorePoint4" datatype="html">
         <source>Templates come from your own Git repository and are verified by signature before anything runs</source>
       </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocBadge" datatype="html">
+        <source>Customer cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocTitle" datatype="html">
+        <source>Services in your customers' own cloud accounts</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocLead" datatype="html">
+        <source>Your customers connect their own Hetzner or DigitalOcean account and you run and bill managed services in it.</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint1" datatype="html">
+        <source>Per plan: platform infrastructure only, the customer's choice or always the customer's cloud</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint2" datatype="html">
+        <source>Own prices for plans, add-ons and usage meters in every currency, or the standard prices</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint3" datatype="html">
+        <source>Credentials are verified, encrypted and never shown again, several accounts per customer</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint4" datatype="html">
+        <source>Provisioning, monitoring, updates and removal run with the customer's account only</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

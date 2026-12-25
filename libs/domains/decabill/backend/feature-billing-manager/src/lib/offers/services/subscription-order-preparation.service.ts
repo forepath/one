@@ -1,6 +1,21 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
+import {
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  CustomerCloudAccountMode,
+  type SubscriptionPriceVariant,
+  normalizeCustomerCloudAccountMode,
+} from '../../cloud-accounts/constants/customer-cloud.constants';
+import type { CustomerCloudAccountEntity } from '../../cloud-accounts/entities/customer-cloud-account.entity';
+import { CustomerCloudAccountsService } from '../../cloud-accounts/services/customer-cloud-accounts.service';
+import { CustomerCloudCredentialsService } from '../../cloud-accounts/services/customer-cloud-credentials.service';
+import {
+  addonPricingViewFor,
+  ignoresInfrastructureBase,
+  planPricingViewFor,
+  priceVariantOf,
+} from '../../cloud-accounts/utils/customer-cloud-pricing.utils';
 import type { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import type { AddonEntity } from '../../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
@@ -95,6 +110,13 @@ export interface PreparedPlanOrderAvailability {
 export type PreparedPlanOrderContext = PreparedPlanOrderResult & {
   plan: ServicePlanEntity;
   selectedAddons: AddonEntity[];
+  /** Price set of the order (`customer_cloud` when the service runs in the customer's own cloud account). */
+  priceVariant?: SubscriptionPriceVariant;
+  /** Customer cloud account the service runs in (null: platform infrastructure). */
+  customerCloudAccountId?: string | null;
+  /** Plan / addons priced for `priceVariant` (pricing views; never persisted). */
+  pricingPlan?: ServicePlanEntity;
+  pricingAddons?: AddonEntity[];
   sanitizedRequested: Record<string, unknown>;
   periodUnitPriceNet: number;
   availability: PreparedPlanOrderAvailability | null;
@@ -112,6 +134,11 @@ export interface PrepareForUserOptions {
    * get a 400 for a deactivated plan.
    */
   allowInactivePlan?: boolean;
+  /**
+   * Offer lines priced before the customer picked a cloud account: the customer cloud price set applies, the
+   * account is chosen at acceptance (no platform availability check: the service will not run in the platform).
+   */
+  customerCloudPending?: boolean;
 }
 
 @Injectable()
@@ -134,6 +161,8 @@ export class SubscriptionOrderPreparationService {
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
+    @Optional() private readonly cloudAccounts?: CustomerCloudAccountsService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   /**
@@ -163,7 +192,7 @@ export class SubscriptionOrderPreparationService {
       throw new BadRequestException(`Plan prices in ${code} are not available`);
     }
 
-    const plan = prepared.plan;
+    const plan = prepared.pricingPlan ?? prepared.plan;
     const eurBase = await resolveSubscriptionBillingBaseOverride(
       [{ configSnapshot: prepared.effectiveConfig, serviceType: plan.serviceType ?? undefined }],
       this.providerServerTypesService,
@@ -171,7 +200,7 @@ export class SubscriptionOrderPreparationService {
     const planNet = await this.subscriptionCurrencyPricing.planPeriodNet({ currency: code, plan, eurBase });
     const addonLines: Array<{ addonId: string; name: string; periodPrice: number }> = [];
 
-    for (const addon of prepared.selectedAddons) {
+    for (const addon of prepared.pricingAddons ?? prepared.selectedAddons) {
       addonLines.push({
         addonId: addon.id,
         name: addon.name,
@@ -216,6 +245,55 @@ export class SubscriptionOrderPreparationService {
     };
   }
 
+  /** The plan of an offer line (inactive plans included). */
+  async planForOfferLine(planId: string): Promise<ServicePlanEntity> {
+    return await this.servicePlansRepository.findByIdOrThrow(planId);
+  }
+
+  /** Customer cloud account mode of a plan (offer lines decide their price set from it). */
+  async customerCloudModeOf(planId: string): Promise<CustomerCloudAccountMode> {
+    return normalizeCustomerCloudAccountMode(
+      (await this.servicePlansRepository.findByIdOrThrow(planId)).customerCloudAccountMode,
+    );
+  }
+
+  /**
+   * Validates the account an employee recommends for a customer cloud offer line (one of the customer's valid, active
+   * accounts of the plan's service type and providers). Null clears.
+   */
+  async assertRecommendedCloudAccount(
+    userId: string,
+    plan: ServicePlanEntity,
+    accountId: string | null | undefined,
+  ): Promise<string | null> {
+    if (!accountId) {
+      return null;
+    }
+
+    if (!this.cloudAccounts || !plan.serviceTypeId) {
+      throw new BadRequestException('Customer cloud accounts are not available');
+    }
+
+    const serviceType = await this.serviceTypesRepository.findByIdOrThrow(plan.serviceTypeId);
+
+    return (
+      await this.cloudAccounts.resolveForOrder({
+        userId,
+        accountId,
+        serviceTypeId: serviceType.id,
+        allowedProviders: resolvePlanAllowedProviders(plan, serviceType),
+      })
+    ).id;
+  }
+
+  private requireCloudCredentials(): CustomerCloudCredentialsService {
+    if (!this.cloudCredentials) {
+      throw new BadRequestException('Customer cloud accounts are not available');
+    }
+
+    return this.cloudCredentials;
+  }
+
   async prepareForUser(
     userId: string,
     dto: CreateSubscriptionDto,
@@ -240,7 +318,14 @@ export class SubscriptionOrderPreparationService {
       return this.prepareBillingOnlyPlan(userId, plan, dto, options?.lineDescription);
     }
 
-    return this.prepareServiceTypePlan(userId, plan, dto, throwOnUnavailable, options?.lineDescription);
+    return this.prepareServiceTypePlan(
+      userId,
+      plan,
+      dto,
+      throwOnUnavailable,
+      options?.lineDescription,
+      options?.customerCloudPending === true,
+    );
   }
 
   private async prepareBillingOnlyPlan(
@@ -315,6 +400,7 @@ export class SubscriptionOrderPreparationService {
     dto: CreateSubscriptionDto,
     throwOnUnavailable: boolean,
     lineDescription?: string,
+    customerCloudPending = false,
   ): Promise<PreparedPlanOrderContext> {
     const serviceType = await this.serviceTypesRepository.findByIdOrThrow(plan.serviceTypeId!);
     // Server-authoritative: plan-mandatory addons and mandatory child addons (of selected addons and of the
@@ -365,6 +451,42 @@ export class SubscriptionOrderPreparationService {
     sanitizedRequested = allowCustomerOsImageSelection
       ? sanitizedRequested
       : stripOsImageFromRequestedConfig(sanitizedRequested);
+
+    // Customer cloud account (server-authoritative): prohibited plans drop it, required plans need one; the account
+    // must belong to the customer, be valid and active, cover the service type and use a provider of the plan.
+    const customerCloudMode = normalizeCustomerCloudAccountMode(plan.customerCloudAccountMode);
+    const requestedAccountId =
+      typeof sanitizedRequested[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY] === 'string'
+        ? (sanitizedRequested[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY] as string).trim()
+        : '';
+
+    sanitizedRequested = { ...sanitizedRequested };
+    delete sanitizedRequested[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY];
+
+    let customerCloudAccount: CustomerCloudAccountEntity | null = null;
+
+    if (customerCloudMode !== CustomerCloudAccountMode.PROHIBITED && requestedAccountId) {
+      if (!this.cloudAccounts) {
+        throw new BadRequestException('Customer cloud accounts are not available');
+      }
+
+      customerCloudAccount = await this.cloudAccounts.resolveForOrder({
+        userId,
+        accountId: requestedAccountId,
+        serviceTypeId: serviceType.id,
+        allowedProviders: resolvePlanAllowedProviders(plan, serviceType),
+      });
+
+      // The account decides the provider (a plan with provider selection offers it; a pinned plan must match).
+      if (allowCustomerProviderSelection) {
+        sanitizedRequested['provider'] = customerCloudAccount.providerId;
+      }
+    } else if (customerCloudMode === CustomerCloudAccountMode.REQUIRED && !customerCloudPending) {
+      throw new BadRequestException('This plan runs in your own cloud account: choose one of your cloud accounts');
+    }
+
+    const pendingCustomerCloud =
+      customerCloudPending && !customerCloudAccount && customerCloudMode !== CustomerCloudAccountMode.PROHIBITED;
     const baseConfig = plan.providerConfigDefaults ?? {};
     const effectiveConfig: Record<string, unknown> = {
       ...(baseConfig || {}),
@@ -407,6 +529,19 @@ export class SubscriptionOrderPreparationService {
 
     if (provider) {
       effectiveConfig.provider = provider;
+    }
+
+    if (customerCloudAccount) {
+      if (provider !== customerCloudAccount.providerId) {
+        throw new BadRequestException('The selected cloud account uses a provider this plan does not offer');
+      }
+
+      effectiveConfig[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY] = customerCloudAccount.id;
+
+      // Plan defaults may reference resources of the platform account (e.g. a Hetzner firewall): not in the customer's.
+      for (const key of this.providerRegistry.getProvider(provider)?.accountScopedConfigKeys ?? []) {
+        delete effectiveConfig[key];
+      }
     }
 
     if (this.providerCatalogDispatchService.requiresProvisioning(provider ?? undefined)) {
@@ -480,7 +615,13 @@ export class SubscriptionOrderPreparationService {
       effectiveConfig.env = resolvedCustomEnv;
     }
 
-    const providerDefaults = normalizeStoredProviderDefaults(serviceType.providerDefaults);
+    // Catalog and availability of the order: the customer's own account (strict) or the platform defaults.
+    const providerDefaults = customerCloudAccount
+      ? this.requireCloudCredentials().providerDefaultsOfAccount(customerCloudAccount)
+      : normalizeStoredProviderDefaults(serviceType.providerDefaults);
+    const priceVariant = priceVariantOf(customerCloudAccount != null || pendingCustomerCloud);
+    const pricingPlan = planPricingViewFor(plan, priceVariant);
+    const pricingAddons = selectedAddons.map((addon) => addonPricingViewFor(addon, priceVariant));
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider) && this.osImageSelection) {
       const resolvedOsImage = await this.osImageSelection.resolveOrderOsImage({
@@ -506,12 +647,12 @@ export class SubscriptionOrderPreparationService {
     let availabilityCheckedAt: Date | null = null;
     let availability: PreparedPlanOrderAvailability | null = null;
 
-    if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
+    if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider) && !pendingCustomerCloud) {
       const region = resolveProvisioningRegion(effectiveConfig, provider);
       const serverType =
         (effectiveConfig.serverType as string | undefined) ?? (provider === 'digital-ocean' ? 's-1vcpu-1gb' : 'cx11');
 
-      if (allowCustomerServerTypeSelection) {
+      if (allowCustomerServerTypeSelection && !ignoresInfrastructureBase(pricingPlan)) {
         const billingBasePrice = await resolveServerTypePriceMonthly(
           this.providerServerTypesService,
           provider,
@@ -561,9 +702,9 @@ export class SubscriptionOrderPreparationService {
         typeof requestedServerType === 'string' && requestedServerType.trim() ? requestedServerType.trim() : '';
     }
 
-    let planPricing = this.pricingService.calculate(plan);
+    let planPricing = this.pricingService.calculate(pricingPlan);
 
-    if (serverTypeId && plan.serviceTypeId) {
+    if (serverTypeId && plan.serviceTypeId && !ignoresInfrastructureBase(pricingPlan)) {
       const priceMonthly = await resolveServerTypePriceMonthly(
         this.providerServerTypesService,
         provider,
@@ -572,18 +713,17 @@ export class SubscriptionOrderPreparationService {
       );
 
       if (priceMonthly != null) {
-        planPricing = this.pricingService.calculate(plan, priceMonthly);
+        planPricing = this.pricingService.calculate(pricingPlan, priceMonthly);
       }
     }
 
-    const addonLines = selectedAddons.map((addon) => ({
+    const addonLines = pricingAddons.map((addon) => ({
       addonId: addon.id,
       name: addon.name,
       periodPrice: convertAddonPriceToPlanPeriod(addon, plan),
     }));
     const addonsTotal =
-      Math.round(selectedAddons.reduce((sum, addon) => sum + convertAddonPriceToPlanPeriod(addon, plan), 0) * 100) /
-      100;
+      Math.round(pricingAddons.reduce((sum, addon) => sum + convertAddonPriceToPlanPeriod(addon, plan), 0) * 100) / 100;
     const grandTotal = Math.round((planPricing.totalPrice + addonsTotal) * 100) / 100;
     const taxed = enrichPricingWithTax(
       { ...planPricing, totalPrice: grandTotal },
@@ -592,7 +732,7 @@ export class SubscriptionOrderPreparationService {
       computeOptions,
     );
     const periodTotalPrice = await resolvePeriodTotalPrice(
-      plan,
+      pricingPlan,
       this.pricingService,
       this.taxCalculationService,
       this.providerServerTypesService,
@@ -619,6 +759,7 @@ export class SubscriptionOrderPreparationService {
         totalGross: taxed.totalGross,
         taxRate: taxed.taxRate,
         taxCategory,
+        priceVariant,
       },
       planName: plan.name,
       unitLabel: resolvePlanUnitLabel(plan),
@@ -631,6 +772,10 @@ export class SubscriptionOrderPreparationService {
       periodUnitPriceNet: grandTotal,
       availability,
       billingOnly: false,
+      priceVariant,
+      customerCloudAccountId: customerCloudAccount?.id ?? null,
+      pricingPlan,
+      pricingAddons,
     };
   }
 }

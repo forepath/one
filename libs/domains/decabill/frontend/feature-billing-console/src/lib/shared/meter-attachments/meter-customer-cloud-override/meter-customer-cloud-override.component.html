@@ -1,0 +1,62 @@
+<div class="mt-3" [attr.data-testid]="idPrefix() + '-customer-cloud'">
+  <div class="small fw-semibold" i18n="@@featureMeterAttachments-customerCloudTitle">Customer cloud accounts</div>
+  @if (providerMeter()) {
+    <div class="form-text mt-0 mb-2" i18n="@@featureMeterAttachments-customerCloudProviderHint">
+      Not charged by default: the customer pays this usage to their provider. Set a unit price to charge it anyway.
+    </div>
+  } @else {
+    <div class="form-text mt-0 mb-2" i18n="@@featureMeterAttachments-customerCloudHint">
+      Prices on services in the customer's own cloud account. Empty fields keep the standard values.
+    </div>
+  }
+  <div class="row g-2">
+    <div class="col-12 col-sm-6">
+      <fpc-form-field
+        [forId]="idPrefix() + 'UnitPrice'"
+        i18n-label="@@featureMeterAttachments-customerCloudUnitPrice"
+        label="Unit price (net)"
+      >
+        <fpc-input-group>
+          <fpc-form-control
+            inputType="number"
+            min="0"
+            step="0.0001"
+            [controlId]="idPrefix() + 'UnitPrice'"
+            [value]="value('ccPrice')"
+            (valueChange)="set('ccPrice', $event)"
+            [disabled]="disabled()"
+          />
+          <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+        </fpc-input-group>
+      </fpc-form-field>
+    </div>
+    <div class="col-12 col-sm-6">
+      <fpc-form-field
+        [forId]="idPrefix() + 'IncludedUsage'"
+        i18n-label="@@featureMeterAttachments-customerCloudIncludedUsage"
+        label="Included usage"
+      >
+        <fpc-form-control
+          inputType="number"
+          min="0"
+          step="1"
+          [controlId]="idPrefix() + 'IncludedUsage'"
+          [value]="value('ccIncluded')"
+          (valueChange)="set('ccIncluded', $event)"
+          [disabled]="disabled()"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  @if (value('ccPrice').trim()) {
+    <framework-catalog-currency-prices
+      class="d-block mt-2"
+      [targetType]="targetType()"
+      [idPrefix]="idPrefix() + 'Prices'"
+      [eurAmount]="value('ccPrice')"
+      [rows]="rows()"
+      (rowsChange)="setRows($event)"
+      [disabled]="disabled()"
+    />
+  }
+</div>

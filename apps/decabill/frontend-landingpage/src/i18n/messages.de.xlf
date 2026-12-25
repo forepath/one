@@ -3246,6 +3246,34 @@
         <source>Templates come from your own Git repository and are verified by signature before anything runs</source>
         <target>Vorlagen kommen aus Ihrem eigenen Git-Repository und werden per Signatur geprüft, bevor etwas ausgeführt wird</target>
       </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocBadge" datatype="html">
+        <source>Customer cloud accounts</source>
+        <target>Kunden-Cloud-Konten</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocTitle" datatype="html">
+        <source>Services in your customers' own cloud accounts</source>
+        <target>Dienste in den eigenen Cloud-Konten Ihrer Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocLead" datatype="html">
+        <source>Your customers connect their own Hetzner or DigitalOcean account and you run and bill managed services in it.</source>
+        <target>Ihre Kunden verbinden ihr eigenes Hetzner- oder DigitalOcean-Konto, und Sie betreiben und berechnen darin verwaltete Dienste.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint1" datatype="html">
+        <source>Per plan: platform infrastructure only, the customer's choice or always the customer's cloud</source>
+        <target>Je Tarif: nur Plattform-Infrastruktur, Wahl des Kunden oder immer die Cloud des Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint2" datatype="html">
+        <source>Own prices for plans, add-ons and usage meters in every currency, or the standard prices</source>
+        <target>Eigene Preise für Tarife, Add-ons und Verbrauchszähler in jeder Währung oder die Standardpreise</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint3" datatype="html">
+        <source>Credentials are verified, encrypted and never shown again, several accounts per customer</source>
+        <target>Zugangsdaten werden geprüft, verschlüsselt und nie wieder angezeigt, mehrere Konten pro Kunde</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraByocPoint4" datatype="html">
+        <source>Provisioning, monitoring, updates and removal run with the customer's account only</source>
+        <target>Bereitstellung, Überwachung, Updates und Entfernung laufen nur mit dem Konto des Kunden</target>
+      </trans-unit>
   </body>
   </file>
 </xliff>

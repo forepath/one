@@ -67,3 +67,7 @@ Ist EUR ausgewählt, zeigen die Seiten genau die bisherigen EUR-Preise. Siehe [S
 - [Buchhaltung](./accounting.md) – Fremdwährung, Wechselkurse, eine Währung pro Buchführungskreis
 - [Kostenrechnung](./cost-accounting.md) – Währungen im Kostenstellenbuch
 - [Umgebungskonfiguration](../deployment/environment-configuration.md) – `BILLING_DEFAULT_CURRENCY`, `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`, `BILLING_ACCOUNTING_FX_*`
+
+## Kunden-Cloud-Preise
+
+Das Kunden-Cloud-Preisset (Dienste im eigenen Cloud-Konto des Kunden) hat eigene explizite Preise je Währung an den `*_customer_cloud`-Katalogzielen und folgt denselben Regeln (expliziter Preis, sonst EUR zum EZB-Kurs, am Abonnement eingefroren). Siehe [Kunden-Cloud-Konten](./customer-cloud-accounts.md).

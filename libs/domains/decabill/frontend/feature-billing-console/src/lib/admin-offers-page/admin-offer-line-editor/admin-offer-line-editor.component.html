@@ -300,6 +300,44 @@
             [(selectedCode)]="line.promotionCode"
           />
         </fpc-form-field>
+        @if (lineCloudMode(line) !== 'prohibited') {
+          <div class="mb-3" [attr.data-testid]="prefix + 'LineCustomerCloud' + i">
+            <fpc-form-check
+              [checkId]="prefix + 'LineCustomerCloud' + i"
+              [name]="prefix + 'LineCustomerCloud' + i"
+              [ngModel]="lineRunsInCustomerCloud(line)"
+              (ngModelChange)="onLineCustomerCloudChange(line, $event, i)"
+              [disabled]="lineCloudMode(line) === 'required'"
+              i18n-label="@@featureAdminOffers-customerCloudLine"
+              label="Runs in the customer's cloud account"
+            />
+            <div class="form-text" i18n="@@featureAdminOffers-customerCloudLineHelp">
+              Customer cloud prices apply. The customer chooses one of their cloud accounts when accepting the offer.
+            </div>
+          </div>
+          @if (lineRunsInCustomerCloud(line)) {
+            <fpc-form-field
+              [forId]="prefix + 'LineRecommendedAccount' + i"
+              i18n-label="@@featureAdminOffers-customerCloudRecommended"
+              label="Recommended cloud account (optional)"
+              i18n-hint="@@featureAdminOffers-customerCloudRecommendedHelp"
+              hint="Preselected for the customer when accepting; they can choose another account."
+            >
+              <fpc-form-control
+                controlType="select"
+                [controlId]="prefix + 'LineRecommendedAccount' + i"
+                [name]="prefix + 'LineRecommendedAccount' + i"
+                [ngModel]="line.recommendedCloudAccountId ?? ''"
+                (ngModelChange)="line.recommendedCloudAccountId = $event || null"
+              >
+                <option value="" i18n="@@featureAdminOffers-customerCloudNoRecommendation">No recommendation</option>
+                @for (account of lineCloudAccountChoices(line); track account.id) {
+                  <option [value]="account.id">{{ account.name }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          }
+        }
         @if (line.planId.trim()) {
           <framework-plan-order-configurator
             [prefix]="prefix"

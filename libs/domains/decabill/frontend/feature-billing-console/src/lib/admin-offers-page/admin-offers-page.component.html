@@ -450,6 +450,14 @@
       [(value)]="acceptReferences"
       [(file)]="acceptDocument"
     />
+    <framework-offer-cloud-account-choices
+      prefix="adminOfferAccept"
+      mode="admin"
+      [userId]="offer.userId"
+      [lines]="acceptLines()"
+      [disabled]="acceptUploading()"
+      [(selections)]="acceptCloudSelections"
+    />
   }
 </fpc-confirm-dialog>
 

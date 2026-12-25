@@ -17,6 +17,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import {
+  CUSTOMER_CLOUD_PRICING_MODES,
+  CustomerCloudPricingMode,
+} from '../cloud-accounts/constants/customer-cloud.constants';
 import type { AddonImplementationType } from '../entities/addon.entity';
 import { BillingIntervalType, RECURRING_BILLING_INTERVAL_TYPES } from '../entities/service-plan.entity';
 import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
@@ -133,4 +137,22 @@ export class UpdateAddonDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   prices?: CatalogPriceInputDto[];
+
+  /** Price set on customer cloud subscriptions: `standard` (same price, default) or `custom`. */
+  @IsOptional()
+  @IsIn(CUSTOMER_CLOUD_PRICING_MODES, { message: 'customerCloudPricingMode must be standard or custom' })
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+
+  /** Custom customer cloud pricing: base price in the addon's base currency. */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsNumberString({}, { message: 'Customer cloud base price must be a numeric string' })
+  customerCloudBasePrice?: string | null;
+
+  /** Explicit customer cloud base prices in currencies other than EUR; replaces all of them when sent. */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  customerCloudPrices?: CatalogPriceInputDto[];
 }

@@ -8,6 +8,10 @@ import {
   Optional,
 } from '@nestjs/common';
 
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import {
   SubscriptionItemDetailResponseDto,
@@ -17,7 +21,7 @@ import {
   type ServiceDetailTabDto,
 } from '../dto/subscription-item-response.dto';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
-import { ProvisioningStatus } from '../entities/subscription-item.entity';
+import { ProvisioningStatus, type SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
 import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
@@ -27,7 +31,6 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { ServerInfo } from '../utils/provisioning.utils';
 import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
@@ -82,6 +85,7 @@ export class SubscriptionItemServerService {
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
     @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   /** Stack lookup for item responses; display names follow the tenant's integrated script names. */
@@ -242,39 +246,24 @@ export class SubscriptionItemServerService {
 
   async startServer(subscriptionId: string, itemId: string, userId: string): Promise<void> {
     const item = await this.resolveItemForAction(subscriptionId, itemId, userId);
-    const credentials = getProvisioningCredentials(item.serviceType!.provider!, item.serviceType!.providerDefaults);
 
-    await this.provisioningDispatchService.startServer(
-      item.serviceType!.provider!,
-      item.providerReference!,
-      credentials,
-    );
+    await this.runPowerAction(item, 'start');
 
     this.billingNotificationPublisher.publish('subscription.service.started', { subscriptionId, itemId }, userId);
   }
 
   async stopServer(subscriptionId: string, itemId: string, userId: string): Promise<void> {
     const item = await this.resolveItemForAction(subscriptionId, itemId, userId);
-    const credentials = getProvisioningCredentials(item.serviceType!.provider!, item.serviceType!.providerDefaults);
 
-    await this.provisioningDispatchService.stopServer(
-      item.serviceType!.provider!,
-      item.providerReference!,
-      credentials,
-    );
+    await this.runPowerAction(item, 'stop');
 
     this.billingNotificationPublisher.publish('subscription.service.stopped', { subscriptionId, itemId }, userId);
   }
 
   async restartServer(subscriptionId: string, itemId: string, userId: string): Promise<void> {
     const item = await this.resolveItemForAction(subscriptionId, itemId, userId);
-    const credentials = getProvisioningCredentials(item.serviceType!.provider!, item.serviceType!.providerDefaults);
 
-    await this.provisioningDispatchService.restartServer(
-      item.serviceType!.provider!,
-      item.providerReference!,
-      credentials,
-    );
+    await this.runPowerAction(item, 'restart');
 
     this.billingNotificationPublisher.publish('subscription.service.restarted', { subscriptionId, itemId }, userId);
   }
@@ -282,11 +271,7 @@ export class SubscriptionItemServerService {
   async startServerAsAdmin(subscriptionId: string, itemId: string, _adminUserId: string): Promise<void> {
     const { item, ownerUserId } = await this.resolveItemForAdminAction(subscriptionId, itemId);
 
-    await this.provisioningDispatchService.startServer(
-      item.serviceType!.provider!,
-      item.providerReference!,
-      getProvisioningCredentials(item.serviceType!.provider!, item.serviceType!.providerDefaults),
-    );
+    await this.runPowerAction(item, 'start');
 
     this.billingNotificationPublisher.publish('subscription.service.started', { subscriptionId, itemId }, ownerUserId);
   }
@@ -294,11 +279,7 @@ export class SubscriptionItemServerService {
   async stopServerAsAdmin(subscriptionId: string, itemId: string, _adminUserId: string): Promise<void> {
     const { item, ownerUserId } = await this.resolveItemForAdminAction(subscriptionId, itemId);
 
-    await this.provisioningDispatchService.stopServer(
-      item.serviceType!.provider!,
-      item.providerReference!,
-      getProvisioningCredentials(item.serviceType!.provider!, item.serviceType!.providerDefaults),
-    );
+    await this.runPowerAction(item, 'stop');
 
     this.billingNotificationPublisher.publish('subscription.service.stopped', { subscriptionId, itemId }, ownerUserId);
   }
@@ -306,17 +287,35 @@ export class SubscriptionItemServerService {
   async restartServerAsAdmin(subscriptionId: string, itemId: string, _adminUserId: string): Promise<void> {
     const { item, ownerUserId } = await this.resolveItemForAdminAction(subscriptionId, itemId);
 
-    await this.provisioningDispatchService.restartServer(
-      item.serviceType!.provider!,
-      item.providerReference!,
-      getProvisioningCredentials(item.serviceType!.provider!, item.serviceType!.providerDefaults),
-    );
+    await this.runPowerAction(item, 'restart');
 
     this.billingNotificationPublisher.publish(
       'subscription.service.restarted',
       { subscriptionId, itemId },
       ownerUserId,
     );
+  }
+
+  /**
+   * Power action on the item's server with the item's own provider (customer choice, not the service type primary) and
+   * credentials (customer cloud account or platform defaults).
+   */
+  private async runPowerAction(item: SubscriptionItemEntity, action: 'start' | 'stop' | 'restart'): Promise<void> {
+    const provider = resolveItemProvider(item);
+
+    if (!provider || !item.providerReference) {
+      throw new BadRequestException('Service has no provisioned server');
+    }
+
+    const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
+
+    if (action === 'start') {
+      await this.provisioningDispatchService.startServer(provider, item.providerReference, credentials);
+    } else if (action === 'stop') {
+      await this.provisioningDispatchService.stopServer(provider, item.providerReference, credentials);
+    } else {
+      await this.provisioningDispatchService.restartServer(provider, item.providerReference, credentials);
+    }
   }
 
   private async buildItemDetail(
@@ -342,6 +341,11 @@ export class SubscriptionItemServerService {
       activeAddons: [],
     };
 
+    if (item.customerCloudAccountId) {
+      response.customerCloudAccountName =
+        (await this.cloudCredentials?.accountOf(item).catch(() => null))?.name ?? null;
+    }
+
     if (options.admin) {
       const itemProvider = resolveItemProvider(item);
 
@@ -349,6 +353,8 @@ export class SubscriptionItemServerService {
         suspensionSource: (item.suspensionSource as 'admin' | 'dunning' | null | undefined) ?? null,
         suspensionReason: item.suspensionReason ?? null,
         suspensionSupported: itemProvider ? this.provisioningDispatchService.supportsSuspension(itemProvider) : false,
+        // Customer cloud services: no manual suspension (automations such as dunning still apply).
+        manualSuspensionAllowed: !item.customerCloudAccountId,
       };
 
       if (this.scriptDeliveryService) {
@@ -527,7 +533,7 @@ export class SubscriptionItemServerService {
       return undefined;
     }
 
-    const credentials = getProvisioningCredentials(provider, item.serviceType?.providerDefaults);
+    const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
     const info = await this.provisioningDispatchService.getServerInfo(provider, item.providerReference, credentials);
 
     if (!info) {

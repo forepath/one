@@ -388,3 +388,10 @@ export interface AppStoreRepositoryDto {
   versions: number;
   installable: number;
 }
+
+/** `GET .../application-store/installations` (admin): optional customer filter (owner of the installations). */
+export class AppInstallationAdminQueryDto {
+  @IsOptional()
+  @IsUUID('4')
+  userId?: string;
+}

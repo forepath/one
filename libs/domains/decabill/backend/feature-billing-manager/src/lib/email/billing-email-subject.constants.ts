@@ -178,6 +178,16 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Addon provisioning failed: ${asString(ctx.addonName)}`,
     addonParams,
   ),
+  'customer-cloud-account-invalid': subject(
+    'email.customerCloudAccountInvalid.subject',
+    (ctx) => `Cloud account credentials rejected: ${asString(ctx.accountName)}`,
+    (ctx) => ({ accountName: asString(ctx.accountName) }),
+  ),
+  'customer-cloud-server-left': subject(
+    'email.customerCloudServerLeft.subject',
+    (ctx) => `Server left in your cloud account: ${asString(ctx.accountName)}`,
+    (ctx) => ({ accountName: asString(ctx.accountName) }),
+  ),
   'addon-teardown-failed': subject(
     'email.addonTeardownFailed.subject',
     (ctx) => `Addon teardown failed: ${asString(ctx.addonName)}`,
@@ -268,6 +278,8 @@ export const BILLING_EMAIL_EVENTS = [
   'addon.provision_failed',
   'addon.teardown_failed',
   'antivirus_threat.detected',
+  'customer_cloud_account.verification_failed',
+  'subscription.service.left_in_customer_cloud',
   'interconnect_peering.accepted',
   'interconnect_peering.revoked',
   'app_installation.failed',

@@ -260,6 +260,9 @@ describe('ServiceTypesPageComponent (data list)', () => {
       unitPriceNet: 0.9,
       includedUsage: null,
       prices: undefined,
+      customerCloudUnitPriceNet: null,
+      customerCloudIncludedUsage: null,
+      customerCloudPrices: undefined,
     });
     expect(facade['updateServiceType']).toHaveBeenCalledWith('s1', expect.objectContaining({ name: 'Provider s1' }));
     // Reloaded after the save: no pending changes, rows collapsed.

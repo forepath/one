@@ -28,6 +28,18 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonDeactivated.subject': 'Addon deactivated: {addonName}',
     'email.addonDeactivated.title': 'Addon deactivated',
     'email.addonDeactivated.body': 'The addon "{addonName}" has been deactivated on your subscription {subscription}.',
+    'email.customerCloudAccountInvalid.subject': 'Cloud account credentials rejected: {accountName}',
+    'email.customerCloudAccountInvalid.title': 'Cloud account credentials rejected',
+    'email.customerCloudAccountInvalid.body':
+      'The credentials of your cloud account "{accountName}" ({providerName}) were rejected by the provider. Services running in this account cannot be managed until the credentials work again.',
+    'email.customerCloudAccountInvalid.action':
+      'Update the credentials under Cloud accounts in the customer portal and verify them.',
+    'email.customerCloudServerLeft.subject': 'Server left in your cloud account: {accountName}',
+    'email.customerCloudServerLeft.title': 'Server left in your cloud account',
+    'email.customerCloudServerLeft.body':
+      'Your subscription {subscription} has ended, but its server could not be deleted in your cloud account "{accountName}" because the credentials were rejected.',
+    'email.customerCloudServerLeft.action':
+      'The server (ID {serverId}) still exists in your cloud account and may cause costs with your provider. Please delete it yourself.',
     'email.addonProvisionFailed.subject': 'Addon provisioning failed: {addonName}',
     'email.addonProvisionFailed.title': 'Addon provisioning failed',
     'email.addonProvisionFailed.body':
@@ -301,6 +313,18 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonDeactivated.subject': 'Add-on deaktiviert: {addonName}',
     'email.addonDeactivated.title': 'Add-on deaktiviert',
     'email.addonDeactivated.body': 'das Add-on „{addonName}“ wurde für Ihr Abonnement {subscription} deaktiviert.',
+    'email.customerCloudAccountInvalid.subject': 'Zugangsdaten des Cloud-Kontos abgelehnt: {accountName}',
+    'email.customerCloudAccountInvalid.title': 'Zugangsdaten des Cloud-Kontos abgelehnt',
+    'email.customerCloudAccountInvalid.body':
+      'die Zugangsdaten Ihres Cloud-Kontos „{accountName}“ ({providerName}) wurden vom Anbieter abgelehnt. Dienste in diesem Konto können erst wieder verwaltet werden, wenn die Zugangsdaten funktionieren.',
+    'email.customerCloudAccountInvalid.action':
+      'Aktualisieren Sie die Zugangsdaten unter Cloud-Konten im Kundenportal und prüfen Sie sie.',
+    'email.customerCloudServerLeft.subject': 'Server in Ihrem Cloud-Konto verblieben: {accountName}',
+    'email.customerCloudServerLeft.title': 'Server in Ihrem Cloud-Konto verblieben',
+    'email.customerCloudServerLeft.body':
+      'Ihr Abonnement {subscription} wurde beendet, sein Server konnte in Ihrem Cloud-Konto „{accountName}“ jedoch nicht gelöscht werden, da die Zugangsdaten abgelehnt wurden.',
+    'email.customerCloudServerLeft.action':
+      'Der Server (ID {serverId}) besteht weiterhin in Ihrem Cloud-Konto und kann bei Ihrem Anbieter Kosten verursachen. Bitte löschen Sie ihn selbst.',
     'email.addonProvisionFailed.subject': 'Bereitstellung des Add-ons fehlgeschlagen: {addonName}',
     'email.addonProvisionFailed.title': 'Bereitstellung des Add-ons fehlgeschlagen',
     'email.addonProvisionFailed.body':

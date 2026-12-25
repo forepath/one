@@ -8,10 +8,12 @@ import { RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
+import { CustomerCloudVerificationError } from '../../cloud-accounts/constants/customer-cloud.constants';
 import type { OsImageDto } from '../../dto/os-image.dto';
 import { ProviderLocationDto } from '../../dto/provider-location.dto';
 import { ServerTypeDto } from '../../dto/server-type.dto';
-import { resolveProviderApiToken } from '../../utils/provider-env-defaults.utils';
+import type { ProviderCredentialsVerification } from '../../services/provider-module-registry.service';
+import { type ProvisioningCredentials, resolveProviderApiToken } from '../../utils/provider-env-defaults.utils';
 import { getOrSetProviderOsImagesCatalog } from '../../utils/provider-os-images-cache.utils';
 
 import { buildHetznerFallbackOsImages, mapHetznerOsImages, type HetznerApiImage } from './hetzner-os-images.utils';
@@ -45,11 +47,59 @@ interface HetznerServerType {
   }>;
 }
 
+function verificationErrorOf(error: AxiosError): CustomerCloudVerificationError {
+  const status = error.response?.status;
+
+  return status === 401 || status === 403
+    ? CustomerCloudVerificationError.REJECTED
+    : CustomerCloudVerificationError.UNREACHABLE;
+}
+
 @Injectable()
 export class HetznerCatalogService {
   private readonly logger = new Logger(HetznerCatalogService.name);
 
   constructor(private readonly redisCache: RedisCacheService) {}
+
+  /**
+   * Customer cloud account credentials: the token must be accepted and allowed to create resources. The write check
+   * posts an empty SSH key (rejected as invalid input by write tokens, forbidden for read-only tokens); nothing is
+   * created.
+   */
+  async verifyCredentials(credentials: ProvisioningCredentials): Promise<ProviderCredentialsVerification> {
+    const token = credentials.apiToken?.trim();
+
+    if (!token) {
+      return { valid: false, error: CustomerCloudVerificationError.MISSING };
+    }
+
+    const headers = { Authorization: `Bearer ${token}` };
+
+    try {
+      await axios.get(`${HETZNER_API_BASE}/servers?per_page=1`, { headers, timeout: 15_000 });
+    } catch (error) {
+      return { valid: false, error: verificationErrorOf(error as AxiosError) };
+    }
+
+    try {
+      await axios.post(`${HETZNER_API_BASE}/ssh_keys`, {}, { headers, timeout: 15_000 });
+    } catch (error) {
+      const status = (error as AxiosError).response?.status;
+
+      if (status === 422 || status === 400) {
+        return { valid: true };
+      }
+
+      if (status === 403) {
+        return { valid: false, error: CustomerCloudVerificationError.READ_ONLY };
+      }
+
+      return { valid: false, error: verificationErrorOf(error as AxiosError) };
+    }
+
+    // An empty key was accepted (never expected): treat as valid write access.
+    return { valid: true };
+  }
 
   async getLocations(providerDefaults?: Record<string, string>): Promise<ProviderLocationDto[]> {
     const apiToken = resolveProviderApiToken(HETZNER_PROVIDER_ID, providerDefaults);

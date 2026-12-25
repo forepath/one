@@ -1,6 +1,13 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { isCustomerCloudVariant } from '../cloud-accounts/constants/customer-cloud.constants';
+import { CustomerCloudAccountsService } from '../cloud-accounts/services/customer-cloud-accounts.service';
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
+import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { PromotionRedemptionContext } from '../constants/promotion.constants';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
@@ -33,7 +40,6 @@ import {
   toCustomerReferencesPayload,
 } from '../utils/customer-reference.utils';
 import { OS_IMAGE_CONFIG_KEY, resolveProvisioningOsImageConfig } from '../utils/os-image.utils';
-import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
@@ -131,6 +137,8 @@ export class SubscriptionService {
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
     @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly cloudAccounts?: CustomerCloudAccountsService,
   ) {}
 
   async createSubscription(
@@ -207,8 +215,11 @@ export class SubscriptionService {
 
       if (shortages.length > 0) {
         const reason = describeShortages(shortages);
+        // A customer's own cloud account is never backordered (the backorder would provision on the platform).
         const backorderable =
           autoBackorder &&
+          !prepared.customerCloudAccountId &&
+          !isCustomerCloudVariant(prepared.priceVariant) &&
           plan.serviceTypeId !== null &&
           !orderOptions.awaitConfirmation &&
           shortages.every((shortage) => shortage.allowBackorders);
@@ -261,7 +272,8 @@ export class SubscriptionService {
     },
   ): Promise<SubscriptionEntity> {
     const customerReferences = pickCustomerReferences(options?.customerReferences);
-    const autoBackorder = options?.autoBackorder ?? false;
+    // A customer's own cloud account has no platform capacity to wait for: never backordered.
+    const autoBackorder = prepared.customerCloudAccountId ? false : (options?.autoBackorder ?? false);
     const awaitConfirmation = options?.awaitConfirmation === true;
     const deliveryAddress = await this.resolveSubscriptionDeliveryAddress(userId, prepared.plan, options);
     const promotionCode = options?.promotionCode;
@@ -302,8 +314,9 @@ export class SubscriptionService {
       throw new BadRequestException(reason);
     }
 
-    const plan = prepared.plan;
-    const selectedAddons = prepared.selectedAddons;
+    // Pricing views of the order's price set (customer cloud prices when the service runs in the customer's account).
+    const plan = prepared.pricingPlan ?? prepared.plan;
+    const selectedAddons = prepared.pricingAddons ?? prepared.selectedAddons;
     const filteredAddonConfigs = prepared.addonConfigs;
     // Priced before anything is written: a missing exchange rate rejects the order (400) without side effects.
     const currencyPricing = await this.prepareCurrencyPricing(
@@ -331,6 +344,7 @@ export class SubscriptionService {
       deliveryAddress,
       ...customerReferences,
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
+      ...(prepared.priceVariant ? { priceVariant: prepared.priceVariant } : {}),
     });
 
     // The order is recorded synchronously with the item left pending; the actual server
@@ -340,6 +354,7 @@ export class SubscriptionService {
       subscriptionId: subscription.id,
       serviceTypeId: plan.serviceTypeId,
       configSnapshot: effectiveConfig,
+      customerCloudAccountId: prepared.customerCloudAccountId ?? null,
     });
 
     const addonRows = await this.addonLifecycleService.createPendingSubscriptionAddons({
@@ -652,7 +667,7 @@ export class SubscriptionService {
 
     let hostname: string | null = null;
     let provisionedServerId: string | undefined;
-    const credentials = getProvisioningCredentials(provider, item.serviceType?.providerDefaults);
+    const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
 
     try {
       hostname = await this.hostnameReservationService.reserveHostname(itemId);
@@ -783,6 +798,9 @@ export class SubscriptionService {
 
       this.logger.log(`Provisioned subscription item ${itemId}`);
     } catch (error) {
+      // Revoked or changed credentials of the customer's own account surface as an invalid account (never throws).
+      void this.cloudAccounts?.reverifyAfterFailure(item.customerCloudAccountId);
+
       if (hostname) {
         try {
           await this.hostnameReservationService.releaseHostname(itemId);
@@ -1149,8 +1167,10 @@ export class SubscriptionService {
     items = [] as Awaited<ReturnType<SubscriptionItemsRepository['findBySubscription']>>,
     serviceType?: { disallowStatutoryWithdrawal: boolean },
     withdrawalResult?: WithdrawalResultDto,
-    plan?: ServicePlanEntity,
+    standardPlan?: ServicePlanEntity,
   ): Promise<SubscriptionResponseDto> {
+    // Prices of customer cloud subscriptions come from the plan's customer cloud price set.
+    const plan = standardPlan ? planPricingViewFor(standardPlan, subscription.priceVariant) : undefined;
     let eligibility: WithdrawalEligibilityDto | undefined;
     let periodTotalPrice: number | undefined;
     const currency = normalizeCurrency(subscription.currency);
@@ -1162,6 +1182,7 @@ export class SubscriptionService {
       periodTotalPrice = await resolvePeriodTotalPriceInCurrency({
         currency,
         plan,
+        priceVariant: subscription.priceVariant,
         items,
         subscriptionCurrencyPricing: this.subscriptionCurrencyPricing,
         providerServerTypesService: this.providerServerTypesService,
@@ -1239,6 +1260,7 @@ export class SubscriptionService {
       withdrawalResult,
       periodTotalPrice,
       currency,
+      priceVariant: subscription.priceVariant ?? 'standard',
       meters: await this.meterBillingService.buildSubscriptionMeterSummaries({
         subscription,
         periodStart: subscription.currentPeriodStart,

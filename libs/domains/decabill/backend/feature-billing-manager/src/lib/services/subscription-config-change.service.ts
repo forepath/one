@@ -1,6 +1,11 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import {
+  CustomerCloudCredentialsService,
+  resolveItemProviderDefaults,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
+import { addonPricingViewFor, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CONFIG_CHANGE_ERROR_CODES, throwConfigChangeBadRequest } from '../constants/config-change-error.constants';
 import type { ConfigChangeErrorCode } from '../constants/config-change-error.constants';
 import type {
@@ -41,7 +46,6 @@ import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { isOsImageCompatible, isValidOsImageId, OS_IMAGE_CONFIG_KEY } from '../utils/os-image.utils';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { assertServerTypeAllowed, normalizeAllowedServerTypes } from '../utils/provider-server-type.utils';
 import {
@@ -118,6 +122,7 @@ export class SubscriptionConfigChangeService {
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   async getEligibility(subscriptionId: string, userId: string): Promise<ConfigChangeEligibilityDto> {
@@ -216,6 +221,7 @@ export class SubscriptionConfigChangeService {
     );
     const latestChange = await this.configChangesRepository.findLatestForSubscription(subscriptionId);
     const itemWithServiceType = items.find((item) => item.serviceType);
+    const provider = itemWithServiceType ? (resolveItemProvider(itemWithServiceType) ?? undefined) : undefined;
 
     return {
       subscription,
@@ -223,8 +229,10 @@ export class SubscriptionConfigChangeService {
       items,
       activeAddons,
       latestChange,
-      provider: itemWithServiceType ? (resolveItemProvider(itemWithServiceType) ?? undefined) : undefined,
-      providerDefaults: normalizeStoredProviderDefaults(itemWithServiceType?.serviceType?.providerDefaults),
+      provider,
+      providerDefaults: itemWithServiceType
+        ? await resolveItemProviderDefaults(this.cloudCredentials, itemWithServiceType, provider)
+        : {},
       currentServerType: this.resolveCurrentServerType(items),
       currentOsImage: this.resolveCurrentOsImage(items),
       provisioning: this.resolveProvisioning(items),
@@ -859,7 +867,9 @@ export class SubscriptionConfigChangeService {
       ? { currency, rate: addonRate.rate, rateDate: addonRate.rateDate }
       : undefined;
 
-    for (const addon of resolved.addonsToAdd) {
+    for (const standardAddon of resolved.addonsToAdd) {
+      const addon = addonPricingViewFor(standardAddon, context.subscription.priceVariant);
+
       addedAddonsNet +=
         currency === DEFAULT_CURRENCY
           ? convertAddonPriceToPlanPeriod(addon, context.plan)
@@ -938,13 +948,15 @@ export class SubscriptionConfigChangeService {
     currency: string,
     eurBase: number | undefined,
   ): Promise<number> {
+    const plan = planPricingViewFor(context.plan, context.subscription.priceVariant);
+
     if (currency === DEFAULT_CURRENCY) {
-      return this.pricingService.calculate(context.plan, eurBase).totalPrice;
+      return this.pricingService.calculate(plan, eurBase).totalPrice;
     }
 
     return await this.requireCurrencyPricing(currency).planPeriodNet({
       currency,
-      plan: context.plan,
+      plan,
       eurBase,
       snapshot: extractSubscriptionCurrencyPricing(context.items),
     });

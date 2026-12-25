@@ -43,6 +43,8 @@ export class BillingOperationsActionSource implements ActionCenterSource {
     T.addonsFailed,
     T.configChangesFailed,
     T.backordersFailed,
+    T.customerCloudAccountsInvalid,
+    T.servicesLeftInCustomerCloud,
     T.subscriptionsConfirmationPending,
     T.articleOrdersConfirmationPending,
     T.withdrawalRequestsPending,
@@ -92,6 +94,27 @@ export class BillingOperationsActionSource implements ActionCenterSource {
          )`,
       ),
       this.backorders(context),
+      // Services in a customer's own cloud account whose credentials the provider rejects (customer must fix them).
+      this.subscriptionRows(
+        { type: T.customerCloudAccountsInvalid, category: 'subscriptions', severity: 'warning' },
+        context,
+        `SELECT it.id, s.id AS subscription_id, s.number, ${PROFILE_DISPLAY_NAME_SQL('cp')} AS customer,
+                ca.name AS label, ca.last_verification_error AS error, ca.updated_at AS at
+           FROM billing_subscription_items it
+           JOIN billing_customer_cloud_accounts ca ON ca.id = it.customer_cloud_account_id
+           JOIN billing_subscriptions s ON s.id = it.subscription_id AND s.status <> 'canceled'`,
+        `ca.status = 'invalid' AND it.provider_reference IS NOT NULL`,
+      ),
+      // Ended services whose server could not be deleted in the customer's cloud (last 30 days).
+      this.subscriptionRows(
+        { type: T.servicesLeftInCustomerCloud, category: 'subscriptions', severity: 'info' },
+        context,
+        `SELECT it.id, s.id AS subscription_id, s.number, ${PROFILE_DISPLAY_NAME_SQL('cp')} AS customer,
+                COALESCE(it.display_name, it.hostname) AS label, NULL AS error, it.left_in_customer_cloud_at AS at
+           FROM billing_subscription_items it
+           JOIN billing_subscriptions s ON s.id = it.subscription_id`,
+        `it.left_in_customer_cloud_at IS NOT NULL AND it.left_in_customer_cloud_at > now() - interval '30 days'`,
+      ),
       this.subscriptionRows(
         { type: T.subscriptionsConfirmationPending, category: 'subscriptions', severity: 'warning' },
         context,

@@ -35,6 +35,8 @@ export class SubscriptionResponseDto {
   periodTotalPrice?: number;
   /** ISO 4217 code the subscription bills in (snapshot of the customer currency at order time; EUR default). */
   currency?: string;
+  /** Price set the subscription bills with: `standard` or `customer_cloud` (runs in the customer's cloud account). */
+  priceVariant?: string;
   meters!: SubscriptionMeterSummaryDto[];
   items!: SubscriptionItemResponseDto[];
   createdAt!: Date;

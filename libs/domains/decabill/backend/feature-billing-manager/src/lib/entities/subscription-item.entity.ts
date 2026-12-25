@@ -63,6 +63,24 @@ export class SubscriptionItemEntity {
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'provider_reference' })
   providerReference?: string | null;
 
+  /**
+   * Customer cloud account the service runs in (null: platform infrastructure). Fixed at order time; all provider
+   * calls of the item use that account's credentials (never the platform account).
+   */
+  @Column({ type: 'uuid', nullable: true, name: 'customer_cloud_account_id' })
+  customerCloudAccountId?: string | null;
+
+  /**
+   * Set when the teardown could not delete the server in the customer's cloud account (invalid credentials after
+   * retries): the subscription ended anyway and the server was left in the customer's cloud.
+   */
+  @Column({ type: 'timestamptz', nullable: true, name: 'left_in_customer_cloud_at' })
+  leftInCustomerCloudAt?: Date | null;
+
+  /** Failed teardown attempts against the customer cloud account (see `CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS`). */
+  @Column({ type: 'int', name: 'customer_cloud_teardown_attempts', default: 0 })
+  customerCloudTeardownAttempts!: number;
+
   /** Single-level subdomain for DNS (e.g. awesome-armadillo-abc12) used for hostname.baseDomain */
   @Column({ type: 'varchar', length: 128, nullable: true, name: 'hostname' })
   hostname?: string;

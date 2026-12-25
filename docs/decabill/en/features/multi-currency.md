@@ -58,6 +58,10 @@ The Decabill, Agenstra and ForePath landing pages share one currency concept (`@
 
 With EUR selected the pages show exactly the EUR prices as before. See [Service types and plans](./service-types-and-plans.md).
 
+## Customer cloud prices
+
+The customer cloud price set (services in the customer's own cloud account) has its own explicit prices per currency on the `*_customer_cloud` catalog targets and follows the same rules (explicit price, else EUR at the ECB rate, frozen on the subscription). See [Customer cloud accounts](./customer-cloud-accounts.md).
+
 ## Related documentation
 
 - [Customer profiles](./customer-profiles.md) - billing currency and its change rule

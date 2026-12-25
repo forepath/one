@@ -21,6 +21,8 @@ export function mapSubscriptionItemToResponse(
     providerReference?: string | null;
     suspendedAt?: Date | null;
     suspensionSource?: string | null;
+    customerCloudAccountId?: string | null;
+    leftInCustomerCloudAt?: Date | null;
   },
   stacks?: Pick<IntegratedStackRegistryService, 'resolve'>,
 ): SubscriptionItemResponseDto {
@@ -52,6 +54,8 @@ export function mapSubscriptionItemToResponse(
     suspendedAt: item.suspendedAt ? new Date(item.suspendedAt).toISOString() : null,
     // Customers see the cause only; the admin's reason text stays internal.
     suspensionCause: item.suspendedAt ? (item.suspensionSource === 'dunning' ? 'payment' : 'administrative') : null,
+    customerCloudAccountId: item.customerCloudAccountId ?? null,
+    leftInCustomerCloudAt: item.leftInCustomerCloudAt ? new Date(item.leftInCustomerCloudAt).toISOString() : null,
   };
 }
 

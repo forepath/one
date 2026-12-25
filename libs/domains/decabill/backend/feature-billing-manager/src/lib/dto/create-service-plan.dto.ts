@@ -19,6 +19,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import {
+  CUSTOMER_CLOUD_ACCOUNT_MODES,
+  CUSTOMER_CLOUD_PRICING_MODES,
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+} from '../cloud-accounts/constants/customer-cloud.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { ORDER_HANDLINGS, OrderHandling } from '../shop/constants/shop.constants';
@@ -150,6 +156,42 @@ export class CreateServicePlanDto extends DocumentTermsInputDto {
   @IsArray({ message: 'allowedProviders must be an array' })
   @IsString({ each: true, message: 'Each allowed provider must be a string' })
   allowedProviders?: string[];
+
+  /**
+   * Customer cloud accounts (services run in the customer's own provider account): `prohibited` (default),
+   * `optional` or `required`.
+   */
+  @IsOptional()
+  @IsIn(CUSTOMER_CLOUD_ACCOUNT_MODES, { message: 'customerCloudAccountMode must be prohibited, optional or required' })
+  customerCloudAccountMode?: CustomerCloudAccountMode;
+
+  /** Price set of customer cloud subscriptions: `standard` (same prices, default) or `custom`. */
+  @IsOptional()
+  @IsIn(CUSTOMER_CLOUD_PRICING_MODES, { message: 'customerCloudPricingMode must be standard or custom' })
+  customerCloudPricingMode?: CustomerCloudPricingMode;
+
+  /** Custom customer cloud pricing: base price in the plan's base currency (never derived from server types). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsNumberString({}, { message: 'Customer cloud base price must be a numeric string' })
+  customerCloudBasePrice?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsNumberString({}, { message: 'Customer cloud margin percent must be a numeric string' })
+  customerCloudMarginPercent?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsNumberString({}, { message: 'Customer cloud margin fixed must be a numeric string' })
+  customerCloudMarginFixed?: string | null;
+
+  /** Explicit customer cloud prices per period (net) in currencies other than EUR; replaces all of them when sent. */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CatalogPriceInputDto)
+  customerCloudPrices?: CatalogPriceInputDto[];
 
   @IsOptional()
   @IsEnum(TaxCategory, { message: 'taxCategory must be standard or reduced' })

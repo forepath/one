@@ -1,7 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import {
+  CustomerCloudCredentialsService,
+  resolveItemCredentials,
+} from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
-import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { ProvisioningServiceType, normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 
@@ -18,6 +21,7 @@ export class SubscriptionItemUpdateJobHandler {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly nodeExecution: NodeExecutionService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   async findProvisionedItemIds(): Promise<string[]> {
@@ -47,7 +51,7 @@ export class SubscriptionItemUpdateJobHandler {
         return;
       }
 
-      const credentials = getProvisioningCredentials(provider, item.serviceType?.providerDefaults);
+      const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
       const serverInfo = await this.provisioningDispatchService.getServerInfo(
         provider,
         item.providerReference,

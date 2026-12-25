@@ -193,6 +193,12 @@ Payloads zu Mahnwesen und Inkasso enthalten nur Kennungen und Beträge, nie Adre
 
 Die Payloads der Events `offer.*`, `invoice.*`, `subscription.*`, `project.*` und `article_order.*` enthalten `customerReferences` (`orderReference`, `orderDate`, `contractReference`, `projectReference`, `buyerReference` oder `null`). Anders als sonstiger Freitext sind Referenzwerte bewusst Teil der Payloads: Eine Bestellnummer ist das Geschäftsmerkmal, über das Integrationen (ERP, Einkauf) Dokumente zuordnen. Siehe [Kundenreferenzen](./customer-references.md).
 
+### Kunden-Cloud-Konten
+
+- `customer_cloud_account.created`, `customer_cloud_account.updated`, `customer_cloud_account.deleted`: eigene Cloud-Anbieter-Konten eines Kunden (`customerCloudAccountId`, `userId`, `name`, `providerId`, `status`, `isActive`, `verificationErrorCode`; nie Zugangsdaten)
+- `customer_cloud_account.verified`, `customer_cloud_account.verification_failed`: Ergebnis einer Prüfung der Zugangsdaten (gleiche Felder)
+- `subscription.service.left_in_customer_cloud`: Der Rückbau konnte den Server im Cloud-Konto des Kunden nicht löschen (`subscriptionId`, `itemId`, `customerCloudAccountId`, `providerReference`)
+
 ### Dokumente und E-Signaturen
 
 - `document.created`, `document.updated`, `document.deleted`: Entwürfe angelegt, geändert oder gelöscht

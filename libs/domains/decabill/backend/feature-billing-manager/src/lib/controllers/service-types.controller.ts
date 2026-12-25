@@ -308,12 +308,10 @@ export class ServiceTypesController {
   ): Promise<AttachedMeterResponseDto> {
     await this.serviceTypesRepository.findByIdOrThrow(id);
 
-    return await this.meterService.attachServiceTypeMeter(
-      id,
-      dto.meterId,
-      dto.unitPriceNet,
-      dto.includedUsage,
-      dto.prices,
+    return await this.meterService.applyCustomerCloudOverride(
+      'service_type',
+      await this.meterService.attachServiceTypeMeter(id, dto.meterId, dto.unitPriceNet, dto.includedUsage, dto.prices),
+      dto,
     );
   }
 
@@ -327,7 +325,11 @@ export class ServiceTypesController {
   ): Promise<AttachedMeterResponseDto> {
     await this.serviceTypesRepository.findByIdOrThrow(id);
 
-    return await this.meterService.updateServiceTypeMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices);
+    return await this.meterService.applyCustomerCloudOverride(
+      'service_type',
+      await this.meterService.updateServiceTypeMeter(id, meterId, dto.unitPriceNet, dto.includedUsage, dto.prices),
+      dto,
+    );
   }
 
   @RequireScopes('catalog:admin')

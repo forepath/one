@@ -398,6 +398,38 @@ export class SubscriptionItemsRepository {
     await this.repository.update({ id: entity.id }, { dnsZoneId, dnsRecordRef });
   }
 
+  /** Records a failed teardown attempt against the item's customer cloud account; returns the new attempt count. */
+  async recordCustomerCloudTeardownFailure(id: string, attempts: number): Promise<void> {
+    const entity = await this.findByIdInTenant(id);
+
+    await this.repository.update({ id: entity.id }, { customerCloudTeardownAttempts: attempts });
+  }
+
+  /** The server could not be deleted in the customer's cloud account: it is left there (subscription ends anyway). */
+  async markLeftInCustomerCloud(id: string, at: Date): Promise<void> {
+    const entity = await this.findByIdInTenant(id);
+
+    await this.repository.update({ id: entity.id }, { leftInCustomerCloudAt: at });
+  }
+
+  /** Items running in a customer cloud account (any lifecycle state) of the current tenant. */
+  async countByCustomerCloudAccount(accountId: string, options: { liveOnly?: boolean } = {}): Promise<number> {
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoin('item.subscription', 'sub')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .where('item.customer_cloud_account_id = :accountId', { accountId })
+      .andWhere('user.tenant_id = :tenantId', { tenantId: getRequiredTenantId() });
+
+    if (options.liveOnly) {
+      qb.andWhere('item.provider_reference IS NOT NULL').andWhere('sub.status <> :canceled', {
+        canceled: SubscriptionStatus.CANCELED,
+      });
+    }
+
+    return await qb.getCount();
+  }
+
   private async findByIdInTenant(id: string): Promise<SubscriptionItemEntity> {
     const entity = await this.repository
       .createQueryBuilder('item')

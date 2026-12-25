@@ -290,6 +290,16 @@ Ein integrierter Stack (`IntegratedStackModule`, hauseigener Contributor oder `D
 
 Die Registry (`IntegratedStackRegistryService`), die Schlüssel-Helfer und die Fabriken der hauseigenen Stacks (`createAgenstraControllerStackModule` und weitere) werden aus `@forepath/decabill/backend` exportiert. Bestellungen, Tarife und Dispatch akzeptieren nur registrierte Stacks: Ein unbekannter oder nicht mehr geladener Stack wird bei der Bestellung mit 400 abgelehnt, lässt sich nicht in einem Tarif speichern und schlägt bei der Bereitstellung geschlossen fehl.
 
+## Kunden-Cloud-Konten
+
+Anbieter-Metadaten können Kunden-Cloud-Konten unterstützen (Kunden betreiben Dienste in ihrem eigenen Anbieter-Konto):
+
+- `supportsCustomerCloudAccounts: true` in den Metadaten (`ProviderDetailDto`) und ein Hook `verifyCredentials(credentials)` am Laufzeitmodul, der die Zugangsdaten ohne Seiteneffekte prüft und `{ valid, error }` meldet (`credentials_rejected`, `credentials_read_only`, `credentials_missing`, `provider_unreachable`).
+- Die Zugangsdatenfelder sind die `envDefaultFields` der Metadaten; `accountScopedConfigKeys` nennt Konfigurationsschlüssel, die auf Ressourcen des Plattform-Kontos verweisen (bei Kunden-Cloud-Diensten entfernt).
+- Hooks erhalten für Kunden-Cloud-Dienste `ProvisioningCredentials` mit `strict: true` und dürfen dann nie auf ihr eigenes Env-Token zurückfallen (`requireProviderApiToken` wirft bei strikten Zugangsdaten ohne Token). Katalog-Hooks erhalten eine Anbietervorgaben-Map ohne Env-Rückfall (`resolveProviderEnvValue`).
+
+Siehe [Kunden-Cloud-Konten](./customer-cloud-accounts.md).
+
 ## Billing-Provider-Metadaten
 
 `DYNAMIC_BILLING_PROVIDER_METADATA` ergänzt `GET /service-types/providers` um Einträge für Dropdowns der Admin-Oberfläche und die Darstellung von Konfigurationsschemas, ohne dass dasselbe Paket die vollständige Bereitstellung implementieren muss.

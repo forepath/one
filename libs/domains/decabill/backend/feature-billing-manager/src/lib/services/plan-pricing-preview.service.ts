@@ -1,6 +1,17 @@
 import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
+import {
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  CustomerCloudAccountMode,
+  type SubscriptionPriceVariant,
+  normalizeCustomerCloudAccountMode,
+} from '../cloud-accounts/constants/customer-cloud.constants';
+import {
+  addonPricingViewFor,
+  planPricingViewFor,
+  priceVariantOf,
+} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import type { PricingPreviewDto } from '../dto/pricing-preview.dto';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -44,13 +55,19 @@ export class PlanPricingPreviewService {
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
   ) {}
 
-  async preview(userId: string, dto: { planId: string } & Pick<PricingPreviewDto, 'requestedConfig' | 'addonIds'>) {
+  async preview(
+    userId: string,
+    dto: { planId: string } & Pick<PricingPreviewDto, 'requestedConfig' | 'addonIds' | 'customerCloud'>,
+  ) {
     const taxContext = await this.invoiceTaxContextService.resolveForUser(userId);
     const computeOptions = {
       taxTreatment: taxContext.treatment,
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
     };
-    const plan = await this.servicePlansRepository.findByIdOrThrow(dto.planId);
+    const standardPlan = await this.servicePlansRepository.findByIdOrThrow(dto.planId);
+    // Customer cloud orders (an account chosen, or a plan that requires one) preview the customer cloud price set.
+    const priceVariant = previewPriceVariant(standardPlan, dto.requestedConfig, dto.customerCloud === true);
+    const plan = planPricingViewFor(standardPlan, priceVariant);
     const taxCategory = resolvePlanTaxCategory(plan);
     const allowCustomerServerTypeSelection = plan.allowCustomerServerTypeSelection === true;
     // Live catalog prices apply only when customers can pick a server type. Fixed-price plans may
@@ -108,7 +125,7 @@ export class PlanPricingPreviewService {
               plan,
             ),
           });
-    const { compatible, incompatible } =
+    const { compatible: standardCompatible, incompatible: standardIncompatible } =
       plan.serviceTypeId == null || !expansion
         ? { compatible: [], incompatible: [] }
         : await this.addonService.resolveOrderAddonSelection(
@@ -118,23 +135,28 @@ export class PlanPricingPreviewService {
             dto.requestedConfig,
             plan,
           );
+    const compatible = standardCompatible.map((addon) => addonPricingViewFor(addon, priceVariant));
+    const incompatible = standardIncompatible.map((addon) => addonPricingViewFor(addon, priceVariant));
 
     // Same runtime guards as the order: required modules must be part of the compatible selection.
-    await this.runtimeGuard?.assertSelectionCanActivate({ addons: compatible, phase: 'order', userId });
+    await this.runtimeGuard?.assertSelectionCanActivate({ addons: standardCompatible, phase: 'order', userId });
     // Prices in the ordering customer's billing currency (explicit, else derived from EUR); EUR stays unchanged.
     const currency = await this.customerCatalogPricing.currencyForUser(userId);
 
     if (currency !== DEFAULT_CURRENCY) {
-      return await this.previewInCurrency(
-        currency,
-        plan,
-        planPricing,
-        basePriceOverride,
-        compatible,
-        incompatible,
-        taxCategory,
-        computeOptions,
-      );
+      return {
+        ...(await this.previewInCurrency(
+          currency,
+          plan,
+          planPricing,
+          basePriceOverride,
+          compatible,
+          incompatible,
+          taxCategory,
+          computeOptions,
+        )),
+        priceVariant,
+      };
     }
 
     const addonLines = [
@@ -169,6 +191,7 @@ export class PlanPricingPreviewService {
       addonsTotal,
       grandTotal,
       currency,
+      priceVariant,
     };
 
     return preview;
@@ -237,4 +260,19 @@ export class PlanPricingPreviewService {
 
     return preview;
   }
+}
+
+/** Price set an order preview uses: customer cloud with a chosen account (or a plan that requires one). */
+export function previewPriceVariant(
+  plan: Pick<ServicePlanEntity, 'customerCloudAccountMode'>,
+  requestedConfig: Record<string, unknown> | null | undefined,
+  customerCloud = false,
+): SubscriptionPriceVariant {
+  const mode = normalizeCustomerCloudAccountMode(plan.customerCloudAccountMode);
+  const accountId = requestedConfig?.[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY];
+  const chosen = customerCloud || (typeof accountId === 'string' && accountId.trim() !== '');
+
+  return priceVariantOf(
+    mode === CustomerCloudAccountMode.REQUIRED || (mode === CustomerCloudAccountMode.OPTIONAL && chosen),
+  );
 }

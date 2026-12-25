@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { AdminBillingService, ServicePlansFacade } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  AdminBillingService,
+  CustomerCloudAccountsService,
+  ServicePlansFacade,
+} from '@forepath/decabill/frontend/data-access-billing-console';
 import { of } from 'rxjs';
 
 import { createEmptyOfferFormLine } from '../admin-offer-form.util';
@@ -19,6 +23,7 @@ describe('AdminOfferLineEditorComponent (article lines)', () => {
           useValue: { getServicePlans$: () => of([]), getServicePlansLoading$: () => of(false) },
         },
         { provide: AdminBillingService, useValue: { previewTax: () => of({ rates: { standard: 19, reduced: 7 } }) } },
+        { provide: CustomerCloudAccountsService, useValue: { adminChoices: jest.fn(() => of([])) } },
       ],
     });
     component = TestBed.runInInjectionContext(() => new AdminOfferLineEditorComponent());
@@ -65,5 +70,44 @@ describe('AdminOfferLineEditorComponent (article lines)', () => {
 
     component.onArticlePicked(line, null);
     expect(line).toEqual(expect.objectContaining({ description: 'Router', unitPriceNet: 49.9, unitLabel: 'pcs' }));
+  });
+
+  it('marks customer cloud plan lines by the plan mode', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ServicePlansFacade,
+          useValue: {
+            getServicePlans$: () =>
+              of([
+                { id: 'opt', serviceTypeId: 'st', customerCloudAccountMode: 'optional' },
+                { id: 'req', serviceTypeId: 'st', customerCloudAccountMode: 'required' },
+                { id: 'none', serviceTypeId: 'st' },
+              ]),
+            getServicePlansLoading$: () => of(false),
+          },
+        },
+        { provide: AdminBillingService, useValue: { previewTax: () => of({ rates: { standard: 19, reduced: 7 } }) } },
+        { provide: CustomerCloudAccountsService, useValue: { adminChoices: jest.fn(() => of([])) } },
+      ],
+    });
+    const editor = TestBed.runInInjectionContext(() => new AdminOfferLineEditorComponent());
+    const line = createEmptyOfferFormLine('plan_template');
+
+    editor.onPlanIdChange(line, 'req');
+    expect(editor.lineCloudMode(line)).toBe('required');
+    expect(editor.lineRunsInCustomerCloud(line)).toBe(true);
+
+    editor.onPlanIdChange(line, 'opt');
+    expect(line.customerCloud).toBe(false);
+    editor.onLineCustomerCloudChange(line, true);
+    line.recommendedCloudAccountId = 'acc-1';
+    expect(editor.lineRunsInCustomerCloud(line)).toBe(true);
+    editor.onLineCustomerCloudChange(line, false);
+    expect(line.recommendedCloudAccountId).toBeNull();
+
+    editor.onPlanIdChange(line, 'none');
+    expect(editor.lineCloudMode(line)).toBe('prohibited');
   });
 });

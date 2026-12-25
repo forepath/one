@@ -198,6 +198,17 @@
           <i class="bi bi-kanban"></i>
           <span class="small" i18n="@@featureContainer-projects">Projects</span>
         </a>
+        <a
+          routerLink="/cloud-accounts"
+          routerLinkActive="active"
+          class="sidebar__item"
+          i18n-title="@@featureContainer-cloudAccountsTitle"
+          title="Cloud accounts"
+          data-testid="sidebar-cloud-accounts"
+        >
+          <i class="bi bi-cloud"></i>
+          <span class="small" i18n="@@featureContainer-cloudAccounts">Cloud accounts</span>
+        </a>
         @for (item of contributorCustomerNavItems; track item.routerLink.join('/')) {
           <a
             [routerLink]="item.routerLink"

@@ -95,6 +95,7 @@ import {
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
+import { canSuspendManually } from '../plan-order-configurator/customer-cloud-order.util';
 import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '../shared/data-list';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { suspendedServiceMessage } from '../shared/service-suspension';
@@ -333,6 +334,11 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly unsuspendLabel = DB_DL_UNSUSPEND;
 
   /** Suspended services reject every customer action (admins keep everything). */
+  readonly leftInCustomerCloudMessage = $localize`:@@featureServiceDetail-customerCloudLeftMessage:The server could not be deleted in your cloud account and was left there. Delete it with your provider to avoid further costs.`;
+
+  /** Admin view: the manual Suspend action (never for services in a customer cloud account). */
+  readonly canSuspendManually = canSuspendManually;
+
   readonly customerLocked = computed(() => !this.isAdminView() && !!this.detail()?.suspended);
   /** Suspension alert: customers get the generic text by cause; admins the source (heading) and the internal reason. */
   readonly suspensionMessage = computed(() => {

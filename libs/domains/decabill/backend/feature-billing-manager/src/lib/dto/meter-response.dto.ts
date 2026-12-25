@@ -43,6 +43,14 @@ export class AttachedMeterResponseDto {
   inherited?: boolean;
   /** Explicit unit prices (net) of the override in currencies other than EUR (only with an own unit price). */
   prices?: CatalogPriceDto[];
+  /** Customer cloud price set: own unit price (null ⇒ standard; provider meters are then not charged). */
+  customerCloudUnitPriceNetOverride?: number | null;
+  customerCloudIncludedUsageOverride?: number | null;
+  /** Unit price on customer cloud subscriptions (EUR). */
+  customerCloudEffectiveUnitPriceNet?: number;
+  customerCloudEffectiveIncludedUsage?: number;
+  /** Explicit customer cloud unit prices in currencies other than EUR (only with an own customer cloud unit price). */
+  customerCloudPrices?: CatalogPriceDto[];
 }
 
 export class SubscriptionMeterSummaryDto {

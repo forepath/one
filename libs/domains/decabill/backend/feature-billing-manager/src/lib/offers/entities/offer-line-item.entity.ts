@@ -116,6 +116,17 @@ export class OfferLineItemEntity {
   @Column({ type: 'jsonb', nullable: true, name: 'addon_ids' })
   addonIds?: string[] | null;
 
+  /**
+   * Plan line runs in a customer cloud account (customer cloud prices apply); the customer picks the account when
+   * accepting the offer.
+   */
+  @Column({ type: 'boolean', default: false, name: 'customer_cloud' })
+  customerCloud!: boolean;
+
+  /** Optional account the employee recommends (preselected at acceptance; the customer may choose another one). */
+  @Column({ type: 'uuid', nullable: true, name: 'recommended_cloud_account_id' })
+  recommendedCloudAccountId?: string | null;
+
   @Column({ type: 'jsonb', nullable: true, name: 'preferred_alternatives' })
   preferredAlternatives?: Record<string, unknown> | null;
 

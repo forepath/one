@@ -11,8 +11,13 @@ export interface PricingResult {
 
 @Injectable()
 export class PricingService {
+  /**
+   * Customer price per period: base + base × margin % + fixed margin. `basePriceOverride` is the server type
+   * infrastructure base; customer cloud pricing views ignore it (the customer pays the provider directly).
+   */
   calculate(plan: ServicePlanEntity, basePriceOverride?: number): PricingResult {
-    const basePrice = basePriceOverride ?? this.parseNumeric(plan.basePrice);
+    const override = plan.pricingVariant === 'customer_cloud' ? undefined : basePriceOverride;
+    const basePrice = override ?? this.parseNumeric(plan.basePrice);
     const marginPercent = this.parseNumeric(plan.marginPercent);
     const marginFixed = this.parseNumeric(plan.marginFixed);
     const totalPrice = basePrice + basePrice * (marginPercent / 100) + marginFixed;

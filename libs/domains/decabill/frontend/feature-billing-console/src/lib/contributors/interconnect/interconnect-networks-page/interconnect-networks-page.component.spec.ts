@@ -102,17 +102,36 @@ describe('InterconnectNetworksPageComponent', () => {
 
     expect(facade.enterNetworks).toHaveBeenCalledWith(true, { limit: 200 });
     expect(testId(el, 'interconnect-networks-create')).toBeNull();
-    expect(testId(el, 'interconnect-networks-filter')).not.toBeNull();
     expect(testId(el, 'interconnect-networks-back')).toBeNull();
+
+    // The customer filter lives in the table's filter panel.
+    expect(testId(el, 'interconnect-networks-filter')).toBeNull();
+    fixture.componentInstance.filtersOpen.set(true);
+    fixture.detectChanges();
+    expect(testId(el, 'interconnect-networks-filter')).not.toBeNull();
     expect(auth.getUser).toHaveBeenCalledWith('user-1');
 
     const owner = fixture.componentInstance.columns.find((column) => column.id === 'owner');
 
     expect(owner?.value?.(NETWORK)).toBe('owner@example.com');
 
-    fixture.componentInstance.onUserFilter('user-1');
+    // Customer filter in the table's filter panel: applies on "Apply", clears on "Reset".
+    fixture.componentInstance.userFilterDraft = 'user-1';
+    fixture.componentInstance.applyFilters();
 
     expect(facade.reloadNetworks).toHaveBeenCalledWith({ limit: 200, userId: 'user-1' });
+    expect(fixture.componentInstance.userFilter()).toBe('user-1');
+    expect(fixture.componentInstance.filtersOpen()).toBe(false);
+
+    fixture.componentInstance.clearFilters();
+
+    expect(facade.reloadNetworks).toHaveBeenLastCalledWith({ limit: 200 });
+
+    // Picking a customer in the drawer filters at once.
+    fixture.componentInstance.onCustomerPicked('user-2');
+
+    expect(facade.reloadNetworks).toHaveBeenLastCalledWith({ limit: 200, userId: 'user-2' });
+    expect(fixture.componentInstance.userFilterDraft).toBe('user-2');
     expect(fixture.componentInstance.detailLink(NETWORK_ID)).toEqual([
       '/administration',
       'extensions',

@@ -738,6 +738,30 @@ export const billingConsoleRoutes: Route[] = [
         ],
       },
       {
+        // The customer's own cloud provider accounts ("bring your own cloud"), used by plans that allow them.
+        path: 'cloud-accounts',
+        canActivate: [authGuard],
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./cloud-accounts/cloud-accounts-page/cloud-accounts-page.component').then(
+                (m) => m.CloudAccountsPageComponent,
+              ),
+            title: () => buildPageTitle($localize`:@@featureContainer-cloudAccountsPage:Cloud accounts`),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./cloud-accounts/cloud-account-detail-page/cloud-account-detail-page.component').then(
+                (m) => m.CloudAccountDetailPageComponent,
+              ),
+            title: () => buildPageTitle($localize`:@@featureContainer-cloudAccountPage:Cloud account`),
+          },
+        ],
+      },
+      {
         path: 'projects',
         canActivate: [authGuard],
         children: [

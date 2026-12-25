@@ -534,6 +534,74 @@
       }
     </div>
   </fpc-item-card>
+  <!-- Price set on customer cloud subscriptions (services in the customer's own cloud account). -->
+  <fpc-collapsible-card
+    class="d-block mb-3"
+    title="Pricing for customer cloud accounts"
+    i18n-title="@@featureAddons-customerCloudPricingTitle"
+    [collapseId]="prefix + 'AddonCustomerCloudPricing'"
+    [expanded]="customerCloudPricingExpanded[prefix] ?? false"
+    (expandedChange)="customerCloudPricingExpanded[prefix] = $event"
+    data-testid="addon-customer-cloud-pricing-card"
+  >
+    <div class="mb-3">
+      <fpc-form-check-group
+        [legendId]="prefix + 'AddonCustomerCloudPricingLegend'"
+        i18n-label="@@featureAddons-customerCloudPricingMode"
+        label="Price"
+      >
+        @for (option of customerCloudPricingOptions; track option.value) {
+          <fpc-form-check
+            type="radio"
+            [name]="prefix + 'AddonCustomerCloudPricing'"
+            [checkId]="prefix + 'AddonCustomerCloudPricing_' + option.value"
+            [value]="option.value"
+            [checked]="form.customerCloudPricingMode === option.value"
+            (valueSelect)="form.customerCloudPricingMode = $any($event)"
+            [disabled]="disabled"
+            [label]="option.label"
+          />
+        }
+      </fpc-form-check-group>
+      <div class="form-text fpc-form-text--wrap" i18n="@@featureAddons-customerCloudPricingHelp">
+        On services in the customer's own cloud account, add-ons (also as children of cloud-init configurations) keep
+        their standard price unless a custom price is set here. Usage meters can be priced in their rows below.
+      </div>
+    </div>
+    @if (form.customerCloudPricingMode === 'custom') {
+      <div class="row g-3">
+        <div class="col-md-4">
+          <fpc-form-field
+            [forId]="prefix + 'AddonCustomerCloudBasePrice'"
+            i18n-label="@@featureAddons-customerCloudBasePrice"
+            label="Base price"
+          >
+            <fpc-input-group>
+              <fpc-form-control
+                [controlId]="prefix + 'AddonCustomerCloudBasePrice'"
+                [(ngModel)]="form.customerCloudBasePrice"
+                [name]="prefix + 'AddonCustomerCloudBasePrice'"
+                [disabled]="disabled"
+              />
+              <span class="input-group-text" fpcInputGroupSuffix>{{ addonBaseCurrency(form) }}</span>
+            </fpc-input-group>
+          </fpc-form-field>
+        </div>
+        @if (form.customerCloudBasePrice.trim()) {
+          <div class="col-12">
+            <framework-catalog-currency-prices
+              targetType="addon_customer_cloud"
+              [idPrefix]="prefix + 'AddonCustomerCloudPrices'"
+              [baseCurrency]="addonBaseCurrency(form)"
+              [eurAmount]="form.customerCloudBasePrice"
+              [(rows)]="form.customerCloudPrices"
+              [disabled]="disabled === true"
+            />
+          </div>
+        }
+      </div>
+    }
+  </fpc-collapsible-card>
   <fpc-item-card
     class="d-block mb-3"
     title="Child add-ons"
@@ -682,6 +750,14 @@
                   [disabled]="disabled === true || addonMeterBusy"
                 />
               }
+              <framework-meter-customer-cloud-override
+                [meter]="row"
+                [mode]="prefix"
+                [priceRows]="customerCloudOverridePrices"
+                targetType="addon_meter_customer_cloud"
+                [idPrefix]="prefix + 'AddonMeterCustomerCloud' + row.meterId"
+                [disabled]="disabled === true || addonMeterBusy"
+              />
             </div>
           }
         </div>

@@ -1327,6 +1327,11 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       });
   }
 
+  /** Re-prices the line (e.g. after its customer cloud flag changed in the offer line editor). */
+  refreshPricing(): void {
+    this.syncPricingPreview();
+  }
+
   private syncPricingPreview(): void {
     const planId = this.line.planId.trim();
     const requestId = ++this.pricingRequestId;
@@ -1348,6 +1353,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
         planId,
         requestedConfig: this.line.requestedConfig,
         addonIds: this.line.addonIds,
+        ...(this.line.customerCloud ? { customerCloud: true } : {}),
       })
       .subscribe({
         next: (response) => {

@@ -19,6 +19,8 @@ import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
  *   explicit rate. Not catalog items: never part of the catalog price preview.
  * - `employee_hourly_rate`: the internal hourly cost rate of an employee profile (admin-only HR data); the profile's
  *   rate currency is the base. Not part of the catalog price preview either.
+ * - `*_customer_cloud`: the same field of the customer cloud price set (services run in the customer's own cloud
+ *   account, custom pricing): plan period price, addon base price and meter override unit prices.
  */
 export enum CatalogPriceTargetType {
   SERVICE_PLAN = 'service_plan',
@@ -35,7 +37,21 @@ export enum CatalogPriceTargetType {
   PROJECT_TRAVEL_KM = 'project_travel_km',
   PROJECT_TRAVEL_HOUR = 'project_travel_hour',
   EMPLOYEE_HOURLY_RATE = 'employee_hourly_rate',
+  SERVICE_PLAN_CUSTOMER_CLOUD = 'service_plan_customer_cloud',
+  ADDON_CUSTOMER_CLOUD = 'addon_customer_cloud',
+  SERVICE_PLAN_METER_CUSTOMER_CLOUD = 'service_plan_meter_customer_cloud',
+  SERVICE_TYPE_METER_CUSTOMER_CLOUD = 'service_type_meter_customer_cloud',
+  ADDON_METER_CUSTOMER_CLOUD = 'addon_meter_customer_cloud',
 }
+
+/** Customer cloud price target of a standard target (same item, customer cloud price set). */
+export const CUSTOMER_CLOUD_CATALOG_TARGET: Partial<Record<CatalogPriceTargetType, CatalogPriceTargetType>> = {
+  [CatalogPriceTargetType.SERVICE_PLAN]: CatalogPriceTargetType.SERVICE_PLAN_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.ADDON]: CatalogPriceTargetType.ADDON_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.SERVICE_PLAN_METER]: CatalogPriceTargetType.SERVICE_PLAN_METER_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.SERVICE_TYPE_METER]: CatalogPriceTargetType.SERVICE_TYPE_METER_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.ADDON_METER]: CatalogPriceTargetType.ADDON_METER_CUSTOMER_CLOUD,
+};
 
 /** Targets priced in their own base currency: an explicit EUR price is allowed for them (the database agrees). */
 export const CATALOG_PRICE_OWN_BASE_TARGET_TYPES: ReadonlySet<CatalogPriceTargetType> = new Set([
@@ -71,6 +87,9 @@ const UNIT_PRICE_TARGET_TYPES = new Set<CatalogPriceTargetType>([
   CatalogPriceTargetType.SERVICE_PLAN_METER,
   CatalogPriceTargetType.SERVICE_TYPE_METER,
   CatalogPriceTargetType.ADDON_METER,
+  CatalogPriceTargetType.SERVICE_PLAN_METER_CUSTOMER_CLOUD,
+  CatalogPriceTargetType.SERVICE_TYPE_METER_CUSTOMER_CLOUD,
+  CatalogPriceTargetType.ADDON_METER_CUSTOMER_CLOUD,
   // Prices per kilometre (e.g. 0.305) like meter unit prices.
   CatalogPriceTargetType.PROJECT_TRAVEL_KM,
 ]);

@@ -43,6 +43,13 @@ export class AddonResponseDto {
   updatedAt!: Date;
   /** Explicit base prices in currencies other than EUR (the EUR price is `basePrice`). */
   prices?: CatalogPriceDto[];
+  /** Price set on customer cloud subscriptions: `standard` or `custom`. */
+  customerCloudPricingMode?: string;
+  /** Custom customer cloud base price (EUR) and the entered amount of a non-EUR base currency. */
+  customerCloudBasePrice?: string | null;
+  customerCloudBaseCurrencyBasePrice?: string | null;
+  /** Explicit customer cloud base prices in currencies other than EUR. */
+  customerCloudPrices?: CatalogPriceDto[];
   /** Effective base price per relevant currency (explicit or derived from EUR, `null` without rate). */
   currencyPrices?: CatalogCurrencyPriceDto[];
 }

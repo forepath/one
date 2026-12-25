@@ -77,6 +77,9 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'subscription.service.suspended',
   'subscription.service.unsuspended',
   'subscription.service.removed',
+  // Teardown could not delete the server in the customer's own cloud account (credentials invalid after retries): the
+  // subscription ended anyway, the server was left in the customer's cloud.
+  'subscription.service.left_in_customer_cloud',
   'service_plan.price_recalculated',
   'subscription.price_changed',
   'addon.activated',
@@ -349,6 +352,12 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'customer_reference.created',
   'customer_reference.updated',
   'customer_reference.deleted',
+  // Customer cloud accounts (own provider credentials): ids, names, provider and status codes, never credentials.
+  'customer_cloud_account.created',
+  'customer_cloud_account.updated',
+  'customer_cloud_account.deleted',
+  'customer_cloud_account.verified',
+  'customer_cloud_account.verification_failed',
   'reference_document.uploaded',
   'reference_document.deleted',
   'document.created',

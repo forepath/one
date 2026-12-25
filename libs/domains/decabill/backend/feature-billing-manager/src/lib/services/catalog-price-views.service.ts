@@ -2,7 +2,11 @@ import { DEFAULT_CURRENCY, isKnownCurrency, normalizeCurrency } from '@forepath/
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { CatalogPriceTargetType, RATE_PRICE_TARGET_TYPES } from '../constants/catalog-price.constants';
+import {
+  CatalogPriceTargetType,
+  CUSTOMER_CLOUD_CATALOG_TARGET,
+  RATE_PRICE_TARGET_TYPES,
+} from '../constants/catalog-price.constants';
 import type { CatalogCurrencyPriceDto, CatalogPriceDto, CatalogPriceInputDto } from '../dto/catalog-price.dto';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
@@ -225,9 +229,16 @@ export class CatalogPriceViewsService {
     targetType: CatalogPriceTargetType,
     targetIds: Array<string | null | undefined>,
   ): Promise<void> {
+    const customerCloudTarget = CUSTOMER_CLOUD_CATALOG_TARGET[targetType];
+
     for (const targetId of new Set(targetIds)) {
       if (targetId) {
         await this.catalogPrices.deleteForTarget(targetType, targetId);
+
+        // The customer cloud price set of the same item goes with it.
+        if (customerCloudTarget) {
+          await this.catalogPrices.deleteForTarget(customerCloudTarget, targetId);
+        }
       }
     }
   }

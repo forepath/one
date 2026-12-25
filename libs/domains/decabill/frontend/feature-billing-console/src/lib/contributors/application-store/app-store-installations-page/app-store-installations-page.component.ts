@@ -7,12 +7,14 @@ import {
   FpcButtonComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormFieldComponent,
   FpcPageHeaderComponent,
   FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
+import { BillingAdminUserSelectComponent } from '../../../billing-admin-user-select/billing-admin-user-select.component';
 import { contributorPageLink } from '../../contributor-ui.registry';
 import {
   APP_STORE_ADMIN_ROUTE_DATA_KEY,
@@ -38,10 +40,12 @@ import type { AppInstallation } from '../application-store.types';
   standalone: true,
   imports: [
     CommonModule,
+    BillingAdminUserSelectComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
+    FpcFormFieldComponent,
     FpcPageHeaderComponent,
     FpcTableCellDirective,
     RouterLink,
@@ -61,7 +65,8 @@ export class AppStoreInstallationsPageComponent implements OnInit {
   readonly statusLabels = installationStatusLabels();
   readonly t = {
     title: $localize`:@@featureAppStore-installationsTitle:My applications`,
-    adminTitle: $localize`:@@featureAppStore-installationsAdminTitle:Applications (all customers)`,
+    adminTitle: $localize`:@@featureAppStore-installationsAdminTitle:Applications`,
+    filterCustomer: $localize`:@@featureAppStore-filterCustomer:Customer`,
     backToDashboard: $localize`:@@featureAppStore-backToDashboard:Back to dashboard`,
     search: $localize`:@@featureAppStore-search:Search`,
     empty: $localize`:@@featureAppStore-noInstallations:No applications installed yet.`,
@@ -79,6 +84,10 @@ export class AppStoreInstallationsPageComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly searchQuery = signal('');
+  /** Admin customer filter (applied) and its draft in the filter panel. */
+  readonly userFilter = signal('');
+  readonly filtersOpen = signal(false);
+  userFilterDraft = '';
 
   readonly columns: FpcTableColumn<AppInstallation>[] = [
     { id: 'name', label: this.t.colName, value: (row) => row.name, required: true },
@@ -116,7 +125,7 @@ export class AppStoreInstallationsPageComponent implements OnInit {
   reload(): void {
     this.loading.set(true);
     this.service
-      .installations(this.adminMode)
+      .installations(this.adminMode, this.adminMode ? this.userFilter() : null)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (rows) => {
@@ -129,6 +138,25 @@ export class AppStoreInstallationsPageComponent implements OnInit {
           this.error.set(appStoreErrorMessage(error));
         },
       });
+  }
+
+  applyFilters(): void {
+    this.userFilter.set(this.userFilterDraft.trim());
+    this.filtersOpen.set(false);
+    this.reload();
+  }
+
+  /** Picking (or clearing) a customer in the drawer applies at once, like the drawer's other fields. */
+  onCustomerPicked(userId: string): void {
+    this.userFilterDraft = userId ?? '';
+    this.userFilter.set(this.userFilterDraft.trim());
+    this.reload();
+  }
+
+  clearFilters(): void {
+    this.userFilterDraft = '';
+    this.userFilter.set('');
+    this.reload();
   }
 
   openService(row: AppInstallation): void {

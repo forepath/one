@@ -64,6 +64,8 @@ describe('OffersAdminService', () => {
   const auditLog = { log: jest.fn() };
   const subscriptionOrderPreparationService = {
     prepareForUser: jest.fn(),
+    customerCloudModeOf: jest.fn(async () => 'prohibited'),
+    assertRecommendedCloudAccount: jest.fn(async () => null),
     priceInCurrency: jest.fn(),
   };
   const offerArchiveService = { archive: jest.fn(), getPdfBuffer: jest.fn() };

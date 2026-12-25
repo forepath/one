@@ -2,6 +2,7 @@ import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import type { TaxCategory } from '../constants/tax-category.constants';
 import { getStatutoryWithdrawalPeriodDays } from '../constants/withdrawal-policy.config';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -210,7 +211,10 @@ export class ServicePlanPriceRecalcService {
       return null;
     }
 
-    const plan = subscription.plan ?? (await this.servicePlansRepository.findByIdOrThrow(subscription.planId));
+    const plan = planPricingViewFor(
+      subscription.plan ?? (await this.servicePlansRepository.findByIdOrThrow(subscription.planId)),
+      subscription.priceVariant,
+    );
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
     const stored = extractSubscriptionCurrencyPricing(items);
 
@@ -436,10 +440,11 @@ export class ServicePlanPriceRecalcService {
 
     for (const subscription of subscriptions) {
       try {
+        // Customer cloud subscriptions migrate along their own price set (unchanged when only standard prices moved).
         const migration = await this.processCommercialSubscription({
           subscription,
-          previousPlan,
-          plan,
+          previousPlan: planPricingViewFor(previousPlan, subscription.priceVariant),
+          plan: planPricingViewFor(plan, subscription.priceVariant),
           runDate: params.runDate,
           changeId: params.changeId,
           changedAt: params.changedAt,
@@ -551,6 +556,11 @@ export class ServicePlanPriceRecalcService {
     const migrations: PriceRecalcSubscriptionMigration[] = [];
 
     for (const subscription of subscriptions) {
+      // Customer cloud prices never carry the provider's infrastructure price: nothing to recalculate.
+      if (ignoresInfrastructureBase(planPricingViewFor(plan, subscription.priceVariant))) {
+        continue;
+      }
+
       try {
         const migration = await this.processSubscription({
           subscription,
@@ -802,6 +812,14 @@ export class ServicePlanPriceRecalcService {
       marginPercent: pricing.marginPercent ?? undefined,
       marginFixed: pricing.marginFixed ?? undefined,
       taxCategory: pricing.taxCategory as TaxCategory,
+      ...(pricing.customerCloudPricingMode !== undefined
+        ? {
+            customerCloudPricingMode: pricing.customerCloudPricingMode ?? 'standard',
+            customerCloudBasePrice: pricing.customerCloudBasePrice ?? null,
+            customerCloudMarginPercent: pricing.customerCloudMarginPercent ?? null,
+            customerCloudMarginFixed: pricing.customerCloudMarginFixed ?? null,
+          }
+        : {}),
     } as ServicePlanEntity;
   }
 

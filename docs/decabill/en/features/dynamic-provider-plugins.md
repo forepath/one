@@ -290,6 +290,16 @@ An integrated stack (`IntegratedStackModule`, first-party contributor or `DYNAMI
 
 The registry (`IntegratedStackRegistryService`), the key helpers and the first-party stack factories (`createAgenstraControllerStackModule` and the others) are exported from `@forepath/decabill/backend`. Orders, plans and dispatch only accept registered stacks: an unknown or no longer loaded stack is rejected with 400 at order time, cannot be saved on a plan and fails closed at provisioning.
 
+## Customer cloud accounts
+
+Provider metadata may opt into customer cloud accounts (customers run services in their own provider account):
+
+- `supportsCustomerCloudAccounts: true` on the metadata (`ProviderDetailDto`) and a `verifyCredentials(credentials)` hook on the runtime module that checks the credentials without side effects and reports `{ valid, error }` (`credentials_rejected`, `credentials_read_only`, `credentials_missing`, `provider_unreachable`).
+- The credential fields are the metadata's `envDefaultFields`; `accountScopedConfigKeys` lists config keys that refer to platform account resources (removed for customer cloud services).
+- Hooks receive `ProvisioningCredentials` with `strict: true` for customer cloud services and must never fall back to their own env token then (`requireProviderApiToken` throws for strict credentials without a token). Catalog hooks receive a provider defaults map without env fallback (`resolveProviderEnvValue`).
+
+See [Customer cloud accounts](./customer-cloud-accounts.md).
+
 ## Billing Provider Metadata
 
 `DYNAMIC_BILLING_PROVIDER_METADATA` adds entries to `GET /service-types/providers` for admin UI dropdowns and config schema rendering without implementing full provisioning in the same package.

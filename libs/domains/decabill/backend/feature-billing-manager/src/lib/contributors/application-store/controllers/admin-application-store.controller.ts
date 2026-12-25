@@ -14,12 +14,14 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   Req,
 } from '@nestjs/common';
 
 import type { RequestWithUser } from '../../../utils/billing-access.utils';
 import { appStoreAllowInsecureSources } from '../constants/application-store.settings';
 import {
+  AppInstallationAdminQueryDto,
   AppStoreRepositoryChangeDto,
   AppStoreRepositoryCreateDto,
   type AppInstallationDto,
@@ -199,10 +201,14 @@ export class AdminApplicationStoreController {
 
   @Get('installations')
   @RequireScopes('applications:admin')
-  async listInstallations(@Req() req?: RequestWithUser): Promise<AppInstallationDto[]> {
+  async listInstallations(
+    @Query() query: AppInstallationAdminQueryDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto[]> {
     adminActor(req);
 
-    return await this.installations.listAll();
+    // Tenant-scoped like the unfiltered list: a customer of another tenant yields nothing.
+    return await this.installations.listAll(query.userId ? { userId: query.userId } : {});
   }
 
   private assertSource(url: string, publicKeys: string, options: { allowEmptyKeys?: boolean } = {}): void {

@@ -124,7 +124,7 @@ export class OffersCustomerService {
     await this.offerResponseService.accept(
       offer,
       { kind: 'customer' },
-      { customerReferences: dto?.customerReferences },
+      { customerReferences: dto?.customerReferences, cloudAccountSelections: dto?.cloudAccountSelections },
     );
 
     return await this.getDetail(userId, offerId);

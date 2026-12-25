@@ -1,6 +1,10 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import {
+  CustomerCloudAccountMode,
+  normalizeCustomerCloudAccountMode,
+} from '../cloud-accounts/constants/customer-cloud.constants';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
@@ -236,6 +240,14 @@ export class BackorderService {
       return await this.backordersRepository.update(backorderId, {
         status: BackorderStatus.RETRYING,
         failureReason: 'This plan is no longer available for ordering',
+      });
+    }
+
+    // Required customer cloud plans never run on the platform: a backorder carries no cloud account.
+    if (normalizeCustomerCloudAccountMode(plan.customerCloudAccountMode) === CustomerCloudAccountMode.REQUIRED) {
+      return await this.backordersRepository.update(backorderId, {
+        status: BackorderStatus.RETRYING,
+        failureReason: "This plan runs in the customer's own cloud account and cannot be backordered",
       });
     }
 

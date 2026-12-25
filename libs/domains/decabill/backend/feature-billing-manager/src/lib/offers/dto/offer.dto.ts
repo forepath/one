@@ -4,8 +4,8 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
-  IsInt,
   IsISO8601,
+  IsInt,
   IsNumber,
   IsObject,
   IsOptional,
@@ -105,6 +105,19 @@ export class OfferProjectTemplateLineDto {
 export class OfferPlanTemplateLineDto extends CreateSubscriptionDto {
   @IsString()
   description!: string;
+
+  /**
+   * The service runs in a customer cloud account (customer cloud prices apply); the customer picks the account when
+   * accepting. Forced on for plans that require a customer cloud account, off for plans that prohibit it.
+   */
+  @IsOptional()
+  @IsBoolean()
+  customerCloud?: boolean;
+
+  /** Account the employee recommends (one of the customer's valid accounts); preselected at acceptance. */
+  @IsOptional()
+  @IsUUID('4')
+  recommendedCloudAccountId?: string | null;
 
   @IsOptional()
   @IsISO8601()
@@ -231,6 +244,10 @@ export class AdminOfferLineResponseDto {
   requestedConfig?: Record<string, unknown>;
   addonIds?: string[];
   addonConfigs?: Record<string, Record<string, string>>;
+  /** Plan line runs in a customer cloud account (customer picks the account when accepting). */
+  customerCloud?: boolean;
+  /** Account the employee recommends for the line (preselected at acceptance). */
+  recommendedCloudAccountId?: string | null;
 }
 
 export class AdminOfferListItemDto {
@@ -345,6 +362,11 @@ export class AcceptAdminOfferDto {
   /** The customer's references given with the acceptance (e.g. their purchase order); merged over the offer's. */
   @CustomerReferencesField()
   customerReferences?: CustomerReferencesInputDto;
+
+  /** Customer cloud plan lines: chosen cloud account per line id (default: the recommended account). */
+  @IsOptional()
+  @IsObject()
+  cloudAccountSelections?: Record<string, string>;
 }
 
 /** `POST /offers/:id/accept` (optional body): the customer's references for the order (purchase order number, ...). */
@@ -352,6 +374,11 @@ export class AcceptOfferDto {
   /** Merged over the references already on the offer; required when the offer / profile demands an order reference. */
   @CustomerReferencesField()
   customerReferences?: CustomerReferencesInputDto;
+
+  /** Customer cloud plan lines: the cloud account to run each line's service in, by line id. */
+  @IsOptional()
+  @IsObject()
+  cloudAccountSelections?: Record<string, string>;
 }
 
 /** `POST /admin/billing/offers/:id/decline`: records the customer's decline. */

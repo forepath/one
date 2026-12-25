@@ -72,6 +72,11 @@ import { DocumentNoteSummaryComponent } from '../document-note/document-note-sum
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import { getUnnumberedOfferLabel } from '../named-label.util';
 import { formatOfferInvoicing } from '../offer-invoicing/offer-invoicing.util';
+import {
+  buildCloudAccountSelections,
+  cloudAccountSelectionsComplete,
+} from '../plan-order-configurator/customer-cloud-order.util';
+import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 import { dbBulkSummary, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data-list';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
@@ -85,6 +90,7 @@ type CustomerOffersTab = 'pending' | 'history';
   imports: [
     CommonModule,
     FormsModule,
+    OfferCloudAccountChoicesComponent,
     DocumentTermsSummaryComponent,
     DocumentNoteSummaryComponent,
     CustomerReferencesOrderFormComponent,
@@ -125,8 +131,12 @@ export class OffersPageComponent implements OnInit {
   readonly acceptDocument = signal<File | null>(null);
   readonly acceptUploading = signal(false);
   readonly acceptError = signal<string | null>(null);
-  readonly acceptValid = computed(() =>
-    isCustomerReferencesFormValid(this.acceptReferences(), this.acceptTarget()?.customerReferenceRequired ?? false),
+  /** Chosen cloud account per customer cloud plan line. */
+  readonly acceptCloudSelections = signal<Record<string, string>>({});
+  readonly acceptValid = computed(
+    () =>
+      isCustomerReferencesFormValid(this.acceptReferences(), this.acceptTarget()?.customerReferenceRequired ?? false) &&
+      cloudAccountSelectionsComplete(this.acceptTarget()?.lineItems ?? [], this.acceptCloudSelections()),
   );
   readonly ownReferences: CustomerReferenceScope = { kind: 'customer' };
   private readonly customerReferences = inject(CustomerReferencesService);
@@ -321,6 +331,7 @@ export class OffersPageComponent implements OnInit {
   /** Opens the accept dialog prefilled with the references already on the offer. */
   acceptOffer(detail: CustomerOfferDetailResponse): void {
     this.acceptTarget.set(detail);
+    this.acceptCloudSelections.set({});
     this.acceptReferences.set(customerReferencesToForm(detail.customerReferences));
     this.acceptDocument.set(null);
     this.acceptError.set(null);
@@ -345,10 +356,16 @@ export class OffersPageComponent implements OnInit {
     const input = customerReferencesFormToInput(this.acceptReferences());
     const references = hasCustomerReferences(input) ? input : undefined;
     const document = this.acceptDocument();
+    const cloudAccountSelections = buildCloudAccountSelections(target.lineItems ?? [], this.acceptCloudSelections());
     const accept = () => {
       this.acceptModalOpen.set(false);
       this.lastResponse = 'accept';
-      this.offersFacade.acceptOffer(target.id, references);
+
+      if (cloudAccountSelections) {
+        this.offersFacade.acceptOffer(target.id, references, cloudAccountSelections);
+      } else {
+        this.offersFacade.acceptOffer(target.id, references);
+      }
     };
 
     if (!document || !input.orderReference) {

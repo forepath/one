@@ -2,7 +2,8 @@ import type { OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Optional } from '@nestjs/common';
 
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { isCustomerCloudVariant } from '../cloud-accounts/constants/customer-cloud.constants';
+import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterHistorySeriesDto, SubscriptionMeterHistoryDto } from '../dto/meter-history.dto';
 import type { SubscriptionMeterSummaryDto } from '../dto/meter-response.dto';
 import type { MeterAggregator } from '../entities/meter.entity';
@@ -50,6 +51,10 @@ type EffectivePlanMeterLink = {
   meterId: string;
   unitPriceNet?: string | null;
   includedUsage?: string | null;
+  customerCloudUnitPriceNet?: string | null;
+  customerCloudIncludedUsage?: string | null;
+  /** Attachment source of the link row (`manual` | `module` | `provider`). */
+  attachmentSource?: string;
   meter?: {
     id: string;
     key: string;
@@ -115,15 +120,65 @@ export class MeterBillingService {
     return price.amount;
   }
 
-  /** Display only: like `resolveUnitPriceIn`, but `null` instead of throwing when no rate exists. */
-  private async displayUnitPriceIn(
+  /**
+   * Unit price of a link for the subscription's price set. Customer cloud subscriptions use the link's customer cloud
+   * unit price (explicit prices from the customer cloud target); without one, provider-sourced meters are not charged
+   * (the customer pays the provider) and every other meter uses the standard price.
+   */
+  private async variantUnitPriceIn(
     currency: string,
-    link: { id?: string; unitPriceNet?: string | null },
+    link: {
+      id?: string;
+      unitPriceNet?: string | null;
+      customerCloudUnitPriceNet?: string | null;
+      source?: string;
+      attachmentSource?: string;
+    },
     overrideTarget: CatalogPriceTargetType,
     meter: { id: string; defaultUnitPriceNet: string },
+    customerCloud: boolean,
+  ): Promise<number> {
+    if (customerCloud) {
+      if (link.customerCloudUnitPriceNet != null && String(link.customerCloudUnitPriceNet).trim() !== '') {
+        return await this.resolveUnitPriceIn(
+          currency,
+          { id: link.id, unitPriceNet: link.customerCloudUnitPriceNet },
+          CUSTOMER_CLOUD_CATALOG_TARGET[overrideTarget] ?? overrideTarget,
+          meter,
+        );
+      }
+
+      if ((link.attachmentSource ?? link.source) === 'provider') {
+        return 0;
+      }
+    }
+
+    return await this.resolveUnitPriceIn(currency, link, overrideTarget, meter);
+  }
+
+  /** Included usage of a link for the subscription's price set (customer cloud override, else standard). */
+  private variantIncludedUsage(
+    link: { includedUsage?: string | null; customerCloudIncludedUsage?: string | null },
+    meter: { defaultIncludedUsage?: string },
+    customerCloud: boolean,
+  ): number {
+    if (
+      customerCloud &&
+      link.customerCloudIncludedUsage != null &&
+      String(link.customerCloudIncludedUsage).trim() !== ''
+    ) {
+      return Number(link.customerCloudIncludedUsage);
+    }
+
+    return resolveEffectiveIncludedUsage(link.includedUsage, meter.defaultIncludedUsage ?? 0);
+  }
+
+  /** Display only: like `variantUnitPriceIn`, but `null` instead of throwing when no rate exists. */
+  private async displayVariantUnitPriceIn(
+    ...args: Parameters<MeterBillingService['variantUnitPriceIn']>
   ): Promise<number | null> {
     try {
-      return await this.resolveUnitPriceIn(currency, link, overrideTarget, meter);
+      return await this.variantUnitPriceIn(...args);
     } catch (error) {
       if (error instanceof CurrencyPriceUnavailableException) {
         return null;
@@ -152,7 +207,7 @@ export class MeterBillingService {
     const byMeterId = new Map<string, EffectivePlanMeterLink>();
 
     for (const link of planLinks) {
-      byMeterId.set(link.meterId, { ...link, source: 'plan' });
+      byMeterId.set(link.meterId, { ...link, attachmentSource: link.source, source: 'plan' });
     }
 
     if (resolvedTypeId) {
@@ -160,7 +215,7 @@ export class MeterBillingService {
 
       for (const link of typeLinks) {
         if (!byMeterId.has(link.meterId)) {
-          byMeterId.set(link.meterId, { ...link, source: 'type' });
+          byMeterId.set(link.meterId, { ...link, attachmentSource: link.source, source: 'type' });
         }
       }
     }
@@ -215,6 +270,7 @@ export class MeterBillingService {
     // Usage is billed in the subscription currency (EUR for subscriptions without one).
     const currency = normalizeCurrency(params.subscription.currency);
     const minBillable = minBillableAmount(currency);
+    const customerCloud = isCustomerCloudVariant(params.subscription.priceVariant);
     const planMeters = await this.resolveEffectivePlanMeterLinks(params.subscription.planId, params.plan.serviceTypeId);
 
     for (const link of planMeters) {
@@ -231,13 +287,14 @@ export class MeterBillingService {
         periodEnd: params.periodEnd,
       });
       const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-      const effectiveUnitPriceNet = await this.resolveUnitPriceIn(
+      const effectiveUnitPriceNet = await this.variantUnitPriceIn(
         currency,
         link,
         link.source === 'type' ? CatalogPriceTargetType.SERVICE_TYPE_METER : CatalogPriceTargetType.SERVICE_PLAN_METER,
         meter,
+        customerCloud,
       );
-      const effectiveIncludedUsage = resolveEffectiveIncludedUsage(link.includedUsage, meter.defaultIncludedUsage ?? 0);
+      const effectiveIncludedUsage = this.variantIncludedUsage(link, meter, customerCloud);
       const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
       const unitPriceNet = roundCurrencyAmount(billableValue * effectiveUnitPriceNet, currency);
 
@@ -288,16 +345,14 @@ export class MeterBillingService {
           periodEnd: params.periodEnd,
         });
         const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-        const effectiveUnitPriceNet = await this.resolveUnitPriceIn(
+        const effectiveUnitPriceNet = await this.variantUnitPriceIn(
           currency,
           link,
           CatalogPriceTargetType.ADDON_METER,
           meter,
+          customerCloud,
         );
-        const effectiveIncludedUsage = resolveEffectiveIncludedUsage(
-          link.includedUsage,
-          meter.defaultIncludedUsage ?? 0,
-        );
+        const effectiveIncludedUsage = this.variantIncludedUsage(link, meter, customerCloud);
         const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
         const unitPriceNet = roundCurrencyAmount(billableValue * effectiveUnitPriceNet, currency);
 
@@ -346,6 +401,7 @@ export class MeterBillingService {
       createdAt: row.createdAt,
     }));
     const summaries: SubscriptionMeterSummaryDto[] = [];
+    const customerCloud = isCustomerCloudVariant(params.subscription.priceVariant);
     const planMeters = await this.resolveEffectivePlanMeterLinks(params.subscription.planId);
 
     for (const link of planMeters) {
@@ -362,14 +418,15 @@ export class MeterBillingService {
         periodEnd,
       });
       const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-      const unitPrice = await this.displayUnitPriceIn(
+      const unitPrice = await this.displayVariantUnitPriceIn(
         currency,
         link,
         link.source === 'type' ? CatalogPriceTargetType.SERVICE_TYPE_METER : CatalogPriceTargetType.SERVICE_PLAN_METER,
         meter,
+        customerCloud,
       );
       const effectiveUnitPriceNet = unitPrice ?? 0;
-      const effectiveIncludedUsage = resolveEffectiveIncludedUsage(link.includedUsage, meter.defaultIncludedUsage ?? 0);
+      const effectiveIncludedUsage = this.variantIncludedUsage(link, meter, customerCloud);
       const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
 
       summaries.push({
@@ -423,12 +480,15 @@ export class MeterBillingService {
           periodEnd,
         });
         const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
-        const unitPrice = await this.displayUnitPriceIn(currency, link, CatalogPriceTargetType.ADDON_METER, meter);
-        const effectiveUnitPriceNet = unitPrice ?? 0;
-        const effectiveIncludedUsage = resolveEffectiveIncludedUsage(
-          link.includedUsage,
-          meter.defaultIncludedUsage ?? 0,
+        const unitPrice = await this.displayVariantUnitPriceIn(
+          currency,
+          link,
+          CatalogPriceTargetType.ADDON_METER,
+          meter,
+          customerCloud,
         );
+        const effectiveUnitPriceNet = unitPrice ?? 0;
+        const effectiveIncludedUsage = this.variantIncludedUsage(link, meter, customerCloud);
         const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
 
         summaries.push({

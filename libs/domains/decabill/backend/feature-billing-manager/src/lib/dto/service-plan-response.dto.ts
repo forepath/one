@@ -89,6 +89,20 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   updatedAt!: Date;
   /** Admins only (internal): explicit customer prices per period (net) in currencies other than EUR. */
   prices?: CatalogPriceDto[];
+  /** Whether customers may / must run the service in their own cloud account (`prohibited` | `optional` | `required`). */
+  customerCloudAccountMode?: string;
+  /** Price set of customer cloud subscriptions: `standard` or `custom`. */
+  customerCloudPricingMode?: string;
+  /** Internal: custom customer cloud amounts (EUR) and the entered amounts of a non-EUR base currency. */
+  customerCloudBasePrice?: string | null;
+  customerCloudMarginPercent?: string | null;
+  customerCloudMarginFixed?: string | null;
+  customerCloudBaseCurrencyBasePrice?: string | null;
+  customerCloudBaseCurrencyMarginFixed?: string | null;
+  /** Customer price per period (net) when the service runs in the customer's own cloud account (in `currency`). */
+  customerCloudCustomerPrice?: number | null;
+  /** Admins only: explicit customer cloud prices per period (net) in currencies other than EUR. */
+  customerCloudPrices?: CatalogPriceDto[];
   /**
    * Admins only (internal): effective customer price per relevant currency (explicit or derived from
    * `customerPrice` at today's ECB rate; `null` without rate).

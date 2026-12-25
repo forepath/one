@@ -1,6 +1,9 @@
 import type { ScriptOrderField } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { PlanAddonOptionDto } from '@forepath/decabill/frontend/data-access-billing-console';
-import { LEGACY_DEFAULT_INTEGRATED_STACK_KEY } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  LEGACY_DEFAULT_INTEGRATED_STACK_KEY,
+} from '@forepath/decabill/frontend/data-access-billing-console';
 
 /** Integrated stack key (first-party or externally loaded), `custom` (admin script) or `none` (bare server). */
 export type IntegratedOrderService = string;
@@ -171,6 +174,8 @@ export interface BuildPlanOrderRequestedConfigParams {
   provisioningServerType: string;
   /** Chosen OS image; pass it only when the plan lets customers choose (else the server picks the default). */
   osImage?: string | null;
+  /** Customer cloud account the service runs in (plans that allow customer cloud accounts); empty: platform. */
+  customerCloudAccountId?: string | null;
 }
 
 export function buildPlanOrderRequestedConfig(params: BuildPlanOrderRequestedConfigParams): Record<string, unknown> {
@@ -179,6 +184,24 @@ export function buildPlanOrderRequestedConfig(params: BuildPlanOrderRequestedCon
 
   if (osImage) {
     requestedConfig['osImage'] = osImage;
+  }
+
+  attachCustomerCloudAccount(requestedConfig, params.customerCloudAccountId);
+
+  return requestedConfig;
+}
+
+/** Sets (or removes) the chosen customer cloud account of an order's requested config. */
+export function attachCustomerCloudAccount(
+  requestedConfig: Record<string, unknown>,
+  accountId: string | null | undefined,
+): Record<string, unknown> {
+  const id = accountId?.trim();
+
+  if (id) {
+    requestedConfig[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY] = id;
+  } else {
+    delete requestedConfig[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY];
   }
 
   return requestedConfig;

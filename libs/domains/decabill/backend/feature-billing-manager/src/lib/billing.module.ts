@@ -93,6 +93,16 @@ import { CartPricingService } from './cart/services/cart-pricing.service';
 import { CartRealtimeService } from './cart/services/cart-realtime.service';
 import { CartService } from './cart/services/cart.service';
 import { CheckoutService } from './cart/services/checkout.service';
+import { AdminCustomerCloudAccountsController } from './cloud-accounts/controllers/admin-customer-cloud-accounts.controller';
+import { CustomerCloudAccountsController } from './cloud-accounts/controllers/customer-cloud-accounts.controller';
+import {
+  CustomerCloudAccountEntity,
+  CustomerCloudAccountServiceTypeEntity,
+} from './cloud-accounts/entities/customer-cloud-account.entity';
+import { CustomerCloudAccountNoticesService } from './cloud-accounts/services/customer-cloud-account-notices.service';
+import { CustomerCloudAccountsService } from './cloud-accounts/services/customer-cloud-accounts.service';
+import { CustomerCloudCatalogSettingsService } from './cloud-accounts/services/customer-cloud-catalog-settings.service';
+import { CustomerCloudCredentialsService } from './cloud-accounts/services/customer-cloud-credentials.service';
 import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token';
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
@@ -896,6 +906,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ProjectTicketEntity,
       ProjectTicketAttachmentEntity,
       CustomerReferenceEntity,
+      CustomerCloudAccountEntity,
+      CustomerCloudAccountServiceTypeEntity,
       ReferenceDocumentEntity,
       ProjectTicketCommentEntity,
       ProjectTicketActivityEntity,
@@ -1006,6 +1018,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectTicketAttachmentsController,
     CustomerReferencesController,
     AdminCustomerReferencesController,
+    CustomerCloudAccountsController,
+    AdminCustomerCloudAccountsController,
     AdminSubscriptionReferencesController,
     ProjectTimeEntriesController,
   ],
@@ -1504,6 +1518,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectTicketsService,
     ProjectTicketAttachmentsService,
     CustomerReferencesService,
+    CustomerCloudCredentialsService,
+    CustomerCloudAccountsService,
+    CustomerCloudAccountNoticesService,
+    CustomerCloudCatalogSettingsService,
     ReferenceDocumentsService,
     SubscriptionReferencesService,
     ProjectTimeEntriesService,

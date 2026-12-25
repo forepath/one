@@ -649,6 +649,77 @@ export class BillingEmailPublisher {
     await this.publishAddonEmail('addon.teardown_failed', 'addon-teardown-failed', subscription, planName, addonName);
   }
 
+  /** A customer cloud account's credentials were rejected (`customer_cloud_account.verification_failed`, SERVICE). */
+  async publishCustomerCloudAccountInvalid(
+    userId: string,
+    details: { accountName: string; providerName: string },
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipient('customer_cloud_account.verification_failed', userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(
+        `No billing email for user ${userId}, skipping customer_cloud_account.verification_failed email`,
+      );
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+
+    await this.emailDispatcher.publish({
+      eventType: 'customer_cloud_account.verification_failed',
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey: 'customer-cloud-account-invalid',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        accountName: details.accountName,
+        providerName: details.providerName,
+      },
+    });
+  }
+
+  /** Teardown left the server in the customer's cloud account (`subscription.service.left_in_customer_cloud`). */
+  async publishCustomerCloudServerLeft(
+    subscription: SubscriptionEntity,
+    planName: string,
+    details: { accountName: string; serverId: string },
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
+    const recipient = await this.resolveRecipient(
+      'subscription.service.left_in_customer_cloud',
+      subscription.userId,
+      profile,
+    );
+
+    if (!recipient) {
+      this.logger.warn(
+        `No billing email for user ${subscription.userId}, skipping subscription.service.left_in_customer_cloud email`,
+      );
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+
+    await this.emailDispatcher.publish({
+      eventType: 'subscription.service.left_in_customer_cloud',
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey: 'customer-cloud-server-left',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        planName,
+        accountName: details.accountName,
+        serverId: details.serverId,
+        ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
+      },
+    });
+  }
+
   private async publishAddonEmail(
     eventType: 'addon.activated' | 'addon.deactivated' | 'addon.provision_failed' | 'addon.teardown_failed',
     templateKey: 'addon-activated' | 'addon-deactivated' | 'addon-provision-failed' | 'addon-teardown-failed',

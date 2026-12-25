@@ -2,6 +2,10 @@ import { UsersRepository } from '@forepath/identity/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
+import {
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  CustomerCloudAccountMode,
+} from '../../cloud-accounts/constants/customer-cloud.constants';
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { TaxCategory } from '../../constants/tax-category.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
@@ -268,6 +272,7 @@ export class OffersAdminService {
         notifyCustomer: dto?.notifyCustomer,
         notifyInvoices: dto?.notifyInvoices,
         customerReferences: dto?.customerReferences,
+        cloudAccountSelections: dto?.cloudAccountSelections,
       },
     );
 
@@ -621,11 +626,21 @@ export class OffersAdminService {
     payload: OfferPlanTemplateLineDto,
     currency: string = DEFAULT_CURRENCY,
   ): Promise<BuiltOfferLine> {
+    // Customer cloud lines: forced by plans that require it, impossible for plans that prohibit it.
+    const customerCloudMode = await this.subscriptionOrderPreparationService.customerCloudModeOf(payload.planId);
+    const customerCloud =
+      customerCloudMode === CustomerCloudAccountMode.REQUIRED ||
+      (customerCloudMode === CustomerCloudAccountMode.OPTIONAL && payload.customerCloud === true);
+    const requestedConfig = { ...(payload.requestedConfig ?? {}) };
+
+    // The customer picks the account when accepting; an account in the request is never taken over.
+    delete requestedConfig[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY];
+
     const prepared = await this.subscriptionOrderPreparationService.prepareForUser(
       userId,
       {
         planId: payload.planId,
-        requestedConfig: payload.requestedConfig,
+        requestedConfig,
         addonIds: payload.addonIds,
         addonConfigs: payload.addonConfigs,
         preferredAlternatives: payload.preferredAlternatives,
@@ -637,8 +652,16 @@ export class OffersAdminService {
         throwOnUnavailable: true,
         lineDescription: payload.description,
         allowInactivePlan: true,
+        customerCloudPending: customerCloud,
       },
     );
+    const recommendedCloudAccountId = customerCloud
+      ? await this.subscriptionOrderPreparationService.assertRecommendedCloudAccount(
+          userId,
+          prepared.plan,
+          payload.recommendedCloudAccountId,
+        )
+      : null;
     const taxCategory = resolvePlanTaxCategory(prepared.plan);
     // Offers in the customer's (non-EUR) billing currency price the period in that currency (the subscription it
     // creates bills this price); the pricing snapshot (previews, totals) is in the offer currency too.
@@ -665,7 +688,10 @@ export class OffersAdminService {
         addonConfigsSnapshot: prepared.addonConfigs ?? null,
         addonIds: prepared.addonIds,
         preferredAlternatives: payload.preferredAlternatives ?? null,
-        autoBackorder: payload.autoBackorder ?? false,
+        // Customer cloud services are never backordered (no platform capacity involved).
+        autoBackorder: customerCloud ? false : (payload.autoBackorder ?? false),
+        customerCloud,
+        recommendedCloudAccountId,
         promotionCode: payload.promotionCode?.trim() || null,
         pricingSnapshot: priced ? priced.pricingSnapshot : prepared.pricingSnapshot,
         planNameSnapshot: prepared.planName,

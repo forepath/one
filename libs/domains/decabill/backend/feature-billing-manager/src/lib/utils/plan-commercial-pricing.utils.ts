@@ -25,6 +25,10 @@ export function snapshotCommercialPricing(plan: ServicePlanEntity): PlanCommerci
     marginPercent: plan.marginPercent ?? null,
     marginFixed: plan.marginFixed ?? null,
     taxCategory: resolvePlanTaxCategory(plan),
+    customerCloudPricingMode: plan.customerCloudPricingMode ?? null,
+    customerCloudBasePrice: plan.customerCloudBasePrice ?? null,
+    customerCloudMarginPercent: plan.customerCloudMarginPercent ?? null,
+    customerCloudMarginFixed: plan.customerCloudMarginFixed ?? null,
   };
 }
 
@@ -56,5 +60,25 @@ export function commercialPricingFieldsChanged(existing: ServicePlanEntity, dto:
     }
   }
 
-  return false;
+  return customerCloudPricingFieldsChanged(existing, dto);
+}
+
+/** True when the update changes the customer cloud price set (mode or EUR amounts) vs the stored plan. */
+export function customerCloudPricingFieldsChanged(existing: ServicePlanEntity, dto: UpdateServicePlanDto): boolean {
+  if (
+    dto.customerCloudPricingMode !== undefined &&
+    dto.customerCloudPricingMode !== existing.customerCloudPricingMode
+  ) {
+    return true;
+  }
+
+  const pairs: Array<[string | null | undefined, string | null | undefined]> = [
+    [dto.customerCloudBasePrice, existing.customerCloudBasePrice],
+    [dto.customerCloudMarginPercent, existing.customerCloudMarginPercent],
+    [dto.customerCloudMarginFixed, existing.customerCloudMarginFixed],
+  ];
+
+  return pairs.some(
+    ([next, current]) => next !== undefined && normalizePriceField(next) !== normalizePriceField(current),
+  );
 }
