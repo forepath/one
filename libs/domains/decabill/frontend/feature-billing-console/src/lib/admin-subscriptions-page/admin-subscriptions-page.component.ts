@@ -56,7 +56,7 @@ import {
   type FpcBadgeTone,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
-import { filter, firstValueFrom, pairwise } from 'rxjs';
+import { filter, finalize, firstValueFrom, Observable, pairwise } from 'rxjs';
 
 import {
   formatBillingDate,
@@ -123,6 +123,11 @@ export function adminSuspendedServiceState(cause: string | null | undefined): Fp
  * Subscriptions of all customers with their actions. Embedded (`embeddedUserId` set, e.g. a tab of the customer
  * profile): one customer's subscriptions with the same actions; no page header, summary or customer column.
  */
+/** An ended service on the platform's provider account whose server was not deleted yet. */
+function hasLeftoverServer(sub: AdminSubscriptionListItem, item: SubscriptionItemResponse): boolean {
+  return sub.status === 'canceled' && !!item.hasProviderReference && !item.customerCloudAccountId;
+}
+
 @Component({
   selector: 'framework-admin-subscriptions-page',
   standalone: true,
@@ -219,7 +224,8 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
       this.facade.loadSubscriptions(userId ? { ...query, userId } : query);
     },
-    { filters: () => this.embeddedUserId() },
+    // `?sub-q=`: deep links, e.g. from the action center.
+    { url: 'sub-', filters: () => this.embeddedUserId() },
   );
 
   readonly servicesLabel = $localize`:@@featureAdminSubscriptions-services:Services`;
@@ -463,6 +469,74 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.expandedId.update((id) => (id === sub.id ? null : sub.id));
   }
 
+  readonly leftoverServerLabel = $localize`:@@featureAdminSubscriptions-leftoverServer:Server not deleted`;
+  readonly retryDeletionLabel = $localize`:@@featureAdminSubscriptions-retryServerDeletion:Try deletion again`;
+  readonly markDeletedLabel = $localize`:@@featureAdminSubscriptions-markServerDeleted:Mark as deleted`;
+  readonly markDeletedModalOpen = signal(false);
+  readonly leftoverBusy = signal(false);
+  private leftoverServer: { subscriptionId: string; itemId: string } | null = null;
+
+  /** Menu of a service row: only for ended services whose server still exists at the provider. */
+  serviceRowMenu(sub: AdminSubscriptionListItem): (item: SubscriptionItemResponse) => FpcMenuItem[] {
+    let menu = this.serviceRowMenuCache.get(sub);
+
+    if (!menu) {
+      menu = (item) =>
+        hasLeftoverServer(sub, item)
+          ? [
+              { id: 'retry-deletion', label: this.retryDeletionLabel, icon: 'arrow-repeat' },
+              { id: 'mark-deleted', label: this.markDeletedLabel, icon: 'check-lg', danger: true },
+            ]
+          : [];
+      this.serviceRowMenuCache.set(sub, menu);
+    }
+
+    return menu;
+  }
+
+  onServiceAction(sub: AdminSubscriptionListItem, item: SubscriptionItemResponse, action: string): void {
+    if (this.leftoverBusy()) return;
+
+    if (action === 'retry-deletion') {
+      this.runLeftoverAction(
+        this.adminBillingService.retryAdminServerDeletion(sub.id, item.id),
+        $localize`:@@featureAdminSubscriptions-toastServerDeleted:The server was deleted.`,
+      );
+    } else if (action === 'mark-deleted') {
+      this.leftoverServer = { subscriptionId: sub.id, itemId: item.id };
+      showBillingModal(this.markDeletedModalOpen);
+    }
+  }
+
+  confirmMarkDeleted(): void {
+    if (!this.leftoverServer) return;
+
+    this.runLeftoverAction(
+      this.adminBillingService.markAdminServerDeleted(this.leftoverServer.subscriptionId, this.leftoverServer.itemId),
+      $localize`:@@featureAdminSubscriptions-toastServerMarkedDeleted:The server was marked as deleted.`,
+    );
+  }
+
+  private runLeftoverAction(request: Observable<unknown>, successMessage: string): void {
+    this.leftoverBusy.set(true);
+    request
+      .pipe(
+        finalize(() => {
+          this.leftoverBusy.set(false);
+          this.markDeletedModalOpen.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.notify.success(successMessage);
+          this.paging.reload();
+        },
+        error: (error: { error?: { message?: string }; message?: string }) =>
+          this.notify.error(error.error?.message ?? error.message ?? 'Request failed'),
+      });
+  }
+
   readonly referencesMenuLabel = $localize`:@@featureCustomerReferences-menuReferences:References`;
   /** Subscription whose references are edited (references of its future invoices). */
   readonly referencesSubscription = signal<AdminSubscriptionListItem | null>(null);
@@ -545,9 +619,11 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         label: $localize`:@@featureAdminSubscriptions-colProvisioning:Provisioning`,
         type: 'state',
         state: (item) =>
-          item.suspended
-            ? adminSuspendedServiceState(item.suspensionCause)
-            : provisioningState(resolveSubscriptionItemProvisioningDisplayStatus(item, sub.status)),
+          hasLeftoverServer(sub, item)
+            ? { label: this.leftoverServerLabel, tone: 'danger' }
+            : item.suspended
+              ? adminSuspendedServiceState(item.suspensionCause)
+              : provisioningState(resolveSubscriptionItemProvisioningDisplayStatus(item, sub.status)),
       },
       {
         id: 'service',
@@ -573,6 +649,10 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   private readonly serviceColumnsCache = new WeakMap<
     AdminSubscriptionListItem,
     FpcTableColumn<SubscriptionItemResponse>[]
+  >();
+  private readonly serviceRowMenuCache = new WeakMap<
+    AdminSubscriptionListItem,
+    (item: SubscriptionItemResponse) => FpcMenuItem[]
   >();
   private readonly serviceLinkCache = new WeakMap<
     AdminSubscriptionListItem,

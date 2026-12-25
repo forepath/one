@@ -72,6 +72,8 @@ describe('ProvisioningService', () => {
   };
   const mockProvisioningProviderFactory = {
     hasProvider: jest.fn(),
+    isProviderConfigured: jest.fn(),
+    getConfiguredProviders: jest.fn(() => []),
     getProvider: jest.fn(),
     getRegisteredTypes: jest.fn(),
   };
@@ -140,7 +142,7 @@ describe('ProvisioningService', () => {
     };
 
     it('should emit STATIC_API_KEY and GIT_* values JSON-quoted on one line (no YAML / heredoc / compose injection)', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -168,7 +170,7 @@ describe('ProvisioningService', () => {
     });
 
     it('should provision a server with API_KEY authentication and create client', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -188,7 +190,7 @@ describe('ProvisioningService', () => {
       });
       expect(result.isAutoProvisioned).toBe(true);
 
-      expect(mockProvisioningProviderFactory.hasProvider).toHaveBeenCalledWith('hetzner');
+      expect(mockProvisioningProviderFactory.isProviderConfigured).toHaveBeenCalledWith('hetzner');
       expect(mockProvisioningProviderFactory.getProvider).toHaveBeenCalledWith('hetzner');
       expect(mockProvider.provisionServer).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -235,7 +237,7 @@ describe('ProvisioningService', () => {
       });
 
       const provisionOidc = async (dto: ProvisionServerDto): Promise<string> => {
-        mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+        mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
         mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
         (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
         mockClientsService.create.mockResolvedValue({
@@ -316,7 +318,7 @@ describe('ProvisioningService', () => {
 
       it('should reject OIDC provisioning without credentials', async () => {
         process.env.OIDC_ISSUER = 'https://idp.example.com/realms/test';
-        mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+        mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
         mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
 
         await expect(
@@ -326,7 +328,7 @@ describe('ProvisioningService', () => {
 
       it('should reject OIDC provisioning when no issuer is configured', async () => {
         delete process.env.OIDC_ISSUER;
-        mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+        mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
         mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
 
         await expect(
@@ -349,7 +351,7 @@ describe('ProvisioningService', () => {
         gitToken: 'token',
       };
 
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -372,7 +374,7 @@ describe('ProvisioningService', () => {
         apiKey: 'custom-api-key-123',
       };
 
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -391,7 +393,7 @@ describe('ProvisioningService', () => {
     });
 
     it('should generate API key if not provided for API_KEY authentication', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -407,7 +409,7 @@ describe('ProvisioningService', () => {
     });
 
     it('should throw BadRequestException when provider is not available', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(false);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(false);
       mockProvisioningProviderFactory.getRegisteredTypes.mockReturnValue(['aws']);
 
       await expect(service.provisionServer(provisionDto)).rejects.toThrow(BadRequestException);
@@ -415,7 +417,7 @@ describe('ProvisioningService', () => {
     });
 
     it('should include authentication configuration in user data', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -433,7 +435,7 @@ describe('ProvisioningService', () => {
     });
 
     it('should embed AUTO_ENRICH_ENABLED_GLOBAL in user data when provided', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -448,7 +450,7 @@ describe('ProvisioningService', () => {
     });
 
     it('should attach agent workers to the manager network and enable the agent context MCP', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);
@@ -470,7 +472,7 @@ describe('ProvisioningService', () => {
     });
 
     it('should embed AUTO_ENRICH_VECTOR_MAX_COSINE_DISTANCE in user data when provided', async () => {
-      mockProvisioningProviderFactory.hasProvider.mockReturnValue(true);
+      mockProvisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       mockProvisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
       (mockProvider.provisionServer as jest.Mock).mockResolvedValue(mockProvisionedServer);
       mockClientsService.create.mockResolvedValue(mockClient);

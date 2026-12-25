@@ -5,7 +5,9 @@ import { AvailabilityCheckDto } from '../dto/availability-check.dto';
 import { AvailabilityResponseDto } from '../dto/availability-response.dto';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { AvailabilityService } from '../services/availability.service';
-import { resolveEffectiveProvider, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
+import { isProviderUsable, resolveOrderProvider } from '../utils/provider-availability.utils';
+import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
+import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
 @Controller('availability')
 @RequireScopes('subscriptions:write')
@@ -20,7 +22,7 @@ export class AvailabilityController {
     const serviceType = await this.serviceTypesRepository.findByIdOrThrow(dto.serviceTypeId);
     const typeAllowed = resolveServiceTypeAllowedProviders(serviceType);
     // AvailabilityCheckDto has no planId; treat the service-type allowlist as selectable.
-    const provider = resolveEffectiveProvider(
+    const provider = resolveOrderProvider(
       serviceType,
       { allowCustomerProviderSelection: true, allowedProviders: typeAllowed },
       dto.requestedConfig,
@@ -30,7 +32,16 @@ export class AvailabilityController {
       throw new BadRequestException('No provider is configured for this service type');
     }
 
-    const response = await this.availabilityService.checkAvailability(provider, dto.region, dto.serverType);
+    if (!isProviderUsable(provider, serviceType)) {
+      return { isAvailable: false, reason: 'The provider is currently not available', alternatives: {} };
+    }
+
+    const response = await this.availabilityService.checkAvailability(
+      provider,
+      dto.region,
+      dto.serverType,
+      normalizeStoredProviderDefaults(serviceType.providerDefaults),
+    );
 
     return {
       isAvailable: response.isAvailable,

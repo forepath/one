@@ -47,6 +47,7 @@ Vom Scheduler aus `getBillingRepeatableJobs()` registriert:
 | `subscription-config-change.coordinator`  | `CONFIG_CHANGE_SCHEDULER_INTERVAL`              | 30 s                    |
 | `script-payload-cleanup.coordinator`      | `SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL`     | 5 min                   |
 | `node-agent-maintenance.coordinator`      | `NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL`     | 1 min                   |
+| `server-teardown-retry.coordinator`       | `SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL`      | 60 s                    |
 | `invoice-overdue.coordinator`             | `INVOICE_OVERDUE_SCHEDULER_INTERVAL`            | 24 h                    |
 | `dunning.coordinator`                     | `DUNNING_SCHEDULER_INTERVAL`                    | 1 h                     |
 | `invoice-auto-payment.coordinator`        | `INVOICE_AUTO_PAYMENT_SCHEDULER_INTERVAL`       | 60 s                    |

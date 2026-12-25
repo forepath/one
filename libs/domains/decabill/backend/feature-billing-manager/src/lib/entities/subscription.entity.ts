@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import type { PlanCommercialPricingSnapshot } from '../queue/plan-price-migrate.payload';
 import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 
 import { ServicePlanEntity } from './service-plan.entity';
@@ -110,6 +111,10 @@ export class SubscriptionEntity {
    */
   @Column({ type: 'varchar', length: 16, name: 'price_variant', default: 'standard' })
   priceVariant!: string;
+
+  /** Terms (base price, margins, VAT) kept when the plan was changed for new orders only; null: the plan's own. */
+  @Column({ type: 'jsonb', nullable: true, name: 'frozen_pricing' })
+  frozenPricing?: PlanCommercialPricingSnapshot | null;
 
   /** Where the plan's articles ship to (snapshot at order time; null for plans without articles). */
   @Column({ type: 'jsonb', nullable: true, name: 'delivery_address' })

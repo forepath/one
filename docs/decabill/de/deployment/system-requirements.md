@@ -119,7 +119,7 @@ Verarbeitet einzelne BullMQ-Jobs: Abrechnungszyklen, Ablauf, Erinnerungen, Berei
 | Produktion (leicht) | 1-2  | 2-4 GiB       | Überwiegend E-Mails und Status-Polling                |
 | Produktion (schwer) | 2-4  | 4-8 GiB       | Bereitstellung, PDF-Batches oder hohe Nebenläufigkeit |
 
-Skalieren Sie **Worker-Replikate** horizontal. Stimmen Sie `QUEUE_WORKER_CONCURRENCY` auf die CPU-Anzahl und die Rate Limits externer APIs ab (Stripe, Hetzner, DigitalOcean).
+Skalieren Sie **Worker-Replikate** horizontal. Stimmen Sie `QUEUE_WORKER_CONCURRENCY` auf die CPU-Anzahl und die Rate Limits externer APIs ab (Stripe, Cloud-Provider).
 
 ### Scheduler (`QUEUE_ROLE=scheduler`)
 
@@ -186,14 +186,14 @@ Geeignet für Staging oder ein Pilotprojekt mit einem Mandanten. Trennen Sie den
 
 ## Netzwerk und externe Abhängigkeiten
 
-| Abhängigkeit                | Erforderlich | Hinweise                                                                  |
-| --------------------------- | ------------ | ------------------------------------------------------------------------- |
-| PostgreSQL                  | Ja           | Erreichbar von API, Worker und Scheduler                                  |
-| Valkey                      | Ja           | Gleiches Netzwerk; `VALKEY_KEY_PREFIX` über alle Rollen hinweg abgleichen |
-| SMTP                        | Produktion   | Mailhog durch produktiven SMTP-Server ersetzen                            |
-| Stripe API                  | Optional     | Checkout und Webhooks, wenn Zahlungen aktiviert sind                      |
-| Hetzner- / DigitalOcean-API | Optional     | Wenn Tarife Infrastruktur enthalten                                       |
-| Ausgehendes HTTPS           | Ja           | Zahlungs-, Cloud- und E-Mail-Provider                                     |
+| Abhängigkeit            | Erforderlich | Hinweise                                                                  |
+| ----------------------- | ------------ | ------------------------------------------------------------------------- |
+| PostgreSQL              | Ja           | Erreichbar von API, Worker und Scheduler                                  |
+| Valkey                  | Ja           | Gleiches Netzwerk; `VALKEY_KEY_PREFIX` über alle Rollen hinweg abgleichen |
+| SMTP                    | Produktion   | Mailhog durch produktiven SMTP-Server ersetzen                            |
+| Stripe API              | Optional     | Checkout und Webhooks, wenn Zahlungen aktiviert sind                      |
+| APIs der Cloud-Provider | Optional     | Wenn Tarife Infrastruktur enthalten                                       |
+| Ausgehendes HTTPS       | Ja           | Zahlungs-, Cloud- und E-Mail-Provider                                     |
 
 Ingress: Stellen Sie die Console (**4202** oder hinter einem TLS-Terminator) und die API (**3200**) bereit; `/api/`, `/socket/` und `/socket.io/` werden an `PORT` weitergeleitet. Beschränken Sie Bull Board (`/admin/queues`) auf Betriebsnetze.
 

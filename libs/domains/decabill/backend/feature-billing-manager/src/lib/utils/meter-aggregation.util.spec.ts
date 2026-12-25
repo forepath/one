@@ -6,6 +6,8 @@ import {
   resolveEffectiveIncludedUsage,
   resolveEffectiveUnitPriceNet,
   type MeterUsageEntry,
+  usageInWindow,
+  usageOfChargedPeriod,
 } from './meter-aggregation.util';
 
 function entry(partial: Partial<MeterUsageEntry> & Pick<MeterUsageEntry, 'id'>): MeterUsageEntry {
@@ -232,6 +234,62 @@ describe('meter-aggregation.util', () => {
 
     it('returns 0 for empty set', () => {
       expect(aggregateMeterValues([], 'max')).toBe(0);
+    });
+  });
+
+  describe('usage of a charged period', () => {
+    const at = (day: number) => new Date(Date.UTC(2027, 0, day));
+    const attachment = { meterId: 'meter-1', attachmentType: 'plan' as const };
+    const readings = (values: Record<number, number>) =>
+      Object.entries(values).map(([day, value]) => ({
+        ...attachment,
+        id: day.padStart(2, '0'),
+        value,
+        periodStart: at(Number(day)),
+        periodEnd: at(Number(day)),
+        createdAt: at(Number(day)),
+      }));
+    const billed = (
+      values: Record<number, number>,
+      aggregator: 'sum' | 'max' | 'avg' | 'sum_positive_deltas',
+      start: number,
+      end: number,
+    ) =>
+      usageOfChargedPeriod(
+        readings(values),
+        attachment,
+        { start: at(start), end: at(end), periodStart: at(1) },
+        aggregator,
+        10,
+      );
+
+    it('grants the included usage once when a period is charged in two parts', () => {
+      const values = { 5: 8, 12: 6, 20: 4 };
+
+      // 18 used, 10 included.
+      expect(billed(values, 'sum', 1, 10).billableValue).toBe(0);
+      expect(billed(values, 'sum', 10, 31)).toEqual({ aggregatedValue: 10, billableValue: 8 });
+    });
+
+    it('charges a peak once', () => {
+      expect(billed({ 5: 30, 12: 25 }, 'max', 1, 10).billableValue).toBe(20);
+      expect(billed({ 5: 30, 12: 25 }, 'max', 10, 31).billableValue).toBe(0);
+      expect(billed({ 5: 30, 12: 45 }, 'max', 10, 31).billableValue).toBe(15);
+    });
+
+    it('charges nothing twice when the average falls', () => {
+      expect(billed({ 5: 30, 12: 0 }, 'avg', 10, 31).billableValue).toBe(0);
+    });
+
+    it('counts a counter on from the reading before the period', () => {
+      const window = (start: number, end: number) => ({ ...attachment, periodStart: at(start), periodEnd: at(end) });
+      const counter = readings({ 5: 100, 12: 130, 20: 175 });
+
+      expect(usageInWindow(counter, window(10, 15), 'sum_positive_deltas')).toBe(30);
+      expect(usageInWindow(counter, window(10, 31), 'sum_positive_deltas')).toBe(75);
+      expect(usageInWindow(counter, window(21, 31), 'sum_positive_deltas')).toBe(0);
+      // Started over in between.
+      expect(usageInWindow(readings({ 5: 100, 12: 7 }), window(10, 15), 'sum_positive_deltas')).toBe(7);
     });
   });
 });

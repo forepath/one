@@ -4,7 +4,11 @@ import type { OsImageDto } from '../dto/os-image.dto';
 import type { ProviderLocationDto } from '../dto/provider-location.dto';
 import type { ServerTypeDto } from '../dto/server-type.dto';
 
-import type { ProviderAvailabilityParams, ProviderAvailabilityResult } from './provider-module-registry.service';
+import type {
+  ProviderAvailabilityParams,
+  ProviderAvailabilityResult,
+  ServerTypeCatalogOptions,
+} from './provider-module-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
 import { ProviderRegistryService } from './provider-registry.service';
 
@@ -28,14 +32,18 @@ export class ProviderCatalogDispatchService {
     return module.getLocations(providerDefaults);
   }
 
-  async getServerTypes(providerId: string, providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
+  async getServerTypes(
+    providerId: string,
+    providerDefaults?: Record<string, string>,
+    options?: ServerTypeCatalogOptions,
+  ): Promise<ServerTypeDto[]> {
     const module = this.providerModuleRegistry.get(providerId);
 
     if (!module?.getServerTypes) {
       return [];
     }
 
-    return module.getServerTypes(providerDefaults);
+    return options ? module.getServerTypes(providerDefaults, options) : module.getServerTypes(providerDefaults);
   }
 
   /**
@@ -95,6 +103,13 @@ export class ProviderCatalogDispatchService {
     }
 
     return this.providerModuleRegistry.supportsProvisioning(trimmed);
+  }
+
+  /** Whether server types and prices of the provider depend on the region (see `hasRegionalCatalog`). */
+  hasRegionalCatalog(providerId: string | null | undefined): boolean {
+    const trimmed = providerId?.trim();
+
+    return trimmed ? this.providerRegistry.getProvider(trimmed)?.hasRegionalCatalog === true : false;
   }
 
   hasRegisteredMetadata(providerId: string | undefined): boolean {

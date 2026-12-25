@@ -2446,8 +2446,10 @@ export function normalizeOwnedEntry(
   }
 }
 
-/** Provider private IP of the item snapshot (literal address only). */
+/** Provider private IP of the item snapshot (literal address only), if other servers can share its network. */
 function providerPrivateIp(item: { serverInfoSnapshot?: Record<string, unknown> | null }): string | null {
+  if (item.serverInfoSnapshot?.['isPrivateNetworkIsolated'] === true) return null;
+
   const value = item.serverInfoSnapshot?.['privateIp'];
 
   return typeof value === 'string' && isIP(value.trim()) !== 0 ? value.trim() : null;

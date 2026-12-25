@@ -12,17 +12,21 @@ import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
+import type { ChargedPeriod } from '../utils/billing-proration.util';
+import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { DEFAULT_LINE_LANGUAGE, formatLinePercent, lineText } from '../utils/line-text.util';
 import {
   calculatePromotionOverlapDiscount,
   estimateArticleDiscounts,
   isPlanEligible,
   percentageConfig,
-  roundMoney,
 } from '../utils/promotion-advantage.util';
 
 import { CurrencyPricingService } from './currency-pricing.service';
 import type { LineItemInput } from './tax-calculation.service';
+
+/** Billing dates of one boundary may differ by a few minutes (see `chargedPeriods`). */
+const PERIOD_TOLERANCE_MS = 10 * 60 * 1000;
 
 export interface PromotionApplicationResult {
   discountLines: LineItemInput[];
@@ -35,6 +39,7 @@ export interface PromotionRedemptionUpdate {
   redemptionId: string;
   remainingAmountNet?: number;
   remainingBillingPeriods?: number;
+  coveredUntil?: Date | null;
   status?: PromotionRedemptionStatus;
 }
 
@@ -49,6 +54,7 @@ export interface RedemptionUpdateRollback {
   redemptionId: string;
   previousRemainingAmountNet?: number | null;
   previousRemainingBillingPeriods?: number | null;
+  previousCoveredUntil?: Date | null;
   previousStatus: PromotionRedemptionStatus;
 }
 
@@ -69,6 +75,8 @@ export class PromotionApplicationService {
     defaultTaxCategory: TaxCategory;
     chargePeriod?: { start: Date; end: Date };
     subscriptionChargeNet?: number;
+    /** Billing periods (or parts of them) of the charge: promotions for N periods count each period once. */
+    periods?: ChargedPeriod[];
     /**
      * Currency of the charge lines (the invoice currency). Default: the subscription's currency. Fixed-amount credit
      * is only used in the currency it was redeemed in (never converted).
@@ -78,8 +86,9 @@ export class PromotionApplicationService {
     language?: OutputLanguage;
   }): Promise<PromotionApplicationResult & { redemptionUpdates: PromotionRedemptionUpdate[] }> {
     const language = params.language ?? DEFAULT_LINE_LANGUAGE;
-    const rawSubtotalNet = roundMoney(
+    const rawSubtotalNet = roundCurrencyAmount(
       params.chargeLines.reduce((sum, line) => sum + line.quantity * line.unitPriceNet, 0),
+      params.currency,
     );
 
     if (rawSubtotalNet <= 0) {
@@ -146,6 +155,8 @@ export class PromotionApplicationService {
         params.subscriptionChargeNet,
         maxDiscount,
         language,
+        params.periods,
+        chargeCurrency,
       );
 
       if (calculated.application.amountAppliedNet <= 0) {
@@ -168,18 +179,162 @@ export class PromotionApplicationService {
         redemptionUpdates.push(calculated.redemptionUpdate);
       }
 
-      remainingCharge = roundMoney(Math.max(0, remainingCharge - calculated.application.amountAppliedNet));
+      remainingCharge = roundCurrencyAmount(
+        Math.max(0, remainingCharge - calculated.application.amountAppliedNet),
+        chargeCurrency,
+      );
     }
 
-    const discountTotal = roundMoney(applications.reduce((sum, item) => sum + item.amountAppliedNet, 0));
+    const discountTotal = roundCurrencyAmount(
+      applications.reduce((sum, item) => sum + item.amountAppliedNet, 0),
+      params.currency,
+    );
 
     return {
       discountLines,
       applications,
       redemptionUpdates,
       rawSubtotalNet,
-      adjustedSubtotalNet: roundMoney(Math.max(0, rawSubtotalNet - discountTotal)),
+      adjustedSubtotalNet: roundCurrencyAmount(Math.max(0, rawSubtotalNet - discountTotal), params.currency),
     };
+  }
+
+  /**
+   * Share of a price difference in the time `from` to `until` that promotions take off, as they also discount (or
+   * discounted) the period charge itself: free periods all of it, percentages their percent, free days the overlap.
+   * Fixed amounts do not depend on the price. `invoiceId`: the promotions applied to that invoice instead of the
+   * active ones.
+   */
+  async priceDifferenceDiscountShare(params: {
+    subscriptionId: string;
+    from: Date;
+    until: Date;
+    /** The periods in that time: a promotion for N periods may cover only the first of them. */
+    periods?: ChargedPeriod[];
+    /** Period price; decides whether a percentage reached its maximum discount (then the price no longer matters). */
+    periodNet: number;
+    currency?: string;
+    invoiceId?: string;
+  }): Promise<number> {
+    const redemptions = params.invoiceId
+      ? (await this.invoicePromotionApplicationsRepository.findByInvoiceId(params.invoiceId))
+          .map((application) => application.redemption)
+          .filter((redemption) => redemption?.subscriptionId === params.subscriptionId)
+      : (await this.promotionRedemptionsRepository.findActiveBySubscription(params.subscriptionId)).filter(
+          ({ promotion, subscription }) =>
+            promotion?.isActive !== false &&
+            (!promotion || !subscription || isPlanEligible(promotion, subscription.planId)),
+        );
+    let retained = 1;
+
+    for (const redemption of redemptions) {
+      if (redemption?.promotion) {
+        retained *= 1 - (await this.priceDifferenceShareOf(redemption, params));
+      }
+    }
+
+    return Math.min(1, Math.max(0, 1 - retained));
+  }
+
+  private async priceDifferenceShareOf(
+    redemption: PromotionRedemptionEntity,
+    params: {
+      from: Date;
+      until: Date;
+      periods?: ChargedPeriod[];
+      periodNet: number;
+      currency?: string;
+      invoiceId?: string;
+    },
+  ): Promise<number> {
+    const promotion = redemption.promotion!;
+
+    // The invoice may charge several periods: the promotion must cover the one this is about.
+    if (params.invoiceId && !coversTime(redemption, params.from)) {
+      return 0;
+    }
+
+    // All periods are used up; only the rest of the last one is still covered.
+    if (
+      !params.invoiceId &&
+      redemption.remainingBillingPeriods != null &&
+      redemption.remainingBillingPeriods <= 0 &&
+      !(redemption.coveredUntil && params.from < redemption.coveredUntil)
+    ) {
+      return 0;
+    }
+
+    // Not invoiced yet: the promotion will cover the same periods when they are.
+    const covered = !params.invoiceId && params.periods?.length ? coveredPeriods(redemption, params.periods).share : 1;
+
+    switch (promotion.advantageType) {
+      case PromotionAdvantageType.FREE_BILLING_PERIODS:
+        return covered;
+
+      case PromotionAdvantageType.PERCENTAGE: {
+        const share = percentageConfig(promotion).percent / 100;
+        const cap = await this.resolveMaxDiscount(redemption, normalizeCurrency(params.currency));
+
+        return cap === undefined || (cap !== null && params.periodNet * share >= cap) ? 0 : share * covered;
+      }
+
+      case PromotionAdvantageType.FREE_DAYS:
+        return freeDaysShareOf(redemption, params);
+      default:
+        return 0;
+    }
+  }
+
+  /**
+   * Share of a period charge that promotions took off on its invoice; the rest is what the customer paid for the time
+   * `from` to `until` of that period.
+   */
+  async invoicedDiscountShare(params: {
+    invoiceId: string;
+    subscriptionId: string;
+    /** What the invoice charged for the subscription before promotions (all periods on it). */
+    chargedNet: number;
+    from: Date;
+    until: Date;
+    currency?: string;
+  }): Promise<number> {
+    const applications = (await this.invoicePromotionApplicationsRepository.findByInvoiceId(params.invoiceId)).filter(
+      (application) => application.redemption?.subscriptionId === params.subscriptionId,
+    );
+    let share = 0;
+
+    for (const { amountAppliedNet, redemption } of applications) {
+      if (!redemption || !coversTime(redemption, params.from)) {
+        continue;
+      }
+
+      const applied = Number(amountAppliedNet ?? 0);
+
+      switch (redemption.promotion?.advantageType) {
+        case PromotionAdvantageType.FREE_DAYS:
+          share += freeDaysShare(redemption, params.from, params.until);
+          break;
+        case PromotionAdvantageType.FREE_BILLING_PERIODS:
+          share += 1;
+          break;
+
+        case PromotionAdvantageType.PERCENTAGE: {
+          const cap = await this.resolveMaxDiscount(redemption, normalizeCurrency(params.currency));
+
+          // At its maximum a discount is a fixed amount, spread over what the invoice charged.
+          share +=
+            cap != null && applied >= cap
+              ? averageShare(applied, params.chargedNet)
+              : percentageConfig(redemption.promotion).percent / 100;
+          break;
+        }
+
+        default:
+          share += averageShare(applied, params.chargedNet);
+      }
+    }
+
+    return Math.min(1, Math.max(0, share));
   }
 
   async commitRedemptionUpdates(updates: PromotionRedemptionUpdate[]): Promise<void> {
@@ -202,6 +357,7 @@ export class PromotionApplicationService {
         redemptionId: update.redemptionId,
         previousRemainingAmountNet: redemption.remainingAmountNet,
         previousRemainingBillingPeriods: redemption.remainingBillingPeriods,
+        previousCoveredUntil: redemption.coveredUntil ?? null,
         previousStatus: redemption.status,
       });
     }
@@ -216,6 +372,7 @@ export class PromotionApplicationService {
       await this.promotionRedemptionsRepository.update(rollback.redemptionId, {
         remainingAmountNet: rollback.previousRemainingAmountNet ?? undefined,
         remainingBillingPeriods: rollback.previousRemainingBillingPeriods ?? undefined,
+        coveredUntil: rollback.previousCoveredUntil ?? null,
         status: rollback.previousStatus,
       });
     }
@@ -241,6 +398,17 @@ export class PromotionApplicationService {
 
       if (periodsConsumed > 0 && !lifetimePercentage) {
         patch.remainingBillingPeriods = (redemption.remainingBillingPeriods ?? 0) + periodsConsumed;
+        patch.coveredUntil = application.previousCoveredUntil ?? null;
+        patch.status = PromotionRedemptionStatus.ACTIVE;
+      }
+
+      // The rest of a period that was counted on an earlier invoice: covered again when it is charged again.
+      if (
+        periodsConsumed === 0 &&
+        amountAppliedNet > 0 &&
+        redemption.coveredUntil &&
+        redemption.status === PromotionRedemptionStatus.EXHAUSTED
+      ) {
         patch.status = PromotionRedemptionStatus.ACTIVE;
       }
 
@@ -254,7 +422,10 @@ export class PromotionApplicationService {
       }
 
       if (amountAppliedNet > 0 && redemption.remainingAmountNet != null) {
-        patch.remainingAmountNet = roundMoney(Number(redemption.remainingAmountNet) + amountAppliedNet);
+        patch.remainingAmountNet = roundCurrencyAmount(
+          Number(redemption.remainingAmountNet) + amountAppliedNet,
+          redemption.currency,
+        );
         patch.status = PromotionRedemptionStatus.ACTIVE;
       }
 
@@ -276,6 +447,8 @@ export class PromotionApplicationService {
     subscriptionChargeNet?: number,
     maxDiscountNet: number | null = null,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
+    chargedPeriods?: ChargedPeriod[],
+    currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const promotion = redemption.promotion!;
 
@@ -287,6 +460,8 @@ export class PromotionApplicationService {
           defaultTaxCategory,
           subscriptionChargeNet,
           language,
+          chargedPeriods,
+          currency,
         );
       case PromotionAdvantageType.FREE_DAYS:
         return this.calculateFreeDays(
@@ -296,9 +471,11 @@ export class PromotionApplicationService {
           chargePeriod,
           subscriptionChargeNet,
           language,
+          chargedPeriods,
+          currency,
         );
       case PromotionAdvantageType.FIXED_AMOUNT_NET:
-        return this.calculateFixedAmount(redemption, chargeNet, defaultTaxCategory, language);
+        return this.calculateFixedAmount(redemption, chargeNet, defaultTaxCategory, language, currency);
       case PromotionAdvantageType.PERCENTAGE:
         return this.calculatePercentage(
           redemption,
@@ -307,6 +484,8 @@ export class PromotionApplicationService {
           subscriptionChargeNet,
           maxDiscountNet,
           language,
+          chargedPeriods,
+          currency,
         );
       default:
         return { application: this.emptyApplication(redemption, defaultTaxCategory, language) };
@@ -319,30 +498,32 @@ export class PromotionApplicationService {
     taxCategory: TaxCategory,
     subscriptionChargeNet?: number,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
+    chargedPeriods?: ChargedPeriod[],
+    currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const periods = redemption.remainingBillingPeriods ?? 0;
+    const waived = coveredPeriods(redemption, chargedPeriods);
 
-    if (periods <= 0) {
-      return { application: this.emptyApplication(redemption, taxCategory, language) };
+    if (waived.share <= 0) {
+      return {
+        application: this.emptyApplication(redemption, taxCategory, language),
+        redemptionUpdate: { redemptionId: redemption.id, status: PromotionRedemptionStatus.EXHAUSTED },
+      };
     }
 
-    const waiverBase = subscriptionChargeNet ?? chargeNet;
-    const amountAppliedNet = roundMoney(Math.min(waiverBase, chargeNet));
-    const remaining = periods - 1;
+    const waiverBase = (subscriptionChargeNet ?? chargeNet) * waived.share;
+    const amountAppliedNet = roundCurrencyAmount(Math.min(waiverBase, chargeNet), currency);
 
     return {
       application: {
         redemptionId: redemption.id,
         amountAppliedNet,
-        periodsConsumed: 1,
+        periodsConsumed: waived.count,
+        previousCoveredUntil: redemption.coveredUntil ?? null,
         description: lineText(language, 'promotionFreePeriod', { code: redemption.codeSnapshot }),
         taxCategory,
       },
-      redemptionUpdate: {
-        redemptionId: redemption.id,
-        remainingBillingPeriods: remaining,
-        status: remaining <= 0 ? PromotionRedemptionStatus.EXHAUSTED : PromotionRedemptionStatus.ACTIVE,
-      },
+      redemptionUpdate: periodCounterUpdate(redemption, periods, waived),
     };
   }
 
@@ -353,6 +534,8 @@ export class PromotionApplicationService {
     chargePeriod?: { start: Date; end: Date },
     subscriptionChargeNet?: number,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
+    chargedPeriods: ChargedPeriod[] = [],
+    currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const benefitStart = redemption.benefitStartsAt ?? chargePeriod?.start ?? new Date();
     const benefitEnd =
@@ -380,16 +563,21 @@ export class PromotionApplicationService {
     const prorationBase = subscriptionChargeNet ?? chargeNet;
 
     if (chargePeriod && chargePeriod.end > chargePeriod.start) {
-      amountAppliedNet = calculatePromotionOverlapDiscount(
-        prorationBase,
-        chargePeriod.start,
-        chargePeriod.end,
-        benefitStart,
-        benefitEnd,
+      // A day costs differently in a short and a long period: each period of the charge is discounted on its own.
+      const units = chargedPeriods.reduce((sum, period) => sum + period.units, 0);
+      const parts =
+        units > 0
+          ? chargedPeriods.map(({ start, end, units: share }) => ({ start, end, net: (prorationBase * share) / units }))
+          : [{ ...chargePeriod, net: prorationBase }];
+
+      amountAppliedNet = parts.reduce(
+        (sum, { start, end, net }) =>
+          sum + calculatePromotionOverlapDiscount(net, start, end, benefitStart, benefitEnd),
+        0,
       );
     }
 
-    amountAppliedNet = roundMoney(Math.min(amountAppliedNet, chargeNet));
+    amountAppliedNet = roundCurrencyAmount(Math.min(amountAppliedNet, chargeNet), currency);
 
     const benefitFullyPastCharge = chargePeriod != null && benefitEnd.getTime() <= chargePeriod.end.getTime();
     const redemptionUpdate: PromotionRedemptionUpdate | undefined = benefitFullyPastCharge
@@ -423,10 +611,13 @@ export class PromotionApplicationService {
     subscriptionChargeNet?: number,
     maxDiscountNet: number | null = null,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
+    chargedPeriods?: ChargedPeriod[],
+    currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const periods = redemption.remainingBillingPeriods;
+    const discounted = coveredPeriods(redemption, chargedPeriods);
 
-    if (periods != null && periods <= 0) {
+    if (discounted.share <= 0) {
       return {
         application: this.emptyApplication(redemption, taxCategory, language),
         redemptionUpdate: { redemptionId: redemption.id, status: PromotionRedemptionStatus.EXHAUSTED },
@@ -434,40 +625,32 @@ export class PromotionApplicationService {
     }
 
     const { percent } = percentageConfig(redemption.promotion!);
-    const base = subscriptionChargeNet ?? chargeNet;
+    const base = (subscriptionChargeNet ?? chargeNet) * discounted.share;
     let amountAppliedNet = (Math.max(0, base) * percent) / 100;
 
     if (maxDiscountNet != null) {
       amountAppliedNet = Math.min(amountAppliedNet, maxDiscountNet);
     }
 
-    amountAppliedNet = roundMoney(Math.min(amountAppliedNet, chargeNet));
+    amountAppliedNet = roundCurrencyAmount(Math.min(amountAppliedNet, chargeNet), currency);
 
     if (amountAppliedNet <= 0) {
       return { application: this.emptyApplication(redemption, taxCategory, language) };
     }
 
-    const remaining = periods != null ? periods - 1 : undefined;
-
     return {
       application: {
         redemptionId: redemption.id,
         amountAppliedNet,
-        periodsConsumed: 1,
+        periodsConsumed: discounted.count,
+        previousCoveredUntil: redemption.coveredUntil ?? null,
         description: lineText(language, 'promotionPercent', {
           code: redemption.codeSnapshot,
           percent: formatLinePercent(language, percent),
         }),
         taxCategory,
       },
-      redemptionUpdate:
-        remaining !== undefined
-          ? {
-              redemptionId: redemption.id,
-              remainingBillingPeriods: remaining,
-              status: remaining <= 0 ? PromotionRedemptionStatus.EXHAUSTED : PromotionRedemptionStatus.ACTIVE,
-            }
-          : undefined,
+      redemptionUpdate: periods != null ? periodCounterUpdate(redemption, periods, discounted) : undefined,
     };
   }
 
@@ -500,7 +683,9 @@ export class PromotionApplicationService {
 
     const chargeCurrency = normalizeCurrency(params.currency);
     // Net still discountable per line (one code per line in the cart; guards against overlapping codes anyway).
-    const remainingNet = params.lines.map((line) => roundMoney(Math.max(0, Number(line.lineNet))));
+    const remainingNet = params.lines.map((line) =>
+      roundCurrencyAmount(Math.max(0, Number(line.lineNet)), chargeCurrency),
+    );
 
     for (const redemption of redemptions) {
       const promotion = redemption.promotion;
@@ -542,6 +727,7 @@ export class PromotionApplicationService {
               ? Number(redemption.remainingAmountNet ?? 0)
               : undefined,
           maxDiscountNet: maxDiscount,
+          currency: chargeCurrency,
         },
       );
       const byCategory = new Map<TaxCategory, number>();
@@ -556,9 +742,12 @@ export class PromotionApplicationService {
 
         const index = Number(entry.key);
 
-        remainingNet[index] = roundMoney(remainingNet[index]! - discount);
-        byCategory.set(entry.line.taxCategory, roundMoney((byCategory.get(entry.line.taxCategory) ?? 0) + discount));
-        applied = roundMoney(applied + discount);
+        remainingNet[index] = roundCurrencyAmount(remainingNet[index]! - discount, chargeCurrency);
+        byCategory.set(
+          entry.line.taxCategory,
+          roundCurrencyAmount((byCategory.get(entry.line.taxCategory) ?? 0) + discount, chargeCurrency),
+        );
+        applied = roundCurrencyAmount(applied + discount, chargeCurrency);
       }
 
       const isFixed = promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET;
@@ -588,7 +777,12 @@ export class PromotionApplicationService {
       redemptionUpdates.push({
         redemptionId: redemption.id,
         ...(isFixed
-          ? { remainingAmountNet: roundMoney(Math.max(0, Number(redemption.remainingAmountNet ?? 0) - applied)) }
+          ? {
+              remainingAmountNet: roundCurrencyAmount(
+                Math.max(0, Number(redemption.remainingAmountNet ?? 0) - applied),
+                chargeCurrency,
+              ),
+            }
           : {}),
         status: PromotionRedemptionStatus.EXHAUSTED,
       });
@@ -639,6 +833,7 @@ export class PromotionApplicationService {
     chargeNet: number,
     taxCategory: TaxCategory,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
+    currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const remaining = Number(redemption.remainingAmountNet ?? 0);
 
@@ -652,8 +847,8 @@ export class PromotionApplicationService {
       };
     }
 
-    const amountAppliedNet = roundMoney(Math.min(remaining, chargeNet));
-    const newRemaining = roundMoney(remaining - amountAppliedNet);
+    const amountAppliedNet = roundCurrencyAmount(Math.min(remaining, chargeNet), currency);
+    const newRemaining = roundCurrencyAmount(remaining - amountAppliedNet, currency);
 
     return {
       application: {
@@ -682,6 +877,10 @@ export class PromotionApplicationService {
       patch.remainingBillingPeriods = update.remainingBillingPeriods;
     }
 
+    if (update.coveredUntil !== undefined) {
+      patch.coveredUntil = update.coveredUntil;
+    }
+
     if (update.status != null) {
       patch.status = update.status;
     }
@@ -706,4 +905,104 @@ export class PromotionApplicationService {
       taxCategory,
     };
   }
+}
+
+const averageShare = (applied: number, chargedNet: number) => (chargedNet > 0 ? applied / chargedNet : 0);
+
+/** {@link freeDaysShare} of several periods, each weighted with what it costs. */
+function freeDaysShareOf(
+  redemption: PromotionRedemptionEntity,
+  { from, until, periods = [] }: { from: Date; until: Date; periods?: ChargedPeriod[] },
+): number {
+  const units = periods.reduce((sum, period) => sum + period.units, 0);
+
+  return units > 0
+    ? periods.reduce((sum, period) => sum + period.units * freeDaysShare(redemption, period.start, period.end), 0) /
+        units
+    : freeDaysShare(redemption, from, until);
+}
+
+/** Whether a promotion for N periods covered the period `at` lies in (others, and older ones without a date: always). */
+function coversTime(redemption: PromotionRedemptionEntity, at: Date): boolean {
+  return !redemption.coveredUntil || at.getTime() < new Date(redemption.coveredUntil).getTime() - PERIOD_TOLERANCE_MS;
+}
+
+/** Part of the time `from` to `until` that lies in the free days of a redemption. */
+function freeDaysShare(redemption: PromotionRedemptionEntity, from: Date, until: Date): number {
+  if (!redemption.benefitStartsAt || !redemption.benefitEndsAt) {
+    return 0;
+  }
+
+  return (
+    calculatePromotionOverlapDiscount(1000, from, until, redemption.benefitStartsAt, redemption.benefitEndsAt) / 1000
+  );
+}
+
+interface PeriodCoverage {
+  /** Periods counted now (not the rest of a period that was counted on an earlier invoice). */
+  count: number;
+  /** Covered share of the charge. */
+  share: number;
+  /** End of the last covered period, when a part of it is still to be charged. */
+  openUntil: Date | null;
+  coveredUntil: Date | null;
+}
+
+/** The periods of a charge a promotion for N periods covers. A period charged in parts counts once. */
+function coveredPeriods(redemption: PromotionRedemptionEntity, periods: ChargedPeriod[] = []): PeriodCoverage {
+  const remaining = redemption.remainingBillingPeriods ?? (isLifetimeDiscount(redemption) ? Infinity : 0);
+  const total = periods.reduce((sum, { units }) => sum + units, 0);
+  let coveredUntil = redemption.coveredUntil ?? null;
+
+  if (total <= 0) {
+    return { count: remaining > 0 ? 1 : 0, share: remaining > 0 ? 1 : 0, openUntil: null, coveredUntil };
+  }
+
+  let count = 0;
+  let covered = 0;
+
+  for (const period of periods) {
+    const countedBefore = coveredUntil != null && period.end.getTime() <= coveredUntil.getTime() + PERIOD_TOLERANCE_MS;
+
+    if (!countedBefore && count >= remaining) {
+      break;
+    }
+
+    if (!countedBefore) {
+      count += 1;
+      coveredUntil = period.periodEnd;
+    }
+
+    covered += period.units;
+  }
+
+  const chargedUntil = periods[periods.length - 1].end.getTime() + PERIOD_TOLERANCE_MS;
+
+  return {
+    count,
+    share: covered / total,
+    openUntil: coveredUntil && coveredUntil.getTime() > chargedUntil ? coveredUntil : null,
+    coveredUntil,
+  };
+}
+
+/** Used up once no period is left and the last one is charged completely. */
+function periodCounterUpdate(
+  redemption: PromotionRedemptionEntity,
+  periods: number,
+  coverage: PeriodCoverage,
+): PromotionRedemptionUpdate {
+  const remaining = periods - coverage.count;
+
+  return {
+    redemptionId: redemption.id,
+    remainingBillingPeriods: remaining,
+    ...(coverage.coveredUntil ? { coveredUntil: coverage.coveredUntil } : {}),
+    status:
+      remaining <= 0 && !coverage.openUntil ? PromotionRedemptionStatus.EXHAUSTED : PromotionRedemptionStatus.ACTIVE,
+  };
+}
+
+function isLifetimeDiscount(redemption: PromotionRedemptionEntity): boolean {
+  return redemption.promotion?.advantageType === PromotionAdvantageType.PERCENTAGE;
 }

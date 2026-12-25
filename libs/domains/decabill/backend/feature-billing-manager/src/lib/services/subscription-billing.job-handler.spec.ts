@@ -10,16 +10,12 @@ describe('SubscriptionBillingJobHandler', () => {
   const servicePlansRepository = {
     findByIdOrThrow: jest.fn(),
   } as any;
-  const openPositionsRepository = {
-    hasUnbilledForSubscription: jest.fn(),
-  } as any;
   const subscriptionPeriodChargeService = {
     processDueBilling: jest.fn(),
   } as any;
   const handler = new SubscriptionBillingJobHandler(
     subscriptionsRepository,
     servicePlansRepository,
-    openPositionsRepository,
     subscriptionPeriodChargeService,
   );
 
@@ -33,16 +29,7 @@ describe('SubscriptionBillingJobHandler', () => {
     await expect(handler.findDueSubscriptionIds()).resolves.toEqual(['sub-1']);
   });
 
-  it('processSubscription skips when an unbilled open position already exists', async () => {
-    openPositionsRepository.hasUnbilledForSubscription.mockResolvedValue(true);
-
-    await handler.processSubscription('sub-1');
-
-    expect(subscriptionPeriodChargeService.processDueBilling).not.toHaveBeenCalled();
-  });
-
   it('processSubscription delegates to period charge service', async () => {
-    openPositionsRepository.hasUnbilledForSubscription.mockResolvedValue(false);
     const subscription = {
       id: 'sub-1',
       userId: 'user-1',

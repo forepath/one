@@ -86,6 +86,18 @@ describe('SettingsOverridesManager', () => {
     expect(resolveSettingValue('MANAGER_TENANT', 'acme')).toBe('4');
   });
 
+  it('refresh() applies changes of other processes at once and keeps the current ones when the store fails', async () => {
+    store.rows.push({ scopeKey: GLOBAL_SETTINGS_SCOPE, settingKey: 'MANAGER_TENANT', value: '7' });
+    expect(resolveSettingValue('MANAGER_TENANT', 'acme')).not.toBe('7');
+
+    await manager.refresh();
+    expect(resolveSettingValue('MANAGER_TENANT', 'acme')).toBe('7');
+
+    jest.spyOn(store, 'findAll').mockRejectedValueOnce(new Error('database down'));
+    await expect(manager.refresh()).resolves.toBeUndefined();
+    expect(resolveSettingValue('MANAGER_TENANT', 'acme')).toBe('7');
+  });
+
   it('rejects unknown keys, invalid values and tenant overrides of global settings', async () => {
     await expect(manager.upsert('global', 'NOPE', 'x')).rejects.toBeInstanceOf(NotFoundException);
     await expect(manager.upsert('global', 'MANAGER_TENANT', '-1')).rejects.toBeInstanceOf(BadRequestException);

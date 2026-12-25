@@ -162,8 +162,8 @@ describe('ClientsController', () => {
     getServerInfo: jest.fn(),
   };
   const mockProvisioningProviderFactory = {
-    getAllProviders: jest.fn(),
-    hasProvider: jest.fn(),
+    getConfiguredProviders: jest.fn(() => []),
+    isProviderConfigured: jest.fn(),
     getProvider: jest.fn(),
     getRegisteredTypes: jest.fn(),
   };
@@ -1221,7 +1221,7 @@ describe('ClientsController', () => {
         getServerInfo: jest.fn(),
       };
 
-      provisioningProviderFactory.getAllProviders.mockReturnValue([mockProvider]);
+      provisioningProviderFactory.getConfiguredProviders.mockReturnValue([mockProvider]);
 
       const result = await controller.getProvisioningProviders();
 
@@ -1231,7 +1231,7 @@ describe('ClientsController', () => {
           displayName: 'Hetzner Cloud',
         },
       ]);
-      expect(provisioningProviderFactory.getAllProviders).toHaveBeenCalled();
+      expect(provisioningProviderFactory.getConfiguredProviders).toHaveBeenCalled();
     });
   });
 
@@ -1258,23 +1258,23 @@ describe('ClientsController', () => {
         getServerInfo: jest.fn(),
       };
 
-      provisioningProviderFactory.hasProvider.mockReturnValue(true);
+      provisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       provisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
 
       const result = await controller.getServerTypes('hetzner');
 
       expect(result).toEqual(mockServerTypes);
-      expect(provisioningProviderFactory.hasProvider).toHaveBeenCalledWith('hetzner');
+      expect(provisioningProviderFactory.isProviderConfigured).toHaveBeenCalledWith('hetzner');
       expect(provisioningProviderFactory.getProvider).toHaveBeenCalledWith('hetzner');
       expect(mockProvider.getServerTypes).toHaveBeenCalled();
     });
 
     it('should throw BadRequestException when provider is not available', async () => {
-      provisioningProviderFactory.hasProvider.mockReturnValue(false);
+      provisioningProviderFactory.isProviderConfigured.mockReturnValue(false);
       provisioningProviderFactory.getRegisteredTypes.mockReturnValue(['hetzner']);
 
       await expect(controller.getServerTypes('invalid-provider')).rejects.toThrow(BadRequestException);
-      expect(provisioningProviderFactory.hasProvider).toHaveBeenCalledWith('invalid-provider');
+      expect(provisioningProviderFactory.isProviderConfigured).toHaveBeenCalledWith('invalid-provider');
     });
   });
 
@@ -1291,7 +1291,7 @@ describe('ClientsController', () => {
         getServerInfo: jest.fn(),
       };
 
-      provisioningProviderFactory.hasProvider.mockReturnValue(true);
+      provisioningProviderFactory.isProviderConfigured.mockReturnValue(true);
       provisioningProviderFactory.getProvider.mockReturnValue(mockProvider);
 
       const result = await controller.getLocations('hetzner');
@@ -1301,7 +1301,7 @@ describe('ClientsController', () => {
     });
 
     it('should throw BadRequestException when provider is not available', async () => {
-      provisioningProviderFactory.hasProvider.mockReturnValue(false);
+      provisioningProviderFactory.isProviderConfigured.mockReturnValue(false);
       provisioningProviderFactory.getRegisteredTypes.mockReturnValue(['hetzner']);
 
       await expect(controller.getLocations('invalid-provider')).rejects.toThrow(BadRequestException);

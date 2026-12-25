@@ -11,6 +11,10 @@ import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { BillingOutputLanguageService } from './billing-output-language.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { MeterBillingService } from './meter-billing.service';
+import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
+
+/** Overdue periods recorded at once; the next tick continues (hourly plans after a long outage). */
+const MAX_PERIODS_PER_TICK = 500;
 
 @Injectable()
 export class SubscriptionPeriodChargeService {
@@ -22,12 +26,13 @@ export class SubscriptionPeriodChargeService {
     private readonly billingScheduleService: BillingScheduleService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly meterBillingService: MeterBillingService,
+    private readonly chargePeriods: SubscriptionChargePeriodService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   /**
-   * Records an open position for the given bill-until instant without advancing the schedule.
-   * Used for the initial advance charge at subscribe / backorder fulfillment.
+   * Records the charge of a period without advancing the schedule. Used for the initial advance charge at subscribe /
+   * confirmation / backorder fulfillment.
    */
   async recordOpenPositionForPeriod(
     subscription: SubscriptionEntity,
@@ -36,36 +41,19 @@ export class SubscriptionPeriodChargeService {
     periodStart: Date,
     periodEnd: Date,
   ): Promise<void> {
-    await this.openPositionsRepository.create({
-      subscriptionId: subscription.id,
-      userId: subscription.userId,
-      description: await this.positionDescription(subscription),
-      billUntil,
-      skipIfNoBillableAmount: true,
-      ...openPositionCurrency(subscription.currency),
-    });
-
-    const meterCharges = await this.resolveMeterCharges(subscription, plan, periodStart, periodEnd);
-
-    this.billingNotificationPublisher.publishPeriodCharged(
-      subscription,
-      plan,
-      billUntil,
-      periodStart,
-      periodEnd,
-      meterCharges,
-    );
+    await this.createPosition(subscription, periodStart, billUntil);
+    await this.publishPeriodCharged(subscription, plan, billUntil, periodStart, periodEnd);
     this.logger.log(`Recorded open position for subscription ${subscription.id} until ${billUntil.toISOString()}`);
   }
 
   /**
-   * Due billing tick: create debt then advance the subscription schedule.
-   * Arrear: debt covers the period that just ended (billUntil = previous nextBillingAt).
-   * Advance: debt covers the upcoming period (billUntil = new schedule period end).
+   * Due billing tick: records every period that is due and advances the schedule from period end to period end, so a
+   * late tick neither skips nor shifts a period.
+   *
+   * Arrear: the period that just ended. Advance: the coming period. The charge starts where the last one ended, which
+   * also covers plans switched between the two. Periods that wait for the customer's billing day share one position.
    */
   async processDueBilling(subscription: SubscriptionEntity, plan: ServicePlanEntity): Promise<SubscriptionEntity> {
-    const now = new Date();
-
     // One-time plans are charged once at activation; a stray due tick must never bill them again.
     if (plan.billingIntervalType === BillingIntervalType.ONCE) {
       return await this.subscriptionsRepository.update(subscription.id, {
@@ -73,53 +61,84 @@ export class SubscriptionPeriodChargeService {
       });
     }
 
+    const now = new Date();
     const billInAdvance = plan.billInAdvance === true;
-    // Arrear: advance from the closed period end so late ticks do not open a gap that drops meter samples.
-    const scheduleAnchor = billInAdvance ? now : (subscription.nextBillingAt ?? now);
-    const schedule = this.billingScheduleService.calculateSchedule(
-      plan.billingIntervalType as BillingIntervalType,
-      plan.billingIntervalValue,
-      plan.billingDayOfMonth,
-      scheduleAnchor,
-    );
-    const billUntil = billInAdvance ? schedule.currentPeriodEnd : (subscription.nextBillingAt ?? now);
-    const periodStart = billInAdvance
-      ? schedule.currentPeriodStart
-      : (subscription.currentPeriodStart ?? subscription.createdAt);
-    const periodEnd = billInAdvance ? schedule.currentPeriodEnd : (subscription.nextBillingAt ?? now);
+    let chargedUntil = await this.chargePeriods.nextChargeStart(subscription);
+    let current = subscription;
+    let due = subscription.nextBillingAt ?? now;
 
+    if (due > now) {
+      return subscription;
+    }
+
+    for (let index = 0; index < MAX_PERIODS_PER_TICK && due <= now; index += 1) {
+      const next = this.billingScheduleService.calculateSchedule(
+        plan.billingIntervalType,
+        plan.billingIntervalValue,
+        plan.billingDayOfMonth,
+        due,
+      );
+      const billUntil = billInAdvance ? next.currentPeriodEnd : due;
+
+      // Already recorded: the last tick stopped before it could advance the schedule.
+      if (billUntil > chargedUntil) {
+        await this.addToOpenPosition(current, chargedUntil, billUntil);
+        await this.publishPeriodCharged(current, plan, billUntil, chargedUntil, billUntil);
+        chargedUntil = billUntil;
+      }
+
+      current = await this.subscriptionsRepository.update(subscription.id, {
+        currentPeriodStart: next.currentPeriodStart,
+        currentPeriodEnd: next.currentPeriodEnd,
+        nextBillingAt: next.nextBillingAt ?? undefined,
+      });
+      due = next.currentPeriodEnd;
+    }
+
+    this.billingNotificationPublisher.publishSubscription('subscription.updated', current, plan);
+    this.logger.log(`Billed subscription ${subscription.id}, next billing at ${due.toISOString()}`);
+
+    return current;
+  }
+
+  /** Extends the position that waits for its invoice, or records a new one. */
+  private async addToOpenPosition(subscription: SubscriptionEntity, from: Date, billUntil: Date): Promise<void> {
+    const waiting = (await this.openPositionsRepository.findUnbilledPeriodCharges(subscription.id)).find(
+      (position) => position.billUntil.getTime() === from.getTime(),
+    );
+
+    if (!waiting || !(await this.openPositionsRepository.extendUnbilled(waiting.id, from, billUntil))) {
+      await this.createPosition(subscription, from, billUntil);
+    }
+  }
+
+  private async createPosition(subscription: SubscriptionEntity, billFrom: Date, billUntil: Date): Promise<void> {
     await this.openPositionsRepository.create({
       subscriptionId: subscription.id,
       userId: subscription.userId,
       description: await this.positionDescription(subscription),
+      billFrom,
       billUntil,
       skipIfNoBillableAmount: true,
       ...openPositionCurrency(subscription.currency),
     });
+  }
 
-    const meterCharges = await this.resolveMeterCharges(subscription, plan, periodStart, periodEnd);
-
+  private async publishPeriodCharged(
+    subscription: SubscriptionEntity,
+    plan: Pick<ServicePlanEntity, 'billInAdvance' | 'billingIntervalType'>,
+    billUntil: Date,
+    periodStart: Date,
+    periodEnd: Date,
+  ): Promise<void> {
     this.billingNotificationPublisher.publishPeriodCharged(
       subscription,
       plan,
       billUntil,
       periodStart,
       periodEnd,
-      meterCharges,
+      await this.resolveMeterCharges(subscription, plan, periodStart, periodEnd),
     );
-
-    const updated = await this.subscriptionsRepository.update(subscription.id, {
-      currentPeriodStart: schedule.currentPeriodStart,
-      currentPeriodEnd: schedule.currentPeriodEnd,
-      nextBillingAt: schedule.nextBillingAt,
-    });
-
-    this.billingNotificationPublisher.publishSubscription('subscription.updated', updated, plan);
-    this.logger.log(
-      `Billed subscription ${subscription.id}, next billing at ${schedule.nextBillingAt?.toISOString() ?? 'never'}`,
-    );
-
-    return updated;
   }
 
   /** Open position text, printed on the customer's next invoice: in the customer's language. */

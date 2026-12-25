@@ -33,6 +33,18 @@ describe('decabillActionCenterPresenters', () => {
     expect(presenter.itemMeta?.(item, {} as never)).toBe('ACME, The provider rejected the credentials.');
   });
 
+  it.each(['decabill.subscriptions.left_in_customer_cloud', 'decabill.subscriptions.server_deletion_failed'])(
+    'opens the searched subscriptions list for %s, as ended services have no page',
+    (type) => {
+      const item = { id: 'i1', params: { number: 'SUB-1' } } as never;
+
+      expect(set.types[type].itemLink?.(item, {} as never)).toEqual({
+        commands: ['/administration/subscriptions'],
+        queryParams: { 'sub-q': 'SUB-1' },
+      });
+    },
+  );
+
   it('names every category the billing manager reports', () => {
     const file = readFileSync(
       join(

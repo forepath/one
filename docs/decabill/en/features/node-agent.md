@@ -21,7 +21,7 @@ so providers that offer no cloud-init but only pre-built images can be supported
 Agent delivery is chosen automatically, like remote delivery:
 
 1. `BILLING_NODE_AGENT_DELIVERY` is on (default; Administration → Settings → Provisioning).
-2. The provider is flagged `supportsNodeAgent` (Hetzner and DigitalOcean; dynamic provider plugins may set it).
+2. The provider is flagged `supportsNodeAgent` (all built-in providers; dynamic provider plugins may set it).
 3. `BILLING_PUBLIC_API_URL` is an `https` URL reachable from the servers, and the API ships the agent bundle.
 4. The built script is an executable script (`#!…`). `#cloud-config` user data stays with cloud-init.
 

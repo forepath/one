@@ -303,9 +303,10 @@ export class ClientsFacade {
   /**
    * Load server types for a specific provider.
    * @param providerType - The provider type (e.g., 'hetzner')
+   * @param location - Location the types and prices are for (default: the provider's default location)
    */
-  loadServerTypes(providerType: string): void {
-    this.store.dispatch(loadServerTypes({ providerType }));
+  loadServerTypes(providerType: string, location?: string): void {
+    this.store.dispatch(loadServerTypes(location ? { providerType, location } : { providerType }));
   }
 
   /**

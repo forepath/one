@@ -455,7 +455,10 @@ export class ServiceTypesPageComponent implements OnInit {
       { value: NONE_PROVIDER_SENTINEL, label: $localize`:@@featureServiceTypes-noneProvider:None` },
       ...(providers ?? []).map((provider) => ({
         value: provider.id,
-        label: provider.displayName,
+        label:
+          provider.credentialsConfigured === false
+            ? $localize`:@@featureServiceTypes-providerWithoutCredentials:${provider.displayName}:provider: (no credentials)`
+            : provider.displayName,
         disabled: this.isProviderOptionDisabled(mode, provider, providers),
       })),
     ];

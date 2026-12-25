@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { getStatutoryWithdrawalPeriodDays } from '../constants/withdrawal-policy.config';
+import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { ServiceTypeEntity } from '../entities/service-type.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
@@ -24,7 +25,8 @@ export interface WithdrawalPolicyInfo {
   periodDays: number;
   allowedAfterProvisioning: boolean;
   unprovisionedAlwaysWithdrawable: true;
-  provisionedRefundPolicy: 'unused_period_prorated';
+  /** One-time plans have no unused time: the whole price is given back. */
+  provisionedRefundPolicy: 'unused_period_prorated' | 'full_price';
 }
 
 export interface WithdrawalEvaluationInput {
@@ -37,12 +39,16 @@ export interface WithdrawalEvaluationInput {
 
 @Injectable()
 export class WithdrawalPolicyService {
-  buildPolicyInfo(serviceType: Pick<ServiceTypeEntity, 'disallowStatutoryWithdrawal'>): WithdrawalPolicyInfo {
+  buildPolicyInfo(
+    serviceType: Pick<ServiceTypeEntity, 'disallowStatutoryWithdrawal'>,
+    billingIntervalType?: BillingIntervalType,
+  ): WithdrawalPolicyInfo {
     return {
       periodDays: getStatutoryWithdrawalPeriodDays(),
       allowedAfterProvisioning: !serviceType.disallowStatutoryWithdrawal,
       unprovisionedAlwaysWithdrawable: true,
-      provisionedRefundPolicy: 'unused_period_prorated',
+      provisionedRefundPolicy:
+        billingIntervalType === BillingIntervalType.ONCE ? 'full_price' : 'unused_period_prorated',
     };
   }
 

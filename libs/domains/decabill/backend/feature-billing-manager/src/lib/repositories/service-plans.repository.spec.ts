@@ -100,22 +100,22 @@ describe('ServicePlansRepository', () => {
     expect(mockAndWhere).not.toHaveBeenCalledWith('plan.is_active = :isActive', { isActive: true });
   });
 
-  it('findActiveWithServiceType filters by service type when provided', async () => {
+  it('findAllActiveWithServiceType filters by service type when provided', async () => {
     mockGetMany.mockResolvedValue([]);
 
     const repository = new ServicePlansRepository(mockRepository as never);
 
-    await runWithTenantId('default', () => repository.findActiveWithServiceType(10, 0, 'type-1'));
+    await runWithTenantId('default', () => repository.findAllActiveWithServiceType('type-1'));
 
     expect(mockAndWhere).toHaveBeenCalledWith('plan.service_type_id = :serviceTypeId', { serviceTypeId: 'type-1' });
   });
 
-  it('findActiveWithServiceType filters null service type for empty sentinel', async () => {
+  it('findAllActiveWithServiceType filters null service type for empty sentinel', async () => {
     mockGetMany.mockResolvedValue([]);
 
     const repository = new ServicePlansRepository(mockRepository as never);
 
-    await runWithTenantId('default', () => repository.findActiveWithServiceType(10, 0, ''));
+    await runWithTenantId('default', () => repository.findAllActiveWithServiceType(''));
 
     expect(mockAndWhere).toHaveBeenCalledWith('plan.service_type_id IS NULL');
   });

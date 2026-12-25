@@ -1,20 +1,24 @@
 flowchart LR
     User[User] --> API[BillingAPI]
     API --> Availability[AvailabilityService]
-    Availability --> HetznerAPI[HetznerCloudAPI]
+    Availability --> HetznerAPI[HetznerAPI]
     Availability --> DigitalOceanAPI[DigitalOceanAPI]
+    Availability --> CloudAPI["Vultr, Linode, AWS and Azure APIs"]
 
     API --> OsImages[OsImageSelectionService]
     OsImages --> Catalog[ProviderCatalogDispatchService getOsImages]
     Catalog --> HetznerAPI
     Catalog --> DigitalOceanAPI
+    Catalog --> CloudAPI
     Catalog --> Cache[(Valkey OS image cache)]
 
     API --> Provisioning[ProvisioningService]
     Provisioning --> HetznerProvisioner[HetznerProvisioningService]
     Provisioning --> DigitalOceanProvisioner[DigitaloceanProvisioningService]
+    Provisioning --> CloudModules["createCloudProviderModule<br/>(shared util-cloud-providers clients)"]
     HetznerProvisioner -->|"image = osImageProviderRef"| HetznerAPI
     DigitalOceanProvisioner -->|"image = osImageProviderRef"| DigitalOceanAPI
+    CloudModules -->|"image = osImageProviderRef"| CloudAPI
 
     API --> DB[Postgres]
     DB --> Subscription[Subscriptions]

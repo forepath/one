@@ -21,6 +21,10 @@ export class OpenPositionEntity {
   @Column({ type: 'varchar', length: 500, nullable: true, name: 'description' })
   description?: string;
 
+  /** Start of the time a period charge covers (corrections: null). It ends at `billUntil`. */
+  @Column({ type: 'timestamp', nullable: true, name: 'bill_from' })
+  billFrom?: Date | null;
+
   @Column({ type: 'timestamp', name: 'bill_until' })
   billUntil!: Date;
 

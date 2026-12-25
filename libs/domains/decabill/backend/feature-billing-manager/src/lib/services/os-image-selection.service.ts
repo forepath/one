@@ -82,13 +82,18 @@ export class OsImageSelectionService {
   async getCatalog(
     provider: string,
     providerDefaults?: Record<string, string>,
-    options: { serverType?: string | null } = {},
+    options: { serverType?: string | null; region?: string | null } = {},
   ): Promise<OsImageDto[]> {
     if (!this.supportsOsImageSelection(provider)) {
       return [];
     }
 
-    const architecture = await this.resolveServerTypeArchitecture(provider, options.serverType, providerDefaults);
+    const architecture = await this.resolveServerTypeArchitecture(
+      provider,
+      options.serverType,
+      providerDefaults,
+      options.region,
+    );
 
     return filterOsImageCatalog(await this.catalogDispatch.getOsImages(provider, providerDefaults), { architecture });
   }
@@ -157,6 +162,7 @@ export class OsImageSelectionService {
       params.provider,
       params.serverType,
       params.providerDefaults,
+      params.region,
     );
     const catalog = filterOsImageCatalog(
       await this.catalogDispatch.getOsImages(params.provider, params.providerDefaults),
@@ -339,6 +345,7 @@ export class OsImageSelectionService {
     provider: string,
     serverType: string | null | undefined,
     providerDefaults?: Record<string, string>,
+    region?: string | null,
   ): Promise<string | null> {
     const id = serverType?.trim();
 
@@ -347,7 +354,10 @@ export class OsImageSelectionService {
     }
 
     try {
-      const types = await this.catalogDispatch.getServerTypes(provider, providerDefaults);
+      const regional = region?.trim() && this.catalogDispatch.hasRegionalCatalog?.(provider);
+      const types = regional
+        ? await this.catalogDispatch.getServerTypes(provider, providerDefaults, { region: region.trim() })
+        : await this.catalogDispatch.getServerTypes(provider, providerDefaults);
 
       return (
         types

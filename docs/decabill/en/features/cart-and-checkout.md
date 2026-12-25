@@ -32,7 +32,7 @@ Every line shows what is **due with the order**, and plans also show their **rec
 
 - Articles: the line total.
 - One-time plans: the plan price.
-- Plans billed in advance: the first period.
+- Plans billed in advance: the first period (by the day when it is shorter than a full one, see [First period](./advance-billing-and-yearly-interval.md#first-period)). For all plans the line shows what a shorter first period costs.
 - Plans billed in arrears: nothing is due now, only the recurring price per interval.
 
 The totals at the bottom of the cart and on the checkout page (subtotal, discount, taxes per rate, total) cover what is due with the order, per currency. Discounts are estimates of the line's promotion code; the invoices apply the actual discount.

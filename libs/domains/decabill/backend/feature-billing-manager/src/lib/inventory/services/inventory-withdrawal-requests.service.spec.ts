@@ -332,6 +332,18 @@ describe('InventoryWithdrawalRequestsService (shop)', () => {
     );
   });
 
+  it('raises the articles once per period that begins with the invoice', async () => {
+    const plan = { name: 'Fiber', inventoryArticles: [{ articleId: 'a3', quantity: 5 }] };
+    const invoice = { id: 'i1', invoiceNumber: 'INV-1', userId: 'cust1' };
+
+    requestsRepository.createIfAbsent.mockResolvedValue(null);
+    await service.raiseForSubscriptionPeriod(invoice, { id: 's1' }, plan, 0);
+    expect(requestsRepository.createIfAbsent).not.toHaveBeenCalled();
+
+    await service.raiseForSubscriptionPeriod(invoice, { id: 's1' }, plan, 2);
+    expect(requestsRepository.createIfAbsent).toHaveBeenCalledWith(expect.objectContaining({ quantity: 10 }));
+  });
+
   it('accepting a lending request opens one lending per compartment and links it', async () => {
     await service.accept(
       'r2',

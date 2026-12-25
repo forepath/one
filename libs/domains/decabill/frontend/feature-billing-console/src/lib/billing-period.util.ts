@@ -6,10 +6,10 @@ export interface PromotionBillingContext {
   billingDayOfMonth?: number | null;
 }
 
-function nextMonthlyDate(reference: Date, dayOfMonth: number): Date {
+function nextMonthlyDate(reference: Date, months: number, dayOfMonth: number): Date {
   const year = reference.getFullYear();
   const month = reference.getMonth();
-  const nextMonthDate = new Date(year, month + 1, 1, reference.getHours(), reference.getMinutes(), 0, 0);
+  const nextMonthDate = new Date(year, month + months, 1, reference.getHours(), reference.getMinutes(), 0, 0);
   const daysInMonth = new Date(nextMonthDate.getFullYear(), nextMonthDate.getMonth() + 1, 0).getDate();
   const safeDay = Math.min(Math.max(dayOfMonth, 1), daysInMonth);
 
@@ -58,7 +58,7 @@ export function getBillingPeriodEnd(billing: PromotionBillingContext, periodStar
     return nextYearlyDate(periodStart, billing.billingIntervalValue, billing.billingDayOfMonth);
   }
 
-  return nextMonthlyDate(periodStart, billing.billingDayOfMonth ?? 1);
+  return nextMonthlyDate(periodStart, Math.max(1, billing.billingIntervalValue), billing.billingDayOfMonth ?? 1);
 }
 
 export function getBillingPeriodDurationMs(billing: PromotionBillingContext, periodStart: Date): number {

@@ -269,3 +269,129 @@ describe('PlanOrderConfiguratorComponent (stored lines)', () => {
     }
   });
 });
+
+describe('PlanOrderConfiguratorComponent (providers and regions)', () => {
+  const regionSchema = (regions: string[]) => ({ properties: { region: { type: 'string', enum: regions } } });
+  const providers = [
+    { id: 'hetzner', displayName: 'Hetzner', configSchema: regionSchema(['fsn1', 'nbg1']) },
+    {
+      id: 'aws',
+      displayName: 'AWS',
+      hasRegionalCatalog: true,
+      configSchema: regionSchema(['eu-central-1', 'us-east-1']),
+    },
+  ];
+  const plan = {
+    id: 'plan-1',
+    name: 'Plan',
+    serviceTypeId: 'st-1',
+    allowCustomerProviderSelection: true,
+    allowedProviders: ['hetzner', 'vultr', 'aws'],
+    orderableProviders: ['hetzner', 'aws'],
+    allowCustomerLocationSelection: true,
+    allowCustomerServerTypeSelection: true,
+    allowedServerTypes: ['cx22', 't3.small', 't3.medium'],
+    providerConfigDefaults: { geographyByProvider: { aws: 'eu-central-1', hetzner: 'fsn1' } },
+  };
+  let getProviderServerTypes: jest.Mock;
+  let component: PlanOrderConfiguratorComponent;
+  let accountRegions: string[];
+
+  beforeEach(() => {
+    accountRegions = [];
+    getProviderServerTypes = jest.fn((providerId: string, _type?: string, _plan?: string, region?: string) =>
+      of(
+        (providerId === 'hetzner' ? ['cx22'] : region === 'us-east-1' ? ['t3.medium'] : ['t3.small', 't3.medium']).map(
+          (id) => ({ id, name: id, cores: 2, memory: 2, disk: 32 }),
+        ),
+      ),
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ServicePlansFacade,
+          useValue: { getServicePlans$: () => of([plan]), loadServicePlans: jest.fn() },
+        },
+        {
+          provide: ServicePlansService,
+          useValue: {
+            getOrderAddons: () => of([]),
+            getOrderProvisioningOptions: () => of([]),
+            getScriptOrderFields: () => of([]),
+          },
+        },
+        {
+          provide: ServiceTypesFacade,
+          useValue: {
+            getServiceTypes$: () => of([{ id: 'st-1', provider: 'hetzner', allowedProviders: plan.allowedProviders }]),
+            getServiceTypesLoading$: () => of(false),
+            getProviderDetails$: () => of(providers),
+            getProviderDetailsLoading$: () => of(false),
+            loadServiceTypes: jest.fn(),
+            loadProviderDetails: jest.fn(),
+          },
+        },
+        {
+          provide: ServiceTypesService,
+          useValue: {
+            getProviderLocations: () => of(accountRegions.map((id) => ({ id, name: id }))),
+            getProviderServerTypes,
+            getProviderOsImages: () => of(osCatalog),
+          },
+        },
+        { provide: AvailabilityService, useValue: { previewPricing: jest.fn(() => of({ addonLines: [] })) } },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: jest.fn(), markForCheck: jest.fn() } },
+      ],
+    });
+    component = TestBed.runInInjectionContext(() => new PlanOrderConfiguratorComponent());
+    component.prefix = 'offer';
+    component.lineIndex = 0;
+    component.line = { ...createEmptyOfferFormLine('plan' as never), planId: 'plan-1' };
+    component.planId = 'plan-1';
+    component.onPlanIdChange();
+  });
+
+  it('offers only providers with platform credentials', () => {
+    expect(component.providerOptions()).toEqual(['hetzner', 'aws']);
+
+    component.line.customerCloud = true;
+
+    expect(component.providerOptions()).toEqual(['hetzner', 'vultr', 'aws']);
+  });
+
+  it('loads the server types of the region for providers with regional prices', () => {
+    expect(getProviderServerTypes).toHaveBeenLastCalledWith('hetzner', 'st-1', 'plan-1', undefined);
+
+    component.provisioningProvider = 'aws';
+    component.onProviderChange();
+
+    expect(component.provisioningLocation).toBe('eu-central-1');
+    expect(getProviderServerTypes).toHaveBeenLastCalledWith('aws', 'st-1', 'plan-1', 'eu-central-1');
+
+    component.provisioningServerType = 't3.medium';
+    component.provisioningLocation = 'us-east-1';
+    component.onLocationChange();
+
+    expect(getProviderServerTypes).toHaveBeenLastCalledWith('aws', 'st-1', 'plan-1', 'us-east-1');
+    expect(component.provisioningServerType).toBe('t3.medium');
+  });
+
+  it('leaves out regions the provider account does not offer', () => {
+    accountRegions = ['us-east-1'];
+    component.provisioningProvider = 'aws';
+    component.onProviderChange();
+
+    expect(component.locationOptions).toEqual(['us-east-1']);
+    expect(component.provisioningLocation).toBe('us-east-1');
+    expect(getProviderServerTypes).toHaveBeenLastCalledWith('aws', 'st-1', 'plan-1', 'us-east-1');
+  });
+
+  it('does not reload server types on a region change of other providers', () => {
+    const calls = getProviderServerTypes.mock.calls.length;
+
+    component.provisioningLocation = 'nbg1';
+    component.onLocationChange();
+
+    expect(getProviderServerTypes).toHaveBeenCalledTimes(calls);
+  });
+});

@@ -9,10 +9,15 @@ export interface InvoicingPeriod {
 }
 
 export function resolveInvoicingPeriod(
-  invoice: Pick<InvoiceEntity, 'issuedAt' | 'createdAt'>,
+  invoice: Pick<InvoiceEntity, 'issuedAt' | 'createdAt'> &
+    Partial<Pick<InvoiceEntity, 'servicePeriodStart' | 'servicePeriodEnd'>>,
   subscription?: Pick<SubscriptionEntity, 'currentPeriodStart' | 'currentPeriodEnd' | 'createdAt'> | null,
   plan?: Pick<ServicePlanEntity, 'billingIntervalType' | 'billingIntervalValue' | 'billingDayOfMonth'> | null,
 ): InvoicingPeriod {
+  if (invoice.servicePeriodStart && invoice.servicePeriodEnd) {
+    return normalizePeriod({ periodStart: invoice.servicePeriodStart, periodEnd: invoice.servicePeriodEnd });
+  }
+
   const periodEnd = invoice.issuedAt ?? invoice.createdAt ?? new Date();
 
   if (subscription?.currentPeriodStart && subscription?.currentPeriodEnd) {

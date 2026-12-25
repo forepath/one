@@ -19,6 +19,7 @@ import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { recordPromotionRedeemed } from '../utils/billing-metrics.utils';
+import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import {
   buildActivePromotionDisplay,
   buildAdvantageAmounts,
@@ -431,7 +432,7 @@ export class PromotionRedemptionService {
     if (redemptionContext === PromotionRedemptionContext.EXISTING && target.subscriptionId) {
       const subscription = await this.subscriptionsRepository.findByIdOrThrow(target.subscriptionId);
       const plan = planPricingViewFor(
-        await this.servicePlansRepository.findByIdOrThrow(target.planId),
+        subscriptionPlan(await this.servicePlansRepository.findByIdOrThrow(target.planId), subscription),
         subscription.priceVariant,
       );
       const pricing = await this.pricingService.calculate(plan);
@@ -439,7 +440,7 @@ export class PromotionRedemptionService {
         subscription,
         plan,
         pricing.totalPrice,
-        new Date(),
+        { until: new Date() },
       );
 
       if (chargePeriod) {

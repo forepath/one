@@ -1,4 +1,5 @@
 import { applyProviderConfigFieldScopes } from '../../utils/provider-config-schema.utils';
+import { BUILT_IN_PROVIDER_DEFAULTS } from '../../utils/provider-defaults.utils';
 import { DIGITALOCEAN_ENV_DEFAULT_FIELDS } from '../../utils/provider-env-defaults.utils';
 import { HOST_PROVISIONING_COMPATIBILITY_GROUP } from '../../utils/provider-selection.utils';
 import { HOST_PROVIDER_CONFIG_PROPERTIES } from '../shared/host-provider-config.properties';
@@ -30,7 +31,9 @@ export const DIGITAL_OCEAN_CONFIG_SCHEMA: Record<string, unknown> = {
 
 export const DIGITAL_OCEAN_PROVIDER_METADATA = {
   id: DIGITAL_OCEAN_PROVIDER_ID,
-  displayName: 'DigitalOcean Cloud-Init',
+  displayName: 'DigitalOcean',
+  defaultRegion: BUILT_IN_PROVIDER_DEFAULTS['digital-ocean'].region,
+  defaultServerType: BUILT_IN_PROVIDER_DEFAULTS['digital-ocean'].serverType,
   compatibilityGroup: HOST_PROVISIONING_COMPATIBILITY_GROUP,
   configSchema: DIGITAL_OCEAN_CONFIG_SCHEMA,
   envDefaultFields: DIGITALOCEAN_ENV_DEFAULT_FIELDS,

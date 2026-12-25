@@ -74,6 +74,8 @@ export interface CreateInvoiceDraftParams {
    * Omitted: taken from the subscription. Missing order reference: the profile's standing order reference.
    */
   customerReferences?: CustomerReferenceSnapshot | null;
+  /** Time the subscription charges cover (invoicing period of the document). */
+  servicePeriod?: { start: Date; end: Date };
   /** Output language to freeze on issue (e.g. the accepted offer's language); omitted: the customer's language. */
   language?: string | null;
 }
@@ -172,6 +174,9 @@ export class InvoiceService {
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       note: normalizeDocumentNote(params.note),
       ...(params.language ? { language: params.language } : {}),
+      ...(params.servicePeriod
+        ? { servicePeriodStart: params.servicePeriod.start, servicePeriodEnd: params.servicePeriod.end }
+        : {}),
       ...customerReferences,
     });
 
@@ -201,6 +206,7 @@ export class InvoiceService {
             redemptionId: application.redemptionId,
             amountAppliedNet: application.amountAppliedNet,
             periodsConsumed: application.periodsConsumed,
+            previousCoveredUntil: application.previousCoveredUntil ?? null,
           })),
       );
     }

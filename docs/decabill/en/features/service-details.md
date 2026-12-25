@@ -72,7 +72,7 @@ Both return `{ itemId, suspended, providerApplied }`; `providerApplied` is `fals
 
 ### Provider hooks
 
-The provider's optional `suspendServer` / `unsuspendServer` hooks do the work at the provider (see [Dynamic provider plugins](./dynamic-provider-plugins.md)). The built-in Hetzner and DigitalOcean providers power the server off on suspend and remember whether it was running (`suspension_state`); on unsuspend they power it on again only if it was running before, so a server the customer had stopped stays stopped. If the provider call fails, the suspension (or unsuspension) is refused with the provider's error and nothing changes. Providers without the hooks get a Decabill-only suspension: customer actions are blocked, the service keeps running (`suspensionSupported: false` on the admin detail).
+The provider's optional `suspendServer` / `unsuspendServer` hooks do the work at the provider (see [Dynamic provider plugins](./dynamic-provider-plugins.md)). The built-in providers power the server off on suspend and remember whether it was running (`suspension_state`); on unsuspend they power it on again only if it was running before, so a server the customer had stopped stays stopped. If the provider call fails, the suspension (or unsuspension) is refused with the provider's error and nothing changes. Providers without the hooks get a Decabill-only suspension: customer actions are blocked, the service keeps running (`suspensionSupported: false` on the admin detail).
 
 ### What a suspension blocks
 

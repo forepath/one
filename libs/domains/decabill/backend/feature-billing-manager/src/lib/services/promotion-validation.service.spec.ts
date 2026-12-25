@@ -243,4 +243,56 @@ describe('PromotionValidationService', () => {
       await expect(service.validateForCart('user-1', 'NOPE', targets)).rejects.toThrow(BadRequestException);
     });
   });
+
+  describe('who may use a code', () => {
+    const validate = async (input: object) =>
+      await service.validatePromotion({
+        userId: 'user-1',
+        code: 'save10',
+        redemptionContext: PromotionRedemptionContext.NEW,
+        ...input,
+      } as never);
+    const existing = { redemptionContext: PromotionRedemptionContext.EXISTING, subscriptionId: 'sub-1' };
+    const subscription = { id: 'sub-1', userId: 'user-1', planId: 'plan-1', status: SubscriptionStatus.ACTIVE };
+
+    beforeEach(() => subscriptionsRepository.findByIdOrThrow.mockResolvedValue(subscription));
+
+    it('accepts the own subscription and a new order', async () => {
+      await expect(validate(existing)).resolves.toMatchObject({
+        target: { planId: 'plan-1', subscriptionId: 'sub-1' },
+      });
+      await expect(validate({ subscriptionId: 'sub-1' })).resolves.toMatchObject({ target: { planId: 'plan-1' } });
+      await expect(validate({ planId: 'plan-1' })).resolves.toMatchObject({ target: { planId: 'plan-1' } });
+    });
+
+    it.each([
+      ['nothing to use it for', {}, {}, {}],
+      ['no subscription', { ...existing, subscriptionId: undefined }, {}, {}],
+      ["another customer's subscription", existing, { userId: 'user-2' }, {}],
+      ["another customer's new subscription", { subscriptionId: 'sub-1' }, { userId: 'user-2' }, {}],
+      ['a cancelled subscription', existing, { status: SubscriptionStatus.CANCELED }, {}],
+      ['a disabled promotion', { planId: 'plan-1' }, {}, { isActive: false }],
+      ['a promotion that has not started', { planId: 'plan-1' }, {}, { redeemableFrom: new Date('2098-01-01') }],
+      ['a promotion that has ended', { planId: 'plan-1' }, {}, { redeemableTo: new Date('2021-01-01') }],
+      [
+        'a promotion for new customers',
+        existing,
+        {},
+        { subscriptionEligibility: PromotionSubscriptionEligibility.NEW },
+      ],
+      ['a promotion for other plans', { planId: 'plan-1' }, {}, { applicablePlanIds: ['plan-2'] }],
+    ])('refuses %s with the same message', async (_what, input, subscriptionPatch, promotionPatch) => {
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ ...subscription, ...subscriptionPatch });
+      promotionsRepository.findByCode.mockResolvedValue({ ...basePromotion, ...promotionPatch });
+      await expect(validate(input)).rejects.toThrow(PROMOTION_INVALID_CODE_MESSAGE);
+    });
+
+    it('refuses a used up code', async () => {
+      promotionRedemptionsRepository.countByPromotion.mockResolvedValue(100);
+      await expect(validate({ planId: 'plan-1' })).rejects.toThrow(PROMOTION_INVALID_CODE_MESSAGE);
+      promotionRedemptionsRepository.countByPromotion.mockResolvedValue(0);
+      promotionRedemptionsRepository.countByPromotionAndUser.mockResolvedValue(1);
+      await expect(validate({ planId: 'plan-1' })).rejects.toThrow(PROMOTION_INVALID_CODE_MESSAGE);
+    });
+  });
 });

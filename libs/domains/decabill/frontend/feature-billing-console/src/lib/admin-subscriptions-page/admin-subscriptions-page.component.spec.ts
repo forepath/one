@@ -63,6 +63,8 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
       cancelSubscription: jest.fn(),
       resumeSubscription: jest.fn(),
       deleteSubscriptionMeterEntry: jest.fn(),
+      retryAdminServerDeletion: jest.fn(),
+      markAdminServerDeleted: jest.fn(),
     };
     metersFacade = facadeStub({
       summaries$: of([]),
@@ -265,5 +267,47 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
     component.declineNote = '  Out of stock  ';
     component.declineOrder();
     expect(component.facade.declineSubscription).toHaveBeenCalledWith('c1', 'Out of stock');
+  });
+
+  describe('servers left at the provider', () => {
+    const ended = sub('x1', 'canceled');
+    const item = (patch: Record<string, unknown> = {}) =>
+      ({ id: 'i1', provisioningStatus: 'active', hasProviderReference: true, ...patch }) as never;
+
+    it('offers the actions only for ended services with a leftover platform server', () => {
+      const ids = (row: AdminSubscriptionListItem, patch = {}) =>
+        component
+          .serviceRowMenu(row)(item(patch))
+          .map((entry) => entry.id);
+
+      expect(ids(ended)).toEqual(['retry-deletion', 'mark-deleted']);
+      expect(ids(ended, { hasProviderReference: false })).toEqual([]);
+      expect(ids(ended, { customerCloudAccountId: 'acc-1' })).toEqual([]);
+      expect(ids(sub('a1', 'active'))).toEqual([]);
+      expect(component.serviceColumns(ended)[0].state?.(item())).toEqual({
+        label: 'Server not deleted',
+        tone: 'danger',
+      });
+    });
+
+    it('retries at once and shows the provider error', () => {
+      service['retryAdminServerDeletion'].mockReturnValue(throwError(() => ({ error: { message: 'Rejected' } })));
+      component.onServiceAction(ended, item(), 'retry-deletion');
+
+      expect(service['retryAdminServerDeletion']).toHaveBeenCalledWith('x1', 'i1');
+      expect(notify.error).toHaveBeenCalledWith('Rejected');
+      expect(component.leftoverBusy()).toBe(false);
+    });
+
+    it('marks a server as deleted after confirmation', () => {
+      service['markAdminServerDeleted'].mockReturnValue(of({ success: true }));
+      component.onServiceAction(ended, item(), 'mark-deleted');
+      expect(service['markAdminServerDeleted']).not.toHaveBeenCalled();
+
+      component.confirmMarkDeleted();
+      expect(service['markAdminServerDeleted']).toHaveBeenCalledWith('x1', 'i1');
+      expect(notify.success).toHaveBeenCalled();
+      expect(component.markDeletedModalOpen()).toBe(false);
+    });
   });
 });

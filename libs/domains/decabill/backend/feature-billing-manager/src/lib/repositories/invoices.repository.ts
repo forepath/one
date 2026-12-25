@@ -117,6 +117,13 @@ export class InvoicesRepository {
    * fall back to an open-position credit when the stamped subscription differs.
    */
   async findLatestBillableBySubscription(subscriptionId: string): Promise<InvoiceEntity | null> {
+    const voided = await this.findVoidedPeriodInvoice(subscriptionId);
+
+    if (voided) {
+      // Older invoices charged other periods: only an invoice written in its place counts.
+      return await this.findReplacementInvoice(subscriptionId, voided);
+    }
+
     const viaOpenPositions = await this.findLatestBillableCoveringOpenPositions(subscriptionId);
 
     if (viaOpenPositions) {
@@ -173,6 +180,63 @@ export class InvoicesRepository {
     applyUserTenantFilter(qb, 'user');
 
     return await qb.getOne();
+  }
+
+  /** The invoice that charged the subscription's latest period, when it was voided: that period is not charged. */
+  async findVoidedPeriodInvoice(subscriptionId: string): Promise<InvoiceEntity | null> {
+    const qb = this.repository
+      .createQueryBuilder('inv')
+      .innerJoin('users', 'user', 'user.id = inv.user_id')
+      .innerJoin(OpenPositionEntity, 'pos', 'pos.invoiceRefId = inv.id AND pos.subscriptionId = :subscriptionId', {
+        subscriptionId,
+      })
+      .andWhere('pos.adjustment_net IS NULL')
+      .orderBy('pos.bill_until', 'DESC')
+      .addOrderBy('inv.created_at', 'DESC')
+      .limit(1);
+
+    applyUserTenantFilter(qb, 'user');
+
+    const invoice = await qb.getOne();
+
+    return invoice?.status === InvoiceStatus.VOID ? invoice : null;
+  }
+
+  /** A manual invoice for the subscription that was issued after the voided one. */
+  private async findReplacementInvoice(subscriptionId: string, voided: InvoiceEntity): Promise<InvoiceEntity | null> {
+    const qb = this.repository
+      .createQueryBuilder('inv')
+      .innerJoin('users', 'user', 'user.id = inv.user_id')
+      .where('inv.subscription_id = :subscriptionId', { subscriptionId })
+      .andWhere('inv.status IN (:...statuses)', { statuses: BILLABLE_INVOICE_STATUSES })
+      .andWhere('inv.invoice_number IS NOT NULL')
+      .andWhere('inv.created_at > :voidedCreatedAt', { voidedCreatedAt: voided.createdAt })
+      .andWhere('NOT EXISTS (SELECT 1 FROM billing_open_positions charged WHERE charged.invoice_ref_id = inv.id)')
+      .orderBy('inv.created_at', 'DESC')
+      .limit(1);
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getOne();
+  }
+
+  /** Issued invoices since `since` that charged corrections (e.g. price increases) of a subscription, newest first. */
+  async findBillableWithCorrections(subscriptionId: string, since: Date): Promise<InvoiceEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('inv')
+      .innerJoin('users', 'user', 'user.id = inv.user_id')
+      .innerJoin(OpenPositionEntity, 'pos', 'pos.invoiceRefId = inv.id AND pos.subscriptionId = :subscriptionId', {
+        subscriptionId,
+      })
+      .andWhere('inv.status IN (:...statuses)', { statuses: BILLABLE_INVOICE_STATUSES })
+      .andWhere('inv.invoice_number IS NOT NULL')
+      .andWhere('pos.adjustment_net > 0')
+      .andWhere('pos.createdAt >= :since', { since })
+      .orderBy('inv.createdAt', 'DESC');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getMany();
   }
 
   async findByIdAndSubscriptionId(id: string, subscriptionId: string): Promise<InvoiceEntity | null> {

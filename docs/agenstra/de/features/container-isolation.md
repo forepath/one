@@ -293,7 +293,7 @@ Die Stufe sandboxed braucht die gVisor-Runtimes, registriert bei Docker auf dem 
 
 ### Bereitgestellte Server
 
-Von Agenstra bereitgestellte Server (Hetzner Cloud, DigitalOcean) und von Decabill bereitgestellte Hosts bereiten die Container-Isolation in ihrem cloud-init-Skript vor, nachdem Docker installiert ist:
+Von Agenstra bereitgestellte Server (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) und von Decabill bereitgestellte Hosts bereiten die Container-Isolation in ihrem cloud-init-Skript vor, nachdem Docker installiert ist:
 
 1. Zuerst und unabhängig von gVisor **KVM** vorbereiten (`/dev/kvm`, siehe unten): Die Stufe microvm braucht nur `/dev/kvm`, deshalb halten weder eine fehlgeschlagene gVisor-Installation noch `GVISOR_KVM=0` sie zurück
 2. Ein **festgelegtes** gVisor-Release (`GVISOR_RELEASE`) herunterladen und seine **Prüfsummen** verifizieren
@@ -306,7 +306,7 @@ Die Host-Vorbereitung lässt die Bereitstellung nie fehlschlagen: Die Untergrenz
 
 **Updates:** Von Decabill bereitgestellte Agent-Manager-Hosts frischen diese Vorbereitung außerdem bei jedem geplanten Update auf. Das Auffrischen lädt Docker nur neu und lässt das Update nie fehlschlagen. Hosts, die vor Einführung einer Stufe bereitgestellt wurden, erhalten sie so ohne erneute Bereitstellung. Der Manager übernimmt neue Runtimes beim Start, also direkt nach einem Update, das ihn neu angelegt hat. Hat das Update kein Image geändert, übernimmt er sie bei seiner nächsten geplanten Probe. Um sie sofort zu sehen, verwenden Sie **Isolation erneut prüfen** (oder `POST /api/isolation/probe`).
 
-**Größe der User-Data:** Die Vorbereitung vergrößert die cloud-init-User-Data, deren Größe die Anbieter begrenzen. Hetzner Cloud lehnt einen übermittelten `user_data`-String mit mehr als 32768 Zeichen ab. Der Agenstra-Provider prüft den base64-String, den er übermittelt, Decabill übermittelt Klartext. DigitalOcean erlaubt 64 KiB.
+**Größe der User-Data:** Die Vorbereitung vergrößert die cloud-init-User-Data, deren Größe die Anbieter begrenzen. Hetzner nimmt einen übermittelten `user_data`-String mit bis zu 32768 Zeichen an, DigitalOcean 64 KiB, AWS 16 KiB, Akamai (Linode) und Azure 65535 base64-kodierte Byte. User-Data über der Grenze werden komprimiert übermittelt; sind sie auch dann zu groß, wird der Server nicht angelegt.
 
 ### KVM-Plattform
 
@@ -320,7 +320,7 @@ Die KVM-Schritte sind nie fatal. `GVISOR_KVM=0` überspringt nur die gVisor-KVM-
 
 **Stufe MicroVM:** Sie braucht nichts außer `/dev/kvm` aus dem KVM-Schritt, auch auf Hosts, auf denen sich gVisor nicht installieren lässt (nicht unterstützter Kernel oder nicht unterstützte Architektur, fehlgeschlagener Download): `install` und cloud-init bereiten KVM zuerst vor. Der Launcher-Container erhält `/dev/kvm` von Docker; das MicroVM-Image lädt der Manager herunter.
 
-Server bei Hetzner Cloud und Droplets bei DigitalOcean stellen `/dev/kvm` normalerweise **nicht** bereit, deshalb melden `sandboxed-kvm` und `microvm` dort meist `unsupported`. Dedizierte Hosts bzw. Bare-Metal-Hosts oder VMs mit verschachtelter Virtualisierung können sie anbieten.
+Server bei Hetzner oder DigitalOcean stellen `/dev/kvm` normalerweise **nicht** bereit, deshalb melden `sandboxed-kvm` und `microvm` dort meist `unsupported`. Bei den anderen Providern hängt es vom Servertyp ab. Dedizierte Hosts bzw. Bare-Metal-Hosts oder VMs mit verschachtelter Virtualisierung können sie anbieten.
 
 ### Vorhandene Hosts
 

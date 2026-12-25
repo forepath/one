@@ -31,6 +31,8 @@ Das Mahnwesen ändert den Status nicht: Eine gemahnte Rechnung bleibt `overdue` 
 
 **Unveränderlichkeit:** Nur Rechnungen im Status `draft` lassen sich bearbeiten oder löschen. Ausgestellte Rechnungen können storniert werden, solange nichts bezahlt, gutgeschrieben oder ausgebucht wurde; andernfalls gleichen Sie stattdessen den Saldo aus.
 
+**Stornierte Abonnementperioden:** Eine Periode, deren Rechnung storniert wurde, wird nicht automatisch erneut abgerechnet. Um sie erneut abzurechnen, erstellen Sie eine Rechnung für das Abonnement. Bis dahin kostet die Periode nichts: Eine Kündigung erstattet dafür nichts, eine Preisänderung wird weder berechnet noch gutgeschrieben, und Rechnungen früherer Perioden bleiben unberührt. Gibt es eine Ersatzrechnung, gehen Erstattungen auf diese.
+
 ## Ausgleichsbuchungen
 
 Offener Saldo und Status ergeben sich aus dem Rechnungsbetrag und seinen **Ausgleichsbuchungen** (`billing_document_settlements`, auch für Lieferantenrechnungen verwendet):
@@ -42,6 +44,7 @@ Offener Saldo und Status ergeben sich aus dem Rechnungsbetrag und seinen **Ausgl
 | `credit`                                        | −                     | Teilgutschriften (Widerruf, Konfigurationsänderung, Neuberechnung des Preises)                                                                                                                                                                          |
 | `refund`                                        | +                     | Erstattung eines Kundenguthabens durch den Zahlungsanbieter, Admin-Aktion _Erstattung_ (`POST /admin/billing/invoices/:id/refund`)                                                                                                                      |
 | `write_off`                                     | −                     | Admin-Aktion _Ausbuchen_ (`POST /admin/billing/invoices/:id/write-off`)                                                                                                                                                                                 |
+| `write_off_reversal`                            | −                     | Nach einer Ausbuchung geht eine Zahlung oder Gutschrift ein: Die Ausbuchung wird zuerst um diesen Betrag zurückgenommen, nur der Rest wird Kundenguthaben                                                                                               |
 | `credit_transfer_in` / `credit_transfer_out`    | − / +                 | Kundenguthaben (negativer Saldo), das bei der Ausstellung automatisch auf die nächste Rechnung des Kunden angerechnet wird                                                                                                                              |
 | `default_interest` / `dunning_charge`           | +                     | Teil einer Zahlung auf eine gemahnte Rechnung, der die offene Hauptforderung überstieg und Verzugszinsen bzw. Pauschale und belegte Kosten beglichen hat (Quelle `dunning`)                                                                             |
 | `interest_reversal` / `dunning_charge_reversal` | −                     | Nimmt eingezogene Gebühren zurück, wenn die Zahlung, die sie beglichen hat, rückgängig gemacht, erstattet oder ihr Guthaben verschoben wird (Quelle `dunning`)                                                                                          |
@@ -59,6 +62,8 @@ Rechnungsnummern (`INV-{year}-{nnnnn}`) werden standardmäßig aus einem gemeins
 Wiederkehrende und abschließende Abonnementbeträge werden als **offene Posten** erfasst, statt sofort eine Rechnung zu erzeugen.
 
 Ein Scheduler läuft am **Abrechnungstag** jedes Benutzers (im Benutzerdatensatz gespeichert; standardmäßig der Tag des Monats der Registrierung, höchstens der 28.). An diesem Tag entsteht pro Benutzer eine Sammelrechnung, die alle nicht abgerechneten offenen Posten als Positionen enthält.
+
+Jeder Periodenposten speichert die Zeit, die er abdeckt (`bill_from` bis `bill_until`), und der nächste beginnt dort, wo der letzte endete. Zeiträume, die auf ihre Rechnung warten, z. B. weil der Betrag zu klein ist, werden in einem Posten gesammelt und gemeinsam berechnet; keiner geht verloren oder wird doppelt berechnet. Diese Zeit steht auch als Abrechnungszeitraum auf der Rechnung.
 
 Offene Posten tragen die Währung ihres Abonnements. Ein Kunde mit Posten in mehr als einer Währung (z. B. EUR-Abonnements aus der Zeit vor einem Wechsel der Abrechnungswährung und neuere in USD) erhält **eine Sammelrechnung pro Währung**; jede wird für sich zurückgehalten oder ausgestellt, und ein Fehler in einer Währung (z. B. kein Wechselkurs für einen Nutzungspreis) hält die anderen nicht auf. Beträge werden auf die kleinste Einheit der Währung gerundet; der kleinste abrechenbare Betrag ist eine Einheit ihrer kleinsten Münze (EUR 0.01, JPY 1).
 

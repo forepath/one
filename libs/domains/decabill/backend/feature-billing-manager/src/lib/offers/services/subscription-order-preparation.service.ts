@@ -29,6 +29,7 @@ import { CustomerProfilesService } from '../../services/customer-profiles.servic
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { OsImageSelectionService } from '../../services/os-image-selection.service';
+import { PlanInfrastructurePriceService } from '../../services/plan-infrastructure-price.service';
 import { PricingService } from '../../services/pricing.service';
 import { ProviderCatalogDispatchService } from '../../services/provider-catalog-dispatch.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
@@ -54,6 +55,8 @@ import {
 } from '../../utils/os-image.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../../utils/pricing-tax.utils';
+import { isProviderUsable, resolveOrderProvider } from '../../utils/provider-availability.utils';
+import { fallbackServerTypeOf } from '../../utils/provider-defaults.utils';
 import { normalizeStoredProviderDefaults } from '../../utils/provider-env-defaults.utils';
 import {
   mirrorGeographyInConfig,
@@ -65,7 +68,6 @@ import {
 } from '../../utils/provider-location.utils';
 import {
   assertProviderAllowed,
-  resolveEffectiveProvider,
   resolvePlanAllowedProviders,
   resolveServiceTypeAllowedProviders,
   stripProviderFromRequestedConfig,
@@ -77,6 +79,7 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../../utils/provider-server-type.utils';
+import { stripPlatformControlledConfig } from '../../utils/requested-config.utils';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
@@ -85,7 +88,6 @@ import { normalizeProvisioningService } from '../../utils/scripts/script-dispatc
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   resolvePeriodTotalPrice,
-  resolveServerTypePriceMonthly,
   resolveSubscriptionBillingBaseOverride,
 } from '../../utils/server-type-billing.utils';
 
@@ -157,6 +159,7 @@ export class SubscriptionOrderPreparationService {
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly addonChildren: AddonChildrenService,
+    private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
@@ -195,6 +198,7 @@ export class SubscriptionOrderPreparationService {
     const plan = prepared.pricingPlan ?? prepared.plan;
     const eurBase = await resolveSubscriptionBillingBaseOverride(
       [{ configSnapshot: prepared.effectiveConfig, serviceType: plan.serviceType ?? undefined }],
+      plan,
       this.providerServerTypesService,
     );
     const planNet = await this.subscriptionCurrencyPricing.planPeriodNet({ currency: code, plan, eurBase });
@@ -438,9 +442,13 @@ export class SubscriptionOrderPreparationService {
     const allowCustomerServerTypeSelection = plan.allowCustomerServerTypeSelection === true;
     const allowCustomerProviderSelection = plan.allowCustomerProviderSelection === true;
     const allowCustomerOsImageSelection = plan.allowCustomerOsImageSelection === true;
+    const customerConfig = stripPlatformControlledConfig(
+      dto.requestedConfig,
+      this.providerRegistry.getProviders?.() ?? [],
+    );
     let sanitizedRequested = allowCustomerLocationSelection
-      ? { ...(dto.requestedConfig ?? {}) }
-      : stripGeographyFromRequestedConfig(dto.requestedConfig);
+      ? customerConfig
+      : stripGeographyFromRequestedConfig(customerConfig);
 
     sanitizedRequested = allowCustomerServerTypeSelection
       ? sanitizedRequested
@@ -520,11 +528,22 @@ export class SubscriptionOrderPreparationService {
       }
     }
 
-    const provider = resolveEffectiveProvider(serviceType, plan, sanitizedRequested);
+    const provider = resolveOrderProvider(serviceType, plan, sanitizedRequested);
     const primaryForProvisioningCheck = resolveServiceTypeAllowedProviders(serviceType)[0] ?? undefined;
 
     if (!provider && this.providerCatalogDispatchService.requiresProvisioning(primaryForProvisioningCheck)) {
       throw new BadRequestException('provider could not be resolved for this service type');
+    }
+
+    // Without a complete credential set the server could never be created: refuse before anything is charged.
+    if (
+      provider &&
+      !customerCloudAccount &&
+      !pendingCustomerCloud &&
+      this.providerCatalogDispatchService.requiresProvisioning(provider) &&
+      !isProviderUsable(provider, serviceType)
+    ) {
+      throw new BadRequestException('The provider of this plan is currently not available');
     }
 
     if (provider) {
@@ -577,7 +596,7 @@ export class SubscriptionOrderPreparationService {
       if (allowCustomerServerTypeSelection) {
         const allowed = normalizeAllowedServerTypes(plan.allowedServerTypes);
         const resolvedServerType = String(
-          requestedServerType || planDefaultServerType || (provider === 'digital-ocean' ? 's-1vcpu-1gb' : 'cx11'),
+          requestedServerType || planDefaultServerType || fallbackServerTypeOf(provider),
         );
         const serverTypeError = assertServerTypeAllowed(resolvedServerType, allowed);
 
@@ -587,7 +606,7 @@ export class SubscriptionOrderPreparationService {
 
         effectiveConfig.serverType = resolvedServerType.trim();
       } else {
-        effectiveConfig.serverType = planDefaultServerType ?? (provider === 'digital-ocean' ? 's-1vcpu-1gb' : 'cx11');
+        effectiveConfig.serverType = planDefaultServerType ?? fallbackServerTypeOf(provider);
       }
     }
 
@@ -644,27 +663,30 @@ export class SubscriptionOrderPreparationService {
       }
     }
 
+    // Frozen on the subscription: bills use this base until a price change flow moves it.
+    const billingBasePrice =
+      provider &&
+      this.providerCatalogDispatchService.requiresProvisioning(provider) &&
+      !ignoresInfrastructureBase(pricingPlan)
+        ? await this.planPrices.monthlyBase({
+            plan,
+            provider,
+            region: resolveProvisioningRegion(effectiveConfig, provider),
+            serverType: (effectiveConfig.serverType as string | undefined) ?? fallbackServerTypeOf(provider),
+            providerDefaults,
+          })
+        : null;
+
+    if (billingBasePrice != null) {
+      effectiveConfig[BILLING_BASE_PRICE_CONFIG_KEY] = billingBasePrice;
+    }
+
     let availabilityCheckedAt: Date | null = null;
     let availability: PreparedPlanOrderAvailability | null = null;
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider) && !pendingCustomerCloud) {
       const region = resolveProvisioningRegion(effectiveConfig, provider);
-      const serverType =
-        (effectiveConfig.serverType as string | undefined) ?? (provider === 'digital-ocean' ? 's-1vcpu-1gb' : 'cx11');
-
-      if (allowCustomerServerTypeSelection && !ignoresInfrastructureBase(pricingPlan)) {
-        const billingBasePrice = await resolveServerTypePriceMonthly(
-          this.providerServerTypesService,
-          provider,
-          serverType,
-          providerDefaults,
-        );
-
-        if (billingBasePrice != null) {
-          effectiveConfig[BILLING_BASE_PRICE_CONFIG_KEY] = billingBasePrice;
-        }
-      }
-
+      const serverType = (effectiveConfig.serverType as string | undefined) ?? fallbackServerTypeOf(provider);
       const availabilityResult = await this.availabilityService.checkAvailability(
         provider,
         region,
@@ -692,31 +714,7 @@ export class SubscriptionOrderPreparationService {
       taxTreatment: taxContext.treatment,
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
     };
-    const allowCustomerServerTypeSelectionForPricing = plan.allowCustomerServerTypeSelection === true;
-    let serverTypeId = '';
-
-    if (allowCustomerServerTypeSelectionForPricing) {
-      const requestedServerType = effectiveConfig['serverType'];
-
-      serverTypeId =
-        typeof requestedServerType === 'string' && requestedServerType.trim() ? requestedServerType.trim() : '';
-    }
-
-    let planPricing = this.pricingService.calculate(pricingPlan);
-
-    if (serverTypeId && plan.serviceTypeId && !ignoresInfrastructureBase(pricingPlan)) {
-      const priceMonthly = await resolveServerTypePriceMonthly(
-        this.providerServerTypesService,
-        provider,
-        serverTypeId,
-        providerDefaults,
-      );
-
-      if (priceMonthly != null) {
-        planPricing = this.pricingService.calculate(pricingPlan, priceMonthly);
-      }
-    }
-
+    const planPricing = this.pricingService.calculate(pricingPlan, billingBasePrice ?? undefined);
     const addonLines = pricingAddons.map((addon) => ({
       addonId: addon.id,
       name: addon.name,

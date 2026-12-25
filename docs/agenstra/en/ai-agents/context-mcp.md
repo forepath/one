@@ -295,7 +295,7 @@ credential hash)`). Production managers require a dedicated secret of at least 3
 ## Deployment
 
 - **Repository compose** (`apps/agenstra/backend-agent-manager/docker-compose.yaml`) and **provisioned managers**
-  (controller server provisioning on Hetzner / DigitalOcean, Decabill cloud-init) set `AGENT_DOCKER_NETWORK=agent-manager-network`,
+  (controller server provisioning, Decabill cloud-init) set `AGENT_DOCKER_NETWORK=agent-manager-network`,
   `AGENT_CONTEXT_MCP_MANAGER_URL=http://agent-manager-api:<port>/api` and a per-host random `AGENT_CONTEXT_TOKEN_SECRET`,
   so new workers join the manager bridge and pick up the context MCP on their first config sync.
 - **Already provisioned hosts** are not changed (cloud-init runs once). Add the three variables to

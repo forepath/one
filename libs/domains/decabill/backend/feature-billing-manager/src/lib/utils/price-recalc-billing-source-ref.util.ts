@@ -10,7 +10,6 @@ export function priceRecalcCarrySourceRef(runDate: string, subscriptionId: strin
 
 /** Discriminators written to `billing_open_positions.adjustment_kind` by price recalc. */
 export const PRICE_RECALC_ADJUSTMENT_KINDS = {
-  ARREAR: 'price_recalc_arrear',
   CHARGE: 'price_recalc_charge',
   CREDIT: 'price_recalc_credit',
 } as const;

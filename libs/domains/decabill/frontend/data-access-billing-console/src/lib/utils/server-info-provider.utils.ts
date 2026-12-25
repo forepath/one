@@ -6,7 +6,9 @@ import {
 
 import type { ServerInfoResponse } from '../types/billing.types';
 
-export type BillingServerInfoProvider = 'hetzner' | 'digital-ocean';
+const SERVER_INFO_PROVIDERS = ['hetzner', 'digital-ocean', 'vultr', 'linode', 'aws', 'azure'] as const;
+
+export type BillingServerInfoProvider = (typeof SERVER_INFO_PROVIDERS)[number];
 
 /**
  * Resolves provisioning provider from server-info metadata (set by billing-manager).
@@ -14,20 +16,16 @@ export type BillingServerInfoProvider = 'hetzner' | 'digital-ocean';
 export function resolveServerInfoProvider(metadata?: Record<string, unknown>): BillingServerInfoProvider | undefined {
   const raw = metadata?.['provider'];
 
-  if (raw === 'digital-ocean' || raw === 'digitalocean') {
+  if (raw === 'digitalocean') {
     return 'digital-ocean';
   }
 
-  if (raw === 'hetzner') {
-    return 'hetzner';
-  }
-
-  return undefined;
+  return SERVER_INFO_PROVIDERS.find((provider) => provider === raw);
 }
 
 /**
- * Hetzner: online when status is `running`.
  * DigitalOcean: online when status is `active`.
+ * Other known providers: online when status is `running`.
  * Unknown provider: treat either `running` or `active` as online (safe default).
  */
 export function isBillingServerOnline(serverInfo: Pick<ServerInfoResponse, 'status' | 'metadata'>): boolean {
@@ -37,7 +35,7 @@ export function isBillingServerOnline(serverInfo: Pick<ServerInfoResponse, 'stat
     return serverInfo.status === 'active';
   }
 
-  if (provider === 'hetzner') {
+  if (provider) {
     return serverInfo.status === 'running';
   }
 
@@ -45,7 +43,7 @@ export function isBillingServerOnline(serverInfo: Pick<ServerInfoResponse, 'stat
 }
 
 /**
- * Hetzner: powered off when `off`.
+ * Powered off when `off`.
  * DigitalOcean: `off` or `archive` (not accepting traffic).
  */
 export function isBillingServerOff(serverInfo: Pick<ServerInfoResponse, 'status' | 'metadata'>): boolean {

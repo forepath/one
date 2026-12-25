@@ -73,6 +73,7 @@ export const BILLING_RESOLVE_KEYS = {
   configChangeFailed: keyed('subscription.config_change_failed', 'id'),
   addonProvisionFailed: keyed('addon.provision_failed', 'subscriptionId', 'addonId'),
   paymentFailed: keyed('payment.failed', 'id'),
+  serverDeletionFailed: keyed('subscription.service.deletion_failed', 'itemId'),
   nodeAgentOffline: keyed('node_agent.offline', 'nodeAgentId'),
   systemUpdateFailed: keyed('system_update.failed', 'itemId', 'action'),
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
@@ -86,6 +87,12 @@ export function antivirusThreatResolveKey(itemId: string): string {
 }
 
 const SERVICE_ITEM: readonly BillingInAppParamSpec[] = ['subscriptionId', 'itemId'];
+const SERVER_DELETION: readonly BillingInAppParamSpec[] = [
+  ...SERVICE_ITEM,
+  'subscriptionNumber',
+  'providerId',
+  'providerReference',
+];
 const APP_INSTALLATION: readonly BillingInAppParamSpec[] = [
   ...SERVICE_ITEM,
   'installationId',
@@ -305,7 +312,7 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   'subscription.service.left_in_customer_cloud': {
     audience: 'customer',
     severity: 'warning',
-    params: [...SERVICE_ITEM, 'customerCloudAccountId'],
+    params: [...SERVICE_ITEM, 'subscriptionNumber', 'customerCloudAccountId'],
   },
   // Customer cloud accounts (own provider credentials): names and codes only, never credentials.
   'customer_cloud_account.verification_failed': {
@@ -343,6 +350,18 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   },
   'document.completed': { audience: 'customer', severity: 'success', params: ['documentId', 'number'] },
   // Operations (admins and managers).
+  'subscription.service.deletion_failed': {
+    audience: 'staff',
+    severity: 'danger',
+    params: SERVER_DELETION,
+    resolveKey: BILLING_RESOLVE_KEYS.serverDeletionFailed,
+  },
+  'subscription.service.deletion_resolved': {
+    audience: 'staff',
+    severity: 'success',
+    params: SERVER_DELETION,
+    resolves: BILLING_RESOLVE_KEYS.serverDeletionFailed,
+  },
   'node_agent.offline': {
     audience: 'staff',
     severity: 'warning',

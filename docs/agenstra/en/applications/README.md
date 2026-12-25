@@ -23,7 +23,7 @@ Centralized control plane that enables you to manage multiple distributed agent-
 - Client management (CRUD operations)
 - Proxied agent operations
 - WebSocket event forwarding
-- Server provisioning (Hetzner, DigitalOcean)
+- Server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 - Atlassian import administration (Jira/Confluence; admin API)
 - Authentication (OIDC, SAML, users or API key)
 

@@ -149,7 +149,10 @@ export const loadProvisioningProvidersFailure = createAction(
   props<{ error: string }>(),
 );
 
-export const loadServerTypes = createAction('[Clients] Load Server Types', props<{ providerType: string }>());
+export const loadServerTypes = createAction(
+  '[Clients] Load Server Types',
+  props<{ providerType: string; location?: string }>(),
+);
 
 export const loadServerTypesSuccess = createAction(
   '[Clients] Load Server Types Success',

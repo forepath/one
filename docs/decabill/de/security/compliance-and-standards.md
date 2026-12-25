@@ -49,7 +49,7 @@ Eine formale IT-Grundschutz-Zertifizierung erfordert **organisatorische** Prozes
 1. **Browser** zum **Express-Frontend** (Billing Console oder Dokumentation) zur **Billing-Manager-API** (`/api`).
 2. **Browser** zum **Billing-WebSocket** (Namespace `/billing`) für den Dashboard-Status (nur bei interaktiver Authentifizierung; Clients mit API-Schlüssel erhalten keine Dashboard-Streams).
 3. **Billing Manager** zu **Stripe** für Zahlungen und Webhooks.
-4. **Billing Manager** zu den **APIs der Cloud-Provider** (Hetzner, DigitalOcean) und per **SSH** für die Bereitstellung (siehe **DR-001** unter **[Akzeptierte Risiken](./accepted-risks.md)**).
+4. **Billing Manager** zu den **APIs der Cloud-Provider** (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) und per **SSH** für die Bereitstellung (siehe **DR-001** unter **[Akzeptierte Risiken](./accepted-risks.md)**).
 5. **Worker-Prozesse** zu **Valkey**, **Postgres**, **SMTP** und externen APIs während der Hintergrund-Jobs.
 
 Details: **[Sicherheit der Container-Images](./container-images.md)**, **[Betriebliche Härtung](./operational-hardening.md)**.

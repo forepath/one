@@ -35,11 +35,11 @@ Provider metadata capability flags (all **fail closed** when omitted, treated as
 
 Optional metadata for interchangeable providers on one service type:
 
-| Field                | Meaning                                                                                                                                |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatibilityGroup` | Shared group id (e.g. `host-cloud-init` for built-in Hetzner + DigitalOcean). Omitted/empty ⇒ provider is only compatible with itself. |
+| Field                | Meaning                                                                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `compatibilityGroup` | Shared group id (e.g. `host-cloud-init` for the built-in providers). Omitted/empty ⇒ provider is only compatible with itself. |
 
-See [Customer provider selection](./customer-provider-selection.md), [Addons](./addons.md) and [Subscription Config Change](./subscription-config-change.md). Operators shipping dynamic providers must set the resize flags explicitly; built-in Hetzner/DigitalOcean already register both.
+See [Customer provider selection](./customer-provider-selection.md), [Addons](./addons.md) and [Subscription Config Change](./subscription-config-change.md). Operators shipping dynamic providers must set the resize flags explicitly; the built-in providers already register them.
 
 ### OS images
 
@@ -66,7 +66,7 @@ First-party integrated stacks declare no children; admins configure them on the 
 ### Declared meters and collection
 
 - Metadata packages (`DYNAMIC_BILLING_PROVIDER_METADATA`) and addon modules may declare `meters` (including optional `collectionIntervalMs`) for catalog sync.
-- Runtime **provider modules** (`DYNAMIC_BILLING_PROVIDER_MODULES`, plus first-party Hetzner/DigitalOcean contributor modules) implement `collectMeters(ctx)` and may also declare `meters` (runtime overrides metadata for the same key when resolving intervals). Modules with `provision` are routed through `ProvisioningDispatchService`.
+- Runtime **provider modules** (`DYNAMIC_BILLING_PROVIDER_MODULES`, plus the contributor modules of the built-in providers) implement `collectMeters(ctx)` and may also declare `meters` (runtime overrides metadata for the same key when resolving intervals). Modules with `provision` are routed through `ProvisioningDispatchService`.
 - Addon modules may implement optional `collectMeters` for meters with `collectionIntervalMs`.
 - See [Usage meters](./usage-meters.md) for the meter-collect BullMQ job.
 
@@ -83,9 +83,9 @@ Plugin **entity classes** are not injected into TypeORM `forRoot` (frozen before
 
 Addon, integrated-stack, script, and **provider** **code** packages may also export a Nest `@Module` class as **`nestModule`**, plus **`contributorKey`** (or an env alias such as `acme-ops=@pkg`). The API and worker load those classes **before** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`) so controllers and `@WebSocketGateway()` providers register like first-party code.
 
-First-party **provisioning providers** (Hetzner, DigitalOcean) and **integrated stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) are contributor Nest modules. Providers register metadata and runtime hooks at `onModuleInit`; stacks register `IntegratedStackModule` with **`buildUserData`**. `ProvisioningDispatchService` and `ScriptDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
+First-party **provisioning providers** (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) and **integrated stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) are contributor Nest modules. Providers register metadata and runtime hooks at `onModuleInit`; stacks register `IntegratedStackModule` with **`buildUserData`**. `ProvisioningDispatchService` and `ScriptDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
 
-**Suspension hooks.** Provider modules may implement `suspendServer(serverId, credentials)`, which returns a JSON-serializable, secret-free `ProviderSuspensionState` (for servers `{ wasRunning, previousStatus }`), and `unsuspendServer(serverId, state, credentials)`, which restores it. Both are needed: providers without them get Decabill-only suspensions (customer actions blocked, nothing changes at the provider). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` from `@forepath/decabill/backend` builds the power-off / restore pair the built-in Hetzner and DigitalOcean modules use. See [Service details](./service-details.md#suspension).
+**Suspension hooks.** Provider modules may implement `suspendServer(serverId, credentials)`, which returns a JSON-serializable, secret-free `ProviderSuspensionState` (for servers `{ wasRunning, previousStatus }`), and `unsuspendServer(serverId, state, credentials)`, which restores it. Both are needed: providers without them get Decabill-only suspensions (customer actions blocked, nothing changes at the provider). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` from `@forepath/decabill/backend` builds the power-off / restore pair the modules of the built-in providers use. See [Service details](./service-details.md#suspension).
 
 **Fail closed path allowlist** (normalized, no leading slash). Only these prefixes are accepted, with `{sourceKey}` matching the contributor key slug:
 
@@ -308,7 +308,7 @@ Optional `providerMetadata.meters` (and the same field on `ProviderDetail`) decl
 
 Addon modules registered via `DYNAMIC_ADDON_MODULES` may declare `meters` the same way; they sync onto `billing_addon_meters` as `source=module`, `required=true`.
 
-Built-in Hetzner and DigitalOcean providers register statically when API tokens are present. They set `supportsAddons`, `supportsServerTypeUpgrade`, and `supportsServerTypeDowngrade` to `true`.
+The built-in providers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) always register; they are usable once complete credentials exist (see [Usable providers](./customer-provider-selection.md#usable-providers)). They set `supportsAddons`, `supportsServerTypeUpgrade`, and `supportsServerTypeDowngrade` to `true` (Vultr does not support downgrades).
 
 Dynamic metadata packages that implement (or wrap) in-place `changeServerType` must export the matching upgrade/downgrade flags. If both stay unset, mid-life server-type change stays disabled in eligibility/preview/submit even when other provider APIs work.
 

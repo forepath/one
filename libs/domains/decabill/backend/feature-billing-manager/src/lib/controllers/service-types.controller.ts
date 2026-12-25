@@ -36,6 +36,7 @@ import { CustomerCatalogPricingService } from '../services/customer-catalog-pric
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
 import { OsImageSelectionService } from '../services/os-image-selection.service';
+import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
@@ -44,9 +45,11 @@ import type { RequestWithUser } from '../utils/billing-access.utils';
 import { withProvisioningServiceEnum } from '../utils/integrated-stack-order.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
 import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
+import { isRegionOfProvider } from '../utils/provider-defaults.utils';
 import {
   getProvidersEnvDefaultFieldKeys,
   getProvidersEnvDefaultFields,
+  hasCompleteProviderCredentials,
   maskProviderDefaultsForResponse,
   normalizeStoredProviderDefaults,
   sanitizeProviderDefaults,
@@ -71,6 +74,7 @@ export class ServiceTypesController {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly pricingService: PricingService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
+    private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
   ) {}
@@ -86,7 +90,9 @@ export class ServiceTypesController {
     @Query('serviceTypeId', new ParseUUIDPipe({ version: '4', optional: true })) serviceTypeId?: string,
     @Query('planId', new ParseUUIDPipe({ version: '4', optional: true })) planId?: string,
     @Req() req?: RequestWithUser,
+    @Query('region') region?: string,
   ): Promise<ServerTypeDto[]> {
+    const chosenRegion = parseRegion(providerId, region);
     let providerDefaults: Record<string, string> | undefined;
 
     if (serviceTypeId) {
@@ -100,9 +106,14 @@ export class ServiceTypesController {
       }
     }
 
-    const types = await this.providerServerTypesService.getServerTypes(providerId, providerDefaults);
     // Tenant-scoped lookup: a foreign tenant's plan is "not found".
     const plan = planId ? await this.servicePlansRepository.findByIdOrThrow(planId) : null;
+    // With a plan: the prices its orders use (stored prices when the plan is recalculated daily).
+    const types = plan
+      ? await this.planPrices.serverTypesForPlan(plan, providerId, chosenRegion, providerDefaults)
+      : await (chosenRegion
+          ? this.providerServerTypesService.getServerTypes(providerId, providerDefaults, { region: chosenRegion })
+          : this.providerServerTypesService.getServerTypes(providerId, providerDefaults));
     const internal = canViewInternalPricing(req);
     // Customers get `customerPrice` in their billing currency (derived from the EUR price; EUR unchanged).
     const customerCurrency = internal ? null : await this.customerCatalogPricing.currencyForRequest(req);
@@ -197,7 +208,9 @@ export class ServiceTypesController {
     @Param('providerId') providerId: string,
     @Query('serviceTypeId', new ParseUUIDPipe({ version: '4', optional: true })) serviceTypeId?: string,
     @Query('serverType') serverType?: string,
+    @Query('region') region?: string,
   ): Promise<OsImageDto[]> {
+    const chosenRegion = parseRegion(providerId, region);
     const serverTypeFilter = serverType?.trim();
 
     if (serverTypeFilter && !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(serverTypeFilter)) {
@@ -219,7 +232,10 @@ export class ServiceTypesController {
         : {};
     }
 
-    return this.osImageSelection.getCatalog(providerId, providerDefaults, { serverType: serverTypeFilter || null });
+    return this.osImageSelection.getCatalog(providerId, providerDefaults, {
+      serverType: serverTypeFilter || null,
+      region: chosenRegion,
+    });
   }
 
   /**
@@ -228,8 +244,15 @@ export class ServiceTypesController {
    */
   @RequireScopes('catalog:read')
   @Get('providers')
-  async getProviders(): Promise<ProviderDetailDto[]> {
-    const providers = this.providerRegistry.getProviders();
+  async getProviders(@Req() req?: RequestWithUser): Promise<ProviderDetailDto[]> {
+    const registered = this.providerRegistry.getProviders();
+    // Administrators see which providers still lack platform credentials (service types may bring their own).
+    const providers = canViewInternalPricing(req)
+      ? registered.map((provider) => ({
+          ...provider,
+          credentialsConfigured: hasCompleteProviderCredentials(provider.id),
+        }))
+      : registered;
     const stacks = this.integratedStackRegistry;
 
     // The `service` enum lists the registered stacks (first-party and DYNAMIC_INTEGRATED_STACK_MODULES) live.
@@ -519,4 +542,15 @@ export class ServiceTypesController {
       updatedAt: row.updatedAt,
     };
   }
+}
+
+/** Region query parameter; it ends up in provider requests, so only plain region ids pass. */
+function parseRegion(providerId: string, value: string | undefined): string | undefined {
+  const region = value?.trim();
+
+  if (region && (!/^[a-z0-9][a-z0-9-]{0,62}$/i.test(region) || !isRegionOfProvider(providerId, region))) {
+    throw new BadRequestException('region is invalid');
+  }
+
+  return region || undefined;
 }

@@ -14,7 +14,7 @@ Diese Anwendung bietet:
 
 - **HTTP-REST-API** Vollständige CRUD-Operationen für die Client-Verwaltung und weitergeleitete Agentenoperationen
 - **WebSocket-Gateway** Bidirektionale Weiterleitung von Events in Echtzeit an entfernte Agent-Manager-Dienste
-- **Server-Bereitstellung** Automatisierte Bereitstellung von Cloud-Servern (Hetzner Cloud, DigitalOcean) mit Installation von Docker und Agent-Manager
+- **Server-Bereitstellung** Automatisierte Bereitstellung von Cloud-Servern (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) mit Installation von Docker und Agent-Manager
 - **Tickets und Automatisierung** APIs für Workspace-Tickets, Migration und Automatisierung mit optionalem WebSocket-Namespace für das Ticket-Board
 - **Nutzungsstatistiken** Zusammengefasste Kennzahlen zu Chat, Filtern und Entitäten für Betreiber und Admins
 - **Nachrichtenfilter und Egress-Richtlinie** Geschichtete Richtlinien `message_filters` und `egress` (Web-Traffic) in der Agent-Konfiguration, aufgelöst und mit den Managern synchronisiert; Egress-Events werden für die Audit-Seite erfasst
@@ -448,9 +448,13 @@ Die vollständige Dokumentation der Umgebungsvariablen finden Sie in der Anwendu
 - `DB_PASSWORD` - Datenbank-Passwort (Standard: `postgres`)
 - `DB_DATABASE` - Datenbankname (Standard: `postgres`)
 
-**Server-Bereitstellung:** `HETZNER_API_TOKEN` - API-Token für Hetzner Cloud
+**Server-Bereitstellung:** `HETZNER_API_TOKEN` - API-Token für Hetzner
 
 - `DIGITALOCEAN_API_TOKEN` - API-Token für DigitalOcean
+- `VULTR_API_KEY` - API-Schlüssel für Vultr
+- `LINODE_API_TOKEN` - API-Token für Akamai (Linode)
+- `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS-Zugriffsschlüssel
+- `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - App-Registrierung und Abonnement in Azure
 - `ENCRYPTION_KEY` - Schlüssel zur Verschlüsselung sensibler Daten
 
 **Dynamische Provider-Plugins (optional):** `DYNAMIC_PROVISIONING_PROVIDERS` - Zusätzliche Bereitstellungspakete (kritische Registry)

@@ -9,7 +9,7 @@ import { InventoryArticleEntity } from '../../inventory/entities/inventory-artic
 import { InventoryArticleImagesService } from '../../inventory/services/inventory-article-images.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
-import { PlanPricingPreviewService } from '../../services/plan-pricing-preview.service';
+import { type FirstPeriodPrice, PlanPricingPreviewService } from '../../services/plan-pricing-preview.service';
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
@@ -26,6 +26,7 @@ import { InventoryReservationService } from '../../shop/services/inventory-reser
 import { ServicePlanImagesService } from '../../shop/services/service-plan-images.service';
 import { planGoodsBackorderable, planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { assertShopQuantity } from '../../shop/utils/shop-quantity.util';
+import { roundCurrencyAmount } from '../../utils/currency-amount.util';
 import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import {
   buildAdvantageAmounts,
@@ -257,6 +258,7 @@ export class CartPricingService {
     let state: CartItemState = 'ok';
     let issue: string | null = null;
     let periodNet: number | null = null;
+    let firstPeriod: FirstPeriodPrice | null = null;
     let currency = '';
     let addons: Array<{ id: string; name: string; periodPrice: number | null }> = [];
     let taxCategory = TaxCategory.STANDARD;
@@ -290,6 +292,7 @@ export class CartPricingService {
           issue = 'This plan has no price in your billing currency';
         } else {
           periodNet = roundMoney(Number(preview.grandTotal));
+          firstPeriod = preview.firstPeriod ?? null;
         }
 
         if (addonLines.some((line) => line.invalid)) {
@@ -352,9 +355,17 @@ export class CartPricingService {
           needsConfirmation: plan?.orderHandling === OrderHandling.CONFIRMATION,
           shipsGoods,
           stockStatus,
+          firstPeriod: firstPeriod
+            ? {
+                endsAt: firstPeriod.endsAt,
+                days: firstPeriod.days,
+                fullDays: firstPeriod.fullDays,
+                totalNet: firstPeriod.totalNet,
+              }
+            : null,
           image: cover ? { id: cover.id, ...(cover.articleId ? { articleId: cover.articleId } : {}) } : null,
         },
-        dueNowNet: periodNet === null ? null : chargedNow ? periodNet : 0,
+        dueNowNet: periodNet === null ? null : chargedNow ? (firstPeriod?.totalNet ?? periodNet) : 0,
         recurringNet: periodNet === null || oneTime ? null : periodNet,
         discountNet: 0,
         promotionSummary: null,
@@ -388,11 +399,11 @@ export class CartPricingService {
         const discounts = estimateArticleDiscounts(
           promotion,
           articles.map((line) => ({ key: line.item.id, net: line.response.dueNowNet ?? 0 })),
-          amounts,
+          { ...amounts, currency },
         );
 
         for (const line of articles) {
-          line.response.discountNet = roundMoney(discounts.get(line.item.id) ?? 0);
+          line.response.discountNet = discounts.get(line.item.id) ?? 0;
         }
       }
 
@@ -406,15 +417,17 @@ export class CartPricingService {
         };
         line.response.discountNet =
           dueNow > 0
-            ? roundMoney(
+            ? roundCurrencyAmount(
                 Math.min(
                   dueNow,
                   estimatePlanFirstPeriodDiscount(promotion, {
                     periodNet: dueNow,
                     ...amounts,
-                    periodDays: line.plan ? periodDays(line.plan) : undefined,
+                    periodDays:
+                      line.response.plan?.firstPeriod?.days ?? (line.plan ? periodDays(line.plan) : undefined),
                   }),
                 ),
+                currency,
               )
             : 0;
       }

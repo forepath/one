@@ -51,6 +51,7 @@ import {
   cartLineSubtitle,
   cartLineTitle,
   cartPromotionText,
+  cartFirstPeriodLabel,
   cartRecurringDueLabel,
   cartRecurringGroups,
   cartTotalDueNowLabel,
@@ -375,6 +376,10 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
   }
 
   /** "Monthly (net)", ... for plan lines with a recurring price (shown with `recurringNet`). */
+  firstPeriodLabel(item: CartItem): string | null {
+    return cartFirstPeriodLabel(item);
+  }
+
   recurringDueLabel(item: CartItem): string | null {
     return cartRecurringDueLabel(item);
   }

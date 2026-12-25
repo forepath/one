@@ -25,7 +25,7 @@ import {
   configChangeCarrySourceRef,
   configChangePrimarySourceRef,
 } from '../utils/config-change-billing-source-ref.util';
-import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
+import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
 import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
@@ -34,6 +34,7 @@ import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { BillingOutputLanguageService } from './billing-output-language.service';
+import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -46,12 +47,11 @@ import type {
 } from './period-price-change-billing.types';
 import { PromotionApplicationService } from './promotion-application.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
+import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 import { TaxCalculationService } from './tax-calculation.service';
 
 /** Discriminators written to `billing_open_positions.adjustment_kind` by this service. */
 export const CONFIG_CHANGE_ADJUSTMENT_KINDS = {
-  /** Elapsed part of a post-usage period settled at the pre-change price. */
-  ARREAR: 'config_change_arrear',
   /** Extra amount owed because the new configuration costs more. */
   CHARGE: 'config_change_charge',
   /** Amount owed back to the customer because the new configuration costs less. */
@@ -60,6 +60,9 @@ export const CONFIG_CHANGE_ADJUSTMENT_KINDS = {
 
 /** Credit document reason for config-change credits, distinct from statutory withdrawal credits. */
 export const CONFIG_CHANGE_CREDIT_REASON = 'config_change';
+
+/** Source reference suffix of the part of a credit that did not fit on the invoice (booked before the credit note). */
+const CREDIT_REST_SUFFIX = ':rest';
 
 /** Amounts of a settlement are in the subscription currency (EUR unless ordered in another currency). */
 function settlementCurrency(params: { subscription: Pick<SubscriptionEntity, 'currency'> }): string | undefined {
@@ -76,16 +79,14 @@ export interface ConfigChangeBillingParams {
 /**
  * Settles the money side of an applied subscription configuration change.
  *
- * Amounts come from the disclaimer snapshot frozen when the customer accepted the change, so the
- * customer is never charged something other than what was shown. How the delta is settled depends
- * on the plan's billing direction (preview computes `immediateAdjustmentNet` to match):
+ * The prices come from the disclaimer snapshot frozen when the customer accepted the change, for the moment they
+ * accepted it. How the difference is settled depends on whether the running period is on an invoice already at that
+ * time (see `SubscriptionChargePeriodService.priceChange`; the preview shows the same amount, before promotions):
  *
- * - post-usage: settle the elapsed share of the old period price, then move the period anchor so
- *   the remainder bills at the new price;
- * - pre-usage, period not invoiced yet: the pending invoice uses the new price for the whole
- *   period, so the frozen adjustment is the elapsed share of the delta corrected out;
- * - pre-usage, period already invoiced: the remaining share of the delta is charged on top, or
- *   credited through a partial credit document.
+ * - not invoiced yet (always for plans billed afterwards): the later invoice charges the whole period at the new price,
+ *   so the difference for the time already used is corrected on the same invoice;
+ * - already invoiced: the difference for the rest of the period is charged on the next invoice, or credited through a
+ *   partial credit document.
  */
 @Injectable()
 export class SubscriptionConfigChangeBillingService {
@@ -106,10 +107,12 @@ export class SubscriptionConfigChangeBillingService {
     private readonly auditLog: BillingAuditLogService,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
+    private readonly chargePeriods: SubscriptionChargePeriodService,
     @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly ossThresholdService?: OssThresholdService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() private readonly billingLock?: CustomerBillingLockService,
   ) {}
 
   async apply(params: ConfigChangeBillingParams): Promise<SubscriptionConfigChangeBillingOutcome> {
@@ -125,13 +128,15 @@ export class SubscriptionConfigChangeBillingService {
   }
 
   async applySettlement(params: PeriodPriceChangeSettlementParams): Promise<PeriodPriceChangeBillingOutcome> {
+    const settle = async () => await this.settle(params);
+
+    return this.billingLock ? await this.billingLock.run(params.subscription.userId, settle) : await settle();
+  }
+
+  private async settle(params: PeriodPriceChangeSettlementParams): Promise<PeriodPriceChangeBillingOutcome> {
     const existingOutcome = await this.findExistingOutcome(params);
 
     if (existingOutcome) {
-      if (params.plan.billInAdvance !== true) {
-        await this.resetPeriodAnchor(params.subscription, params.changedAt);
-      }
-
       this.logger.log(
         `${params.auditIdKey} ${params.auditIdValue} already has billing side effects (${existingOutcome}); skipping re-settlement`,
       );
@@ -139,13 +144,9 @@ export class SubscriptionConfigChangeBillingService {
       return existingOutcome;
     }
 
-    const { currentPeriodNet, periodDeltaNet, immediateAdjustmentNet } = params.snapshot;
+    const { subscription, plan, changedAt, snapshot } = params;
 
-    if (
-      !Number.isFinite(currentPeriodNet) ||
-      !Number.isFinite(periodDeltaNet) ||
-      !Number.isFinite(immediateAdjustmentNet)
-    ) {
+    if (!Number.isFinite(snapshot.periodDeltaNet)) {
       this.logger.warn(
         `${params.auditIdKey} ${params.auditIdValue} has an unusable billing snapshot; skipping billing`,
       );
@@ -153,9 +154,32 @@ export class SubscriptionConfigChangeBillingService {
       return 'none';
     }
 
-    return params.plan.billInAdvance === true
-      ? await this.applyPreUsage(params, immediateAdjustmentNet)
-      : await this.applyPostUsage(params, immediateAdjustmentNet);
+    // The prices are the accepted ones; the amount depends on whether the period was invoiced since then.
+    const change = await this.chargePeriods.priceChange(subscription, plan, snapshot.periodDeltaNet, changedAt);
+    const invoice = change.periodInvoiced
+      ? await this.invoicesRepository.findLatestBillableBySubscription(subscription.id)
+      : null;
+
+    // The invoice of the period was voided and not replaced: the period costs nothing, at any price.
+    if (change.periodInvoiced && !invoice && (await this.invoicesRepository.findVoidedPeriodInvoice(subscription.id))) {
+      return 'none';
+    }
+
+    const discountShare = await this.promotionApplicationService.priceDifferenceDiscountShare({
+      subscriptionId: subscription.id,
+      from: change.from,
+      until: change.until,
+      periods: change.periods,
+      periodNet: snapshot.currentPeriodNet,
+      currency: settlementCurrency(params),
+      ...(invoice ? { invoiceId: invoice.id } : {}),
+    });
+    const adjustmentNet = roundCurrencyAmount(change.adjustmentNet * (1 - discountShare), settlementCurrency(params));
+
+    // The invoiced part of the period is credited on its invoice; everything else goes on the next one.
+    return change.periodInvoiced && adjustmentNet < 0
+      ? await this.applyPartialCredit(params, Math.abs(adjustmentNet), invoice)
+      : await this.settleAdjustment(params, adjustmentNet);
   }
 
   private buildSettlementParams(params: ConfigChangeBillingParams): PeriodPriceChangeSettlementParams {
@@ -168,7 +192,6 @@ export class SubscriptionConfigChangeBillingService {
       snapshot: {
         currentPeriodNet: Number(snapshot?.currentPeriodNet),
         periodDeltaNet: Number(snapshot?.periodDeltaNet),
-        immediateAdjustmentNet: Number(snapshot?.immediateAdjustmentNet),
       },
       primarySourceRef: configChangePrimarySourceRef(params.change.id),
       carrySourceRef: configChangeCarrySourceRef(params.change.id),
@@ -183,60 +206,6 @@ export class SubscriptionConfigChangeBillingService {
       auditIdValue: params.change.id,
       legacyConfigChangeId: params.change.id,
     };
-  }
-
-  /**
-   * Arrear plans invoice the running period after it ends, and pricing is resolved from the live
-   * configuration at that time. The one-shot OP locks in the elapsed share at the pre-change price;
-   * resetting the period floor then bills the remainder at the new price.
-   */
-  private async applyPostUsage(
-    params: PeriodPriceChangeSettlementParams,
-    immediateAdjustmentNet: number,
-  ): Promise<PeriodPriceChangeBillingOutcome> {
-    const { subscription, changedAt } = params;
-    const elapsedNet = roundCurrencyAmount(immediateAdjustmentNet, settlementCurrency(params));
-    const gross = await this.computeGross(elapsedNet, params.plan, subscription.userId);
-
-    if (Math.abs(gross) < minBillableAmount(settlementCurrency(params))) {
-      await this.resetPeriodAnchor(subscription, changedAt);
-
-      return 'none';
-    }
-
-    await this.recordAdjustmentPosition(params, elapsedNet, params.adjustmentKinds.ARREAR);
-    await this.resetPeriodAnchor(subscription, changedAt);
-    await this.logOutcome(params, 'charged', {
-      adjustmentNet: elapsedNet,
-      kind: params.adjustmentKinds.ARREAR,
-    });
-
-    return 'charged';
-  }
-
-  private async applyPreUsage(
-    params: PeriodPriceChangeSettlementParams,
-    immediateAdjustmentNet: number,
-  ): Promise<PeriodPriceChangeBillingOutcome> {
-    const adjustmentNet = roundCurrencyAmount(immediateAdjustmentNet, settlementCurrency(params));
-
-    if (adjustmentNet < 0) {
-      const hasUnbilledPeriodCharge = await this.openPositionsRepository.hasUnbilledPeriodChargeForSubscription(
-        params.subscription.id,
-      );
-
-      // Unbilled advance period charges already pick up the new price on the pending invoice, so the
-      // frozen adjustment is a small elapsed correction (credit for upgrades, charge for downgrades)
-      // booked as an OP. Already-invoiced periods need a partial credit document instead; leftover
-      // adjustment OPs alone must not take that path.
-      if (hasUnbilledPeriodCharge) {
-        return await this.settleAdjustment(params, adjustmentNet);
-      }
-
-      return await this.applyPartialCredit(params, Math.abs(adjustmentNet));
-    }
-
-    return await this.settleAdjustment(params, adjustmentNet);
   }
 
   /** Books a signed correction as an open position so it lands on the customer's next invoice. */
@@ -262,16 +231,15 @@ export class SubscriptionConfigChangeBillingService {
   /**
    * Issues a partial credit document against the invoice that already charged the old price
    * (resolved via open-position coverage, including accumulated invoices stamped with another
-   * subscription). The credit is capped at the amount the customer effectively paid after
-   * promotions, and any part that cannot be taken off an open balance is carried forward as a
-   * credit position.
+   * subscription). Promotions are already taken off. What is left of the invoice is the upper limit; see below for
+   * the rest.
    */
   private async applyPartialCredit(
     params: PeriodPriceChangeSettlementParams,
     creditNetRequested: number,
+    invoice: InvoiceEntity | null,
   ): Promise<PeriodPriceChangeBillingOutcome> {
-    const { subscription, plan, changedAt } = params;
-    const invoice = await this.invoicesRepository.findLatestBillableBySubscription(subscription.id);
+    const { subscription } = params;
 
     if (!invoice?.invoiceNumber) {
       return await this.settleAdjustment(params, roundCurrencyAmount(-creditNetRequested, settlementCurrency(params)));
@@ -285,19 +253,81 @@ export class SubscriptionConfigChangeBillingService {
       return 'credited';
     }
 
-    const retainedNet = roundCurrencyAmount(
-      creditNetRequested * (await this.resolvePromotionRetentionRatio(params)),
-      invoice.currency,
+    const minimum = minBillableAmount(settlementCurrency(params));
+    const primary = await this.creditOnInvoice(invoice, creditNetRequested);
+    // More than the invoice has left: an earlier increase of this period was charged separately. The rest is credited
+    // on the invoices of such corrections, else taken off the next invoice. The invoice of the period comes last, so a
+    // repeated run (which stops at its credit note) has done the others already.
+    let rest = roundCurrencyAmount(creditNetRequested - primary.net, settlementCurrency(params));
+    let credited = false;
+
+    if (rest >= minimum) {
+      const corrections = await this.invoicesRepository.findBillableWithCorrections(
+        subscription.id,
+        subscription.currentPeriodStart ?? subscription.createdAt,
+      );
+
+      for (const [index, correction] of corrections.filter(({ id }) => id !== invoice.id).entries()) {
+        if (rest < minimum) {
+          break;
+        }
+
+        const net = await this.issueCredit(params, correction, rest, `${params.primarySourceRef}:${index + 1}`);
+
+        credited ||= net > 0;
+        rest = roundCurrencyAmount(rest - net, settlementCurrency(params));
+      }
+    }
+
+    if (rest >= minimum) {
+      await this.recordAdjustmentPosition(
+        params,
+        -rest,
+        params.adjustmentKinds.CREDIT,
+        `${params.primarySourceRef}${CREDIT_REST_SUFFIX}`,
+      );
+      credited = true;
+    }
+
+    const net = await this.issueCredit(params, invoice, primary.net, params.primarySourceRef);
+
+    return net > 0 || credited ? 'credited' : 'none';
+  }
+
+  /** What a credit of `requestedNet` comes to on an invoice: its tax, and never more than it has left. */
+  private async creditOnInvoice(invoice: InvoiceEntity, requestedNet: number) {
+    const lines = await this.dataSource.getRepository(InvoiceLineItemEntity).find({ where: { invoiceId: invoice.id } });
+
+    return creditFromInvoiceSnapshot(
+      invoice,
+      lines,
+      requestedNet,
+      creditedNetOf(await this.invoiceCreditDocumentsRepository.findByInvoiceId(invoice.id)),
     );
-    const invoiceLines = await this.dataSource
-      .getRepository(InvoiceLineItemEntity)
-      .find({ where: { invoiceId: invoice.id } });
-    const snapshotCredit = creditFromInvoiceSnapshot(invoice, invoiceLines, retainedNet);
+  }
+
+  /** Issues the credit note `sourceRef` on an invoice (once); returns its net amount, 0 when nothing is left to credit. */
+  private async issueCredit(
+    params: PeriodPriceChangeSettlementParams,
+    invoice: InvoiceEntity,
+    requestedNet: number,
+    sourceRef: string,
+  ): Promise<number> {
+    const { subscription, plan, changedAt } = params;
+    const existing = await this.invoiceCreditDocumentsRepository.findBySourceRef(sourceRef);
+
+    if (existing) {
+      await this.finalizePartialCreditSettlement(params, existing);
+
+      return Number(existing.creditNet ?? 0);
+    }
+
+    const snapshotCredit = await this.creditOnInvoice(invoice, requestedNet);
     const creditNet = snapshotCredit.net;
     const creditGross = snapshotCredit.gross;
 
     if (creditGross < minBillableAmount(invoice.currency)) {
-      return 'none';
+      return 0;
     }
 
     const buyer = await this.customerProfilesRepository.findByUserId(subscription.userId);
@@ -336,13 +366,13 @@ export class SubscriptionConfigChangeBillingService {
       withdrawnAt: changedAt,
       taxCategory,
       description: creditLineDescription,
-      sourceRef: params.primarySourceRef,
+      sourceRef,
     });
 
     if (!created) {
       await this.finalizePartialCreditSettlement(params, credit);
 
-      return 'credited';
+      return Number(credit.creditNet ?? creditNet);
     }
 
     await this.billingEmailPublisher.publishPartialCreditDocument(invoice, storageKey, documentNumber, creditGross);
@@ -379,7 +409,7 @@ export class SubscriptionConfigChangeBillingService {
       carriedGross,
     });
 
-    return 'credited';
+    return creditNet;
   }
 
   /**
@@ -437,49 +467,6 @@ export class SubscriptionConfigChangeBillingService {
     }
 
     return { appliedGross: roundCurrencyAmount(result.creditGross - carriedGross, currency), carriedGross };
-  }
-
-  /**
-   * Share of a period charge the customer actually pays once running promotions are applied.
-   * Crediting the undiscounted amount would hand back more than was ever invoiced.
-   */
-  private async resolvePromotionRetentionRatio(params: PeriodPriceChangeSettlementParams): Promise<number> {
-    const currentPeriodNet = Number(params.snapshot.currentPeriodNet ?? 0);
-
-    if (!Number.isFinite(currentPeriodNet) || currentPeriodNet <= 0) {
-      return 1;
-    }
-
-    const taxCategory = resolvePlanTaxCategory(params.plan);
-    const promotions = await this.promotionApplicationService.calculatePromotions({
-      userId: params.subscription.userId,
-      subscriptionId: params.subscription.id,
-      chargeLines: [
-        {
-          description: 'Subscription period',
-          quantity: 1,
-          unitPriceNet: currentPeriodNet,
-          taxCategory,
-        },
-      ],
-      defaultTaxCategory: taxCategory,
-      subscriptionChargeNet: currentPeriodNet,
-      ...openPositionCurrency(params.subscription.currency),
-      ...(params.subscription.currentPeriodStart && params.subscription.currentPeriodEnd
-        ? {
-            chargePeriod: {
-              start: params.subscription.currentPeriodStart,
-              end: params.subscription.currentPeriodEnd,
-            },
-          }
-        : {}),
-    });
-
-    if (promotions.rawSubtotalNet <= 0) {
-      return 1;
-    }
-
-    return Math.min(1, Math.max(0, promotions.adjustedSubtotalNet / promotions.rawSubtotalNet));
   }
 
   private async recordAdjustmentPosition(
@@ -542,7 +529,7 @@ export class SubscriptionConfigChangeBillingService {
       params.legacyConfigChangeId,
     );
 
-    if (matching) {
+    if (matching && !matching.sourceRef?.endsWith(CREDIT_REST_SUFFIX)) {
       return this.deriveOutcomeFromOpenPosition(matching);
     }
 
@@ -573,14 +560,6 @@ export class SubscriptionConfigChangeBillingService {
     }
 
     return 'charged';
-  }
-
-  /**
-   * Moves the charge floor to the change instant so the next regular invoice only prices the
-   * period after the change at the new configuration.
-   */
-  private async resetPeriodAnchor(subscription: SubscriptionEntity, changedAt: Date): Promise<void> {
-    await this.subscriptionsRepository.update(subscription.id, { currentPeriodStart: changedAt });
   }
 
   private async computeGross(net: number, plan: ServicePlanEntity, userId: string): Promise<number> {

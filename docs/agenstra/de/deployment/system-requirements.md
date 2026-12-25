@@ -239,7 +239,7 @@ Die Manager laufen auf separat bereitgestellten Hosts pro Client bzw. Workspace.
 | Docker-Socket                    |  Optional  |    Ja    | Für den Lebenszyklus der Agenten erforderlich                                |
 | OIDC- / SAML-IdP / API-Schlüssel |  Optional  | Optional | Passend zu `AUTHENTICATION_METHOD`                                           |
 | SMTP                             |  Optional  |    -     | Mailhog im lokalen Controller-Compose                                        |
-| Hetzner- / DigitalOcean-API      |  Optional  |    -     | Server-Bereitstellung durch den Controller                                   |
+| APIs der Cloud-Provider          |  Optional  |    -     | Server-Bereitstellung durch den Controller                                   |
 | API-Schlüssel der Provider       |     -      | Optional | Zugangsdaten für Agent-Workloads, soweit OpenCode bzw. Plugins sie benötigen |
 | Ausgehendes HTTPS                |     Ja     |    Ja    | Über Proxy geleiteter Agenten- und Provider-Traffic                          |
 

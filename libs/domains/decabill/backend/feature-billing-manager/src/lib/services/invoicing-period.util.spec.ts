@@ -19,6 +19,22 @@ describe('resolveInvoicingPeriod', () => {
     expect(period.periodEnd).toEqual(new Date('2026-06-01T00:00:00Z'));
   });
 
+  it('uses the time the invoice says it covers, not the current period of the subscription', () => {
+    const servicePeriodStart = new Date('2026-04-01T00:00:00Z');
+    const servicePeriodEnd = new Date('2026-05-01T00:00:00Z');
+
+    expect(
+      resolveInvoicingPeriod(
+        { ...invoice, servicePeriodStart, servicePeriodEnd },
+        {
+          currentPeriodStart: new Date('2026-06-01T00:00:00Z'),
+          currentPeriodEnd: new Date('2026-07-01T00:00:00Z'),
+          createdAt: new Date('2026-01-01T00:00:00Z'),
+        },
+      ),
+    ).toEqual({ periodStart: servicePeriodStart, periodEnd: servicePeriodEnd });
+  });
+
   it('derives period from plan billing interval when subscription period is missing', () => {
     const period = resolveInvoicingPeriod(
       invoice,

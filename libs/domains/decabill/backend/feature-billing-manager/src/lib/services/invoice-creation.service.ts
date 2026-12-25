@@ -6,7 +6,7 @@ import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-prici
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { OpenPositionEntity } from '../entities/open-position.entity';
-import type { ServicePlanEntity } from '../entities/service-plan.entity';
+import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { InventoryWithdrawalRequestsService } from '../inventory/services/inventory-withdrawal-requests.service';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
@@ -16,8 +16,12 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
 import { SHIPPING_ADJUSTMENT_KIND, SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
-import { calculateProratedAmount } from '../utils/billing-proration.util';
-import { formatCurrencyAmount, minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
+import {
+  formatCurrencyAmount,
+  minBillableAmount,
+  openPositionCurrency,
+  roundCurrencyAmount,
+} from '../utils/currency-amount.util';
 import {
   type CustomerReferenceSnapshot,
   customerReferenceGroupKey,
@@ -25,7 +29,12 @@ import {
   pickCustomerReferences,
 } from '../utils/customer-reference.utils';
 import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../utils/line-text.util';
-import { groupOpenPositionsBySubscription } from '../utils/open-position-grouping.util';
+import {
+  earliestBillFrom,
+  groupOpenPositionsBySubscription,
+  type OpenPositionBillingGroup,
+} from '../utils/open-position-grouping.util';
+import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import {
   ignoreProviderPriceUnavailable,
@@ -34,7 +43,7 @@ import {
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { BillingOutputLanguageService } from './billing-output-language.service';
-import { BillingScheduleService } from './billing-schedule.service';
+import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { EurLimitService } from './eur-limit.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { InvoiceService } from './invoice.service';
@@ -82,34 +91,61 @@ export class InvoiceCreationService {
     private readonly taxCalculationService: TaxCalculationService,
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
-    private readonly billingScheduleService: BillingScheduleService,
     private readonly meterBillingService: MeterBillingService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly eurLimits?: EurLimitService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() private readonly billingLock?: CustomerBillingLockService,
   ) {}
 
   async createInvoice(subscriptionId: string, userId: string, description?: string, options?: InvoiceCreationOptions) {
+    const create = async () => await this.createSubscriptionInvoice(subscriptionId, userId, description, options);
+
+    return this.billingLock ? await this.billingLock.run(userId, create) : await create();
+  }
+
+  private async createSubscriptionInvoice(
+    subscriptionId: string,
+    userId: string,
+    description?: string,
+    options?: InvoiceCreationOptions,
+  ) {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
 
     if (subscription.userId !== userId) {
       throw new BadRequestException('Subscription does not belong to user');
     }
 
-    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const plan = await this.planOf(subscription);
+
+    // The open position already carries the whole period: a second invoice up to today would charge it twice.
+    if (plan.billInAdvance === true && plan.billingIntervalType !== BillingIntervalType.ONCE) {
+      if (options?.skipIfNoBillableAmount) {
+        return undefined;
+      }
+
+      throw new BadRequestException(
+        'Plans billed in advance are invoiced from their open position; use "Bill now" to invoice it early',
+      );
+    }
+
     // Generated line texts are in the language the invoice is issued in (frozen on issue).
     const language = await this.documentLanguage(userId);
     // Every amount of the invoice is in the subscription currency (EUR unless ordered in another currency).
     const currency = normalizeCurrency(subscription.currency);
     const minBillable = minBillableAmount(currency);
     const pricing = await this.resolveSubscriptionPricing(subscription, plan);
-    const billUntil = options?.billUntil ?? new Date();
+    const now = new Date();
+    const billUntil = options?.billUntil && options.billUntil < now ? options.billUntil : now;
+    // Periods that wait for their invoice are part of this one.
+    const waiting = await this.openPositionsRepository.findUnbilledPeriodCharges(subscriptionId);
     const chargePeriod = await this.subscriptionChargePeriodService.resolveChargePeriod(
       subscription,
       plan,
       pricing.totalPrice,
-      billUntil,
+      { from: earliestBillFrom(waiting), until: billUntil },
+      now,
     );
 
     if (!chargePeriod) {
@@ -124,23 +160,23 @@ export class InvoiceCreationService {
     const usageCost =
       plan.billInAdvance === true || hasMeterAttachments
         ? 0
-        : await this.usageCostIn(
-            currency,
-            this.extractUsageCost(
-              (await this.usageRecordsRepository.findLatestForSubscription(subscriptionId))?.usagePayload ?? {},
-            ),
-          );
+        : await this.usageCostIn(currency, await this.legacyUsageCost(subscriptionId, chargePeriod));
     const meterLines = hasMeterAttachments
       ? await this.meterBillingService.buildMeterChargeLines({
           subscription,
           plan,
-          periodStart: chargePeriod.meterPeriodStart,
+          periodStart: chargePeriod.periodStart,
           periodEnd: chargePeriod.periodEnd,
+          periods: chargePeriod.periods,
           language,
         })
       : [];
     const meterTotal = meterLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
-    const total = chargePeriod.baseAmount + usageCost + meterTotal;
+    const taxCategory = resolvePlanTaxCategory(plan);
+    const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(subscriptionId);
+    const addonChargeLines = this.buildAddonChargeLines(billableAddons, chargePeriod, taxCategory, currency, language);
+    const addonTotal = addonChargeLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
+    const total = chargePeriod.baseAmount + usageCost + addonTotal + meterTotal;
 
     if (total < minBillable) {
       if (options?.skipIfNoBillableAmount) {
@@ -151,22 +187,12 @@ export class InvoiceCreationService {
     }
 
     const roundedTotal = roundCurrencyAmount(chargePeriod.baseAmount + usageCost, currency);
-    const taxCategory = resolvePlanTaxCategory(plan);
     const chargeLine = {
       description: description || lineText(language, 'subscriptionCharge'),
       quantity: 1,
       unitPriceNet: roundedTotal,
       taxCategory,
     };
-    const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(subscriptionId);
-    const addonChargeLines = this.buildAddonChargeLines(
-      billableAddons,
-      plan,
-      chargePeriod,
-      taxCategory,
-      currency,
-      language,
-    );
     const meterChargeLines = this.mapMeterLinesToInputs(meterLines, taxCategory);
     const promoResult = await this.promotionApplicationService.calculatePromotions({
       userId,
@@ -174,7 +200,9 @@ export class InvoiceCreationService {
       chargeLines: [chargeLine, ...addonChargeLines, ...meterChargeLines],
       defaultTaxCategory: taxCategory,
       chargePeriod: { start: chargePeriod.periodStart, end: chargePeriod.periodEnd },
-      subscriptionChargeNet: roundCurrencyAmount(chargePeriod.baseAmount, currency),
+      // Add-ons are discounted with the plan, as on the invoices of the billing day.
+      subscriptionChargeNet: roundCurrencyAmount(chargePeriod.baseAmount + addonTotal, currency),
+      periods: chargePeriod.periods,
       ...promotionCurrency(currency),
       language,
     });
@@ -211,16 +239,43 @@ export class InvoiceCreationService {
       promotionApplications: promoResult.applications,
       redemptionUpdates: promoResult.redemptionUpdates,
       language,
+      servicePeriod: { start: chargePeriod.periodStart, end: chargePeriod.periodEnd },
     });
+
+    await this.markSubscriptionInvoiced(subscription, waiting, chargePeriod, issued.invoiceRefId);
 
     // Per-period plan articles: requested once the period invoice is issued (accepted separately in the inventory).
     await this.inventoryWithdrawalRequests.raiseForSubscriptionPeriod(
       { id: issued.invoiceRefId, invoiceNumber: issued.invoiceNumber, userId },
       subscription,
       plan,
+      startedPeriods(chargePeriod),
     );
 
     return issued;
+  }
+
+  /** Remembers up to when a manual invoice charged the subscription: its next charge starts there. */
+  private async markSubscriptionInvoiced(
+    subscription: SubscriptionEntity,
+    waiting: OpenPositionEntity[],
+    chargePeriod: ChargePeriodResult,
+    invoiceRefId: string,
+  ): Promise<void> {
+    for (const position of waiting) {
+      await this.openPositionsRepository.markPeriodChargeBilled(position.id, invoiceRefId, position.billUntil);
+    }
+
+    if (!waiting.some((position) => position.billUntil >= chargePeriod.periodEnd)) {
+      await this.openPositionsRepository.create({
+        subscriptionId: subscription.id,
+        userId: subscription.userId,
+        billFrom: chargePeriod.periodStart,
+        billUntil: chargePeriod.periodEnd,
+        invoiceRefId,
+        ...openPositionCurrency(subscription.currency),
+      });
+    }
   }
 
   /**
@@ -348,7 +403,7 @@ export class InvoiceCreationService {
         throw new BadRequestException('Position does not belong to user');
       }
 
-      const charge = await this.getBillableChargeForPosition(group.representative, currency, language);
+      const charge = await this.getBillableChargeForGroup(group, currency, language);
 
       if (charge && charge.amount >= minBillable) {
         billableGroups.push({
@@ -375,18 +430,21 @@ export class InvoiceCreationService {
     const lineInputs: LineItemInput[] = [];
     const promotionApplications: InvoicePromotionApplicationDraft[] = [];
     const redemptionUpdates: PromotionRedemptionUpdate[] = [];
-    const billedSubscriptions: Array<{ subscription: SubscriptionEntity; plan: ServicePlanEntity }> = [];
+    const billedSubscriptions: Array<{
+      subscription: SubscriptionEntity;
+      plan: ServicePlanEntity;
+      periods: number;
+    }> = [];
 
     for (const { group, amount, chargePeriod, meterLines } of billableGroups) {
       const subscription = await this.subscriptionsRepository.findByIdOrThrow(group.subscriptionId);
-      const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+      const plan = await this.planOf(subscription);
 
-      billedSubscriptions.push({ subscription, plan });
+      billedSubscriptions.push({ subscription, plan, periods: startedPeriods(chargePeriod) });
       const taxCategory = resolvePlanTaxCategory(plan);
       const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(group.subscriptionId);
       const addonChargeLines = this.buildAddonChargeLines(
         billableAddons,
-        plan,
         chargePeriod,
         taxCategory,
         currency,
@@ -409,6 +467,7 @@ export class InvoiceCreationService {
         defaultTaxCategory: taxCategory,
         chargePeriod: { start: chargePeriod.periodStart, end: chargePeriod.periodEnd },
         subscriptionChargeNet: roundCurrencyAmount(chargePeriod.baseAmount, currency),
+        periods: chargePeriod.periods,
         ...promotionCurrency(currency),
         language,
       });
@@ -462,19 +521,26 @@ export class InvoiceCreationService {
       language,
       // The group's references (never the primary subscription's alone, which may differ for other groups).
       customerReferences: customerReferences ?? null,
+      servicePeriod: servicePeriodOf(billableGroups.map(({ chargePeriod }) => chargePeriod)),
     });
-    const positionIds = [
-      ...billableGroups.flatMap(({ group }) => group.positions.map((position) => position.id)),
-      ...adjustmentPositions.map((position) => position.id),
-    ];
 
-    await this.openPositionsRepository.markManyBilled(positionIds, result.invoiceRefId);
+    for (const { group } of billableGroups) {
+      for (const position of group.positions) {
+        await this.openPositionsRepository.markPeriodChargeBilled(position.id, result.invoiceRefId, position.billUntil);
+      }
+    }
 
-    for (const { subscription, plan } of billedSubscriptions) {
+    await this.openPositionsRepository.markManyBilled(
+      adjustmentPositions.map((position) => position.id),
+      result.invoiceRefId,
+    );
+
+    for (const { subscription, plan, periods } of billedSubscriptions) {
       await this.inventoryWithdrawalRequests.raiseForSubscriptionPeriod(
         { id: result.invoiceRefId, invoiceNumber: result.invoiceNumber, userId },
         subscription,
         plan,
+        periods,
       );
     }
 
@@ -519,11 +585,9 @@ export class InvoiceCreationService {
       for (const group of groups) {
         // Display only (summaries, metrics): a provider catalog that cannot be read (missing credentials, outage) or
         // a missing exchange rate leaves this subscription out instead of failing the whole summary.
-        const netTotal = await this.getBillableNetTotalAfterPromotionsForPosition(
-          group.representative,
-          userId,
-          currency,
-        ).catch(ignoreProviderPriceUnavailable);
+        const netTotal = await this.getBillableNetTotalAfterPromotionsForGroup(group, userId, currency).catch(
+          ignoreProviderPriceUnavailable,
+        );
 
         if (netTotal === undefined) {
           this.logger.warn(`Unbilled total of a subscription of user ${userId} left out: price unavailable`);
@@ -566,7 +630,7 @@ export class InvoiceCreationService {
       }
 
       const subscription = await this.subscriptionsRepository.findByIdOrThrow(position.subscriptionId);
-      const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+      const plan = await this.planOf(subscription);
       // Shipping of a plan that ships goods: the plan's VAT (the main service), own line kind, plan cost center.
       const shipping = position.adjustmentKind === SHIPPING_ADJUSTMENT_KIND;
 
@@ -592,19 +656,20 @@ export class InvoiceCreationService {
     return Number.isFinite(parsed) ? parsed : null;
   }
 
-  private async getBillableNetTotalAfterPromotionsForPosition(
-    position: OpenPositionEntity,
+  private async getBillableNetTotalAfterPromotionsForGroup(
+    group: OpenPositionBillingGroup,
     userId: string,
     currency: string = DEFAULT_CURRENCY,
   ): Promise<number> {
-    const charge = await this.getBillableChargeForPosition(position, currency);
+    const position = group.representative;
+    const charge = await this.getBillableChargeForGroup(group, currency);
 
     if (!charge) {
       return 0;
     }
 
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(position.subscriptionId);
-    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const plan = await this.planOf(subscription);
     const taxCategory = resolvePlanTaxCategory(plan);
     const chargeLine = {
       description: position.description ?? lineText(DEFAULT_LINE_LANGUAGE, 'subscription'),
@@ -619,6 +684,7 @@ export class InvoiceCreationService {
       defaultTaxCategory: taxCategory,
       chargePeriod: { start: charge.chargePeriod.periodStart, end: charge.chargePeriod.periodEnd },
       subscriptionChargeNet: roundCurrencyAmount(charge.chargePeriod.baseAmount, currency),
+      periods: charge.chargePeriod.periods,
       ...promotionCurrency(currency),
     });
 
@@ -626,14 +692,15 @@ export class InvoiceCreationService {
   }
 
   /**
-   * Recurring charge of a subscription up to the position's `billUntil`, in the subscription currency. A position in
+   * Recurring charge of a subscription for the time its positions cover, in the subscription currency. A position in
    * another currency than its subscription (`currency`, the run's currency) is left unbilled (never mixed).
    */
-  private async getBillableChargeForPosition(
-    position: OpenPositionEntity,
+  private async getBillableChargeForGroup(
+    group: OpenPositionBillingGroup,
     currency: string = DEFAULT_CURRENCY,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): Promise<{ amount: number; chargePeriod: ChargePeriodResult; meterLines: MeterChargeLine[] } | null> {
+    const position = group.representative;
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(position.subscriptionId);
 
     if (subscription.userId !== position.userId) {
@@ -649,7 +716,7 @@ export class InvoiceCreationService {
     }
 
     const minBillable = minBillableAmount(currency);
-    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const plan = await this.planOf(subscription);
     const pricing = await this.resolveSubscriptionPricing(subscription, plan);
     const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(
       position.subscriptionId,
@@ -663,7 +730,7 @@ export class InvoiceCreationService {
       subscription,
       plan,
       pricing.totalPrice + addonsFullPeriod,
-      position.billUntil,
+      { from: group.billFrom, until: group.billUntil },
     );
 
     if (!chargePeriod) {
@@ -678,19 +745,14 @@ export class InvoiceCreationService {
     const usageCost =
       plan.billInAdvance === true || hasMeterAttachments
         ? 0
-        : await this.usageCostIn(
-            currency,
-            this.extractUsageCost(
-              (await this.usageRecordsRepository.findLatestForSubscription(position.subscriptionId))?.usagePayload ??
-                {},
-            ),
-          );
+        : await this.usageCostIn(currency, await this.legacyUsageCost(position.subscriptionId, chargePeriod));
     const meterLines = hasMeterAttachments
       ? await this.meterBillingService.buildMeterChargeLines({
           subscription,
           plan,
-          periodStart: chargePeriod.meterPeriodStart,
+          periodStart: chargePeriod.periodStart,
           periodEnd: chargePeriod.periodEnd,
+          periods: chargePeriod.periods,
           language,
         })
       : [];
@@ -711,7 +773,6 @@ export class InvoiceCreationService {
   /** Prorated addon lines of a charge period (frozen addon prices, already in the subscription currency). */
   private buildAddonChargeLines(
     billableAddons: Awaited<ReturnType<SubscriptionAddonsRepository['findBillableBySubscriptionId']>>,
-    plan: ServicePlanEntity,
     chargePeriod: ChargePeriodResult,
     taxCategory: ReturnType<typeof resolvePlanTaxCategory>,
     currency: string,
@@ -727,13 +788,7 @@ export class InvoiceCreationService {
           return null;
         }
 
-        const prorated = calculateProratedAmount(
-          plan,
-          fullAddonPrice,
-          chargePeriod.periodStart,
-          chargePeriod.periodEnd,
-          this.billingScheduleService,
-        );
+        const prorated = fullAddonPrice * chargePeriod.units;
 
         if (prorated < minBillable) {
           return null;
@@ -803,10 +858,24 @@ export class InvoiceCreationService {
     }));
   }
 
-  private async getBillableAmountForPosition(position: OpenPositionEntity): Promise<number> {
-    const charge = await this.getBillableChargeForPosition(position, normalizeCurrency(position.currency));
+  /**
+   * Usage cost reported without a meter (provider payload, EUR): the latest record of each charged period, so a record
+   * is charged once and not again with every later invoice.
+   */
+  private async legacyUsageCost(subscriptionId: string, chargePeriod: ChargePeriodResult): Promise<number> {
+    const records = (await this.usageRecordsRepository.findBySubscriptionId(subscriptionId)).filter(
+      (record) => !record.meterId,
+    );
+    const periods: { start: Date; end: Date }[] =
+      chargePeriod.periods.length > 0
+        ? chargePeriod.periods
+        : [{ start: chargePeriod.periodStart, end: chargePeriod.periodEnd }];
 
-    return charge?.amount ?? 0;
+    return periods.reduce((sum, period) => {
+      const latest = records.find((record) => record.periodEnd > period.start && record.periodEnd <= period.end);
+
+      return sum + this.extractUsageCost(latest?.usagePayload ?? {});
+    }, 0);
   }
 
   private extractUsageCost(payload: Record<string, unknown> | undefined): number {
@@ -844,40 +913,6 @@ export class InvoiceCreationService {
     return null;
   }
 
-  private async calculateBaseAmountSinceLastBilling(
-    subscription: SubscriptionEntity,
-    plan: ServicePlanEntity,
-    fullPeriodPrice: number,
-    billUntil: Date,
-    now: Date = new Date(),
-  ): Promise<number> {
-    const chargePeriod = await this.subscriptionChargePeriodService.resolveChargePeriod(
-      subscription,
-      plan,
-      fullPeriodPrice,
-      billUntil,
-      now,
-    );
-
-    return chargePeriod?.baseAmount ?? 0;
-  }
-
-  private async resolveChargePeriod(
-    subscription: SubscriptionEntity,
-    plan: ServicePlanEntity,
-    fullPeriodPrice: number,
-    billUntil: Date,
-    now: Date = new Date(),
-  ): Promise<ChargePeriodResult | null> {
-    return await this.subscriptionChargePeriodService.resolveChargePeriod(
-      subscription,
-      plan,
-      fullPeriodPrice,
-      billUntil,
-      now,
-    );
-  }
-
   private async issueInvoiceWithPromotionCommit(params: {
     subscriptionId: string;
     userId: string;
@@ -890,6 +925,7 @@ export class InvoiceCreationService {
     customerReferences?: CustomerReferenceSnapshot | null;
     /** Language the generated line texts were made in: frozen on the issued invoice. */
     language?: OutputLanguage;
+    servicePeriod?: { start: Date; end: Date };
   }): Promise<{ invoiceRefId: string; invoiceNumber?: string }> {
     const rollback = await this.promotionApplicationService.commitRedemptionUpdatesWithRollback(
       params.redemptionUpdates,
@@ -904,11 +940,16 @@ export class InvoiceCreationService {
         promotionApplications: params.promotionApplications,
         ...(params.customerReferences !== undefined ? { customerReferences: params.customerReferences } : {}),
         ...(params.language ? { language: params.language } : {}),
+        ...(params.servicePeriod ? { servicePeriod: params.servicePeriod } : {}),
       });
     } catch (error) {
       await this.promotionApplicationService.rollbackRedemptionUpdates(rollback);
       throw error;
     }
+  }
+
+  private async planOf(subscription: SubscriptionEntity): Promise<ServicePlanEntity> {
+    return subscriptionPlan(await this.servicePlansRepository.findByIdOrThrow(subscription.planId), subscription);
   }
 
   /**
@@ -922,7 +963,11 @@ export class InvoiceCreationService {
     // Customer cloud subscriptions bill the plan's customer cloud price set.
     const plan = planPricingViewFor(standardPlan, subscription.priceVariant);
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
-    const basePriceOverride = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
+    const basePriceOverride = await resolveSubscriptionBillingBaseOverride(
+      items,
+      plan,
+      this.providerServerTypesService,
+    );
     const currency = normalizeCurrency(subscription.currency);
 
     if (currency === DEFAULT_CURRENCY) {
@@ -942,6 +987,22 @@ export class InvoiceCreationService {
       }),
     };
   }
+}
+
+/** Billing periods that begin within a charge (per-period articles are sent once per period; one-time plans: one). */
+function startedPeriods(chargePeriod: ChargePeriodResult): number {
+  return chargePeriod.periods.length === 0 ? 1 : chargePeriod.periods.filter((period) => period.startsPeriod).length;
+}
+
+/** Time all period charges of an invoice cover together. */
+function servicePeriodOf(charges: ChargePeriodResult[]): { start: Date; end: Date } | undefined {
+  return charges.reduce<{ start: Date; end: Date } | undefined>(
+    (span, { periodStart, periodEnd }) => ({
+      start: span && span.start < periodStart ? span.start : periodStart,
+      end: span && span.end > periodEnd ? span.end : periodEnd,
+    }),
+    undefined,
+  );
 }
 
 /** Cost accounting: remembers the billed service plan on each line (accumulated invoices span subscriptions). */

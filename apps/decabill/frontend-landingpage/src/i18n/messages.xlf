@@ -15,7 +15,7 @@
         <source>Chargebee is a mature subscription management platform for SaaS companies. It handles plans, coupons, dunning, revenue recognition, and integrations with major payment gateways from a hosted console. It fits when recurring SaaS is your primary model and you want a vendor to run billing logic while you focus on product delivery.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-chargebee-overviewDecabill" datatype="html">
-        <source>Decabill targets teams that outgrow subscription-only tooling. It combines SaaS billing with agency services and managed hosting, ships ZUGFeRD invoices, provisions Hetzner and DigitalOcean servers from subscriptions, and can run on your infrastructure with tenant isolation and OIDC / SAML single sign-on.</source>
+        <source>Decabill targets teams that outgrow subscription-only tooling. It combines SaaS billing with agency services and managed hosting, ships ZUGFeRD invoices, provisions servers at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure from subscriptions, and can run on your infrastructure with tenant isolation and OIDC / SAML single sign-on.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-hostbill-metaTitle" datatype="html">
         <source>HostBill vs Decabill</source>
@@ -30,7 +30,7 @@
         <source>HostBill targets hosting and domain providers with deep automation for shared hosting, VPS, and email platforms. It offers a licensed self-hosted panel with modules for provisioning and client management. It fits when your core business is traditional hosting resale and you want a polished panel with lifetime licensing options.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-hostbill-overviewDecabill" datatype="html">
-        <source>Decabill gives operators one revenue home for subscriptions, agency services, and cloud-backed hosting. You get customer and admin consoles, ZUGFeRD invoicing, Hetzner and DigitalOcean provisioning, and a multi-tenant model designed for teams that sell across more than one product line.</source>
+        <source>Decabill gives operators one revenue home for subscriptions, agency services, and cloud-backed hosting. You get customer and admin consoles, ZUGFeRD invoicing, provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure, and a multi-tenant model designed for teams that sell across more than one product line.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-paddle-metaTitle" datatype="html">
         <source>Paddle vs Decabill</source>
@@ -186,7 +186,7 @@
         <source>Emits Factur-X / ZUGFeRD PDFs with embedded EN 16931 XML, plus XRechnung, Peppol BIS 3.0, and UBL per customer, so invoices align with German and EU e-invoicing mandates.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT7" datatype="html">
-        <source>Built-in Hetzner Cloud and DigitalOcean provisioning via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted.</source>
+        <source>Built-in provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT8" datatype="html">
         <source>Service types and plans with provider schemas and pricing previews, exposed via a public offerings API for marketing sites, with prices per currency (set by hand or derived at ECB rates) and a billing currency per customer.</source>
@@ -2430,7 +2430,7 @@
         <source>Services in your customers' own cloud accounts</source>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraByocLead" datatype="html">
-        <source>Your customers connect their own Hetzner or DigitalOcean account and you run and bill managed services in it.</source>
+        <source>Your customers connect their own Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS or Azure account and you run and bill managed services in it.</source>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraByocPoint1" datatype="html">
         <source>Per plan: platform infrastructure only, the customer's choice or always the customer's cloud</source>

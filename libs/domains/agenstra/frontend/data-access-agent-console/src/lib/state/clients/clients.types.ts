@@ -201,6 +201,8 @@ export interface ServerType {
   disk: number;
   priceMonthly?: number;
   priceHourly?: number;
+  /** Currency of the prices (default EUR). */
+  currency?: string;
   description?: string;
 }
 

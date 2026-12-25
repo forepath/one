@@ -33,7 +33,10 @@ import {
   stripOsImageFromRequestedConfig,
   stripOsImageInternalKeysFromConfig,
 } from '../utils/os-image.utils';
+import { isProviderUsable, resolveOrderProvider } from '../utils/provider-availability.utils';
+import { fallbackServerTypeOf } from '../utils/provider-defaults.utils';
 import { getProvisioningCredentials, normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
+import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import {
   mirrorGeographyInConfig,
   readRequestedGeography,
@@ -44,7 +47,6 @@ import {
 } from '../utils/provider-location.utils';
 import {
   assertProviderAllowed,
-  resolveEffectiveProvider,
   resolvePlanAllowedProviders,
   resolveServiceTypeAllowedProviders,
   stripProviderFromRequestedConfig,
@@ -56,6 +58,7 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../utils/provider-server-type.utils';
+import { stripPlatformControlledConfig } from '../utils/requested-config.utils';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
@@ -65,7 +68,6 @@ import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   ignoreProviderPriceUnavailable,
   resolvePeriodTotalPrice,
-  resolveServerTypePriceMonthly,
 } from '../utils/server-type-billing.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
@@ -77,6 +79,7 @@ import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { OsImageSelectionService } from './os-image-selection.service';
+import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 import { ProviderRegistryService } from './provider-registry.service';
@@ -113,6 +116,7 @@ export class BackorderService {
     private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
+    private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
@@ -268,9 +272,14 @@ export class BackorderService {
     const allowCustomerServerTypeSelection = plan.allowCustomerServerTypeSelection === true;
     const allowCustomerProviderSelection = plan.allowCustomerProviderSelection === true;
     const allowCustomerOsImageSelection = plan.allowCustomerOsImageSelection === true;
+    // Price and platform settings of the request are resolved again below.
+    const customerConfig = stripPlatformControlledConfig(
+      backorder.requestedConfigSnapshot,
+      this.providerRegistry.getProviders?.() ?? [],
+    );
     let sanitizedSnapshot = allowCustomerLocationSelection
-      ? { ...(backorder.requestedConfigSnapshot ?? {}) }
-      : stripGeographyFromRequestedConfig(backorder.requestedConfigSnapshot);
+      ? customerConfig
+      : stripGeographyFromRequestedConfig(customerConfig);
 
     sanitizedSnapshot = allowCustomerServerTypeSelection
       ? sanitizedSnapshot
@@ -314,11 +323,22 @@ export class BackorderService {
       }
     }
 
-    const provider = resolveEffectiveProvider(serviceType, plan, sanitizedSnapshot);
+    const provider = resolveOrderProvider(serviceType, plan, sanitizedSnapshot);
     const primaryForProvisioningCheck = resolveServiceTypeAllowedProviders(serviceType)[0] ?? undefined;
 
     if (!provider && this.providerCatalogDispatchService.requiresProvisioning(primaryForProvisioningCheck)) {
       throw new BadRequestException('provider could not be resolved for this service type');
+    }
+
+    if (
+      provider &&
+      this.providerCatalogDispatchService.requiresProvisioning(provider) &&
+      !isProviderUsable(provider, serviceType)
+    ) {
+      return await this.backordersRepository.update(backorderId, {
+        status: BackorderStatus.RETRYING,
+        failureReason: 'The provider of this plan is currently not available',
+      });
     }
 
     if (provider) {
@@ -341,9 +361,7 @@ export class BackorderService {
 
     if (allowCustomerServerTypeSelection) {
       const allowed = normalizeAllowedServerTypes(plan.allowedServerTypes);
-      const resolvedServerType = String(
-        requestedServerType || planDefaultServerType || (provider === 'digital-ocean' ? 's-1vcpu-1gb' : 'cx11'),
-      );
+      const resolvedServerType = String(requestedServerType || planDefaultServerType || fallbackServerTypeOf(provider));
       const serverTypeError = assertServerTypeAllowed(resolvedServerType, allowed);
 
       if (serverTypeError) {
@@ -352,7 +370,7 @@ export class BackorderService {
 
       effectiveConfig.serverType = resolvedServerType.trim();
     } else if (provider) {
-      effectiveConfig.serverType = planDefaultServerType ?? (provider === 'digital-ocean' ? 's-1vcpu-1gb' : 'cx11');
+      effectiveConfig.serverType = planDefaultServerType ?? fallbackServerTypeOf(provider);
     }
 
     const schemaForValidation =
@@ -422,17 +440,16 @@ export class BackorderService {
     }
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
-      if (allowCustomerServerTypeSelection) {
-        const billingBasePrice = await resolveServerTypePriceMonthly(
-          this.providerServerTypesService,
-          provider,
-          serverType,
-          providerDefaults,
-        );
+      const billingBasePrice = await this.planPrices.monthlyBase({
+        plan,
+        provider,
+        region,
+        serverType,
+        providerDefaults,
+      });
 
-        if (billingBasePrice != null) {
-          effectiveConfig[BILLING_BASE_PRICE_CONFIG_KEY] = billingBasePrice;
-        }
+      if (billingBasePrice != null) {
+        effectiveConfig[BILLING_BASE_PRICE_CONFIG_KEY] = billingBasePrice;
       }
 
       const availability = await this.availabilityService.checkAvailability(
@@ -564,7 +581,7 @@ export class BackorderService {
           name: hostname,
           serverType: effectiveConfig.serverType as string,
           location: region,
-          firewallId: effectiveConfig.firewallId as number | undefined,
+          ...resolveProviderInfrastructureConfig(effectiveConfig),
           userData,
           // Providers that support it also register the key at creation (no root password is issued).
           sshPublicKey: publicKey,

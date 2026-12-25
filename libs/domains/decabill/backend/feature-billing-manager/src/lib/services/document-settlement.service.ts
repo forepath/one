@@ -13,7 +13,7 @@ import {
   type SettlementNotificationContext,
 } from '../notifications/billing-notification.publisher';
 import { publishAfterCommit } from '../notifications/publish-after-commit';
-import { deriveSettlementState, roundMoney } from '../utils/settlement-state.util';
+import { deriveSettlementState, roundMoney, writtenOffNet } from '../utils/settlement-state.util';
 
 import { INVOICE_SETTLEMENT_LISTENER, type InvoiceSettlementListener } from './invoice-settlement-listener.port';
 
@@ -283,6 +283,7 @@ export class DocumentSettlementService {
 
     await this.refreshState(input.documentType, document, manager);
     await this.postingPort?.onSettlementApplied(manager, settlement.id);
+    await this.takeBackWriteOff(document, settlement, manager);
 
     if (this.listener && options.notify !== false && input.documentType === SettlementDocumentType.INVOICE) {
       await this.listener.afterInvoiceSettlement({
@@ -375,6 +376,50 @@ export class DocumentSettlementService {
     } else if (wasSettled && !isSettled) {
       publish(() => publisher.publishInvoice('invoice.unpaid', invoice, context));
     }
+  }
+
+  /**
+   * Money or a credit note for an invoice that was written off: the claim was not lost to that extent, so the write-off
+   * is taken back first. Only what exceeds it is customer credit.
+   */
+  private async takeBackWriteOff(
+    document: SettledDocument,
+    settlement: DocumentSettlementEntity,
+    manager: EntityManager,
+  ): Promise<void> {
+    if (
+      settlement.documentType !== SettlementDocumentType.INVOICE ||
+      ![SettlementType.PAYMENT, SettlementType.CREDIT].includes(settlement.type) ||
+      Number(document.balanceDue) >= -0.005
+    ) {
+      return;
+    }
+
+    const settlements = await this.listForDocument(settlement.documentType, document.id, manager);
+    const amount = roundMoney(Math.min(-Number(document.balanceDue), writtenOffNet(settlements)));
+
+    if (amount <= 0.005) {
+      return;
+    }
+
+    const writeOffs = settlements.filter(({ type }) => type === SettlementType.WRITE_OFF);
+    const { document: current } = await this.applyInManager(
+      {
+        documentType: settlement.documentType,
+        documentId: document.id,
+        type: SettlementType.WRITE_OFF_REVERSAL,
+        amount,
+        currency: document.currency,
+        occurredAt: settlement.occurredAt,
+        source: writeOffs[writeOffs.length - 1].source,
+        sourceRef: `write-off-reversal:${settlement.id}`,
+        note: `Taken back with ${settlement.type} ${settlement.id}`,
+      },
+      manager,
+      { notify: false },
+    );
+
+    Object.assign(document, { balanceDue: current.balanceDue, status: current.status, paidAt: current.paidAt });
   }
 
   private async refreshState(

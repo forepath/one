@@ -2,7 +2,7 @@ export class WithdrawalPolicyDto {
   periodDays!: number;
   allowedAfterProvisioning!: boolean;
   unprovisionedAlwaysWithdrawable!: true;
-  provisionedRefundPolicy!: 'unused_period_prorated';
+  provisionedRefundPolicy!: 'unused_period_prorated' | 'full_price';
 }
 
 export class WithdrawalEligibilityDto {

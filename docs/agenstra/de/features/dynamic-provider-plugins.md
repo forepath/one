@@ -153,7 +153,7 @@ Alternativ suchen Sie in den Start-Logs nach `DynamicProviderRegistry` bzw. Fehl
 
 ### Agent-Controller
 
-- **Bereitstellung** [Server-Bereitstellung](./server-provisioning.md) listet die eingebauten Provider Hetzner und DigitalOcean auf; `DYNAMIC_PROVISIONING_PROVIDERS` fügt weitere für `GET /api/clients/provisioning/providers` und die Bereitstellungsabläufe hinzu.
+- **Bereitstellung** [Server-Bereitstellung](./server-provisioning.md) listet die eingebauten Provider auf; `DYNAMIC_PROVISIONING_PROVIDERS` fügt weitere für `GET /api/clients/provisioning/providers` und die Bereitstellungsabläufe hinzu.
 - **Kontext-Import** [Atlassian-Import](./atlassian-import.md) registriert Atlassian statisch; `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` kann derselben Factory weitere Import-Backends hinzufügen.
 
 ### Agent-Manager

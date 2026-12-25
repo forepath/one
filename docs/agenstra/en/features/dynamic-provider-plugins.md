@@ -153,7 +153,7 @@ Or inspect startup logs for `DynamicProviderRegistry` / loader errors.
 
 ### Agent controller
 
-- **Provisioning** [Server Provisioning](./server-provisioning.md) lists built-in Hetzner and DigitalOcean providers; `DYNAMIC_PROVISIONING_PROVIDERS` adds more for `GET /api/clients/provisioning/providers` and provision flows.
+- **Provisioning** [Server Provisioning](./server-provisioning.md) lists the built-in providers; `DYNAMIC_PROVISIONING_PROVIDERS` adds more for `GET /api/clients/provisioning/providers` and provision flows.
 - **Context import** [Atlassian import](./atlassian-import.md) registers Atlassian statically; `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` can add other import backends to the same factory.
 
 ### Agent manager

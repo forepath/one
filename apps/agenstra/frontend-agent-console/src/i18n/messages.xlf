@@ -9269,11 +9269,59 @@
       <trans-unit id="featureControllerSettings-description-SOCKET_RECONNECTION_ATTEMPTS" datatype="html">
         <source>Reconnection attempts of manager sockets.</source>
         </trans-unit>
+      <trans-unit id="featureControllerSettings-title-VULTR_API_KEY" datatype="html">
+        <source>Vultr API key</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-VULTR_API_KEY" datatype="html">
+        <source>Default Vultr key for server provisioning.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-LINODE_API_TOKEN" datatype="html">
+        <source>Akamai (Linode) API token</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-LINODE_API_TOKEN" datatype="html">
+        <source>Default Linode token for server provisioning.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-AWS_PROVISIONING_ACCESS_KEY_ID" datatype="html">
+        <source>AWS access key ID</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-AWS_PROVISIONING_ACCESS_KEY_ID" datatype="html">
+        <source>Access key of the default AWS account for server provisioning.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-AWS_PROVISIONING_SECRET_ACCESS_KEY" datatype="html">
+        <source>AWS secret access key</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-AWS_PROVISIONING_SECRET_ACCESS_KEY" datatype="html">
+        <source>Secret of the access key.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-AZURE_PROVISIONING_TENANT_ID" datatype="html">
+        <source>Azure tenant ID</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-AZURE_PROVISIONING_TENANT_ID" datatype="html">
+        <source>Directory of the default Azure app registration for server provisioning.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-AZURE_PROVISIONING_CLIENT_ID" datatype="html">
+        <source>Azure client ID</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-AZURE_PROVISIONING_CLIENT_ID" datatype="html">
+        <source>Application ID of the app registration.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-AZURE_PROVISIONING_CLIENT_SECRET" datatype="html">
+        <source>Azure client secret</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-AZURE_PROVISIONING_CLIENT_SECRET" datatype="html">
+        <source>Client secret of the app registration.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-AZURE_PROVISIONING_SUBSCRIPTION_ID" datatype="html">
+        <source>Azure subscription ID</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID" datatype="html">
+        <source>Subscription the servers are created in.</source>
+        </trans-unit>
       <trans-unit id="featureControllerSettings-title-HETZNER_API_TOKEN" datatype="html">
         <source>Hetzner API token</source>
         </trans-unit>
       <trans-unit id="featureControllerSettings-description-HETZNER_API_TOKEN" datatype="html">
-        <source>Default Hetzner Cloud token for server provisioning.</source>
+        <source>Default Hetzner token for server provisioning.</source>
         </trans-unit>
       <trans-unit id="featureControllerSettings-title-DIGITALOCEAN_API_TOKEN" datatype="html">
         <source>DigitalOcean API token</source>

@@ -1,5 +1,6 @@
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { PricingService } from '../services/pricing.service';
+import type { ServerTypeCatalogOptions } from '../services/provider-module-registry.service';
 import {
   ProviderCatalogUnavailableException,
   ProviderPriceUnavailableException,
@@ -20,21 +21,25 @@ export async function resolveServerTypePriceMonthly(
   providerId: string | null | undefined,
   serverTypeId: string,
   providerDefaults?: Record<string, string>,
+  options?: ServerTypeCatalogOptions,
 ): Promise<number | null> {
   if (!providerId?.trim() || !serverTypeId?.trim()) return null;
 
-  const types = await providerServerTypesService.getServerTypes(providerId.trim(), providerDefaults);
+  const types = options
+    ? await providerServerTypesService.getServerTypes(providerId.trim(), providerDefaults, options)
+    : await providerServerTypesService.getServerTypes(providerId.trim(), providerDefaults);
   const match = types.find((st) => st.id === serverTypeId.trim());
 
   if (match?.priceUnavailable) {
     throw new ProviderPriceUnavailableException(match.id, match.providerCurrency ?? 'non-EUR');
   }
 
-  if (!match || match.priceMonthly == null || !Number.isFinite(match.priceMonthly)) {
-    return null;
-  }
+  return match && isUsablePrice(match.priceMonthly) ? match.priceMonthly : null;
+}
 
-  return match.priceMonthly;
+/** Providers never give servers away: a price of zero is a catalog error and must not make plans cheaper. */
+export function isUsablePrice(price: number | null | undefined): price is number {
+  return price != null && Number.isFinite(price) && price > 0;
 }
 
 /**
@@ -46,18 +51,20 @@ export async function resolveLowestServerTypePriceMonthly(
   providerId: string | null | undefined,
   allowedServerTypes: string[],
   providerDefaults?: Record<string, string>,
+  options?: ServerTypeCatalogOptions,
 ): Promise<number | null> {
   if (!providerId?.trim() || !Array.isArray(allowedServerTypes) || allowedServerTypes.length === 0) {
     return null;
   }
 
-  const types = await providerServerTypesService.getServerTypes(providerId.trim(), providerDefaults);
+  const types = options
+    ? await providerServerTypesService.getServerTypes(providerId.trim(), providerDefaults, options)
+    : await providerServerTypesService.getServerTypes(providerId.trim(), providerDefaults);
   const allowed = new Set(allowedServerTypes);
   let lowest: number | null = null;
 
   for (const st of types) {
-    if (!allowed.has(st.id) || st.priceUnavailable || st.priceMonthly == null || !Number.isFinite(st.priceMonthly))
-      continue;
+    if (!allowed.has(st.id) || st.priceUnavailable || !isUsablePrice(st.priceMonthly)) continue;
 
     if (lowest === null || st.priceMonthly < lowest) {
       lowest = st.priceMonthly;
@@ -67,10 +74,6 @@ export async function resolveLowestServerTypePriceMonthly(
   return lowest;
 }
 
-/**
- * `.catch` handler for display-only price lookups: a provider price without an exchange rate yields `undefined`
- * (no price shown); every other error is rethrown.
- */
 /**
  * Display paths only: no price instead of a failed response when the price needs an exchange rate that does not exist
  * or the provider catalog cannot be read (missing credentials, outage). Never use in paths that charge money.
@@ -117,12 +120,31 @@ export interface SubscriptionItemBillingContext {
   };
 }
 
+export type PlanBasePriceSource = Pick<
+  ServicePlanEntity,
+  'autoRecalculatePriceDaily' | 'allowCustomerServerTypeSelection' | 'basePrice'
+>;
+
+/**
+ * Plans without daily recalculation and without a server type choice have one fixed price: their own base price. The
+ * provider's current price must never replace it, neither on orders nor on bills.
+ */
+function hasFixedBasePrice(plan: PlanBasePriceSource): boolean {
+  return (
+    plan.autoRecalculatePriceDaily !== true &&
+    plan.allowCustomerServerTypeSelection !== true &&
+    Number(plan.basePrice) > 0
+  );
+}
+
 /**
  * Resolves per-subscription infrastructure base price from item snapshots, falling back to
- * live provider catalog lookup when only serverType was persisted (legacy orders).
+ * live provider catalog lookup when only serverType was persisted (legacy orders). `undefined`: the plan's own base
+ * price applies (always for plans with a fixed price and no frozen base).
  */
 export async function resolveSubscriptionBillingBaseOverride(
   items: SubscriptionItemBillingContext[],
+  plan: PlanBasePriceSource,
   providerServerTypesService: ProviderServerTypesService,
 ): Promise<number | undefined> {
   if (!items.length) {
@@ -137,6 +159,10 @@ export async function resolveSubscriptionBillingBaseOverride(
     }
   }
 
+  if (hasFixedBasePrice(plan)) {
+    return undefined;
+  }
+
   for (const item of items) {
     const serverType = item.configSnapshot?.['serverType'];
 
@@ -145,6 +171,12 @@ export async function resolveSubscriptionBillingBaseOverride(
     }
 
     const provider = item.serviceType?.provider;
+
+    // Regional catalogs have no single price per type: without a frozen base the plan's base price applies.
+    if (provider && providerServerTypesService.isRegionalCatalog?.(provider)) {
+      continue;
+    }
+
     const providerDefaults = normalizeStoredProviderDefaults(item.serviceType?.providerDefaults);
     const priceMonthly = await resolveServerTypePriceMonthly(
       providerServerTypesService,
@@ -167,6 +199,7 @@ export async function resolveSubscriptionBillingBaseOverride(
 export async function resolveConfigSnapshotBillingBaseOverride(
   configSnapshot: Record<string, unknown> | undefined,
   serviceType: SubscriptionItemBillingContext['serviceType'] | undefined,
+  plan: PlanBasePriceSource,
   providerServerTypesService: ProviderServerTypesService,
 ): Promise<number | undefined> {
   const fromSnapshot = extractBillingBasePriceOverride(configSnapshot);
@@ -175,9 +208,17 @@ export async function resolveConfigSnapshotBillingBaseOverride(
     return fromSnapshot;
   }
 
+  if (hasFixedBasePrice(plan)) {
+    return undefined;
+  }
+
   const serverType = configSnapshot?.['serverType'];
 
   if (typeof serverType !== 'string' || !serverType.trim()) {
+    return undefined;
+  }
+
+  if (serviceType?.provider && providerServerTypesService.isRegionalCatalog?.(serviceType.provider)) {
     return undefined;
   }
 
@@ -210,11 +251,12 @@ export async function resolvePeriodTotalPrice(
   let basePriceOverride: number | undefined;
 
   if (context.items?.length) {
-    basePriceOverride = await resolveSubscriptionBillingBaseOverride(context.items, providerServerTypesService);
+    basePriceOverride = await resolveSubscriptionBillingBaseOverride(context.items, plan, providerServerTypesService);
   } else {
     basePriceOverride = await resolveConfigSnapshotBillingBaseOverride(
       context.configSnapshot,
       context.serviceType,
+      plan,
       providerServerTypesService,
     );
   }

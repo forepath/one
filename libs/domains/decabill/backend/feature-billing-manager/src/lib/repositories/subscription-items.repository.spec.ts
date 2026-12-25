@@ -1,4 +1,5 @@
 import { runWithTenantId } from '@forepath/shared/backend';
+import { IsNull, LessThanOrEqual, Not } from 'typeorm';
 
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 
@@ -238,5 +239,74 @@ describe('SubscriptionItemsRepository', () => {
     const result = await repository.claimSshAccessGranted('item-1');
 
     expect(result).toBe(false);
+  });
+
+  describe('server deletions', () => {
+    const update = jest.fn();
+    const items = new SubscriptionItemsRepository({ ...mockRepository, update } as never);
+    const now = new Date('2026-12-25T10:00:00Z');
+
+    beforeEach(() => mockGetOne.mockResolvedValue({ id: 'item-1' }));
+
+    it('completes only for the server that was deleted', async () => {
+      update.mockResolvedValueOnce({ affected: 1 }).mockResolvedValueOnce({ affected: 0 });
+
+      expect(await items.completeServerTeardown('item-1', 'srv-1')).toBe(true);
+      expect(update).toHaveBeenCalledWith(
+        { id: 'item-1', providerReference: 'srv-1' },
+        expect.objectContaining({ providerReference: null, teardownAttempts: 0, teardownNextAt: null }),
+      );
+      expect(await items.completeServerTeardown('item-1', 'srv-1')).toBe(false);
+    });
+
+    it('records a failure with its next attempt and keeps the server reference', async () => {
+      update.mockResolvedValue({ affected: 1 });
+
+      expect(
+        await items.recordServerTeardownFailure('item-1', 'srv-1', {
+          attempts: 2,
+          failedAt: now,
+          nextAt: now,
+          error: 'down',
+        }),
+      ).toBe(true);
+      expect(update).toHaveBeenCalledWith(
+        { id: 'item-1', providerReference: 'srv-1' },
+        { teardownAttempts: 2, teardownFailedAt: now, teardownNextAt: now, teardownLastError: 'down' },
+      );
+    });
+
+    it('hands a due deletion to one worker only', async () => {
+      const until = new Date('2026-12-25T10:10:00Z');
+
+      update.mockResolvedValueOnce({ affected: 1 }).mockResolvedValueOnce({ affected: 0 });
+
+      expect(await items.claimServerTeardown('item-1', now, until)).toBe(true);
+      expect(update).toHaveBeenCalledWith(
+        { id: 'item-1', teardownNextAt: LessThanOrEqual(now), providerReference: Not(IsNull()) },
+        { teardownNextAt: until },
+      );
+      expect(await items.claimServerTeardown('item-1', now, until)).toBe(false);
+    });
+
+    it('finds due deletions of servers that still exist', async () => {
+      const due = [{ itemId: 'item-1', subscriptionId: 'sub-1', tenantId: 'default' }];
+      const query = { ...createQueryBuilderReturn, addSelect: jest.fn(), limit: jest.fn() };
+
+      query.addSelect.mockReturnValue(query);
+      query.limit.mockReturnValue(query);
+
+      for (const step of [mockInnerJoin, mockSelect, mockWhere, mockAndWhere, mockOrderBy]) {
+        step.mockReturnValue(query);
+      }
+
+      mockCreateQueryBuilder.mockReturnValue(query as never);
+      mockGetRawMany.mockResolvedValue(due);
+
+      expect(await items.findDueServerTeardowns(now, 20)).toBe(due);
+      expect(mockWhere).toHaveBeenCalledWith('item.teardown_next_at <= :now', { now });
+      expect(mockAndWhere).toHaveBeenCalledWith('item.provider_reference IS NOT NULL');
+      expect(query.limit).toHaveBeenCalledWith(20);
+    });
   });
 });

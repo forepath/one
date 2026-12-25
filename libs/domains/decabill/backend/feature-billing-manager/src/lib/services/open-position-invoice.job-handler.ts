@@ -6,6 +6,7 @@ import { UsersBillingDayRepository } from '../repositories/users-billing-day.rep
 import { getTodayBillingDay } from '../utils/billing-day.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
+import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { InvoiceCreationService } from './invoice-creation.service';
 
 export interface OpenPositionInvoiceTriggerContext {
@@ -24,6 +25,7 @@ export class OpenPositionInvoiceJobHandler {
     private readonly openPositionsRepository: OpenPositionsRepository,
     private readonly invoiceCreationService: InvoiceCreationService,
     private readonly auditLog: BillingAuditLogService,
+    private readonly billingLock: CustomerBillingLockService,
   ) {}
 
   async findUserIdsForTodayBillingDay(): Promise<string[]> {
@@ -32,7 +34,15 @@ export class OpenPositionInvoiceJobHandler {
     return this.usersBillingDayRepository.findUserIdsWithBillingDay(todayDay);
   }
 
+  /** One run per customer at a time: the positions are marked as invoiced after their invoice was issued. */
   async processUserOpenPositions(
+    userId: string,
+    trigger?: OpenPositionInvoiceTriggerContext,
+  ): Promise<{ invoiceRefId?: string; skipped: boolean }> {
+    return await this.billingLock.run(userId, async () => await this.invoiceOpenPositions(userId, trigger));
+  }
+
+  private async invoiceOpenPositions(
     userId: string,
     trigger?: OpenPositionInvoiceTriggerContext,
   ): Promise<{ invoiceRefId?: string; skipped: boolean }> {

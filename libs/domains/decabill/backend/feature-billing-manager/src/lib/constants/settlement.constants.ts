@@ -19,6 +19,8 @@ export enum SettlementType {
   REFUND = 'refund',
   /** Uncollectible receivable written off (Forderungsverlust). */
   WRITE_OFF = 'write_off',
+  /** Takes back a write-off when money or a credit note for the written-off claim arrives after all. */
+  WRITE_OFF_REVERSAL = 'write_off_reversal',
   /** Cash discount (Skonto) granted / received. */
   DISCOUNT = 'discount',
   /** Customer credit (negative balance of another document) applied to this document. */
@@ -62,6 +64,7 @@ export const BALANCE_REDUCING_SETTLEMENT_TYPES: SettlementType[] = [
 export const BALANCE_INCREASING_SETTLEMENT_TYPES: SettlementType[] = [
   SettlementType.PAYMENT_REVERSAL,
   SettlementType.REFUND,
+  SettlementType.WRITE_OFF_REVERSAL,
   SettlementType.CREDIT_TRANSFER_OUT,
   SettlementType.DEFAULT_INTEREST,
   SettlementType.DUNNING_CHARGE,

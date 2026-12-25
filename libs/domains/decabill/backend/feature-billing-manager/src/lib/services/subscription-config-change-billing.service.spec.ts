@@ -50,14 +50,14 @@ describe('SubscriptionConfigChangeBillingService', () => {
     create: jest.fn(),
     createUniqueBySourceRef: jest.fn(),
     findBySourceRef: jest.fn(),
-    hasUnbilledPeriodChargeForSubscription: jest.fn(),
-    findUnbilledBySubscription: jest.fn(),
     findConfigChangeAdjustment: jest.fn(),
   };
   const subscriptionsRepository = { update: jest.fn() };
   const invoicesRepository = {
     findLatestBySubscription: jest.fn(),
     findLatestBillableBySubscription: jest.fn(),
+    findVoidedPeriodInvoice: jest.fn(),
+    findBillableWithCorrections: jest.fn(),
     update: jest.fn(),
     findByIdForUpdate: jest.fn(),
   };
@@ -66,6 +66,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     createUniqueBySourceRef: jest.fn(),
     findBySourceRef: jest.fn(),
     findConfigChangeCredit: jest.fn(),
+    findByInvoiceId: jest.fn(),
     findByIdForUpdate: jest.fn(),
     markSettlementComplete: jest.fn(),
   };
@@ -76,7 +77,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     })),
   };
   const invoiceTaxContextService = { resolveForUser: jest.fn() };
-  const promotionApplicationService = { calculatePromotions: jest.fn() };
+  const promotionApplicationService = { priceDifferenceDiscountShare: jest.fn() };
   const billingIssuerConfig = { getConfig: jest.fn() };
   const invoicePdfService = { generatePartialCreditDocumentAndStore: jest.fn() };
   const billingEmailPublisher = { publishPartialCreditDocument: jest.fn() };
@@ -91,6 +92,20 @@ describe('SubscriptionConfigChangeBillingService', () => {
   const dataSource = {
     transaction: jest.fn(async (callback: (manager: typeof managerMock) => Promise<unknown>) => callback(managerMock)),
     getRepository: jest.fn(() => ({ find: jest.fn().mockResolvedValue([{ lineNet: 100, taxRate: 0 }]) })),
+  };
+  /** Half of the running period is over at the change. */
+  let periodInvoiced = true;
+  const chargePeriods = {
+    priceChange: jest.fn(async (_subscription: unknown, plan: { billInAdvance: boolean }, delta: number) => {
+      const invoiced = plan.billInAdvance && periodInvoiced;
+
+      return {
+        periodInvoiced: invoiced,
+        adjustmentNet: invoiced ? delta / 2 : -delta / 2,
+        from: PERIOD_START,
+        until: CHANGED_AT,
+      };
+    }),
   };
   const documentSettlementService = { apply: jest.fn() };
   const service = new SubscriptionConfigChangeBillingService(
@@ -108,6 +123,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     auditLog as never,
     dataSource as never,
     documentSettlementService as never,
+    chargePeriods as never,
     billingNotificationPublisher as never,
   );
   const subscription = {
@@ -123,10 +139,9 @@ describe('SubscriptionConfigChangeBillingService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    openPositionsRepository.findUnbilledBySubscription.mockResolvedValue([]);
     openPositionsRepository.findConfigChangeAdjustment.mockResolvedValue(null);
     openPositionsRepository.findBySourceRef.mockResolvedValue(null);
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
+    periodInvoiced = true;
     openPositionsRepository.createUniqueBySourceRef.mockImplementation(async (dto) => ({
       entity: { id: 'pos-new', ...dto },
       created: true,
@@ -139,17 +154,13 @@ describe('SubscriptionConfigChangeBillingService', () => {
     }));
     invoicesRepository.findLatestBySubscription.mockResolvedValue(null);
     invoicesRepository.findLatestBillableBySubscription.mockResolvedValue(null);
+    invoicesRepository.findBillableWithCorrections.mockResolvedValue([]);
+    invoiceCreditDocumentsRepository.findByInvoiceId.mockResolvedValue([]);
     invoiceTaxContextService.resolveForUser.mockResolvedValue({
       treatment: undefined,
       forceChargeNonEuIssuerEuB2b: false,
     });
-    promotionApplicationService.calculatePromotions.mockResolvedValue({
-      rawSubtotalNet: 100,
-      adjustedSubtotalNet: 100,
-      discountLines: [],
-      applications: [],
-      redemptionUpdates: [],
-    });
+    promotionApplicationService.priceDifferenceDiscountShare.mockResolvedValue(0);
     customerProfilesRepository.findByUserId.mockResolvedValue({ firstName: 'Ada', email: 'ada@example.com' });
     billingIssuerConfig.getConfig.mockReturnValue({ name: 'Issuer' });
     invoicePdfService.generatePartialCreditDocumentAndStore.mockResolvedValue({
@@ -182,11 +193,11 @@ describe('SubscriptionConfigChangeBillingService', () => {
     });
   });
 
-  it('bills the elapsed part of a post-usage period at the old price and moves the anchor', async () => {
+  it('corrects the used time of a period billed afterwards and leaves its schedule alone', async () => {
     const outcome = await service.apply({
       subscription: subscription as never,
       plan: buildPlan(false) as never,
-      change: buildChange({ currentPeriodNet: 100, immediateAdjustmentNet: 50 }) as never,
+      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -100 }) as never,
       changedAt: CHANGED_AT,
     });
 
@@ -196,19 +207,19 @@ describe('SubscriptionConfigChangeBillingService', () => {
         subscriptionId: 'sub-1',
         userId: 'user-1',
         adjustmentNet: '50.0000',
-        adjustmentKind: CONFIG_CHANGE_ADJUSTMENT_KINDS.ARREAR,
+        adjustmentKind: CONFIG_CHANGE_ADJUSTMENT_KINDS.CHARGE,
         billUntil: CHANGED_AT,
         sourceRef: 'config_change:change-1',
       }),
     );
-    expect(subscriptionsRepository.update).toHaveBeenCalledWith('sub-1', { currentPeriodStart: CHANGED_AT });
+    expect(subscriptionsRepository.update).not.toHaveBeenCalled();
   });
 
   it('books adjustments of a non-EUR subscription in its currency (EUR rows without currency field)', async () => {
     await service.apply({
       subscription: { ...subscription, currency: 'JPY' } as never,
       plan: buildPlan(false) as never,
-      change: buildChange({ currentPeriodNet: 1000, immediateAdjustmentNet: 500.4 }) as never,
+      change: buildChange({ currentPeriodNet: 1000, periodDeltaNet: -1000.8 }) as never,
       changedAt: CHANGED_AT,
     });
 
@@ -221,7 +232,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     await service.apply({
       subscription: subscription as never,
       plan: buildPlan(false) as never,
-      change: buildChange({ currentPeriodNet: 100, immediateAdjustmentNet: 50 }) as never,
+      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -100 }) as never,
       changedAt: CHANGED_AT,
     });
 
@@ -229,7 +240,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
   });
 
   it('credits the elapsed share of the delta when the advance period is not invoiced yet', async () => {
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(true);
+    periodInvoiced = false;
 
     const outcome = await service.apply({
       subscription: subscription as never,
@@ -237,7 +248,6 @@ describe('SubscriptionConfigChangeBillingService', () => {
       change: buildChange({
         currentPeriodNet: 100,
         periodDeltaNet: 20,
-        immediateAdjustmentNet: -10,
       }) as never,
       changedAt: CHANGED_AT,
     });
@@ -257,17 +267,17 @@ describe('SubscriptionConfigChangeBillingService', () => {
     const outcome = await service.apply({
       subscription: subscription as never,
       plan: buildPlan(false) as never,
-      change: buildChange({ currentPeriodNet: 0, immediateAdjustmentNet: 0 }) as never,
+      change: buildChange({ currentPeriodNet: 0 }) as never,
       changedAt: CHANGED_AT,
     });
 
     expect(outcome).toBe('none');
     expect(openPositionsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
-    expect(subscriptionsRepository.update).toHaveBeenCalledWith('sub-1', { currentPeriodStart: CHANGED_AT });
+    expect(subscriptionsRepository.update).not.toHaveBeenCalled();
   });
 
   it('issues a partial credit document when the advance period was already invoiced', async () => {
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
+    periodInvoiced = true;
     invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({
       id: 'inv-1',
       invoiceNumber: 'INV-1',
@@ -283,7 +293,6 @@ describe('SubscriptionConfigChangeBillingService', () => {
       change: buildChange({
         currentPeriodNet: 100,
         periodDeltaNet: -20,
-        immediateAdjustmentNet: -10,
       }) as never,
       changedAt: CHANGED_AT,
     });
@@ -317,8 +326,93 @@ describe('SubscriptionConfigChangeBillingService', () => {
     expect(billingNotificationPublisher.publishInvoice).not.toHaveBeenCalled();
   });
 
+  describe('a decrease after an increase that was charged separately', () => {
+    const invoiceOf = (id: string, subtotalNet: number) => ({
+      id,
+      invoiceNumber: id,
+      subtotalNet,
+      currency: 'EUR',
+      createdAt: PERIOD_START,
+      issuedAt: PERIOD_START,
+    });
+    const decrease = async () =>
+      await service.apply({
+        subscription: subscription as never,
+        plan: buildPlan(true) as never,
+        // Half of the period is left: 50 to give back, the invoice of the period charged 30.
+        change: buildChange({ currentPeriodNet: 110, periodDeltaNet: -100 }) as never,
+        changedAt: CHANGED_AT,
+      });
+    const credits = () =>
+      invoiceCreditDocumentsRepository.createUniqueBySourceRef.mock.calls.map(([credit]) => [
+        credit.invoiceId,
+        credit.creditNet,
+        credit.sourceRef,
+      ]);
+
+    beforeEach(() => {
+      periodInvoiced = true;
+      invoicesRepository.findLatestBillableBySubscription.mockResolvedValue(invoiceOf('period', 30));
+    });
+
+    it('credits the invoice of the increase first and the invoice of the period last', async () => {
+      invoicesRepository.findBillableWithCorrections.mockResolvedValue([invoiceOf('increase', 40)]);
+
+      expect(await decrease()).toBe('credited');
+      expect(credits()).toEqual([
+        ['increase', 20, 'config_change:change-1:1'],
+        ['period', 30, 'config_change:change-1'],
+      ]);
+      expect(openPositionsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
+    });
+
+    it('takes what no invoice can carry off the next invoice', async () => {
+      expect(await decrease()).toBe('credited');
+      expect(credits()).toEqual([['period', 30, 'config_change:change-1']]);
+      expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+        expect.objectContaining({
+          adjustmentNet: '-20.0000',
+          adjustmentKind: CONFIG_CHANGE_ADJUSTMENT_KINDS.CREDIT,
+          sourceRef: 'config_change:change-1:rest',
+        }),
+      );
+    });
+
+    it('still issues the credit note when a failed run only booked the rest', async () => {
+      openPositionsRepository.findConfigChangeAdjustment.mockResolvedValue({
+        subscriptionId: 'sub-1',
+        adjustmentNet: '-20.0000',
+        sourceRef: 'config_change:change-1:rest',
+      });
+
+      expect(await decrease()).toBe('credited');
+      expect(credits()).toEqual([['period', 30, 'config_change:change-1']]);
+    });
+
+    it('counts a credit note of a failed run once', async () => {
+      invoicesRepository.findBillableWithCorrections.mockResolvedValue([invoiceOf('increase', 40)]);
+      invoiceCreditDocumentsRepository.findBySourceRef.mockImplementation(async (ref: string) =>
+        ref === 'config_change:change-1:1' ? { id: 'credit-x', creditNet: '20.00', settlementComplete: true } : null,
+      );
+
+      expect(await decrease()).toBe('credited');
+      expect(credits()).toEqual([['period', 30, 'config_change:change-1']]);
+      expect(openPositionsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
+    });
+
+    it('credits nothing on an invoice that was credited completely', async () => {
+      invoiceCreditDocumentsRepository.findByInvoiceId.mockResolvedValue([{ creditNet: '30.00' }]);
+
+      expect(await decrease()).toBe('credited');
+      expect(credits()).toEqual([]);
+      expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+        expect.objectContaining({ adjustmentNet: '-50.0000' }),
+      );
+    });
+  });
+
   it('publishes invoice.paid after commit when the partial credit settles the remaining balance', async () => {
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
+    periodInvoiced = true;
     invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({
       id: 'inv-1',
       invoiceNumber: 'INV-1',
@@ -361,7 +455,6 @@ describe('SubscriptionConfigChangeBillingService', () => {
       change: buildChange({
         currentPeriodNet: 100,
         periodDeltaNet: -20,
-        immediateAdjustmentNet: -10,
       }) as never,
       changedAt: CHANGED_AT,
     });
@@ -381,7 +474,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
           id: 'pos-1',
           subscriptionId: 'sub-1',
           adjustmentNet: '50.0000',
-          adjustmentKind: CONFIG_CHANGE_ADJUSTMENT_KINDS.ARREAR,
+          adjustmentKind: 'config_change_arrear',
           invoiceRefId: 'inv-old',
           description: 'Configuration change change-1 (SUB-1)',
         };
@@ -399,7 +492,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
 
     expect(outcome).toBe('charged');
     expect(openPositionsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
-    expect(subscriptionsRepository.update).toHaveBeenCalledWith('sub-1', { currentPeriodStart: CHANGED_AT });
+    expect(subscriptionsRepository.update).not.toHaveBeenCalled();
   });
 
   it('skips re-settlement when a config-change credit document is already fully settled', async () => {
@@ -413,7 +506,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     const outcome = await service.apply({
       subscription: subscription as never,
       plan: buildPlan(true) as never,
-      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20, immediateAdjustmentNet: -10 }) as never,
+      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20 }) as never,
       changedAt: CHANGED_AT,
     });
 
@@ -445,7 +538,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     const outcome = await service.apply({
       subscription: subscription as never,
       plan: buildPlan(true) as never,
-      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20, immediateAdjustmentNet: -10 }) as never,
+      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20 }) as never,
       changedAt: CHANGED_AT,
     });
 
@@ -460,7 +553,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
   });
 
   it('finalizes settlement when createUniqueBySourceRef reports an existing credit document', async () => {
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
+    periodInvoiced = true;
     invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({
       id: 'inv-1',
       invoiceNumber: 'INV-1',
@@ -490,7 +583,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     const outcome = await service.apply({
       subscription: subscription as never,
       plan: buildPlan(true) as never,
-      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20, immediateAdjustmentNet: -10 }) as never,
+      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20 }) as never,
       changedAt: CHANGED_AT,
     });
 
@@ -506,15 +599,9 @@ describe('SubscriptionConfigChangeBillingService', () => {
     );
   });
 
-  it('caps the credit at what the customer pays after promotions', async () => {
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
-    promotionApplicationService.calculatePromotions.mockResolvedValue({
-      rawSubtotalNet: 100,
-      adjustedSubtotalNet: 50,
-      discountLines: [],
-      applications: [],
-      redemptionUpdates: [],
-    });
+  it('credits only what the customer paid after promotions', async () => {
+    periodInvoiced = true;
+    promotionApplicationService.priceDifferenceDiscountShare.mockResolvedValue(0.5);
     invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({
       id: 'inv-1',
       invoiceNumber: 'INV-1',
@@ -527,7 +614,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
     await service.apply({
       subscription: subscription as never,
       plan: buildPlan(true) as never,
-      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20, immediateAdjustmentNet: -10 }) as never,
+      change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20 }) as never,
       changedAt: CHANGED_AT,
     });
 
@@ -537,7 +624,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
   });
 
   it('charges the frozen remaining delta when the advance period was already invoiced', async () => {
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
+    periodInvoiced = true;
 
     const outcome = await service.apply({
       subscription: subscription as never,
@@ -545,7 +632,6 @@ describe('SubscriptionConfigChangeBillingService', () => {
       change: buildChange({
         currentPeriodNet: 100,
         periodDeltaNet: 20,
-        immediateAdjustmentNet: 10,
       }) as never,
       changedAt: CHANGED_AT,
     });
@@ -561,7 +647,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
 
   it('issues a partial credit when the period is invoiced even if an unrelated adjustment OP is open', async () => {
     // Period charge already billed; leftover adjustment OP alone must not take the OP-credit path.
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
+    periodInvoiced = true;
     invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({
       id: 'inv-1',
       invoiceNumber: 'INV-1',
@@ -579,7 +665,6 @@ describe('SubscriptionConfigChangeBillingService', () => {
       change: buildChange({
         currentPeriodNet: 100,
         periodDeltaNet: -20,
-        immediateAdjustmentNet: -10,
       }) as never,
       changedAt: CHANGED_AT,
     });
@@ -626,6 +711,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
       auditLog as never,
       dataSource as never,
       documentSettlementService as never,
+      chargePeriods as never,
       billingNotificationPublisher as never,
       undefined,
       undefined,
@@ -638,7 +724,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
       await localized.apply({
         subscription: subscription as never,
         plan: buildPlan(false) as never,
-        change: buildChange({ currentPeriodNet: 100, immediateAdjustmentNet: 50 }) as never,
+        change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -100 }) as never,
         changedAt: CHANGED_AT,
       });
 
@@ -664,7 +750,7 @@ describe('SubscriptionConfigChangeBillingService', () => {
       await localized.apply({
         subscription: subscription as never,
         plan: buildPlan(true) as never,
-        change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20, immediateAdjustmentNet: -10 }) as never,
+        change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20 }) as never,
         changedAt: CHANGED_AT,
       });
 
@@ -679,4 +765,24 @@ describe('SubscriptionConfigChangeBillingService', () => {
       );
     });
   });
+
+  it.each([20, -20])(
+    'a voided and not replaced period is neither charged nor credited (%s)',
+    async (periodDeltaNet) => {
+      periodInvoiced = true;
+      invoicesRepository.findVoidedPeriodInvoice.mockResolvedValueOnce({ id: 'inv-void' });
+      invoicesRepository.findLatestBillableBySubscription.mockResolvedValueOnce(null);
+
+      const outcome = await service.apply({
+        subscription: subscription as never,
+        plan: buildPlan(true) as never,
+        change: buildChange({ currentPeriodNet: 100, periodDeltaNet }) as never,
+        changedAt: CHANGED_AT,
+      });
+
+      expect(outcome).toBe('none');
+      expect(openPositionsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
+      expect(invoiceCreditDocumentsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
+    },
+  );
 });

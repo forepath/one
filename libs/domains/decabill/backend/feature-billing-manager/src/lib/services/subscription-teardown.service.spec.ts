@@ -21,8 +21,8 @@ describe('SubscriptionTeardownService', () => {
   };
   const openPositionsRepository = {
     create: jest.fn(),
-    updateUnbilledBillUntil: jest.fn(),
-    findUnbilledBySubscription: jest.fn(),
+    limitUnbilledPeriodCharges: jest.fn(),
+    findUnbilledPeriodCharges: jest.fn(),
   };
   const hostnameReservationService = {
     releaseHostname: jest.fn(),
@@ -45,6 +45,8 @@ describe('SubscriptionTeardownService', () => {
   const addonLifecycleService = {
     teardownForSubscription: jest.fn().mockResolvedValue(undefined),
   };
+  const chargePeriods = { nextChargeStart: jest.fn() };
+  const serverTeardown = { deleteServer: jest.fn() };
   const subscriptionShop = { onEnded: jest.fn() };
   const scriptDeliveryService = { wipeForItem: jest.fn().mockResolvedValue(undefined) };
   const service = new SubscriptionTeardownService(
@@ -59,6 +61,8 @@ describe('SubscriptionTeardownService', () => {
     billingNotificationPublisher as never,
     billingEmailPublisher as never,
     addonLifecycleService as never,
+    serverTeardown as never,
+    chargePeriods as never,
     subscriptionShop as never,
     undefined,
     scriptDeliveryService as never,
@@ -66,7 +70,9 @@ describe('SubscriptionTeardownService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    openPositionsRepository.findUnbilledBySubscription.mockResolvedValue([]);
+    openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([]);
+    serverTeardown.deleteServer.mockResolvedValue(null);
+    chargePeriods.nextChargeStart.mockResolvedValue(new Date('2020-01-01T00:00:00Z'));
     subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
       id: 'sub-1',
       number: 'SUB-001',
@@ -104,14 +110,11 @@ describe('SubscriptionTeardownService', () => {
       expect.objectContaining({ hostname: 'awesome-armadillo-abc12' }),
     );
     expect(hostnameReservationService.releaseHostname).toHaveBeenCalledWith('item-1');
-    expect(provisioningService.deprovision).toHaveBeenCalledWith('hetzner', 'srv-1', {});
-    expect(scriptDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
-    expect(subscriptionItemsRepository.clearProviderReference).toHaveBeenCalledWith('item-1');
-    expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
-      'subscription.service.removed',
-      { subscriptionId: 'sub-1', itemId: 'item-1' },
-      'user-1',
+    expect(serverTeardown.deleteServer).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'sub-1' }),
+      expect.objectContaining({ id: 'item-1', providerReference: 'srv-1' }),
     );
+    expect(scriptDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
     expect(openPositionsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         subscriptionId: 'sub-1',
@@ -161,6 +164,25 @@ describe('SubscriptionTeardownService', () => {
     );
   });
 
+  it('fails before anything is removed when the final charge cannot be recorded, so the job runs again', async () => {
+    openPositionsRepository.create.mockRejectedValueOnce(new Error('db down'));
+
+    await expect(service.teardownImmediate('sub-1')).rejects.toThrow('db down');
+    expect(addonLifecycleService.teardownForSubscription).not.toHaveBeenCalled();
+    expect(serverTeardown.deleteServer).not.toHaveBeenCalled();
+    expect(subscriptionsRepository.update).not.toHaveBeenCalled();
+  });
+
+  it('a repeated job does not charge the same time twice', async () => {
+    const billUntil = new Date('2024-06-01T00:00:00Z');
+
+    chargePeriods.nextChargeStart.mockResolvedValue(billUntil);
+    await service.teardownImmediate('sub-1', { billUntil });
+
+    expect(openPositionsRepository.create).not.toHaveBeenCalled();
+    expect(subscriptionsRepository.update).toHaveBeenCalledWith('sub-1', { status: SubscriptionStatus.CANCELED });
+  });
+
   it('skips open position when skipOpenPosition is true', async () => {
     await service.teardownImmediate('sub-1', { skipOpenPosition: true });
 
@@ -168,7 +190,7 @@ describe('SubscriptionTeardownService', () => {
   });
 
   describe('processWithdrawal', () => {
-    it('applies refund and tears down when phase is withdrawal_period', async () => {
+    it('billed afterwards: charges the used time, nothing was paid in advance to give back', async () => {
       const withdrawnAt = new Date('2024-06-01T12:00:00Z');
 
       subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
@@ -186,10 +208,7 @@ describe('SubscriptionTeardownService', () => {
 
       await service.processWithdrawal('sub-1');
 
-      expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'sub-1' }),
-        withdrawnAt,
-      );
+      expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).not.toHaveBeenCalled();
       expect(openPositionsRepository.create).toHaveBeenCalledWith(
         expect.objectContaining({ description: 'Subscription SUB-001 (withdrawn)', billUntil: withdrawnAt }),
       );
@@ -218,12 +237,12 @@ describe('SubscriptionTeardownService', () => {
         autoRecalculatePriceDaily: false,
         billingIntervalType: 'year',
       });
-      openPositionsRepository.findUnbilledBySubscription.mockResolvedValue([{ id: 'pos-1' }]);
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([{ id: 'pos-1' }]);
 
       await service.processWithdrawal('sub-1');
 
       expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).not.toHaveBeenCalled();
-      expect(openPositionsRepository.updateUnbilledBillUntil).toHaveBeenCalledWith('sub-1', withdrawnAt);
+      expect(openPositionsRepository.limitUnbilledPeriodCharges).toHaveBeenCalledWith('sub-1', withdrawnAt);
       expect(openPositionsRepository.create).not.toHaveBeenCalled();
     });
 
@@ -246,15 +265,80 @@ describe('SubscriptionTeardownService', () => {
         autoRecalculatePriceDaily: false,
         billingIntervalType: 'year',
       });
-      openPositionsRepository.findUnbilledBySubscription.mockResolvedValue([]);
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([]);
 
       await service.processWithdrawal('sub-1');
 
       expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'sub-1' }),
         withdrawnAt,
+        false,
       );
-      expect(openPositionsRepository.updateUnbilledBillUntil).not.toHaveBeenCalled();
+      expect(openPositionsRepository.limitUnbilledPeriodCharges).not.toHaveBeenCalled();
+      expect(openPositionsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('gives an invoiced period back in full when the service was never delivered', async () => {
+      const withdrawnAt = new Date('2024-06-01T12:00:00Z');
+
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'sub-1',
+        number: 'SUB-001',
+        userId: 'user-1',
+        planId: 'plan-1',
+        status: SubscriptionStatus.PENDING_WITHDRAWAL,
+        withdrawnAt,
+        withdrawPhase: 'unprovisioned',
+      });
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'plan-1',
+        name: 'Advance Plan',
+        billInAdvance: true,
+        autoRecalculatePriceDaily: false,
+        billingIntervalType: 'year',
+      });
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([]);
+
+      await service.processWithdrawal('sub-1');
+
+      expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'sub-1' }),
+        withdrawnAt,
+        true,
+      );
+      expect(openPositionsRepository.limitUnbilledPeriodCharges).not.toHaveBeenCalled();
+      expect(openPositionsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('gives the price of a delivered one-time plan back', async () => {
+      const withdrawnAt = new Date('2024-06-01T12:00:00Z');
+
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'sub-1',
+        number: 'SUB-001',
+        userId: 'user-1',
+        planId: 'plan-1',
+        status: SubscriptionStatus.PENDING_WITHDRAWAL,
+        withdrawnAt,
+        withdrawPhase: 'withdrawal_period',
+      });
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'plan-1',
+        name: 'Advance Plan',
+        billInAdvance: true,
+        autoRecalculatePriceDaily: false,
+        billingIntervalType: 'once',
+      });
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([]);
+
+      await service.processWithdrawal('sub-1');
+
+      expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'sub-1' }),
+        withdrawnAt,
+        true,
+      );
+      expect(openPositionsRepository.limitUnbilledPeriodCharges).not.toHaveBeenCalled();
       expect(openPositionsRepository.create).not.toHaveBeenCalled();
     });
 
@@ -300,11 +384,11 @@ describe('SubscriptionTeardownService', () => {
         autoRecalculatePriceDaily: false,
         billingIntervalType: 'year',
       });
-      openPositionsRepository.findUnbilledBySubscription.mockResolvedValue([{ id: 'pos-1' }]);
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([{ id: 'pos-1' }]);
 
       await service.processWithdrawal('sub-1');
 
-      expect(openPositionsRepository.updateUnbilledBillUntil).toHaveBeenCalledWith('sub-1', withdrawnAt);
+      expect(openPositionsRepository.limitUnbilledPeriodCharges).toHaveBeenCalledWith('sub-1', withdrawnAt);
       expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).not.toHaveBeenCalled();
       expect(openPositionsRepository.create).not.toHaveBeenCalled();
     });
@@ -356,11 +440,11 @@ describe('SubscriptionTeardownService', () => {
         autoRecalculatePriceDaily: false,
         billingIntervalType: 'year',
       });
-      openPositionsRepository.findUnbilledBySubscription.mockResolvedValue([{ id: 'pos-1' }]);
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([{ id: 'pos-1' }]);
 
       await service.processInstantCancel('sub-1');
 
-      expect(openPositionsRepository.updateUnbilledBillUntil).toHaveBeenCalledWith('sub-1', instantCanceledAt);
+      expect(openPositionsRepository.limitUnbilledPeriodCharges).toHaveBeenCalledWith('sub-1', instantCanceledAt);
       expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).not.toHaveBeenCalled();
       expect(openPositionsRepository.create).not.toHaveBeenCalled();
       expect(billingEmailPublisher.publishSubscriptionCanceled).toHaveBeenCalled();
@@ -385,7 +469,7 @@ describe('SubscriptionTeardownService', () => {
         autoRecalculatePriceDaily: false,
         billingIntervalType: 'year',
       });
-      openPositionsRepository.findUnbilledBySubscription.mockResolvedValue([]);
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([]);
       withdrawalRefundService.applyProvisionedWithdrawalRefund.mockResolvedValue({
         paymentRefundStatus: 'succeeded',
       });
@@ -400,6 +484,20 @@ describe('SubscriptionTeardownService', () => {
       expect(billingEmailPublisher.publishSubscriptionCanceled).toHaveBeenCalled();
       expect(billingEmailPublisher.publishSubscriptionWithdrawn).not.toHaveBeenCalled();
     });
+  });
+
+  it('ends the subscription although the server could not be deleted', async () => {
+    for (const outcome of [Promise.resolve('401'), Promise.reject(new Error('database down'))]) {
+      subscriptionsRepository.update.mockClear();
+      serverTeardown.deleteServer.mockReturnValueOnce(outcome);
+
+      await service.teardownImmediate('sub-1');
+
+      expect(subscriptionsRepository.update).toHaveBeenCalledWith(
+        'sub-1',
+        expect.objectContaining({ status: SubscriptionStatus.CANCELED }),
+      );
+    }
   });
 
   describe('customer cloud services', () => {
@@ -417,6 +515,8 @@ describe('SubscriptionTeardownService', () => {
       billingNotificationPublisher as never,
       billingEmailPublisher as never,
       addonLifecycleService as never,
+      serverTeardown as never,
+      chargePeriods as never,
       subscriptionShop as never,
       undefined,
       scriptDeliveryService as never,
@@ -447,6 +547,7 @@ describe('SubscriptionTeardownService', () => {
         apiToken: 'customer',
         strict: true,
       });
+      expect(serverTeardown.deleteServer).not.toHaveBeenCalled();
       expect(subscriptionItemsRepository.markLeftInCustomerCloud).not.toHaveBeenCalled();
     });
 
@@ -469,5 +570,27 @@ describe('SubscriptionTeardownService', () => {
         expect.objectContaining({ status: SubscriptionStatus.CANCELED }),
       );
     });
+  });
+
+  it('gives money back only while no invoice of the customer is being created', async () => {
+    const steps: string[] = [];
+    const lock = {
+      run: jest.fn(async (userId: string, settle: () => Promise<void>) => {
+        steps.push(`locked ${userId}`);
+        await settle();
+        steps.push('released');
+      }),
+    };
+
+    Object.assign(service, { billingLock: lock });
+    withdrawalRefundService.applyProvisionedWithdrawalRefund.mockImplementation(async () => {
+      steps.push('credit');
+    });
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({ id: 'plan-1', billInAdvance: true });
+
+    await service.processInstantCancel('sub-1');
+
+    Object.assign(service, { billingLock: undefined });
+    expect(steps).toEqual(['locked user-1', 'credit', 'released']);
   });
 });

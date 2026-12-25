@@ -6,8 +6,8 @@ import type { ServerInfo } from '../utils/provisioning.utils';
 import type { ProviderChangeServerTypeOptions, ProviderSuspensionState } from './provider-module-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
 
-const DIGITALOCEAN_PUBLIC_IP_POLL_INTERVAL_MS = 2000;
-const DIGITALOCEAN_PUBLIC_IP_MAX_ATTEMPTS = 30;
+const PUBLIC_IP_POLL_INTERVAL_MS = 2000;
+const PUBLIC_IP_MAX_ATTEMPTS = 30;
 
 /**
  * Dispatches cloud provisioning operations to registered provider modules.
@@ -55,7 +55,7 @@ export class ProvisioningDispatchService {
 
   /**
    * Resolves a public IPv4 for Cloudflare DNS after provision.
-   * DigitalOcean often omits public v4 on the first droplet GET; poll until it appears or timeout.
+   * Some providers assign the public v4 after the create call (`assignsPublicIpLate`); poll until it appears or timeout.
    */
   async ensurePublicIpForDns(
     provider: string,
@@ -69,12 +69,12 @@ export class ProvisioningDispatchService {
       return info.publicIp;
     }
 
-    if (provider !== 'digital-ocean') {
+    if (this.providerModuleRegistry.get(provider?.trim())?.assignsPublicIpLate !== true) {
       return undefined;
     }
 
-    for (let attempt = 1; attempt < DIGITALOCEAN_PUBLIC_IP_MAX_ATTEMPTS; attempt++) {
-      await this.delay(DIGITALOCEAN_PUBLIC_IP_POLL_INTERVAL_MS);
+    for (let attempt = 1; attempt < PUBLIC_IP_MAX_ATTEMPTS; attempt++) {
+      await this.delay(PUBLIC_IP_POLL_INTERVAL_MS);
       info = await this.getServerInfo(provider, serverId, credentials);
 
       if (info?.publicIp) {
@@ -83,8 +83,8 @@ export class ProvisioningDispatchService {
     }
 
     this.logger.warn(
-      `Timed out waiting for public IPv4 on DigitalOcean droplet ${serverId} after approximately ${
-        DIGITALOCEAN_PUBLIC_IP_MAX_ATTEMPTS * DIGITALOCEAN_PUBLIC_IP_POLL_INTERVAL_MS
+      `Timed out waiting for public IPv4 on ${provider} server ${serverId} after approximately ${
+        PUBLIC_IP_MAX_ATTEMPTS * PUBLIC_IP_POLL_INTERVAL_MS
       }ms`,
     );
 

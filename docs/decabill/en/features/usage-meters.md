@@ -14,7 +14,8 @@ Tenant-scoped usage meters drive arrear usage billing for service plans and addo
   - **`sum`:** total of sample values (volume / batch totals)
   - **`sum_positive_deltas`:** sum of increases between consecutive samples (time-ordered);
     on counter reset (value decreases), treat the new value as a fresh series and add it
-    (Prometheus-style). Useful for cumulative provider counters.
+    (Prometheus-style). Useful for cumulative provider counters. A
+    charge period counts on from the last sample before it; only the very first sample counts in full.
 - `default_unit_price_net`
 - `default_included_usage` (default `0`) — free allowance per charge period before metered billing applies
 - `is_active`
@@ -35,7 +36,7 @@ Each link stores `source` (`manual` | `module` | `provider`) and `required` (boo
 
 **Effective price:** `coalesce(link.unit_price_net, meter.default_unit_price_net)`.
 
-**Effective included usage:** `coalesce(link.included_usage, meter.default_included_usage)` — same inheritance as unit price; null link override falls back to the catalog default.
+**Effective included usage:** `coalesce(link.included_usage, meter.default_included_usage)`, granted per billing period: an invoice over several periods grants it in each of them — same inheritance as unit price; null link override falls back to the catalog default. A period that is billed in two parts (for example before and after a cancellation) grants it once: the second part charges the usage of the whole period less what the first part charged.
 
 **Other currencies:** unit prices are EUR. A meter (`POST /meters`, `POST /meters/{id}`) and an override with its own unit price (`POST .../meters` and `POST .../meters/{meterId}` on plans, service types and addons) take explicit unit prices per currency (`prices: [{ currency, amount }]`, up to two more decimals than the currency's minor units, at most 4). Other currencies are derived from the EUR unit price at the ECB rate of the day. An override's prices need its own `unitPriceNet` (400 otherwise) and are removed when the override is cleared or the link is detached; without an override the meter's prices apply. Responses: meters carry `prices` and `currencyPrices`, attached meters `attachmentId` and `prices`.
 
@@ -99,7 +100,7 @@ Idempotency is soft: due-check against the latest collector `periodEnd` for `(su
 
 Push (`POST /admin/usage/record`) and pull coexist; modules own their collection windows.
 
-Built-in Hetzner / DigitalOcean register stub collectors (empty samples) until real metrics APIs are wired.
+The built-in providers register stub collectors (empty samples) until real metrics APIs are wired.
 
 ## Subscription views
 
@@ -115,7 +116,7 @@ For each charge period:
 1. Effective plan meters (plan links ∪ service-type links) → aggregate entries with `attachmentType=plan` for that `meterId` → separate plan-scoped line
 2. Each billable subscription addon → each of that addon’s meter attachments → aggregate with `attachmentType=addon` and that `addonId` → separate addon-scoped line
 3. Same catalog meter on plan + addon A + addon B can produce up to three lines
-4. If there are no plan/addon meter attachments at all → legacy `extractUsageCost` on the subscription base line
+4. If there are no plan/addon meter attachments at all → legacy `extractUsageCost` on the subscription base line, once, in the period that contains the record's `periodEnd`
 
 Per attachment line:
 
@@ -130,7 +131,7 @@ the sample ends — not in both adjacent periods. Collector samples clamp `perio
 subscription’s current `nextBillingAt` when collection runs after that boundary (before the
 billing tick), and arrear schedule advances anchor the next `currentPeriodStart` at the prior
 `nextBillingAt` so late ticks do not open a gap that drops samples. Invoice meter lines use
-schedule-aligned `meterPeriodStart` (not lagged `invoice.createdAt`) so open-position
+the periods the open position covers (`bill_from` to `bill_until`, not `invoice.createdAt`) so open-position
 invoicing cannot skip post-boundary collector rows.
 
 Empty aggregates and usage fully covered by included allowance (`billableValue = 0`) omit the line when below the minimum billable amount. Prepaid plans skip meter costs.

@@ -39,6 +39,17 @@
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </fpc-button>
     <fpc-button
+      fpcDataTableToolbar
+      variant="secondary"
+      iconOnly
+      [ariaLabel]="priceChangesLabel"
+      [title]="priceChangesLabel"
+      (clicked)="openPrices(null)"
+      data-testid="service-plans-price-changes"
+    >
+      <i class="bi bi-cash-stack" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
       fpcDataTableBatch
       variant="secondary"
       [disabled]="!selectedPlans().some((plan) => !plan.isActive)"
@@ -373,10 +384,19 @@
               class="form-text"
               i18n="@@featureServicePlans-autoRecalculatePriceDailyHelp"
               i18n-title="@@featureServicePlans-autoRecalculatePriceDailyHelpFull"
-              title="Opt in only when required for EU compliance. When enabled, the package price is recalculated nightly at midnight from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
+              title="When enabled, the price of every allowed provider, region and server type is recalculated nightly from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
             >
-              Only for EU compliance: reprices nightly from the provider catalog.
+              Reprices nightly from the provider catalog.
             </div>
+            @if (createForm.autoRecalculatePriceDaily !== true && planOffersInfrastructureChoice('create')) {
+              <div
+                class="form-text"
+                i18n="@@featureServicePlans-autoRecalculateOffChoiceHint"
+                data-testid="plan-recalculation-off-hint"
+              >
+                Off: the provider or region a customer chooses does not change the price.
+              </div>
+            }
           </fpc-form-check>
         }
       </fpc-item-card>
@@ -640,9 +660,12 @@
               name="allowCustomerLocationSelection"
               [(ngModel)]="createForm.allowCustomerLocationSelection"
               [disabled]="(creating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowLocation"
               label="Allow location selection"
             >
-              <div class="form-text">Customers may override the region if the provider supports it.</div>
+              <div class="form-text" i18n="@@featureServicePlans-allowLocationHelp">
+                Customers may override the region if the provider supports it.
+              </div>
             </fpc-form-check>
           }
           @if (
@@ -659,9 +682,12 @@
               [(ngModel)]="createForm.allowCustomerServerTypeSelection"
               (ngModelChange)="onAllowCustomerServerTypeSelectionChange('create')"
               [disabled]="(creating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowServerType"
               label="Allow server type selection"
             >
-              <div class="form-text">Customers can pick a server type from the selected options.</div>
+              <div class="form-text" i18n="@@featureServicePlans-allowServerTypeHelp">
+                Customers can pick a server type from the selected options.
+              </div>
             </fpc-form-check>
           }
           @if (supportsOsImageSelection('create', data.serviceTypes, data.providerDetails)) {
@@ -816,6 +842,7 @@
                         @for (group of currentServerTypeGroups; track group.providerId) {
                           <fpc-form-field
                             [forId]="'createDefaultServerType_' + group.providerId"
+                            i18n-label="@@featureServicePlans-defaultForProvider"
                             label="Default for {{ group.label }}"
                           >
                             <fpc-form-control
@@ -856,6 +883,7 @@
                       [controlId]="'createProviderConfig_' + key"
                       [name]="'createProviderConfig_' + key"
                       [(ngModel)]="createForm.providerConfigDefaults![key]"
+                      (ngModelChange)="onProviderConfigEnumChange('create', key)"
                       [disabled]="(creating$ | async) === true"
                     >
                       <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
@@ -890,11 +918,14 @@
                 Choose a default location or region for each provider.
               </div>
               @if (providerLocationsLoading) {
-                <span class="text-body-secondary small">Loading locations...</span>
+                <span class="text-body-secondary small" i18n="@@featureServicePlans-loadingLocations"
+                  >Loading locations...</span
+                >
               } @else {
                 @for (group of geographyProviderGroups('create', data.providerDetails); track group.providerId) {
                   <fpc-form-field
                     [forId]="'createDefaultGeography_' + group.providerId"
+                    i18n-label="@@featureServicePlans-defaultForProvider"
                     label="Default for {{ group.label }}"
                   >
                     <fpc-form-control
@@ -1471,10 +1502,19 @@
               class="form-text"
               i18n="@@featureServicePlans-autoRecalculatePriceDailyHelp"
               i18n-title="@@featureServicePlans-autoRecalculatePriceDailyHelpFull"
-              title="Opt in only when required for EU compliance. When enabled, the package price is recalculated nightly at midnight from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
+              title="When enabled, the price of every allowed provider, region and server type is recalculated nightly from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
             >
-              Only for EU compliance: reprices nightly from the provider catalog.
+              Reprices nightly from the provider catalog.
             </div>
+            @if (editForm.autoRecalculatePriceDaily !== true && planOffersInfrastructureChoice('edit')) {
+              <div
+                class="form-text"
+                i18n="@@featureServicePlans-autoRecalculateOffChoiceHint"
+                data-testid="plan-recalculation-off-hint"
+              >
+                Off: the provider or region a customer chooses does not change the price.
+              </div>
+            }
           </fpc-form-check>
         }
       </fpc-item-card>
@@ -1740,9 +1780,12 @@
               name="allowCustomerLocationSelection"
               [(ngModel)]="editForm.allowCustomerLocationSelection"
               [disabled]="(updating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowLocation"
               label="Allow location selection"
             >
-              <div class="form-text">Customers may override the region if the provider supports it.</div>
+              <div class="form-text" i18n="@@featureServicePlans-allowLocationHelp">
+                Customers may override the region if the provider supports it.
+              </div>
             </fpc-form-check>
           }
           @if (
@@ -1760,9 +1803,12 @@
               [(ngModel)]="editForm.allowCustomerServerTypeSelection"
               (ngModelChange)="onAllowCustomerServerTypeSelectionChange('edit')"
               [disabled]="(updating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowServerType"
               label="Allow server type selection"
             >
-              <div class="form-text">Customers can pick a server type from the selected options.</div>
+              <div class="form-text" i18n="@@featureServicePlans-allowServerTypeHelp">
+                Customers can pick a server type from the selected options.
+              </div>
             </fpc-form-check>
           }
           @if (editingPlan && supportsOsImageSelection('edit', data.serviceTypes, data.providerDetails)) {
@@ -1921,6 +1967,7 @@
                         @for (group of currentServerTypeGroups; track group.providerId) {
                           <fpc-form-field
                             [forId]="'editDefaultServerType_' + group.providerId"
+                            i18n-label="@@featureServicePlans-defaultForProvider"
                             label="Default for {{ group.label }}"
                           >
                             <fpc-form-control
@@ -1961,6 +2008,7 @@
                       [controlId]="'editProviderConfig_' + key"
                       [name]="'editProviderConfig_' + key"
                       [(ngModel)]="editForm.providerConfigDefaults![key]"
+                      (ngModelChange)="onProviderConfigEnumChange('edit', key)"
                       [disabled]="(updating$ | async) === true"
                     >
                       <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
@@ -1995,11 +2043,14 @@
                 Choose a default location or region for each provider.
               </div>
               @if (providerLocationsLoading) {
-                <span class="text-body-secondary small">Loading locations...</span>
+                <span class="text-body-secondary small" i18n="@@featureServicePlans-loadingLocations"
+                  >Loading locations...</span
+                >
               } @else {
                 @for (group of geographyProviderGroups('edit', data.providerDetails); track group.providerId) {
                   <fpc-form-field
                     [forId]="'editDefaultGeography_' + group.providerId"
+                    i18n-label="@@featureServicePlans-defaultForProvider"
                     label="Default for {{ group.label }}"
                   >
                     <fpc-form-control
@@ -2392,7 +2443,7 @@
 
 <ng-template #planMetersSection let-mode="mode" let-billInAdvance="billInAdvance" let-disabled="disabled">
   @if (billInAdvance) {
-    <fpc-alert flush class="small" variant="warning"
+    <fpc-alert flush class="small" variant="warning" i18n="@@featureServicePlans-prepaidNoMeters"
       >Prepaid plans cannot record or bill metered usage. Detach meters or disable bill-in-advance before using
       meters.</fpc-alert
     >
@@ -2792,3 +2843,10 @@
     </fpc-collapsible-card>
   }
 </ng-template>
+
+<framework-plan-prices-dialog
+  [open]="pricesOpen()"
+  (openChange)="pricesOpen.set($event)"
+  [plan]="pricesPlan()"
+  [providers]="(typesAndProviders$ | async)?.providerDetails ?? []"
+/>

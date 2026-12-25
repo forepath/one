@@ -26,6 +26,7 @@ describe('CustomerCloudCredentialsService', () => {
   it('keeps the service type defaults (then env) for platform items', async () => {
     await expect(service.credentialsFor({ serviceType: { providerDefaults: {} } }, 'hetzner')).resolves.toEqual({
       apiToken: 'platform-token',
+      values: { HETZNER_API_TOKEN: 'platform-token' },
     });
     expect(findOne).not.toHaveBeenCalled();
   });
@@ -80,6 +81,7 @@ describe('CustomerCloudCredentialsService', () => {
     ).rejects.toBeInstanceOf(CustomerCloudCredentialsMissingError);
     await expect(resolveItemCredentials(undefined, { serviceType: {} }, 'hetzner')).resolves.toEqual({
       apiToken: 'platform-token',
+      values: { HETZNER_API_TOKEN: 'platform-token' },
     });
   });
 });

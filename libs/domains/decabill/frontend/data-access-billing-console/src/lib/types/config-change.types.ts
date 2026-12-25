@@ -43,6 +43,8 @@ export interface ConfigChangeEligibility {
   hasPendingChange: boolean;
   /** Effective cloud provider for this subscription (configSnapshot, then service-type primary). */
   provider?: string | null;
+  /** Region of the server; server type prices can depend on it. */
+  region?: string | null;
   currentServerType?: string | null;
   /** Canonical operating system image of the server (e.g. `ubuntu-26.04`); read-only. */
   currentOsImage?: string | null;
@@ -72,8 +74,10 @@ export interface ConfigChangeAmounts {
   currentPeriodNet: number;
   newPeriodNet: number;
   periodDeltaNet: number;
-  /** Prorated net settled with the change; positive is charged, negative is credited. */
+  /** Net correction settled with the change; positive is charged, negative is credited. */
   immediateAdjustmentNet: number;
+  /** The running period is on an invoice already (only plans billed in advance). */
+  periodInvoiced?: boolean;
   /** Share of the current billing period still unconsumed, in [0, 1]. */
   remainingPeriodRatio: number;
 }

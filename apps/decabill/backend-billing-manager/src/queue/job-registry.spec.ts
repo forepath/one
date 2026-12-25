@@ -15,6 +15,7 @@ describe('billing job-registry', () => {
     expect(jobs.map((job) => job.name)).toContain(BillingJobName.SUBSCRIPTION_INSTANT_CANCEL_COORDINATOR);
     expect(jobs.find((job) => job.name === BillingJobName.SCRIPT_PAYLOAD_CLEANUP_COORDINATOR)?.everyMs).toBe(300_000);
 
+    expect(jobs.find((job) => job.name === BillingJobName.SERVER_TEARDOWN_RETRY_COORDINATOR)?.everyMs).toBe(60_000);
     delete process.env.BILLING_DATEV_EXPORT_ENABLED;
     const withDatev = getBillingRepeatableJobs();
 

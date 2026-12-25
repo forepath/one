@@ -11,7 +11,7 @@ Agenstra is a full-stack agent management platform that lets you:
 - **Manage Multiple Agent-Manager Instances** Connect to and control multiple remote agent-manager services from a single console
 - **Real-time AI Interaction** WebSocket-based bidirectional communication with AI agents for instant responses
 - **Integrated Code Editor** Edit files directly in agent containers with Monaco Editor: read, write, and manage code in real time
-- **Automated Server Provisioning** Provision cloud servers (Hetzner Cloud, DigitalOcean) with automated Docker and agent-manager deployment
+- **Automated Server Provisioning** Provision cloud servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) with automated Docker and agent-manager deployment
 - **Version Control Integration** Full Git operations (status, branches, commit, push, pull, rebase) directly from the web interface
 - **Container Management** Monitor and interact with agent containers, view logs, and manage container lifecycle
 
@@ -48,7 +48,7 @@ Feature documentation:
 
 - [Client Management](./features/client-management.md) Creating and managing clients (remote agent-manager services)
 - [Agent Management](./features/agent-management.md) Agent lifecycle, types, and container management
-- [Server Provisioning](./features/server-provisioning.md) Automated cloud server provisioning (Hetzner, DigitalOcean)
+- [Server Provisioning](./features/server-provisioning.md) Automated cloud server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 - [WebSocket Communication](./features/websocket-communication.md) Real-time bidirectional event forwarding and chat
 - [File Management](./features/file-management.md) File system operations in agent containers
 - [Version Control](./features/version-control.md) Git/VCS operations (status, branches, commit, push, pull)
@@ -153,7 +153,7 @@ Monaco Editor integration allows you to edit files directly in agent containers.
 
 ### Automated Server Provisioning
 
-Provision cloud servers (Hetzner Cloud, DigitalOcean) with automated Docker installation and agent-manager deployment. Configure authentication, Git repositories, and agent settings during provisioning.
+Provision cloud servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) with automated Docker installation and agent-manager deployment. Configure authentication, Git repositories, and agent settings during provisioning.
 
 ### Version Control Integration
 

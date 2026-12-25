@@ -160,6 +160,9 @@
       "@forepath/shared/backend/util-container-runtime": [
         "libs/domains/shared/backend/util-container-runtime/src/index.ts"
       ],
+      "@forepath/shared/backend/util-cloud-providers": [
+        "libs/domains/shared/backend/util-cloud-providers/src/index.ts"
+      ],
       "@forepath/shared/backend/util-provisioning-geography": [
         "libs/domains/shared/backend/util-provisioning-geography/src/index.ts"
       ],

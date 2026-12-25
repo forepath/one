@@ -410,6 +410,28 @@ describe('AccountingPostingService', () => {
     expect(line(posted[0], `acc-${R.RECEIVABLES}`)[0]).toEqual(expect.objectContaining({ credit: 119 }));
   });
 
+  it('books a write-off that is taken back the other way round', async () => {
+    rows.set(InvoiceEntity, [invoice({ totalGross: 119, taxTotal: 19, subtotalNet: 100 })]);
+    rows.set(InvoiceLineItemEntity, [{ invoiceId: 'inv-1', lineNet: 100, lineTax: 19, taxRate: 19 }]);
+    rows.set(DocumentSettlementEntity, [
+      {
+        id: 'set-wr',
+        documentType: SettlementDocumentType.INVOICE,
+        documentId: 'inv-1',
+        type: SettlementType.WRITE_OFF_REVERSAL,
+        amount: '119',
+        occurredAt: new Date('2026-06-01T10:00:00Z'),
+        source: SettlementSource.COLLECTION,
+      },
+    ]);
+
+    await service.onSettlementApplied(manager as never, 'set-wr');
+
+    expect(line(posted[0], `acc-${R.BAD_DEBT}`)[0]).toEqual(expect.objectContaining({ credit: 100, taxRole: 'base' }));
+    expect(line(posted[0], 'acc-vat-out-19')[0]).toEqual(expect.objectContaining({ credit: 19 }));
+    expect(line(posted[0], `acc-${R.RECEIVABLES}`)[0]).toEqual(expect.objectContaining({ debit: 119 }));
+  });
+
   it('skips credit settlements (the credit note books itself) and books credit transfers once', async () => {
     rows.set(InvoiceEntity, [invoice()]);
     rows.set(DocumentSettlementEntity, [

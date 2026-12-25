@@ -177,6 +177,12 @@
                     <dd>{{ amount(-item.discountNet, item.currency) }}</dd>
                   </div>
                 }
+                @if (firstPeriodLabel(item); as firstLabel) {
+                  <div data-testid="cart-line-first-period">
+                    <dt>{{ firstLabel }}</dt>
+                    <dd>{{ amount(item.plan?.firstPeriod?.totalNet, item.currency) }}</dd>
+                  </div>
+                }
                 @if (recurringDueLabel(item); as dueLabel) {
                   <div>
                     <dt>{{ dueLabel }}</dt>

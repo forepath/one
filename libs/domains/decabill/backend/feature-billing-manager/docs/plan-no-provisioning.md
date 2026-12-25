@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Plans on server providers (Hetzner, DigitalOcean) normally offer one or more provisioning options: an integrated stack (`integrated:<service>`) or an admin script (`custom:<scriptId>`). The **no provisioning** option (`none`) lets admins sell a bare server: the server is created, but no product stack is installed and no script is needed.
+Plans on server providers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) normally offer one or more provisioning options: an integrated stack (`integrated:<service>`) or an admin script (`custom:<scriptId>`). The **no provisioning** option (`none`) lets admins sell a bare server: the server is created, but no product stack is installed and no script is needed.
 
 ## Plan configuration
 
 - Stored in `providerConfigDefaults.provisioningOptions` as `{ "type": "none" }`. It can be the only option or sit next to other options, so customers can choose between, for example, Agenstra Controller and a bare server.
 - Option key: `none`. A plan whose only option is `none` persists the legacy mirror `service: "none"`.
-- Offered in the billing console when the provider schema's `service` enum includes `none` (Hetzner and DigitalOcean do).
+- Offered in the billing console when the provider schema's `service` enum includes `none` (all built-in providers do).
 - `assertActiveConfigForPlanDefaults` accepts a `none`-only plan. Server plans with no parseable option are still rejected, and an empty selection is still inferred as `agenstra-controller` for legacy data.
 
 ## Order API (`POST /subscriptions`)

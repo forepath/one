@@ -2,6 +2,10 @@ export type { ProviderLocationDto, ProvisioningGeographyProviderId } from './lib
 export {
   DIGITALOCEAN_REGION_FALLBACK_LABELS,
   HETZNER_LOCATION_FALLBACK_LABELS,
+  VULTR_REGION_FALLBACK_LABELS,
+  LINODE_REGION_FALLBACK_LABELS,
+  AWS_REGION_FALLBACK_LABELS,
+  AZURE_REGION_FALLBACK_LABELS,
   getProviderLocationFallbackLabels,
 } from './lib/provider-location-fallbacks';
 export { fetchDigitalOceanRegions, fetchHetznerLocations } from './lib/provider-location-fetch';

@@ -12,6 +12,12 @@ import type { ProvisioningCredentials } from '../utils/provider-env-defaults.uti
 import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
 import type { ServerInfo } from '../utils/provisioning.utils';
 
+export interface ServerTypeCatalogOptions {
+  region?: string;
+  /** System disk size of the plan in GB (providers that bill the disk separately add it to the price). */
+  diskSizeGb?: number;
+}
+
 export interface ProviderAvailabilityParams {
   region: string;
   serverType: string;
@@ -96,7 +102,14 @@ export interface BillingProviderModule {
     credentials?: ProvisioningCredentials,
   ): Promise<MetricChart[]>;
   getLocations?(providerDefaults?: Record<string, string>): Promise<ProviderLocationDto[]>;
-  getServerTypes?(providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]>;
+  /**
+   * Server types with prices. With `options.region` only the types offered there, at that region's price; without it
+   * the full list at the provider's reference price.
+   */
+  getServerTypes?(
+    providerDefaults?: Record<string, string>,
+    options?: ServerTypeCatalogOptions,
+  ): Promise<ServerTypeDto[]>;
   /**
    * Optional OS image catalog (provider-neutral canonical ids mapped to provider image references). Providers without
    * the hook provision their own default image and offer no OS selection. `provision` then receives `osImage`
@@ -108,6 +121,8 @@ export interface BillingProviderModule {
    * Plans and subscriptions are EUR: other currencies are converted at today's ECB rate (ProviderServerTypesService).
    */
   readonly catalogCurrency?: string;
+  /** True when the public IPv4 is assigned after the create call returned; provisioning then waits for it. */
+  readonly assignsPublicIpLate?: boolean;
   checkAvailability?(params: ProviderAvailabilityParams): Promise<ProviderAvailabilityResult>;
   /**
    * Verifies credentials of a customer cloud account without side effects: valid, and allowed to create servers

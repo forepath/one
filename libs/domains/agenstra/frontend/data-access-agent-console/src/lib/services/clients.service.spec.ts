@@ -308,6 +308,14 @@ describe('ClientsService', () => {
   });
 
   describe('getLocations', () => {
+    it('should request the server types of a location', () => {
+      service.getServerTypes('aws', 'eu-central-1').subscribe();
+      const req = httpMock.expectOne(`${apiUrl}/clients/provisioning/providers/aws/server-types?location=eu-central-1`);
+
+      expect(req.request.method).toBe('GET');
+      req.flush([]);
+    });
+
     it('should fetch provider locations', (done) => {
       const mockLocations = [{ id: 'fsn1', name: 'Falkenstein', country: 'DE' }];
 

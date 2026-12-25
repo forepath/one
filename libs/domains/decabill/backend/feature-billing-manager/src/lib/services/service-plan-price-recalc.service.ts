@@ -3,19 +3,19 @@ import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/uti
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import type { TaxCategory } from '../constants/tax-category.constants';
 import { getStatutoryWithdrawalPeriodDays } from '../constants/withdrawal-policy.config';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
+import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import type { PlanCommercialPricingSnapshot } from '../queue/plan-price-migrate.payload';
-import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { lineText } from '../utils/line-text.util';
+import { planWithPricing, subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import {
   PLAN_PRICE_MIGRATE_ADJUSTMENT_KINDS,
   PLAN_PRICE_MIGRATE_CREDIT_REASON,
@@ -31,11 +31,10 @@ import {
   priceRecalcCarrySourceRef,
   priceRecalcPrimarySourceRef,
 } from '../utils/price-recalc-billing-source-ref.util';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
-import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
+import { resolveItemProvider } from '../utils/provider-selection.utils';
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
-  resolveServerTypePriceMonthly,
+  extractBillingBasePriceOverride,
   resolveSubscriptionBillingBaseOverride,
 } from '../utils/server-type-billing.utils';
 import {
@@ -51,18 +50,22 @@ import type {
   PeriodPriceChangeBillingOutcome,
   PeriodPriceChangeSettlementParams,
 } from './period-price-change-billing.types';
+import {
+  DISK_SIZE_CONFIG_KEY,
+  FX_CONVERTED_PRICE_RECALC_TOLERANCE,
+  PlanInfrastructurePriceService,
+  planPriceKeyOfConfig,
+  type PlanPriceKey,
+  type PlanPriceRun,
+  type PlanPriceRunVariant,
+} from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { SubscriptionConfigChangeBillingService } from './subscription-config-change-billing.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { TaxCalculationService } from './tax-calculation.service';
 
-/**
- * Provider catalogs in another currency (e.g. DigitalOcean in USD) are converted into EUR at today's rate, so their EUR
- * price moves with the exchange rate every day. Changes below this relative threshold are ignored for such plans, so
- * subscriptions are not migrated (and customers not notified) for daily FX noise.
- */
-export const FX_CONVERTED_PRICE_RECALC_TOLERANCE = 0.02;
+export { FX_CONVERTED_PRICE_RECALC_TOLERANCE };
 
 export interface PriceRecalcSubscriptionMigration {
   subscription: SubscriptionEntity;
@@ -105,6 +108,36 @@ export interface ServicePlanPriceRecalcTenantResult {
   migrationsByUserId: Record<string, PriceRecalcSubscriptionMigration[]>;
 }
 
+/** What the next daily run would change on a plan (dry run; nothing is stored, billed or announced). */
+export interface ServicePlanPriceRecalcPreview {
+  planId: string;
+  planName: string;
+  oldBasePrice: number | null;
+  newBasePrice: number | null;
+  oldPeriodPriceNet: number;
+  newPeriodPriceNet: number;
+  variants: PlanPriceRunVariant[];
+  subscriptions: Array<{
+    subscriptionId: string;
+    subscriptionNumber?: string;
+    currency: string;
+    /** Net price per billing period including add-ons. */
+    oldPeriodPriceNet: number;
+    newPeriodPriceNet: number;
+  }>;
+}
+
+interface SubscriptionPriceQuote {
+  items: SubscriptionItemEntity[];
+  currency: string;
+  newInfraBase: number;
+  currentPeriodNet: number;
+  newPeriodNet: number;
+  periodDeltaNet: number;
+  /** The price changes by at least the smallest billable amount, or its base moves. */
+  changed: boolean;
+}
+
 @Injectable()
 export class ServicePlanPriceRecalcService {
   private readonly logger = new Logger(ServicePlanPriceRecalcService.name);
@@ -114,12 +147,12 @@ export class ServicePlanPriceRecalcService {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
-    private readonly openPositionsRepository: OpenPositionsRepository,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly taxCalculationService: TaxCalculationService,
     private readonly billingService: SubscriptionConfigChangeBillingService,
+    private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
@@ -212,7 +245,10 @@ export class ServicePlanPriceRecalcService {
     }
 
     const plan = planPricingViewFor(
-      subscription.plan ?? (await this.servicePlansRepository.findByIdOrThrow(subscription.planId)),
+      subscriptionPlan(
+        subscription.plan ?? (await this.servicePlansRepository.findByIdOrThrow(subscription.planId)),
+        subscription,
+      ),
       subscription.priceVariant,
     );
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
@@ -222,7 +258,7 @@ export class ServicePlanPriceRecalcService {
       return null;
     }
 
-    const eurBase = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
+    const eurBase = await resolveSubscriptionBillingBaseOverride(items, plan, this.providerServerTypesService);
     let fresh: SubscriptionCurrencyPricingSnapshot | null;
 
     try {
@@ -234,6 +270,11 @@ export class ServicePlanPriceRecalcService {
     }
 
     if (!fresh) {
+      return null;
+    }
+
+    // The plan changed for new orders only: its explicit price is not the one of this subscription.
+    if (subscription.frozenPricing && (stored?.source === 'explicit' || fresh.source === 'explicit')) {
       return null;
     }
 
@@ -266,23 +307,12 @@ export class ServicePlanPriceRecalcService {
       return null;
     }
 
-    const remainingPeriodRatio = this.resolveRemainingPeriodRatio(subscription, changedAt);
-    const elapsedPeriodRatio = Math.min(1, Math.max(0, 1 - remainingPeriodRatio));
-    const immediateAdjustmentNet = await this.resolveImmediateAdjustmentNet({
-      plan,
-      subscriptionId: subscription.id,
-      currentPeriodNet,
-      periodDeltaNet,
-      remainingPeriodRatio,
-      elapsedPeriodRatio,
-      currency,
-    });
     const primarySourceRef = currencyPriceRecalcPrimarySourceRef(runDate, subscription.id);
     const billingOutcome = await this.billingService.applySettlement({
       subscription,
       plan,
       changedAt,
-      snapshot: { currentPeriodNet, periodDeltaNet, immediateAdjustmentNet },
+      snapshot: { currentPeriodNet, periodDeltaNet },
       primarySourceRef,
       carrySourceRef: currencyPriceRecalcCarrySourceRef(runDate, subscription.id),
       adjustmentKinds: PRICE_RECALC_ADJUSTMENT_KINDS,
@@ -432,7 +462,7 @@ export class ServicePlanPriceRecalcService {
     previousPricing: PlanCommercialPricingSnapshot;
   }): Promise<ServicePlanPriceRecalcResult> {
     const plan = await this.servicePlansRepository.findByIdOrThrow(params.planId);
-    const previousPlan = this.clonePlanWithPricing(plan, params.previousPricing);
+    const previousPlan = planWithPricing(plan, params.previousPricing);
     const oldPeriodPriceNet = this.pricingService.calculate(previousPlan).totalPrice;
     const newPeriodPriceNet = this.pricingService.calculate(plan).totalPrice;
     const subscriptions = await this.subscriptionsRepository.findEligibleForPriceRecalcByPlanId(plan.id);
@@ -443,12 +473,19 @@ export class ServicePlanPriceRecalcService {
         // Customer cloud subscriptions migrate along their own price set (unchanged when only standard prices moved).
         const migration = await this.processCommercialSubscription({
           subscription,
-          previousPlan: planPricingViewFor(previousPlan, subscription.priceVariant),
+          previousPlan: planPricingViewFor(
+            subscription.frozenPricing ? subscriptionPlan(plan, subscription) : previousPlan,
+            subscription.priceVariant,
+          ),
           plan: planPricingViewFor(plan, subscription.priceVariant),
           runDate: params.runDate,
           changeId: params.changeId,
           changedAt: params.changedAt,
         });
+
+        if (subscription.frozenPricing) {
+          await this.subscriptionsRepository.update(subscription.id, { frozenPricing: null });
+        }
 
         if (migration) {
           migrations.push(migration);
@@ -470,106 +507,33 @@ export class ServicePlanPriceRecalcService {
     };
   }
 
+  /**
+   * Daily run of one plan: stores the current base price of every combination, moves the plan's base price to its
+   * default selection and every subscription to the price of its own provider, region and server type.
+   */
   async processPlan(plan: ServicePlanEntity, runDate: string, changedAt: Date): Promise<ServicePlanPriceRecalcResult> {
-    const provider = resolveServiceTypeAllowedProviders(plan.serviceType ?? {})[0] ?? undefined;
-    const providerDefaults = normalizeStoredProviderDefaults(plan.serviceType?.providerDefaults);
-    const defaultServerType = this.resolvePlanPricingServerType(plan);
     const currentPlanBase = this.parseNumeric(plan.basePrice);
     const oldPeriodPriceNet = this.pricingService.calculate(plan, currentPlanBase).totalPrice;
+    const { run, subscriptions } = await this.prepareRun(plan, runDate);
+    const planUpdated = run.defaultBase != null && !this.sameBasePrice(currentPlanBase, run.defaultBase);
 
-    if (!provider || !defaultServerType) {
-      this.logger.warn(`Skipping service plan ${plan.id}; provider or pricing server type is missing`);
-
-      return {
-        planId: plan.id,
-        planName: plan.name,
-        planUpdated: false,
-        oldPeriodPriceNet,
-        newPeriodPriceNet: oldPeriodPriceNet,
-        migrations: [],
-      };
+    if (run.defaultBase == null) {
+      this.logger.warn(`Keeping the base price of service plan ${plan.id}; its default selection has no price`);
+    } else if (planUpdated) {
+      await this.servicePlansRepository.update(plan.id, { basePrice: run.defaultBase.toFixed(4) });
     }
 
-    let livePlanBase: number | null;
-
-    try {
-      livePlanBase = await resolveServerTypePriceMonthly(
-        this.providerServerTypesService,
-        provider,
-        defaultServerType,
-        providerDefaults,
-      );
-    } catch (error) {
-      this.logger.warn(`Skipping service plan ${plan.id}; live catalog lookup failed: ${(error as Error).message}`);
-
-      return {
-        planId: plan.id,
-        planName: plan.name,
-        planUpdated: false,
-        oldPeriodPriceNet,
-        newPeriodPriceNet: oldPeriodPriceNet,
-        migrations: [],
-      };
-    }
-
-    if (livePlanBase == null) {
-      this.logger.warn(`Skipping service plan ${plan.id}; live catalog price is unavailable`);
-
-      return {
-        planId: plan.id,
-        planName: plan.name,
-        planUpdated: false,
-        oldPeriodPriceNet,
-        newPeriodPriceNet: oldPeriodPriceNet,
-        migrations: [],
-      };
-    }
-
-    if (
-      currentPlanBase != null &&
-      currentPlanBase > 0 &&
-      this.providerServerTypesService.isConvertedCatalog?.(provider) &&
-      Math.abs(livePlanBase - currentPlanBase) / currentPlanBase < FX_CONVERTED_PRICE_RECALC_TOLERANCE
-    ) {
-      this.logger.debug(
-        `Skipping service plan ${plan.id}; converted provider price moved less than ${FX_CONVERTED_PRICE_RECALC_TOLERANCE * 100}%`,
-      );
-
-      return {
-        planId: plan.id,
-        planName: plan.name,
-        planUpdated: false,
-        oldPeriodPriceNet,
-        newPeriodPriceNet: oldPeriodPriceNet,
-        migrations: [],
-      };
-    }
-
-    const newPeriodPriceNet = this.pricingService.calculate(plan, livePlanBase).totalPrice;
-    const planUpdated = !this.sameBasePrice(currentPlanBase, livePlanBase);
-
-    if (planUpdated) {
-      await this.servicePlansRepository.update(plan.id, { basePrice: livePlanBase.toFixed(4) });
-    }
-
-    const subscriptions = await this.subscriptionsRepository.findEligibleForPriceRecalcByPlanId(plan.id);
     const migrations: PriceRecalcSubscriptionMigration[] = [];
 
-    for (const subscription of subscriptions) {
-      // Customer cloud prices never carry the provider's infrastructure price: nothing to recalculate.
-      if (ignoresInfrastructureBase(planPricingViewFor(plan, subscription.priceVariant))) {
-        continue;
-      }
-
+    for (const { subscription, items } of subscriptions) {
       try {
         const migration = await this.processSubscription({
           subscription,
-          plan,
+          items,
+          plan: subscriptionPlan(plan, subscription),
+          run,
           runDate,
           changedAt,
-          provider,
-          providerDefaults,
-          livePlanBase,
         });
 
         if (migration) {
@@ -587,25 +551,108 @@ export class ServicePlanPriceRecalcService {
       planName: plan.name,
       planUpdated,
       oldPeriodPriceNet,
-      newPeriodPriceNet,
+      newPeriodPriceNet: planUpdated
+        ? this.pricingService.calculate(plan, run.defaultBase ?? undefined).totalPrice
+        : oldPeriodPriceNet,
       migrations,
     };
   }
 
-  private async processSubscription(params: {
+  /** Dry run of {@link processPlan} with the current provider prices, also for plans without recalculation. */
+  async previewPlan(plan: ServicePlanEntity): Promise<ServicePlanPriceRecalcPreview> {
+    const currentPlanBase = this.parseNumeric(plan.basePrice);
+    const { run, subscriptions } = await this.prepareRun(plan);
+    const changes: ServicePlanPriceRecalcPreview['subscriptions'] = [];
+
+    for (const { subscription, items } of subscriptions) {
+      const quote = await this.quoteSubscription({
+        subscription,
+        items,
+        plan: subscriptionPlan(plan, subscription),
+        run,
+      });
+
+      if (quote && Math.abs(quote.periodDeltaNet) >= minBillableAmount(quote.currency)) {
+        changes.push({
+          subscriptionId: subscription.id,
+          subscriptionNumber: subscription.number,
+          currency: quote.currency,
+          oldPeriodPriceNet: quote.currentPeriodNet,
+          newPeriodPriceNet: quote.newPeriodNet,
+        });
+      }
+    }
+
+    return {
+      planId: plan.id,
+      planName: plan.name,
+      oldBasePrice: currentPlanBase ?? null,
+      newBasePrice: run.defaultBase ?? currentPlanBase ?? null,
+      oldPeriodPriceNet: this.pricingService.calculate(plan, currentPlanBase).totalPrice,
+      newPeriodPriceNet: this.pricingService.calculate(plan, run.defaultBase ?? currentPlanBase).totalPrice,
+      variants: run.variants,
+      subscriptions: changes,
+    };
+  }
+
+  /** Subscriptions the run applies to and the prices of the plan; stored when `runDate` is given. */
+  private async prepareRun(
+    plan: ServicePlanEntity,
+    runDate?: string,
+  ): Promise<{
+    run: PlanPriceRun;
+    subscriptions: Array<{ subscription: SubscriptionEntity; items: SubscriptionItemEntity[] }>;
+  }> {
+    const subscriptions: Array<{ subscription: SubscriptionEntity; items: SubscriptionItemEntity[] }> = [];
+    const inUse: PlanPriceKey[] = [];
+
+    for (const subscription of await this.subscriptionsRepository.findEligibleForPriceRecalcByPlanId(plan.id)) {
+      // Customer cloud prices never carry the provider's infrastructure price: nothing to recalculate.
+      if (ignoresInfrastructureBase(planPricingViewFor(plan, subscription.priceVariant))) {
+        continue;
+      }
+
+      const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
+
+      subscriptions.push({ subscription, items });
+      inUse.push(
+        ...items.flatMap((item) => planPriceKeyOfConfig(this.providerOf(item, plan), item.configSnapshot) ?? []),
+      );
+    }
+
+    return { run: await this.planPrices.run(plan, inUse, runDate), subscriptions };
+  }
+
+  private providerOf(item: SubscriptionItemEntity, plan: ServicePlanEntity): string | null {
+    return resolveItemProvider({
+      configSnapshot: item.configSnapshot,
+      serviceType: item.serviceType ?? plan.serviceType,
+    });
+  }
+
+  /** Current and new price of a subscription; null when its combination has no price (it keeps the current one). */
+  private async quoteSubscription(params: {
     subscription: SubscriptionEntity;
+    items: SubscriptionItemEntity[];
     plan: ServicePlanEntity;
-    runDate: string;
-    changedAt: Date;
-    provider: string;
-    providerDefaults: Record<string, string>;
-    livePlanBase: number;
-  }): Promise<PriceRecalcSubscriptionMigration | null> {
-    const { subscription, plan, runDate, changedAt, provider, providerDefaults, livePlanBase } = params;
-    const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
+    run: PlanPriceRun;
+  }): Promise<SubscriptionPriceQuote | null> {
+    const { subscription, items, plan, run } = params;
+    const currentInfraBase = await resolveSubscriptionBillingBaseOverride(items, plan, this.providerServerTypesService);
+    const currentComparableBase = currentInfraBase ?? this.parseNumeric(plan.basePrice);
+    const priced = items.find((item) => planPriceKeyOfConfig(this.providerOf(item, plan), item.configSnapshot));
+    const key = priced ? planPriceKeyOfConfig(this.providerOf(priced, plan), priced.configSnapshot) : null;
+    const provider = key?.providerId ?? run.defaultProvider;
+    const livePrice = key ? await run.priceOf(key, priced?.configSnapshot?.[DISK_SIZE_CONFIG_KEY]) : run.defaultBase;
+
+    if (livePrice == null) {
+      this.logger.warn(`Keeping the price of subscription ${subscription.id}; its server type has no price`);
+
+      return null;
+    }
+
+    const newInfraBase = provider ? this.planPrices.steady(provider, currentComparableBase, livePrice) : livePrice;
     const activeAddons = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscription.id);
-    const currentInfraBase = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
-    const newInfraBase = await this.resolveNewInfraBase(items, provider, providerDefaults, livePlanBase);
     const addonTotalNet = activeAddons.reduce((sum, addon) => sum + this.parseAddonPrice(addon), 0);
     // Amounts in the subscription currency (EUR: unchanged EUR calculation).
     const currency = normalizeCurrency(subscription.currency);
@@ -618,26 +665,55 @@ export class ServicePlanPriceRecalcService {
       currency,
     );
     const periodDeltaNet = roundCurrencyAmount(newPeriodNet - currentPeriodNet, currency);
-    const currentComparableBase = currentInfraBase ?? this.parseNumeric(plan.basePrice);
 
-    if (
-      Math.abs(periodDeltaNet) < minBillableAmount(currency) &&
-      this.sameBasePrice(currentComparableBase, newInfraBase)
-    ) {
+    return {
+      items,
+      currency,
+      newInfraBase,
+      currentPeriodNet,
+      newPeriodNet,
+      periodDeltaNet,
+      changed:
+        Math.abs(periodDeltaNet) >= minBillableAmount(currency) ||
+        !this.sameBasePrice(currentComparableBase, newInfraBase),
+    };
+  }
+
+  private async storeInfraBase(items: SubscriptionItemEntity[], basePrice: number): Promise<void> {
+    for (const item of items) {
+      await this.subscriptionItemsRepository.updateConfigSnapshot(item.id, {
+        ...(item.configSnapshot ?? {}),
+        [BILLING_BASE_PRICE_CONFIG_KEY]: basePrice,
+      });
+    }
+  }
+
+  private async processSubscription(params: {
+    subscription: SubscriptionEntity;
+    items: SubscriptionItemEntity[];
+    plan: ServicePlanEntity;
+    run: PlanPriceRun;
+    runDate: string;
+    changedAt: Date;
+  }): Promise<PriceRecalcSubscriptionMigration | null> {
+    const { subscription, items, plan, runDate, changedAt } = params;
+    const quote = await this.quoteSubscription(params);
+
+    if (!quote) {
       return null;
     }
 
-    const remainingPeriodRatio = this.resolveRemainingPeriodRatio(subscription, changedAt);
-    const elapsedPeriodRatio = Math.min(1, Math.max(0, 1 - remainingPeriodRatio));
-    const immediateAdjustmentNet = await this.resolveImmediateAdjustmentNet({
-      plan,
-      subscriptionId: subscription.id,
-      currentPeriodNet,
-      periodDeltaNet,
-      remainingPeriodRatio,
-      elapsedPeriodRatio,
-      currency,
-    });
+    const { currency, newInfraBase, currentPeriodNet, newPeriodNet, periodDeltaNet } = quote;
+
+    if (!quote.changed) {
+      // Older subscriptions carry no base price: freeze it, so bills between two runs use the same price.
+      if (items.length > 0 && items.every((item) => extractBillingBasePriceOverride(item.configSnapshot) == null)) {
+        await this.storeInfraBase(items, newInfraBase);
+      }
+
+      return null;
+    }
+
     const billingOutcome = await this.billingService.applySettlement({
       subscription,
       plan,
@@ -645,7 +721,6 @@ export class ServicePlanPriceRecalcService {
       snapshot: {
         currentPeriodNet,
         periodDeltaNet,
-        immediateAdjustmentNet,
       },
       primarySourceRef: priceRecalcPrimarySourceRef(runDate, subscription.id),
       carrySourceRef: priceRecalcCarrySourceRef(runDate, subscription.id),
@@ -657,15 +732,12 @@ export class ServicePlanPriceRecalcService {
       auditIdValue: priceRecalcPrimarySourceRef(runDate, subscription.id),
     });
 
-    for (const item of items) {
-      await this.subscriptionItemsRepository.updateConfigSnapshot(item.id, {
-        ...(item.configSnapshot ?? {}),
-        [BILLING_BASE_PRICE_CONFIG_KEY]: newInfraBase,
-      });
-    }
-
+    await this.storeInfraBase(items, newInfraBase);
     await this.subscriptionsRepository.update(subscription.id, {
       statutoryWithdrawalRestartedAt: changedAt,
+      ...(subscription.frozenPricing?.basePrice != null
+        ? { frozenPricing: { ...subscription.frozenPricing, basePrice: newInfraBase.toFixed(4) } }
+        : {}),
     });
 
     const taxContext = await this.invoiceTaxContextService.resolveForUser(subscription.userId);
@@ -704,7 +776,7 @@ export class ServicePlanPriceRecalcService {
     const { subscription, previousPlan, plan, runDate, changeId, changedAt } = params;
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
     const activeAddons = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscription.id);
-    const billingBase = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
+    const billingBase = await resolveSubscriptionBillingBaseOverride(items, plan, this.providerServerTypesService);
     const addonTotalNet = activeAddons.reduce((sum, addon) => sum + this.parseAddonPrice(addon), 0);
     // Amounts in the subscription currency: derived prices follow the EUR edit at the frozen rate; explicit prices
     // follow an edit of the explicit price in the currency (the job is also enqueued for those, with the unchanged
@@ -740,18 +812,6 @@ export class ServicePlanPriceRecalcService {
     let billingOutcome: PeriodPriceChangeBillingOutcome = 'none';
 
     if (Math.abs(periodDeltaNet) >= minBillable) {
-      const remainingPeriodRatio = this.resolveRemainingPeriodRatio(subscription, changedAt);
-      const elapsedPeriodRatio = Math.min(1, Math.max(0, 1 - remainingPeriodRatio));
-      const immediateAdjustmentNet = await this.resolveImmediateAdjustmentNet({
-        plan,
-        subscriptionId: subscription.id,
-        currentPeriodNet,
-        periodDeltaNet,
-        remainingPeriodRatio,
-        elapsedPeriodRatio,
-        currency,
-      });
-
       billingOutcome = await this.billingService.applySettlement({
         subscription,
         plan,
@@ -759,7 +819,6 @@ export class ServicePlanPriceRecalcService {
         snapshot: {
           currentPeriodNet,
           periodDeltaNet,
-          immediateAdjustmentNet,
         },
         primarySourceRef: planPriceMigratePrimarySourceRef(changeId, subscription.id),
         carrySourceRef: planPriceMigrateCarrySourceRef(changeId, subscription.id),
@@ -803,105 +862,6 @@ export class ServicePlanPriceRecalcService {
       newTotal: nextTotals.total,
       billingOutcome,
     };
-  }
-
-  private clonePlanWithPricing(plan: ServicePlanEntity, pricing: PlanCommercialPricingSnapshot): ServicePlanEntity {
-    return {
-      ...plan,
-      basePrice: pricing.basePrice ?? undefined,
-      marginPercent: pricing.marginPercent ?? undefined,
-      marginFixed: pricing.marginFixed ?? undefined,
-      taxCategory: pricing.taxCategory as TaxCategory,
-      ...(pricing.customerCloudPricingMode !== undefined
-        ? {
-            customerCloudPricingMode: pricing.customerCloudPricingMode ?? 'standard',
-            customerCloudBasePrice: pricing.customerCloudBasePrice ?? null,
-            customerCloudMarginPercent: pricing.customerCloudMarginPercent ?? null,
-            customerCloudMarginFixed: pricing.customerCloudMarginFixed ?? null,
-          }
-        : {}),
-    } as ServicePlanEntity;
-  }
-
-  private resolvePlanPricingServerType(plan: ServicePlanEntity): string | undefined {
-    const configuredServerType = plan.providerConfigDefaults?.['serverType'];
-
-    if (typeof configuredServerType === 'string' && configuredServerType.trim()) {
-      return configuredServerType.trim();
-    }
-
-    return plan.allowedServerTypes.find((value) => typeof value === 'string' && value.trim())?.trim();
-  }
-
-  private async resolveNewInfraBase(
-    items: Array<{ configSnapshot?: Record<string, unknown> }>,
-    provider: string,
-    providerDefaults: Record<string, string>,
-    livePlanBase: number,
-  ): Promise<number> {
-    for (const item of items) {
-      const serverType = item.configSnapshot?.['serverType'];
-
-      if (typeof serverType !== 'string' || !serverType.trim()) {
-        continue;
-      }
-
-      try {
-        const resolved = await resolveServerTypePriceMonthly(
-          this.providerServerTypesService,
-          provider,
-          serverType.trim(),
-          providerDefaults,
-        );
-
-        if (resolved != null) {
-          return resolved;
-        }
-      } catch (error) {
-        this.logger.warn(`Falling back to plan base for server type ${serverType}: ${(error as Error).message}`);
-      }
-    }
-
-    return livePlanBase;
-  }
-
-  private async resolveImmediateAdjustmentNet(params: {
-    plan: ServicePlanEntity;
-    subscriptionId: string;
-    currentPeriodNet: number;
-    periodDeltaNet: number;
-    remainingPeriodRatio: number;
-    elapsedPeriodRatio: number;
-    currency?: string;
-  }): Promise<number> {
-    const { plan, currentPeriodNet, periodDeltaNet, remainingPeriodRatio, elapsedPeriodRatio, currency } = params;
-
-    if (plan.billInAdvance === true) {
-      const hasUnbilledPeriodCharge = await this.openPositionsRepository.hasUnbilledPeriodChargeForSubscription(
-        params.subscriptionId,
-      );
-
-      if (hasUnbilledPeriodCharge) {
-        return roundCurrencyAmount(-periodDeltaNet * elapsedPeriodRatio, currency);
-      }
-
-      return roundCurrencyAmount(periodDeltaNet * remainingPeriodRatio, currency);
-    }
-
-    return roundCurrencyAmount(currentPeriodNet * elapsedPeriodRatio, currency);
-  }
-
-  private resolveRemainingPeriodRatio(subscription: SubscriptionEntity, now: Date): number {
-    const start = subscription.currentPeriodStart;
-    const end = subscription.currentPeriodEnd;
-
-    if (!start || !end || end.getTime() <= start.getTime()) {
-      return 0;
-    }
-
-    const ratio = (end.getTime() - now.getTime()) / (end.getTime() - start.getTime());
-
-    return Math.min(1, Math.max(0, ratio));
   }
 
   private computePeriodTotals(

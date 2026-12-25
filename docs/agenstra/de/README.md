@@ -11,7 +11,7 @@ Agenstra ist eine Full-Stack-Plattform für die Agentenverwaltung. Damit können
 - **Mehrere Agent-Manager-Instanzen verwalten** Verbinden und steuern Sie mehrere entfernte Agent-Manager-Dienste über eine einzige Konsole
 - **In Echtzeit mit KI interagieren** Kommunizieren Sie bidirektional per WebSocket mit KI-Agenten und erhalten Sie sofort Antworten
 - **Den integrierten Code-Editor nutzen** Bearbeiten Sie Dateien direkt in Agent-Containern mit dem Monaco Editor: Code in Echtzeit lesen, schreiben und verwalten
-- **Server automatisiert bereitstellen** Stellen Sie Cloud-Server (Hetzner Cloud, DigitalOcean) bereit, inklusive automatischer Installation von Docker und Agent-Manager
+- **Server automatisiert bereitstellen** Stellen Sie Cloud-Server (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) bereit, inklusive automatischer Installation von Docker und Agent-Manager
 - **Versionsverwaltung integrieren** Führen Sie alle Git-Operationen (Status, Branches, Commit, Push, Pull, Rebase) direkt in der Weboberfläche aus
 - **Container verwalten** Überwachen Sie Agent-Container, interagieren Sie mit ihnen, sehen Sie Logs ein und steuern Sie den Container-Lebenszyklus
 
@@ -48,7 +48,7 @@ Dokumentation der Funktionen:
 
 - [Client-Verwaltung](./features/client-management.md) Clients (entfernte Agent-Manager-Dienste) anlegen und verwalten
 - [Agentenverwaltung](./features/agent-management.md) Lebenszyklus und Typen von Agenten sowie Container-Verwaltung
-- [Server-Bereitstellung](./features/server-provisioning.md) Automatisierte Bereitstellung von Cloud-Servern (Hetzner, DigitalOcean)
+- [Server-Bereitstellung](./features/server-provisioning.md) Automatisierte Bereitstellung von Cloud-Servern (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 - [WebSocket-Kommunikation](./features/websocket-communication.md) Bidirektionale Weiterleitung von Events und Chat in Echtzeit
 - [Dateiverwaltung](./features/file-management.md) Dateisystemoperationen in Agent-Containern
 - [Versionsverwaltung](./features/version-control.md) Git-/VCS-Operationen (Status, Branches, Commit, Push, Pull)
@@ -153,7 +153,7 @@ Dank der Integration des Monaco Editors bearbeiten Sie Dateien direkt in Agent-C
 
 ### Automatisierte Server-Bereitstellung
 
-Stellen Sie Cloud-Server (Hetzner Cloud, DigitalOcean) bereit; Docker und Agent-Manager werden dabei automatisch installiert. Authentifizierung, Git-Repositorys und Agenteneinstellungen konfigurieren Sie direkt bei der Bereitstellung.
+Stellen Sie Cloud-Server (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) bereit; Docker und Agent-Manager werden dabei automatisch installiert. Authentifizierung, Git-Repositorys und Agenteneinstellungen konfigurieren Sie direkt bei der Bereitstellung.
 
 ### Integration der Versionsverwaltung
 

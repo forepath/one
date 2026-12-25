@@ -2,7 +2,7 @@
 
 # Customer cloud accounts
 
-Customers can run services in **their own cloud provider account** (for example their own Hetzner Cloud project) instead of the platform account. They store the credentials of each account once in the customer portal (**Cloud accounts**) and pick the account when they order a plan that allows it. Decabill then provisions, operates, monitors and removes the server with these credentials. A customer cloud account is a further level above the service type's platform provider defaults, and a customer may have several accounts per service type (one per project, for example).
+Customers can run services in **their own cloud provider account** (for example their own Hetzner project) instead of the platform account. They store the credentials of each account once in the customer portal (**Cloud accounts**) and pick the account when they order a plan that allows it. Decabill then provisions, operates, monitors and removes the server with these credentials. A customer cloud account is a further level above the service type's platform provider defaults, and a customer may have several accounts per service type (one per project, for example).
 
 ## Plans
 
@@ -14,7 +14,7 @@ The **Customer choices** card of a service plan decides whether customers may us
 | `optional`   | Customers choose platform infrastructure or one of their cloud accounts.                     |
 | `required`   | Customers must run the service in one of their cloud accounts.                               |
 
-The option needs a service type whose provider supports customer cloud accounts (`supportsCustomerCloudAccounts` on `GET /service-types/providers`; Hetzner and DigitalOcean do). The chosen account decides the provider: with provider selection on the plan, the provider follows the account; a plan pinned to one provider only accepts accounts of that provider.
+The option needs a service type whose provider supports customer cloud accounts (`supportsCustomerCloudAccounts` on `GET /service-types/providers`; all built-in providers do). The chosen account decides the provider: with provider selection on the plan, the provider follows the account; a plan pinned to one provider only accepts accounts of that provider.
 
 ## Pricing
 
@@ -41,15 +41,16 @@ Plan responses carry `customerCloudCustomerPrice` (the price in the customer's c
 | `GET /customer-cloud-accounts/choices`        | `cloud_accounts:read`  | Valid, active accounts for an order (`serviceTypeId`, names only)     |
 | `/admin/billing/customer-cloud-accounts(...)` | `cloud_accounts:admin` | Admins and managers: list per customer, verify, deactivate, choices   |
 
+- **Fields per provider**: Hetzner, DigitalOcean, Vultr and Akamai (Linode) need one token or key; AWS needs an access key ID and secret; Azure needs tenant, client and subscription ID and a client secret. Required permissions: see [Server provisioning](./server-provisioning.md#supported-providers).
 - **Credentials are write-only**: stored encrypted (AES-256-GCM), never returned; responses only say which fields are configured (`credentialsConfigured`). Admins never see or change them.
-- **Verification** on create, on rotation and on demand: the token must be accepted and allowed to create servers. Rejected, read-only or incomplete credentials are refused (400 with `code`); an unreachable provider stores the account as `unverified`. Only `valid` and active accounts can be chosen for orders.
+- **Verification** on create, on rotation and on demand: the credentials must be accepted and allowed to create servers. Rejected, read-only or incomplete credentials are refused (400 with `code`); an unreachable provider stores the account as `unverified`. Only `valid` and active accounts can be chosen for orders.
 - **Rotation** keeps running services working: the new credentials must see every running server of the account (same project), otherwise the change is refused (`project_mismatch`).
 - **Deletion** is refused while services run in the account (409); ended services lose the link. Deactivated accounts cannot be chosen for new orders.
 - At most 50 accounts per customer; writes and verifications are rate limited.
 
 ## Orders, offers and provisioning
 
-- **Orders and carts** send the chosen account as `requestedConfig.customerCloudAccountId`. The server checks it (owner, tenant, valid, active, assigned to the plan's service type, provider of the plan) and stores it on the subscription item. Plan defaults that refer to platform account resources (Hetzner `firewallId`) are removed. Customer cloud orders are never backordered: an unavailable configuration is rejected.
+- **Orders and carts** send the chosen account as `requestedConfig.customerCloudAccountId`. The server checks it (owner, tenant, valid, active, assigned to the plan's service type, provider of the plan) and stores it on the subscription item. Plan defaults that refer to platform account resources (Hetzner `firewallId`, AWS `subnetId` and `securityGroupId`, Azure `networkSecurityGroupId`) are removed. Customer cloud orders are never backordered: an unavailable configuration is rejected.
 - **Offers**: plan lines can be marked as customer cloud (`customerCloud`, forced by required plans) and carry an optional `recommendedCloudAccountId`. The customer picks the account when accepting (`cloudAccountSelections` on `POST /offers/:id/accept`; admins recording the acceptance use the same field); without a choice the recommendation applies.
 - **Strict credentials**: every provider call of the service (provisioning, power actions, suspension, metrics, updates, server type changes, add-ons, teardown) uses the account's credentials and never falls back to the platform token.
 - **Teardown** with rejected credentials is retried three times; then the subscription ends anyway and the server is left in the customer's cloud (`leftInCustomerCloudAt` on the item, event `subscription.service.left_in_customer_cloud`, email to the customer, staff to-do for 30 days).

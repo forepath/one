@@ -1004,13 +1004,13 @@ export class ClientsController {
   }
 
   /**
-   * Get all available provisioning providers.
+   * Get all provisioning providers with configured credentials.
    * @returns Array of provider information
    */
   @Get('provisioning/providers')
   @RequireScopes('clients:read')
   async getProvisioningProviders(): Promise<Array<{ type: string; displayName: string }>> {
-    return this.provisioningProviderFactory.getAllProviders().map((provider) => ({
+    return this.provisioningProviderFactory.getConfiguredProviders().map((provider) => ({
       type: provider.getType(),
       displayName: provider.getDisplayName(),
     }));
@@ -1019,20 +1019,28 @@ export class ClientsController {
   /**
    * Get available server types for a provisioning provider.
    * @param providerType - The provider type (e.g., 'hetzner')
+   * @param location - Optional location: only types offered there, at its prices
    * @returns Array of server types with specifications and pricing
    */
   @Get('provisioning/providers/:providerType/server-types')
   @RequireScopes('clients:read')
-  async getServerTypes(@Param('providerType') providerType: string) {
-    if (!this.provisioningProviderFactory.hasProvider(providerType)) {
+  async getServerTypes(@Param('providerType') providerType: string, @Query('location') location?: string) {
+    if (location && !/^[a-z0-9][a-z0-9-]{0,62}$/i.test(location)) {
+      throw new BadRequestException('location is invalid');
+    }
+
+    if (!this.provisioningProviderFactory.isProviderConfigured(providerType)) {
       throw new BadRequestException(
-        `Provider type '${providerType}' is not available. Available types: ${this.provisioningProviderFactory.getRegisteredTypes().join(', ')}`,
+        `Provider type '${providerType}' is not available. Available types: ${this.provisioningProviderFactory
+          .getConfiguredProviders()
+          .map((provider) => provider.getType())
+          .join(', ')}`,
       );
     }
 
     const provider = this.provisioningProviderFactory.getProvider(providerType);
 
-    return await provider.getServerTypes();
+    return await provider.getServerTypes(location ? { location } : undefined);
   }
 
   /**
@@ -1043,9 +1051,12 @@ export class ClientsController {
   @Get('provisioning/providers/:providerType/locations')
   @RequireScopes('clients:read')
   async getLocations(@Param('providerType') providerType: string) {
-    if (!this.provisioningProviderFactory.hasProvider(providerType)) {
+    if (!this.provisioningProviderFactory.isProviderConfigured(providerType)) {
       throw new BadRequestException(
-        `Provider type '${providerType}' is not available. Available types: ${this.provisioningProviderFactory.getRegisteredTypes().join(', ')}`,
+        `Provider type '${providerType}' is not available. Available types: ${this.provisioningProviderFactory
+          .getConfiguredProviders()
+          .map((provider) => provider.getType())
+          .join(', ')}`,
       );
     }
 

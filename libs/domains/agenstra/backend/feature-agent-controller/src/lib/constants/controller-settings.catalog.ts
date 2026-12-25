@@ -124,6 +124,14 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   // Server provisioning
   g('provisioning', 'HETZNER_API_TOKEN', 'secret'),
   g('provisioning', 'DIGITALOCEAN_API_TOKEN', 'secret'),
+  g('provisioning', 'VULTR_API_KEY', 'secret'),
+  g('provisioning', 'LINODE_API_TOKEN', 'secret'),
+  g('provisioning', 'AWS_PROVISIONING_ACCESS_KEY_ID', 'secret'),
+  g('provisioning', 'AWS_PROVISIONING_SECRET_ACCESS_KEY', 'secret'),
+  g('provisioning', 'AZURE_PROVISIONING_TENANT_ID', 'string', { maxLength: 64 }),
+  g('provisioning', 'AZURE_PROVISIONING_CLIENT_ID', 'string', { maxLength: 64 }),
+  g('provisioning', 'AZURE_PROVISIONING_CLIENT_SECRET', 'secret'),
+  g('provisioning', 'AZURE_PROVISIONING_SUBSCRIPTION_ID', 'string', { maxLength: 64 }),
 
   // Background jobs
   g('background_jobs', 'EGRESS_EVENTS_INGEST_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),

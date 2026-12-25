@@ -16,15 +16,22 @@ export interface ProvisioningProvider {
   /**
    * Get the human-readable display name for this provider.
    * This is used in UI components to show a friendly name to users.
-   * @returns The display name string (e.g., 'Hetzner Cloud', 'AWS EC2', 'Azure VM')
+   * @returns The display name string (e.g., 'Hetzner', 'AWS', 'Azure')
    */
   getDisplayName(): string;
 
   /**
+   * Whether the provider has the credentials it needs. Providers without credentials are not offered for new servers.
+   * Optional so external providers keep compiling: missing means configured.
+   */
+  isConfigured?(): boolean;
+
+  /**
    * Get available server types from the provider.
+   * @param query - Optional location: only types offered there, at its prices
    * @returns Array of server types with their specifications and pricing
    */
-  getServerTypes(): Promise<ServerType[]>;
+  getServerTypes(query?: ServerTypeQuery): Promise<ServerType[]>;
 
   /**
    * Get available geography options (locations/regions) with human-readable labels.
@@ -52,6 +59,10 @@ export interface ProvisioningProvider {
    * @returns Server information including status, IP address, etc.
    */
   getServerInfo(serverId: string): Promise<ServerInfo>;
+}
+
+export interface ServerTypeQuery {
+  location?: string;
 }
 
 /**
@@ -84,14 +95,19 @@ export interface ServerType {
   disk: number;
 
   /**
-   * Price per month in EUR (or provider's currency)
+   * Price per month in `currency`
    */
   priceMonthly?: number;
 
   /**
-   * Price per hour in EUR (or provider's currency)
+   * Price per hour in `currency`
    */
   priceHourly?: number;
+
+  /**
+   * ISO 4217 currency of the prices (missing: EUR)
+   */
+  currency?: string;
 
   /**
    * Additional description or notes

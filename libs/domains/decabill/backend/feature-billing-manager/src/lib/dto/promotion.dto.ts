@@ -228,6 +228,7 @@ export class InvoicePromotionApplicationDraft {
   redemptionId!: string;
   amountAppliedNet!: number;
   periodsConsumed!: number;
+  previousCoveredUntil?: Date | null;
   description!: string;
   taxCategory?: import('../constants/tax-category.constants').TaxCategory;
 }

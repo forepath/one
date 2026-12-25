@@ -742,12 +742,16 @@ export class AccountingPostingService implements AccountingPostingPort {
 
       case SettlementType.WRITE_OFF:
 
+      case SettlementType.WRITE_OFF_REVERSAL:
+
       case SettlementType.DISCOUNT: {
-        const role = settlement.type === SettlementType.WRITE_OFF ? R.BAD_DEBT : R.CASH_DISCOUNTS_GRANTED;
+        const role = settlement.type === SettlementType.DISCOUNT ? R.CASH_DISCOUNTS_GRANTED : R.BAD_DEBT;
         const target = await this.role(manager, chartId, role);
         const lines = await manager.getRepository(InvoiceLineItemEntity).find({ where: { invoiceId: invoice.id } });
         const groups = await this.outputGroups(manager, chartId, invoice, lines);
         const total = Number(invoice.totalGross);
+        // A reversal books the same lines the other way round.
+        const sign = settlement.type === SettlementType.WRITE_OFF_REVERSAL ? -1 : 1;
         const amountF = invoiceConv(amount);
         // VAT correction (§ 17 UStG) proportional to the invoice's tax groups.
         const weights = groups.map((g) => g.net + g.tax);
@@ -758,13 +762,13 @@ export class AccountingPostingService implements AccountingPostingPort {
           const share = group.net + group.tax !== 0 ? group.tax / (group.net + group.tax) : 0;
           const tax = Math.round(gross * share * 100) / 100;
 
-          builder.add(target, gross - tax, {
+          builder.add(target, sign * (gross - tax), {
             ...this.taxLineExtra(invoice, group.taxCode, group.rate, 'base'),
             tenantId,
           });
 
           if (group.taxCode.accountId && toCents(tax) !== 0) {
-            builder.add(group.taxCode.accountId, tax, {
+            builder.add(group.taxCode.accountId, sign * tax, {
               ...this.taxLineExtra(invoice, group.taxCode, group.rate, 'tax'),
               tenantId,
             });
@@ -772,12 +776,16 @@ export class AccountingPostingService implements AccountingPostingPort {
         });
 
         if (groups.length === 0) {
-          builder.add(target, amountF, { tenantId });
+          builder.add(target, sign * amountF, { tenantId });
         }
 
-        builder.add(receivables, -amountF, arExtra);
+        builder.add(receivables, -sign * amountF, arExtra);
         description = this.text(
-          settlement.type === SettlementType.WRITE_OFF ? 'booking.writeOff' : 'booking.cashDiscount',
+          settlement.type === SettlementType.WRITE_OFF
+            ? 'booking.writeOff'
+            : settlement.type === SettlementType.WRITE_OFF_REVERSAL
+              ? 'booking.writeOffReversed'
+              : 'booking.cashDiscount',
           {
             number: invoice.invoiceNumber,
           },

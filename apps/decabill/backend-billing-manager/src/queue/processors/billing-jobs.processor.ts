@@ -6,10 +6,12 @@ import {
   AdminBillNowService,
   ArticleOrdersService,
   BackorderRetryJobHandler,
+  BillingSettingsService,
   BillingTenantService,
   ScriptDeliveryService,
   AddonMetricsCollectorService,
   NodeAgentMaintenanceJobHandler,
+  ServerTeardownService,
   CostCenterAllocationService,
   VehicleRemindersService,
   CostCenterLedgerService,
@@ -77,6 +79,21 @@ import {
 
 type TenantScopedPayload = BillingJobTenantPayload;
 
+/**
+ * Jobs that call a cloud provider. They run in other processes than the console's API, which re-read settings only every
+ * 30 seconds: without a fresh read, an order right after saving credentials would fail for missing credentials.
+ */
+const PROVIDER_JOBS: ReadonlySet<string> = new Set([
+  BillingJobName.SUBSCRIPTION_PROVISIONING_UNIT,
+  BillingJobName.SUBSCRIPTION_CONFIG_CHANGE_UNIT,
+  BillingJobName.SUBSCRIPTION_EXPIRATION_UNIT,
+  BillingJobName.SUBSCRIPTION_WITHDRAWAL_UNIT,
+  BillingJobName.SUBSCRIPTION_INSTANT_CANCEL_UNIT,
+  BillingJobName.BACKORDER_RETRY_UNIT,
+  BillingJobName.PRICE_RECALC_UNIT,
+  BillingJobName.SERVER_TEARDOWN_RETRY_COORDINATOR,
+]);
+
 @Processor(BILLING_QUEUE_NAME, { concurrency: parseInt(process.env.QUEUE_WORKER_CONCURRENCY ?? '5', 10) })
 export class BillingJobsProcessor extends WorkerHost {
   private readonly logger = new Logger(BillingJobsProcessor.name);
@@ -129,11 +146,17 @@ export class BillingJobsProcessor extends WorkerHost {
     @Optional() private readonly scriptDelivery?: ScriptDeliveryService,
     @Optional() private readonly addonMetricsCollector?: AddonMetricsCollectorService,
     @Optional() private readonly nodeAgentMaintenance?: NodeAgentMaintenanceJobHandler,
+    @Optional() private readonly serverTeardown?: ServerTeardownService,
+    @Optional() private readonly settings?: BillingSettingsService,
   ) {
     super();
   }
 
   async process(job: Job): Promise<void> {
+    if (PROVIDER_JOBS.has(job.name)) {
+      await this.settings?.refresh();
+    }
+
     switch (job.name) {
       case WEBHOOK_DELIVER_JOB_NAME:
         await this.runWebhookDeliver(job);
@@ -164,6 +187,9 @@ export class BillingJobsProcessor extends WorkerHost {
         break;
       case BillingJobName.ADDON_METRICS_COLLECT_COORDINATOR:
         await this.addonMetricsCollector?.run();
+        break;
+      case BillingJobName.SERVER_TEARDOWN_RETRY_COORDINATOR:
+        await this.serverTeardown?.retryDue();
         break;
       case BillingJobName.NODE_AGENT_MAINTENANCE_COORDINATOR:
         await this.nodeAgentMaintenance?.run();

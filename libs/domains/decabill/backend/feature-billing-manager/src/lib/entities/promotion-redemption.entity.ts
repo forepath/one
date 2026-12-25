@@ -76,6 +76,10 @@ export class PromotionRedemptionEntity {
   @Column({ type: 'int', nullable: true, name: 'remaining_billing_periods' })
   remainingBillingPeriods?: number;
 
+  /** End of the last billing period the promotion counted: the rest of it is covered when it is charged separately. */
+  @Column({ type: 'timestamp', nullable: true, name: 'covered_until' })
+  coveredUntil?: Date | null;
+
   /** Currency the redemption was redeemed in (fixed amounts and `remainingAmountNet` are in it; default EUR). */
   @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
   currency!: string;

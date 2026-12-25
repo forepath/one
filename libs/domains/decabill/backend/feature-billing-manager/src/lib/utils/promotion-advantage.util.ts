@@ -1,3 +1,4 @@
+import { currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException } from '@nestjs/common';
 
 import {
@@ -367,11 +368,12 @@ function formatPercent(percent: number): string {
  *
  * @param opts.fixedAmountNet fixed amount in the order currency (default: the EUR amount of the promotion).
  * @param opts.maxDiscountNet percentage cap in the order currency (default: none).
+ * @param opts.currency currency of the lines: discounts are whole minor units of it (default: EUR, cents).
  */
 export function estimateArticleDiscounts(
   promotion: Pick<PromotionEntity, 'advantageType' | 'advantageConfig'>,
   lines: Array<{ key: string; net: number }>,
-  opts: { fixedAmountNet?: number; maxDiscountNet?: number | null } = {},
+  opts: { fixedAmountNet?: number; maxDiscountNet?: number | null; currency?: string } = {},
 ): Map<string, number> {
   const result = new Map<string, number>(lines.map((line) => [line.key, 0]));
   const positive = lines.filter((line) => Number(line.net) > 0);
@@ -404,7 +406,7 @@ export function estimateArticleDiscounts(
     return result;
   }
 
-  for (const [key, discount] of allocateCents(raw)) {
+  for (const [key, discount] of allocateMinorUnits(raw, 10 ** currencyMinorUnits(normalizeCurrency(opts.currency)))) {
     result.set(key, discount);
   }
 
@@ -465,11 +467,14 @@ export function estimatePlanFirstPeriodDiscount(
  * Rounds per-line discounts to cents so that they add up to the rounded total (largest remainder), never more than a
  * line's net amount.
  */
-function allocateCents(lines: Array<{ key: string; net: number; discount: number }>): Map<string, number> {
-  const totalCents = Math.round(lines.reduce((sum, line) => sum + line.discount, 0) * 100);
+function allocateMinorUnits(
+  lines: Array<{ key: string; net: number; discount: number }>,
+  factor: number,
+): Map<string, number> {
+  const totalCents = Math.round(lines.reduce((sum, line) => sum + line.discount, 0) * factor);
   const entries = lines.map((line) => {
-    const exactCents = line.discount * 100;
-    const maxCents = Math.floor(line.net * 100 + 1e-6);
+    const exactCents = line.discount * factor;
+    const maxCents = Math.floor(line.net * factor + 1e-6);
     const cents = Math.min(Math.floor(exactCents + 1e-9), maxCents);
 
     return { key: line.key, cents, maxCents, remainder: exactCents - Math.floor(exactCents + 1e-9) };
@@ -487,5 +492,5 @@ function allocateCents(lines: Array<{ key: string; net: number; discount: number
     }
   }
 
-  return new Map(entries.map((entry) => [entry.key, entry.cents / 100]));
+  return new Map(entries.map((entry) => [entry.key, entry.cents / factor]));
 }

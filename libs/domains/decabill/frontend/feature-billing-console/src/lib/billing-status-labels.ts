@@ -173,6 +173,8 @@ export function getInvoiceSettlementTypeLabel(type: string | null | undefined): 
       return $localize`:@@featureBilling-settlementRefund:Refund`;
     case 'write_off':
       return $localize`:@@featureBilling-settlementWriteOff:Write-off`;
+    case 'write_off_reversal':
+      return $localize`:@@featureBilling-settlementWriteOffReversal:Write-off taken back`;
     case 'discount':
       return $localize`:@@featureBilling-settlementDiscount:Cash discount`;
     case 'credit_transfer_in':

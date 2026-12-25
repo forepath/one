@@ -34,6 +34,7 @@ import {
   cartLineTitle,
   cartPromotionText,
   cartPlanConfigFacts,
+  cartFirstPeriodLabel,
   cartRecurringDueLabel,
   cartRecurringGroups,
   cartTotalDueNowLabel,
@@ -130,6 +131,10 @@ export class CartPanelComponent {
   }
 
   /** "Monthly (net)", ... for plan lines with a recurring price (shown with `recurringNet`). */
+  protected firstPeriodLabel(item: CartItem): string | null {
+    return cartFirstPeriodLabel(item);
+  }
+
   protected recurringDueLabel(item: CartItem): string | null {
     return cartRecurringDueLabel(item);
   }

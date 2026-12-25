@@ -23,7 +23,7 @@ Dieses Dokument beschreibt die wichtigsten Laufzeitkomponenten von Decabill, ihr
 - TypeORM-Entitäten und -Migrationen (Abrechnungstabellen plus Identity-Migrationen, die beim Start mitgeliefert werden)
 - BullMQ-Queue **`billing`** mit Koordinator- und Einzel-Jobs (siehe Job-Registry in der App)
 - Erstellung von Stripe-Checkout-Sessions und Verarbeitung am Webhook-Endpunkt
-- Provider-Integrationen (Hetzner Cloud, DigitalOcean) für Verfügbarkeitsprüfungen und Bereitstellung
+- Provider-Integrationen (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) für Verfügbarkeitsprüfungen und Bereitstellung
 - Erzeugung von Rechnungs-PDFs (HTML-Vorlage im ZUGFeRD-Stil) und Ablage im Dateisystem
 - Optionale Plugins für dynamische Zahlungsanbieter und Metadaten der Abrechnungsoberfläche
 
@@ -163,8 +163,12 @@ Ersetzen Sie Mailhog in echten Bereitstellungen durch die SMTP-Einstellungen fü
 
 Integrierte Provider für die Bereitstellung:
 
-- **Hetzner Cloud** (`HETZNER_API_TOKEN`)
+- **Hetzner** (`HETZNER_API_TOKEN`)
 - **DigitalOcean** (`DIGITALOCEAN_API_TOKEN`)
+- **Vultr** (`VULTR_API_KEY`)
+- **Akamai (Linode)** (`LINODE_API_TOKEN`)
+- **AWS** (`AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY`)
+- **Azure** (`AZURE_PROVISIONING_*`)
 
 Sie dienen für Verfügbarkeitsprüfungen, die Erstellung von Servern und Snapshots der Serverinformationen von Abonnementpositionen. Hostnamen von Services entstehen über die DNS-Provider-Schicht (`DnsProvider` / `DnsProviderFactory`, eingebaut Cloudflare, weitere über `DYNAMIC_DNS_PROVIDERS`) in der Hostnamen-Zone des Mandanten; siehe **[DNS Manager](../features/dns-manager.md)**. Bereitgestellte Stacks können Docker-Compose-Pakete enthalten, die per cloud-init bereitgestellt werden. Siehe **[Server-Bereitstellung](../features/server-provisioning.md)**.
 

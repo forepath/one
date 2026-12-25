@@ -81,6 +81,22 @@ export class SubscriptionItemEntity {
   @Column({ type: 'int', name: 'customer_cloud_teardown_attempts', default: 0 })
   customerCloudTeardownAttempts!: number;
 
+  /** Failed deletions of the server on the platform's provider account after the service ended (0: none). */
+  @Column({ type: 'int', name: 'teardown_attempts', default: 0 })
+  teardownAttempts!: number;
+
+  /** First failed deletion; null when none failed or the server is gone. */
+  @Column({ type: 'timestamptz', nullable: true, name: 'teardown_failed_at' })
+  teardownFailedAt?: Date | null;
+
+  /** When the retry job tries the deletion again (null: not scheduled). */
+  @Column({ type: 'timestamptz', nullable: true, name: 'teardown_next_at' })
+  teardownNextAt?: Date | null;
+
+  /** The provider's error of the last failed deletion; admins only. */
+  @Column({ type: 'text', nullable: true, name: 'teardown_last_error' })
+  teardownLastError?: string | null;
+
   /** Single-level subdomain for DNS (e.g. awesome-armadillo-abc12) used for hostname.baseDomain */
   @Column({ type: 'varchar', length: 128, nullable: true, name: 'hostname' })
   hostname?: string;

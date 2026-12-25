@@ -172,8 +172,15 @@ Outbound requests to admin-configured integrations (CI/CD deployment connections
 
 ### Server Provisioning
 
-- `HETZNER_API_TOKEN` - Hetzner Cloud API token (for server provisioning)
+- `HETZNER_API_TOKEN` - Hetzner API token (for server provisioning)
 - `DIGITALOCEAN_API_TOKEN` - DigitalOcean API token (for server provisioning)
+- `VULTR_API_KEY` - Vultr API key (for server provisioning)
+- `LINODE_API_TOKEN` - Akamai (Linode) API token (for server provisioning)
+- `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS access key (for server provisioning)
+- `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - Azure app registration and subscription (for server provisioning)
+
+A provider is only offered while all of its values are set. Required permissions: see [Server provisioning](../features/server-provisioning.md#supported-providers).
+
 - `ENCRYPTION_KEY` - Encryption key for sensitive data (Atlassian tokens, webhook auth/signing secrets), base64-encoded 32 bytes. **Required** unless `NODE_ENV` is `development` / `test` (the process exits at startup otherwise; only development / test fall back to a fixed development key). A stored value that cannot be decrypted (wrong key) now fails the read instead of reading as empty, so a key mistake can no longer wipe encrypted JSON settings on the next save.
 
 ### Atlassian import (external)

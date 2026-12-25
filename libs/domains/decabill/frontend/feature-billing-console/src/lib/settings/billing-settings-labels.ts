@@ -783,11 +783,43 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     },
     HETZNER_API_TOKEN: {
       title: $localize`:@@featureBillingSettings-title-HETZNER_API_TOKEN:Hetzner API token`,
-      description: $localize`:@@featureBillingSettings-description-HETZNER_API_TOKEN:Default Hetzner Cloud token for server provisioning.`,
+      description: $localize`:@@featureBillingSettings-description-HETZNER_API_TOKEN:Default Hetzner token for server provisioning.`,
     },
     DIGITALOCEAN_API_TOKEN: {
       title: $localize`:@@featureBillingSettings-title-DIGITALOCEAN_API_TOKEN:DigitalOcean API token`,
       description: $localize`:@@featureBillingSettings-description-DIGITALOCEAN_API_TOKEN:Default DigitalOcean token for server provisioning.`,
+    },
+    VULTR_API_KEY: {
+      title: $localize`:@@featureBillingSettings-title-VULTR_API_KEY:Vultr API key`,
+      description: $localize`:@@featureBillingSettings-description-VULTR_API_KEY:Default Vultr key for server provisioning.`,
+    },
+    LINODE_API_TOKEN: {
+      title: $localize`:@@featureBillingSettings-title-LINODE_API_TOKEN:Akamai (Linode) API token`,
+      description: $localize`:@@featureBillingSettings-description-LINODE_API_TOKEN:Default Linode token for server provisioning.`,
+    },
+    AWS_PROVISIONING_ACCESS_KEY_ID: {
+      title: $localize`:@@featureBillingSettings-title-AWS_PROVISIONING_ACCESS_KEY_ID:AWS access key ID`,
+      description: $localize`:@@featureBillingSettings-description-AWS_PROVISIONING_ACCESS_KEY_ID:Access key of the default AWS account for server provisioning.`,
+    },
+    AWS_PROVISIONING_SECRET_ACCESS_KEY: {
+      title: $localize`:@@featureBillingSettings-title-AWS_PROVISIONING_SECRET_ACCESS_KEY:AWS secret access key`,
+      description: $localize`:@@featureBillingSettings-description-AWS_PROVISIONING_SECRET_ACCESS_KEY:Secret of the access key.`,
+    },
+    AZURE_PROVISIONING_TENANT_ID: {
+      title: $localize`:@@featureBillingSettings-title-AZURE_PROVISIONING_TENANT_ID:Azure tenant ID`,
+      description: $localize`:@@featureBillingSettings-description-AZURE_PROVISIONING_TENANT_ID:Directory of the default Azure app registration for server provisioning.`,
+    },
+    AZURE_PROVISIONING_CLIENT_ID: {
+      title: $localize`:@@featureBillingSettings-title-AZURE_PROVISIONING_CLIENT_ID:Azure client ID`,
+      description: $localize`:@@featureBillingSettings-description-AZURE_PROVISIONING_CLIENT_ID:Application ID of the app registration.`,
+    },
+    AZURE_PROVISIONING_CLIENT_SECRET: {
+      title: $localize`:@@featureBillingSettings-title-AZURE_PROVISIONING_CLIENT_SECRET:Azure client secret`,
+      description: $localize`:@@featureBillingSettings-description-AZURE_PROVISIONING_CLIENT_SECRET:Client secret of the app registration.`,
+    },
+    AZURE_PROVISIONING_SUBSCRIPTION_ID: {
+      title: $localize`:@@featureBillingSettings-title-AZURE_PROVISIONING_SUBSCRIPTION_ID:Azure subscription ID`,
+      description: $localize`:@@featureBillingSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID:Subscription the servers are created in.`,
     },
     BILLING_DEFAULT_DNS_PROVIDER: {
       title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_DNS_PROVIDER:Default DNS provider`,
@@ -960,6 +992,10 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:Script cleanup: interval`,
       description: $localize`:@@featureBillingSettings-description-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:How often expired scripts are removed (e.g. 300000 or 5m).`,
+    },
+    SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL: {
+      title: $localize`:@@featureBillingSettings-title-SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL:Server deletion retries: interval`,
+      description: $localize`:@@featureBillingSettings-description-SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL:How often due retries of failed server deletions run (e.g. 60000 or 1m).`,
     },
     NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL:Node agents: maintenance interval`,

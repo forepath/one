@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
 import { ProviderDetailDto } from '../dto/provider-detail.dto';
+import { registerProviderProvisioningDefaults } from '../utils/provider-defaults.utils';
+import { registerProviderEnvDefaultFields } from '../utils/provider-env-defaults.utils';
+import { getGeographyEnumFromSchema } from '../utils/provider-location.utils';
 
 /**
  * Registry of billing/provisioning providers.
@@ -16,6 +19,12 @@ export class ProviderRegistryService {
    * Register a provider. Overwrites if id already exists.
    */
   register(detail: ProviderDetailDto): void {
+    registerProviderEnvDefaultFields(detail.id, detail.envDefaultFields);
+    registerProviderProvisioningDefaults(detail.id, {
+      region: detail.defaultRegion,
+      serverType: detail.defaultServerType,
+      regions: getGeographyEnumFromSchema(detail.configSchema) ?? undefined,
+    });
     this.providers.set(detail.id, {
       ...detail,
       // Fail closed: dynamic metadata plugins must opt in explicitly.

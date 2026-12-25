@@ -1,210 +1,158 @@
-import { BillingScheduleService } from './billing-schedule.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 
 describe('SubscriptionChargePeriodService', () => {
-  const billingScheduleService = new BillingScheduleService();
-
-  it('returns null when bill until is not after subscription start', async () => {
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
-      { findBySubscription: jest.fn() } as never,
-      billingScheduleService,
-    );
-    const subscription = {
-      id: 'sub-1',
-      createdAt: new Date('2026-02-01T00:00:00Z'),
-      currentPeriodStart: new Date('2026-02-01T00:00:00Z'),
-    } as never;
-    const plan = { billingIntervalType: 'day', billInAdvance: false, billingIntervalValue: 1 } as never;
-    const result = await service.resolveChargePeriod(subscription, plan, 30, new Date('2026-02-01T00:00:00Z'));
-
-    expect(result).toBeNull();
-  });
-
-  it('bills closed arrear period after schedule was rolled forward', async () => {
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
-      { findBySubscription: jest.fn().mockResolvedValue([]) } as never,
-      billingScheduleService,
-    );
-    const createdAt = new Date('2026-01-01T00:00:00Z');
-    const billUntil = new Date('2026-02-01T00:00:00Z');
-    const subscription = {
-      id: 'sub-1',
-      createdAt,
-      // Schedule already advanced by the billing job before invoice creation.
-      currentPeriodStart: new Date('2026-02-01T00:00:05Z'),
-      currentPeriodEnd: new Date('2026-03-01T00:00:00Z'),
-    } as never;
-    const plan = {
-      billingIntervalType: 'day',
-      billInAdvance: false,
-      autoRecalculatePriceDaily: false,
-      billingIntervalValue: 1,
-    } as never;
-    const result = await service.resolveChargePeriod(subscription, plan, 31, billUntil);
-
-    expect(result).toEqual(
-      expect.objectContaining({
-        periodStart: createdAt,
-        periodEnd: billUntil,
-        meterPeriodStart: createdAt,
-      }),
-    );
-    expect(result?.baseAmount).toBeGreaterThan(0);
-  });
-
-  it('uses schedule-aligned meterPeriodStart when prior invoice lags the period boundary', async () => {
-    const lastInvoiceAt = new Date('2026-02-01T00:05:00Z');
-    const billUntil = new Date('2026-03-01T00:00:00Z');
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue({ createdAt: lastInvoiceAt }) } as never,
-      { findBySubscription: jest.fn().mockResolvedValue([]) } as never,
-      billingScheduleService,
-    );
-    const subscription = {
-      id: 'sub-1',
-      createdAt: new Date('2026-01-01T00:00:00Z'),
-      currentPeriodStart: billUntil,
-      currentPeriodEnd: new Date('2026-04-01T00:00:00Z'),
-    } as never;
-    const plan = {
-      billingIntervalType: 'month',
-      billInAdvance: false,
-      autoRecalculatePriceDaily: false,
-      billingIntervalValue: 1,
-      billingDayOfMonth: 1,
-    } as never;
-    const result = await service.resolveChargePeriod(subscription, plan, 30, billUntil);
-
-    expect(result?.periodStart).toEqual(lastInvoiceAt);
-    expect(result?.periodEnd).toEqual(billUntil);
-    expect(result?.meterPeriodStart).toEqual(new Date('2026-02-01T00:00:00Z'));
-  });
-
-  it('uses currentPeriodStart for meters when createInvoice lags after schedule start', async () => {
-    const lastInvoiceAt = new Date('2026-02-01T00:05:00Z');
-    const currentPeriodStart = new Date('2026-02-01T00:00:00Z');
-    const billUntil = new Date('2026-02-15T00:00:00Z');
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue({ createdAt: lastInvoiceAt }) } as never,
-      { findBySubscription: jest.fn().mockResolvedValue([]) } as never,
-      billingScheduleService,
-    );
-    const subscription = {
-      id: 'sub-1',
-      createdAt: new Date('2026-01-01T00:00:00Z'),
-      currentPeriodStart,
-      currentPeriodEnd: new Date('2026-03-01T00:00:00Z'),
-    } as never;
-    const plan = {
-      billingIntervalType: 'month',
-      billInAdvance: false,
-      autoRecalculatePriceDaily: false,
-      billingIntervalValue: 1,
-      billingDayOfMonth: 1,
-    } as never;
-    const result = await service.resolveChargePeriod(subscription, plan, 30, billUntil);
-
-    expect(result?.periodStart).toEqual(lastInvoiceAt);
-    expect(result?.meterPeriodStart).toEqual(currentPeriodStart);
-  });
-
-  it('returns full period when no prior invoice exists', async () => {
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
-      { findBySubscription: jest.fn().mockResolvedValue([]) } as never,
-      billingScheduleService,
-    );
-    const periodStart = new Date('2026-01-01T00:00:00Z');
-    const billUntil = new Date('2026-02-01T00:00:00Z');
-    const subscription = {
-      id: 'sub-1',
-      createdAt: periodStart,
-      currentPeriodStart: periodStart,
-    } as never;
-    const plan = { billingIntervalType: 'day', billInAdvance: false, billingIntervalValue: 1 } as never;
-    const result = await service.resolveChargePeriod(subscription, plan, 31, billUntil);
-
-    expect(result).toEqual(
-      expect.objectContaining({
-        periodStart,
-        periodEnd: billUntil,
-        meterPeriodStart: periodStart,
-      }),
-    );
-    expect(result?.baseAmount).toBeGreaterThan(0);
-  });
-
-  it('returns null for unprovisioned withdrawn subscription', async () => {
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
+  const at = (day: string) => new Date(`${day}T10:00:00`);
+  const setup = (
+    state: { chargedUntil?: string; billed?: boolean; invoice?: boolean; items?: unknown[]; waiting?: unknown[] } = {},
+  ) =>
+    new SubscriptionChargePeriodService(
+      { findLatestBySubscription: jest.fn().mockResolvedValue(state.invoice ? { id: 'inv-1' } : null) } as never,
+      { findBySubscription: jest.fn().mockResolvedValue(state.items ?? []) } as never,
       {
-        findBySubscription: jest
-          .fn()
-          .mockResolvedValue([{ provisioningStatus: 'pending', createdAt: new Date('2026-01-01T00:00:00Z') }]),
+        findChargedUntil: jest.fn().mockResolvedValue(state.chargedUntil ? at(state.chargedUntil) : null),
+        hasBilledPeriodCharge: jest.fn().mockResolvedValue(state.billed === true),
+        findUnbilledPeriodCharges: jest.fn().mockResolvedValue(state.waiting ?? []),
       } as never,
-      billingScheduleService,
     );
-    const subscription = {
+  const plan = (billInAdvance: boolean, billingIntervalType = 'month') =>
+    ({ billingIntervalType, billingIntervalValue: 1, billInAdvance }) as never;
+  const subscription = (extra = {}) =>
+    ({
       id: 'sub-1',
-      createdAt: new Date('2026-01-01T00:00:00Z'),
-      currentPeriodStart: new Date('2026-01-01T00:00:00Z'),
-      withdrawnAt: new Date('2026-01-05T00:00:00Z'),
-    } as never;
-    const plan = { billingIntervalType: 'day', billInAdvance: false, billingIntervalValue: 1 } as never;
-    const result = await service.resolveChargePeriod(subscription, plan, 30, new Date('2026-01-05T00:00:00Z'));
+      createdAt: at('2026-12-25'),
+      currentPeriodStart: at('2027-01-01'),
+      currentPeriodEnd: at('2027-02-01'),
+      ...extra,
+    }) as never;
 
-    expect(result).toBeNull();
+  it('starts where the last charge ended, else with the subscription', async () => {
+    expect(await setup({ chargedUntil: '2027-01-01' }).nextChargeStart(subscription())).toEqual(at('2027-01-01'));
+    expect(await setup().nextChargeStart(subscription())).toEqual(at('2026-12-25'));
+    expect(await setup().nextChargeStart(subscription({ confirmationDecidedAt: at('2027-01-05') }))).toEqual(
+      at('2027-01-05'),
+    );
   });
 
-  it('caps effective until at cancel effective date', async () => {
-    const lastInvoiceAt = new Date('2026-01-01T00:00:00Z');
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue({ createdAt: lastInvoiceAt }) } as never,
-      { findBySubscription: jest.fn().mockResolvedValue([]) } as never,
-      billingScheduleService,
+  it('charges exactly the given time', async () => {
+    const charge = await setup().resolveChargePeriod(
+      subscription(),
+      plan(false),
+      31,
+      { from: at('2026-12-25'), until: at('2027-02-01') },
+      at('2027-02-15'),
     );
-    const subscription = {
-      id: 'sub-1',
-      createdAt: new Date('2025-12-01T00:00:00Z'),
-      currentPeriodStart: new Date('2026-01-01T00:00:00Z'),
-      cancelEffectiveAt: new Date('2026-01-10T00:00:00Z'),
-    } as never;
-    const plan = { billingIntervalType: 'day', billInAdvance: false, billingIntervalValue: 1 } as never;
-    const result = await service.resolveChargePeriod(subscription, plan, 10, new Date('2026-01-20T00:00:00Z'));
 
-    expect(result?.periodEnd).toEqual(new Date('2026-01-10T00:00:00Z'));
-    expect(result?.baseAmount).toBe(90);
+    expect(charge?.baseAmount).toBeCloseTo(38, 5);
+    expect(charge?.periods).toHaveLength(2);
+    expect(charge?.periodStart).toEqual(at('2026-12-25'));
+    expect(charge?.periodEnd).toEqual(at('2027-02-01'));
+  });
+
+  it('never charges before the subscription started or after it ended', async () => {
+    const charge = await setup().resolveChargePeriod(
+      subscription({ cancelEffectiveAt: at('2027-01-11') }),
+      plan(true),
+      31,
+      { from: at('2026-12-01'), until: at('2027-02-01') },
+      at('2027-02-15'),
+    );
+
+    expect(charge?.baseAmount).toBeCloseTo(17, 5);
+    // Printed on the invoice.
+    expect(charge?.periodStart).toEqual(at('2026-12-25'));
+    expect(charge?.periodEnd).toEqual(at('2027-01-11'));
+  });
+
+  it('charges coming time only in advance', async () => {
+    const span = { from: at('2027-01-01'), until: at('2027-02-01') };
+
+    expect(
+      (await setup().resolveChargePeriod(subscription(), plan(true), 31, span, at('2027-01-11')))?.baseAmount,
+    ).toBe(31);
+    expect(
+      (await setup().resolveChargePeriod(subscription(), plan(false), 31, span, at('2027-01-11')))?.baseAmount,
+    ).toBeCloseTo(10, 5);
+  });
+
+  it('charges nothing without time', async () => {
+    expect(
+      await setup({ chargedUntil: '2027-02-01' }).resolveChargePeriod(
+        subscription(),
+        plan(false),
+        31,
+        { until: at('2027-02-01') },
+        at('2027-02-15'),
+      ),
+    ).toBeNull();
+  });
+
+  it('withdrawn: only from the delivery on, nothing without one', async () => {
+    const withdrawn = subscription({ withdrawnAt: at('2027-01-11') });
+    const span = { from: at('2027-01-01'), until: at('2027-01-11') };
+    const delivered = [{ provisioningStatus: 'active', createdAt: at('2027-01-06'), provisionedAt: at('2027-01-06') }];
+
+    expect(
+      (await setup({ items: delivered }).resolveChargePeriod(withdrawn, plan(false), 31, span, at('2027-01-15')))
+        ?.baseAmount,
+    ).toBeCloseTo(5, 5);
+    expect(
+      await setup({ items: [{ provisioningStatus: 'pending' }] }).resolveChargePeriod(
+        withdrawn,
+        plan(false),
+        31,
+        span,
+        at('2027-01-15'),
+      ),
+    ).toBeNull();
   });
 
   it('charges one-time plans in full exactly once', async () => {
-    const latest = jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 'inv-1' });
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: latest } as never,
-      { findBySubscription: jest.fn().mockResolvedValue([]) } as never,
-      billingScheduleService,
-    );
-    const createdAt = new Date('2026-02-01T00:00:00Z');
-    const subscription = { id: 'sub-1', createdAt, currentPeriodStart: createdAt } as never;
-    const plan = { billingIntervalType: 'once', billInAdvance: true, billingIntervalValue: 1 } as never;
-    const now = new Date('2026-02-01T00:00:00Z');
+    const once = plan(true, 'once');
+    const span = { until: at('2026-12-25') };
 
-    await expect(service.resolveChargePeriod(subscription, plan, 499, now, now)).resolves.toEqual(
-      expect.objectContaining({ baseAmount: 499, periodStart: createdAt }),
-    );
-    await expect(service.resolveChargePeriod(subscription, plan, 499, now, now)).resolves.toBeNull();
+    expect((await setup().resolveChargePeriod(subscription(), once, 499, span))?.baseAmount).toBe(499);
+    expect(await setup({ billed: true }).resolveChargePeriod(subscription(), once, 499, span)).toBeNull();
+    expect(await setup({ invoice: true }).resolveChargePeriod(subscription(), once, 499, span)).toBeNull();
+    expect(
+      await setup({ items: [{ provisioningStatus: 'pending' }] }).resolveChargePeriod(
+        subscription({ withdrawnAt: at('2026-12-26') }),
+        once,
+        499,
+        span,
+      ),
+    ).toBeNull();
   });
 
-  it('charges nothing for a one-time plan withdrawn before provisioning', async () => {
-    const service = new SubscriptionChargePeriodService(
-      { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
-      { findBySubscription: jest.fn().mockResolvedValue([{ provisioningStatus: 'pending' }]) } as never,
-      billingScheduleService,
-    );
-    const subscription = { id: 'sub-1', createdAt: new Date(), withdrawnAt: new Date() } as never;
-    const plan = { billingIntervalType: 'once', billInAdvance: true, billingIntervalValue: 1 } as never;
+  describe('price change', () => {
+    const waiting = [{ billFrom: at('2026-12-25'), billUntil: at('2027-01-01') }];
 
-    await expect(service.resolveChargePeriod(subscription, plan, 499, new Date())).resolves.toBeNull();
+    it('corrects the used time while the period is not invoiced, including earlier periods', async () => {
+      const inJanuary = await setup({ chargedUntil: '2027-01-01' }).priceChange(
+        subscription(),
+        plan(false),
+        31,
+        at('2027-01-11'),
+      );
+      const withDecember = await setup({ waiting }).priceChange(subscription(), plan(false), 31, at('2027-01-11'));
+
+      expect(inJanuary).toMatchObject({ periodInvoiced: false, adjustmentNet: expect.closeTo(-10, 5) });
+      expect(withDecember.adjustmentNet).toBeCloseTo(-17, 5);
+    });
+
+    it('changes only the rest of a period that is invoiced already', async () => {
+      expect(await setup().priceChange(subscription(), plan(true), -31, at('2027-01-11'))).toMatchObject({
+        periodInvoiced: true,
+        adjustmentNet: expect.closeTo(-21, 5),
+      });
+    });
+
+    it('never changes the price of a one-time plan', async () => {
+      const once = plan(true, 'once');
+
+      expect((await setup().priceChange(subscription(), once, 10, at('2027-01-11'))).adjustmentNet).toBe(0);
+      expect((await setup({ waiting }).priceChange(subscription(), once, 10, at('2027-01-11'))).adjustmentNet).toBe(
+        -10,
+      );
+    });
   });
 });

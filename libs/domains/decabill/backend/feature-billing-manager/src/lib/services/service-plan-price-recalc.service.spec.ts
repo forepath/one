@@ -3,6 +3,7 @@ import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
 import { CurrencyPricingService } from './currency-pricing.service';
+import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
 import { ServicePlanPriceRecalcService } from './service-plan-price-recalc.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
@@ -10,6 +11,7 @@ import { SubscriptionCurrencyPricingService } from './subscription-currency-pric
 describe('ServicePlanPriceRecalcService', () => {
   const servicePlansRepository = {
     update: jest.fn(),
+    findByIdOrThrow: jest.fn(),
     findAutoRecalculatePriceDaily: jest.fn(),
   };
   const subscriptionsRepository = {
@@ -23,9 +25,6 @@ describe('ServicePlanPriceRecalcService', () => {
   };
   const subscriptionAddonsRepository = {
     findActiveBySubscriptionId: jest.fn(),
-  };
-  const openPositionsRepository = {
-    hasUnbilledPeriodChargeForSubscription: jest.fn(),
   };
   const providerServerTypesService = {
     getServerTypes: jest.fn(),
@@ -42,17 +41,28 @@ describe('ServicePlanPriceRecalcService', () => {
   const billingService = {
     applySettlement: jest.fn(),
   };
+  const planPriceVariants = {
+    findByPlanId: jest.fn(async (): Promise<unknown[]> => []),
+    findOne: jest.fn(async () => null),
+    saveRun: jest.fn(),
+  };
+  const providerLocationsService = { getLocations: jest.fn(async () => [{ id: 'fsn1' }, { id: 'hel1' }]) };
+  const planPrices = new PlanInfrastructurePriceService(
+    planPriceVariants as never,
+    providerServerTypesService as never,
+    providerLocationsService as never,
+  );
   const service = new ServicePlanPriceRecalcService(
     servicePlansRepository as never,
     subscriptionsRepository as never,
     subscriptionItemsRepository as never,
     subscriptionAddonsRepository as never,
-    openPositionsRepository as never,
     providerServerTypesService as never,
     pricingService,
     invoiceTaxContextService as never,
     taxCalculationService as never,
     billingService as never,
+    planPrices,
   );
   const changedAt = new Date('2026-03-15T00:00:00.000Z');
   const runDate = '2026-03-15';
@@ -90,7 +100,6 @@ describe('ServicePlanPriceRecalcService', () => {
     subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([]);
     subscriptionItemsRepository.findBySubscription.mockResolvedValue([]);
     subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([]);
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
     invoiceTaxContextService.resolveForUser.mockResolvedValue({
       treatment: undefined,
       forceChargeNonEuIssuerEuB2b: false,
@@ -123,7 +132,7 @@ describe('ServicePlanPriceRecalcService', () => {
 
     expect(result.planUpdated).toBe(false);
     expect(servicePlansRepository.update).not.toHaveBeenCalled();
-    expect(subscriptionsRepository.findEligibleForPriceRecalcByPlanId).not.toHaveBeenCalled();
+    expect(result.migrations).toEqual([]);
   });
 
   it('ignores FX noise below the tolerance for converted catalogs only', async () => {
@@ -133,12 +142,12 @@ describe('ServicePlanPriceRecalcService', () => {
       subscriptionsRepository as never,
       subscriptionItemsRepository as never,
       subscriptionAddonsRepository as never,
-      openPositionsRepository as never,
       converted as never,
       pricingService,
       invoiceTaxContextService as never,
       taxCalculationService as never,
       billingService as never,
+      new PlanInfrastructurePriceService(planPriceVariants as never, converted as never, {} as never),
     );
 
     providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 10.15 }]);
@@ -188,6 +197,45 @@ describe('ServicePlanPriceRecalcService', () => {
     expect(subscriptionsRepository.update).not.toHaveBeenCalled();
   });
 
+  it('freezes the base price of older subscriptions without changing what they pay', async () => {
+    providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 10 }]);
+    subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([subscription]);
+    subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+      {
+        id: 'item-1',
+        subscriptionId: 'sub-1',
+        configSnapshot: { serverType: 'cpx11' },
+        serviceType: { provider: 'hetzner', providerDefaults: {} },
+      },
+    ]);
+
+    const result = await service.processPlan(plan as never, runDate, changedAt);
+
+    expect(result.migrations).toEqual([]);
+    expect(billingService.applySettlement).not.toHaveBeenCalled();
+    expect(subscriptionItemsRepository.updateConfigSnapshot).toHaveBeenCalledWith(
+      'item-1',
+      expect.objectContaining({ billingBasePrice: 10 }),
+    );
+  });
+
+  it('leaves subscriptions on the customer cloud price set alone: they never pay the server', async () => {
+    providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 12 }]);
+    subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([
+      { ...subscription, priceVariant: 'customer_cloud' },
+    ]);
+
+    const result = await service.processPlan(
+      { ...plan, customerCloudPricingMode: 'custom', customerCloudBasePrice: '3.0000' } as never,
+      runDate,
+      changedAt,
+    );
+
+    expect(result).toMatchObject({ planUpdated: true, migrations: [] });
+    expect(subscriptionItemsRepository.findBySubscription).not.toHaveBeenCalled();
+    expect(billingService.applySettlement).not.toHaveBeenCalled();
+  });
+
   it('migrates eligible subscriptions when the live price changed', async () => {
     providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 12 }]);
     subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([subscription]);
@@ -224,7 +272,6 @@ describe('ServicePlanPriceRecalcService', () => {
         snapshot: {
           currentPeriodNet: 15,
           periodDeltaNet: 2,
-          immediateAdjustmentNet: 1,
         },
       }),
     );
@@ -269,7 +316,6 @@ describe('ServicePlanPriceRecalcService', () => {
         },
       },
     ]);
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(true);
 
     await service.processPlan(plan as never, runDate, changedAt);
 
@@ -279,10 +325,148 @@ describe('ServicePlanPriceRecalcService', () => {
           currentPeriodNet: 10,
           periodDeltaNet: 2,
           // Half period elapsed; pending invoice uses new price so elapsed delta is credited.
-          immediateAdjustmentNet: -1,
         },
       }),
     );
+  });
+
+  describe('plans with several providers and regions', () => {
+    const multiPlan = {
+      ...plan,
+      autoRecalculatePriceDaily: true,
+      allowCustomerProviderSelection: true,
+      allowCustomerLocationSelection: true,
+      allowCustomerServerTypeSelection: true,
+      allowedProviders: ['hetzner', 'vultr'],
+      allowedServerTypes: ['cpx11', 'vc2-1c-1gb'],
+      providerConfigDefaults: {
+        serverTypeByProvider: { hetzner: 'cpx11', vultr: 'vc2-1c-1gb' },
+        geographyByProvider: { hetzner: 'fsn1', vultr: 'fra' },
+      },
+      serviceType: { provider: 'hetzner', allowedProviders: ['hetzner', 'vultr'], providerDefaults: {} },
+    };
+    const item = (config: Record<string, unknown>) => ({
+      id: 'item-1',
+      configSnapshot: config,
+      serviceType: multiPlan.serviceType,
+    });
+
+    beforeEach(() => {
+      subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([subscription]);
+      providerServerTypesService.getServerTypes.mockImplementation(
+        async (provider: string, _defaults: unknown, options?: { region?: string }) =>
+          provider === 'vultr'
+            ? [{ id: 'vc2-1c-1gb', priceMonthly: options?.region === 'fra' ? 5 : 6 }]
+            : [{ id: 'cpx11', priceMonthly: options?.region === 'hel1' ? 11 : 10 }],
+      );
+      providerLocationsService.getLocations.mockResolvedValue([{ id: 'fsn1' }, { id: 'hel1' }]);
+    });
+
+    afterEach(() => providerServerTypesService.getServerTypes.mockReset());
+
+    it('moves a subscription to the price of its own provider and region', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        item({ provider: 'vultr', region: 'sgp', serverType: 'vc2-1c-1gb', billingBasePrice: 5.2 }),
+      ]);
+
+      const result = await service.processPlan(multiPlan as never, runDate, changedAt);
+
+      expect(result.migrations).toEqual([expect.objectContaining({ oldNet: 5.2, newNet: 6 })]);
+      expect(subscriptionItemsRepository.updateConfigSnapshot).toHaveBeenCalledWith(
+        'item-1',
+        expect.objectContaining({ provider: 'vultr', billingBasePrice: 6 }),
+      );
+    });
+
+    it('does not touch a subscription whose own price is unchanged', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        item({ provider: 'vultr', region: 'fra', serverType: 'vc2-1c-1gb', billingBasePrice: 5 }),
+      ]);
+
+      const result = await service.processPlan(multiPlan as never, runDate, changedAt);
+
+      expect(result.migrations).toEqual([]);
+      expect(billingService.applySettlement).not.toHaveBeenCalled();
+      expect(subscriptionItemsRepository.updateConfigSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('keeps the price when the server type disappeared from the catalog', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        item({ provider: 'hetzner', region: 'fsn1', serverType: 'cx11', billingBasePrice: 3 }),
+      ]);
+
+      const result = await service.processPlan(multiPlan as never, runDate, changedAt);
+
+      expect(result.migrations).toEqual([]);
+      expect(subscriptionItemsRepository.updateConfigSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('previews the changes without writing, billing or announcing anything', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        item({ provider: 'vultr', region: 'sgp', serverType: 'vc2-1c-1gb', billingBasePrice: 5.2 }),
+      ]);
+
+      const preview = await service.previewPlan(multiPlan as never);
+
+      expect(preview.subscriptions).toEqual([
+        expect.objectContaining({ subscriptionId: 'sub-1', oldPeriodPriceNet: 5.2, newPeriodPriceNet: 6 }),
+      ]);
+      expect(planPriceVariants.saveRun).not.toHaveBeenCalled();
+      expect(servicePlansRepository.update).not.toHaveBeenCalled();
+      expect(subscriptionItemsRepository.updateConfigSnapshot).not.toHaveBeenCalled();
+      expect(billingService.applySettlement).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('subscriptions with earlier terms of the plan', () => {
+    const frozenPricing = { basePrice: '8.0000', marginPercent: null, marginFixed: '1', taxCategory: 'standard' };
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([]);
+      subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([]);
+      subscriptionsRepository.findEligibleForPriceRecalcByPlanId.mockResolvedValue([
+        { ...subscription, frozenPricing },
+      ]);
+    });
+
+    it('a migration settles from the price they paid, not from the last plan price, and ends the terms', async () => {
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({ ...plan, serviceType: null });
+
+      const result = await service.processCommercialPlanUpdate({
+        planId: 'plan-1',
+        changeId: 'change-1',
+        runDate,
+        changedAt,
+        previousPricing: {
+          basePrice: '9.0000',
+          marginPercent: null,
+          marginFixed: null,
+          taxCategory: 'standard',
+        } as never,
+      });
+
+      expect(result.migrations[0]).toMatchObject({ oldNet: 9, newNet: 10 });
+      expect(billingService.applySettlement).toHaveBeenCalledWith(
+        expect.objectContaining({ snapshot: { currentPeriodNet: 9, periodDeltaNet: 1 } }),
+      );
+      expect(subscriptionsRepository.update).toHaveBeenLastCalledWith('sub-1', { frozenPricing: null });
+    });
+
+    it('the daily run keeps their margins', async () => {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        { id: 'item-1', configSnapshot: { serverType: 'cpx11', billingBasePrice: 8 } },
+      ]);
+      providerServerTypesService.getServerTypes.mockResolvedValue([{ id: 'cpx11', priceMonthly: 12 }]);
+
+      const result = await service.processPlan({ ...plan, marginFixed: '5' } as never, runDate, changedAt);
+
+      expect(result.migrations[0]).toMatchObject({ oldNet: 9, newNet: 13 });
+      expect(subscriptionsRepository.update).toHaveBeenCalledWith(
+        'sub-1',
+        expect.objectContaining({ frozenPricing: { ...frozenPricing, basePrice: '12.0000' } }),
+      );
+    });
   });
 
   describe('daily currency price refresh (subscriptions in other currencies)', () => {
@@ -293,12 +477,12 @@ describe('ServicePlanPriceRecalcService', () => {
       subscriptionsRepository as never,
       subscriptionItemsRepository as never,
       subscriptionAddonsRepository as never,
-      openPositionsRepository as never,
       providerServerTypesService as never,
       pricingService,
       invoiceTaxContextService as never,
       taxCalculationService as never,
       billingService as never,
+      planPrices,
       new SubscriptionCurrencyPricingService(
         new CurrencyPricingService(catalogPrices as never, fx as never),
         pricingService,
@@ -367,6 +551,20 @@ describe('ServicePlanPriceRecalcService', () => {
       const [migration] = await currencyService.processCurrencySubscriptions(runDate, changedAt);
 
       expect(migration).toMatchObject({ currency: 'USD', oldNet: 12, newNet: 14 });
+    });
+
+    it('an edited explicit price does not reach a subscription with frozen terms', async () => {
+      subscriptionsRepository.findEligibleForCurrencyPriceRecalc.mockResolvedValue([
+        { ...usdSubscription, frozenPricing: { basePrice: '10.0000', marginPercent: null, marginFixed: null } },
+      ]);
+      catalogPrices.findForTargets.mockResolvedValue([{ targetId: 'plan-1', amount: '14.0000' }]);
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue(
+        itemsWith({ currency: 'USD', source: 'explicit', rate: 1.1, rateDate: '2026-03-01', amount: 12 }),
+      );
+
+      await expect(currencyService.processCurrencySubscriptions(runDate, changedAt)).resolves.toEqual([]);
+      expect(billingService.applySettlement).not.toHaveBeenCalled();
+      expect(subscriptionItemsRepository.updateConfigSnapshot).not.toHaveBeenCalled();
     });
 
     it('never refreshes negotiated (offer) prices', async () => {

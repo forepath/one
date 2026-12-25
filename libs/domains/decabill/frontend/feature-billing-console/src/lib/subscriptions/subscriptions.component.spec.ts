@@ -401,6 +401,61 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     expect(component.withdrawArticleOrderModalOpen()).toBe(false);
   });
 
+  describe('regions of the plan order', () => {
+    type OrderRegionState = {
+      orderAllLocationOptions: string[];
+      orderLocationCatalog: Map<string, unknown>;
+      orderServerTypeRegion: () => string | undefined;
+      syncOrderServerTypeState: jest.Mock;
+      applyOrderRegions: () => void;
+    };
+    let state: OrderRegionState;
+
+    beforeEach(() => {
+      activePlans$.next([
+        {
+          id: 'cloud',
+          name: 'Cloud',
+          allowCustomerLocationSelection: true,
+          allowCustomerServerTypeSelection: true,
+          allowedServerTypes: ['t3.small'],
+        },
+      ]);
+      component.orderPlanId = 'cloud';
+      state = component as unknown as OrderRegionState;
+      state.syncOrderServerTypeState = jest.fn();
+      state.orderServerTypeRegion = () => component.orderProvisioningLocation;
+      state.orderAllLocationOptions = ['af-south-1', 'eu-central-1'];
+      state.orderLocationCatalog = new Map([['eu-central-1', {}]]);
+    });
+
+    it('reloads the server types although the previous region had none', () => {
+      component.orderServerTypeOptions = [];
+      component.orderProvisioningLocation = 'eu-central-1';
+      component.onOrderLocationChange();
+
+      expect(state.syncOrderServerTypeState).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers only the regions of the provider account and leaves one it does not offer', () => {
+      component.orderProvisioningLocation = 'af-south-1';
+      state.applyOrderRegions();
+
+      expect(component.orderLocationOptions).toEqual(['eu-central-1']);
+      expect(component.orderProvisioningLocation).toBe('eu-central-1');
+      expect(state.syncOrderServerTypeState).toHaveBeenCalledTimes(1);
+    });
+
+    it("offers every region of the plan for the customer's own cloud account", () => {
+      component.orderCloudAccountId = 'acc';
+      component.orderProvisioningLocation = 'af-south-1';
+      state.applyOrderRegions();
+
+      expect(component.orderLocationOptions).toEqual(['af-south-1', 'eu-central-1']);
+      expect(component.orderProvisioningLocation).toBe('af-south-1');
+    });
+  });
+
   describe('plan order catalog', () => {
     const plan = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
       id,

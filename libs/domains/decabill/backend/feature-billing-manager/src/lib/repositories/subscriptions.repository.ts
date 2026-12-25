@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
+import type { PlanCommercialPricingSnapshot } from '../queue/plan-price-migrate.payload';
 import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
 import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
@@ -365,6 +366,28 @@ export class SubscriptionsRepository {
   }
 
   /** All subscriptions referencing a plan (used to block plan delete). */
+  /** Subscriptions of the plan that follow its price keep `pricing` from now on. */
+  async freezePricing(planId: string, pricing: PlanCommercialPricingSnapshot): Promise<void> {
+    await this.repository
+      .createQueryBuilder()
+      .update(SubscriptionEntity)
+      .set({ frozenPricing: pricing })
+      .where('plan_id = :planId AND frozen_pricing IS NULL AND status <> :canceled', {
+        planId,
+        canceled: SubscriptionStatus.CANCELED,
+      })
+      .andWhere('user_id IN (SELECT id FROM users WHERE tenant_id = :tenantId)', { tenantId: getRequiredTenantId() })
+      .execute();
+  }
+
+  async hasFrozenPricing(planId: string): Promise<boolean> {
+    return (
+      (await this.repository.count({
+        where: { planId, frozenPricing: Not(IsNull()), status: Not(SubscriptionStatus.CANCELED) },
+      })) > 0
+    );
+  }
+
   async countByPlanId(planId: string): Promise<number> {
     return await this.repository.count({ where: { planId } });
   }

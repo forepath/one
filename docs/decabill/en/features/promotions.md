@@ -12,12 +12,12 @@ Decabill marketing promotions let tenants define discount codes that customers r
 
 ## Advantage types
 
-| Type                   | Behavior                                                                                                | Plans | Articles |
-| ---------------------- | ------------------------------------------------------------------------------------------------------- | ----- | -------- |
-| `fixed_amount_net`     | Monetary credit applied across invoices until exhausted (article orders: once, on the order's invoice)  | yes   | yes      |
-| `free_days`            | Waives charges overlapping the benefit window (prorated)                                                | yes   | no       |
-| `free_billing_periods` | Waives full subscription charge for N billing runs                                                      | yes   | no       |
-| `percentage`           | Percent off: per billing period for N periods or the whole lifetime (article orders: once on the lines) | yes   | yes      |
+| Type                   | Behavior                                                                                                                                              | Plans | Articles |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------- |
+| `fixed_amount_net`     | Monetary credit applied across invoices until exhausted (article orders: once, on the order's invoice)                                                | yes   | yes      |
+| `free_days`            | Waives charges overlapping the benefit window (prorated)                                                                                              | yes   | no       |
+| `free_billing_periods` | Waives full subscription charge for N billing periods (an invoice over several periods uses up several; a period charged on two invoices counts once) | yes   | no       |
+| `percentage`           | Percent off: per billing period for N periods or the whole lifetime (article orders: once on the lines)                                               | yes   | yes      |
 
 ### Percentage
 
@@ -27,7 +27,7 @@ Decabill marketing promotions let tenants define discount codes that customers r
 - `billingPeriods`: subscriptions only; the number of billing periods the discount applies to (counted down in `remaining_billing_periods`, exhausted at 0). Empty (`null`) = the whole subscription lifetime.
 - `maxDiscountNet`: optional cap of the discount per invoice (net, EUR). Other currencies use the cap converted at the ECB rate of the redemption day; without a rate the discount is skipped for that invoice and the period is not used up.
 
-On subscriptions the percent applies to the period charge (plan price per billing period, the same base free billing periods waive), capped per invoice and never more than the charge. On article orders it is X % off the covered lines, once.
+On subscriptions the percent applies to the period charge (plan price per billing period, the same base free billing periods waive) including its booked add-ons, capped per invoice and never more than the charge. This holds for every invoice of the subscription, whether the billing run or an admin creates it. Discounts are whole minor units of the invoice currency (cents, or whole yen). On article orders it is X % off the covered lines, once.
 
 ## Currencies
 

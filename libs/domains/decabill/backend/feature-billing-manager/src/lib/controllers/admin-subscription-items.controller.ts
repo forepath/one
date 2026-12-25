@@ -10,6 +10,7 @@ import {
 import { ServiceSuspensionResponseDto, SuspendServiceDto } from '../dto/suspend-service.dto';
 import { UpdateSubscriptionItemDisplayNameDto } from '../dto/update-subscription-item-display-name.dto';
 import { ServiceSuspensionSource } from '../entities/subscription-item.entity';
+import { ServerTeardownService } from '../services/server-teardown.service';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SshHostKeyPinService } from '../services/ssh-host-key-pin.service';
 import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
@@ -23,6 +24,7 @@ export class AdminSubscriptionItemsController {
     private readonly subscriptionItemServerService: SubscriptionItemServerService,
     private readonly serviceSuspension: ServiceSuspensionService,
     private readonly sshHostKeyPins: SshHostKeyPinService,
+    private readonly serverTeardown: ServerTeardownService,
   ) {}
 
   @Get(':itemId')
@@ -216,6 +218,46 @@ export class AdminSubscriptionItemsController {
 
     ensureAdmin(userInfo);
     await this.sshHostKeyPins.resetForItem(subscriptionId, itemId, userInfo.userId);
+
+    return { success: true };
+  }
+
+  /** Tries again to delete the leftover server of an ended service at the provider. */
+  @Post(':itemId/actions/retry-server-deletion')
+  @RequireScopes('subscriptions:admin')
+  async retryServerDeletion(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<{ success: boolean }> {
+    const userInfo = getUserFromRequest(req ?? ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    ensureAdmin(userInfo);
+    await this.serverTeardown.retryNow(subscriptionId, itemId, userInfo.userId);
+
+    return { success: true };
+  }
+
+  /** Ends the deletion retries of a leftover server that is already gone; the provider is not called. */
+  @Post(':itemId/actions/mark-server-deleted')
+  @RequireScopes('subscriptions:admin')
+  async markServerDeleted(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<{ success: boolean }> {
+    const userInfo = getUserFromRequest(req ?? ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    ensureAdmin(userInfo);
+    await this.serverTeardown.markDeleted(subscriptionId, itemId, userInfo.userId);
 
     return { success: true };
   }

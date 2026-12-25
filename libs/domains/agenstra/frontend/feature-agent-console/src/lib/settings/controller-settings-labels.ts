@@ -311,11 +311,43 @@ export const CONTROLLER_SETTINGS_LABELS: SettingsAdminLabels = {
     },
     HETZNER_API_TOKEN: {
       title: $localize`:@@featureControllerSettings-title-HETZNER_API_TOKEN:Hetzner API token`,
-      description: $localize`:@@featureControllerSettings-description-HETZNER_API_TOKEN:Default Hetzner Cloud token for server provisioning.`,
+      description: $localize`:@@featureControllerSettings-description-HETZNER_API_TOKEN:Default Hetzner token for server provisioning.`,
     },
     DIGITALOCEAN_API_TOKEN: {
       title: $localize`:@@featureControllerSettings-title-DIGITALOCEAN_API_TOKEN:DigitalOcean API token`,
       description: $localize`:@@featureControllerSettings-description-DIGITALOCEAN_API_TOKEN:Default DigitalOcean token for server provisioning.`,
+    },
+    VULTR_API_KEY: {
+      title: $localize`:@@featureControllerSettings-title-VULTR_API_KEY:Vultr API key`,
+      description: $localize`:@@featureControllerSettings-description-VULTR_API_KEY:Default Vultr key for server provisioning.`,
+    },
+    LINODE_API_TOKEN: {
+      title: $localize`:@@featureControllerSettings-title-LINODE_API_TOKEN:Akamai (Linode) API token`,
+      description: $localize`:@@featureControllerSettings-description-LINODE_API_TOKEN:Default Linode token for server provisioning.`,
+    },
+    AWS_PROVISIONING_ACCESS_KEY_ID: {
+      title: $localize`:@@featureControllerSettings-title-AWS_PROVISIONING_ACCESS_KEY_ID:AWS access key ID`,
+      description: $localize`:@@featureControllerSettings-description-AWS_PROVISIONING_ACCESS_KEY_ID:Access key of the default AWS account for server provisioning.`,
+    },
+    AWS_PROVISIONING_SECRET_ACCESS_KEY: {
+      title: $localize`:@@featureControllerSettings-title-AWS_PROVISIONING_SECRET_ACCESS_KEY:AWS secret access key`,
+      description: $localize`:@@featureControllerSettings-description-AWS_PROVISIONING_SECRET_ACCESS_KEY:Secret of the access key.`,
+    },
+    AZURE_PROVISIONING_TENANT_ID: {
+      title: $localize`:@@featureControllerSettings-title-AZURE_PROVISIONING_TENANT_ID:Azure tenant ID`,
+      description: $localize`:@@featureControllerSettings-description-AZURE_PROVISIONING_TENANT_ID:Directory of the default Azure app registration for server provisioning.`,
+    },
+    AZURE_PROVISIONING_CLIENT_ID: {
+      title: $localize`:@@featureControllerSettings-title-AZURE_PROVISIONING_CLIENT_ID:Azure client ID`,
+      description: $localize`:@@featureControllerSettings-description-AZURE_PROVISIONING_CLIENT_ID:Application ID of the app registration.`,
+    },
+    AZURE_PROVISIONING_CLIENT_SECRET: {
+      title: $localize`:@@featureControllerSettings-title-AZURE_PROVISIONING_CLIENT_SECRET:Azure client secret`,
+      description: $localize`:@@featureControllerSettings-description-AZURE_PROVISIONING_CLIENT_SECRET:Client secret of the app registration.`,
+    },
+    AZURE_PROVISIONING_SUBSCRIPTION_ID: {
+      title: $localize`:@@featureControllerSettings-title-AZURE_PROVISIONING_SUBSCRIPTION_ID:Azure subscription ID`,
+      description: $localize`:@@featureControllerSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID:Subscription the servers are created in.`,
     },
     EGRESS_EVENTS_INGEST_INTERVAL_MS: {
       title: $localize`:@@featureControllerSettings-title-EGRESS_EVENTS_INGEST_INTERVAL_MS:Egress event ingest interval`,

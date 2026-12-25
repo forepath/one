@@ -6,6 +6,7 @@ import { SubscriptionStatus } from '../entities/subscription.entity';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
+import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
 import { SubscriptionConfigChangeService } from './subscription-config-change.service';
 
@@ -45,7 +46,14 @@ describe('SubscriptionConfigChangeService', () => {
   };
   const configChangesRepository = { findLatestForSubscription: jest.fn(), create: jest.fn() };
   const promotionRedemptionsRepository = { findActiveBySubscription: jest.fn() };
-  const openPositionsRepository = { hasUnbilledPeriodChargeForSubscription: jest.fn() };
+  /** The running period of the test subscription is half over. */
+  let periodInvoiced = true;
+  const chargePeriods = {
+    priceChange: jest.fn(async (_subscription: unknown, _plan: unknown, delta: number) => ({
+      periodInvoiced,
+      adjustmentNet: periodInvoiced ? delta / 2 : -delta / 2,
+    })),
+  };
   const providerRegistry = { getProvider: jest.fn() };
   const providerCatalogDispatchService = {
     requiresProvisioning: jest.fn((provider: string) => provider === 'hetzner' || provider === 'digital-ocean'),
@@ -54,6 +62,11 @@ describe('SubscriptionConfigChangeService', () => {
   const addonService = { providerSupportsAddons: jest.fn() };
   const billingNotificationPublisher = { publishConfigChangeRequested: jest.fn() };
   const billingEmailPublisher = { publishConfigChangeRequested: jest.fn() };
+  const planPrices = new PlanInfrastructurePriceService(
+    { findOne: jest.fn(async () => null) } as never,
+    providerServerTypesService as never,
+    {} as never,
+  );
   const service = new SubscriptionConfigChangeService(
     subscriptionsRepository as never,
     servicePlansRepository as never,
@@ -62,7 +75,7 @@ describe('SubscriptionConfigChangeService', () => {
     addonsRepository as never,
     configChangesRepository as never,
     promotionRedemptionsRepository as never,
-    openPositionsRepository as never,
+    chargePeriods as never,
     providerRegistry as never,
     providerCatalogDispatchService as never,
     providerServerTypesService as never,
@@ -71,6 +84,7 @@ describe('SubscriptionConfigChangeService', () => {
     billingNotificationPublisher as never,
     billingEmailPublisher as never,
     addonChildren as never,
+    planPrices,
   );
 
   beforeEach(() => {
@@ -116,7 +130,7 @@ describe('SubscriptionConfigChangeService', () => {
       ...dto,
     }));
     promotionRedemptionsRepository.findActiveBySubscription.mockResolvedValue([]);
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
+    periodInvoiced = true;
     providerRegistry.getProvider.mockReturnValue({
       id: 'hetzner',
       displayName: 'Hetzner',
@@ -479,16 +493,17 @@ describe('SubscriptionConfigChangeService', () => {
     );
   });
 
-  it('previews an arrear upgrade as elapsed settlement at the old price', async () => {
+  it('previews an arrear upgrade as a credit for the time used at the old price', async () => {
+    periodInvoiced = false;
     const preview = await service.preview('sub-1', 'user-1', { serverType: 'cx21' });
 
     expect(preview.amounts.currentPeriodNet).toBe(5);
     expect(preview.amounts.newPeriodNet).toBe(10);
     expect(preview.amounts.periodDeltaNet).toBe(5);
-    // Half of the billing period has elapsed, so half of the old period net is settled now.
+    // The whole period is charged at the new price later: the used half is corrected by the difference.
     expect(preview.amounts.remainingPeriodRatio).toBeCloseTo(0.5, 2);
-    expect(preview.amounts.immediateAdjustmentNet).toBeCloseTo(2.5, 2);
-    expect(preview.disclaimer.kind).toBe('charge');
+    expect(preview.amounts.immediateAdjustmentNet).toBeCloseTo(-2.5, 2);
+    expect(preview.disclaimer.kind).toBe('credit');
   });
 
   it('previews an advance upgrade as a prorated remaining-period charge when already invoiced', async () => {
@@ -527,7 +542,7 @@ describe('SubscriptionConfigChangeService', () => {
       allowedServerTypes: ['cx11', 'cx21', 'cpx11'],
       providerConfigDefaults: { allowedAddonIds: ['addon-1'] },
     });
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(true);
+    periodInvoiced = false;
 
     const preview = await service.preview('sub-1', 'user-1', { serverType: 'cx21' });
 
@@ -544,31 +559,8 @@ describe('SubscriptionConfigChangeService', () => {
     expect(preview.disclaimer.kind).toBe('credit');
   });
 
-  it('previews remaining-period math when only leftover adjustment OPs are open', async () => {
-    servicePlansRepository.findByIdOrThrow.mockResolvedValue({
-      id: 'plan-1',
-      basePrice: '0',
-      marginPercent: '0',
-      marginFixed: '0',
-      billingIntervalType: BillingIntervalType.MONTH,
-      billingIntervalValue: 1,
-      billInAdvance: true,
-      autoRecalculatePriceDaily: false,
-      allowCustomerServerTypeSelection: true,
-      allowedServerTypes: ['cx11', 'cx21', 'cpx11'],
-      providerConfigDefaults: { allowedAddonIds: ['addon-1'] },
-    });
-    // Period charge already invoiced; hasUnbilledPeriodCharge is false even if adjustment OPs exist.
-    openPositionsRepository.hasUnbilledPeriodChargeForSubscription.mockResolvedValue(false);
-
-    const preview = await service.preview('sub-1', 'user-1', { serverType: 'cx21' });
-
-    expect(preview.amounts.periodDeltaNet).toBe(5);
-    expect(preview.amounts.immediateAdjustmentNet).toBeCloseTo(2.5, 2);
-    expect(preview.disclaimer.kind).toBe('charge');
-  });
-
-  it('previews an arrear downgrade as elapsed settlement (not a remaining-period credit)', async () => {
+  it('previews an arrear downgrade as a charge for the time used at the old price', async () => {
+    periodInvoiced = false;
     subscriptionItemsRepository.findBySubscription.mockResolvedValue([
       {
         id: 'item-1',
@@ -581,7 +573,7 @@ describe('SubscriptionConfigChangeService', () => {
     const preview = await service.preview('sub-1', 'user-1', { serverType: 'cx11' });
 
     expect(preview.amounts.periodDeltaNet).toBe(-5);
-    expect(preview.amounts.immediateAdjustmentNet).toBeCloseTo(5, 2);
+    expect(preview.amounts.immediateAdjustmentNet).toBeCloseTo(2.5, 2);
     expect(preview.disclaimer.kind).toBe('charge');
   });
 
@@ -667,7 +659,7 @@ describe('SubscriptionConfigChangeService', () => {
       addonsRepository as never,
       configChangesRepository as never,
       promotionRedemptionsRepository as never,
-      openPositionsRepository as never,
+      chargePeriods as never,
       providerRegistry as never,
       providerCatalogDispatchService as never,
       providerServerTypesService as never,
@@ -676,6 +668,7 @@ describe('SubscriptionConfigChangeService', () => {
       billingNotificationPublisher as never,
       billingEmailPublisher as never,
       addonChildren as never,
+      planPrices,
       { planPeriodNet, addonPeriodPriceAtRate, addonRateFor } as never,
     );
 
@@ -994,7 +987,7 @@ describe('SubscriptionConfigChangeService', () => {
         addonsRepository as never,
         configChangesRepository as never,
         promotionRedemptionsRepository as never,
-        openPositionsRepository as never,
+        chargePeriods as never,
         providerRegistry as never,
         providerCatalogDispatchService as never,
         providerServerTypesService as never,
@@ -1003,6 +996,7 @@ describe('SubscriptionConfigChangeService', () => {
         billingNotificationPublisher as never,
         billingEmailPublisher as never,
         addonChildren as never,
+        planPrices,
         undefined,
         new AddonRuntimeGuardService(registry),
       );

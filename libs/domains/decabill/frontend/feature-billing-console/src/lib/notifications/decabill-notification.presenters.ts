@@ -111,6 +111,13 @@ export function decabillNotificationPresenters(
       ? link(['/administration/subscriptions', subscriptionId, 'services', itemId, 'details'])
       : null;
   };
+  /** Ended services have no service page: the list, searched for the subscription. */
+  const endedSubscriptionLink = (event: ServerNotificationEvent): NotificationLink =>
+    staff()
+      ? link(['/administration/subscriptions'], {
+          'sub-q': notificationParam(event, 'subscriptionNumber') || undefined,
+        })
+      : link(['/subscriptions']);
   const addonName = (event: ServerNotificationEvent) =>
     notificationParam(event, 'addonName') || notificationParam(event, 'addonKey');
   const sourceLabel = (event: ServerNotificationEvent): string => {
@@ -221,10 +228,22 @@ export function decabillNotificationPresenters(
       message: $localize`:@@decabillNotifications-serviceUnsuspendedMessage:A suspended service is available again.`,
       link: (event) => context.serviceLink(event),
     },
+    'subscription.service.deletion_failed': {
+      title: $localize`:@@decabillNotifications-serverDeletionFailedTitle:Server not deleted`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-serverDeletionFailedMessage:The server ${notificationParam(event, 'providerReference')}:server: of the ended subscription ${label(event, 'subscriptionNumber', 'subscriptionId')}:number: could not be deleted at the provider and may still cause costs. The deletion is retried automatically.`,
+      link: endedSubscriptionLink,
+    },
+    'subscription.service.deletion_resolved': {
+      title: $localize`:@@decabillNotifications-serverDeletionResolvedTitle:Server deleted`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-serverDeletionResolvedMessage:The server ${notificationParam(event, 'providerReference')}:server: of the ended subscription ${label(event, 'subscriptionNumber', 'subscriptionId')}:number: is gone.`,
+      link: endedSubscriptionLink,
+    },
     'subscription.service.left_in_customer_cloud': {
       title: $localize`:@@decabillNotifications-serviceLeftInCustomerCloudTitle:Server left in your cloud account`,
       message: $localize`:@@decabillNotifications-serviceLeftInCustomerCloudMessage:A service ended, but its server could not be deleted in the cloud account. Delete it with the provider.`,
-      link: (event) => context.serviceLink(event),
+      link: endedSubscriptionLink,
     },
     // Customer cloud accounts.
     'customer_cloud_account.verification_failed': {

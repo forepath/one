@@ -12,7 +12,10 @@ import { CustomerCloudVerificationError } from '../../cloud-accounts/constants/c
 import type { OsImageDto } from '../../dto/os-image.dto';
 import { ProviderLocationDto } from '../../dto/provider-location.dto';
 import { ServerTypeDto } from '../../dto/server-type.dto';
-import type { ProviderCredentialsVerification } from '../../services/provider-module-registry.service';
+import type {
+  ProviderCredentialsVerification,
+  ServerTypeCatalogOptions,
+} from '../../services/provider-module-registry.service';
 import { type ProvisioningCredentials, resolveProviderApiToken } from '../../utils/provider-env-defaults.utils';
 import { getOrSetProviderOsImagesCatalog } from '../../utils/provider-os-images-cache.utils';
 
@@ -45,6 +48,7 @@ interface DigitalOceanSize {
   available: boolean;
   description?: string;
   deprecated?: boolean;
+  regions?: string[];
 }
 
 function verificationErrorOf(error: AxiosError): CustomerCloudVerificationError {
@@ -131,7 +135,10 @@ export class DigitalOceanCatalogService {
     );
   }
 
-  async getServerTypes(providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
+  async getServerTypes(
+    providerDefaults?: Record<string, string>,
+    options?: ServerTypeCatalogOptions,
+  ): Promise<ServerTypeDto[]> {
     const apiToken = resolveProviderApiToken(DIGITAL_OCEAN_PROVIDER_ID, providerDefaults);
 
     if (!apiToken) {
@@ -139,26 +146,30 @@ export class DigitalOceanCatalogService {
     }
 
     try {
-      const response = await axios.get<{ sizes: DigitalOceanSize[] }>(`${DIGITALOCEAN_API_BASE}/sizes`, {
+      const response = await axios.get<{ sizes: DigitalOceanSize[] }>(`${DIGITALOCEAN_API_BASE}/sizes?per_page=200`, {
         headers: { Authorization: `Bearer ${apiToken}` },
       });
       const sizes = response.data.sizes ?? [];
 
-      return sizes
-        .filter((size) => size.available && !size.deprecated)
-        .map((size) => ({
-          id: size.slug,
-          name: size.slug.toUpperCase(),
-          cores: size.vcpus,
-          memory: size.memory / 1024,
-          disk: size.disk,
-          priceMonthly: parseProviderPrice(size.price_monthly),
-          priceHourly: parseProviderPrice(size.price_hourly),
-          currency: DIGITAL_OCEAN_CATALOG_CURRENCY,
-          description: size.description || size.slug,
-          // DigitalOcean droplets are x86 only.
-          architecture: 'x86',
-        }));
+      return (
+        sizes
+          .filter((size) => size.available && !size.deprecated)
+          // Prices are the same in every region; only the offer differs.
+          .filter((size) => !options?.region || size.regions?.includes(options.region) !== false)
+          .map((size) => ({
+            id: size.slug,
+            name: size.slug.toUpperCase(),
+            cores: size.vcpus,
+            memory: size.memory / 1024,
+            disk: size.disk,
+            priceMonthly: parseProviderPrice(size.price_monthly),
+            priceHourly: parseProviderPrice(size.price_hourly),
+            currency: DIGITAL_OCEAN_CATALOG_CURRENCY,
+            description: size.description || size.slug,
+            // DigitalOcean droplets are x86 only.
+            architecture: 'x86',
+          }))
+      );
     } catch (error) {
       const axiosError = error as AxiosError;
 

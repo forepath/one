@@ -16,7 +16,7 @@ sequenceDiagram
     alt Profile missing or incomplete
         BillingAPI-->>User: 400 Customer billing profile must be complete
     else Profile complete
-        note over BillingAPI: Merge plan.providerConfigDefaults + requestedConfig, strip region/location from requestedConfig if plan.allowCustomerLocationSelection is false, mirror region/location for Hetzner/DO, validateConfigSchema (incl. enum)
+        note over BillingAPI: Merge plan.providerConfigDefaults + requestedConfig, strip region/location from requestedConfig if plan.allowCustomerLocationSelection is false, mirror region/location, validateConfigSchema (incl. enum)
         note over BillingAPI: Resolve OS image: strip osImage unless plan.allowCustomerOsImageSelection, selectable = provider catalog (arch/region) ∩ allowedOsImages ∩ provisioning option and addon compatibleOsImages, validate requested or preselect plan default, 400 when none fits, store osImage + osImageProviderRef
         BillingAPI->>AvailabilityService: checkAvailability(provider, region, serverType)
         AvailabilityService->>HetznerAPI: GET /server_types + /limits

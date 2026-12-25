@@ -108,6 +108,8 @@ import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
 import { AgenstraManagerContributorModule } from './contributors/agenstra-manager/agenstra-manager.contributor.module';
 import { AntivirusContributorModule } from './contributors/antivirus/antivirus.contributor.module';
+import { AwsContributorModule } from './contributors/aws/aws.contributor.module';
+import { AzureContributorModule } from './contributors/azure/azure.contributor.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
 import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
 import { DecabillBillingContributorModule } from './contributors/decabill-billing/decabill-billing.contributor.module';
@@ -115,8 +117,10 @@ import { DigitalOceanContributorModule } from './contributors/digital-ocean/digi
 import { DnsManagerContributorModule } from './contributors/dns-manager/dns-manager.contributor.module';
 import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
 import { InterconnectContributorModule } from './contributors/interconnect/interconnect.contributor.module';
+import { LinodeContributorModule } from './contributors/linode/linode.contributor.module';
 import { NetworkManagerContributorModule } from './contributors/network-manager/network-manager.contributor.module';
 import { UpdateManagerContributorModule } from './contributors/update-manager/update-manager.contributor.module';
+import { VultrContributorModule } from './contributors/vultr/vultr.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
 import { AdminBackordersController } from './controllers/admin-backorders.controller';
@@ -157,6 +161,7 @@ import { PublicScriptPayloadsController } from './controllers/public-script-payl
 import { PublicServicePlanOfferingsController } from './controllers/public-service-plan-offerings.controller';
 import { PublicWithdrawalController } from './controllers/public-withdrawal.controller';
 import { ScriptsController } from './controllers/scripts.controller';
+import { ServicePlanPricesController } from './controllers/service-plan-prices.controller';
 import { ServicePlansController } from './controllers/service-plans.controller';
 import { ServiceTypesController } from './controllers/service-types.controller';
 import { SubscriptionItemsController } from './controllers/subscription-items.controller';
@@ -278,6 +283,7 @@ import { ReservedHostnameEntity } from './entities/reserved-hostname.entity';
 import { ScriptPayloadEntity } from './entities/script-payload.entity';
 import { ScriptEntity } from './entities/script.entity';
 import { ServicePlanMeterEntity } from './entities/service-plan-meter.entity';
+import { ServicePlanPriceVariantEntity } from './entities/service-plan-price-variant.entity';
 import { ServicePlanEntity } from './entities/service-plan.entity';
 import { ServiceTypeMeterEntity } from './entities/service-type-meter.entity';
 import { ServiceTypeEntity } from './entities/service-type.entity';
@@ -495,6 +501,7 @@ import { ReservedHostnamesRepository } from './repositories/reserved-hostnames.r
 import { ScriptPayloadsRepository } from './repositories/script-payloads.repository';
 import { ScriptsRepository } from './repositories/scripts.repository';
 import { ServicePlanMetersRepository } from './repositories/service-plan-meters.repository';
+import { ServicePlanPriceVariantsRepository } from './repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from './repositories/service-plans.repository';
 import { ServiceTypeMetersRepository } from './repositories/service-type-meters.repository';
 import { ServiceTypesRepository } from './repositories/service-types.repository';
@@ -545,6 +552,7 @@ import { ContributorCollectJobHandler } from './services/contributor-collect.job
 import { ContributorJobRegistryService } from './services/contributor-job-registry.service';
 import { ContributorMigrationService } from './services/contributor-migration.service';
 import { CurrencyPricingService } from './services/currency-pricing.service';
+import { CustomerBillingLockService } from './services/customer-billing-lock.service';
 import { CustomerCatalogPricingService } from './services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from './services/customer-currency.service';
 import { CustomerProfilesAdminService } from './services/customer-profiles-admin.service';
@@ -596,6 +604,7 @@ import { OsImageSelectionService } from './services/os-image-selection.service';
 import { OssThresholdService } from './services/oss-threshold.service';
 import { PaymentOrchestrationService } from './services/payment-orchestration.service';
 import { PlanBaseCurrencyService } from './services/plan-base-currency.service';
+import { PlanInfrastructurePriceService } from './services/plan-infrastructure-price.service';
 import { PlanOsImageValidationService } from './services/plan-os-image-validation.service';
 import { PlanPricingPreviewService } from './services/plan-pricing-preview.service';
 import { PriceRecalcJobHandler } from './services/price-recalc.job-handler';
@@ -621,6 +630,7 @@ import { ScriptDispatchService } from './services/script-dispatch.service';
 import type { ScriptModule } from './services/script-module-registry.service';
 import { ScriptModuleRegistryService } from './services/script-module-registry.service';
 import { ScriptService } from './services/script.service';
+import { ServerTeardownService } from './services/server-teardown.service';
 import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
 import { ServiceSuspensionService } from './services/service-suspension.service';
 import { SshHostKeyPinService } from './services/ssh-host-key-pin.service';
@@ -758,6 +768,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingContributorHostModule,
     HetznerContributorModule,
     DigitalOceanContributorModule,
+    VultrContributorModule,
+    LinodeContributorModule,
+    AwsContributorModule,
+    AzureContributorModule,
     ContainerManagerContributorModule,
     DnsManagerContributorModule,
     AntivirusContributorModule,
@@ -907,6 +921,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ProjectTicketAttachmentEntity,
       CustomerReferenceEntity,
       CustomerCloudAccountEntity,
+      ServicePlanPriceVariantEntity,
       CustomerCloudAccountServiceTypeEntity,
       ReferenceDocumentEntity,
       ProjectTicketCommentEntity,
@@ -954,6 +969,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PublicWithdrawalController,
     PublicScriptPayloadsController,
     ServicePlansController,
+    ServicePlanPricesController,
     AvailabilityController,
     SubscriptionItemsController,
     SubscriptionsController,
@@ -1045,6 +1061,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CancellationPolicyService,
     WithdrawalPolicyService,
     WithdrawalRefundService,
+    ServerTeardownService,
     SubscriptionTeardownService,
     SubscriptionPeriodChargeService,
     ScriptService,
@@ -1113,6 +1130,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AddonMetricsCollectorService,
     ServiceMetricsService,
     ProviderServerTypesService,
+    PlanInfrastructurePriceService,
+    ServicePlanPriceVariantsRepository,
     CatalogPricesRepository,
     CatalogPricesService,
     CatalogPriceViewsService,
@@ -1550,6 +1569,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionConfigChangeJobHandler,
     PriceRecalcJobHandler,
     SubscriptionRenewalReminderJobHandler,
+    CustomerBillingLockService,
     OpenPositionInvoiceJobHandler,
     SubscriptionItemUpdateJobHandler,
     EmailService,
@@ -1641,6 +1661,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
   ],
   exports: [
     ScriptDeliveryService,
+    ServerTeardownService,
     NodeAgentMaintenanceJobHandler,
     NodeAgentAdminService,
     NodeAgentInstallerService,

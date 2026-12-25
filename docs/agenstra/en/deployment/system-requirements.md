@@ -232,16 +232,16 @@ Managers run on separately provisioned hosts per client/workspace.
 
 ## Network and External Dependencies
 
-| Dependency                 | Controller | Manager  | Notes                                                        |
-| -------------------------- | :--------: | :------: | ------------------------------------------------------------ |
-| PostgreSQL                 |    Yes     |   Yes    | Separate databases per stack                                 |
-| Valkey                     |    Yes     |    No    | Controller BullMQ only                                       |
-| Docker socket              |  Optional  |   Yes    | Required for agent lifecycle                                 |
-| OIDC / SAML IdP / API key  |  Optional  | Optional | Match `AUTHENTICATION_METHOD`                                |
-| SMTP                       |  Optional  |    -     | Mailhog in local controller compose                          |
-| Hetzner / DigitalOcean API |  Optional  |    -     | Server provisioning from controller                          |
-| Provider API keys          |     -      | Optional | Agent workload credentials as required by OpenCode / plugins |
-| Outbound HTTPS             |    Yes     |   Yes    | Proxied agent and provider traffic                           |
+| Dependency                | Controller | Manager  | Notes                                                        |
+| ------------------------- | :--------: | :------: | ------------------------------------------------------------ |
+| PostgreSQL                |    Yes     |   Yes    | Separate databases per stack                                 |
+| Valkey                    |    Yes     |    No    | Controller BullMQ only                                       |
+| Docker socket             |  Optional  |   Yes    | Required for agent lifecycle                                 |
+| OIDC / SAML IdP / API key |  Optional  | Optional | Match `AUTHENTICATION_METHOD`                                |
+| SMTP                      |  Optional  |    -     | Mailhog in local controller compose                          |
+| Cloud provider APIs       |  Optional  |    -     | Server provisioning from controller                          |
+| Provider API keys         |     -      | Optional | Agent workload credentials as required by OpenCode / plugins |
+| Outbound HTTPS            |    Yes     |   Yes    | Proxied agent and provider traffic                           |
 
 Ingress: expose console (**4100** or TLS terminator), controller (**3100**) and manager (**3000**) with `/api/`, `/socket/`, and `/socket.io/` proxied to each service `PORT`. Restrict Bull Board (`/admin/queues` on controller **3100**) to operations networks.
 

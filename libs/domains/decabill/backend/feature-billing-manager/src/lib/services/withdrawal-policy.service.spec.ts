@@ -1,3 +1,4 @@
+import { BillingIntervalType } from '../entities/service-plan.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
@@ -82,5 +83,8 @@ describe('WithdrawalPolicyService', () => {
       unprovisionedAlwaysWithdrawable: true,
       provisionedRefundPolicy: 'unused_period_prorated',
     });
+    expect(
+      service.buildPolicyInfo({ disallowStatutoryWithdrawal: false }, BillingIntervalType.ONCE).provisionedRefundPolicy,
+    ).toBe('full_price');
   });
 });

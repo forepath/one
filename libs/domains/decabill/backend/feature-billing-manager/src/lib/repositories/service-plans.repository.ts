@@ -87,25 +87,6 @@ export class ServicePlansRepository {
   }
 
   /**
-   * Active plans with optional service type relation for public catalog.
-   * When filtering by blank serviceTypeId, returns plans with a null service_type_id.
-   */
-  async findActiveWithServiceType(limit: number, offset: number, serviceTypeId?: string): Promise<ServicePlanEntity[]> {
-    const qb = this.repository
-      .createQueryBuilder('plan')
-      .leftJoinAndSelect('plan.serviceType', 'st')
-      .where('plan.is_active = :isActive', { isActive: true })
-      .orderBy('plan.createdAt', 'DESC')
-      .take(limit)
-      .skip(offset);
-
-    applyServicePlanTenantFilter(qb, 'plan');
-    this.applyServiceTypeIdFilter(qb, serviceTypeId);
-
-    return await qb.getMany();
-  }
-
-  /**
    * All active plans with optional service type (no pagination).
    */
   async findAllActiveWithServiceType(serviceTypeId?: string): Promise<ServicePlanEntity[]> {

@@ -32,7 +32,6 @@ import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../repositories/addons.repository';
-import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
@@ -46,21 +45,22 @@ import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { isOsImageCompatible, isValidOsImageId, OS_IMAGE_CONFIG_KEY } from '../utils/os-image.utils';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
+import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
+import { resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { assertServerTypeAllowed, normalizeAllowedServerTypes } from '../utils/provider-server-type.utils';
-import {
-  resolveServerTypePriceMonthly,
-  resolveSubscriptionBillingBaseOverride,
-} from '../utils/server-type-billing.utils';
+import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonChildrenService } from './addon-children.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';
+import { DISK_SIZE_CONFIG_KEY, PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
+import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
 type ServerTypeDirection = 'none' | 'upgrade' | 'downgrade';
@@ -111,7 +111,7 @@ export class SubscriptionConfigChangeService {
     private readonly addonsRepository: AddonsRepository,
     private readonly configChangesRepository: SubscriptionConfigChangesRepository,
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
-    private readonly openPositionsRepository: OpenPositionsRepository,
+    private readonly chargePeriods: SubscriptionChargePeriodService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerServerTypesService: ProviderServerTypesService,
@@ -120,6 +120,7 @@ export class SubscriptionConfigChangeService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonChildren: AddonChildrenService,
+    private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
@@ -143,7 +144,7 @@ export class SubscriptionConfigChangeService {
     return {
       eligibility: await this.buildEligibility(context),
       amounts,
-      disclaimer: this.buildDisclaimer(amounts, resolved, context.plan),
+      disclaimer: this.buildDisclaimer(amounts, resolved),
       discounts: await this.loadDiscounts(subscriptionId),
     };
   }
@@ -152,7 +153,7 @@ export class SubscriptionConfigChangeService {
     const context = await this.loadContext(subscriptionId, userId);
     const resolved = await this.resolveRequest(context, dto);
     const amounts = await this.computeAmounts(context, resolved);
-    const disclaimer = this.buildDisclaimer(amounts, resolved, context.plan);
+    const disclaimer = this.buildDisclaimer(amounts, resolved);
     const claimed = await this.subscriptionsRepository.compareAndSetStatus(
       subscriptionId,
       SubscriptionStatus.ACTIVE,
@@ -214,7 +215,7 @@ export class SubscriptionConfigChangeService {
       throw new BadRequestException('Subscription does not belong to user');
     }
 
-    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const plan = subscriptionPlan(await this.servicePlansRepository.findByIdOrThrow(subscription.planId), subscription);
     const items = await this.subscriptionItemsRepository.findBySubscription(subscriptionId);
     const activeAddons = (await this.subscriptionAddonsRepository.findBySubscriptionId(subscriptionId)).filter((row) =>
       ACTIVE_ADDON_STATUSES.has(row.status),
@@ -237,6 +238,10 @@ export class SubscriptionConfigChangeService {
       currentOsImage: this.resolveCurrentOsImage(items),
       provisioning: this.resolveProvisioning(items),
     };
+  }
+
+  private serverConfig(items: SubscriptionItemEntity[]): Record<string, unknown> {
+    return items.find((item) => item.configSnapshot?.['serverType'])?.configSnapshot ?? {};
   }
 
   private resolveProvisioning(items: SubscriptionItemEntity[]): { service: string; scriptId?: string } | null {
@@ -317,6 +322,9 @@ export class SubscriptionConfigChangeService {
       reason,
       hasPendingChange,
       provider: context.provider,
+      region: context.provider
+        ? (resolveProvisioningRegion(this.serverConfig(context.items), context.provider) ?? undefined)
+        : undefined,
       currentServerType: context.currentServerType,
       ...(context.currentOsImage ? { currentOsImage: context.currentOsImage } : {}),
       allowedServerTypes:
@@ -528,20 +536,18 @@ export class SubscriptionConfigChangeService {
       throwConfigChangeBadRequest(CONFIG_CHANGE_ERROR_CODES.SERVER_TYPE_UNSUPPORTED, allowedError);
     }
 
-    const currentPrice = context.currentServerType
-      ? await resolveServerTypePriceMonthly(
-          this.providerServerTypesService,
-          context.provider,
-          context.currentServerType,
-          context.providerDefaults,
-        )
-      : null;
-    const newPrice = await resolveServerTypePriceMonthly(
-      this.providerServerTypesService,
-      context.provider,
-      targetServerType,
-      context.providerDefaults,
-    );
+    const config = this.serverConfig(context.items);
+    const priceOf = (serverType: string) =>
+      this.planPrices.monthlyBase({
+        plan: context.plan,
+        provider: context.provider,
+        region: context.provider ? resolveProvisioningRegion(config, context.provider) : null,
+        serverType,
+        providerDefaults: context.providerDefaults,
+        diskSizeGb: config[DISK_SIZE_CONFIG_KEY],
+      });
+    const currentPrice = context.currentServerType ? await priceOf(context.currentServerType) : null;
+    const newPrice = await priceOf(targetServerType);
 
     // Fail closed: without both prices the up/down direction (and therefore the
     // provider capability to check) cannot be determined.
@@ -847,6 +853,7 @@ export class SubscriptionConfigChangeService {
     const currency = normalizeCurrency(context.subscription.currency);
     const currentInfraBaseNet = await resolveSubscriptionBillingBaseOverride(
       context.items,
+      context.plan,
       this.providerServerTypesService,
     );
     const currentPlanNet = await this.planPeriodNet(context, currency, currentInfraBaseNet);
@@ -888,58 +895,22 @@ export class SubscriptionConfigChangeService {
       currency,
     );
     const periodDeltaNet = roundCurrencyAmount(newPeriodNet - currentPeriodNet, currency);
-    const remainingPeriodRatio = this.resolveRemainingPeriodRatio(context.subscription);
-    const elapsedPeriodRatio = Math.min(1, Math.max(0, 1 - remainingPeriodRatio));
-    const immediateAdjustmentNet = await this.resolveImmediateAdjustmentNet({
-      plan: context.plan,
-      subscriptionId: context.subscription.id,
-      currentPeriodNet,
+    const { adjustmentNet, periodInvoiced } = await this.chargePeriods.priceChange(
+      context.subscription,
+      context.plan,
       periodDeltaNet,
-      remainingPeriodRatio,
-      elapsedPeriodRatio,
-      currency,
-    });
+      new Date(),
+    );
 
     return {
       currency,
       currentPeriodNet,
       newPeriodNet,
       periodDeltaNet,
-      immediateAdjustmentNet,
-      remainingPeriodRatio,
+      immediateAdjustmentNet: roundCurrencyAmount(adjustmentNet, currency),
+      periodInvoiced,
+      remainingPeriodRatio: this.resolveRemainingPeriodRatio(context.subscription),
     };
-  }
-
-  /**
-   * Mirrors {@link SubscriptionConfigChangeBillingService} settlement math so preview/submit
-   * freeze the same one-shot amount the worker will book.
-   */
-  private async resolveImmediateAdjustmentNet(params: {
-    plan: ServicePlanEntity;
-    subscriptionId: string;
-    currentPeriodNet: number;
-    periodDeltaNet: number;
-    remainingPeriodRatio: number;
-    elapsedPeriodRatio: number;
-    currency: string;
-  }): Promise<number> {
-    const { plan, currentPeriodNet, periodDeltaNet, remainingPeriodRatio, elapsedPeriodRatio, currency } = params;
-
-    if (plan.billInAdvance === true) {
-      const hasUnbilledPeriodCharge = await this.openPositionsRepository.hasUnbilledPeriodChargeForSubscription(
-        params.subscriptionId,
-      );
-
-      if (hasUnbilledPeriodCharge) {
-        // Pending period invoice will use the new price for the whole period; correct elapsed delta.
-        return roundCurrencyAmount(-periodDeltaNet * elapsedPeriodRatio, currency);
-      }
-
-      return roundCurrencyAmount(periodDeltaNet * remainingPeriodRatio, currency);
-    }
-
-    // Arrear: lock elapsed usage at the old period price; remainder bills at the new price after anchor move.
-    return roundCurrencyAmount(currentPeriodNet * elapsedPeriodRatio, currency);
   }
 
   /** Plan price per period (net) of the subscription in its currency for an EUR infrastructure base. */
@@ -970,11 +941,7 @@ export class SubscriptionConfigChangeService {
     return this.subscriptionCurrencyPricing;
   }
 
-  private buildDisclaimer(
-    amounts: ConfigChangeAmountsDto,
-    resolved: ResolvedConfigChange,
-    plan: ServicePlanEntity,
-  ): ConfigChangeDisclaimerDto {
+  private buildDisclaimer(amounts: ConfigChangeAmountsDto, resolved: ResolvedConfigChange): ConfigChangeDisclaimerDto {
     const notes: string[] = [];
 
     if (resolved.serverTypeDirection !== 'none') {
@@ -991,24 +958,24 @@ export class SubscriptionConfigChangeService {
       notes.push(`${resolved.addonsToRemove.length} addon(s) will be removed and stop being billed.`);
     }
 
-    if (plan.billInAdvance === true) {
+    if (amounts.periodInvoiced) {
       if (amounts.immediateAdjustmentNet > 0) {
         notes.push('The prorated difference for the remaining billing period is charged with the next invoice.');
       } else if (amounts.immediateAdjustmentNet < 0) {
         notes.push(
-          amounts.periodDeltaNet > 0
-            ? 'Your pending period charge will use the new configuration price; a credit covers time already accrued at the old price.'
-            : 'The prorated difference for the remaining billing period is credited on the next invoice.',
+          'The prorated difference for the remaining billing period is credited on the invoice of this period.',
         );
-      } else if (amounts.periodDeltaNet !== 0) {
-        notes.push('Your pending period charge will use the new configuration price for the full billing period.');
       }
+    } else if (amounts.immediateAdjustmentNet < 0) {
+      notes.push(
+        'This billing period is charged at the new configuration price; a credit on the same invoice covers the time already used at the current price.',
+      );
     } else if (amounts.immediateAdjustmentNet > 0) {
       notes.push(
-        'Time already used in this billing period is settled at the current configuration price; the rest of the period bills at the new price.',
+        'This billing period is charged at the new configuration price; the difference for the time already used at the current price is added on the same invoice.',
       );
     } else if (amounts.periodDeltaNet !== 0) {
-      notes.push('From this change onward, the rest of the billing period is billed at the new configuration price.');
+      notes.push('This billing period is charged at the new configuration price.');
     }
 
     return {

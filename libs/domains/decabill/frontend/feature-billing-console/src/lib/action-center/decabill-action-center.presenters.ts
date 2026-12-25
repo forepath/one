@@ -90,6 +90,9 @@ const serviceTabLink = (item: ActionCenterItem, tab: string) =>
         tab,
       ])
     : link(['/administration/subscriptions']);
+/** Ended services have no service page: the list, searched for the subscription. */
+const endedSubscriptionLink = (item: ActionCenterItem): ActionCenterLink =>
+  link(['/administration/subscriptions'], { 'sub-q': paramText(item.params, 'number') || undefined });
 /** Service items of the host management add-ons (label, subscription number, customer). */
 const serviceItem = (
   tab: string,
@@ -522,22 +525,21 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
               ])
             : link(['/administration/subscriptions']),
       },
+      'decabill.subscriptions.server_deletion_failed': {
+        icon: 'hdd-network',
+        title: $localize`:@@featureBillingActionCenter-serverDeletionFailedTitle:Servers not deleted`,
+        description: $localize`:@@featureBillingActionCenter-serverDeletionFailedDescription:Ended services whose server could not be deleted at the provider and may still cause costs. The deletion is retried automatically.`,
+        link: () => link(['/administration/subscriptions']),
+        ...subscriptionItem,
+        itemLink: endedSubscriptionLink,
+      },
       'decabill.subscriptions.left_in_customer_cloud': {
         icon: 'cloud-arrow-down',
         title: $localize`:@@featureBillingActionCenter-leftInCustomerCloudTitle:Servers left in customer clouds`,
         description: $localize`:@@featureBillingActionCenter-leftInCustomerCloudDescription:Ended services whose server could not be deleted in the customer's cloud account (last 30 days).`,
         link: () => link(['/administration/subscriptions']),
         ...subscriptionItem,
-        itemLink: (item) =>
-          paramText(item.params, 'subscriptionId')
-            ? link([
-                '/administration/subscriptions',
-                paramText(item.params, 'subscriptionId'),
-                'services',
-                item.id,
-                'details',
-              ])
-            : link(['/administration/subscriptions']),
+        itemLink: endedSubscriptionLink,
       },
       'decabill.subscriptions.addon_failed': {
         icon: 'puzzle',

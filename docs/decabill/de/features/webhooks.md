@@ -148,6 +148,8 @@ Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. �
 - `dunning_level.updated`: Die Mahnstufen des Mandanten wurden ersetzt oder zurückgesetzt (siehe [Mahnwesen und Inkasso](./dunning.md))
 - `service_plan.price_recalculated`, `subscription.price_changed` (siehe [Automatische Preisneuberechnung](./automatic-price-recalculation.md))
 - `subscription.service.renamed`, `subscription.service.started`, `subscription.service.stopped`, `subscription.service.restarted`, `subscription.service.suspended`, `subscription.service.unsuspended`, `subscription.service.removed` (siehe [Servicedetails](./service-details.md))
+- `subscription.service.deletion_failed`: Der Server eines beendeten Dienstes konnte im Anbieterkonto der Plattform nicht gelöscht werden, auch die erste Wiederholung schlug fehl (`subscriptionId`, `subscriptionNumber`, `itemId`, `providerId`, `providerReference`, `attempts`; einmal je Server, ohne Fehlertext des Anbieters)
+- `subscription.service.deletion_resolved`: Ein zuvor gemeldeter Server ist gelöscht (gleiche Felder ohne `attempts`, zusätzlich `resolution`: `deleted` oder `marked_deleted`)
 - `usage.recorded`, `usage.updated`, `usage.deleted` (hohes Aufkommen; keine E-Mail)
 
 `subscription.period_charged` kann `meterCharges[]` (`meterId`, `attachmentType`, optional `addonId`, `aggregatedValue`, `effectiveIncludedUsage`, `billableValue`, Gebührenbeträge) mit `currency` enthalten (die Währung des Abonnements, standardmäßig EUR). `subscription.created` mit Add-ons ergänzt `addonsCurrency` für die `periodPrice`-Werte der Add-ons, und `subscription.price_changed` enthält die `currency` des Abonnements. Events zum Zählerkatalog und zu Bindungen enthalten, sofern zutreffend, `defaultIncludedUsage` / `includedUsage`. Siehe [Nutzungszähler](./usage-meters.md).
@@ -197,7 +199,7 @@ Die Payloads der Events `offer.*`, `invoice.*`, `subscription.*`, `project.*` un
 
 - `customer_cloud_account.created`, `customer_cloud_account.updated`, `customer_cloud_account.deleted`: eigene Cloud-Anbieter-Konten eines Kunden (`customerCloudAccountId`, `userId`, `name`, `providerId`, `status`, `isActive`, `verificationErrorCode`; nie Zugangsdaten)
 - `customer_cloud_account.verified`, `customer_cloud_account.verification_failed`: Ergebnis einer Prüfung der Zugangsdaten (gleiche Felder)
-- `subscription.service.left_in_customer_cloud`: Der Rückbau konnte den Server im Cloud-Konto des Kunden nicht löschen (`subscriptionId`, `itemId`, `customerCloudAccountId`, `providerReference`)
+- `subscription.service.left_in_customer_cloud`: Der Rückbau konnte den Server im Cloud-Konto des Kunden nicht löschen (`subscriptionId`, `subscriptionNumber`, `itemId`, `customerCloudAccountId`, `providerReference`)
 
 ### Dokumente und E-Signaturen
 

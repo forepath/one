@@ -88,6 +88,13 @@ export class InvoiceEntity {
   @Column({ type: 'boolean', nullable: true, name: 'issuer_is_in_eu' })
   issuerIsInEu?: boolean | null;
 
+  /** Time the subscription charges of the invoice cover (printed as invoicing period); null without period charges. */
+  @Column({ type: 'timestamp', nullable: true, name: 'service_period_start' })
+  servicePeriodStart?: Date | null;
+
+  @Column({ type: 'timestamp', nullable: true, name: 'service_period_end' })
+  servicePeriodEnd?: Date | null;
+
   @Column({ type: 'timestamp', nullable: true, name: 'issued_at' })
   issuedAt?: Date;
 

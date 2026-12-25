@@ -1,5 +1,7 @@
+import { fallbackRegionOf, isRegionOfProvider } from './provider-defaults.utils';
+
 /**
- * Geography for Hetzner/DigitalOcean is modeled as `region` (DO) or `location` (Hetzner) in config schemas.
+ * Geography is modeled as `region` or (Hetzner only) `location` in config schemas.
  * Provisioning and availability use a single string; these helpers normalize and gate customer overrides.
  */
 
@@ -80,9 +82,6 @@ export function getGeographyEnumFromSchema(schema: unknown): string[] | null {
   return e.filter((x): x is string => typeof x === 'string');
 }
 
-const DEFAULT_REGION_HETZNER = 'fsn1';
-const DEFAULT_REGION_DIGITALOCEAN = 'fra1';
-
 /**
  * Resolves the provisioning geography string from config (region and location are aliases).
  */
@@ -91,7 +90,7 @@ export function resolveProvisioningRegion(config: Record<string, unknown>, provi
 
   if (fromConfig?.trim()) return fromConfig.trim();
 
-  return provider === 'digital-ocean' ? DEFAULT_REGION_DIGITALOCEAN : DEFAULT_REGION_HETZNER;
+  return fallbackRegionOf(provider);
 }
 
 /**
@@ -137,7 +136,8 @@ export function normalizeGeographyByProvider(value: unknown): Record<string, str
 }
 
 /**
- * Default geography for a provider: geographyByProvider[provider], then region, then location.
+ * Default geography for a provider: geographyByProvider[provider], then region, then location. The plan-wide values
+ * belong to the plan's main provider and are skipped when the given provider does not know them.
  */
 export function resolveDefaultGeographyForProvider(
   providerConfigDefaults: Record<string, unknown> | null | undefined,
@@ -154,12 +154,10 @@ export function resolveDefaultGeographyForProvider(
   const region = defaults['region'];
   const location = defaults['location'];
 
-  if (typeof region === 'string' && region.trim()) {
-    return region.trim();
-  }
-
-  if (typeof location === 'string' && location.trim()) {
-    return location.trim();
+  for (const value of [region, location]) {
+    if (typeof value === 'string' && value.trim() && isRegionOfProvider(provider, value.trim())) {
+      return value.trim();
+    }
   }
 
   return null;

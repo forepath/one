@@ -96,6 +96,8 @@
             [columns]="serviceColumns(row)"
             [rows]="subscriptionItems(row)"
             [rowLink]="serviceLinkFor(row)"
+            [rowMenu]="serviceRowMenu(row)"
+            (rowAction)="onServiceAction(row, $event.row, $event.item.id)"
             [searchable]="false"
             data-testid="admin-subscription-services"
           />
@@ -453,6 +455,18 @@
   [confirmLabel]="confirmOrderLabel"
   [busy]="(deciding$ | async) === true"
   (confirmed)="confirmOrder()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="markDeletedModalOpen"
+  i18n-title="@@featureAdminSubscriptions-markServerDeletedTitle"
+  title="Mark server as deleted?"
+  i18n-message="@@featureAdminSubscriptions-markServerDeletedMessage"
+  message="Only do this if the server no longer exists at the provider. Decabill stops trying to delete it; a server that still runs keeps causing costs."
+  [confirmLabel]="markDeletedLabel"
+  danger
+  [busy]="leftoverBusy()"
+  (confirmed)="confirmMarkDeleted()"
 />
 
 <fpc-confirm-dialog

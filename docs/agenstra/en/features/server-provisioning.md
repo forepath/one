@@ -2,7 +2,7 @@
 
 # Server Provisioning
 
-Automated cloud server provisioning with Docker and agent-manager deployment. Supports Hetzner Cloud and DigitalOcean.
+Automated cloud server provisioning with Docker and agent-manager deployment. Supports Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure.
 
 ## Overview
 
@@ -16,9 +16,9 @@ Server provisioning enables you to automatically:
 
 ## Supported Providers
 
-Built-in providers are registered statically. Additional cloud backends can be added at runtime via [Dynamic provider plugins](./dynamic-provider-plugins.md) (`DYNAMIC_PROVISIONING_PROVIDERS`).
+A built-in provider is available once its credentials are complete, as environment variables or in the console settings (no restart needed). Providers without complete credentials are not listed, and requests for them are rejected. Additional cloud backends can be added at runtime via [Dynamic provider plugins](./dynamic-provider-plugins.md) (`DYNAMIC_PROVISIONING_PROVIDERS`).
 
-#### Hetzner Cloud
+#### Hetzner
 
 - **Provider Type**: `hetzner`
 - **Requires**: `HETZNER_API_TOKEN` environment variable
@@ -32,11 +32,46 @@ Built-in providers are registered statically. Additional cloud backends can be a
 - **Server Types**: Various sizes (e.g., `s-1vcpu-1gb`, `s-2vcpu-2gb`)
 - **Locations**: Multiple regions (e.g., `fra1`, `nyc3`, `sgp1`)
 
+#### Vultr
+
+- **Provider Type**: `vultr`
+- **Requires**: `VULTR_API_KEY`
+- **Locations**: e.g. `fra`, `ams`, `ewr`
+
+#### Akamai (Linode)
+
+- **Provider Type**: `linode`
+- **Requires**: `LINODE_API_TOKEN`
+- **Locations**: e.g. `eu-central`, `us-east`
+
+#### AWS
+
+- **Provider Type**: `aws`
+- **Requires**: `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY`
+- **Locations**: e.g. `eu-central-1`, `us-east-1`
+
+#### Azure
+
+- **Provider Type**: `azure`
+- **Requires**: `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID`
+- **Locations**: e.g. `germanywestcentral`, `westeurope`
+
+#### Notes on Vultr, Akamai (Linode), AWS and Azure
+
+- **AWS:** an access key of an IAM user with these actions: `ec2:DescribeRegions`, `DescribeInstanceTypes`, `DescribeInstanceTypeOfferings`, `DescribeImages`, `DescribeSubnets`, `DescribeVpcs`, `DescribeInstances`, `DescribeNetworkInterfaces`, `DescribeAddresses`, `DescribeSecurityGroups`, `RunInstances`, `StartInstances`, `StopInstances`, `RebootInstances`, `TerminateInstances`, `ModifyInstanceAttribute`, `CreateSecurityGroup`, `AuthorizeSecurityGroupIngress`, `DeleteSecurityGroup`, `CreateNetworkInterface`, `DeleteNetworkInterface`, `AllocateAddress`, `AssociateAddress`, `ReleaseAddress` and `CreateTags` (all `ec2:`), plus `cloudwatch:GetMetricData` and `pricing:GetProducts`. Every server uses one Elastic IP address; AWS allows 5 per region by default, so raise the quota **EC2-VPC Elastic IPs** first. Only regions enabled in the account are listed.
+- **Azure:** an app registration with a client secret and the role **Contributor** on the subscription. Register the resource providers `Microsoft.Compute`, `Microsoft.Network` and `Microsoft.Insights` in the subscription. Every server gets its own resource group.
+- **Vultr:** an API key. Allow the outgoing IP address of the backend in the access control of the key.
+- **Akamai (Linode):** a personal access token with read/write access to Linodes.
+- **Firewall:** all inbound traffic is open at the provider, as with Hetzner. On AWS and Azure a security group is created per server for this.
+- **Prices:** server types and prices depend on the location (`GET /api/clients/provisioning/providers/{type}/server-types?location=`, with `currency`). AWS and Azure prices contain the system disk (32 GB) and the public IPv4 address, but no traffic.
+
+> Vultr, Akamai (Linode), AWS and Azure were tested against a simulator of their documented APIs, not against real accounts.
+
 ## Who can provision (and who pays)
 
 Provisioning is **intentionally open to every user with the `clients:write` scope** (interactive users and PATs that
 carry it); there is **no per-user quota**. Every provisioned server is created with the **operator's provider token**
-(`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN` or the token of a provisioning plugin), so each server is billed to the
+(the credentials listed above or the token of a provisioning plugin), so each server is billed to the
 operator's cloud account, not to the requesting user.
 
 - The provisioning route is rate limited to **5 requests per minute** per client IP; beyond that it answers **429**.
@@ -77,7 +112,7 @@ The provisioning endpoint accepts a `ProvisionServerDto` with the following fiel
 
 ### Required Fields
 
-- **`providerType`** Provider identifier (`"hetzner"` or `"digital-ocean"`)
+- **`providerType`** Provider identifier (`"hetzner"`, `"digital-ocean"`, `"vultr"`, `"linode"`, `"aws"`, `"azure"` or a plugin)
 - **`serverType`** Server type identifier (e.g., `"cx11"` for Hetzner, `"s-1vcpu-1gb"` for DigitalOcean)
 - **`name`** Server name (required)
 - **`authenticationType`** Authentication type (`"api_key"` or `"oidc"`)
@@ -101,7 +136,7 @@ The provisioning endpoint accepts a `ProvisionServerDto` with the following fiel
 
 1. **Server Creation**: The provider creates a cloud server instance
 2. **Docker Installation**: The server automatically installs Docker CE via cloud-init user data script
-3. **gVisor Runtime (optional)**: The script first loads (and persists) the KVM modules when the CPU supports hardware virtualization, independently of gVisor, so `/dev/kvm` is available to the microvm level even if gVisor cannot be installed. It then installs a pinned, checksum-verified gVisor release, registers the Docker runtimes `runsc-systrap` / `runsc-systrap-hostnet` (`--platform=systrap`, no KVM required) next to the default `runc` runtime, and verifies them. On any failure the installation is rolled back; provisioning continues and the host offers the standard level only. Only if `/dev/kvm` is usable, the script then registers and verifies `runsc-kvm` / `runsc-kvm-hostnet` (`--platform=kvm`) for the sandboxed-kvm level; a KVM failure only rolls back the KVM runtimes. Hosts with a usable `/dev/kvm` can also offer the microvm level, which needs nothing else on the host (the manager pulls the microVM worker image). Hetzner Cloud servers and DigitalOcean droplets normally do not expose `/dev/kvm`, so sandboxed-kvm and microvm usually report `unsupported` there. See [Host preparation](./container-isolation.md#host-preparation)
+3. **gVisor Runtime (optional)**: The script first loads (and persists) the KVM modules when the CPU supports hardware virtualization, independently of gVisor, so `/dev/kvm` is available to the microvm level even if gVisor cannot be installed. It then installs a pinned, checksum-verified gVisor release, registers the Docker runtimes `runsc-systrap` / `runsc-systrap-hostnet` (`--platform=systrap`, no KVM required) next to the default `runc` runtime, and verifies them. On any failure the installation is rolled back; provisioning continues and the host offers the standard level only. Only if `/dev/kvm` is usable, the script then registers and verifies `runsc-kvm` / `runsc-kvm-hostnet` (`--platform=kvm`) for the sandboxed-kvm level; a KVM failure only rolls back the KVM runtimes. Hosts with a usable `/dev/kvm` can also offer the microvm level, which needs nothing else on the host (the manager pulls the microVM worker image). Hetzner servers and DigitalOcean droplets normally do not expose `/dev/kvm`, so sandboxed-kvm and microvm usually report `unsupported` there. See [Host preparation](./container-isolation.md#host-preparation)
 4. **Database Setup**: PostgreSQL container is started with health checks
 5. **Agent-Manager Deployment**: Agent-manager container is deployed with:
    - Authentication configuration (API key or OIDC)
@@ -124,7 +159,7 @@ All configuration values are properly interpolated into the docker-compose.yml f
 - **Authentication**: `STATIC_API_KEY` or `AUTHENTICATION_METHOD=oidc` with `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_AUTHORIZED_PARTIES=<clientId>`
 - **Git Configuration**: `GIT_REPOSITORY_URL`, `GIT_USERNAME`, `GIT_TOKEN`, `GIT_PASSWORD`
 - **Agent Image**: `AGENT_DEFAULT_IMAGE` (optional override for worker image)
-- **Container isolation**: the manager uses its defaults (`AGENT_SANDBOX_RUNTIME=runsc-systrap`, `AGENT_SANDBOX_KVM_RUNTIME=runsc-kvm`, probes enabled); the gVisor release and its SHA-512 checksums are pinned in the generated cloud-init script (the same step runs for Hetzner, DigitalOcean and Decabill-provisioned agent manager hosts)
+- **Container isolation**: the manager uses its defaults (`AGENT_SANDBOX_RUNTIME=runsc-systrap`, `AGENT_SANDBOX_KVM_RUNTIME=runsc-kvm`, probes enabled); the gVisor release and its SHA-512 checksums are pinned in the generated cloud-init script (the same step runs for every provider and for Decabill-provisioned agent manager hosts)
 
 Values are securely passed from the frontend through the backend to the user data script, which generates the docker-compose.yml with all environment variables properly set.
 

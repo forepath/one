@@ -425,8 +425,9 @@ export const loadServerTypes$ = createEffect(
   (actions$ = inject(Actions), clientsService = inject(ClientsService)) => {
     return actions$.pipe(
       ofType(loadServerTypes),
-      exhaustMap(({ providerType }) =>
-        clientsService.getServerTypes(providerType).pipe(
+      // The latest provider and location win.
+      switchMap(({ providerType, location }) =>
+        clientsService.getServerTypes(providerType, location).pipe(
           map((serverTypes) => loadServerTypesSuccess({ providerType, serverTypes })),
           catchError((error) => of(loadServerTypesFailure({ error: normalizeError(error) }))),
         ),

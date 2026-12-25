@@ -1,5 +1,6 @@
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
+import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { SubscriptionConfigChangeJobHandler } from './subscription-config-change.job-handler';
 
 const SERVER_TYPES = [
@@ -9,6 +10,7 @@ const SERVER_TYPES = [
 
 describe('SubscriptionConfigChangeJobHandler', () => {
   const configChangesRepository = {
+    touchProcessing: jest.fn(),
     findPendingIds: jest.fn(),
     findStuckProcessing: jest.fn(),
     findById: jest.fn(),
@@ -31,7 +33,11 @@ describe('SubscriptionConfigChangeJobHandler', () => {
     subscriptionsRepository as never,
     servicePlansRepository as never,
     subscriptionItemsRepository as never,
-    providerServerTypesService as never,
+    new PlanInfrastructurePriceService(
+      { findOne: jest.fn(async () => null) } as never,
+      providerServerTypesService as never,
+      {} as never,
+    ),
     provisioningService as never,
     addonLifecycleService as never,
     configChangeBillingService as never,
@@ -258,12 +264,33 @@ describe('SubscriptionConfigChangeJobHandler', () => {
     expect(billingNotificationPublisher.publishConfigChanged).not.toHaveBeenCalled();
   });
 
+  it('keeps its claim alive during a long resize', async () => {
+    jest.useFakeTimers();
+    configChangesRepository.touchProcessing.mockResolvedValue(undefined);
+    configChangesRepository.claimForProcessing.mockResolvedValue(
+      buildChange({ requestedPayload: { serverType: 'cx21' } }),
+    );
+    provisioningService.changeServerType.mockImplementationOnce(async () => {
+      await jest.advanceTimersByTimeAsync(11 * 60_000);
+    });
+
+    await handler.processConfigChange('change-1');
+    await jest.advanceTimersByTimeAsync(60 * 60_000);
+    jest.useRealTimers();
+
+    expect(configChangesRepository.touchProcessing.mock.calls).toEqual([
+      ['change-1', 0],
+      ['change-1', 0],
+    ]);
+  });
+
   it('treats an already-persisted step as recorded when append returns false', async () => {
     configChangesRepository.claimForProcessing.mockResolvedValue(
       buildChange({ requestedPayload: { serverType: 'cx21' }, appliedSteps: [] }),
     );
     configChangesRepository.appendAppliedStep.mockResolvedValue(false);
     configChangesRepository.findById
+      .mockResolvedValueOnce(buildChange({ status: 'processing' }))
       .mockResolvedValueOnce(buildChange({ status: 'processing', appliedSteps: ['serverType'] }))
       .mockResolvedValueOnce(buildChange({ status: 'processing', appliedSteps: ['serverType'] }));
 

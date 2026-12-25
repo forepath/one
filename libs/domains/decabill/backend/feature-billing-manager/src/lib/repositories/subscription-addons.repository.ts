@@ -39,9 +39,13 @@ export class SubscriptionAddonsRepository {
     });
   }
 
+  /** Add-ons of the period charge: the running ones, and after the subscription ended those that ran until then. */
   async findBillableBySubscriptionId(subscriptionId: string): Promise<SubscriptionAddonEntity[]> {
     return await this.repository.find({
-      where: { subscriptionId, status: In(['pending', 'active'] as SubscriptionAddonStatus[]) },
+      where: [
+        { subscriptionId, status: In(['pending', 'active'] as SubscriptionAddonStatus[]) },
+        { subscriptionId, endedWithSubscription: true },
+      ],
       order: { createdAt: 'ASC' },
     });
   }

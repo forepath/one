@@ -277,6 +277,18 @@ describe('BillingInAppNotificationRegistrar', () => {
     expect(relay.publish).toHaveBeenCalledTimes(3);
   });
 
+  it('reports servers that could not be deleted to staff only, until they are gone', () => {
+    const data = { itemId: 'i-1', subscriptionId: 's-1', providerReference: 'srv-1' };
+    const failed = resolveBillingInAppNotification('subscription.service.deletion_failed', data);
+
+    expect(failed?.audience).toBe('staff');
+    expect(failed?.severity).toBe('danger');
+    expect(resolveBillingInAppNotification('subscription.service.deletion_resolved', data)?.audience).toBe('staff');
+    expect(resolvedBillingConditionKey('subscription.service.deletion_resolved', data)).toBe(
+      'subscription.service.deletion_failed:i-1',
+    );
+  });
+
   it('resolves the condition of "back to normal" events and still publishes them', async () => {
     const { relay, registrar } = setup();
 

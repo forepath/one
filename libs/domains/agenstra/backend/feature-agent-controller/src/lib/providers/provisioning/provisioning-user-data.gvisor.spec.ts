@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import { DigitalOceanProvider } from './digital-ocean.provider';
 import { HetznerProvider } from './hetzner.provider';
 
@@ -41,11 +43,17 @@ describe('provisioning user data: container isolation (gVisor)', () => {
     expect(submitted.length).toBeLessThan(32 * 1024 - 8 * 1024);
   });
 
-  it('rejects Hetzner user data whose submitted (base64) size exceeds the limit', () => {
+  it.each(providers)('sends %s user data above the limit compressed', (_name, create) => {
+    const submitted = create().generateUserDataScript(`echo ${'x'.repeat(64 * 1024)}`);
+
+    expect(submitted).toContain('Content-Type: application/gzip');
+    expect(submitted.length).toBeLessThan(32 * 1024);
+  });
+
+  it('rejects Hetzner user data whose compressed size exceeds the limit', () => {
     const provider = providers[0][1]();
 
-    // About 26 KiB raw: fits the raw size but not the base64-encoded submission.
-    expect(() => provider.generateUserDataScript(`echo ${'x'.repeat(14 * 1024)}`)).toThrow(
+    expect(() => provider.generateUserDataScript(`echo ${randomBytes(32 * 1024).toString('hex')}`)).toThrow(
       /exceeds Hetzner Cloud limit/,
     );
   });

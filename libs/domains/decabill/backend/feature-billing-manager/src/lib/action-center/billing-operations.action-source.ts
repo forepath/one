@@ -44,6 +44,7 @@ export class BillingOperationsActionSource implements ActionCenterSource {
     T.configChangesFailed,
     T.backordersFailed,
     T.customerCloudAccountsInvalid,
+    T.serverDeletionsFailed,
     T.servicesLeftInCustomerCloud,
     T.subscriptionsConfirmationPending,
     T.articleOrdersConfirmationPending,
@@ -106,6 +107,16 @@ export class BillingOperationsActionSource implements ActionCenterSource {
         `ca.status = 'invalid' AND it.provider_reference IS NOT NULL`,
       ),
       // Ended services whose server could not be deleted in the customer's cloud (last 30 days).
+      // The server's id at the provider is what an admin needs to find it there.
+      this.subscriptionRows(
+        { type: T.serverDeletionsFailed, category: 'subscriptions', severity: 'danger' },
+        context,
+        `SELECT it.id, s.id AS subscription_id, s.number, ${PROFILE_DISPLAY_NAME_SQL('cp')} AS customer,
+                it.provider_reference AS label, it.teardown_last_error AS error, it.teardown_failed_at AS at
+           FROM billing_subscription_items it
+           JOIN billing_subscriptions s ON s.id = it.subscription_id`,
+        `it.teardown_failed_at IS NOT NULL AND it.provider_reference IS NOT NULL`,
+      ),
       this.subscriptionRows(
         { type: T.servicesLeftInCustomerCloud, category: 'subscriptions', severity: 'info' },
         context,

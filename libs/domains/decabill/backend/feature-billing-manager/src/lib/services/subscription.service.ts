@@ -40,6 +40,9 @@ import {
   toCustomerReferencesPayload,
 } from '../utils/customer-reference.utils';
 import { OS_IMAGE_CONFIG_KEY, resolveProvisioningOsImageConfig } from '../utils/os-image.utils';
+import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
+import { fallbackServerTypeOf } from '../utils/provider-defaults.utils';
+import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
@@ -648,7 +651,7 @@ export class SubscriptionService {
     mirrorGeographyInConfig(effectiveConfig, region);
 
     if (!effectiveConfig.serverType) {
-      effectiveConfig.serverType = provider === 'digital-ocean' ? 's-1vcpu-1gb' : 'cx11';
+      effectiveConfig.serverType = fallbackServerTypeOf(provider);
     }
 
     const serverType = effectiveConfig.serverType as string;
@@ -703,11 +706,15 @@ export class SubscriptionService {
           name: hostname,
           serverType,
           location: region,
-          firewallId: effectiveConfig.firewallId as number | undefined,
+          ...resolveProviderInfrastructureConfig(effectiveConfig),
           userData,
           // Providers that support it also register the key at creation (no root password is issued).
           sshPublicKey: publicKey,
           ...osImageConfig,
+          // Known minutes before the server is ready: an interrupted run leaves a server that can still be removed.
+          onServerId: async (serverId: string) => {
+            await this.subscriptionItemsRepository.updateProviderReference(itemId, serverId);
+          },
         },
         credentials,
       );
@@ -737,6 +744,7 @@ export class SubscriptionService {
               name: serverInfo?.name,
               publicIp: publicIp ?? serverInfo?.publicIp,
               privateIp: serverInfo?.privateIp,
+              ...(serverInfo?.isPrivateNetworkIsolated ? { isPrivateNetworkIsolated: true } : {}),
               status: serverInfo?.status,
               metadata: { ...(serverInfo?.metadata ?? {}), provider },
             });
@@ -807,6 +815,13 @@ export class SubscriptionService {
         } catch (releaseError) {
           this.logger.warn(`Failed to release hostname after provisioning failure: ${(releaseError as Error).message}`);
         }
+      }
+
+      const leftoverServerId = (error as { leftoverServerId?: string }).leftoverServerId;
+
+      if (!provisionedServerId && leftoverServerId) {
+        provisionedServerId = leftoverServerId;
+        await this.subscriptionItemsRepository.updateProviderReference(itemId, leftoverServerId);
       }
 
       // A real server was created before the failure (e.g. a post-provision call threw). Keep the
@@ -1090,11 +1105,10 @@ export class SubscriptionService {
 
     const withdrawnAt = new Date();
     const phase = decision.phase === 'withdrawal_period' ? 'withdrawal_period' : 'unprovisioned';
-    let estimatedRefundGross: number | undefined;
-
-    if (phase === 'withdrawal_period') {
-      estimatedRefundGross = await this.withdrawalRefundService.estimateRefundGross(subscription);
-    }
+    const estimatedRefundGross = await this.withdrawalRefundService.estimateRefundGross(
+      subscription,
+      phase === 'unprovisioned',
+    );
 
     // Record the withdrawal and hand teardown (deprovision + refund) to the queue,
     // mirroring the pending_cancel expiration flow. The refund is applied when the
@@ -1170,7 +1184,9 @@ export class SubscriptionService {
     standardPlan?: ServicePlanEntity,
   ): Promise<SubscriptionResponseDto> {
     // Prices of customer cloud subscriptions come from the plan's customer cloud price set.
-    const plan = standardPlan ? planPricingViewFor(standardPlan, subscription.priceVariant) : undefined;
+    const plan = standardPlan
+      ? planPricingViewFor(subscriptionPlan(standardPlan, subscription), subscription.priceVariant)
+      : undefined;
     let eligibility: WithdrawalEligibilityDto | undefined;
     let periodTotalPrice: number | undefined;
     const currency = normalizeCurrency(subscription.currency);
@@ -1221,8 +1237,11 @@ export class SubscriptionService {
       });
       let estimatedRefundGross: number | undefined;
 
-      if (decision.phase === 'withdrawal_period') {
-        estimatedRefundGross = await this.withdrawalRefundService.estimateRefundGross(subscription);
+      if (decision.canWithdraw) {
+        estimatedRefundGross = await this.withdrawalRefundService.estimateRefundGross(
+          subscription,
+          decision.phase === 'unprovisioned',
+        );
       }
 
       eligibility = {

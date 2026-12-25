@@ -10,7 +10,6 @@ export function planPriceMigrateCarrySourceRef(changeId: string, subscriptionId:
 
 /** Discriminators written to `billing_open_positions.adjustment_kind` by admin plan price migrate. */
 export const PLAN_PRICE_MIGRATE_ADJUSTMENT_KINDS = {
-  ARREAR: 'plan_price_migrate_arrear',
   CHARGE: 'plan_price_migrate_charge',
   CREDIT: 'plan_price_migrate_credit',
 } as const;

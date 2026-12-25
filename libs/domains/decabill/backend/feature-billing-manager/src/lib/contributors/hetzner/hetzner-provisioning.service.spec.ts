@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import { BadRequestException } from '@nestjs/common';
 import axios from 'axios';
 
@@ -150,6 +152,23 @@ describe('HetznerProvisioningService', () => {
     );
   });
 
+  it('sends user data above the limit compressed', async () => {
+    mockedAxios.post.mockResolvedValueOnce({ data: { server: { id: 12345 } } });
+    const service = new HetznerProvisioningService();
+
+    await service.provisionServer({
+      name: 'test-server',
+      serverType: 'cx11',
+      location: 'fra1',
+      userData: `#!/bin/bash\n${'echo a line\n'.repeat(8_000)}`,
+    });
+
+    const submitted = (mockedAxios.post.mock.calls[0][1] as { user_data: string }).user_data;
+
+    expect(submitted).toContain('Content-Type: application/gzip');
+    expect(submitted.length).toBeLessThan(2_000);
+  });
+
   it('rejects user data above the Hetzner Cloud limit before calling the API', async () => {
     const service = new HetznerProvisioningService();
 
@@ -158,7 +177,7 @@ describe('HetznerProvisioningService', () => {
         name: 'test-server',
         serverType: 'cx11',
         location: 'fsn1',
-        userData: `#!/bin/bash\n${'x'.repeat(32 * 1024)}`,
+        userData: `#!/bin/bash\n${randomBytes(32 * 1024).toString('hex')}`,
       }),
     ).rejects.toThrow(/exceeds Hetzner Cloud limit of 32768 bytes/);
     expect(mockedAxios.post).not.toHaveBeenCalled();
@@ -230,12 +249,12 @@ describe('HetznerProvisioningService', () => {
     });
   });
 
-  it('skips deprovisioning when API token not set', async () => {
+  it('refuses deprovisioning when API token not set', async () => {
     delete process.env.HETZNER_API_TOKEN;
 
     const service = new HetznerProvisioningService();
 
-    await service.deprovisionServer('12345');
+    await expect(service.deprovisionServer('12345')).rejects.toThrow('HETZNER_API_TOKEN is not set');
 
     expect(mockedAxios.delete).not.toHaveBeenCalled();
   });

@@ -113,6 +113,8 @@ export interface CartPlanLine {
   /** The plan ships articles (needs the delivery address). */
   shipsGoods: boolean;
   stockStatus: ShopStockStatus;
+  /** First period up to the next billing date, charged by the day; null when it costs the full period price. */
+  firstPeriod?: { endsAt: string; days: number; fullDays: number; totalNet: number } | null;
   /** Cover picture of the plan (`articleId`: one of an included article), null without pictures. */
   image?: { id: string; articleId?: string } | null;
 }

@@ -914,12 +914,14 @@
                       @if (orderServerTypesLoading) {
                         <div class="text-body-secondary small d-flex align-items-center gap-2">
                           <fpc-spinner size="sm" />
-                          <span>Loading server types...</span>
+                          <span i18n="@@featureSubscriptions-loadingServerTypes">Loading server types...</span>
                         </div>
                       } @else if (orderServerTypeOptions.length > 0) {
                         <fpc-form-field
                           forId="orderProvisioningServerType"
+                          i18n-label="@@featureSubscriptions-serverTypeLabel"
                           label="Server type"
+                          i18n-hint="@@featureSubscriptions-serverTypeHint"
                           hint="Choose the server size for this subscription. Price updates based on your selection."
                         >
                           <fpc-form-control
@@ -940,7 +942,9 @@
                         <fpc-form-field
                           class="mb-0"
                           forId="orderProvisioningLocation"
+                          i18n-label="@@featureSubscriptions-locationLabel"
                           label="Region / location"
+                          i18n-hint="@@featureSubscriptions-locationHint"
                           hint="Choose where the server is provisioned. Options come from the product configuration."
                         >
                           <fpc-form-control
@@ -1716,13 +1720,17 @@
                           }
                           @if (orderServerTypeOptions.length > 0) {
                             <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
-                              <dt class="text-body-secondary">Server type</dt>
+                              <dt class="text-body-secondary" i18n="@@featureSubscriptions-serverTypeLabel">
+                                Server type
+                              </dt>
                               <dd class="mb-0 text-end">{{ formatOrderServerTypeSummary() }}</dd>
                             </div>
                           }
                           @if (orderGeographyFieldKey && orderProvisioningLocation.trim()) {
                             <div class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2">
-                              <dt class="text-body-secondary">Region / location</dt>
+                              <dt class="text-body-secondary" i18n="@@featureSubscriptions-locationLabel">
+                                Region / location
+                              </dt>
                               <dd class="mb-0 text-end">
                                 {{ formatOrderLocationLabel(orderProvisioningLocation) }}
                               </dd>
@@ -1845,6 +1853,7 @@
                     [summary]="orderPricingTotalsSummary()"
                     [leadingRows]="orderPricingLeadingRows()"
                     [currency]="orderCurrency()"
+                    [note]="orderFirstPeriodNote()"
                     [unavailableHint]="orderPricingPreview()?.priceUnavailable ? priceUnavailableHint : null"
                   />
                   @if (orderPlanRequiresDelivery(selectedPlan) && orderPlanId) {

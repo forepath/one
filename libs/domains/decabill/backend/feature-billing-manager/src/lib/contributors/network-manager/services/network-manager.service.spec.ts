@@ -1097,6 +1097,21 @@ describe('NetworkManagerService', () => {
 
       expect(state.privateNetworks[0]).toMatchObject({ interface: 'enp7s0', cidr: '10.0.0.0/16', providerMatch: true });
     });
+
+    it('does not confirm private networks that other servers cannot share', async () => {
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        id: 'item-1',
+        subscriptionId: 'sub-1',
+        sshPrivateKey: 'KEY',
+        providerReference: 'srv-1',
+        provisioningStatus: 'active',
+        serverInfoSnapshot: { publicIp: '203.0.113.10', privateIp: '10.0.0.2', isPrivateNetworkIsolated: true },
+      });
+
+      const state = await service.detectForModule('sub-1', 'item-1');
+
+      expect(state.privateNetworks.some((network) => network.providerMatch)).toBe(false);
+    });
   });
 
   describe('readiness', () => {

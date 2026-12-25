@@ -34,7 +34,11 @@ export async function resolvePeriodTotalPriceInCurrency(params: {
   }
 
   try {
-    const eurBase = await resolveSubscriptionBillingBaseOverride(params.items, params.providerServerTypesService);
+    const eurBase = await resolveSubscriptionBillingBaseOverride(
+      params.items,
+      params.plan,
+      params.providerServerTypesService,
+    );
     const net = await params.subscriptionCurrencyPricing.planPeriodNet({
       currency: params.currency,
       plan: planPricingViewFor(params.plan, params.priceVariant),

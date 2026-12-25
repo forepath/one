@@ -56,8 +56,12 @@ function defaultMessage(event: Event, locale: string): string {
 
 /** Display names of the built-in providers (`provider.notice` sources; external providers show their key). */
 const PROVIDER_LABELS: Readonly<Record<string, string>> = {
-  hetzner: 'Hetzner Cloud',
+  hetzner: 'Hetzner',
   digital_ocean: 'DigitalOcean',
+  vultr: 'Vultr',
+  linode: 'Akamai (Linode)',
+  aws: 'AWS',
+  azure: 'Azure',
   atlassian: 'Atlassian',
 };
 const isolationUnavailable: NotificationPresenter = {

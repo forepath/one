@@ -12,6 +12,8 @@ export interface ServerInfo {
   publicIp: string;
   /** Private IP address, if applicable */
   privateIp?: string;
+  /** The private network may hold this server only: other servers must not be reached over it, equal ranges mean nothing. */
+  isPrivateNetworkIsolated?: boolean;
   /** Provider status (e.g. 'running', 'starting', 'stopped', 'off') */
   status: string;
   /** Optional provider-specific metadata (e.g. location, datacenter, region) */

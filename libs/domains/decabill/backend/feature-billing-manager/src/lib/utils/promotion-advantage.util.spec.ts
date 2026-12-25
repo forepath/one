@@ -473,3 +473,22 @@ describe('estimatePlanFirstPeriodDiscount', () => {
     ).toBe(60);
   });
 });
+
+describe('estimateArticleDiscounts in other currencies', () => {
+  const promotion = { advantageType: PromotionAdvantageType.PERCENTAGE, advantageConfig: { percent: 25 } } as never;
+  const lines = [
+    { key: 'a', net: 333 },
+    { key: 'b', net: 1001 },
+  ];
+  const total = (currency?: string) =>
+    [...estimateArticleDiscounts(promotion, lines, { currency }).values()].reduce((sum, value) => sum + value, 0);
+
+  it('gives whole yen, and cents where the currency has them', () => {
+    expect([...estimateArticleDiscounts(promotion, lines, { currency: 'JPY' }).values()].every(Number.isInteger)).toBe(
+      true,
+    );
+    expect(total('JPY')).toBe(334);
+    expect(total('USD')).toBeCloseTo(333.5, 5);
+    expect(total()).toBeCloseTo(333.5, 5);
+  });
+});

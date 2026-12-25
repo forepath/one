@@ -34,7 +34,7 @@ Die HTTP-API des Agent Controllers bietet:
 - Workspace-Deployments: Workflows, Läufe, Jobs und Logs (`/clients/:id/deployments/*`, Scopes `deployments:read` / `deployments:write`) sowie CI/CD-Deployment-Verbindungen für Administratoren (`/connections/deployments/*`, Scope `connections:admin`)
 - Weitergeleitete Dateioperationen (Lesen, Schreiben, Anlegen, Löschen, Verschieben)
 - Weitergeleitete Operationen der Versionsverwaltung (einschließlich prepare-clean für den Workspace und verify-commands für die Automatisierung)
-- Server-Bereitstellung (Hetzner Cloud, DigitalOcean)
+- Server-Bereitstellung (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 
 #### Wissen per REST
 

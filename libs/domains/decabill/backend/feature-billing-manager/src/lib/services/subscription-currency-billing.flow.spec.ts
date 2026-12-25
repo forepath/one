@@ -64,18 +64,27 @@ describe('subscription billing per currency (order → open position → accumul
         return position;
       }),
       markManyBilled: jest.fn().mockResolvedValue(undefined),
+      markPeriodChargeBilled: jest.fn().mockResolvedValue(undefined),
+      findUnbilledPeriodCharges: jest.fn().mockResolvedValue([]),
+      findChargedUntil: jest.fn().mockResolvedValue(null),
     };
     const itemsRepository = { findBySubscription: jest.fn().mockImplementation(async () => items) };
     const meterBillingService = {
       hasAnyMeterAttachments: jest.fn().mockResolvedValue(false),
       buildMeterChargeLines: jest.fn().mockResolvedValue([]),
     };
+    const chargePeriods = new SubscriptionChargePeriodService(
+      { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
+      itemsRepository as never,
+      openPositionsRepository as never,
+    );
     const periodCharge = new SubscriptionPeriodChargeService(
       openPositionsRepository as never,
       {} as never,
       new BillingScheduleService(),
       { publishPeriodCharged: jest.fn() } as never,
       meterBillingService as never,
+      chargePeriods,
     );
     const invoiceService = { createAndIssue: jest.fn().mockResolvedValue({ invoiceRefId: 'inv-1' }) };
     const invoiceCreation = new InvoiceCreationService(
@@ -83,7 +92,7 @@ describe('subscription billing per currency (order → open position → accumul
       { findByIdOrThrow: jest.fn().mockResolvedValue(plan) } as never,
       pricingService,
       invoiceService as never,
-      { findLatestForSubscription: jest.fn().mockResolvedValue(null) } as never,
+      { findBySubscriptionId: jest.fn().mockResolvedValue([]) } as never,
       openPositionsRepository as never,
       itemsRepository as never,
       { getServerTypes: jest.fn().mockResolvedValue([]) } as never,
@@ -94,11 +103,7 @@ describe('subscription billing per currency (order → open position → accumul
         commitRedemptionUpdatesWithRollback: jest.fn().mockResolvedValue([]),
         rollbackRedemptionUpdates: jest.fn(),
       } as never,
-      new SubscriptionChargePeriodService(
-        { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as never,
-        itemsRepository as never,
-        new BillingScheduleService(),
-      ),
+      chargePeriods,
       {
         computeLines: jest.fn().mockImplementation((lines: Array<{ quantity: number; unitPriceNet: number }>) => {
           const net = Math.round(lines.reduce((sum, line) => sum + line.quantity * line.unitPriceNet, 0) * 100) / 100;
@@ -108,7 +113,6 @@ describe('subscription billing per currency (order → open position → accumul
       } as never,
       { resolveForUser: jest.fn().mockResolvedValue({ treatment: {}, forceChargeNonEuIssuerEuB2b: false }) } as never,
       { findBillableBySubscriptionId: jest.fn().mockResolvedValue([]) } as never,
-      new BillingScheduleService(),
       meterBillingService as never,
       { raiseForSubscriptionPeriod: jest.fn() } as never,
       currencyPricing,
@@ -172,6 +176,7 @@ describe('subscription billing per currency (order → open position → accumul
         },
       ],
       promotionApplications: [],
+      servicePeriod: { start: periodStart, end: periodEnd },
     });
   });
 
@@ -183,6 +188,7 @@ describe('subscription billing per currency (order → open position → accumul
       subscriptionId: 'sub-1',
       userId: 'user-1',
       description: 'Subscription S-1',
+      billFrom: periodStart,
       billUntil: periodEnd,
       skipIfNoBillableAmount: true,
     });
@@ -203,6 +209,7 @@ describe('subscription billing per currency (order → open position → accumul
         },
       ],
       promotionApplications: [],
+      servicePeriod: { start: periodStart, end: periodEnd },
     });
   });
 

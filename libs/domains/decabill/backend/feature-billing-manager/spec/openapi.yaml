@@ -880,7 +880,7 @@ paths:
       operationId: getProviderServerTypes
       security:
         - bearerAuth: [catalog:read]
-      description: Returns server types with specs and pricing for the given provider (e.g. hetzner, digital-ocean). Used by the billing console for server type dropdown and to auto-set plan base price when configSchema.basePriceFromField is set.
+      description: Returns server types with specs and pricing for the given provider (e.g. hetzner, digital-ocean, vultr, linode, aws, azure). Used by the billing console for server type dropdown and to auto-set plan base price when configSchema.basePriceFromField is set.
       parameters:
         - name: providerId
           in: path
@@ -898,10 +898,18 @@ paths:
         - name: planId
           in: query
           required: false
-          description: When set, every server type carries `customerPrice` (that plan's final price on it). Provider prices are only returned to admins.
+          description: When set, every server type carries `customerPrice` (that plan's final price on it). Plans with daily recalculation use the prices the last run stored. Provider prices are only returned to admins.
           schema:
             type: string
             format: uuid
+        - name: region
+          in: query
+          required: false
+          description: Returns the types offered in this region with the region's prices (default - the plan's or provider's default region). 400 for malformed values.
+          schema:
+            type: string
+            maxLength: 63
+            examples: [eu-central-1]
       responses:
         '200':
           description: List of server types with id, name, specs, priceMonthly, priceHourly
@@ -929,7 +937,7 @@ paths:
       operationId: getProviderLocations
       security:
         - bearerAuth: [catalog:read]
-      description: Returns locations (Hetzner) or regions (DigitalOcean) with human-readable labels. Used by the billing console for geography enum dropdowns. Labels are resolved from the provider API with static fallbacks when the API is unavailable.
+      description: Returns the locations or regions of the provider with human-readable labels. Used by the billing console for geography enum dropdowns. Labels are resolved from the provider API with static fallbacks when the API is unavailable.
       parameters:
         - name: providerId
           in: path
@@ -974,7 +982,7 @@ paths:
       description: |
         Returns the operating system images a provider offers, keyed by a provider-neutral canonical id
         (`<distribution>-<version>`, e.g. `ubuntu-26.04`, `debian-12`) together with the provider image reference
-        (Hetzner image name, DigitalOcean slug). Used for plan defaults, plan allow-lists and the order wizard.
+        (e.g. Hetzner image name, DigitalOcean slug, Azure image URN). Used for plan defaults, plan allow-lists and the order wizard.
         Deprecated images are already filtered out. Providers without OS image support (no `getOsImages` hook or
         `supportsOsImageSelection` not set) return an empty list. Catalogs are cached in Valkey for
         `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS` (default 86400); when the provider API fails, a static Ubuntu
@@ -1001,6 +1009,14 @@ paths:
             type: string
             maxLength: 64
             examples: [cx22]
+        - name: region
+          in: query
+          required: false
+          description: Keeps only images available in this region. 400 for malformed values.
+          schema:
+            type: string
+            maxLength: 63
+            examples: [eu-central-1]
       responses:
         '200':
           description: OS images sorted by the provider catalog (empty for providers without OS image support)
@@ -1328,6 +1344,99 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /service-plan-prices/changes:
+    get:
+      summary: Preview the next daily price recalculation
+      operationId: previewServicePlanPriceChanges
+      security:
+        - bearerAuth: [catalog:admin]
+      description: |
+        Dry run of the daily price recalculation with the current provider prices: new prices per plan and the
+        subscriptions whose price would change. Nothing is stored, billed or announced. Admins and managers only.
+      parameters:
+        - name: planId
+          in: query
+          required: false
+          description: One plan (also before recalculation is switched on). Omitted - every plan with daily recalculation.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Changes per plan
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicePlanPriceChange'
+        '400':
+          description: Invalid planId or a plan without a service type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager, or the token lacks catalog:admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Plan not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /service-plan-prices/{planId}:
+    get:
+      summary: List the stored provider prices of a plan
+      operationId: listServicePlanPriceVariants
+      security:
+        - bearerAuth: [catalog:admin]
+      description: |
+        Prices the last daily recalculation stored per provider, region and server type (empty before the first run and
+        for plans without recalculation). Admins and managers only.
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Stored prices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServicePlanPriceVariant'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager, or the token lacks catalog:admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Plan not found
           content:
             application/json:
               schema:
@@ -9660,8 +9769,8 @@ paths:
       summary: Suspend a deployed service (admin)
       description: |
         Requires ADMIN or MANAGER role. PAT callers need `subscriptions:admin`. Suspends the service independent of
-        dunning (e.g. abuse): servers are powered off through the provider's `suspendServer` hook (Hetzner,
-        DigitalOcean; the original power state is remembered) and every customer action on the service and its
+        dunning (e.g. abuse): servers are powered off through the provider's `suspendServer` hook (all
+        built-in server providers; the original power state is remembered) and every customer action on the service and its
         subscription is rejected with 403 until an admin lifts the suspension. Admins keep full access. Admin
         suspensions are never lifted automatically; suspending a service already suspended by dunning takes it over
         (`source` becomes `admin`, the service stays off). Providers without the hooks only block customer actions
@@ -9761,6 +9870,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServerActionResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Subscription or item not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion:
+    post:
+      tags: [Admin Billing]
+      summary: Try again to delete the leftover server of an ended service (admin)
+      description: |
+        Requires ADMIN or MANAGER role. PAT callers need `subscriptions:admin`. When a subscription ends and the provider
+        refuses to delete the server, the deletion is retried automatically (after 5 min, 15 min, 1 h, 6 h, then daily).
+        This runs an attempt right away; a failure counts as an attempt and reschedules the next one. Only for canceled
+        subscriptions whose item still has a server on the platform's provider account. Audited.
+      operationId: adminRetrySubscriptionItemServerDeletion
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Server deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerActionResponse'
+        '400':
+          description: No leftover server, or the provider refused the deletion (its error is the message)
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Subscription or item not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted:
+    post:
+      tags: [Admin Billing]
+      summary: Mark the leftover server of an ended service as deleted (admin)
+      description: |
+        Requires ADMIN or MANAGER role. PAT callers need `subscriptions:admin`. For servers that no longer exist at the
+        provider: ends the automatic deletion retries without calling the provider. Only for canceled subscriptions whose
+        item still has a server on the platform's provider account. Audited.
+      operationId: adminMarkSubscriptionItemServerDeleted
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Server marked as deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerActionResponse'
+        '400':
+          description: No leftover server
         '401':
           description: Unauthorized
         '403':
@@ -39140,17 +39318,25 @@ components:
           type: array
           items: { type: string }
           description: Config keys referring to platform account resources (removed for customer cloud services).
+        hasRegionalCatalog:
+          type: boolean
+          description: Server types and prices differ per region; request them with `region`.
+        credentialsConfigured:
+          type: boolean
+          description: |
+            Admins and managers only. True when the platform settings hold a complete credential set. Service types may
+            still bring their own (`providerDefaults`). Customers can only order providers with complete credentials.
         id:
           type: string
-          description: Provider identifier (e.g. hetzner, digital-ocean). Used as the value for service type provider field.
+          description: Provider identifier (e.g. hetzner, digital-ocean, vultr, linode, aws, azure). Used as the value for service type provider field.
         displayName:
           type: string
-          description: Human-readable display name (e.g. Hetzner Cloud-Init).
+          description: Human-readable display name (e.g. Hetzner).
         compatibilityGroup:
           type: string
           description: |
             Compatibility group for interchangeable providers on one service type.
-            Providers sharing the same group may be selected together (e.g. host-cloud-init for Hetzner and DigitalOcean).
+            Providers sharing the same group may be selected together (e.g. host-cloud-init for all built-in server providers).
             Omitted or empty means the provider is only compatible with itself.
         configSchema:
           type: object
@@ -39192,7 +39378,7 @@ components:
           description: |
             When true (and the provider module implements `getOsImages`), the provider offers an OS image catalog
             (GET .../providers/{providerId}/os-images) and `provision` receives the chosen `osImage` and
-            `osImageProviderRef`. True for Hetzner and DigitalOcean. Omitted or false means the provider provisions its
+            `osImageProviderRef`. True for all built-in server providers. Omitted or false means the provider provisions its
             own default image and plans offer no OS selection for it (fail closed).
         meters:
           type: array
@@ -39343,7 +39529,7 @@ components:
           examples: [ubuntu-26.04]
         providerImage:
           type: string
-          description: Provider image reference used on server creation (Hetzner `ubuntu-26.04`, DigitalOcean `ubuntu-26-04-x64`)
+          description: Provider image reference used on server creation (e.g. Hetzner `ubuntu-26.04`, DigitalOcean `ubuntu-26-04-x64`)
         distribution:
           type: string
           description: Lower-case distribution (e.g. ubuntu)
@@ -40020,7 +40206,8 @@ components:
           description: >
             Request-only. When true and basePrice, marginPercent, marginFixed, or taxCategory change,
             enqueue migration of eligible subscriptions (settlement, withdrawal restart, price-change email).
-            Default false. Not stored on the plan.
+            Without it existing subscriptions keep their price (default false). Also moves subscriptions that kept an
+            earlier price when nothing else changed. Not stored on the plan.
         minCommitmentDays: { type: integer }
         noticeDays: { type: integer }
         basePrice: { type: string }
@@ -40067,6 +40254,113 @@ components:
             sent (omitted keeps them). Changing them with `migrateExistingSubscriptions` migrates subscriptions too.
           items:
             $ref: '#/components/schemas/CatalogPriceInput'
+    ServicePlanPriceVariant:
+      type: object
+      required:
+        [
+          providerId,
+          region,
+          serverType,
+          basePrice,
+          periodPrice,
+          isAvailable,
+          isOrderable,
+          runDate,
+        ]
+      description: Stored provider price of one combination a plan can be ordered in (EUR, net).
+      properties:
+        providerId: { type: string }
+        region: { type: string }
+        serverType: { type: string }
+        basePrice:
+          { type: number, description: Monthly provider price without margins }
+        periodPrice:
+          {
+            type: number,
+            description: "Price per billing period including the plan's margins",
+          }
+        providerPrice:
+          {
+            type: [number, 'null'],
+            description: Provider list price in providerCurrency,
+          }
+        providerCurrency: { type: [string, 'null'] }
+        isAvailable:
+          {
+            type: boolean,
+            description: False when the provider did not list the combination in the last run,
+          }
+        isOrderable:
+          {
+            type: boolean,
+            description: False when only existing subscriptions use the combination,
+          }
+        runDate:
+          {
+            type: string,
+            format: date,
+            description: Day of the last run that confirmed the price,
+          }
+    ServicePlanPriceChange:
+      type: object
+      required:
+        [
+          planId,
+          planName,
+          oldPeriodPriceNet,
+          newPeriodPriceNet,
+          variants,
+          subscriptions,
+        ]
+      description: What the next daily price recalculation would change on a plan.
+      properties:
+        planId: { type: string, format: uuid }
+        planName: { type: string }
+        oldBasePrice: { type: [number, 'null'] }
+        newBasePrice: { type: [number, 'null'] }
+        oldPeriodPriceNet: { type: number }
+        newPeriodPriceNet: { type: number }
+        variants:
+          type: array
+          items:
+            type: object
+            required:
+              [
+                providerId,
+                region,
+                serverType,
+                newBasePrice,
+                isAvailable,
+                isOrderable,
+              ]
+            properties:
+              providerId: { type: string }
+              region: { type: string }
+              serverType: { type: string }
+              oldBasePrice:
+                {
+                  type: [number, 'null'],
+                  description: Null when not priced yet,
+                }
+              newBasePrice: { type: number }
+              isAvailable: { type: boolean }
+              isOrderable: { type: boolean }
+        subscriptions:
+          type: array
+          items:
+            type: object
+            required:
+              [subscriptionId, currency, oldPeriodPriceNet, newPeriodPriceNet]
+            properties:
+              subscriptionId: { type: string, format: uuid }
+              subscriptionNumber: { type: string }
+              currency: { type: string }
+              oldPeriodPriceNet:
+                {
+                  type: number,
+                  description: Net price per billing period including add-ons,
+                }
+              newPeriodPriceNet: { type: number }
     ServicePlanResponse:
       type: object
       description: >
@@ -40211,6 +40505,14 @@ components:
           description: >
             Effective plan provider set. With customer selection: options at checkout.
             Without customer selection: single pinned provider when the service type has multiple providers.
+        orderableProviders:
+          type: array
+          items: { type: string }
+          description: Providers of the plan the platform has complete credentials for.
+        isOrderable:
+          type: boolean
+          description: |
+            False when no provider of the plan has credentials and the plan cannot run in a customer's own cloud account.
         taxCategory:
           type: string
           enum: [standard, reduced]
@@ -40269,8 +40571,9 @@ components:
       type: object
       description: |
         Optional cloud-init and provisioning config merged with plan defaults.
-        May also include provider-specific fields (e.g. serverType, location, firewallId for Hetzner).
+        May also include provider-specific fields (e.g. provider, serverType, location or region).
         Region or location overrides are accepted only when the plan has allowCustomerLocationSelection and the service type schema defines that field with an enum; otherwise they are ignored server-side.
+        Prices (billing*) and infrastructure settings (firewallId, diskSizeGb, securityGroupId, subnetId, networkSecurityGroupId) always come from the plan and are removed from the request.
         serverType overrides are accepted only when the plan has allowCustomerServerTypeSelection and the value is listed in allowedServerTypes; otherwise serverType is stripped from requestedConfig before merge.
         osImage (canonical OS image id, e.g. ubuntu-24.04) is accepted only when the plan has allowCustomerOsImageSelection; otherwise it is stripped and the server picks the image. osImageProviderRef from clients is always stripped. See the osImage property.
         The FQDN (hostname.DNS_BASE_DOMAIN) is used for SSL certificates and CORS; DNS_BASE_DOMAIN
@@ -40299,7 +40602,7 @@ components:
           description: Customer-provided environment variables for custom service plans. Merged with admin defaults server-side.
         region:
           type: string
-          description: DigitalOcean-style region; use the key matching the service type schema (region or location).
+          description: Region (all built-in providers except Hetzner); use the key matching the service type schema (region or location).
         location:
           type: string
           description: Hetzner-style location; use the key matching the service type schema (region or location).
@@ -40562,7 +40865,9 @@ components:
           enum: [true]
         provisionedRefundPolicy:
           type: string
-          enum: [unused_period_prorated]
+          enum: [unused_period_prorated, full_price]
+          description: >
+            Refund when the service was delivered: the unused share of the period, or the whole price for one-time plans.
     WithdrawalEligibility:
       type: object
       properties:
@@ -40572,7 +40877,10 @@ components:
           description: unprovisioned, withdrawal_period, expired, or excluded_by_service_type
         deadline: { type: string, format: date-time, nullable: true }
         reason: { type: string, nullable: true }
-        estimatedRefundGross: { type: number, nullable: true }
+        estimatedRefundGross:
+          type: number
+          nullable: true
+          description: Expected refund, also before the service was delivered (then the whole invoiced price).
     WithdrawalResult:
       type: object
       properties:
@@ -40644,6 +40952,9 @@ components:
           type: string
           nullable: true
           description: Effective cloud provider for this subscription (configSnapshot, then service-type primary).
+        region:
+          type: string
+          description: Region of the server; server type prices can depend on it.
         currentServerType: { type: string, nullable: true }
         currentOsImage:
           type: string
@@ -40694,11 +41005,13 @@ components:
         immediateAdjustmentNet:
           type: number
           description: |
-            Prorated net settled with the change; positive is charged, negative is credited.
-            Prepaid with an unbilled recurring period charge uses `-periodDeltaNet × elapsed`;
-            prepaid with the period already invoiced uses `periodDeltaNet × remaining`.
-            Post-usage uses the elapsed share of the old period net. End state matches a new
-            booking (`old×elapsed + new×remaining`).
+            Net correction settled with the change, before promotions; positive is charged, negative is credited.
+            Running period not invoiced yet (always for plans billed afterwards): the period is charged at the new
+            price later, so the used time is corrected by `-periodDeltaNet × used periods`. Period already invoiced:
+            `periodDeltaNet × remaining share`. Every day costs the price that was valid on that day.
+        periodInvoiced:
+          type: boolean
+          description: The running period is on an invoice already (only plans billed in advance).
         remainingPeriodRatio:
           type: number
           description: Share of the current billing period still unconsumed, in [0, 1].
@@ -41893,6 +42206,23 @@ components:
       type: object
       description: '`basePrice`, `marginPercent` and `marginFixed` are internal and only returned to admins.'
       properties:
+        firstPeriod:
+          type: object
+          description: >-
+            Price of the first period up to the next billing date when ordered now. It is charged by the day and only
+            present when it is shorter than a full period.
+          properties:
+            endsAt: { type: string, format: date-time }
+            days:
+              {
+                type: integer,
+                description: 'Days from the order to the next billing date',
+              }
+            fullDays:
+              { type: integer, description: 'Days of the full billing period' }
+            totalNet: { type: number }
+            taxTotal: { type: number }
+            totalGross: { type: number }
         priceVariant: { type: string, enum: [standard, customer_cloud] }
         basePrice: { type: number, description: Admins only }
         marginPercent: { type: number, description: Admins only }
@@ -44682,8 +45012,9 @@ components:
               dunning_charge,
               interest_reversal,
               dunning_charge_reversal,
+              write_off_reversal,
             ]
-          description: payment / credit / write_off / discount / credit_transfer_in reduce the balance due; payment_reversal / refund / credit_transfer_out raise it; default_interest / dunning_charge are the part of a payment on a dunned invoice that exceeded the principal and settled the dunning charges (they raise the balance by what the payment over-reduced it; booked as VAT-free income)
+          description: payment / credit / write_off / discount / credit_transfer_in reduce the balance due; payment_reversal / refund / credit_transfer_out raise it; write_off_reversal takes a write-off back when money or a credit note arrives after it; default_interest / dunning_charge are the part of a payment on a dunned invoice that exceeded the principal and settled the dunning charges (they raise the balance by what the payment over-reduced it; booked as VAT-free income)
         amount: { type: number, description: Always positive }
         currency: { type: string }
         occurredAt: { type: string, format: date-time }
@@ -50107,6 +50438,8 @@ components:
         - subscription.service.unsuspended
         - subscription.service.removed
         - subscription.service.left_in_customer_cloud
+        - subscription.service.deletion_failed
+        - subscription.service.deletion_resolved
         - service_plan.price_recalculated
         - subscription.price_changed
         - addon.activated
@@ -55699,6 +56032,23 @@ components:
             shipsGoods: { type: boolean }
             stockStatus:
               { type: string, enum: [in_stock, backorder, out_of_stock] }
+            firstPeriod:
+              type: object
+              nullable: true
+              description: 'First period up to the next billing date, charged by the day; null when it costs the full period price'
+              properties:
+                endsAt: { type: string, format: date-time }
+                days:
+                  {
+                    type: integer,
+                    description: 'Days from the order to the next billing date',
+                  }
+                fullDays:
+                  {
+                    type: integer,
+                    description: 'Days of the full billing period',
+                  }
+                totalNet: { type: number }
             image:
               type: object
               nullable: true
@@ -55710,7 +56060,7 @@ components:
           {
             type: number,
             nullable: true,
-            description: 'Charged with the order: articles, one-time plans, first period of plans billed in advance',
+            description: 'Charged with the order: articles, one-time plans, first period of plans billed in advance (by the day when it is shorter than a full period)',
           }
         recurringNet:
           {

@@ -19,7 +19,7 @@ import {
   registerDynamicProviders,
 } from '@forepath/shared/backend/util-dynamic-provider-registry';
 import { FileStorageModule } from '@forepath/shared/backend/util-file-storage';
-import { RedisCacheModule } from '@forepath/shared/backend/util-redis-cache';
+import { RedisCacheModule, RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
 import { BullModule } from '@nestjs/bullmq';
 import { forwardRef, Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
@@ -107,6 +107,7 @@ import { DeploymentProviderRegistry } from '../providers/deployment/deployment-p
 import { GitHubDeploymentProvider } from '../providers/deployment/github-deployment.provider';
 import { GitLabDeploymentProvider } from '../providers/deployment/gitlab-deployment.provider';
 import { JenkinsDeploymentProvider } from '../providers/deployment/jenkins-deployment.provider';
+import { CLOUD_SERVER_PROVIDERS, CloudServerProvider } from '../providers/provisioning/cloud-server.provider';
 import { DigitalOceanProvider } from '../providers/provisioning/digital-ocean.provider';
 import { HetznerProvider } from '../providers/provisioning/hetzner.provider';
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
@@ -407,10 +408,14 @@ import { StatisticsModule } from './statistics.module';
         factory: ProvisioningProviderFactory,
         hetzner: HetznerProvider,
         digitalOcean: DigitalOceanProvider,
+        redisCache: RedisCacheService,
         dynamicLoader: DynamicProviderLoaderService,
       ) => {
         factory.registerProvider(hetzner);
         factory.registerProvider(digitalOcean);
+        CLOUD_SERVER_PROVIDERS.forEach((definition) =>
+          factory.registerProvider(new CloudServerProvider(definition, redisCache)),
+        );
 
         await registerDynamicProviders<ProvisioningProvider>({
           envKey: 'DYNAMIC_PROVISIONING_PROVIDERS',
@@ -422,7 +427,13 @@ import { StatisticsModule } from './statistics.module';
 
         return factory;
       },
-      inject: [ProvisioningProviderFactory, HetznerProvider, DigitalOceanProvider, DynamicProviderLoaderService],
+      inject: [
+        ProvisioningProviderFactory,
+        HetznerProvider,
+        DigitalOceanProvider,
+        RedisCacheService,
+        DynamicProviderLoaderService,
+      ],
     },
   ],
   exports: [

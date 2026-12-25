@@ -621,6 +621,22 @@ export class AdminBillingService {
     );
   }
 
+  /** Tries again to delete the server an ended service left at the provider. */
+  retryAdminServerDeletion(subscriptionId: string, itemId: string): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>(
+      `${this.apiUrl}/admin/billing/subscriptions/${subscriptionId}/items/${itemId}/actions/retry-server-deletion`,
+      {},
+    );
+  }
+
+  /** The leftover server is already gone: ends the deletion retries without calling the provider. */
+  markAdminServerDeleted(subscriptionId: string, itemId: string): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>(
+      `${this.apiUrl}/admin/billing/subscriptions/${subscriptionId}/items/${itemId}/actions/mark-server-deleted`,
+      {},
+    );
+  }
+
   getAdminSubscriptionMeterHistory(
     subscriptionId: string,
     filters: MeterHistoryFilters,

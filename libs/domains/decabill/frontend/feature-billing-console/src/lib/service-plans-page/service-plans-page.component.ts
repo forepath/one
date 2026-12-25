@@ -193,6 +193,7 @@ import {
   type PlanOptionOsImageCompatibility,
   type PlanOsImageOption,
 } from './plan-os-images';
+import { PlanPricesDialogComponent } from './plan-prices-dialog/plan-prices-dialog.component';
 import {
   areServicePlanInventoryArticleRowsValid,
   isDuplicateServicePlanInventoryArticle,
@@ -207,6 +208,7 @@ import {
 interface ConfigSchemaProperty {
   type?: string;
   description?: string;
+  default?: string | number | boolean;
   enum?: (string | number)[];
   visible?: boolean;
   scope?: 'server' | 'product' | 'internal';
@@ -257,6 +259,7 @@ interface ServerTypeProviderGroup {
     FpcPageHeaderComponent,
     DocumentTermsFieldsComponent,
     InventoryArticleSelectComponent,
+    PlanPricesDialogComponent,
   ],
   templateUrl: './service-plans-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -270,12 +273,22 @@ export class ServicePlansPageComponent implements OnInit {
   readonly editModalOpen = signal(false);
   readonly deleteConfirmModalOpen = signal(false);
 
+  readonly pricesOpen = signal(false);
+  readonly pricesPlan = signal<ServicePlanResponse | null>(null);
+
   readonly pageTitle = $localize`:@@featureServicePlans-title:Service plans`;
+  readonly priceChangesLabel = $localize`:@@featureServicePlans-pricesChangesAction:Review the next price recalculation`;
+  readonly providerPricesLabel = $localize`:@@featureServicePlans-pricesAction:Provider prices`;
   readonly baseCurrencyHint = $localize`:@@featureServicePlans-baseCurrencyHint:Base price and fixed margin are in this currency.`;
   readonly providerPricedCurrencyHint = $localize`:@@featureServicePlans-baseCurrencyProviderPriced:Plans priced by the provider stay in EUR.`;
   readonly addServicePlanAriaLabel = $localize`:@@featureServicePlans-add:Add service plan`;
   readonly searchPlaceholder = $localize`:@@featureServicePlans-searchPlaceholder:Search plans`;
   readonly noMetersAttachedText = $localize`:@@featureServicePlans-noMetersYet:No meters attached yet.`;
+  /** Merged schemas per base schema (stable references for the template). */
+  private readonly mergedSchemas = new WeakMap<
+    ConfigSchemaProperties,
+    { key: string; merged: ConfigSchemaProperties }
+  >();
   private readonly highlightWord = $localize`:@@featureServicePlans-highlightItem:Highlight`;
   private readonly inventoryArticleWord = $localize`:@@featureServicePlans-inventoryArticleItem:Article`;
   /** Row names of the list editors (screen readers). */
@@ -464,8 +477,11 @@ export class ServicePlansPageComponent implements OnInit {
     () =>
       $localize`:@@featureServicePlans-bulkDeleteMessage:${this.selectedPlans().length}:count: selected plans will be deleted. Plans with subscriptions are reported and left as they are.`,
   );
-  readonly rowMenu = (): FpcMenuItem[] => [
+  readonly rowMenu = (plan: ServicePlanResponse): FpcMenuItem[] => [
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
+    ...(this.isNoneServiceType(plan.serviceTypeId)
+      ? []
+      : [{ id: 'prices', label: this.providerPricesLabel, icon: 'cash-stack' }]),
     { id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true },
     dbCopyIdItem(),
   ];
@@ -599,8 +615,15 @@ export class ServicePlansPageComponent implements OnInit {
     return getBillingIntervalLabel(plan.billingIntervalValue, plan.billingIntervalType);
   }
 
+  /** Stored provider prices of a plan, or (null) what the next recalculation changes on all plans. */
+  openPrices(plan: ServicePlanResponse | null): void {
+    this.pricesPlan.set(plan);
+    this.pricesOpen.set(true);
+  }
+
   onRowAction(plan: ServicePlanResponse, action: string): void {
     if (action === 'edit') this.openEditModal(plan);
+    else if (action === 'prices') this.openPrices(plan);
     else if (action === 'delete') this.openDeleteConfirm(plan);
     else if (action === 'copy-id') fpcCopyText(plan.id);
   }
@@ -1445,7 +1468,97 @@ export class ServicePlansPageComponent implements OnInit {
     const detail = providerDetails.find((p) => p.id === providerId);
     const schema = detail?.configSchema as { properties?: ConfigSchemaProperties } | undefined;
 
-    return schema?.properties ?? null;
+    if (!schema?.properties || !form) return schema?.properties ?? null;
+
+    return this.withOtherProviderSettings(schema.properties, providerId, providerDetails, form);
+  }
+
+  /** Adds server settings only other selectable providers of the plan have (e.g. a disk size). */
+  private withOtherProviderSettings(
+    properties: ConfigSchemaProperties,
+    providerId: string,
+    providerDetails: ProviderDetail[],
+    form: 'create' | 'edit',
+  ): ConfigSchemaProperties {
+    const target = form === 'create' ? this.createForm : this.editForm;
+    const selected = form === 'create' ? this.createAllowedProviders : this.editAllowedProviders;
+
+    if (target.allowCustomerProviderSelection !== true || selected.length < 2) return properties;
+
+    const cacheKey = [providerId, ...selected].join('|');
+    const cached = this.mergedSchemas.get(properties);
+
+    if (cached?.key === cacheKey) return cached.merged;
+
+    const merged: ConfigSchemaProperties = { ...properties };
+
+    for (const other of selected) {
+      const schema = providerDetails.find((entry) => entry.id === other)?.configSchema as
+        | { properties?: ConfigSchemaProperties }
+        | undefined;
+
+      for (const [key, property] of Object.entries(schema?.properties ?? {})) {
+        if (!(key in merged) && !this.isGeographyConfigKey(key) && property.scope === 'server') {
+          merged[key] = property;
+        }
+      }
+    }
+
+    this.mergedSchemas.set(properties, { key: cacheKey, merged });
+
+    return merged;
+  }
+
+  /** Customers can choose between providers or regions, which can cost differently. */
+  planOffersInfrastructureChoice(form: 'create' | 'edit'): boolean {
+    const target = form === 'create' ? this.createForm : this.editForm;
+
+    return target.allowCustomerProviderSelection === true || target.allowCustomerLocationSelection === true;
+  }
+
+  /** A new default region can offer other server types and prices. */
+  onProviderConfigEnumChange(form: 'create' | 'edit', key: string): void {
+    if (this.isGeographyConfigKey(key)) {
+      this.reloadRegionalServerTypes(form);
+    }
+  }
+
+  private reloadRegionalServerTypes(form: 'create' | 'edit'): void {
+    this.typesAndProviders$.pipe(take(1)).subscribe(({ serviceTypes, providerDetails }) => {
+      if (this.planProvidersHaveRegionalCatalog(form, serviceTypes, providerDetails)) {
+        this.reloadServerTypesForForm(form, serviceTypes, providerDetails);
+      }
+    });
+  }
+
+  private planProvidersHaveRegionalCatalog(
+    form: 'create' | 'edit',
+    serviceTypes: ServiceTypeResponse[],
+    providerDetails: ProviderDetail[],
+  ): boolean {
+    const serviceTypeId = form === 'create' ? this.createForm.serviceTypeId : this.editingPlan?.serviceTypeId;
+
+    return this.providersForServerTypeLoad(form, serviceTypes, serviceTypeId).some(
+      (id) => providerDetails.find((entry) => entry.id === id)?.hasRegionalCatalog === true,
+    );
+  }
+
+  /** Default region of a provider whose server types depend on it; undefined for the others. */
+  private serverTypeRegion(
+    form: 'create' | 'edit',
+    providerId: string,
+    providerDetails: ProviderDetail[],
+  ): string | undefined {
+    if (providerDetails.find((entry) => entry.id === providerId)?.hasRegionalCatalog !== true) return undefined;
+
+    if (this.needsPerProviderGeographyDefaults(form)) {
+      return this.getDefaultGeographyForProvider(form, providerId) ?? undefined;
+    }
+
+    const defaults = (form === 'create' ? this.createForm : this.editForm).providerConfigDefaults ?? {};
+    const region = defaults['region'] ?? defaults['location'];
+
+    return typeof region === 'string' && region.trim() ? region.trim() : undefined;
   }
 
   /** Resolve full provider config schema for a service type (for basePriceFromField etc.). */
@@ -1884,7 +1997,8 @@ export class ServicePlansPageComponent implements OnInit {
       } else if (this.getProviderConfigPropertyType(schema, key) === 'boolean') {
         target.providerConfigDefaults[key] = false;
       } else {
-        target.providerConfigDefaults[key] = this.getProviderConfigPropertyType(schema, key) === 'number' ? 0 : '';
+        target.providerConfigDefaults[key] =
+          schema[key]?.default ?? (this.getProviderConfigPropertyType(schema, key) === 'number' ? 0 : '');
       }
     }
   }
@@ -2272,10 +2386,17 @@ export class ServicePlansPageComponent implements OnInit {
 
     forkJoin(
       providerIds.map((providerId) =>
-        this.serviceTypesService.getProviderServerTypes(providerId, serviceTypeId ?? undefined).pipe(
-          map((types) => ({ providerId, types })),
-          catchError(() => of({ providerId, types: [] as ServerType[] })),
-        ),
+        this.serviceTypesService
+          .getProviderServerTypes(
+            providerId,
+            serviceTypeId ?? undefined,
+            undefined,
+            this.serverTypeRegion(form, providerId, providerDetails),
+          )
+          .pipe(
+            map((types) => ({ providerId, types })),
+            catchError(() => of({ providerId, types: [] as ServerType[] })),
+          ),
       ),
     ).subscribe({
       next: (groups) => {
@@ -2596,6 +2717,7 @@ export class ServicePlansPageComponent implements OnInit {
 
     this.writeGeographyByProviderMap(form, map);
     this.syncTopLevelGeographyFromByProvider(form);
+    this.reloadRegionalServerTypes(form);
   }
 
   private writeGeographyByProviderMap(form: 'create' | 'edit', map: Record<string, string>): void {

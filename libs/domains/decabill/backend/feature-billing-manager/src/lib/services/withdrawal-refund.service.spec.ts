@@ -4,7 +4,6 @@ import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { BILLING_BASE_PRICE_CONFIG_KEY } from '../utils/server-type-billing.utils';
 
-import { BillingScheduleService } from './billing-schedule.service';
 import { PricingService } from './pricing.service';
 import { ProviderCatalogUnavailableException } from './provider-server-types.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
@@ -12,7 +11,6 @@ import { WithdrawalRefundService } from './withdrawal-refund.service';
 describe('WithdrawalRefundService', () => {
   const servicePlansRepository = { findByIdOrThrow: jest.fn() };
   const pricingService = { calculate: jest.fn() };
-  const billingScheduleService = new BillingScheduleService();
   const taxCalculationService = { computeLines: jest.fn() };
   const invoiceTaxContextService = {
     resolveForUser: jest.fn().mockResolvedValue({
@@ -20,13 +18,21 @@ describe('WithdrawalRefundService', () => {
       forceChargeNonEuIssuerEuB2b: false,
     }),
   };
-  const invoicesRepository = { findLatestBillableBySubscription: jest.fn(), update: jest.fn() };
+  const invoicesRepository = {
+    findLatestBillableBySubscription: jest.fn(),
+    findBillableWithCorrections: jest.fn(),
+    update: jest.fn(),
+  };
   const invoiceLineItemsRepository = {
     findByInvoiceId: jest.fn().mockResolvedValue([{ lineNet: 100, taxRate: 19 }]),
   };
   const dataSource = { transaction: jest.fn((run: (manager: unknown) => unknown) => run({})) };
   const documentSettlementService = { apply: jest.fn() };
-  const invoiceCreditDocumentsRepository = { create: jest.fn() };
+  const invoiceCreditDocumentsRepository = {
+    findBySourceRef: jest.fn(),
+    findByInvoiceId: jest.fn().mockResolvedValue([]),
+    create: jest.fn(),
+  };
   const paymentAttemptsRepository = { findLatestSucceededByInvoiceId: jest.fn() };
   const paymentRefundsRepository = { create: jest.fn(), update: jest.fn() };
   const paymentProcessorFactory = { getProcessor: jest.fn() };
@@ -54,7 +60,6 @@ describe('WithdrawalRefundService', () => {
     subscriptionItemsRepository as never,
     providerServerTypesService as never,
     pricingService as never,
-    billingScheduleService as never,
     taxCalculationService as never,
     invoiceTaxContextService as never,
     invoicesRepository as never,
@@ -85,7 +90,7 @@ describe('WithdrawalRefundService', () => {
     id: 'plan-1',
     billingIntervalType: BillingIntervalType.MONTH,
     billingIntervalValue: 1,
-    billInAdvance: false,
+    billInAdvance: true,
     autoRecalculatePriceDaily: false,
     basePrice: '100',
     marginPercent: '0',
@@ -102,6 +107,7 @@ describe('WithdrawalRefundService', () => {
     invoiceCreditDocumentsRepository.create.mockResolvedValue({ id: 'credit-1' });
     invoiceLineItemsRepository.findByInvoiceId.mockResolvedValue([{ lineNet: 100, taxRate: 19 }]);
     dataSource.transaction.mockImplementation((run: (manager: unknown) => unknown) => run({}));
+    invoicesRepository.findBillableWithCorrections.mockResolvedValue([]);
   });
 
   it('returns not_applicable when withdrawn at period end', async () => {
@@ -112,6 +118,140 @@ describe('WithdrawalRefundService', () => {
 
     expect(result).toEqual({ paymentRefundStatus: 'not_applicable' });
     expect(invoicesRepository.findLatestBillableBySubscription).not.toHaveBeenCalled();
+  });
+
+  it('does not credit a withdrawal twice when the job runs again', async () => {
+    invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({ id: 'inv-1', invoiceNumber: 'INV-001' });
+    invoiceCreditDocumentsRepository.findBySourceRef.mockResolvedValueOnce({ id: 'credit-1', creditNet: '51.61' });
+
+    expect(
+      await service.applyProvisionedWithdrawalRefund(subscription as never, new Date('2024-01-16T00:00:00Z')),
+    ).toEqual({ paymentRefundStatus: 'not_applicable' });
+    expect(invoiceCreditDocumentsRepository.create).not.toHaveBeenCalled();
+  });
+
+  describe('a price increase after the invoice of the period', () => {
+    const at = new Date('2024-01-16T12:00:00Z');
+    const invoiceOf = (id: string, subtotalNet: number) => ({
+      id,
+      invoiceNumber: id,
+      status: InvoiceStatus.ISSUED,
+      subtotalNet,
+      currency: 'EUR',
+      issuedAt: new Date('2024-01-01'),
+    });
+    const positions = {
+      findBySourceRef: jest.fn(),
+      sumUnbilledCorrections: jest.fn(),
+      createUniqueBySourceRef: jest.fn(),
+    };
+    const withPositions = Object.assign(Object.create(Object.getPrototypeOf(service)), service, {
+      openPositionsRepository: positions,
+    }) as WithdrawalRefundService;
+    const credits = () =>
+      invoiceCreditDocumentsRepository.create.mock.calls.map(([credit]) => [credit.invoiceId, credit.creditNet]);
+    const booked = () => positions.createUniqueBySourceRef.mock.calls.map(([position]) => position.adjustmentNet);
+
+    beforeEach(() => {
+      // The invoice charged 30, the price is 100 meanwhile: 50 for the unused half of the month.
+      invoicesRepository.findLatestBillableBySubscription.mockResolvedValue(invoiceOf('period', 30));
+      invoiceCreditDocumentsRepository.findBySourceRef.mockReset().mockResolvedValue(null);
+      invoiceCreditDocumentsRepository.findByInvoiceId.mockReset().mockResolvedValue([]);
+      documentSettlementService.apply.mockResolvedValue({ becameSettled: false, document: { balanceDue: 0 } });
+      positions.findBySourceRef.mockResolvedValue(null);
+      positions.sumUnbilledCorrections.mockResolvedValue(0);
+    });
+
+    it('credits the rest on the invoice of the increase', async () => {
+      invoicesRepository.findBillableWithCorrections.mockResolvedValue([
+        invoiceOf('increase', 40),
+        invoiceOf('period', 30),
+      ]);
+
+      const result = await withPositions.applyProvisionedWithdrawalRefund(subscription as never, at);
+
+      expect(credits()).toEqual([
+        ['period', 30],
+        ['increase', 20],
+      ]);
+      expect(result).toMatchObject({ refundNet: 50, refundGross: 59.5, paymentRefundStatus: 'not_applicable' });
+      expect(booked()).toEqual([]);
+    });
+
+    it('takes the rest off an increase that is not invoiced yet, never more than that', async () => {
+      positions.sumUnbilledCorrections.mockResolvedValueOnce(35).mockResolvedValueOnce(12);
+      await withPositions.applyProvisionedWithdrawalRefund(subscription as never, at);
+      await withPositions.applyProvisionedWithdrawalRefund(subscription as never, at);
+
+      expect(booked()).toEqual(['-20.0000', '-12.0000']);
+    });
+
+    it('never credits more than the invoice has left after earlier credit notes', async () => {
+      invoiceCreditDocumentsRepository.findByInvoiceId.mockResolvedValue([{ creditNet: '25.00' }]);
+      await withPositions.applyProvisionedWithdrawalRefund(subscription as never, at);
+
+      expect(credits()).toEqual([['period', 5]]);
+    });
+
+    it('continues where a failed run stopped', async () => {
+      invoicesRepository.findBillableWithCorrections.mockResolvedValue([invoiceOf('increase', 40)]);
+      invoiceCreditDocumentsRepository.findBySourceRef.mockResolvedValueOnce({ id: 'credit-1', creditNet: '30.00' });
+      await withPositions.applyProvisionedWithdrawalRefund(subscription as never, at);
+
+      expect(credits()).toEqual([['increase', 20]]);
+
+      // The rest was taken off already.
+      invoicesRepository.findBillableWithCorrections.mockResolvedValue([]);
+      positions.sumUnbilledCorrections.mockResolvedValue(35);
+      positions.findBySourceRef.mockResolvedValue({ id: 'position-1' });
+      await withPositions.applyProvisionedWithdrawalRefund(subscription as never, at);
+
+      expect(booked()).toEqual([]);
+    });
+  });
+
+  describe('amount', () => {
+    const at = new Date('2024-01-16T12:00:00Z');
+    const amountOf = async (
+      options: { plan?: object; undelivered?: boolean; addons?: object[]; discount?: number; invoice?: null } = {},
+    ) => {
+      const billing = Object.assign(Object.create(Object.getPrototypeOf(service)), service, {
+        subscriptionAddonsRepository: { findBillableBySubscriptionId: async () => options.addons ?? [] },
+        promotions: { invoicedDiscountShare: async () => options.discount ?? 0 },
+      });
+
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({ ...plan, ...options.plan });
+      invoicesRepository.findLatestBillableBySubscription.mockResolvedValue(
+        options.invoice === null ? null : { id: 'inv-1' },
+      );
+
+      return (await billing.calculateRefundAmounts(subscription, at, options.undelivered))?.refundNet;
+    };
+
+    it('is the unused half of the period', async () => {
+      expect(await amountOf()).toBeCloseTo(50, 1);
+    });
+
+    it('includes add-ons and leaves out what promotions took off', async () => {
+      expect(await amountOf({ addons: [{ unitPriceSnapshot: '20' }] })).toBeCloseTo(60, 1);
+      expect(await amountOf({ discount: 0.5 })).toBeCloseTo(25, 1);
+    });
+
+    it('is the whole price when the service was never delivered, also for one-time plans', async () => {
+      const oneTime = { billingIntervalType: BillingIntervalType.ONCE };
+
+      expect(await amountOf({ undelivered: true })).toBe(100);
+      expect(await amountOf({ undelivered: true, plan: oneTime })).toBe(100);
+      expect(await amountOf({ plan: oneTime })).toBeUndefined();
+    });
+
+    it('is nothing when the whole price was never invoiced', async () => {
+      expect(await amountOf({ undelivered: true, invoice: null })).toBeUndefined();
+    });
+
+    it('is nothing for plans billed afterwards', async () => {
+      expect(await amountOf({ plan: { billInAdvance: false } })).toBeUndefined();
+    });
   });
 
   it('issues the credit with the invoice tax snapshot and settles it on the invoice (unpaid)', async () => {
@@ -272,8 +412,9 @@ describe('WithdrawalRefundService', () => {
       id: 'plan-1',
       billingIntervalType: BillingIntervalType.MONTH,
       billingIntervalValue: 1,
-      billInAdvance: false,
+      billInAdvance: true,
       autoRecalculatePriceDaily: false,
+      allowCustomerServerTypeSelection: true,
       basePrice: '4.15',
       marginPercent: '0',
       marginFixed: '0',
@@ -284,7 +425,6 @@ describe('WithdrawalRefundService', () => {
       subscriptionItemsRepository as never,
       providerServerTypesService as never,
       realPricingService as never,
-      billingScheduleService as never,
       {
         computeLines: jest.fn((inputs) => ({
           totalGross: Math.round(inputs[0].unitPriceNet * 119) / 100,

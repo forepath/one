@@ -88,6 +88,7 @@ describe('host-bootstrap.utils', () => {
     expect(buildHostFirewallOpenScript([80, 443, 0, 70000, 1.5])).toContain(
       'firewall-cmd -q --permanent --add-port=80/tcp --add-port=443/tcp',
     );
+    expect(buildHostFirewallOpenScript([80, 443])).toContain('ufw allow 80/tcp && ufw allow 443/tcp');
     expect(buildHostFirewallOpenScript([0])).toBe('');
   });
 

@@ -58,6 +58,8 @@ Shipments (`/shipments`, `orders:read`; admin `/admin/billing/shipments`, `inven
 
 Admin backorders (`/admin/billing/backorders`, `subscriptions:admin` + `orders:admin`; article retry `POST /admin/billing/article-orders/{id}/retry`, `orders:admin`): open plan backorders and backordered article orders of all customers. See [Backorders](../features/backorders.md#admin-api).
 
+Provider prices (`GET /service-plan-prices/{planId}`, `GET /service-plan-prices/changes?planId=`, scope `catalog:admin`, admins and managers): stored prices per provider, region and server type and a dry run of the next recalculation. See [Automatic price recalculation](../features/automatic-price-recalculation.md#review-prices). Server types and OS images take an optional `region` (`GET /service-types/providers/{providerId}/server-types`, `/os-images`), needed for Vultr, Akamai (Linode), AWS and Azure.
+
 ### Projects REST API
 
 Project endpoints are tagged **`Projects`**, **`Project Board`**, and **`Admin Billing`** in OpenAPI:

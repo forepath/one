@@ -56,6 +56,20 @@ export class ProvisioningProviderFactory {
   }
 
   /**
+   * Providers new servers can be created with (credentials configured).
+   */
+  getConfiguredProviders(): ProvisioningProvider[] {
+    return this.getAllProviders().filter((provider) => provider.isConfigured?.() !== false);
+  }
+
+  /**
+   * Whether new servers can be created with a provider. Existing servers only need the registration.
+   */
+  isProviderConfigured(type: string): boolean {
+    return this.getConfiguredProviders().some((provider) => provider.getType() === type);
+  }
+
+  /**
    * Get all registered provider types.
    * @returns Array of registered provider type strings
    */

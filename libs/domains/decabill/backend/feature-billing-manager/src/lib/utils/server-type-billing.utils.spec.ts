@@ -14,6 +14,7 @@ import {
   resolveLowestServerTypePriceMonthly,
   resolvePeriodTotalPrice,
   resolveServerTypePriceMonthly,
+  resolveConfigSnapshotBillingBaseOverride,
   resolveSubscriptionBillingBaseOverride,
 } from './server-type-billing.utils';
 
@@ -35,6 +36,13 @@ describe('server-type-billing.utils', () => {
   });
 
   describe('resolveServerTypePriceMonthly', () => {
+    it('treats a price of zero as missing', async () => {
+      const service = { getServerTypes: jest.fn().mockResolvedValue([{ id: 'cx11', priceMonthly: 0 }]) };
+
+      await expect(resolveServerTypePriceMonthly(service as never, 'hetzner', 'cx11')).resolves.toBeNull();
+      await expect(resolveLowestServerTypePriceMonthly(service as never, 'hetzner', ['cx11'])).resolves.toBeNull();
+    });
+
     it('returns provider catalog price for matching server type', async () => {
       const providerServerTypesService = {
         getServerTypes: jest.fn().mockResolvedValue([
@@ -95,9 +103,24 @@ describe('server-type-billing.utils', () => {
         { id: 'cpx11', priceMonthly: 6.49 },
       ]),
     } as unknown as ProviderServerTypesService;
+    const choicePlan = { autoRecalculatePriceDaily: false, allowCustomerServerTypeSelection: true, basePrice: '5' };
 
     beforeEach(() => {
       jest.clearAllMocks();
+    });
+
+    it('uses the plan base price where the server price depends on the region', async () => {
+      const regional = { ...providerServerTypesService, isRegionalCatalog: () => true } as never;
+      const configSnapshot = { serverType: 'cpx11' };
+      const serviceType = { provider: 'aws', providerDefaults: {} };
+
+      await expect(
+        resolveSubscriptionBillingBaseOverride([{ configSnapshot, serviceType }], choicePlan, regional),
+      ).resolves.toBeUndefined();
+      await expect(
+        resolveConfigSnapshotBillingBaseOverride(configSnapshot, serviceType, choicePlan, regional),
+      ).resolves.toBeUndefined();
+      expect(providerServerTypesService.getServerTypes).not.toHaveBeenCalled();
     });
 
     it('prefers billingBasePrice snapshot over serverType fallback', async () => {
@@ -108,6 +131,7 @@ describe('server-type-billing.utils', () => {
             serviceType: { provider: 'hetzner', providerDefaults: {} },
           },
         ],
+        choicePlan,
         providerServerTypesService,
       );
 
@@ -123,6 +147,7 @@ describe('server-type-billing.utils', () => {
             serviceType: { provider: 'hetzner', providerDefaults: {} },
           },
         ],
+        choicePlan,
         providerServerTypesService,
       );
 
@@ -130,11 +155,46 @@ describe('server-type-billing.utils', () => {
       expect(providerServerTypesService.getServerTypes).toHaveBeenCalledWith('hetzner', {});
     });
 
+    it('never replaces the price of a fixed-price plan with the live provider price', async () => {
+      const items = [
+        { configSnapshot: { serverType: 'cpx11' }, serviceType: { provider: 'hetzner', providerDefaults: {} } },
+      ];
+      const fixedPlan = { ...choicePlan, allowCustomerServerTypeSelection: false };
+
+      await expect(
+        resolveSubscriptionBillingBaseOverride(items, fixedPlan, providerServerTypesService),
+      ).resolves.toBeUndefined();
+      await expect(
+        resolveConfigSnapshotBillingBaseOverride(
+          items[0].configSnapshot,
+          items[0].serviceType,
+          fixedPlan,
+          providerServerTypesService,
+        ),
+      ).resolves.toBeUndefined();
+      expect(providerServerTypesService.getServerTypes).not.toHaveBeenCalled();
+
+      // A frozen price still wins, and a plan without any price of its own never bills zero.
+      await expect(
+        resolveSubscriptionBillingBaseOverride(
+          [{ ...items[0], configSnapshot: { serverType: 'cpx11', [BILLING_BASE_PRICE_CONFIG_KEY]: 7 } }],
+          fixedPlan,
+          providerServerTypesService,
+        ),
+      ).resolves.toBe(7);
+      await expect(
+        resolveSubscriptionBillingBaseOverride(items, { ...fixedPlan, basePrice: '0' }, providerServerTypesService),
+      ).resolves.toBe(6.49);
+    });
+
     it('returns undefined when no snapshot or resolvable server type exists', async () => {
-      await expect(resolveSubscriptionBillingBaseOverride([], providerServerTypesService)).resolves.toBeUndefined();
+      await expect(
+        resolveSubscriptionBillingBaseOverride([], choicePlan, providerServerTypesService),
+      ).resolves.toBeUndefined();
       await expect(
         resolveSubscriptionBillingBaseOverride(
           [{ configSnapshot: {}, serviceType: { provider: 'hetzner' } }],
+          choicePlan,
           providerServerTypesService,
         ),
       ).resolves.toBeUndefined();

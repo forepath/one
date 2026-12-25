@@ -18,6 +18,7 @@ const createMockQueryBuilder = () => ({
   groupBy: jest.fn().mockReturnThis(),
   addGroupBy: jest.fn().mockReturnThis(),
   take: jest.fn().mockReturnThis(),
+  limit: jest.fn().mockReturnThis(),
   skip: jest.fn().mockReturnThis(),
   getCount: jest.fn(),
   getMany: jest.fn(),
@@ -207,7 +208,7 @@ describe('InvoicesRepository', () => {
   it('findLatestBillableBySubscription prefers invoices linked via open positions', async () => {
     const invoice = { id: 'inv-covering', invoiceNumber: 'INV-1', status: InvoiceStatus.ISSUED };
 
-    mockQueryBuilder.getOne.mockResolvedValueOnce(invoice);
+    mockQueryBuilder.getOne.mockResolvedValue(invoice);
 
     await expect(repository.findLatestBillableBySubscription('sub-billed')).resolves.toEqual(invoice);
     expect(mockQueryBuilder.innerJoin).toHaveBeenCalledWith(
@@ -219,19 +220,32 @@ describe('InvoicesRepository', () => {
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('pos.adjustmentNet IS NULL');
     expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('inv.createdAt', 'DESC');
     // Period-charge OP coverage found an invoice; skip adjustment-only and stamped-id lookups.
-    expect(mockRepository.createQueryBuilder).toHaveBeenCalledTimes(1);
+    expect(mockRepository.createQueryBuilder).toHaveBeenCalledTimes(2);
+  });
+
+  it('findBillableWithCorrections finds issued invoices that charged corrections, newest first', async () => {
+    const since = new Date('2026-01-01');
+
+    mockQueryBuilder.getMany.mockResolvedValue([{ id: 'inv-1' }]);
+
+    await expect(repository.findBillableWithCorrections('sub-1', since)).resolves.toEqual([{ id: 'inv-1' }]);
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('inv.invoice_number IS NOT NULL');
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('pos.adjustment_net > 0');
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('pos.createdAt >= :since', { since });
+    expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith('inv.createdAt', 'DESC');
   });
 
   it('findLatestBillableBySubscription falls back to stamped subscription_id', async () => {
     const invoice = { id: 'inv-direct', invoiceNumber: 'INV-2', status: InvoiceStatus.ISSUED };
 
     mockQueryBuilder.getOne
+      .mockResolvedValueOnce(null) // no voided period invoice
       .mockResolvedValueOnce(null) // no period-charge coverage
       .mockResolvedValueOnce(null) // no adjustment OP coverage
       .mockResolvedValueOnce(invoice);
 
     await expect(repository.findLatestBillableBySubscription('sub-1')).resolves.toEqual(invoice);
-    expect(mockRepository.createQueryBuilder).toHaveBeenCalledTimes(3);
+    expect(mockRepository.createQueryBuilder).toHaveBeenCalledTimes(4);
     expect(mockQueryBuilder.where).toHaveBeenCalledWith('inv.subscription_id = :subscriptionId', {
       subscriptionId: 'sub-1',
     });
@@ -429,5 +443,32 @@ describe('InvoicesRepository', () => {
     expect(unconvertedQb.andWhere).toHaveBeenCalledWith(
       'billing_fx_convert(inv.balance_due, inv.currency, CAST(:fxTarget AS text), CURRENT_DATE) IS NULL',
     );
+  });
+
+  describe('the invoice of the latest period was voided', () => {
+    const voided = { id: 'inv-2', status: InvoiceStatus.VOID, createdAt: new Date('2027-02-01') };
+
+    it('never falls back to the invoice of an earlier period', async () => {
+      mockQueryBuilder.getOne.mockResolvedValueOnce(voided).mockResolvedValueOnce(null);
+
+      await expect(repository.findLatestBillableBySubscription('sub-1')).resolves.toBeNull();
+      expect(mockRepository.createQueryBuilder).toHaveBeenCalledTimes(2);
+      expect(mockQueryBuilder.orderBy).toHaveBeenNthCalledWith(1, 'pos.bill_until', 'DESC');
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('inv.created_at > :voidedCreatedAt', {
+        voidedCreatedAt: voided.createdAt,
+      });
+    });
+
+    it('uses the invoice that replaced it', async () => {
+      const replacement = { id: 'inv-3', status: InvoiceStatus.ISSUED };
+
+      mockQueryBuilder.getOne.mockResolvedValueOnce(voided).mockResolvedValueOnce(replacement);
+      await expect(repository.findLatestBillableBySubscription('sub-1')).resolves.toBe(replacement);
+    });
+
+    it('is no concern while the period invoice is valid', async () => {
+      mockQueryBuilder.getOne.mockResolvedValue({ id: 'inv-1', status: InvoiceStatus.PAID });
+      await expect(repository.findVoidedPeriodInvoice('sub-1')).resolves.toBeNull();
+    });
   });
 });

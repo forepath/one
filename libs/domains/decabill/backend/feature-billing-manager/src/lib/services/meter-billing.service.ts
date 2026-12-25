@@ -25,6 +25,8 @@ import {
   resolveEffectiveIncludedUsage,
   resolveEffectiveUnitPriceNet,
   type MeterUsageEntry,
+  usageInWindow,
+  usageOfChargedPeriod,
 } from '../utils/meter-aggregation.util';
 import { formatMeterHistoryPeriodBucket, fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 
@@ -246,6 +248,8 @@ export class MeterBillingService {
     plan: ServicePlanEntity;
     periodStart: Date;
     periodEnd: Date;
+    /** Billing periods of the charge: each has its own included usage (default: one period from start to end). */
+    periods?: { start: Date; end: Date; periodStart?: Date }[];
     /** Language of the invoice the lines go on (default: English). */
     language?: OutputLanguage;
   }): Promise<MeterChargeLine[]> {
@@ -267,6 +271,7 @@ export class MeterBillingService {
       createdAt: row.createdAt,
     }));
     const lines: MeterChargeLine[] = [];
+    const periods = params.periods?.length ? params.periods : [{ start: params.periodStart, end: params.periodEnd }];
     // Usage is billed in the subscription currency (EUR for subscriptions without one).
     const currency = normalizeCurrency(params.subscription.currency);
     const minBillable = minBillableAmount(currency);
@@ -280,13 +285,6 @@ export class MeterBillingService {
         continue;
       }
 
-      const matching = filterEntriesForAttachment(entries, {
-        meterId: meter.id,
-        attachmentType: 'plan',
-        periodStart: params.periodStart,
-        periodEnd: params.periodEnd,
-      });
-      const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
       const effectiveUnitPriceNet = await this.variantUnitPriceIn(
         currency,
         link,
@@ -295,7 +293,13 @@ export class MeterBillingService {
         customerCloud,
       );
       const effectiveIncludedUsage = this.variantIncludedUsage(link, meter, customerCloud);
-      const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
+      const { aggregatedValue, billableValue } = sumMeterPeriods(
+        entries,
+        { meterId: meter.id, attachmentType: 'plan' },
+        periods,
+        meter.aggregator,
+        effectiveIncludedUsage,
+      );
       const unitPriceNet = roundCurrencyAmount(billableValue * effectiveUnitPriceNet, currency);
 
       if (unitPriceNet < minBillable) {
@@ -337,14 +341,6 @@ export class MeterBillingService {
           continue;
         }
 
-        const matching = filterEntriesForAttachment(entries, {
-          meterId: meter.id,
-          attachmentType: 'addon',
-          addonId: subscriptionAddon.addonId,
-          periodStart: params.periodStart,
-          periodEnd: params.periodEnd,
-        });
-        const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
         const effectiveUnitPriceNet = await this.variantUnitPriceIn(
           currency,
           link,
@@ -353,7 +349,13 @@ export class MeterBillingService {
           customerCloud,
         );
         const effectiveIncludedUsage = this.variantIncludedUsage(link, meter, customerCloud);
-        const billableValue = computeBillableMeterValue(aggregatedValue, effectiveIncludedUsage);
+        const { aggregatedValue, billableValue } = sumMeterPeriods(
+          entries,
+          { meterId: meter.id, attachmentType: 'addon', addonId: subscriptionAddon.addonId },
+          periods,
+          meter.aggregator,
+          effectiveIncludedUsage,
+        );
         const unitPriceNet = roundCurrencyAmount(billableValue * effectiveUnitPriceNet, currency);
 
         if (unitPriceNet < minBillable) {
@@ -411,13 +413,14 @@ export class MeterBillingService {
         continue;
       }
 
-      const matching = filterEntriesForAttachment(entries, {
+      const window: Parameters<typeof filterEntriesForAttachment>[1] = {
         meterId: meter.id,
         attachmentType: 'plan',
         periodStart,
         periodEnd,
-      });
-      const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
+      };
+      const matching = filterEntriesForAttachment(entries, window);
+      const aggregatedValue = usageInWindow(entries, window, meter.aggregator);
       const unitPrice = await this.displayVariantUnitPriceIn(
         currency,
         link,
@@ -472,14 +475,15 @@ export class MeterBillingService {
           continue;
         }
 
-        const matching = filterEntriesForAttachment(entries, {
+        const window: Parameters<typeof filterEntriesForAttachment>[1] = {
           meterId: meter.id,
           attachmentType: 'addon',
           addonId: subscriptionAddon.addonId,
           periodStart,
           periodEnd,
-        });
-        const aggregatedValue = aggregateMeterValues(matching, meter.aggregator);
+        };
+        const matching = filterEntriesForAttachment(entries, window);
+        const aggregatedValue = usageInWindow(entries, window, meter.aggregator);
         const unitPrice = await this.displayVariantUnitPriceIn(
           currency,
           link,
@@ -708,4 +712,25 @@ export class MeterBillingService {
 /** Meter name with its unit as entered by the administrators (`Traffic (GB)`). */
 function meterLineLabel(meter: { name: string; unitLabel?: string | null }): string {
   return meter.unitLabel ? `${meter.name} (${meter.unitLabel})` : meter.name;
+}
+
+/** Usage of several billing periods: aggregated and reduced by the included usage period by period. */
+function sumMeterPeriods(
+  entries: MeterUsageEntry[],
+  attachment: { meterId: string; attachmentType: 'plan' | 'addon'; addonId?: string | null },
+  periods: { start: Date; end: Date; periodStart?: Date }[],
+  aggregator: MeterAggregator,
+  includedUsage: number,
+): { aggregatedValue: number; billableValue: number } {
+  let aggregatedValue = 0;
+  let billableValue = 0;
+
+  for (const period of periods) {
+    const usage = usageOfChargedPeriod(entries, attachment, period, aggregator, includedUsage);
+
+    aggregatedValue += usage.aggregatedValue;
+    billableValue += usage.billableValue;
+  }
+
+  return { aggregatedValue, billableValue };
 }

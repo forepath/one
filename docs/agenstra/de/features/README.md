@@ -74,11 +74,11 @@ Legen Sie KI-Agenten an und verwalten Sie ihren gesamten Lebenszyklus. Agenten l
 
 ### [Server-Bereitstellung](./server-provisioning.md)
 
-Automatisierte Bereitstellung von Cloud-Servern mit Docker und Agent Manager. Unterstützt Hetzner Cloud und DigitalOcean.
+Automatisierte Bereitstellung von Cloud-Servern mit Docker und Agent Manager. Unterstützt Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure.
 
 **Wichtige Funktionen**:
 
-- Server in der Hetzner Cloud oder bei DigitalOcean bereitstellen
+- Server bei jedem Provider mit hinterlegten Zugangsdaten bereitstellen
 - Docker automatisch installieren
 - Agent Manager automatisch bereitstellen
 - Authentifizierung, Git-Repositories und Agenteneinstellungen konfigurieren
