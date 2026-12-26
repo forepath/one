@@ -327,7 +327,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   readonly accountPopoverAriaLabel = $localize`:@@featureContainer-accountTitle:Account`;
 
   /** Account popover (above Admin): the user's own security settings, tokens and authorized apps. */
-  readonly accountNavItems: ContributorNavItem[] = [
+  private readonly allAccountNavItems: ContributorNavItem[] = [
     ...(this.isUsersAuth
       ? [
           {
@@ -360,10 +360,23 @@ export class BillingConsoleContainerComponent implements OnInit {
           },
         ]
       : []),
+    {
+      routerLink: ['/cloud-accounts'],
+      activePaths: ['/cloud-accounts'],
+      icon: 'bi-cloud',
+      navKey: 'cloud-accounts',
+      title: $localize`:@@featureContainer-cloudAccountsTitle:Cloud accounts`,
+      label: $localize`:@@featureContainer-cloudAccounts:Cloud accounts`,
+    },
   ];
 
+  /** The cloud accounts are a customer page: not offered in administration mode. */
+  readonly accountNavItems = computed(() =>
+    this.allAccountNavItems.filter((item) => item.navKey !== 'cloud-accounts' || this.consoleMode() === 'user'),
+  );
+
   readonly showAccountNav$ = this.authenticationFacade.isAuthenticated$.pipe(
-    map((authenticated) => authenticated && this.accountNavItems.length > 0),
+    map((authenticated) => authenticated && this.accountNavItems().length > 0),
   );
 
   readonly isAccountRouteActive = toSignal(
@@ -1108,7 +1121,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   private isAccountNavUrl(url: string): boolean {
     const path = url.split(/[?#]/)[0] ?? url;
 
-    return this.accountNavItems.some((item) =>
+    return this.allAccountNavItems.some((item) =>
       item.activePaths.some((active) => path === active || path.startsWith(`${active}/`)),
     );
   }

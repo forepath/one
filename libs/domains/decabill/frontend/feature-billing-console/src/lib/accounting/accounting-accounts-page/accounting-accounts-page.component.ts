@@ -61,6 +61,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import { formatBillingDate, formatBillingDateRange } from '../../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { DB_DL_DELETE, DB_DL_EDIT } from '../../shared/data-list';
+import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
@@ -118,6 +119,7 @@ interface TaxCodeForm {
   selector: 'framework-accounting-accounts-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,

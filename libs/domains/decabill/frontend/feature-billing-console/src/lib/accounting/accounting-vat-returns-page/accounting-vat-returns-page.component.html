@@ -74,11 +74,9 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
-                icon="bar-chart"
-                i18n-message="@@featureAccountingVat-noStatistics"
+              <framework-empty-chart
                 message="No computed VAT returns yet."
+                i18n-message="@@featureAccountingVat-noStatistics"
               />
             }
           </fpc-panel>

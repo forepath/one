@@ -1849,6 +1849,12 @@ describe('ClientsGateway', () => {
       expect(next).toHaveBeenCalledWith();
       // Machine session guard installed (inbound event scopes + live re-validation).
       expect(socket.use).toHaveBeenCalledTimes(1);
+
+      // Close the socket: its re-validation timer would otherwise fire a minute later inside another spec file.
+      const onDisconnect = socket.on.mock.calls.find(([event]: [string]) => event === 'disconnect')?.[1];
+
+      expect(onDisconnect).toBeDefined();
+      onDisconnect();
     });
 
     it('denies workspaces the token user is not a member of (no admin bypass)', async () => {

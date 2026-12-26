@@ -121,7 +121,11 @@ describe('nodeAgentChartsFromSamples', () => {
   });
 
   it('returns no charts without samples', () => {
-    expect(nodeAgentChartsFromSamples([])).toEqual([]);
+    const charts = nodeAgentChartsFromSamples([]);
+
+    // Every chart that will come, without points.
+    expect(charts.map((c) => c.key)).toEqual(['cpu', 'memory', 'disk', 'load', 'network']);
+    expect(charts.flatMap((c) => c.series).every((s) => s.points.length === 0)).toBe(true);
   });
 });
 

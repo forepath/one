@@ -151,8 +151,7 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
+              <framework-empty-chart
                 message="No bookings in the selected period."
                 i18n-message="@@featureAccountingJournal-noStatistics"
               />
@@ -176,8 +175,7 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
+              <framework-empty-chart
                 message="No bookings in the selected period."
                 i18n-message="@@featureAccountingJournal-noStatistics"
               />
@@ -201,8 +199,7 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
+              <framework-empty-chart
                 message="No revenue or expenses in the selected period."
                 i18n-message="@@featureAccountingJournal-noResult"
               />
@@ -223,8 +220,8 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
+              <framework-empty-chart
+                kind="donut"
                 message="No bookings in the selected period."
                 i18n-message="@@featureAccountingJournal-noStatistics"
               />

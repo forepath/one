@@ -1,0 +1,28 @@
+<span class="visually-hidden">{{ message() }}</span>
+<div class="pe-none" aria-hidden="true">
+  @if (kind() === 'donut') {
+    <apx-chart
+      [series]="[1]"
+      [chart]="chart()"
+      [labels]="['']"
+      [colors]="['var(--bs-tertiary-bg)']"
+      [stroke]="{ width: 0 }"
+      [dataLabels]="{ enabled: false }"
+      [legend]="{ show: false }"
+      [tooltip]="{ enabled: false }"
+      [states]="states"
+    ></apx-chart>
+  } @else {
+    <apx-chart
+      [series]="series"
+      [chart]="chart()"
+      [plotOptions]="plotOptions"
+      [dataLabels]="{ enabled: false }"
+      [legend]="{ show: false }"
+      [tooltip]="{ enabled: false }"
+      [xaxis]="xaxis"
+      [yaxis]="yaxis"
+      [grid]="grid"
+    ></apx-chart>
+  }
+</div>

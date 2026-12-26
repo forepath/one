@@ -44,6 +44,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import type { Subscription } from 'rxjs';
 
 import { BILLING_CHART_RESPONSIVE } from '../../billing-chart';
+import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
 
 import { formatMetricValue } from './service-metrics.format';
@@ -60,31 +61,62 @@ export interface RenderedMetricChart {
   yaxis: ApexYAxis;
   tooltip: ApexTooltip;
   legend: ApexLegend;
+  /** No sample in the time range yet: axes and legend only. */
+  empty: boolean;
 }
 
-/** ApexCharts options of one standard metric chart (datetime axis, unit-aware labels). Exported for tests. */
-export function renderMetricChart(chart: MetricChart): RenderedMetricChart {
+/**
+ * ApexCharts options of one standard metric chart (datetime axis, unit-aware labels). A chart without any sample keeps
+ * its axes over the whole time range, so users see what will be reported here. Exported for tests.
+ */
+export function renderMetricChart(
+  chart: MetricChart,
+  window?: Pick<ServiceMetricsResponse, 'from' | 'to'>,
+): RenderedMetricChart {
+  const empty = chart.series.every((s) => s.points.length === 0);
+  const min = window ? Date.parse(window.from) : NaN;
+  const max = window ? Date.parse(window.to) : NaN;
+  const range = empty && Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null;
   const format = (value: number) => formatMetricValue(chart.unit, value);
 
   return {
     key: chart.key,
     title: chart.title,
-    series: chart.series.map((s) => ({ name: s.label, data: s.points.map(([x, y]) => ({ x, y })) })),
+    series: chart.series.map((s) => ({
+      name: s.label,
+      // Without samples ApexCharts only draws the axes when there are (empty) points to span them.
+      data: range
+        ? [
+            { x: range.min, y: null },
+            { x: range.max, y: null },
+          ]
+        : s.points.map(([x, y]) => ({ x, y })),
+    })) as ApexAxisChartSeries,
+    empty,
     chart: { ...(fpcChart('line', 220) as ApexChart), animations: { enabled: false } },
     colors: fpcChartColors(chart.series.length),
     stroke: FPC_CHART_LINE_STROKE as ApexStroke,
     dataLabels: { enabled: false },
     xaxis: {
       type: 'datetime',
+      ...(range ?? {}),
       labels: { datetimeUTC: false, style: FPC_CHART_LABEL_STYLE },
       ...FPC_CHART_AXIS,
     } as ApexXAxis,
     yaxis: {
       min: 0,
-      ...(chart.unit === 'percent' ? { max: (max: number) => Math.max(100, Math.ceil(max)) } : {}),
-      labels: { style: FPC_CHART_LABEL_STYLE, formatter: format },
+      ...(chart.unit === 'percent'
+        ? { max: empty ? 100 : (max: number) => Math.max(100, Math.ceil(max)) }
+        : empty
+          ? { max: 4, tickAmount: 4 }
+          : {}),
+      labels: {
+        style: FPC_CHART_LABEL_STYLE,
+        // Only the zero line is labelled without data: other values would be made up.
+        formatter: empty && chart.unit !== 'percent' ? (value: number) => (value === 0 ? format(0) : '') : format,
+      },
     } as ApexYAxis,
-    tooltip: { x: { format: 'dd MMM HH:mm' }, y: { formatter: format } },
+    tooltip: { enabled: !empty, x: { format: 'dd MMM HH:mm' }, y: { formatter: format } },
     legend: { show: chart.series.length > 1, position: 'bottom' },
   };
 }
@@ -97,6 +129,7 @@ export function renderMetricChart(chart: MetricChart): RenderedMetricChart {
   selector: 'framework-service-metrics-section',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     CommonModule,
     NgApexchartsModule,
     FpcBadgeComponent,
@@ -156,9 +189,14 @@ export class ServiceMetricsSectionComponent implements OnChanges {
       });
   }
 
-  /** Sources without charts: unavailable or no data in the range (shown as one-line notes). */
+  /** Sources that failed (shown as one-line notes with the reason). */
   readonly notes = computed<ServiceMetricsSource[]>(() =>
-    (this.data()?.sources ?? []).filter((source) => source.status === 'unavailable' || source.charts.length === 0),
+    (this.data()?.sources ?? []).filter((source) => source.status === 'unavailable'),
+  );
+
+  /** Sources whose charts are only known with the first samples (scripts, plugins): one empty chart each. */
+  readonly pendingSources = computed<ServiceMetricsSource[]>(() =>
+    (this.data()?.sources ?? []).filter((source) => source.status === 'ok' && source.charts.length === 0),
   );
 
   /**
@@ -170,7 +208,7 @@ export class ServiceMetricsSectionComponent implements OnChanges {
       .filter((source) => source.status === 'ok')
       .flatMap((source) =>
         source.charts.map((chart) => ({
-          ...renderMetricChart(chart),
+          ...renderMetricChart(chart, this.data() ?? undefined),
           sourceLabel: this.sourceLabel(source),
           trackKey: `${source.sourceType}-${source.sourceKey}-${chart.key}`,
         })),

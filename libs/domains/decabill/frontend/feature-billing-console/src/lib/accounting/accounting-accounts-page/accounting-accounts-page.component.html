@@ -225,11 +225,9 @@
                     [responsive]="chart.responsive"
                   ></apx-chart>
                 } @else {
-                  <fpc-empty-state
-                    size="sm"
-                    icon="bar-chart"
-                    i18n-message="@@featureAccountingAccounts-noStatistics"
+                  <framework-empty-chart
                     message="No bookings in the selected period."
+                    i18n-message="@@featureAccountingAccounts-noStatistics"
                   />
                 }
               </fpc-panel>

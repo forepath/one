@@ -83,6 +83,7 @@ import { showBillingModal, watchBillingMutationModalClose } from '../../billing-
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { dbCopyIdItem } from '../../shared/data-list';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
+import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { dbServerPaging } from '../../shared/server-paging';
@@ -222,6 +223,7 @@ export function buildMatchInput(targets: readonly BankingMatchTargetForm[], lear
   selector: 'framework-accounting-banking-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     CurrencySelectComponent,

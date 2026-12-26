@@ -29292,6 +29292,10 @@
         <source>No metrics are available for this service.</source>
         <target>Für diesen Dienst sind keine Metriken verfügbar.</target>
       </trans-unit>
+      <trans-unit id="featureServiceMetrics-pendingChart" datatype="html">
+        <source>Metrics</source>
+        <target>Metriken</target>
+      </trans-unit>
       <trans-unit id="featureServiceMetrics-noData" datatype="html">
         <source> No data for this time range yet. </source>
         <target>Für diesen Zeitraum liegen noch keine Daten vor.</target>

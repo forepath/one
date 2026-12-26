@@ -93,11 +93,9 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
-                icon="bar-chart"
-                i18n-message="@@featureAccountingBanking-noFlows"
+              <framework-empty-chart
                 message="No booked transactions in the selected period."
+                i18n-message="@@featureAccountingBanking-noFlows"
               />
             }
           </fpc-panel>
@@ -116,11 +114,10 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
-                icon="pie-chart"
-                i18n-message="@@featureAccountingBanking-noStatuses"
+              <framework-empty-chart
+                kind="donut"
                 message="No transactions imported yet."
+                i18n-message="@@featureAccountingBanking-noStatuses"
               />
             }
           </fpc-panel>

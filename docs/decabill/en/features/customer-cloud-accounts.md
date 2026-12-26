@@ -2,7 +2,7 @@
 
 # Customer cloud accounts
 
-Customers can run services in **their own cloud provider account** (for example their own Hetzner project) instead of the platform account. They store the credentials of each account once in the customer portal (**Cloud accounts**) and pick the account when they order a plan that allows it. Decabill then provisions, operates, monitors and removes the server with these credentials. A customer cloud account is a further level above the service type's platform provider defaults, and a customer may have several accounts per service type (one per project, for example).
+Customers can run services in **their own cloud provider account** (for example their own Hetzner project) instead of the platform account. They store the credentials of each account once in the customer portal (**Account → Cloud accounts**) and pick the account when they order a plan that allows it. Decabill then provisions, operates, monitors and removes the server with these credentials. A customer cloud account is a further level above the service type's platform provider defaults, and a customer may have several accounts per service type (one per project, for example).
 
 ## Plans
 

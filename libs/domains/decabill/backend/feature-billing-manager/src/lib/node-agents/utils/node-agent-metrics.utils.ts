@@ -1,4 +1,5 @@
 import type { HostMetricsSnapshot } from '@forepath/decabill/shared/util-node-agent-protocol';
+import { chartsWithSamples } from '@forepath/shared/backend/util-cloud-providers';
 
 import type { MetricChart, MetricSeries } from '../../metrics/service-metrics.types';
 
@@ -48,7 +49,7 @@ function rateSeries(
 
 /**
  * Standard charts of the "Node agent" Monitoring source: CPU, memory, disk, load and network rates. Charts
- * without any point are left out.
+ * without any point are left out, unless there is no sample at all (then all are returned empty).
  */
 export function nodeAgentChartsFromSamples(samples: Sample[]): MetricChart[] {
   const charts: MetricChart[] = [
@@ -92,7 +93,5 @@ export function nodeAgentChartsFromSamples(samples: Sample[]): MetricChart[] {
     },
   ];
 
-  return charts
-    .map((chart) => ({ ...chart, series: chart.series.filter((s) => s.points.length > 0) }))
-    .filter((chart) => chart.series.length > 0);
+  return chartsWithSamples(charts);
 }

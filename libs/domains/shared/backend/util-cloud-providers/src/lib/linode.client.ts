@@ -1,5 +1,6 @@
 import { CloudHttp, createOrRecover, pollUntil } from './cloud-http';
 import { encodeUserData, randomSuffix, requirePattern, throwawayPublicKey, toResourceName } from './cloud-input.utils';
+import { chartsWithSamples } from './cloud-metrics.util';
 import { CloudProviderError } from './cloud-provider.error';
 import type {
   CloudAvailability,
@@ -330,11 +331,11 @@ export class LinodeClient implements CloudProviderClient {
       stats = data.data ?? {};
     } catch (error) {
       // New servers have no statistics yet.
-      if (error instanceof CloudProviderError && error.code === 'invalid_input') {
-        return [];
+      if (!(error instanceof CloudProviderError && error.code === 'invalid_input')) {
+        throw error;
       }
 
-      throw error;
+      stats = {};
     }
 
     const inWindow = (points: Points | undefined, scale = 1): Points =>
@@ -366,9 +367,7 @@ export class LinodeClient implements CloudProviderClient {
       },
     ];
 
-    return charts
-      .map((chart) => ({ ...chart, series: chart.series.filter((series) => series.points.length > 0) }))
-      .filter((chart) => chart.series.length > 0);
+    return chartsWithSamples(charts);
   }
 
   async verifyCredentials(): Promise<CloudCredentialCheck> {

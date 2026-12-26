@@ -12,7 +12,7 @@ Standard charts of a service (CPU, network, disk, add-on values), shown in the *
 | Add-on, `module` type | `getMetrics` on the `BillingAddonModule`                        | Whatever the module stores or reads       |
 | Add-on, script type   | Optional **metrics script** of the catalog add-on, run over SSH | Samples in `billing_addon_metric_samples` |
 
-Each source shows up as its own group with a title. A source that fails or times out is reported as unavailable; the other sources still render. Customers see a generic message, admins see the error.
+Each source shows up as its own group with a title. A source that fails or times out is reported as unavailable; the other sources still render. Customers see a generic message, admins see the error. A source that has no samples yet shows its charts empty over the selected range, so it is visible which values will be reported.
 
 The range selector offers **1 hour**, **24 hours**, **7 days** and **30 days** (default 24 hours). The same selector heads the **Monitoring** panel of a container in the Container Manager.
 
@@ -61,7 +61,7 @@ Provider results are cached for 60 seconds per server and range; a call times ou
 
 Vultr only reports the transfer volume per day through its API. The charts of Akamai (Linode) reach back 24 hours.
 
-Charts without data are left out.
+Charts without data are left out. Without any data yet, all of them are returned with empty `points`, and the console draws them as empty charts.
 
 ### Provider hook
 

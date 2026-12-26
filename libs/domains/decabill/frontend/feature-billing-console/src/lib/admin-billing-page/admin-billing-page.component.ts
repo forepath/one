@@ -198,6 +198,7 @@ import {
   DB_DL_DOWNLOAD,
 } from '../shared/data-list';
 import { billingDownloadErrorMessage } from '../shared/download-error';
+import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
@@ -290,6 +291,7 @@ type AdminBillingPerspective = 'customer' | 'supplier';
   selector: 'framework-admin-billing-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     SupplierOrderReferencesFieldsComponent,
     SupplierSupportingDocumentsComponent,
     CustomerReferencesFieldsComponent,

@@ -164,6 +164,7 @@ import {
   DB_DL_SEND,
 } from '../shared/data-list';
 import { billingDownloadErrorMessage } from '../shared/download-error';
+import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceTaxItems } from '../shared/invoice-totals';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
@@ -200,6 +201,7 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   selector: 'framework-admin-offers-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     OfferCloudAccountChoicesComponent,
     FpcCollapsibleCardComponent,
     LinkedDocumentsComponent,

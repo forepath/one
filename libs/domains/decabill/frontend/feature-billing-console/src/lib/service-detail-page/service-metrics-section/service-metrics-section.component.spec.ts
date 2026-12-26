@@ -36,6 +36,35 @@ describe('service metrics rendering', () => {
     expect(rendered.xaxis.type).toBe('datetime');
     expect(rendered.legend.show).toBe(true);
     expect(rendered.colors).toHaveLength(2);
+    expect(rendered.empty).toBe(false);
+  });
+
+  it('draws a chart without samples empty over the whole time range', () => {
+    const [from, to] = ['2027-01-01T00:00:00Z', '2027-01-02T00:00:00Z'];
+    const chart = {
+      key: 'rx',
+      title: 'Received',
+      unit: 'bytes_per_second' as const,
+      series: [{ key: 'link', label: 'Link', points: [] }],
+    };
+    const rendered = renderMetricChart(chart, { from, to });
+
+    expect(rendered.empty).toBe(true);
+    expect(rendered.xaxis).toMatchObject({ min: Date.parse(from), max: Date.parse(to) });
+    expect(rendered.series).toEqual([
+      {
+        name: 'Link',
+        data: [
+          { x: Date.parse(from), y: null },
+          { x: Date.parse(to), y: null },
+        ],
+      },
+    ]);
+
+    const label = (rendered.yaxis.labels as { formatter: (value: number) => string }).formatter;
+
+    expect([label(0), label(2)]).toEqual(['0 B/s', '']);
+    expect(renderMetricChart({ ...chart, unit: 'percent' }, { from, to }).yaxis.max).toBe(100);
   });
 });
 
@@ -74,6 +103,7 @@ describe('ServiceMetricsSectionComponent grid', () => {
           reason: 'Not available',
           charts: [],
         },
+        { sourceType: 'addon', sourceKey: 'script', title: 'Script', status: 'ok', charts: [] },
       ],
     };
 
@@ -97,5 +127,6 @@ describe('ServiceMetricsSectionComponent grid', () => {
     ]);
     expect(new Set(charts.map((c) => c.trackKey)).size).toBe(3);
     expect(fixture.componentInstance.notes().map((n) => n.sourceKey)).toEqual(['dns']);
+    expect(fixture.componentInstance.pendingSources().map((n) => n.sourceKey)).toEqual(['script']);
   });
 });
