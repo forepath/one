@@ -57,7 +57,12 @@
       </fpc-panel>
 
       <fpc-panel [title]="tripTypeTitle">
-        <framework-cost-center-chart [loading]="loading()" [chart]="tripTypeChart()" [emptyMessage]="noDataLabel" />
+        <framework-cost-center-chart
+          emptyKind="donut"
+          [loading]="loading()"
+          [chart]="tripTypeChart()"
+          [emptyMessage]="noDataLabel"
+        />
       </fpc-panel>
       <fpc-panel [title]="costTitle" [span]="2">
         <framework-cost-center-chart [loading]="loading()" [chart]="costChart()" [emptyMessage]="noDataLabel" />

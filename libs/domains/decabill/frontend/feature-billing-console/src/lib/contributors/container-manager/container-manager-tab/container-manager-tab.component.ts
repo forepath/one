@@ -68,6 +68,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 
 import { BILLING_CHART_RESPONSIVE } from '../../../billing-chart';
 import { MonacoEditorWrapperComponent } from '../../../monaco-editor-wrapper/monaco-editor-wrapper.component';
+import { EmptyChartComponent } from '../../../shared/empty-chart/empty-chart.component';
 import { highlightLogLine } from '../../../shared/log-output/log-highlight';
 import { MetricRangeSelectorComponent } from '../../../shared/metric-range-selector/metric-range-selector.component';
 import { ComposeDraftHandoffService } from '../../compose-draft-handoff.service';
@@ -130,6 +131,7 @@ interface PendingConfirmation {
   selector: 'framework-container-manager-tab',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

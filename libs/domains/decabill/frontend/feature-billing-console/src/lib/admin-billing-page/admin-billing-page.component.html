@@ -174,8 +174,7 @@
                   } @else if (statisticsSummaryLoading$ | async) {
                     <fpc-empty-state size="sm" loading />
                   } @else {
-                    <fpc-empty-state
-                      size="sm"
+                    <framework-empty-chart
                       message="No turnover data for selected period."
                       i18n-message="@@featureAdminBilling-noChartData"
                     />
@@ -196,8 +195,8 @@
                   } @else if (statisticsByProductLoading$ | async) {
                     <fpc-empty-state size="sm" loading />
                   } @else {
-                    <fpc-empty-state
-                      size="sm"
+                    <framework-empty-chart
+                      kind="donut"
                       message="No product breakdown for selected period."
                       i18n-message="@@featureAdminBilling-noProductData"
                     />
@@ -218,8 +217,8 @@
                   } @else if (statisticsByCountryLoading$ | async) {
                     <fpc-empty-state size="sm" loading />
                   } @else {
-                    <fpc-empty-state
-                      size="sm"
+                    <framework-empty-chart
+                      kind="donut"
                       message="No country breakdown for selected period."
                       i18n-message="@@featureAdminBilling-noCountryData"
                     />
@@ -244,8 +243,7 @@
                   } @else if (statisticsDunningLoading$ | async) {
                     <fpc-empty-state size="sm" loading />
                   } @else {
-                    <fpc-empty-state
-                      size="sm"
+                    <framework-empty-chart
                       message="No dunning activity in the selected period."
                       i18n-message="@@featureAdminBilling-noDunningData"
                     />
@@ -269,8 +267,8 @@
                   } @else if (statisticsDunningLoading$ | async) {
                     <fpc-empty-state size="sm" loading />
                   } @else {
-                    <fpc-empty-state
-                      size="sm"
+                    <framework-empty-chart
+                      kind="donut"
                       message="No overdue invoices."
                       i18n-message="@@featureAdminBilling-noDunningLevelData"
                     />
@@ -538,8 +536,7 @@
                   } @else if (supplierSummaryLoading$ | async) {
                     <fpc-empty-state size="sm" loading />
                   } @else {
-                    <fpc-empty-state
-                      size="sm"
+                    <framework-empty-chart
                       message="No expense data for selected period."
                       i18n-message="@@featureAdminBilling-noExpenseSeries"
                     />

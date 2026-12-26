@@ -73,6 +73,7 @@ import { filter, map, take, withLatestFrom } from 'rxjs';
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { formatBillingDateRange, formatBillingMoney } from '../billing-format';
 import { formatProjectMinutes } from '../billing-status-labels';
+import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import {
   BillingTenantSwitchComponent,
@@ -111,6 +112,7 @@ const DEFAULT_RANGE_DAYS = 30;
   selector: 'framework-admin-overview-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     CommonModule,
     FormsModule,
     RouterLink,

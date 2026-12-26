@@ -56,6 +56,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { formatBillingDate, formatBillingDateRange, formatBillingDateTime } from '../../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
+import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import {
@@ -95,6 +96,7 @@ export function vatPeriodBounds(
   selector: 'framework-accounting-vat-returns-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

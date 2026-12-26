@@ -48,6 +48,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 
 import { formatBillingDate, formatBillingDateRange } from '../../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
+import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import {
@@ -84,6 +85,7 @@ const PLAN_PREVIEW_ROWS = 60;
   selector: 'framework-accounting-assets-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,

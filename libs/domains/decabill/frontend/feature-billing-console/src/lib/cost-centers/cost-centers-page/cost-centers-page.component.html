@@ -62,7 +62,7 @@
               <framework-cost-center-chart [loading]="statistics().loading" [chart]="byCenterChart()" />
             </fpc-panel>
             <fpc-panel [title]="originTitle">
-              <framework-cost-center-chart [loading]="statistics().loading" [chart]="originChart()" />
+              <framework-cost-center-chart emptyKind="donut" [loading]="statistics().loading" [chart]="originChart()" />
             </fpc-panel>
           </fpc-panel-grid>
         </div>

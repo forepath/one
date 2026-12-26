@@ -1,3 +1,4 @@
+export * from './lib/cloud-metrics.util';
 export * from './lib/cloud-provider.types';
 export { CloudProviderError, type CloudProviderErrorCode } from './lib/cloud-provider.error';
 export { CLOUD_PROVIDER_CREDENTIAL_KEYS, createCloudProviderClient } from './lib/cloud-provider.factory';

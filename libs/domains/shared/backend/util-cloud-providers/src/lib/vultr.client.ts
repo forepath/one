@@ -307,10 +307,6 @@ export class VultrClient implements CloudProviderClient {
       .filter(({ time }) => time >= firstDay && time <= query.to.getTime())
       .sort((a, b) => a.time - b.time);
 
-    if (days.length === 0) {
-      return [];
-    }
-
     return [
       {
         key: 'network-volume',

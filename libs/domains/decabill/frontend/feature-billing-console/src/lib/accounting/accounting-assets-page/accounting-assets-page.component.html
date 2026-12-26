@@ -88,11 +88,9 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <fpc-empty-state
-                size="sm"
-                icon="bar-chart"
-                i18n-message="@@featureAccountingAssets-noStatistics"
+              <framework-empty-chart
                 message="No assets in the selected period."
+                i18n-message="@@featureAccountingAssets-noStatistics"
               />
             }
           </fpc-panel>

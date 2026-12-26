@@ -26,27 +26,28 @@
         message="No metrics are available for this service."
       />
     }
-    <!-- Sources without charts (unavailable / no data yet) as notes; all charts of all sources form one grid. -->
+    <!-- Unavailable sources as notes; all charts of all sources form one grid (empty charts until data arrives). -->
     @for (source of notes(); track source.sourceType + source.sourceKey) {
       <p
         class="service-metrics__note small text-body-secondary mb-0"
         [attr.data-testid]="'service-metrics-source-' + source.sourceKey"
       >
         <span class="fw-semibold">{{ sourceLabel(source) }}:</span>
-        @if (source.status === 'unavailable') {
-          {{ source.reason }}
-        } @else {
-          <span i18n="@@featureServiceMetrics-noData"> No data for this time range yet. </span>
-        }
+        {{ source.reason }}
       </p>
     }
-    @if (gridCharts().length > 0) {
+    @if (gridCharts().length > 0 || pendingSources().length > 0) {
       <fpc-panel-grid [columns]="2">
         @for (chart of gridCharts(); track chart.trackKey) {
           <fpc-panel [title]="chart.title" [attr.data-testid]="'service-metrics-chart-' + chart.trackKey">
             <fpc-badge fpcPanelTitlePrefix size="sm" color="secondary" data-testid="service-metrics-chart-source">{{
               chart.sourceLabel
             }}</fpc-badge>
+            @if (chart.empty) {
+              <span class="visually-hidden" i18n="@@featureServiceMetrics-noData">
+                No data for this time range yet.
+              </span>
+            }
             <apx-chart
               [series]="chart.series"
               [chart]="chart.chart"
@@ -59,6 +60,20 @@
               [legend]="chart.legend"
               [responsive]="responsive"
             ></apx-chart>
+          </fpc-panel>
+        }
+        @for (source of pendingSources(); track source.sourceType + source.sourceKey) {
+          <fpc-panel
+            title="Metrics"
+            i18n-title="@@featureServiceMetrics-pendingChart"
+            [attr.data-testid]="'service-metrics-source-' + source.sourceKey"
+          >
+            <fpc-badge fpcPanelTitlePrefix size="sm" color="secondary">{{ sourceLabel(source) }}</fpc-badge>
+            <framework-empty-chart
+              [height]="220"
+              i18n-message="@@featureServiceMetrics-noData"
+              message=" No data for this time range yet. "
+            />
           </fpc-panel>
         }
       </fpc-panel-grid>

@@ -341,12 +341,18 @@
                       }
                     </fpc-panel-grid>
                   } @else {
-                    <fpc-empty-state
-                      size="sm"
-                      icon="graph-up"
-                      i18n-message="@@featureContainerManager-noStatsHistory"
-                      message="No resource history yet."
-                    />
+                    <fpc-panel-grid [columns]="2"
+                      ><fpc-panel [title]="cpuChartTitle"
+                        ><framework-empty-chart
+                          [height]="280"
+                          i18n-message="@@featureContainerManager-noStatsHistory"
+                          message="No resource history yet." /></fpc-panel
+                      ><fpc-panel [title]="memoryChartTitle"
+                        ><framework-empty-chart
+                          [height]="280"
+                          i18n-message="@@featureContainerManager-noStatsHistory"
+                          message="No resource history yet." /></fpc-panel
+                    ></fpc-panel-grid>
                   }
                 </fpc-panel>
 

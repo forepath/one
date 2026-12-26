@@ -59,6 +59,7 @@ import { catchError, combineLatest, firstValueFrom, map, of, switchMap } from 'r
 import { formatBillingDate, formatBillingDateRange } from '../../billing-format';
 import { BILLING_MODAL_TRANSITION_MS, showBillingModal } from '../../billing-modal';
 import { costCenterOptions$ } from '../../cost-centers/cost-center-select/cost-center-select.component';
+import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { ThemeService } from '../../theme.service';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
@@ -122,6 +123,7 @@ function toAmount(value: number | string | null | undefined): number {
   selector: 'framework-accounting-journal-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,

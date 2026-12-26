@@ -116,7 +116,7 @@
           <framework-cost-center-chart [loading]="statistics().loading" [chart]="resultChart()" />
         </fpc-panel>
         <fpc-panel [title]="sourceTitle">
-          <framework-cost-center-chart [loading]="statistics().loading" [chart]="sourceChart()" />
+          <framework-cost-center-chart emptyKind="donut" [loading]="statistics().loading" [chart]="sourceChart()" />
         </fpc-panel>
 
         <fpc-panel [title]="budgetsTitle" data-testid="cost-center-budgets">

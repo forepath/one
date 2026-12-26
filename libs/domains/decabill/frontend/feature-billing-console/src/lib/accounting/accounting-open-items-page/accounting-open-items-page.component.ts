@@ -36,6 +36,7 @@ import {
 import { NgApexchartsModule } from 'ng-apexcharts';
 
 import { formatBillingDate } from '../../billing-format';
+import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -77,6 +78,7 @@ export function openItemState(row: Pick<AccountingOpenItemRow, 'daysOverdue'>): 
   selector: 'framework-accounting-open-items-page',
   standalone: true,
   imports: [
+    EmptyChartComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

@@ -1,3 +1,5 @@
+import { chartsWithSamples } from '@forepath/shared/backend/util-cloud-providers';
+
 import type { MetricChart, MetricUnit } from '../../metrics/service-metrics.types';
 
 /** Hetzner `GET /servers/{id}/metrics` time series: `[unix seconds, "value"]`. */
@@ -55,18 +57,18 @@ export const HETZNER_METRIC_CHARTS: readonly ChartSpec[] = [
 export const HETZNER_METRIC_TYPES = 'cpu,disk,network';
 
 export function mapHetznerMetrics(timeSeries: HetznerTimeSeries | undefined): MetricChart[] {
-  return HETZNER_METRIC_CHARTS.map((spec) => ({
+  const charts = HETZNER_METRIC_CHARTS.map((spec) => ({
     key: spec.key,
     title: spec.title,
     unit: spec.unit,
-    series: spec.series
-      .map((s) => ({
-        key: s.key,
-        label: s.label,
-        points: (timeSeries?.[s.source]?.values ?? [])
-          .map(([ts, value]) => [Number(ts) * 1000, Number(value)] as [number, number])
-          .filter(([ts, value]) => Number.isFinite(ts) && Number.isFinite(value)),
-      }))
-      .filter((s) => s.points.length > 0),
-  })).filter((chart) => chart.series.length > 0);
+    series: spec.series.map((s) => ({
+      key: s.key,
+      label: s.label,
+      points: (timeSeries?.[s.source]?.values ?? [])
+        .map(([ts, value]) => [Number(ts) * 1000, Number(value)] as [number, number])
+        .filter(([ts, value]) => Number.isFinite(ts) && Number.isFinite(value)),
+    })),
+  }));
+
+  return chartsWithSamples(charts);
 }

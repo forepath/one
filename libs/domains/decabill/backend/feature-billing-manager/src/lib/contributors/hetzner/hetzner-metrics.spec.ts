@@ -1,4 +1,4 @@
-import { mapHetznerMetrics } from './hetzner-metrics';
+import { HETZNER_METRIC_CHARTS, mapHetznerMetrics } from './hetzner-metrics';
 
 describe('mapHetznerMetrics', () => {
   it('maps the Hetzner time series onto the standard charts (seconds → ms, strings → numbers)', () => {
@@ -34,7 +34,10 @@ describe('mapHetznerMetrics', () => {
     expect(charts[1]?.series.map((s) => s.key)).toEqual(['in', 'out']);
   });
 
-  it('returns nothing without data', () => {
-    expect(mapHetznerMetrics(undefined)).toEqual([]);
+  it('returns the charts without points until there is data', () => {
+    const charts = mapHetznerMetrics(undefined);
+
+    expect(charts.map((c) => c.key)).toEqual(HETZNER_METRIC_CHARTS.map((c) => c.key));
+    expect(charts.flatMap((c) => c.series).every((s) => s.points.length === 0)).toBe(true);
   });
 });

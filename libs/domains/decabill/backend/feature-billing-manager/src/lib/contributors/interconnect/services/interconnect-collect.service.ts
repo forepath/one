@@ -40,6 +40,37 @@ export const INTERCONNECT_CHART_HANDSHAKE_AGE = 'interconnect_handshake_age';
 export const INTERCONNECT_CHART_RX = 'interconnect_rx';
 export const INTERCONNECT_CHART_TX = 'interconnect_tx';
 
+const CHART_TITLES = {
+  [INTERCONNECT_CHART_LINKS_UP]: 'Interconnect links',
+  [INTERCONNECT_CHART_RX]: 'Interconnect received',
+  [INTERCONNECT_CHART_TX]: 'Interconnect sent',
+  [INTERCONNECT_CHART_HANDSHAKE_AGE]: 'WireGuard handshake age (seconds)',
+};
+const emptySeries = (key: string, label: string) => ({ key, label, points: [] });
+/** Charts shown empty until the first link reported samples. */
+const PENDING_CHARTS: MetricChart[] = [
+  {
+    key: INTERCONNECT_CHART_LINKS_UP,
+    title: CHART_TITLES[INTERCONNECT_CHART_LINKS_UP],
+    unit: 'count',
+    series: [emptySeries('up', 'Up'), emptySeries('total', 'Total')],
+  },
+  ...([INTERCONNECT_CHART_RX, INTERCONNECT_CHART_TX] as const).map(
+    (key): MetricChart => ({
+      key,
+      title: CHART_TITLES[key],
+      unit: 'bytes_per_second',
+      series: [emptySeries('link', 'Link')],
+    }),
+  ),
+  {
+    key: INTERCONNECT_CHART_HANDSHAKE_AGE,
+    title: CHART_TITLES[INTERCONNECT_CHART_HANDSHAKE_AGE],
+    unit: 'count',
+    series: [emptySeries('link', 'Link')],
+  },
+];
+
 /**
  * Collect job (and the tab's refresh): link health per server (WireGuard handshakes, interface state, counters), host
  * facts (tooling, public key, WireGuard availability, FRR), drift detection (missing links force a host change), link
@@ -178,7 +209,7 @@ export class InterconnectCollectService {
       (sample) => sample.itemId === itemId,
     );
 
-    return chartsFromSamples(samples);
+    return samples.length > 0 ? chartsFromSamples(samples) : PENDING_CHARTS;
   }
 
   private async updateLinkHealth(
@@ -299,7 +330,7 @@ export class InterconnectCollectService {
         samples.push({
           ...base,
           chartKey: INTERCONNECT_CHART_HANDSHAKE_AGE,
-          chartTitle: 'WireGuard handshake age (seconds)',
+          chartTitle: CHART_TITLES[INTERCONNECT_CHART_HANDSHAKE_AGE],
           unit: 'count',
           seriesKey: link.interfaceName,
           seriesLabel: link.interfaceName,
@@ -320,7 +351,7 @@ export class InterconnectCollectService {
             {
               ...base,
               chartKey: INTERCONNECT_CHART_RX,
-              chartTitle: 'Interconnect received',
+              chartTitle: CHART_TITLES[INTERCONNECT_CHART_RX],
               unit: 'bytes_per_second',
               seriesKey: link.interfaceName,
               seriesLabel: link.interfaceName,
@@ -329,7 +360,7 @@ export class InterconnectCollectService {
             {
               ...base,
               chartKey: INTERCONNECT_CHART_TX,
-              chartTitle: 'Interconnect sent',
+              chartTitle: CHART_TITLES[INTERCONNECT_CHART_TX],
               unit: 'bytes_per_second',
               seriesKey: link.interfaceName,
               seriesLabel: link.interfaceName,
@@ -344,7 +375,7 @@ export class InterconnectCollectService {
       {
         ...base,
         chartKey: INTERCONNECT_CHART_LINKS_UP,
-        chartTitle: 'Interconnect links',
+        chartTitle: CHART_TITLES[INTERCONNECT_CHART_LINKS_UP],
         unit: 'count',
         seriesKey: 'up',
         seriesLabel: 'Up',
@@ -353,7 +384,7 @@ export class InterconnectCollectService {
       {
         ...base,
         chartKey: INTERCONNECT_CHART_LINKS_UP,
-        chartTitle: 'Interconnect links',
+        chartTitle: CHART_TITLES[INTERCONNECT_CHART_LINKS_UP],
         unit: 'count',
         seriesKey: 'total',
         seriesLabel: 'Total',

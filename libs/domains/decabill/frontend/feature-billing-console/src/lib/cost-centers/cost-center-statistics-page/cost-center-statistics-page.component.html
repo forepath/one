@@ -111,14 +111,14 @@
         }
       </fpc-panel>
       <fpc-panel [title]="sourceTitle">
-        <framework-cost-center-chart [loading]="loading()" [chart]="sourceChart()" />
+        <framework-cost-center-chart emptyKind="donut" [loading]="loading()" [chart]="sourceChart()" />
       </fpc-panel>
 
       <fpc-panel [title]="resultTitle" [span]="2">
         <framework-cost-center-chart [loading]="loading()" [chart]="resultChart()" />
       </fpc-panel>
       <fpc-panel [title]="originTitle">
-        <framework-cost-center-chart [loading]="loading()" [chart]="originChart()" />
+        <framework-cost-center-chart emptyKind="donut" [loading]="loading()" [chart]="originChart()" />
       </fpc-panel>
 
       <fpc-panel [title]="byCenterTitle" [span]="aggregate() ? 2 : 3">

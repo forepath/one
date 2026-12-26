@@ -259,4 +259,19 @@ describe('InterconnectCollectService', () => {
     expect(charts).toHaveLength(1);
     expect(charts[0].series[0].points.map(([, value]) => value)).toEqual([2]);
   });
+
+  it('names the charts to come while there are no samples', async () => {
+    samples.findInWindow.mockResolvedValue([]);
+
+    const charts = await service.getMetrics(SUB_ID, ITEM_ID, {
+      range: '24h',
+      from: new Date(0),
+      to: new Date(),
+      stepSeconds: 60,
+    });
+
+    expect(charts.map((chart) => chart.title)).toContain('Interconnect links');
+    expect(charts).toHaveLength(4);
+    expect(charts.flatMap((chart) => chart.series).every((series) => series.points.length === 0)).toBe(true);
+  });
 });

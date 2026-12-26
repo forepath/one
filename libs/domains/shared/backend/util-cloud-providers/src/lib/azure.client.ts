@@ -11,6 +11,7 @@ import {
   toResourceName,
   throwawayPublicKey,
 } from './cloud-input.utils';
+import { chartsWithSamples } from './cloud-metrics.util';
 import { CloudProviderError, withLeftovers } from './cloud-provider.error';
 import type {
   CloudArchitecture,
@@ -557,9 +558,7 @@ export class AzureClient implements CloudProviderClient {
       },
     ];
 
-    return charts
-      .map((chart) => ({ ...chart, series: chart.series.filter((series) => series.points.length > 0) }))
-      .filter((chart) => chart.series.length > 0);
+    return chartsWithSamples(charts);
   }
 
   async verifyCredentials(): Promise<CloudCredentialCheck> {

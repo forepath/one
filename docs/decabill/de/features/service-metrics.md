@@ -12,7 +12,7 @@ Standarddiagramme eines Services (CPU, Netzwerk, Datenträger, Add-on-Werte) im 
 | Add-on, Typ `module`  | `getMetrics` am `BillingAddonModule`                                | Was das Modul speichert oder liest       |
 | Add-on, Skript-Typ    | Optionales **Metrikskript** des Katalog-Add-ons, per SSH ausgeführt | Werte in `billing_addon_metric_samples`  |
 
-Jede Quelle erscheint als eigene Gruppe mit Titel. Eine Quelle, die fehlschlägt oder zu lange braucht, wird als nicht verfügbar gemeldet; die anderen Quellen werden trotzdem angezeigt. Kunden sehen eine allgemeine Meldung, Admins den Fehler.
+Jede Quelle erscheint als eigene Gruppe mit Titel. Eine Quelle, die fehlschlägt oder zu lange braucht, wird als nicht verfügbar gemeldet; die anderen Quellen werden trotzdem angezeigt. Kunden sehen eine allgemeine Meldung, Admins den Fehler. Eine Quelle ohne bisherige Messwerte zeigt ihre Diagramme leer über den gewählten Zeitraum, damit erkennbar ist, welche Werte gemeldet werden.
 
 Die Zeitraumauswahl bietet **1 Stunde**, **24 Stunden**, **7 Tage** und **30 Tage** (Standard 24 Stunden). Dieselbe Auswahl steht über dem Bereich **Monitoring** eines Containers im Container Manager.
 
@@ -61,7 +61,7 @@ Provider-Ergebnisse werden pro Server und Zeitraum 60 Sekunden zwischengespeiche
 
 Vultr meldet über seine API nur das Übertragungsvolumen pro Tag. Die Diagramme von Akamai (Linode) reichen 24 Stunden zurück.
 
-Diagramme ohne Daten werden ausgelassen.
+Diagramme ohne Daten werden ausgelassen. Gibt es noch gar keine Daten, werden alle mit leeren `points` geliefert und die Konsole zeichnet sie als leere Diagramme.
 
 ### Provider-Hook
 

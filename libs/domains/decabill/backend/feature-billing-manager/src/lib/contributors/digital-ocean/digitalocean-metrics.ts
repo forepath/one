@@ -1,3 +1,5 @@
+import { chartsWithSamples } from '@forepath/shared/backend/util-cloud-providers';
+
 import type { MetricChart, MetricSeries } from '../../metrics/service-metrics.types';
 
 /** One Prometheus-style matrix result of the DigitalOcean monitoring API (`[unix seconds, "value"]`). */
@@ -97,7 +99,7 @@ function usedPercent(
 }
 
 function series(key: string, label: string, points: Array<[number, number]>): MetricSeries[] {
-  return points.length > 0 ? [{ key, label, points }] : [];
+  return [{ key, label, points }];
 }
 
 const isRootFilesystem = (result: DigitalOceanMetricResult): boolean => (result.metric?.['mountpoint'] ?? '/') === '/';
@@ -138,5 +140,5 @@ export function mapDigitalOceanMetrics(input: DigitalOceanMetricsInput): MetricC
     },
   ];
 
-  return charts.filter((chart) => chart.series.length > 0);
+  return chartsWithSamples(charts);
 }

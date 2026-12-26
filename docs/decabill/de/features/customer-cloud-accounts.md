@@ -2,7 +2,7 @@
 
 # Kunden-Cloud-Konten
 
-Kunden können Dienste in **ihrem eigenen Cloud-Anbieter-Konto** betreiben (zum Beispiel in ihrem eigenen Hetzner-Projekt) statt im Konto der Plattform. Sie hinterlegen die Zugangsdaten jedes Kontos einmal im Kundenportal (**Cloud-Konten**) und wählen das Konto bei der Bestellung eines Tarifs, der es erlaubt. Decabill stellt den Server dann mit diesen Zugangsdaten bereit, betreibt, überwacht und entfernt ihn. Ein Kunden-Cloud-Konto ist eine weitere Ebene über den Plattform-Anbietervorgaben des Diensttyps; ein Kunde kann mehrere Konten pro Diensttyp haben (zum Beispiel eines pro Projekt).
+Kunden können Dienste in **ihrem eigenen Cloud-Anbieter-Konto** betreiben (zum Beispiel in ihrem eigenen Hetzner-Projekt) statt im Konto der Plattform. Sie hinterlegen die Zugangsdaten jedes Kontos einmal im Kundenportal (**Konto → Cloud-Konten**) und wählen das Konto bei der Bestellung eines Tarifs, der es erlaubt. Decabill stellt den Server dann mit diesen Zugangsdaten bereit, betreibt, überwacht und entfernt ihn. Ein Kunden-Cloud-Konto ist eine weitere Ebene über den Plattform-Anbietervorgaben des Diensttyps; ein Kunde kann mehrere Konten pro Diensttyp haben (zum Beispiel eines pro Projekt).
 
 ## Tarife
 
