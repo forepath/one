@@ -177,7 +177,7 @@ A client represents a connection to a remote agent-manager service. You can eith
 
 1. Navigate to the Workspaces section
 2. Click "Create workspace" and select "Provision server"
-3. Select a **Provider** (Hetzner Cloud or DigitalOcean)
+3. Select a **Provider** (only providers with configured credentials are listed)
 4. Configure server settings:
    - **Server type**: Choose a server size
    - **Location**: Select a datacenter location

@@ -664,10 +664,8 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup-env
 
-      - name: Install OpenAPI Generator CLI
-        run: |
-          npm install --ignore-scripts=false @openapitools/openapi-generator-cli
-          npx @openapitools/openapi-generator-cli version
+      - name: Setup OpenAPI Generator
+        uses: ./.github/actions/setup-openapi-generator
 
       - name: Build JavaScript/TypeScript clients
         run: |

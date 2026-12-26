@@ -99,7 +99,7 @@ describe('agenstraNotificationPresenters', () => {
       { source: 'hetzner', defaultMessage: { en: 'Quota low', de: 'Kontingent knapp' } },
     );
 
-    expect(text(presenter.title, e)).toBe('Hetzner Cloud');
+    expect(text(presenter.title, e)).toBe('Hetzner');
     expect(text(presenter.message, e)).toBe('Quota low');
     expect(text(presenter.message, e, 'de-DE')).toBe('Kontingent knapp');
     expect(presenter.link?.(e)).toBeNull();

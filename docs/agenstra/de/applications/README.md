@@ -23,7 +23,7 @@ Zentrale Steuerungsebene, mit der Sie mehrere verteilte Agent-Manager-Instanzen 
 - Client-Verwaltung (CRUD-Operationen)
 - Weitergeleitete Agentenoperationen
 - Weiterleitung von WebSocket-Events
-- Server-Bereitstellung (Hetzner, DigitalOcean)
+- Server-Bereitstellung (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 - Verwaltung des Atlassian-Imports (Jira/Confluence; Admin-API)
 - Authentifizierung (OIDC, SAML, Benutzer oder API-Schlüssel)
 

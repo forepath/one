@@ -19,8 +19,8 @@
         <target state="translated">Chargebee ist eine ausgereifte Abonnement-Management-Plattform für SaaS-Unternehmen. Sie verwaltet Tarife, Gutscheine, Mahnwesen, Revenue Recognition und Integrationen mit führenden Zahlungsgateways über eine gehostete Konsole. Sie passt, wenn wiederkehrendes SaaS Ihr Hauptmodell ist und ein Anbieter die Abrechnungslogik übernimmt, während Sie sich auf die Produktauslieferung konzentrieren.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-chargebee-overviewDecabill" datatype="html">
-        <source>Decabill targets teams that outgrow subscription-only tooling. It combines SaaS billing with agency services and managed hosting, ships ZUGFeRD invoices, provisions Hetzner and DigitalOcean servers from subscriptions, and can run on your infrastructure with tenant isolation and OIDC / SAML single sign-on.</source>
-        <target state="translated">Decabill richtet sich an Teams, die reine Abonnement-Tools überwachsen. Es verbindet SaaS-Abrechnung mit Agenturservices und Managed Hosting, liefert ZUGFeRD-Rechnungen, provisioniert Hetzner- und DigitalOcean-Server aus Abonnements und kann auf Ihrer Infrastruktur mit Mandantenisolation und OIDC-/SAML-Single-Sign-on laufen.</target>
+        <source>Decabill targets teams that outgrow subscription-only tooling. It combines SaaS billing with agency services and managed hosting, ships ZUGFeRD invoices, provisions servers at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure from subscriptions, and can run on your infrastructure with tenant isolation and OIDC / SAML single sign-on.</source>
+        <target state="translated">Decabill richtet sich an Teams, die reine Abonnement-Tools überwachsen. Es verbindet SaaS-Abrechnung mit Agenturservices und Managed Hosting, liefert ZUGFeRD-Rechnungen, provisioniert Server bei Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure aus Abonnements und kann auf Ihrer Infrastruktur mit Mandantenisolation und OIDC-/SAML-Single-Sign-on laufen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-hostbill-metaTitle" datatype="html">
         <source>HostBill vs Decabill</source>
@@ -39,8 +39,8 @@
         <target state="translated">HostBill richtet sich an Hosting- und Domain-Anbieter mit tiefer Automatisierung für Shared Hosting, VPS und E-Mail-Plattformen. Es bietet ein lizenziertes Self-Hosted-Panel mit Modulen für Provisioning und Kundenverwaltung. Es passt, wenn Ihr Kerngeschäft klassischer Hosting-Resale ist und Sie ein ausgereiftes Panel mit Lifetime-Lizenzoptionen wünschen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-hostbill-overviewDecabill" datatype="html">
-        <source>Decabill gives operators one revenue home for subscriptions, agency services, and cloud-backed hosting. You get customer and admin consoles, ZUGFeRD invoicing, Hetzner and DigitalOcean provisioning, and a multi-tenant model designed for teams that sell across more than one product line.</source>
-        <target state="translated">Decabill gibt Betreibern eine zentrale Umsatzplattform für Abonnements, Agenturservices und Cloud-Hosting. Sie erhalten Kunden- und Admin-Konsolen, ZUGFeRD-Rechnungsstellung, Hetzner- und DigitalOcean-Provisioning sowie ein Multi-Tenant-Modell für Teams, die über mehr als eine Produktlinie verkaufen.</target>
+        <source>Decabill gives operators one revenue home for subscriptions, agency services, and cloud-backed hosting. You get customer and admin consoles, ZUGFeRD invoicing, provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure, and a multi-tenant model designed for teams that sell across more than one product line.</source>
+        <target state="translated">Decabill gibt Betreibern eine zentrale Umsatzplattform für Abonnements, Agenturservices und Cloud-Hosting. Sie erhalten Kunden- und Admin-Konsolen, ZUGFeRD-Rechnungsstellung, Provisioning bei Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure sowie ein Multi-Tenant-Modell für Teams, die über mehr als eine Produktlinie verkaufen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-paddle-metaTitle" datatype="html">
         <source>Paddle vs Decabill</source>
@@ -247,8 +247,8 @@
         <target state="translated">Erzeugt Factur-X-/ZUGFeRD-PDFs mit eingebettetem EN-16931-XML sowie XRechnung, Peppol BIS 3.0 und UBL je Kunde, damit Rechnungen deutschen und EU-Vorgaben zur E-Rechnung entsprechen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT7" datatype="html">
-        <source>Built-in Hetzner Cloud and DigitalOcean provisioning via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted.</source>
-        <target state="translated">Integriertes Hetzner Cloud- und DigitalOcean-Provisioning per Skripten auf Ubuntu, Debian, Rocky Linux, AlmaLinux und CentOS Stream, ausgeliefert über cloud-init oder einen Ende-zu-Ende verschlüsselten Node-Agent auf dem Server, mit abonnementgesteuertem Lebenszyklus und Backorders bei erschöpfter Kapazität.</target>
+        <source>Built-in provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted.</source>
+        <target state="translated">Integriertes Provisioning bei Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure per Skripten auf Ubuntu, Debian, Rocky Linux, AlmaLinux und CentOS Stream, ausgeliefert über cloud-init oder einen Ende-zu-Ende verschlüsselten Node-Agent auf dem Server, mit abonnementgesteuertem Lebenszyklus und Backorders bei erschöpfter Kapazität.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT8" datatype="html">
         <source>Service types and plans with provider schemas and pricing previews, exposed via a public offerings API for marketing sites, with prices per currency (set by hand or derived at ECB rates) and a billing currency per customer.</source>
@@ -3255,8 +3255,8 @@
         <target>Dienste in den eigenen Cloud-Konten Ihrer Kunden</target>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraByocLead" datatype="html">
-        <source>Your customers connect their own Hetzner or DigitalOcean account and you run and bill managed services in it.</source>
-        <target>Ihre Kunden verbinden ihr eigenes Hetzner- oder DigitalOcean-Konto, und Sie betreiben und berechnen darin verwaltete Dienste.</target>
+        <source>Your customers connect their own Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS or Azure account and you run and bill managed services in it.</source>
+        <target>Ihre Kunden verbinden ihr eigenes Konto bei Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS oder Azure, und Sie betreiben und berechnen darin verwaltete Dienste.</target>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraByocPoint1" datatype="html">
         <source>Per plan: platform infrastructure only, the customer's choice or always the customer's cloud</source>

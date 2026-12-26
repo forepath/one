@@ -82,10 +82,14 @@
         @if (serverTypesLoading) {
           <div class="text-body-secondary small d-flex align-items-center gap-2 mb-2">
             <fpc-spinner size="sm" />
-            <span>Loading server types...</span>
+            <span i18n="@@featureSubscriptions-loadingServerTypes">Loading server types...</span>
           </div>
         } @else if (serverTypeOptions.length > 0) {
-          <fpc-form-field [forId]="fieldId('ServerType')" label="Server type">
+          <fpc-form-field
+            [forId]="fieldId('ServerType')"
+            i18n-label="@@featureSubscriptions-serverTypeLabel"
+            label="Server type"
+          >
             <fpc-form-control
               controlType="select"
               [controlId]="fieldId('ServerType')"
@@ -100,7 +104,11 @@
           </fpc-form-field>
         }
         @if (geographyFieldKey && locationOptions.length > 0) {
-          <fpc-form-field [forId]="fieldId('Location')" label="Region / location">
+          <fpc-form-field
+            [forId]="fieldId('Location')"
+            i18n-label="@@featureSubscriptions-locationLabel"
+            label="Region / location"
+          >
             <fpc-form-control
               controlType="select"
               [controlId]="fieldId('Location')"

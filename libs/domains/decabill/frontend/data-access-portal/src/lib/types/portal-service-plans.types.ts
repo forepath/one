@@ -11,7 +11,7 @@ export interface WithdrawalPolicy {
   periodDays: number;
   allowedAfterProvisioning: boolean;
   unprovisionedAlwaysWithdrawable: true;
-  provisionedRefundPolicy: 'unused_period_prorated';
+  provisionedRefundPolicy: 'unused_period_prorated' | 'full_price';
 }
 
 /** Payment terms (payable within N days) and delivery terms (Incoterms® 2020 rule or CUSTOM free text). */

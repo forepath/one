@@ -1,3 +1,4 @@
+import { compactUserData } from '@forepath/shared/backend/util-cloud-providers';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
@@ -16,7 +17,7 @@ import {
   type DigitalOceanMetricsInput,
 } from './digitalocean-metrics';
 
-/** DigitalOcean caps user_data at 64KiB (plain text UTF-8). */
+/** DigitalOcean caps user_data at 64KiB (plain text UTF-8); larger user data is sent compressed. */
 const MAX_USER_DATA_BYTES = 64 * 1024;
 const DO_STATUS_POLL_INTERVAL_MS = 3000;
 /** Soft ACPI shutdown may hang on cloud-init stop jobs; keep this short then hard-power. */
@@ -414,7 +415,7 @@ export class DigitaloceanProvisioningService {
       throw new BadRequestException('DIGITALOCEAN_API_TOKEN environment variable is not set');
     }
 
-    const userDataPlain = resolvePlainTextUserData(config.userData);
+    const userDataPlain = compactUserData(resolvePlainTextUserData(config.userData), MAX_USER_DATA_BYTES);
     const userDataBytes = Buffer.byteLength(userDataPlain, 'utf8');
 
     if (userDataBytes > MAX_USER_DATA_BYTES) {
@@ -471,9 +472,8 @@ export class DigitaloceanProvisioningService {
     const token = this.resolveApiToken(apiToken);
 
     if (!token) {
-      this.logger.warn('DIGITALOCEAN_API_TOKEN not set, skipping deprovisioning');
-
-      return;
+      // Never skip silently: the server would count as deleted and keep running.
+      throw new BadRequestException('Failed to deprovision server: DIGITALOCEAN_API_TOKEN is not set');
     }
 
     try {

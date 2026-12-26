@@ -58,6 +58,16 @@ describe('decabillNotificationPresenters', () => {
     expect(set.types['addon.notice']).toBeDefined();
   });
 
+  it('links ended services to the subscription lists, as they have no service page', () => {
+    const type = 'subscription.service.left_in_customer_cloud';
+    const link = () =>
+      set.types[type].link?.(event(type, { subscriptionId: 's', itemId: 'i', subscriptionNumber: 'SUB-1' }));
+
+    expect(link()).toEqual({ commands: ['/subscriptions'] });
+    staff = true;
+    expect(link()).toEqual({ commands: ['/administration/subscriptions'], queryParams: { 'sub-q': 'SUB-1' } });
+  });
+
   it('renders texts for every type without throwing', () => {
     for (const [type, presenter] of Object.entries(set.types)) {
       const evt = event(type, { subscriptionId: 's', itemId: 'i', invoiceNumber: 'R-1', currency: 'EUR' });

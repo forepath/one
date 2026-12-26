@@ -2046,7 +2046,7 @@
                   {{ serverType.name }} - {{ serverType.cores }} vCPU, {{ serverType.memory }}GB RAM,
                   {{ serverType.disk }}GB Disk
                   @if (formatPrice(serverType.priceMonthly)) {
-                    - €{{ formatPrice(serverType.priceMonthly) }}/month
+                    - {{ currencySymbol(serverType.currency) }}{{ formatPrice(serverType.priceMonthly) }}/month
                   }
                 </option>
               }
@@ -2060,7 +2060,7 @@
                 controlId="clientLocation"
                 name="location"
                 [ngModel]="selectedLocation()"
-                (ngModelChange)="selectedLocation.set($event)"
+                (ngModelChange)="onProvisioningLocationChange($event)"
                 [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
               >
                 <option value="">

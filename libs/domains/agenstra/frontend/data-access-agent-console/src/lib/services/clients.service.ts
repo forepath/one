@@ -120,10 +120,12 @@ export class ClientsService {
   }
 
   /**
-   * Get available server types for a provisioning provider.
+   * Get available server types for a provisioning provider, optionally those of one location.
    */
-  getServerTypes(providerType: string): Observable<ServerType[]> {
-    return this.http.get<ServerType[]>(`${this.apiUrl}/clients/provisioning/providers/${providerType}/server-types`);
+  getServerTypes(providerType: string, location?: string): Observable<ServerType[]> {
+    return this.http.get<ServerType[]>(`${this.apiUrl}/clients/provisioning/providers/${providerType}/server-types`, {
+      params: location ? { location } : {},
+    });
   }
 
   /**

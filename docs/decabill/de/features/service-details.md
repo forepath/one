@@ -72,7 +72,7 @@ Beide liefern `{ itemId, suspended, providerApplied }`; `providerApplied` ist `f
 
 ### Provider-Hooks
 
-Die optionalen Hooks `suspendServer` / `unsuspendServer` des Providers erledigen die Arbeit beim Provider (siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md)). Die eingebauten Provider Hetzner und DigitalOcean schalten den Server beim Sperren aus und merken sich, ob er lief (`suspension_state`); beim Aufheben schalten sie ihn nur dann wieder ein, wenn er vorher lief, sodass ein vom Kunden gestoppter Server gestoppt bleibt. Schlägt der Provider-Aufruf fehl, wird die Sperrung (bzw. Aufhebung) mit dem Fehler des Providers abgelehnt, und es ändert sich nichts. Provider ohne diese Hooks erhalten eine reine Decabill-Sperre: Kundenaktionen werden blockiert, der Service läuft weiter (`suspensionSupported: false` in den Admin-Details).
+Die optionalen Hooks `suspendServer` / `unsuspendServer` des Providers erledigen die Arbeit beim Provider (siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md)). Die eingebauten Provider schalten den Server beim Sperren aus und merken sich, ob er lief (`suspension_state`); beim Aufheben schalten sie ihn nur dann wieder ein, wenn er vorher lief, sodass ein vom Kunden gestoppter Server gestoppt bleibt. Schlägt der Provider-Aufruf fehl, wird die Sperrung (bzw. Aufhebung) mit dem Fehler des Providers abgelehnt, und es ändert sich nichts. Provider ohne diese Hooks erhalten eine reine Decabill-Sperre: Kundenaktionen werden blockiert, der Service läuft weiter (`suspensionSupported: false` in den Admin-Details).
 
 ### Was eine Sperrung blockiert
 

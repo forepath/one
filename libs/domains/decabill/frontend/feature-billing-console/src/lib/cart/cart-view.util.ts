@@ -8,7 +8,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingMoney } from '../billing-format';
+import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { getBillingIntervalLabel, getPromotionAdvantageText } from '../billing-status-labels';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
 import type {
@@ -111,6 +111,17 @@ export function cartRecurringDueLabel(item: CartItem): string | null {
   const interval = getBillingIntervalLabel(item.plan.billingIntervalValue, item.plan.billingIntervalType);
 
   return $localize`:@@featureCart-intervalNet:${interval}:interval: (net)`;
+}
+
+/** Label of a plan line's first period when it is charged by the day; null when it costs the full period price. */
+export function cartFirstPeriodLabel(item: CartItem): string | null {
+  const first = item.plan?.firstPeriod;
+
+  if (!first) {
+    return null;
+  }
+
+  return $localize`:@@featureCart-firstPeriodNet:Until ${formatBillingDate(first.endsAt, '-')}:date: (${first.days}:days: of ${first.fullDays}:fullDays: days, net)`;
 }
 
 export function cartTotalsSummary(totals: CartTotals): PricingTotalsSummary {

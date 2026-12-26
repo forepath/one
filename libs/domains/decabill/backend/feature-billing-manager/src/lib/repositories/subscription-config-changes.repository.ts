@@ -147,6 +147,19 @@ export class SubscriptionConfigChangesRepository {
     return (result.affected ?? 0) > 0;
   }
 
+  /** Tells the watchdog that the worker of this claim generation is still at it. */
+  async touchProcessing(id: string, claimGeneration: number): Promise<void> {
+    await this.repository
+      .createQueryBuilder()
+      .update(SubscriptionConfigChangeEntity)
+      .set({ processingStartedAt: new Date() })
+      .where('id = :id', { id })
+      .andWhere('status = :expected', { expected: 'processing' })
+      .andWhere('reclaim_count = :claimGeneration', { claimGeneration })
+      .andWhere(TENANT_SCOPE_CONDITION, { tenantId: getRequiredTenantId() })
+      .execute();
+  }
+
   /**
    * Appends a step key to `applied_steps` in a single atomic statement, so concurrent or
    * retried workers cannot duplicate a step. Returns false when the step was already

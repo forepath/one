@@ -12,12 +12,12 @@ Mit den Aktionen von Decabill legen Mandanten Aktionscodes fest, die Kunden für
 
 ## Vorteilsarten
 
-| Typ                    | Verhalten                                                                                                                                             | Tarife | Artikel |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- |
-| `fixed_amount_net`     | Geldgutschrift, die über mehrere Rechnungen verrechnet wird, bis sie aufgebraucht ist (Artikelbestellungen: einmalig auf der Rechnung der Bestellung) | ja     | ja      |
-| `free_days`            | Erlässt Kosten, die sich mit dem Vorteilszeitraum überschneiden (anteilig)                                                                            | ja     | nein    |
-| `free_billing_periods` | Erlässt die vollständigen Abonnementkosten für N Abrechnungsläufe                                                                                     | ja     | nein    |
-| `percentage`           | Prozentrabatt: pro Abrechnungszeitraum für N Zeiträume oder für die gesamte Laufzeit (Artikelbestellungen: einmalig auf die Positionen)               | ja     | ja      |
+| Typ                    | Verhalten                                                                                                                                                                                 | Tarife | Artikel |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------- |
+| `fixed_amount_net`     | Geldgutschrift, die über mehrere Rechnungen verrechnet wird, bis sie aufgebraucht ist (Artikelbestellungen: einmalig auf der Rechnung der Bestellung)                                     | ja     | ja      |
+| `free_days`            | Erlässt Kosten, die sich mit dem Vorteilszeitraum überschneiden (anteilig)                                                                                                                | ja     | nein    |
+| `free_billing_periods` | Erlässt die vollständigen Abonnementkosten für N Abrechnungszeiträume (eine Rechnung über mehrere Zeiträume verbraucht mehrere; ein auf zwei Rechnungen verteilter Zeitraum zählt einmal) | ja     | nein    |
+| `percentage`           | Prozentrabatt: pro Abrechnungszeitraum für N Zeiträume oder für die gesamte Laufzeit (Artikelbestellungen: einmalig auf die Positionen)                                                   | ja     | ja      |
 
 ### Prozentrabatt
 
@@ -27,7 +27,7 @@ Die `advantageConfig` einer Prozentaktion lautet `{ percent, billingPeriods, max
 - `billingPeriods`: nur für Abonnements; die Anzahl der Abrechnungszeiträume, für die der Rabatt gilt (wird in `remaining_billing_periods` heruntergezählt und ist bei 0 aufgebraucht). Leer (`null`) = die gesamte Laufzeit des Abonnements.
 - `maxDiscountNet`: optionale Obergrenze des Rabatts pro Rechnung (netto, EUR). Andere Währungen verwenden die zum EZB-Kurs des Einlösungstags umgerechnete Obergrenze; ohne Kurs entfällt der Rabatt für diese Rechnung, und der Zeitraum wird nicht verbraucht.
 
-Bei Abonnements gilt der Prozentsatz für die Kosten des Zeitraums (Tarifpreis pro Abrechnungszeitraum, dieselbe Basis, die kostenlose Abrechnungszeiträume erlassen), begrenzt pro Rechnung und nie höher als die Kosten. Bei Artikelbestellungen gibt es einmalig X % Rabatt auf die abgedeckten Positionen.
+Bei Abonnements gilt der Prozentsatz für die Kosten des Zeitraums (Tarifpreis pro Abrechnungszeitraum, dieselbe Basis, die kostenlose Abrechnungszeiträume erlassen) einschließlich der gebuchten Add-ons, begrenzt pro Rechnung und nie höher als die Kosten. Das gilt für jede Rechnung des Abonnements, egal ob der Abrechnungslauf oder ein Admin sie erstellt. Rabatte sind ganze kleinste Einheiten der Rechnungswährung (Cent oder ganze Yen). Bei Artikelbestellungen gibt es einmalig X % Rabatt auf die abgedeckten Positionen.
 
 ## Währungen
 

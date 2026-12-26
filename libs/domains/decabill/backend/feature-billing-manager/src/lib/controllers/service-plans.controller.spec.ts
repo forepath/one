@@ -110,6 +110,8 @@ describe('ServicePlansController', () => {
   };
   const subscriptionsRepositoryStub = {
     countByPlanId: jest.fn().mockResolvedValue(0),
+    hasFrozenPricing: jest.fn(async () => false),
+    freezePricing: jest.fn(),
   };
   const notificationPublisherStub = {
     publishServicePlanAllowedProvidersChanged: jest.fn(),
@@ -1289,6 +1291,34 @@ describe('ServicePlansController', () => {
       await controller.update(basePlanRow.id, { name: 'Renamed' } as UpdateServicePlanDto);
       expect(catalogPriceViewsStub.forTarget).not.toHaveBeenCalled();
       expect(catalogPriceViewsStub.save).toHaveBeenLastCalledWith('service_plan', basePlanRow.id, undefined, 'EUR');
+    });
+
+    it('existing subscriptions keep their price unless they are migrated', async () => {
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn().mockResolvedValue({ ...basePlanRow, basePrice: '10', marginPercent: '5' }),
+        create: jest.fn(),
+        update: jest.fn().mockResolvedValue(basePlanRow),
+        delete: jest.fn(),
+      });
+      const controller = moduleRef.get(ServicePlansController);
+
+      subscriptionsRepositoryStub.freezePricing.mockClear();
+      planPriceMigrateEnqueueStub.enqueueUnit.mockClear();
+      await controller.update(basePlanRow.id, { name: 'Renamed' } as UpdateServicePlanDto);
+      expect(subscriptionsRepositoryStub.freezePricing).not.toHaveBeenCalled();
+
+      await controller.update(basePlanRow.id, { basePrice: '20' } as UpdateServicePlanDto);
+      expect(subscriptionsRepositoryStub.freezePricing).toHaveBeenCalledWith(
+        basePlanRow.id,
+        expect.objectContaining({ basePrice: '10', marginPercent: '5' }),
+      );
+      expect(planPriceMigrateEnqueueStub.enqueueUnit).not.toHaveBeenCalled();
+
+      // Moves subscriptions with earlier terms later on, without another price change.
+      subscriptionsRepositoryStub.hasFrozenPricing.mockResolvedValueOnce(true);
+      await controller.update(basePlanRow.id, { migrateExistingSubscriptions: true } as UpdateServicePlanDto);
+      expect(planPriceMigrateEnqueueStub.enqueueUnit).toHaveBeenCalledTimes(1);
     });
 
     it('remove deletes the plan prices and the prices of its meter overrides', async () => {

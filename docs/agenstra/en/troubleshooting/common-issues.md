@@ -97,7 +97,7 @@ Common problems and their solutions in the Agenstra system.
 - Check the reason code: `GET /api/clients/:id/isolation` (or `GET /api/isolation` on the manager)
 - `E_RUNTIME_NOT_REGISTERED`: prepare the host (`sudo apps/agenstra/backend-agent-manager/host/agenstra-gvisor.sh check` / `install`), verify `docker info --format '{{json .Runtimes}}'` lists `runsc-systrap` (or your `AGENT_SANDBOX_RUNTIME`), then **Re-check isolation**
 - `E_DISABLED_BY_ADMIN`: `AGENT_ISOLATION_SANDBOX_ENABLED=false` (or `AGENT_ISOLATION_SANDBOX_KVM_ENABLED=false` / `AGENT_ISOLATION_MICROVM_ENABLED=false`) on the manager
-- Sandboxed-kvm `unsupported`: the host has no `/dev/kvm` (usual on Hetzner Cloud / DigitalOcean VMs) or `runsc-kvm` / `runsc-kvm-hostnet` are not registered; check the `KVM:` line of `agenstra-gvisor.sh check`. KVM needs bare metal or nested virtualization
+- Sandboxed-kvm `unsupported`: the host has no `/dev/kvm` (usual on VMs at Hetzner or DigitalOcean) or `runsc-kvm` / `runsc-kvm-hostnet` are not registered; check the `KVM:` line of `agenstra-gvisor.sh check`. KVM needs bare metal or nested virtualization
 - `E_KVM_UNAVAILABLE`: the KVM platform cannot open `/dev/kvm`; load `kvm` / `kvm_intel` / `kvm_amd`, check device permissions, rerun `agenstra-gvisor.sh install`
 - `E_RUNTIME_MISCONFIGURED`: a gVisor runtime is registered with the wrong platform or network mode (e.g. the guard runtime without `--network=host`, or `runsc-kvm` without `--platform=kvm`), or `sandboxed-kvm` reuses another level's runtime name. Re-run `agenstra-gvisor.sh install` or fix `/etc/docker/daemon.json`.
 - `E_MANAGER_UNSUPPORTED` for sandboxed-kvm or microvm only: the agent manager predates the level; upgrade it

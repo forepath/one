@@ -145,6 +145,13 @@ describe('TicketsBoardGateway', () => {
     expect(socket.leave).toHaveBeenCalledWith(TicketBoardRealtimeService.clientRoom('to-leave'));
   });
   describe('machine tokens (PAT / app access tokens)', () => {
+    // The session re-check of a connected machine socket must not outlive the tests.
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    });
+
     const machineSocket = (scopes: string[]) => {
       const socket = createMockSocket('machine-socket');
 

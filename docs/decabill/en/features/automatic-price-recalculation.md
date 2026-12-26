@@ -22,19 +22,47 @@ Schedule (when enabled): cron `BILLING_PRICE_RECALC_CRON` (default `0 0 * * *`) 
 
 ## What is recalculated
 
+- One price per provider, region and server type the plan allows (see [below](#prices-per-provider-region-and-server-type))
 - Plan `basePrice` from live provider catalog for the plan’s default / configured server type
 - Each eligible subscription’s effective infra base (`configSnapshot.billingBasePrice`) for its server type
 - Package total remains `base + base×(marginPercent/100) + marginFixed` via `PricingService`
 - **Addons are out of scope** (unit price snapshots unchanged)
 - Plans without a resolvable catalog price are skipped (logged)
-- Catalogs in another currency (DigitalOcean: USD) are converted into EUR at today's rate (see [Provider catalog currency](./service-types-and-plans.md#provider-catalog-currency)). Without a rate the plan is skipped with a warning and keeps its last EUR base price. Because the converted price moves with the exchange rate every day, such plans only change when the converted base price differs by **2 %** or more from the current one (`FX_CONVERTED_PRICE_RECALC_TOLERANCE`); EUR catalogs follow every change as before.
+- Catalogs in another currency (DigitalOcean, Vultr, Akamai (Linode) and AWS: USD) are converted into EUR at today's rate (see [Provider catalog currency](./service-types-and-plans.md#provider-catalog-currency)). Without a rate the plan is skipped with a warning and keeps its last EUR base price. Because the converted price moves with the exchange rate every day, such plans only change when the converted base price differs by **2 %** or more from the current one (`FX_CONVERTED_PRICE_RECALC_TOLERANCE`); EUR catalogs follow every change as before.
+
+## Prices per provider, region and server type
+
+Plans that let customers choose the provider, the region or the server type need more than one price. With `autoRecalculatePriceDaily` on, the nightly run stores one base price for **every combination of provider, region and server type** the plan allows (table `billing_service_plan_price_variants`). The margins stay on the plan and apply to every combination.
+
+- Orders, price previews and configuration changes use the stored price of the chosen combination. Existing subscriptions follow the price of their own combination, also when the plan no longer offers it.
+- Prices only change when the run executes. Before the first run, and for combinations allowed since the last run, the current provider price applies.
+- The "from" price of a plan is its cheapest orderable combination.
+- When a provider catalog cannot be read, its last prices stay. A combination without any price cannot be ordered; a catalog price of 0 counts as no price.
+- AWS and Azure prices contain the system disk (`diskSizeGb`) and the public IPv4 address, but no traffic.
+- Services in a customer's own cloud account use the [customer cloud prices](./customer-cloud-accounts.md#pricing) of the plan instead.
+
+**Plans without recalculation are unchanged:** a price per provider or region does not exist there. The chosen provider or region does not change the price, and the plan editor says so.
+
+### Review prices
+
+In **Administration → Service plans**:
+
+- The row action **Provider prices** lists the stored prices of a plan, the time of the last run, the prices after the next run and the subscriptions that would get a new price. It also works before recalculation is turned on.
+- The toolbar action **Review the next price recalculation** shows the same preview for all plans with recalculation.
+
+| Endpoint                                   | Purpose                                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `GET /service-plan-prices/{planId}`        | Prices stored by the last run                                                          |
+| `GET /service-plan-prices/changes?planId=` | Dry run with current provider prices (without `planId`: every plan with recalculation) |
+
+Both need the scope `catalog:admin` and the role admin or manager. The dry run stores, bills and sends nothing.
 
 ## Subscriptions in other currencies
 
 Subscriptions in a currency other than EUR (see [Subscription currency](./subscriptions.md#subscription-currency)) are recalculated in their own currency:
 
 - Provider base changes and admin commercial plan updates are converted at the subscription's **frozen** rate (old and new period price in the subscription currency). A plan price migration (also enqueued for an edit of the plan's explicit currency prices, with the unchanged EUR pricing as previous pricing) applies an added, edited or removed explicit price to subscriptions in that currency.
-- The daily job also refreshes their currency basis (every tenant while `BILLING_PRICE_RECALC_ENABLED` is on, independent of `autoRecalculatePriceDaily`; EUR-only tenants do one query and nothing else). **Derived** prices move to today's ECB rate once it differs by **2 %** or more from the frozen rate (`FX_CONVERTED_PRICE_RECALC_TOLERANCE`; smaller moves are FX noise). **Explicit** prices follow an admin edit (or removal) of the plan's price in the currency. Negotiated offer prices are never refreshed. Without a rate nothing changes. A subscription without a frozen basis gets today's basis silently (no price change).
+- The daily job also refreshes their currency basis (every tenant while `BILLING_PRICE_RECALC_ENABLED` is on, independent of `autoRecalculatePriceDaily`; EUR-only tenants do one query and nothing else). **Derived** prices move to today's ECB rate once it differs by **2 %** or more from the frozen rate (`FX_CONVERTED_PRICE_RECALC_TOLERANCE`; smaller moves are FX noise). **Explicit** prices follow an admin edit (or removal) of the plan's price in the currency, except for subscriptions that keep earlier terms of the plan. Negotiated offer prices are never refreshed. Without a rate nothing changes. A subscription without a frozen basis gets today's basis silently (no price change).
 - A refresh that changes the period price is settled, restarts the withdrawal period and is notified like any other price change (source refs `price_recalc:currency:{runDate}:{subscriptionId}`); smaller-than-one-minor-unit differences only update the basis.
 
 ## Subscription eligibility
@@ -54,13 +82,12 @@ If the computed period net is unchanged, no billing, email, or withdrawal restar
 
 Reuses the shared period-price-change settlement path used by config changes:
 
-1. Branch on `plan.billInAdvance`
-2. Prepaid: `OpenPositionsRepository.hasUnbilledPeriodChargeForSubscription` (`invoice_ref_id IS NULL` **and** `adjustment_net IS NULL`) decides unbilled period charge vs already-invoiced. Leftover adjustment OPs alone do not count as an unbilled period.
-3. Arrear: elapsed share of old period net as OP; move `currentPeriodStart` to change time
-4. Prepaid + unbilled period charge: signed OP correction (`-delta × elapsed`) so pending period reprice + correction equals `old×elapsed + new×remaining`
-5. Prepaid + already billed + negative delta: partial credit document (PDF + eInvoice) against the invoice that covers the subscription’s billed period charge (`invoice_ref_id`), not only invoices stamped with that `subscription_id`; DATEV picks credits up on export
+1. The charge of the running period decides: invoiced (advance plans only) or not invoiced yet (always for arrear plans)
+2. Not invoiced: open position with the correction (`-delta × used share`). The period is charged at the new price later, so both together are `old×elapsed + new×remaining`
+3. Invoiced + positive delta: open position over `delta × remaining share`
+4. Invoiced + negative delta: partial credit document (PDF + eInvoice) against the invoice that covers the subscription’s billed period charge (`invoice_ref_id`), not only invoices stamped with that `subscription_id`; what this invoice can no longer cover follows the [rules for the rest of a credit](./advance-billing-and-yearly-interval.md#withdrawal-advance); DATEV picks credits up on export
 
-Idempotency source refs: `price_recalc:{runDate}:{subscriptionId}` (+ `:carry`). Adjustment kinds: `price_recalc_arrear` / `price_recalc_charge` / `price_recalc_credit`. Credit reason: `price_recalc`.
+Idempotency source refs: `price_recalc:{runDate}:{subscriptionId}` (+ `:carry`). Adjustment kinds: `price_recalc_charge` / `price_recalc_credit`. Credit reason: `price_recalc`.
 
 ## DATEV
 
@@ -85,7 +112,7 @@ Emails list subscription number, product name, old/new net, tax, and total (VAT 
 
 ## Admin commercial plan updates
 
-Manual edits to `basePrice`, `marginPercent`, `marginFixed`, or `taxCategory` do **not** migrate existing subscriptions by default (catalog-only). On `POST /service-plans/{id}`, when request field **`migrateExistingSubscriptions: true`** and one of those commercial fields actually changed vs the stored plan, the API enqueues `plan-price-migrate.unit` with a snapshot of the previous pricing. The worker migrates eligible subscriptions (`active` / `pending_cancel`) using the same settlement / withdrawal restart / consolidated `price-change` email path as the nightly job (distinct source refs `plan_price_migrate:{changeId}:…`).
+Manual edits to `basePrice`, `marginPercent`, `marginFixed`, or `taxCategory` do **not** migrate existing subscriptions by default (catalog-only): subscriptions keep the base price, margins, and VAT category they had (`frozen_pricing`), and bills, refunds, configuration changes, and the nightly run use these terms. A nightly run still moves their provider base price. On `POST /service-plans/{id}`, when request field **`migrateExistingSubscriptions: true`** and one of those commercial fields actually changed vs the stored plan, the API enqueues `plan-price-migrate.unit` with a snapshot of the previous pricing (also when nothing changed but subscriptions still keep earlier terms). The worker migrates eligible subscriptions (`active` / `pending_cancel`) using the same settlement / withdrawal restart / consolidated `price-change` email path as the nightly job (distinct source refs `plan_price_migrate:{changeId}:…`).
 
 ## Job failure and retries
 

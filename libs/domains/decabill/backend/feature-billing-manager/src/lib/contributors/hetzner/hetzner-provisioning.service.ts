@@ -1,3 +1,4 @@
+import { compactUserData } from '@forepath/shared/backend/util-cloud-providers';
 import { resolveHetznerLocationNameFromMetadata } from '@forepath/shared/backend/util-provisioning-geography';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
@@ -216,8 +217,9 @@ export class HetznerProvisioningService {
       throw new BadRequestException('HETZNER_API_TOKEN environment variable is not set');
     }
 
-    // Submitted as plain text: the limit applies to the submitted string, and base64 would add a third.
-    const userData = resolvePlainTextUserData(config.userData);
+    // Submitted as plain text: the limit applies to the submitted string, and base64 would add a third. Larger
+    // user data is sent compressed.
+    const userData = compactUserData(resolvePlainTextUserData(config.userData), MAX_USER_DATA_LENGTH);
     const userDataLength = Buffer.byteLength(userData, 'utf8');
 
     if (userDataLength > MAX_USER_DATA_LENGTH) {
@@ -275,9 +277,8 @@ export class HetznerProvisioningService {
     const token = this.resolveApiToken(apiToken);
 
     if (!token) {
-      this.logger.warn('HETZNER_API_TOKEN not set, skipping deprovisioning');
-
-      return;
+      // Never skip silently: the server would count as deleted and keep running.
+      throw new BadRequestException('Failed to deprovision server: HETZNER_API_TOKEN is not set');
     }
 
     try {

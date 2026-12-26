@@ -731,6 +731,14 @@ declare -A WANT SIG MTU WGPORT PSK ADDRS
 PEERS=()
 ROUTES=""
 valid_if() { [[ "$1" =~ ^dic-[0-9a-f]{8}$ ]]; }
+# Behind provider NAT the public address is not on the host: tunnels then start from the address that reaches the peer.
+local_ip() {
+  local SRC=""
+  if [ -z "$(ip -o addr show to "$1" 2> /dev/null)" ]; then
+    SRC="$(ip -o route get "$2" 2> /dev/null | sed -n 's/.* src \\([0-9a-fA-F.:]*\\).*/\\1/p' | head -n 1)"
+  fi
+  printf '%s' "\${SRC:-$1}"
+}
 if [ -f "$CONF" ]; then
   while read -r kind a b c d e f; do
     case "$kind" in
@@ -775,9 +783,9 @@ for IF in "\${!WANT[@]}"; do
       wireguard) ip link add dev "$IF" type wireguard ;;
       gre|gretap)
         T="$TYPE"; case "$3" in *:*) T="ip6$TYPE" ;; esac
-        if [ "$4" != "-" ]; then ip link add dev "$IF" type "$T" local "$2" remote "$3" ttl 64 key "$4"
-        else ip link add dev "$IF" type "$T" local "$2" remote "$3" ttl 64; fi ;;
-      vxlan) ip link add dev "$IF" type vxlan id "$2" local "$3" remote "$4" dstport "$5" ;;
+        if [ "$4" != "-" ]; then ip link add dev "$IF" type "$T" local "$(local_ip "$2" "$3")" remote "$3" ttl 64 key "$4"
+        else ip link add dev "$IF" type "$T" local "$(local_ip "$2" "$3")" remote "$3" ttl 64; fi ;;
+      vxlan) ip link add dev "$IF" type vxlan id "$2" local "$(local_ip "$3" "$4")" remote "$4" dstport "$5" ;;
       *) false ;;
     esac || { echo "${INTERCONNECT_LINK_FAILED_MARKER} $IF" >&2; STATUS=1; continue; }
   fi

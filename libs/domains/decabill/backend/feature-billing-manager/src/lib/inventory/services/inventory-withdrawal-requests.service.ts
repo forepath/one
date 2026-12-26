@@ -132,18 +132,21 @@ export class InventoryWithdrawalRequestsService {
     invoice: Pick<InvoiceEntity, 'id' | 'invoiceNumber' | 'userId'>,
     subscription: { id: string; number?: string | null; deliveryAddress?: DeliveryAddressSnapshot | null },
     plan: Pick<ServicePlanEntity, 'inventoryArticles' | 'name'>,
+    /** Periods that begin with this invoice (0 for the rest of a period invoiced in two parts). */
+    periods = 1,
   ): Promise<void> {
     await this.raiseMany(
       (plan.inventoryArticles ?? [])
         .filter(
           (entry) =>
+            periods > 0 &&
             entry.articleId &&
             Number(entry.quantity) > 0 &&
             servicePlanArticleMode(entry) === ServicePlanArticleMode.PER_PERIOD,
         )
         .map((entry) => ({
           articleId: entry.articleId,
-          quantity: Number(entry.quantity),
+          quantity: Number(entry.quantity) * periods,
           sourceType: InventoryWithdrawalRequestSource.SUBSCRIPTION,
           sourceRef: `subscription-invoice:${invoice.id}:${subscription.id}:${entry.articleId}`,
           sourceLabel: `${invoice.invoiceNumber ?? invoice.id}, ${subscription.number ?? plan.name}`,

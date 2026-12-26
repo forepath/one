@@ -31,6 +31,8 @@ Dunning does not change the status: a dunned invoice stays `overdue` (or `partia
 
 **Immutability:** Only `draft` invoices can be edited or deleted. Issued invoices can be voided while nothing was paid, credited or written off; otherwise settle the balance instead.
 
+**Voided subscription periods:** A period whose invoice was voided is not billed again automatically. To bill it again, create an invoice for the subscription. Until then the period costs nothing: a cancellation refunds nothing for it, a price change neither charges nor credits it, and invoices of earlier periods stay untouched. Once there is a replacement invoice, refunds go to that one.
+
 ## Settlements
 
 Balance due and status are derived from the invoice total and its **settlements** (`billing_document_settlements`, also used for supplier invoices):
@@ -42,6 +44,7 @@ Balance due and status are derived from the invoice total and its **settlements*
 | `credit`                                        | −                     | Partial credit notes (withdrawal, configuration change, price recalculation)                                                                               |
 | `refund`                                        | +                     | Processor refund of a customer credit, admin _refund_ (`POST /admin/billing/invoices/:id/refund`)                                                          |
 | `write_off`                                     | −                     | Admin _write off_ (`POST /admin/billing/invoices/:id/write-off`)                                                                                           |
+| `write_off_reversal`                            | −                     | A payment or credit note arrives after a write-off: the write-off is taken back by that amount first, only the rest becomes customer credit                |
 | `credit_transfer_in` / `credit_transfer_out`    | − / +                 | Customer credit (negative balance) automatically applied to the customer's next invoice at issuance                                                        |
 | `default_interest` / `dunning_charge`           | +                     | Part of a payment on a dunned invoice that exceeded the open principal and settled default interest / the flat fee and documented costs (source `dunning`) |
 | `interest_reversal` / `dunning_charge_reversal` | −                     | Takes collected charges back when the payment that paid them is reversed, refunded or its credit moved (source `dunning`)                                  |
@@ -59,6 +62,8 @@ Invoice numbers (`INV-{year}-{nnnnn}`) are allocated from a shared pool by defau
 Recurring and final subscription charges are recorded as **open positions** instead of creating an invoice immediately.
 
 A scheduler runs on each user's **billing day** (stored on the user record; default is registration day of month capped at 28). On that day, one accumulated invoice per user is created containing all unbilled open positions as line items.
+
+Each period charge stores the time it covers (`bill_from` to `bill_until`), and the next charge starts where the last one ended. Periods that wait for their invoice, e.g. because the amount is too small, are collected in one position and invoiced together; none is lost or charged twice. The invoicing period printed on the invoice is this time.
 
 Open positions carry the currency of their subscription. A customer whose positions are in more than one currency (e.g. EUR subscriptions from before a billing currency change and newer USD ones) gets **one accumulated invoice per currency**; each is held or issued on its own, and a failure in one currency (e.g. no exchange rate for a usage price) does not hold the others back. Amounts are rounded to the currency's minor units, and the smallest billable amount is one unit of its smallest coin (EUR 0.01, JPY 1).
 

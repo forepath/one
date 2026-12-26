@@ -34,6 +34,10 @@ export class SubscriptionAddonEntity {
   @JoinColumn({ name: 'addon_id' })
   addon?: AddonEntity;
 
+  /** Ran until the subscription ended: its last charge still includes the add-on. */
+  @Column({ type: 'boolean', name: 'ended_with_subscription', default: false })
+  endedWithSubscription!: boolean;
+
   @Column({ type: 'varchar', length: 32, name: 'status', default: 'pending' })
   status!: SubscriptionAddonStatus;
 

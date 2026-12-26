@@ -65,6 +65,10 @@ export interface ProviderDetail {
   supportsOsImageSelection?: boolean;
   /** Customers may run services of this provider in their own cloud account (credentials verified by Decabill). */
   supportsCustomerCloudAccounts?: boolean;
+  /** Server types and prices differ per region: load them for the chosen region. */
+  hasRegionalCatalog?: boolean;
+  /** Administrators only: the platform has complete credentials (service types may still bring their own). */
+  credentialsConfigured?: boolean;
 }
 
 /** Operating system image a provider offers (GET /service-types/providers/:providerId/os-images). */
@@ -162,7 +166,7 @@ export interface WithdrawalPolicy {
   periodDays: number;
   allowedAfterProvisioning: boolean;
   unprovisionedAlwaysWithdrawable: true;
-  provisionedRefundPolicy: 'unused_period_prorated';
+  provisionedRefundPolicy: 'unused_period_prorated' | 'full_price';
 }
 
 export interface WithdrawalEligibility {
@@ -836,6 +840,10 @@ export interface ServicePlanResponse extends DocumentTerms {
   allowCustomerProviderSelection: boolean;
   /** Provider ids customers may select when allowCustomerProviderSelection is true. */
   allowedProviders: string[];
+  /** Providers of the plan the platform can deploy to right now (complete credentials). */
+  orderableProviders?: string[];
+  /** False when the plan cannot be ordered: no provider with credentials and no customer cloud account. */
+  isOrderable?: boolean;
   /** When true, customers choose the operating system image at checkout. */
   allowCustomerOsImageSelection: boolean;
   /** Canonical image ids customers may choose; empty = every compatible image. */
@@ -1349,6 +1357,15 @@ export interface PricingPreviewResponse {
   currency?: string;
   /** The plan or a selected addon has no price in `currency`: the order cannot be placed right now. */
   priceUnavailable?: boolean;
+  /** Price of the first period up to the next billing date, charged by the day; missing when it costs the full price. */
+  firstPeriod?: {
+    endsAt: string;
+    days: number;
+    fullDays: number;
+    totalNet: number;
+    taxTotal: number;
+    totalGross: number;
+  };
 }
 
 export interface TaxPreviewRates {
@@ -1867,6 +1884,7 @@ export type InvoiceSettlementType =
   | 'credit'
   | 'refund'
   | 'write_off'
+  | 'write_off_reversal'
   | 'discount'
   | 'credit_transfer_in'
   | 'credit_transfer_out'
@@ -2323,4 +2341,50 @@ export interface TriggerDatevExportResponse {
   scope: DatevExportScope;
   year: number;
   month: number;
+}
+
+/** Stored provider price of one plan variant (GET /service-plan-prices/:planId, administrators only; EUR, net). */
+export interface ServicePlanPriceVariant {
+  providerId: string;
+  region: string;
+  serverType: string;
+  /** Monthly provider price without margins. */
+  basePrice: number;
+  /** Price per billing period including the plan's margins. */
+  periodPrice: number;
+  /** Provider list price in `providerCurrency`. */
+  providerPrice: number | null;
+  providerCurrency: string | null;
+  isAvailable: boolean;
+  /** False when only existing subscriptions use the variant. */
+  isOrderable: boolean;
+  /** Day (YYYY-MM-DD) of the last run that confirmed the price. */
+  runDate: string;
+}
+
+/** What the next daily price recalculation would change on a plan (GET /service-plan-prices/changes). */
+export interface ServicePlanPriceChange {
+  planId: string;
+  planName: string;
+  oldBasePrice: number | null;
+  newBasePrice: number | null;
+  oldPeriodPriceNet: number;
+  newPeriodPriceNet: number;
+  variants: Array<{
+    providerId: string;
+    region: string;
+    serverType: string;
+    /** Null: not priced yet. */
+    oldBasePrice: number | null;
+    newBasePrice: number;
+    isAvailable: boolean;
+    isOrderable: boolean;
+  }>;
+  subscriptions: Array<{
+    subscriptionId: string;
+    subscriptionNumber?: string;
+    currency: string;
+    oldPeriodPriceNet: number;
+    newPeriodPriceNet: number;
+  }>;
 }

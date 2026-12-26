@@ -177,7 +177,7 @@ Ein Client steht für eine Verbindung zu einem entfernten Agent-Manager-Dienst. 
 
 1. Wechseln Sie in den Bereich „Workspaces“
 2. Klicken Sie auf „Workspace anlegen“ und wählen Sie „Server bereitstellen“
-3. Wählen Sie einen **Anbieter** (Hetzner Cloud oder DigitalOcean)
+3. Wählen Sie einen **Anbieter** (aufgeführt sind nur Anbieter mit hinterlegten Zugangsdaten)
 4. Konfigurieren Sie die Servereinstellungen:
    - **Servertyp**: Wählen Sie eine Servergröße
    - **Location**: Wählen Sie einen Rechenzentrumsstandort

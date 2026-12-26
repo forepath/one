@@ -47,6 +47,7 @@ export const DECABILL_ACTION_TYPES = {
   backordersFailed: 'decabill.subscriptions.backorder_failed',
   servicesSuspended: 'decabill.subscriptions.services_suspended',
   customerCloudAccountsInvalid: 'decabill.subscriptions.customer_cloud_account_invalid',
+  serverDeletionsFailed: 'decabill.subscriptions.server_deletion_failed',
   servicesLeftInCustomerCloud: 'decabill.subscriptions.left_in_customer_cloud',
   subscriptionsConfirmationPending: 'decabill.subscriptions.confirmation_pending',
   // services (host management add-ons: Antivirus, Update Manager, Interconnect)

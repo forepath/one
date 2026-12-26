@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
+import { ServicePlanPriceVariantsRepository } from '../repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
@@ -13,8 +14,10 @@ import { CustomerCatalogPricingService } from '../services/customer-catalog-pric
 import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
+import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PlanPricingPreviewService } from '../services/plan-pricing-preview.service';
 import { PricingService } from '../services/pricing.service';
+import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import { ScriptModuleRegistryService } from '../services/script-module-registry.service';
 import { TaxCalculationService } from '../services/tax-calculation.service';
@@ -118,6 +121,9 @@ describe('PricingController', () => {
         },
         { provide: AddonsRepository, useValue: { findByIds: jest.fn().mockResolvedValue([]) } },
         CustomerCatalogPricingService,
+        { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn().mockResolvedValue([]) } },
+        { provide: ProviderLocationsService, useValue: { getLocations: jest.fn().mockResolvedValue([]) } },
+        PlanInfrastructurePriceService,
         PlanPricingPreviewService,
         { provide: DataSource, useValue: { query: jest.fn() } },
         { provide: CurrencyPricingService, useValue: currencyPricing },
@@ -236,7 +242,10 @@ describe('PricingController', () => {
     );
 
     expect(getServerTypes).not.toHaveBeenCalled();
-    expect(calculate).toHaveBeenCalledWith(expect.objectContaining({ allowCustomerServerTypeSelection: false }));
+    expect(calculate).toHaveBeenCalledWith(
+      expect.objectContaining({ allowCustomerServerTypeSelection: false }),
+      undefined,
+    );
     expect(result.totalPrice).toBe(10);
   });
 
@@ -256,7 +265,10 @@ describe('PricingController', () => {
       authReq as never,
     );
 
-    expect(calculate).toHaveBeenCalledWith(expect.objectContaining({ allowCustomerServerTypeSelection: true }));
+    expect(calculate).toHaveBeenCalledWith(
+      expect.objectContaining({ allowCustomerServerTypeSelection: true }),
+      undefined,
+    );
     expect(result.totalPrice).toBe(10);
     expect(result.totalGross).toBeCloseTo(11.9, 2);
   });
@@ -270,7 +282,7 @@ describe('PricingController', () => {
 
     const result = await controller.preview({ planId: planRow.id }, authReq as never);
 
-    expect(calculate).toHaveBeenCalledWith(expect.objectContaining({ taxCategory: 'reduced' }));
+    expect(calculate).toHaveBeenCalledWith(expect.objectContaining({ taxCategory: 'reduced' }), undefined);
     expect(result.taxCategory).toBe('reduced');
     expect(result.taxRate).toBe(7);
     expect(result.totalGross).toBeCloseTo(10.7, 2);

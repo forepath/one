@@ -2,6 +2,10 @@ import { Public } from '@forepath/identity/backend';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Controller, Get, NotFoundException, ParseIntPipe, Query } from '@nestjs/common';
 
+import {
+  CustomerCloudAccountMode,
+  normalizeCustomerCloudAccountMode,
+} from '../cloud-accounts/constants/customer-cloud.constants';
 import { toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { PublicServicePlanOfferingDto } from '../dto/public-service-plan-offering.dto';
@@ -10,20 +14,16 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
+import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
-import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import { TaxCalculationService } from '../services/tax-calculation.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { documentTermsLayerFromFields } from '../utils/document-terms.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
-import { normalizeAllowedProviders, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
-import { normalizeAllowedServerTypes } from '../utils/provider-server-type.utils';
-import {
-  ignoreProviderPriceUnavailable,
-  resolveLowestServerTypePriceMonthly,
-} from '../utils/server-type-billing.utils';
+import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
+import { normalizeAllowedProviders } from '../utils/provider-selection.utils';
+import { ignoreProviderPriceUnavailable } from '../utils/server-type-billing.utils';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
@@ -37,7 +37,7 @@ export class PublicServicePlanOfferingsController {
     private readonly taxCalculationService: TaxCalculationService,
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
-    private readonly providerServerTypesService: ProviderServerTypesService,
+    private readonly planPrices: PlanInfrastructurePriceService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
   ) {}
@@ -51,7 +51,9 @@ export class PublicServicePlanOfferingsController {
     @Query('currency') currency?: string,
   ): Promise<PublicServicePlanOfferingDto> {
     const code = this.resolveCurrency(currency);
-    const rows = await this.servicePlansRepository.findAllActiveWithServiceType(serviceTypeId);
+    const rows = (await this.servicePlansRepository.findAllActiveWithServiceType(serviceTypeId)).filter((row) =>
+      isPlanOrderable(row, row.serviceType),
+    );
 
     if (rows.length === 0) {
       throw new NotFoundException('No active service plan offerings');
@@ -90,7 +92,11 @@ export class PublicServicePlanOfferingsController {
     const take = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : DEFAULT_LIMIT, 1), MAX_LIMIT);
     const rawOffset = offset ?? 0;
     const skip = Math.max(Number.isFinite(rawOffset) ? rawOffset : 0, 0);
-    const rows = await this.servicePlansRepository.findActiveWithServiceType(take, skip, serviceTypeId);
+    // Plans whose providers have no credentials are left out before paging.
+    const rows = (await this.servicePlansRepository.findAllActiveWithServiceType(serviceTypeId))
+      .filter((row) => isPlanOrderable(row, row.serviceType))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(skip, skip + take);
     const computeOptions = await this.resolveIssuerComputeOptions();
 
     return Promise.all(rows.map((row) => this.mapToOffering(row, computeOptions, code)));
@@ -140,47 +146,38 @@ export class PublicServicePlanOfferingsController {
       computeOptions,
     );
     const allowCustomerServerTypeSelection = row.allowCustomerServerTypeSelection === true;
-    const allowedServerTypes = normalizeAllowedServerTypes(row.allowedServerTypes);
     const allowCustomerProviderSelection = row.allowCustomerProviderSelection === true;
-    const allowedProviders = normalizeAllowedProviders(row.allowedProviders);
+    const allowedProviders = normalizeAllowedProviders(row.allowedProviders).filter(
+      (providerId) =>
+        isProviderUsable(providerId, row.serviceType ?? {}) ||
+        normalizeCustomerCloudAccountMode(row.customerCloudAccountMode) !== CustomerCloudAccountMode.PROHIBITED,
+    );
     let totalPriceFrom: number | undefined;
     let totalGrossFrom: number | undefined;
+    // Display only: an unreadable provider catalog means no "from" price, not a failed catalog page.
+    const lowestBase = (await this.planPrices.lowestBase(row).catch(ignoreProviderPriceUnavailable)) ?? null;
+    const lowestNet =
+      lowestBase != null
+        ? await this.customerCatalogPricing.deriveAmount(
+            this.pricingService.calculate(row, lowestBase).totalPrice,
+            currency,
+          )
+        : null;
 
-    if (allowCustomerServerTypeSelection && allowedServerTypes.length > 0) {
-      const provider =
-        resolveServiceTypeAllowedProviders(row.serviceType ?? {})[0] ?? row.serviceType?.provider ?? null;
-      const providerDefaults = normalizeStoredProviderDefaults(row.serviceType?.providerDefaults);
-      // Display only: an unreadable provider catalog means no "from" price, not a failed catalog page.
-      const lowestBase =
-        (await resolveLowestServerTypePriceMonthly(
-          this.providerServerTypesService,
-          provider,
-          allowedServerTypes,
-          providerDefaults,
-        ).catch(ignoreProviderPriceUnavailable)) ?? null;
-      const lowestNet =
-        lowestBase != null
-          ? await this.customerCatalogPricing.deriveAmount(
-              this.pricingService.calculate(row, lowestBase).totalPrice,
-              currency,
-            )
-          : null;
+    if (lowestNet != null && netPrice != null) {
+      const fromPricing = enrichPricingWithTax(
+        { ...this.pricingService.calculate(row, lowestBase ?? undefined), totalPrice: lowestNet },
+        taxCategory,
+        this.taxCalculationService,
+        computeOptions,
+      );
 
-      if (lowestNet != null && netPrice != null) {
-        const fromPricing = enrichPricingWithTax(
-          { ...this.pricingService.calculate(row, lowestBase ?? undefined), totalPrice: lowestNet },
-          taxCategory,
-          this.taxCalculationService,
-          computeOptions,
-        );
+      totalPriceFrom = fromPricing.totalPrice;
+      totalGrossFrom = fromPricing.totalGross;
 
-        totalPriceFrom = fromPricing.totalPrice;
-        totalGrossFrom = fromPricing.totalGross;
-
-        if (totalPriceFrom >= pricingWithTax.totalPrice) {
-          totalPriceFrom = undefined;
-          totalGrossFrom = undefined;
-        }
+      if (totalPriceFrom >= pricingWithTax.totalPrice) {
+        totalPriceFrom = undefined;
+        totalGrossFrom = undefined;
       }
     }
 
@@ -207,9 +204,10 @@ export class PublicServicePlanOfferingsController {
       allowCustomerOsImageSelection: row.allowCustomerOsImageSelection === true,
       allowCustomerProviderSelection,
       allowedProviders,
-      withdrawalPolicy: this.withdrawalPolicyService.buildPolicyInfo({
-        disallowStatutoryWithdrawal: row.serviceType?.disallowStatutoryWithdrawal ?? false,
-      }),
+      withdrawalPolicy: this.withdrawalPolicyService.buildPolicyInfo(
+        { disallowStatutoryWithdrawal: row.serviceType?.disallowStatutoryWithdrawal ?? false },
+        row.billingIntervalType,
+      ),
       effectiveDocumentTerms: mapEffectiveDocumentTermsToResponse(
         this.documentTermsConfig.resolve(documentTermsLayerFromFields(row)),
       ),

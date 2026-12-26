@@ -489,6 +489,7 @@ export class AddonLifecycleService {
       }
 
       row.status = 'tearing_down';
+      row.endedWithSubscription = true;
       await this.subscriptionAddonsRepository.save(row);
 
       const item = params.items[0];

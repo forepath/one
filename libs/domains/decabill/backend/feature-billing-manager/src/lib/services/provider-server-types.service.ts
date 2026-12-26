@@ -5,6 +5,7 @@ import { isoToday } from '../accounting/utils/accounting-date.util';
 import { ServerTypeDto } from '../dto/server-type.dto';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
+import type { ServerTypeCatalogOptions } from './provider-module-registry.service';
 
 /** Currency of plans, subscriptions and every price derived from provider catalogs. */
 export const PROVIDER_PRICE_TARGET_CURRENCY = 'EUR';
@@ -53,8 +54,12 @@ export class ProviderServerTypesService {
     @Optional() private readonly fx?: AccountingFxService,
   ) {}
 
-  async getServerTypes(providerId: string, providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
-    const types = await this.readCatalog(providerId, providerDefaults);
+  async getServerTypes(
+    providerId: string,
+    providerDefaults?: Record<string, string>,
+    options?: ServerTypeCatalogOptions,
+  ): Promise<ServerTypeDto[]> {
+    const types = await this.readCatalog(providerId, providerDefaults, options);
     const declared = this.declaredCurrency(providerId);
     let rate: number | null | undefined;
     const out: ServerTypeDto[] = [];
@@ -107,9 +112,15 @@ export class ProviderServerTypesService {
   }
 
   /** Provider catalog; every provider failure surfaces as {@link ProviderCatalogUnavailableException}. */
-  private async readCatalog(providerId: string, providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
+  private async readCatalog(
+    providerId: string,
+    providerDefaults?: Record<string, string>,
+    options?: ServerTypeCatalogOptions,
+  ): Promise<ServerTypeDto[]> {
     try {
-      return await this.catalogDispatch.getServerTypes(providerId, providerDefaults);
+      return options
+        ? await this.catalogDispatch.getServerTypes(providerId, providerDefaults, options)
+        : await this.catalogDispatch.getServerTypes(providerId, providerDefaults);
     } catch (error) {
       if (error instanceof ProviderCatalogUnavailableException) {
         throw error;
@@ -128,6 +139,11 @@ export class ProviderServerTypesService {
   /** Whether the provider's catalog prices have to be converted into EUR (FX-dependent prices). */
   isConvertedCatalog(providerId: string): boolean {
     return this.declaredCurrency(providerId) !== PROVIDER_PRICE_TARGET_CURRENCY;
+  }
+
+  /** Whether server types and prices of the provider depend on the region. */
+  isRegionalCatalog(providerId: string): boolean {
+    return this.catalogDispatch.hasRegionalCatalog?.(providerId) === true;
   }
 
   private declaredCurrency(providerId: string): string {

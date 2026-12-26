@@ -621,7 +621,7 @@
         <source>GitHub Actions, GitLab CI, and Jenkins pipelines with runs, logs, and cancel. Agents can read and trigger them through the built-in MCP server.</source>
         </trans-unit>
       <trans-unit id="featurePortalComparison-agenstraT9" datatype="html">
-        <source>Documented automation for Hetzner and DigitalOcean to install agent-manager and register clients.</source>
+        <source>Documented automation for Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure to install agent-manager and register clients.</source>
         </trans-unit>
       <trans-unit id="featurePortalComparison-agenstraT10" datatype="html">
         <source>Layered message filters and per-environment web traffic filtering (egress guard), pluggable chat filters, audit statistics for drops, flags, blocked destinations and entity events.</source>
@@ -2388,7 +2388,7 @@
         <source>Your host</source>
         </trans-unit>
       <trans-unit id="featurePortalHowItWorks-selfHostedDesc" datatype="html">
-        <source> Container images for the controller and for every agent manager. Add hosts by hand, or let the controller provision them on Hetzner Cloud or DigitalOcean with Docker and gVisor prepared and verified. </source>
+        <source> Container images for the controller and for every agent manager. Add hosts by hand, or let the controller provision them on Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS or Azure with Docker and gVisor prepared and verified. </source>
         </trans-unit>
       <trans-unit id="featurePortalHowItWorks-selfHostedCta" datatype="html">
         <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;bi bi-book&quot; aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Deployment guide </source>

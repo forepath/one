@@ -375,9 +375,12 @@ DOCKER_COMPOSE_EOF
     isApiKeyAuth = false,
   ): Promise<ProvisionedServerResponseDto> {
     // Get the provider
-    if (!this.provisioningProviderFactory.hasProvider(provisionServerDto.providerType)) {
+    if (!this.provisioningProviderFactory.isProviderConfigured(provisionServerDto.providerType)) {
       throw new BadRequestException(
-        `Provider type '${provisionServerDto.providerType}' is not available. Available types: ${this.provisioningProviderFactory.getRegisteredTypes().join(', ')}`,
+        `Provider type '${provisionServerDto.providerType}' is not available. Available types: ${this.provisioningProviderFactory
+          .getConfiguredProviders()
+          .map((provider) => provider.getType())
+          .join(', ')}`,
       );
     }
 

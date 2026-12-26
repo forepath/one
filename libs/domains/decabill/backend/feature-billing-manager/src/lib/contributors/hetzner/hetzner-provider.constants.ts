@@ -1,4 +1,5 @@
 import { applyProviderConfigFieldScopes } from '../../utils/provider-config-schema.utils';
+import { BUILT_IN_PROVIDER_DEFAULTS } from '../../utils/provider-defaults.utils';
 import { HETZNER_ENV_DEFAULT_FIELDS } from '../../utils/provider-env-defaults.utils';
 import { HOST_PROVISIONING_COMPATIBILITY_GROUP } from '../../utils/provider-selection.utils';
 import { HOST_PROVIDER_CONFIG_PROPERTIES } from '../shared/host-provider-config.properties';
@@ -31,7 +32,9 @@ export const HETZNER_CONFIG_SCHEMA: Record<string, unknown> = {
 
 export const HETZNER_PROVIDER_METADATA = {
   id: HETZNER_PROVIDER_ID,
-  displayName: 'Hetzner Cloud-Init',
+  displayName: 'Hetzner',
+  defaultRegion: BUILT_IN_PROVIDER_DEFAULTS.hetzner.region,
+  defaultServerType: BUILT_IN_PROVIDER_DEFAULTS.hetzner.serverType,
   compatibilityGroup: HOST_PROVISIONING_COMPATIBILITY_GROUP,
   configSchema: HETZNER_CONFIG_SCHEMA,
   envDefaultFields: HETZNER_ENV_DEFAULT_FIELDS,

@@ -10,16 +10,18 @@ When a [Subscription](./subscriptions.md) order includes a provisioning-enabled 
 
 1. Checks provider availability
 2. Reserves a hostname in the tenant's service hostname zone (see [DNS Manager](./dns-manager.md#service-host-names))
-3. Creates a cloud server via Hetzner Cloud or DigitalOcean from the operating system image resolved at order time
+3. Creates a cloud server at the chosen provider from the operating system image resolved at order time
 4. Runs cloud-init to install Docker and deploy the bundled product stack
 5. Creates the DNS A record through the zone's DNS provider when a hostname zone (or the legacy configuration) exists
 6. Stores the provider server id on the subscription item
 
 ## Supported Providers
 
-First-party Hetzner and DigitalOcean are **contributor Nest modules** under `contributors/hetzner` and `contributors/digital-ocean`. Each registers provider metadata and runtime hooks (`provision`, lifecycle, catalog) in `onModuleInit`. Both share `compatibilityGroup: host-cloud-init` so a service type may offer them as interchangeable options (see [Customer provider selection](./customer-provider-selection.md)). Host code dispatches through `ProvisioningDispatchService` and `ProviderCatalogDispatchService` (unknown provider ids or missing hooks **fail closed**).
+The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure are **contributor Nest modules** under `contributors/<provider>`. Each registers provider metadata and runtime hooks (`provision`, lifecycle, catalog) in `onModuleInit`. All share `compatibilityGroup: host-cloud-init` so a service type may offer them as interchangeable options (see [Customer provider selection](./customer-provider-selection.md)). Host code dispatches through `ProvisioningDispatchService` and `ProviderCatalogDispatchService` (unknown provider ids or missing hooks **fail closed**).
 
-#### Hetzner Cloud
+A provider is only usable with a complete credential set, see [Usable providers](./customer-provider-selection.md#usable-providers).
+
+#### Hetzner
 
 - **Provider id:** `hetzner`
 - **Requires:** `HETZNER_API_TOKEN`
@@ -34,6 +36,53 @@ First-party Hetzner and DigitalOcean are **contributor Nest modules** under `con
 - **Config keys:** `region` (required), `serverType` (required)
 - **Server types:** Loaded live from `GET /service-types/providers/digital-ocean/server-types`
 - **OS images:** Distribution images from `GET /service-types/providers/digital-ocean/os-images` (image reference = slug, e.g. `ubuntu-26-04-x64`)
+
+#### Vultr
+
+- **Provider id:** `vultr`
+- **Requires:** `VULTR_API_KEY`
+- **Config keys:** `region`, `serverType` (both required)
+- **OS images:** Ubuntu, Debian, AlmaLinux, Rocky Linux, CentOS Stream
+
+#### Akamai (Linode)
+
+- **Provider id:** `linode`
+- **Requires:** `LINODE_API_TOKEN`
+- **Config keys:** `region`, `serverType` (both required)
+- **OS images:** Ubuntu, Debian, AlmaLinux, Rocky Linux, CentOS Stream
+
+#### AWS
+
+- **Provider id:** `aws`
+- **Requires:** `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY`
+- **Config keys:** `region`, `serverType` (both required), optional `diskSizeGb`, `subnetId`, `securityGroupId`
+- **OS images:** Ubuntu 22.04, 24.04, 26.04, Debian 12, 13
+
+#### Azure
+
+- **Provider id:** `azure`
+- **Requires:** `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID`
+- **Config keys:** `region`, `serverType` (both required), optional `diskSizeGb`, `networkSecurityGroupId`
+- **OS images:** Ubuntu 22.04, 24.04, 26.04, Debian 13
+
+#### Notes on Vultr, Akamai (Linode), AWS and Azure
+
+Permissions and quotas:
+
+- **AWS:** an access key of an IAM user with these actions: `ec2:DescribeRegions`, `DescribeInstanceTypes`, `DescribeInstanceTypeOfferings`, `DescribeImages`, `DescribeSubnets`, `DescribeVpcs`, `DescribeInstances`, `DescribeNetworkInterfaces`, `DescribeAddresses`, `DescribeSecurityGroups`, `RunInstances`, `StartInstances`, `StopInstances`, `RebootInstances`, `TerminateInstances`, `ModifyInstanceAttribute`, `CreateSecurityGroup`, `AuthorizeSecurityGroupIngress`, `DeleteSecurityGroup`, `CreateNetworkInterface`, `DeleteNetworkInterface`, `AllocateAddress`, `AssociateAddress`, `ReleaseAddress` and `CreateTags` (all `ec2:`), plus `cloudwatch:GetMetricData` and `pricing:GetProducts`. Every server uses one Elastic IP address; AWS allows 5 per region by default, so raise the quota **EC2-VPC Elastic IPs** first. Only regions enabled in the account are listed.
+- **Azure:** an app registration with a client secret and the role **Contributor** on the subscription. Register the resource providers `Microsoft.Compute`, `Microsoft.Network` and `Microsoft.Insights` in the subscription. Every server gets its own resource group.
+- **Vultr:** an API key. Allow the outgoing IP address of the backend in the access control of the key.
+- **Akamai (Linode):** a personal access token with read/write access to Linodes.
+
+Differences from Hetzner and from DigitalOcean:
+
+- **Regional server types:** types and prices are read per region (`GET /service-types/providers/{id}/server-types?region=`).
+- **Prices:** AWS and Azure prices contain the server, the system disk and the public IPv4 address, but no traffic. Vultr, Akamai (Linode) and AWS list prices in USD, which are converted at the ECB rate; Azure prices are read in EUR.
+- **System disk (AWS, Azure):** `diskSizeGb` on the plan, default 32 GB.
+- **Firewall:** as with Hetzner, all inbound traffic is open at the provider and the host manages its own firewall with the [Network Manager](./network-manager.md). AWS and Azure need a security group: Decabill creates one per server that allows all inbound traffic, unless the plan names one (`securityGroupId`, or `networkSecurityGroupId` as full resource ID). `subnetId` selects a subnet on AWS; without it the default VPC is used. Subnets and groups belong to one region and account, so set them only on plans with a fixed region.
+- **Resize:** Vultr servers can only be upgraded.
+
+> Vultr, Akamai (Linode), AWS and Azure were tested against a simulator of their documented APIs, not against real accounts. Try an order in your own account before you offer them.
 
 Additional cloud backends can be added via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` for admin-only metadata, or `DYNAMIC_BILLING_PROVIDER_MODULES` with full `provision` hooks and optional `nestModule`).
 
@@ -84,16 +133,17 @@ OpenSearch on `agenstra-controller` and `decabill-billing` is single-node, bound
 
 On `agenstra-manager` hosts, cloud-init installs a pinned, checksum-verified gVisor release right after Docker. It registers the Docker runtimes `runsc-systrap` and `runsc-systrap-hostnet`, which enable the **sandboxed** container isolation level for Agenstra environments. Docker's default runtime stays `runc`.
 
-When the host exposes hardware virtualization (`/dev/kvm`, or a CPU with `vmx` / `svm` whose KVM modules can be loaded), cloud-init also registers `runsc-kvm` and `runsc-kvm-hostnet` for the **sandboxed-kvm** level (gVisor on its KVM platform). No libvirt or QEMU is installed on the host. The same `/dev/kvm` also enables the **microvm** level (a KVM microVM per environment). cloud-init prepares it first and independently of gVisor, so it is available even when the gVisor installation fails. The level needs nothing else on the host, because libvirt and QEMU ship inside the microVM worker image that the agent manager pulls. Hetzner Cloud and DigitalOcean servers normally do not expose KVM, so those hosts offer `sandboxed` only.
+When the host exposes hardware virtualization (`/dev/kvm`, or a CPU with `vmx` / `svm` whose KVM modules can be loaded), cloud-init also registers `runsc-kvm` and `runsc-kvm-hostnet` for the **sandboxed-kvm** level (gVisor on its KVM platform). No libvirt or QEMU is installed on the host. The same `/dev/kvm` also enables the **microvm** level (a KVM microVM per environment). cloud-init prepares it first and independently of gVisor, so it is available even when the gVisor installation fails. The level needs nothing else on the host, because libvirt and QEMU ship inside the microVM worker image that the agent manager pulls. Servers at Hetzner or DigitalOcean normally do not expose KVM, so those hosts offer `sandboxed` only. At the other providers it depends on the server type.
 
 Both steps are optional and never fail provisioning. On any failure they are rolled back; a KVM failure only rolls back the KVM runtimes, and the host keeps whatever it could set up (at least standard Docker).
 
-**SSH access:** each provisioned item gets a newly generated ed25519 key pair. The private key is stored encrypted on the item, and the customer can reveal it once. The public key reaches the server in two ways:
+**SSH access:** each provisioned item gets a newly generated ed25519 key pair. The private key is stored encrypted on the item, and the customer can reveal it once. The public key reaches the server in these ways:
 
-- **At creation through the provider API (Hetzner, DigitalOcean):** the key is registered as a temporary SSH key resource and passed when the server is created. It is deleted right after creation, including when creation fails. The server keeps the key, and no keys pile up on the account. With an SSH key, the provider issues no root password. If the key can't be registered, provisioning continues with user data only and logs a warning.
-- **In user data:** every generated script writes the key to root's `authorized_keys` and installs the `00-decabill-hardening.conf` sshd drop-in (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`). It checks the config with `sshd -t` before restarting sshd. The drop-in sorts before image drop-ins such as `50-cloud-init.conf`, so its values apply. Custom templates in `user-data-template` mode are the admin's own script, and only the provider-side key applies to them.
+- **At creation through the provider API (Hetzner, DigitalOcean, Akamai (Linode)):** Akamai (Linode) takes the key directly. At Hetzner or DigitalOcean it is registered as a temporary SSH key resource and passed when the server is created. It is deleted right after creation, including when creation fails. The server keeps the key, and no keys pile up on the account. With an SSH key, the provider issues no root password. If the key can't be registered, provisioning continues with user data only and logs a warning.
+- **As an added cloud-config part of the user data (Vultr, AWS, Azure):** it installs the key for root before the script runs.
+- **In user data:** every generated script writes the key to root's `authorized_keys` and installs the `00-decabill-hardening.conf` sshd drop-in (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`). It checks the config with `sshd -t` before restarting sshd. The drop-in sorts before image drop-ins such as `50-cloud-init.conf`, so its values apply. Custom templates in `user-data-template` mode are the admin's own script, and only the key from the provider API or the added part applies to them.
 
-**Remote user data delivery:** generated scripts can outgrow the providers' user data limits. Providers flagged `supportsRemoteUserData` (Hetzner Cloud and DigitalOcean, whose servers have a public network interface by default) therefore receive a small bootstrap stub of fixed size instead of the full script, as soon as `BILLING_PUBLIC_API_URL` is set:
+**Remote user data delivery:** generated scripts can outgrow the providers' user data limits. Providers flagged `supportsRemoteUserData` (all built-in providers, whose servers have a public network interface by default) therefore receive a small bootstrap stub of fixed size instead of the full script, as soon as `BILLING_PUBLIC_API_URL` is set:
 
 1. At provisioning, Decabill stores the full script (stack user data plus appended addon scripts) as a payload, encrypted at rest. It also generates a one-time bootstrap token (only its SHA-256 hash is stored).
 2. On first boot, the stub fetches the payload from `GET {BILLING_PUBLIC_API_URL}/public/scripts/payloads/{id}` over HTTPS only (stubs generated before the rename to "Scripts" use `/public/cloud-init/payloads/{id}`, which is still served as a deprecated alias). It sends the token in the `X-Decabill-Bootstrap-Token` header and the tenant in `X-Tenant`, and retries for about ten minutes while the network comes up.
@@ -109,13 +159,24 @@ The full script stays inline in the provider's user data, exactly as before, whe
 - `BILLING_SCRIPT_REMOTE_DELIVERY` is `false`.
 - The user data isn't an executable script, for example a `#cloud-config` user-data template.
 
-**User data limits (inline delivery):** Decabill submits user data to Hetzner Cloud as plain text, because Hetzner limits the submitted `user_data` string to 32768 characters and base64 would add a third. Hetzner user data above that limit is rejected before the server is created. DigitalOcean user data is limited to 64 KiB. With remote delivery, these limits apply to the stub only (about 1.5 KiB).
+**User data limits (inline delivery):** the providers limit the user data they accept:
+
+| Provider        | Limit                                            |
+| --------------- | ------------------------------------------------ |
+| Hetzner         | 32768 characters (submitted as plain text)       |
+| DigitalOcean    | 64 KiB                                           |
+| Vultr           | 64 KiB (assumed, not documented by the provider) |
+| Akamai (Linode) | 65535 bytes, base64 encoded                      |
+| AWS             | 16 KiB                                           |
+| Azure           | 65535 bytes, base64 encoded                      |
+
+User data above the limit is sent compressed (gzip), which cloud-init unpacks on the server. Only if it is still too large is the order rejected before a server is created. With remote delivery, these limits apply to the stub only (about 1.5 KiB).
 
 Hosts provisioned earlier receive new isolation runtimes with the next scheduled update (see [Subscription Item Update Scheduler](#subscription-item-update-scheduler)). See [Agenstra Container Isolation Levels](../../../agenstra/en/features/container-isolation.md).
 
 Operators choose service kind and image tags through service type and plan configuration; the update scheduler pulls latest tagged images on a schedule.
 
-**Node agent delivery:** with `BILLING_NODE_AGENT_DELIVERY` on, providers flagged `supportsNodeAgent` (Hetzner Cloud and DigitalOcean) receive only the agent installer (itself inline or through the remote stub). The generated script becomes the first queued operation of the agent, which reports its exit code and output back (`node_action.failed` on failure). See [Node agent](./node-agent.md).
+**Node agent delivery:** with `BILLING_NODE_AGENT_DELIVERY` on, providers flagged `supportsNodeAgent` (all built-in providers) receive only the agent installer (itself inline or through the remote stub). The generated script becomes the first queued operation of the agent, which reports its exit code and output back (`node_action.failed` on failure). See [Node agent](./node-agent.md).
 
 ## Custom Service Kind
 
@@ -209,18 +270,32 @@ When a subscription item finishes (or fails) cloud provisioning, Decabill publis
 
 See [Webhooks](./webhooks.md).
 
+## Server deletion when a service ends
+
+When a subscription ends (cancellation, withdrawal, expiry), its servers are deleted at the provider. If the provider refuses (rejected or missing credentials, outage, locked server), the subscription ends anyway and Decabill keeps trying: after 5 minutes, 15 minutes, 1 hour and 6 hours, then once a day until the server is gone.
+
+- **Action Center:** the server appears under "Servers not deleted" from the first failure, with its id at the provider and the provider's error.
+- **Notification:** admins and managers are notified when the first retry failed too (event `subscription.service.deletion_failed`), and once the server is gone (`subscription.service.deletion_resolved`). Customers are not notified.
+- **Manual actions:** open the subscription under **Administration > Subscriptions** and use the menu of the service. **Try deletion again** runs an attempt right away. **Mark as deleted** ends the retries without calling the provider, for servers someone already deleted there. Decabill never assumes this on its own: a provider also answers "not found" when the credentials belong to a different account.
+
+Deletions that failed before this feature was installed are not retried automatically and have no Action Center entry. The affected services show "Server not deleted" in the subscription's service list, where the same actions are available.
+
+Servers in a customer's own cloud account follow different rules, see [Customer cloud accounts](./customer-cloud-accounts.md).
+
 ## Optional Instance Configuration
 
 Subscription `requestedConfig` can include authentication mode for the provisioned stack (`users`, `api-key`, `oidc`, `saml`), SMTP settings, and Git or API credentials where the plan schema allows. Values are passed securely through user-data into the generated compose environment.
 
 ## API Endpoints
 
-| Method | Path                                                 | Purpose                    |
-| ------ | ---------------------------------------------------- | -------------------------- |
-| GET    | `/service-types/providers`                           | List providers and schemas |
-| GET    | `/service-types/providers/{providerId}/server-types` | Server types and pricing   |
-| POST   | `/availability/check`                                | Pre-order capacity check   |
-| GET    | `/subscriptions/.../server-info`                     | Live server metadata       |
+| Method | Path                                                                                         | Purpose                      |
+| ------ | -------------------------------------------------------------------------------------------- | ---------------------------- |
+| GET    | `/service-types/providers`                                                                   | List providers and schemas   |
+| GET    | `/service-types/providers/{providerId}/server-types`                                         | Server types and pricing     |
+| POST   | `/availability/check`                                                                        | Pre-order capacity check     |
+| GET    | `/subscriptions/.../server-info`                                                             | Live server metadata         |
+| POST   | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion` | Delete a leftover server now |
+| POST   | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted`   | End the deletion retries     |
 
 Provisioning itself is triggered internally by subscription and backorder services, not via a standalone public provision endpoint.
 

@@ -14,7 +14,7 @@ Some future providers may lack hook points (module lifecycle or script append). 
 
 | Provider                                            | Default                                |
 | --------------------------------------------------- | -------------------------------------- |
-| Hetzner / DigitalOcean (built-in)                   | `supportsAddons: true`                 |
+| All built-in cloud providers                        | `supportsAddons: true`                 |
 | Dynamic `DYNAMIC_BILLING_PROVIDER_METADATA` plugins | **`false` when omitted** (fail closed) |
 
 When `supportsAddons` is false for a plan's service-type provider:

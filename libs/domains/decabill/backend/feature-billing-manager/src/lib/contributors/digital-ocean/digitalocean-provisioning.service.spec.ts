@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import { BadRequestException } from '@nestjs/common';
 import axios from 'axios';
 
@@ -141,9 +143,26 @@ describe('DigitaloceanProvisioningService', () => {
     );
   });
 
+  it('sends user data above the limit compressed', async () => {
+    mockedAxios.post.mockResolvedValueOnce({ data: { droplet: { id: 1 } } });
+    const service = new DigitaloceanProvisioningService();
+
+    await service.provisionServer({
+      name: 'test-server',
+      serverType: 's-1vcpu-1gb',
+      location: 'fra1',
+      userData: `#!/bin/bash\n${'echo a line\n'.repeat(8_000)}`,
+    });
+
+    const submitted = (mockedAxios.post.mock.calls[0][1] as { user_data: string }).user_data;
+
+    expect(submitted).toContain('Content-Type: application/gzip');
+    expect(submitted.length).toBeLessThan(2_000);
+  });
+
   it('throws when user_data exceeds DigitalOcean 64KiB limit after decode', async () => {
     const service = new DigitaloceanProvisioningService();
-    const huge = '#!/bin/bash\n' + 'x'.repeat(70 * 1024);
+    const huge = '#!/bin/bash\n' + randomBytes(64 * 1024).toString('hex');
 
     await expect(
       service.provisionServer({
@@ -198,12 +217,12 @@ describe('DigitaloceanProvisioningService', () => {
     });
   });
 
-  it('skips deprovisioning when API token not set', async () => {
+  it('refuses deprovisioning when API token not set', async () => {
     delete process.env.DIGITALOCEAN_API_TOKEN;
 
     const service = new DigitaloceanProvisioningService();
 
-    await service.deprovisionServer('98765');
+    await expect(service.deprovisionServer('98765')).rejects.toThrow('DIGITALOCEAN_API_TOKEN is not set');
 
     expect(mockedAxios.delete).not.toHaveBeenCalled();
   });

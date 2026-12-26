@@ -367,6 +367,14 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   // settings to these categories at startup (ProviderSettingsService).
   g('providers_provisioning', 'HETZNER_API_TOKEN', 'secret', { group: 'Hetzner' }),
   g('providers_provisioning', 'DIGITALOCEAN_API_TOKEN', 'secret', { group: 'DigitalOcean' }),
+  g('providers_provisioning', 'VULTR_API_KEY', 'secret', { group: 'Vultr' }),
+  g('providers_provisioning', 'LINODE_API_TOKEN', 'secret', { group: 'Akamai (Linode)' }),
+  g('providers_provisioning', 'AWS_PROVISIONING_ACCESS_KEY_ID', 'secret', { group: 'AWS' }),
+  g('providers_provisioning', 'AWS_PROVISIONING_SECRET_ACCESS_KEY', 'secret', { group: 'AWS' }),
+  g('providers_provisioning', 'AZURE_PROVISIONING_TENANT_ID', 'string', { group: 'Azure', maxLength: 64 }),
+  g('providers_provisioning', 'AZURE_PROVISIONING_CLIENT_ID', 'string', { group: 'Azure', maxLength: 64 }),
+  g('providers_provisioning', 'AZURE_PROVISIONING_CLIENT_SECRET', 'secret', { group: 'Azure' }),
+  g('providers_provisioning', 'AZURE_PROVISIONING_SUBSCRIPTION_ID', 'string', { group: 'Azure', maxLength: 64 }),
   t('providers_dns', 'BILLING_DEFAULT_DNS_PROVIDER', 'string', {
     maxLength: 64,
     pattern: '^[a-z0-9][a-z0-9-]{0,62}$',
@@ -438,6 +446,7 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   batch('CONFIG_CHANGE_SCHEDULER_BATCH_SIZE'),
   g('background_jobs', 'CONFIG_CHANGE_PROCESSING_TIMEOUT_MS', 'integer', { min: 60000, defaultValue: '900000' }),
   interval('SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', '300000'),
+  interval('SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL', '60000'),
   interval('NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL', '60000'),
   interval('BILLING_ADDON_METRICS_COLLECT_INTERVAL', '300000'),
   g('background_jobs', 'BILLING_ADDON_METRICS_RETENTION_DAYS', 'integer', { min: 1, max: 365, defaultValue: '30' }),

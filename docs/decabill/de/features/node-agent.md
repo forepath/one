@@ -22,7 +22,7 @@ können.
 Die Agent-Auslieferung wird wie die Remote-Auslieferung automatisch gewählt:
 
 1. `BILLING_NODE_AGENT_DELIVERY` ist aktiv (Standard; Administration → Einstellungen → Bereitstellung).
-2. Der Anbieter ist mit `supportsNodeAgent` gekennzeichnet (Hetzner und DigitalOcean; dynamische Anbieter-Plugins können
+2. Der Anbieter ist mit `supportsNodeAgent` gekennzeichnet (alle eingebauten Provider; dynamische Anbieter-Plugins können
    es setzen).
 3. `BILLING_PUBLIC_API_URL` ist eine von den Servern erreichbare `https`-URL, und die API liefert das Agent-Bundle mit.
 4. Das erzeugte Skript ist ausführbar (`#!…`). `#cloud-config`-User-Data bleibt bei cloud-init.

@@ -3,19 +3,36 @@ import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
+import { ServicePlanPriceVariantsRepository } from '../repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
+import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
+import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import { TaxCalculationService } from '../services/tax-calculation.service';
 import { TaxRateConfigService } from '../services/tax-rate-config.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 
 import { PublicServicePlanOfferingsController } from './public-service-plan-offerings.controller';
+
+const savedHetznerToken = process.env['HETZNER_API_TOKEN'];
+
+beforeAll(() => {
+  process.env['HETZNER_API_TOKEN'] = 'test-token';
+});
+
+afterAll(() => {
+  if (savedHetznerToken === undefined) {
+    delete process.env['HETZNER_API_TOKEN'];
+  } else {
+    process.env['HETZNER_API_TOKEN'] = savedHetznerToken;
+  }
+});
 
 describe('PublicServicePlanOfferingsController', () => {
   const planRow = {
@@ -29,10 +46,10 @@ describe('PublicServicePlanOfferingsController', () => {
     billInAdvance: false,
     autoRecalculatePriceDaily: false,
     orderingHighlights: [{ icon: 'check', text: 'Included' }],
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
     serviceType: { name: 'Agent Hosting' },
   } as ServicePlanEntity;
   let controller: PublicServicePlanOfferingsController;
-  let findActiveWithServiceType: jest.Mock;
   let findAllActiveWithServiceType: jest.Mock;
   let calculate: jest.Mock;
   const customerCurrency = { resolve: jest.fn(), tenantDefaultCurrency: jest.fn(() => 'EUR') };
@@ -47,7 +64,6 @@ describe('PublicServicePlanOfferingsController', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     customerCurrency.tenantDefaultCurrency.mockReturnValue('EUR');
-    findActiveWithServiceType = jest.fn().mockResolvedValue([planRow]);
     findAllActiveWithServiceType = jest.fn().mockResolvedValue([planRow]);
     calculate = jest.fn().mockReturnValue({
       basePrice: 10,
@@ -61,7 +77,7 @@ describe('PublicServicePlanOfferingsController', () => {
       providers: [
         {
           provide: ServicePlansRepository,
-          useValue: { findActiveWithServiceType, findAllActiveWithServiceType },
+          useValue: { findAllActiveWithServiceType },
         },
         { provide: PricingService, useValue: { calculate } },
         TaxRateConfigService,
@@ -84,6 +100,9 @@ describe('PublicServicePlanOfferingsController', () => {
           },
         },
         { provide: ProviderServerTypesService, useValue: { getServerTypes: jest.fn().mockResolvedValue([]) } },
+        PlanInfrastructurePriceService,
+        { provide: ProviderLocationsService, useValue: {} },
+        { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
         { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
         ...currencyProviders,
       ],
@@ -95,7 +114,7 @@ describe('PublicServicePlanOfferingsController', () => {
   it('returns mapped offerings with totalPrice from PricingService', async () => {
     const result = await controller.list(undefined, undefined, undefined);
 
-    expect(findActiveWithServiceType).toHaveBeenCalledWith(50, 0, undefined);
+    expect(findAllActiveWithServiceType).toHaveBeenCalledWith(undefined);
     expect(calculate).toHaveBeenCalledWith(planRow);
     expect(result).toHaveLength(1);
     expect(result[0]).toEqual({
@@ -146,7 +165,7 @@ describe('PublicServicePlanOfferingsController', () => {
       { id: 'cpx11', priceMonthly: 6.49 },
     ]);
 
-    findActiveWithServiceType.mockResolvedValue([selectablePlan]);
+    findAllActiveWithServiceType.mockResolvedValue([selectablePlan]);
     calculate.mockImplementation((row: ServicePlanEntity, baseOverride?: number) => {
       const base = baseOverride ?? 12;
 
@@ -163,7 +182,7 @@ describe('PublicServicePlanOfferingsController', () => {
       providers: [
         {
           provide: ServicePlansRepository,
-          useValue: { findActiveWithServiceType, findAllActiveWithServiceType },
+          useValue: { findAllActiveWithServiceType },
         },
         { provide: PricingService, useValue: { calculate } },
         TaxRateConfigService,
@@ -186,6 +205,9 @@ describe('PublicServicePlanOfferingsController', () => {
           },
         },
         { provide: ProviderServerTypesService, useValue: { getServerTypes } },
+        PlanInfrastructurePriceService,
+        { provide: ProviderLocationsService, useValue: {} },
+        { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
         { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
         ...currencyProviders,
       ],
@@ -211,21 +233,37 @@ describe('PublicServicePlanOfferingsController', () => {
   });
 
   it('forwards serviceTypeId to repository', async () => {
-    findActiveWithServiceType.mockResolvedValue([]);
+    findAllActiveWithServiceType.mockResolvedValue([]);
     await controller.list(undefined, undefined, '22222222-2222-4222-8222-222222222222');
-    expect(findActiveWithServiceType).toHaveBeenCalledWith(50, 0, '22222222-2222-4222-8222-222222222222');
+    expect(findAllActiveWithServiceType).toHaveBeenCalledWith('22222222-2222-4222-8222-222222222222');
   });
 
   it('caps limit at 100', async () => {
-    findActiveWithServiceType.mockResolvedValue([]);
-    await controller.list(999, 0, undefined);
-    expect(findActiveWithServiceType).toHaveBeenCalledWith(100, 0, undefined);
+    findAllActiveWithServiceType.mockResolvedValue(Array.from({ length: 120 }, () => planRow));
+
+    await expect(controller.list(999, 0, undefined)).resolves.toHaveLength(100);
+    await expect(controller.list(999, 110, undefined)).resolves.toHaveLength(10);
+  });
+
+  it('leaves out plans whose providers have no credentials unless they run in the customer cloud', async () => {
+    const saved = process.env['HETZNER_API_TOKEN'];
+    const hetznerPlan = { ...planRow, serviceType: { name: 'Server', provider: 'hetzner' } } as ServicePlanEntity;
+
+    findAllActiveWithServiceType.mockResolvedValue([hetznerPlan]);
+    delete process.env['HETZNER_API_TOKEN'];
+
+    await expect(controller.list()).resolves.toEqual([]);
+
+    findAllActiveWithServiceType.mockResolvedValue([{ ...hetznerPlan, customerCloudAccountMode: 'required' }]);
+    await expect(controller.list()).resolves.toHaveLength(1);
+
+    process.env['HETZNER_API_TOKEN'] = saved;
   });
 
   it('uses empty serviceTypeName when relation missing', async () => {
     const rowNoType = { ...planRow, serviceType: undefined } as ServicePlanEntity;
 
-    findActiveWithServiceType.mockResolvedValue([rowNoType]);
+    findAllActiveWithServiceType.mockResolvedValue([rowNoType]);
     calculate.mockReturnValue({ totalPrice: 5, basePrice: 5, marginPercent: 0, marginFixed: 0 });
     const result = await controller.list(10, 0, undefined);
 
@@ -290,7 +328,7 @@ describe('PublicServicePlanOfferingsController', () => {
         providers: [
           {
             provide: ServicePlansRepository,
-            useValue: { findActiveWithServiceType, findAllActiveWithServiceType },
+            useValue: { findAllActiveWithServiceType },
           },
           { provide: PricingService, useValue: { calculate } },
           TaxRateConfigService,
@@ -313,6 +351,9 @@ describe('PublicServicePlanOfferingsController', () => {
             },
           },
           { provide: ProviderServerTypesService, useValue: { getServerTypes } },
+          PlanInfrastructurePriceService,
+          { provide: ProviderLocationsService, useValue: {} },
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
           ...currencyProviders,
         ],

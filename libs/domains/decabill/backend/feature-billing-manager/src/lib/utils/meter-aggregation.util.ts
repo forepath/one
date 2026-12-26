@@ -86,7 +86,72 @@ export function filterEntriesForAttachment(
   });
 }
 
-export function aggregateMeterValues(entries: MeterUsageEntry[], aggregator: MeterAggregator): number {
+/**
+ * Usage of one attachment in a time window. Counters (`sum_positive_deltas`) count on from the last sample before it:
+ * the increase across the boundary belongs to the window, and a single sample is an increase, not the whole counter.
+ */
+export function usageInWindow(
+  entries: MeterUsageEntry[],
+  options: Parameters<typeof filterEntriesForAttachment>[1],
+  aggregator: MeterAggregator,
+): number {
+  const matching = filterEntriesForAttachment(entries, options);
+
+  if (aggregator !== 'sum_positive_deltas' || matching.length === 0) {
+    return aggregateMeterValues(matching, aggregator);
+  }
+
+  const before = filterEntriesForAttachment(entries, {
+    ...options,
+    periodStart: new Date(0),
+    periodEnd: options.periodStart,
+  });
+
+  return aggregateMeterValues(
+    matching,
+    aggregator,
+    before.length > 0 ? aggregateMeterValues(before, 'last') : undefined,
+  );
+}
+
+/**
+ * Usage of a charged period and what of it is billed beyond the included usage. The included usage is granted once per
+ * period: for the rest of a period whose first part was charged before, only what comes on top of that part is billed.
+ */
+export function usageOfChargedPeriod(
+  entries: MeterUsageEntry[],
+  attachment: Pick<Parameters<typeof filterEntriesForAttachment>[1], 'meterId' | 'attachmentType' | 'addonId'>,
+  period: { start: Date; end: Date; periodStart?: Date },
+  aggregator: MeterAggregator,
+  includedUsage: number,
+): { aggregatedValue: number; billableValue: number } {
+  const usage = (periodStart: Date, periodEnd: Date) =>
+    usageInWindow(entries, { ...attachment, periodStart, periodEnd }, aggregator);
+  const aggregatedValue = usage(period.start, period.end);
+
+  if (!period.periodStart || period.periodStart >= period.start) {
+    return { aggregatedValue, billableValue: computeBillableMeterValue(aggregatedValue, includedUsage) };
+  }
+
+  const before = usage(period.periodStart, period.start);
+  const adds = aggregator === 'sum' || aggregator === 'sum_positive_deltas';
+  const whole = adds ? before + aggregatedValue : usage(period.periodStart, period.end);
+
+  return {
+    aggregatedValue,
+    billableValue: Math.max(
+      0,
+      computeBillableMeterValue(whole, includedUsage) - computeBillableMeterValue(before, includedUsage),
+    ),
+  };
+}
+
+/** `counterBefore`: last value of a counter before the entries (`sum_positive_deltas` only). */
+export function aggregateMeterValues(
+  entries: MeterUsageEntry[],
+  aggregator: MeterAggregator,
+  counterBefore?: number,
+): number {
   if (entries.length === 0) {
     return 0;
   }
@@ -120,7 +185,7 @@ export function aggregateMeterValues(entries: MeterUsageEntry[], aggregator: Met
     case 'sum':
       return values.reduce((sum, value) => sum + value, 0);
     case 'sum_positive_deltas':
-      return sumPositiveDeltas(values);
+      return sumPositiveDeltas(counterBefore === undefined ? values : [counterBefore, ...values]);
     default:
       return 0;
   }

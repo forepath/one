@@ -53,6 +53,7 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Customers       | `decabill.customers.incomplete`                   | Incomplete billing profiles of customers with business (live subscription or open document)                       | all    |
 | Customers       | `decabill.customers.vat_invalid`                  | Customer or supplier VAT IDs that failed validation                                                               | all    |
 | Subscriptions   | `decabill.subscriptions.provisioning_failed`      | Failed server provisioning of a live subscription                                                                 | all    |
+| Subscriptions   | `decabill.subscriptions.server_deletion_failed`   | Servers of ended services that could not be deleted at the provider (danger; retried automatically)               | all    |
 | Subscriptions   | `decabill.subscriptions.addon_failed`             | Failed add-ons of a live subscription                                                                             | all    |
 | Subscriptions   | `decabill.subscriptions.config_change_failed`     | The latest configuration change of a live subscription failed                                                     | all    |
 | Subscriptions   | `decabill.subscriptions.backorder_failed`         | Backorders that could not be fulfilled                                                                            | all    |

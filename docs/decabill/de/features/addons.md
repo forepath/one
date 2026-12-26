@@ -14,7 +14,7 @@ Manchen künftigen Providern fehlen möglicherweise die nötigen Einstiegspunkte
 
 | Provider                                                    | Standard                                        |
 | ----------------------------------------------------------- | ----------------------------------------------- |
-| Hetzner / DigitalOcean (integriert)                         | `supportsAddons: true`                          |
+| Alle eingebauten Cloud-Provider                             | `supportsAddons: true`                          |
 | Dynamische Plugins über `DYNAMIC_BILLING_PROVIDER_METADATA` | **`false`, wenn nicht angegeben** (Fail-closed) |
 
 Ist `supportsAddons` für den Servicetyp-Provider eines Tarifs `false`, gilt:

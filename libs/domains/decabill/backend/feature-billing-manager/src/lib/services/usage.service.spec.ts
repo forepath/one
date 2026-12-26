@@ -211,4 +211,104 @@ describe('UsageService', () => {
     expect(result.items).toHaveLength(1);
     expect(result.items[0]).toEqual(expect.objectContaining({ id: 'usage-1', meterId: 'meter-1', value: 3 }));
   });
+
+  describe('meter entries', () => {
+    const start = new Date('2027-01-01');
+    const end = new Date('2027-01-02');
+    const existing = {
+      id: 'entry-1',
+      subscriptionId: 'sub-1',
+      meterId: 'meter-1',
+      attachmentType: 'plan',
+      addonId: null,
+      value: '5',
+      periodStart: start,
+      periodEnd: end,
+      usagePayload: { note: 'old' },
+    };
+    const entry = { subscriptionId: 'sub-1', periodStart: start, periodEnd: end, usageSource: 'admin' };
+
+    beforeEach(() => {
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', planId: 'plan-1' });
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({ billInAdvance: false, serviceTypeId: 'type-1' });
+      servicePlanMetersRepository.findByPlanAndMeter.mockResolvedValue(null);
+      serviceTypeMetersRepository.findByServiceTypeAndMeter.mockResolvedValue(null);
+      addonMetersRepository.findByAddonAndMeter.mockResolvedValue(null);
+      subscriptionAddonsRepository.findBillableBySubscriptionId.mockResolvedValue([{ addonId: 'addon-1' }]);
+      usageRecordsRepository.findByIdForSubscriptionOrThrow.mockResolvedValue({ ...existing });
+      usageRecordsRepository.create.mockImplementation(async (row: object) => ({ id: 'new', ...row }));
+      usageRecordsRepository.update.mockImplementation(async (row: object, patch: object) => ({ ...row, ...patch }));
+    });
+
+    it('records usage of a meter of the service type', async () => {
+      serviceTypeMetersRepository.findByServiceTypeAndMeter.mockResolvedValue({ id: 'link' });
+      await expect(service.createMeterEntry({ ...entry, meterId: 'meter-1', value: 7 })).resolves.toMatchObject({
+        id: 'new',
+        value: 7,
+        attachmentType: 'plan',
+        addonId: null,
+      });
+    });
+
+    it.each([
+      [{}, 'meterId is required'],
+      [{ meterId: 'meter-1' }, 'finite number'],
+      [{ meterId: 'meter-1', value: -1 }, 'greater than or equal to 0'],
+      [{ meterId: 'meter-1', value: 1 }, 'not attached to the subscription plan'],
+      [{ meterId: 'meter-1', value: 1, attachmentType: 'addon' as const }, 'addonId is required'],
+      [{ meterId: 'meter-1', value: 1, attachmentType: 'addon' as const, addonId: 'x' }, 'not an active billable'],
+      [{ meterId: 'meter-1', value: 1, attachmentType: 'addon' as const, addonId: 'addon-1' }, 'specified addon'],
+    ])('refuses usage that could not be billed: %j', async (usage, message) => {
+      await expect(service.createMeterEntry({ ...entry, ...usage })).rejects.toThrow(message);
+      expect(usageRecordsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('changes only what was sent', async () => {
+      servicePlanMetersRepository.findByPlanAndMeter.mockResolvedValue({ id: 'link' });
+      await expect(service.updateMeterEntry('sub-1', 'entry-1', { value: 0 })).resolves.toMatchObject({
+        value: 0,
+        periodStart: start,
+        periodEnd: end,
+        usagePayload: { note: 'old' },
+      });
+      expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
+        'usage.updated',
+        expect.objectContaining({ usageRecordId: 'entry-1', value: '0' }),
+      );
+    });
+
+    it('moves an entry to an add-on and back', async () => {
+      addonMetersRepository.findByAddonAndMeter.mockResolvedValue({ id: 'link' });
+      servicePlanMetersRepository.findByPlanAndMeter.mockResolvedValue({ id: 'link' });
+      await expect(
+        service.updateMeterEntry('sub-1', 'entry-1', { attachmentType: 'addon', addonId: 'addon-1' }),
+      ).resolves.toMatchObject({ attachmentType: 'addon', addonId: 'addon-1' });
+      usageRecordsRepository.findByIdForSubscriptionOrThrow.mockResolvedValue({
+        ...existing,
+        attachmentType: 'addon',
+        addonId: 'addon-1',
+      });
+      await expect(service.updateMeterEntry('sub-1', 'entry-1', { attachmentType: 'plan' })).resolves.toMatchObject({
+        attachmentType: 'plan',
+        addonId: null,
+      });
+    });
+
+    it('refuses changes for prepaid plans and of entries without a meter', async () => {
+      usageRecordsRepository.findByIdForSubscriptionOrThrow.mockResolvedValue({ ...existing, meterId: null });
+      await expect(service.updateMeterEntry('sub-1', 'entry-1', { value: 1 })).rejects.toThrow('Only metered');
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({ billInAdvance: true });
+      await expect(service.updateMeterEntry('sub-1', 'entry-1', { value: 1 })).rejects.toThrow('advance-billed');
+      expect(usageRecordsRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('deletes an entry of the subscription', async () => {
+      await service.deleteMeterEntry('sub-1', 'entry-1');
+      expect(usageRecordsRepository.delete).toHaveBeenCalledWith(expect.objectContaining({ id: 'entry-1' }));
+      expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
+        'usage.deleted',
+        expect.objectContaining({ usageRecordId: 'entry-1' }),
+      );
+    });
+  });
 });

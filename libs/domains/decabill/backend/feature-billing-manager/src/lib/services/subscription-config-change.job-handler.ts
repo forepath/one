@@ -17,12 +17,14 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionConfigChangesRepository } from '../repositories/subscription-config-changes.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
+import { resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { BILLING_BASE_PRICE_CONFIG_KEY, resolveServerTypePriceMonthly } from '../utils/server-type-billing.utils';
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
-import { ProviderServerTypesService } from './provider-server-types.service';
+import { DISK_SIZE_CONFIG_KEY, PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { SubscriptionConfigChangeBillingService } from './subscription-config-change-billing.service';
 
@@ -60,7 +62,7 @@ export class SubscriptionConfigChangeJobHandler {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
-    private readonly providerServerTypesService: ProviderServerTypesService,
+    private readonly planPrices: PlanInfrastructurePriceService,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly addonLifecycleService: AddonLifecycleService,
     private readonly configChangeBillingService: SubscriptionConfigChangeBillingService,
@@ -116,7 +118,7 @@ export class SubscriptionConfigChangeJobHandler {
 
     const claimGeneration = change.reclaimCount;
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(change.subscriptionId);
-    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const plan = subscriptionPlan(await this.servicePlansRepository.findByIdOrThrow(subscription.planId), subscription);
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
     const item = items[0];
 
@@ -130,7 +132,7 @@ export class SubscriptionConfigChangeJobHandler {
     const appliedSteps = new Set(change.appliedSteps ?? []);
 
     try {
-      await this.applyServerTypeStep({ change, claimGeneration, subscription, item, appliedSteps });
+      await this.applyServerTypeStep({ change, claimGeneration, subscription, plan, item, appliedSteps });
       await this.applyAddonRemovals({ change, claimGeneration, subscription, plan, item, appliedSteps });
       await this.applyAddonAdditions({ change, claimGeneration, subscription, plan, item, appliedSteps });
     } catch (error) {
@@ -268,10 +270,11 @@ export class SubscriptionConfigChangeJobHandler {
     change: SubscriptionConfigChangeEntity;
     claimGeneration: number;
     subscription: SubscriptionEntity;
+    plan: ServicePlanEntity;
     item: SubscriptionItemEntity;
     appliedSteps: Set<string>;
   }): Promise<void> {
-    const { change, claimGeneration, item, appliedSteps } = params;
+    const { change, claimGeneration, plan, item, appliedSteps } = params;
     const targetServerType = change.requestedPayload?.serverType?.trim();
 
     if (!targetServerType || appliedSteps.has(SERVER_TYPE_STEP)) {
@@ -286,20 +289,18 @@ export class SubscriptionConfigChangeJobHandler {
 
     const providerDefaults = await resolveItemProviderDefaults(this.cloudCredentials, item, provider);
     const currentServerType = this.readServerType(item);
-    const currentPrice = currentServerType
-      ? await resolveServerTypePriceMonthly(
-          this.providerServerTypesService,
-          provider,
-          currentServerType,
-          providerDefaults,
-        )
-      : null;
-    const newPrice = await resolveServerTypePriceMonthly(
-      this.providerServerTypesService,
-      provider,
-      targetServerType,
-      providerDefaults,
-    );
+    const priceOf = (serverType: string) =>
+      this.planPrices.monthlyBase({
+        // Accepted while the plan allowed the choice: a later plan edit does not take its price away.
+        plan: { ...plan, allowCustomerServerTypeSelection: true },
+        provider,
+        region: resolveProvisioningRegion(item.configSnapshot ?? {}, provider),
+        serverType,
+        providerDefaults,
+        diskSizeGb: item.configSnapshot?.[DISK_SIZE_CONFIG_KEY],
+      });
+    const currentPrice = currentServerType ? await priceOf(currentServerType) : null;
+    const newPrice = await priceOf(targetServerType);
 
     if (newPrice == null) {
       throw new Error(`Server type "${targetServerType}" has no price on provider "${provider}"`);
@@ -313,11 +314,26 @@ export class SubscriptionConfigChangeJobHandler {
 
     await this.assertOwnsProcessingClaim(change.id, claimGeneration);
 
-    await this.provisioningDispatchService.changeServerType(provider, item.providerReference, targetServerType, {
-      isUpgrade: currentPrice == null || newPrice > currentPrice,
-      credentials: await resolveItemCredentials(this.cloudCredentials, item, provider),
-      sshPrivateKey: item.sshPrivateKey,
-    });
+    const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
+    // Moving a server to other hardware can take longer than the watchdog waits for a dead worker.
+    const heartbeat = setInterval(() => {
+      this.configChangesRepository
+        .touchProcessing(change.id, claimGeneration)
+        .catch((error: Error) => this.logger.warn(`Heartbeat of config change ${change.id} failed: ${error.message}`));
+    }, this.processingTimeoutMs / 3);
+
+    try {
+      await this.provisioningDispatchService.changeServerType(provider, item.providerReference, targetServerType, {
+        isUpgrade: currentPrice == null || newPrice > currentPrice,
+        credentials,
+        sshPrivateKey: item.sshPrivateKey,
+      });
+    } finally {
+      clearInterval(heartbeat);
+    }
+
+    // Never write type and price for a claim that was given up in the meantime.
+    await this.assertOwnsProcessingClaim(change.id, claimGeneration);
 
     await this.subscriptionItemsRepository.updateConfigSnapshot(item.id, {
       ...(item.configSnapshot ?? {}),

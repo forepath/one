@@ -34,6 +34,7 @@ describe('ProvisioningDispatchService', () => {
   };
   const digitalOceanModule = {
     id: 'digital-ocean',
+    assignsPublicIpLate: true,
     collectMeters: async () => [],
     provision: jest.fn().mockResolvedValue({ serverId: '2' }),
     deprovision: jest.fn().mockResolvedValue(undefined),

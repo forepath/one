@@ -5,6 +5,8 @@ export interface ProviderEnvDefaultField {
   label: string;
   sensitive: boolean;
   type: 'string';
+  /** Whether the provider is unusable without this field. Unset: only the first field is required. */
+  required?: boolean;
 }
 
 /**
@@ -18,7 +20,7 @@ export class ProviderDetailDto {
   id!: string;
 
   /**
-   * Human-readable display name (e.g. Hetzner Cloud-Init).
+   * Human-readable display name (e.g. Hetzner).
    */
   displayName!: string;
 
@@ -37,6 +39,22 @@ export class ProviderDetailDto {
    * Platform env vars that can be overridden per service type (e.g. HETZNER_API_TOKEN).
    */
   envDefaultFields?: ProviderEnvDefaultField[];
+
+  /**
+   * Region used when neither the plan nor the order names one.
+   */
+  defaultRegion?: string;
+
+  /**
+   * Server type used when neither the plan nor the order names one.
+   */
+  defaultServerType?: string;
+
+  /**
+   * Whether a complete credential set is available for the caller's context (service type overrides or platform
+   * settings). Response only; providers without credential fields are always configured.
+   */
+  credentialsConfigured?: boolean;
 
   /**
    * When true, plans for this provider may offer customer-selectable addons.
@@ -88,6 +106,12 @@ export class ProviderDetailDto {
    * configuration of services that run in a customer cloud account.
    */
   accountScopedConfigKeys?: readonly string[];
+
+  /**
+   * When true, server types and their prices depend on the region, and the system disk is billed by its size. Plans
+   * without daily price recalculation then use the prices of their default region.
+   */
+  hasRegionalCatalog?: boolean;
 
   /**
    * Required usage meters declared by the provider (or product) implementation.

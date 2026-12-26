@@ -1,0 +1,84 @@
+name: Set up OpenAPI Generator
+description: >
+  Install the pinned OpenAPI Generator CLI and put the generator jar where the CLI expects it. The CLI itself downloads
+  the jar from Maven Central without retries, which fails when the runner's IP is rate limited (HTTP 429): the jar is
+  cached, and fetched with retries from Maven Central or its Google mirror otherwise. It is always verified against the
+  pinned checksum. Run after setup-env (needs node_modules).
+
+inputs:
+  cli-version:
+    description: Version of the npm package @openapitools/openapi-generator-cli
+    required: false
+    default: '2.44.1'
+  generator-version:
+    description: Version of the generator jar; must match generator-cli.version in openapitools.json
+    required: false
+    default: '7.23.0'
+  generator-sha256:
+    description: SHA-256 checksum of the generator jar
+    required: false
+    default: 'cb087e40001e31eb08ef6140dd5de10938dbeb89016a1fe0481eaa25cd569026'
+
+runs:
+  using: composite
+  steps:
+    - name: Check the generator version
+      shell: bash
+      env:
+        GENERATOR_VERSION: ${{ inputs.generator-version }}
+      run: |
+        configured="$(node -p "require('./openapitools.json')['generator-cli'].version")"
+        if [ "${configured}" != "${GENERATOR_VERSION}" ]; then
+          echo "::error::openapitools.json uses generator ${configured}, setup-openapi-generator ${GENERATOR_VERSION}: update version and checksum together"
+          exit 1
+        fi
+
+    - name: Restore the generator jar from cache
+      id: cache
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ~/.cache/openapi-generator
+        key: openapi-generator-${{ inputs.generator-version }}-${{ inputs.generator-sha256 }}
+
+    - name: Download the generator jar
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GENERATOR_VERSION: ${{ inputs.generator-version }}
+        GENERATOR_SHA256: ${{ inputs.generator-sha256 }}
+      run: |
+        set -euo pipefail
+        dir="${HOME}/.cache/openapi-generator"
+        path="org/openapitools/openapi-generator-cli/${GENERATOR_VERSION}/openapi-generator-cli-${GENERATOR_VERSION}.jar"
+        mkdir -p "${dir}"
+        for base in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+          if curl -fsSL --retry 3 --retry-max-time 60 --max-time 120 -o "${dir}/generator.jar" "${base}/${path}" \
+            && echo "${GENERATOR_SHA256}  ${dir}/generator.jar" | sha256sum -c -; then
+            exit 0
+          fi
+          echo "::warning::Could not get the OpenAPI Generator from ${base}"
+        done
+        echo "::error::Could not download the OpenAPI Generator ${GENERATOR_VERSION}"
+        exit 1
+
+    - name: Install the CLI and the verified jar
+      shell: bash
+      env:
+        CLI_VERSION: ${{ inputs.cli-version }}
+        GENERATOR_VERSION: ${{ inputs.generator-version }}
+        GENERATOR_SHA256: ${{ inputs.generator-sha256 }}
+      run: |
+        set -euo pipefail
+        jar="${HOME}/.cache/openapi-generator/generator.jar"
+        echo "${GENERATOR_SHA256}  ${jar}" | sha256sum -c -
+        npm install --ignore-scripts=false "@openapitools/openapi-generator-cli@${CLI_VERSION}"
+        mkdir -p node_modules/@openapitools/openapi-generator-cli/versions
+        cp "${jar}" "node_modules/@openapitools/openapi-generator-cli/versions/${GENERATOR_VERSION}.jar"
+        npx @openapitools/openapi-generator-cli version
+
+    - name: Save the generator jar to cache
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ~/.cache/openapi-generator
+        key: openapi-generator-${{ inputs.generator-version }}-${{ inputs.generator-sha256 }}

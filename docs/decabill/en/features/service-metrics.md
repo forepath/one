@@ -8,7 +8,7 @@ Standard charts of a service (CPU, network, disk, add-on values), shown in the *
 
 | Source                | Delivered by                                                    | Data                                      |
 | --------------------- | --------------------------------------------------------------- | ----------------------------------------- |
-| Provisioning provider | `getServerMetrics` on the provider module (read live)           | Provider API (Hetzner, DigitalOcean)      |
+| Provisioning provider | `getServerMetrics` on the provider module (read live)           | Provider API (all built-in providers)     |
 | Add-on, `module` type | `getMetrics` on the `BillingAddonModule`                        | Whatever the module stores or reads       |
 | Add-on, script type   | Optional **metrics script** of the catalog add-on, run over SSH | Samples in `billing_addon_metric_samples` |
 
@@ -48,16 +48,18 @@ The step of a query is `max(60 s, window / 180)`.
 
 Provider results are cached for 60 seconds per server and range; a call times out after 20 seconds.
 
-| Chart           | Hetzner Cloud      | DigitalOcean                                 |
-| --------------- | ------------------ | -------------------------------------------- |
-| CPU             | yes                | yes (from the cumulative CPU mode counters)  |
-| Network traffic | inbound / outbound | public inbound / outbound                    |
-| Network packets | inbound / outbound | no                                           |
-| Disk throughput | read / write       | read / write                                 |
-| Disk operations | read / write       | no                                           |
-| Memory          | no                 | used %, needs the DigitalOcean agent         |
-| Disk usage      | no                 | used % of `/`, needs the DigitalOcean agent  |
-| Load average    | no                 | 1 / 5 / 15 min, needs the DigitalOcean agent |
+| Chart                         | Hetzner            | DigitalOcean             | Vultr                             | Akamai (Linode)    | AWS, Azure         |
+| ----------------------------- | ------------------ | ------------------------ | --------------------------------- | ------------------ | ------------------ |
+| CPU                           | yes                | yes                      | no                                | yes                | yes                |
+| Network traffic               | inbound / outbound | inbound / outbound       | inbound / outbound (daily totals) | inbound / outbound | inbound / outbound |
+| Network packets               | inbound / outbound | no                       | no                                | no                 | no                 |
+| Disk throughput               | read / write       | read / write             | no                                | no                 | read / write       |
+| Disk operations               | read / write       | no                       | no                                | total              | no                 |
+| Memory (%)                    | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 |
+| Disk usage (% of `/`)         | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 |
+| Load average (1 / 5 / 15 min) | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 |
+
+Vultr only reports the transfer volume per day through its API. The charts of Akamai (Linode) reach back 24 hours.
 
 Charts without data are left out.
 

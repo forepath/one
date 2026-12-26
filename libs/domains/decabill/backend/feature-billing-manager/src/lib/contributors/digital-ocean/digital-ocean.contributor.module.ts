@@ -64,10 +64,11 @@ export class DigitalOceanContributorModule implements OnModuleInit {
           sshPrivateKey: options?.sshPrivateKey,
         }),
       getLocations: (providerDefaults) => this.catalogService.getLocations(providerDefaults),
-      getServerTypes: (providerDefaults) => this.catalogService.getServerTypes(providerDefaults),
+      getServerTypes: (providerDefaults, options) => this.catalogService.getServerTypes(providerDefaults, options),
       getOsImages: (providerDefaults) => this.catalogService.getOsImages(providerDefaults),
       verifyCredentials: (credentials) => this.catalogService.verifyCredentials(credentials),
       catalogCurrency: DIGITAL_OCEAN_CATALOG_CURRENCY,
+      assignsPublicIpLate: true,
     });
   }
 }

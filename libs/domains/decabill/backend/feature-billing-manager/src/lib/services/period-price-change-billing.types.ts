@@ -8,18 +8,16 @@ export type PeriodPriceChangeBillingOutcome = 'charged' | 'credited' | 'none';
 export interface PeriodPriceChangeSnapshot {
   currentPeriodNet: number;
   periodDeltaNet: number;
-  immediateAdjustmentNet: number;
 }
 
 export interface PeriodPriceChangeAdjustmentKinds {
-  ARREAR: string;
   CHARGE: string;
   CREDIT: string;
 }
 
 /**
  * Generic one-shot period price change settlement (config-change and price-recalc).
- * Amounts are frozen by the caller; this service never re-derives prices at apply time.
+ * Prices are frozen by the caller; this service never re-derives them at apply time.
  */
 export interface PeriodPriceChangeSettlementParams {
   subscription: SubscriptionEntity;

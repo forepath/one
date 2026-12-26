@@ -31,7 +31,7 @@ Ein Servicetyp verknüpft einen Produktnamen mit einer oder mehreren austauschba
 - optionalem `configSchema` für die Admin-Oberfläche und die Validierung von Abonnements
 - dynamischen Metadaten aus Plugins von `DYNAMIC_BILLING_PROVIDER_METADATA`
 
-Die eigenen Provider Hetzner und DigitalOcean registrieren sich beim Start als **Contributor-Nest-Module** (Metadaten + Bereitstellungs-Hooks) mit `compatibilityGroup: host-cloud-init`. Weitere Provider lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) registrieren (`DYNAMIC_BILLING_PROVIDER_METADATA` oder vollständige `DYNAMIC_BILLING_PROVIDER_MODULES` mit optionalem `nestModule`).
+Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure registrieren sich beim Start als **Contributor-Nest-Module** (Metadaten + Bereitstellungs-Hooks) mit `compatibilityGroup: host-cloud-init`. Weitere Provider lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) registrieren (`DYNAMIC_BILLING_PROVIDER_METADATA` oder vollständige `DYNAMIC_BILLING_PROVIDER_MODULES` mit optionalem `nestModule`).
 
 ### Konfigurationsschema
 
@@ -52,12 +52,12 @@ Servicetypen können **`disallowStatutoryWithdrawal`** setzen (Admin-Checkbox in
 
 ### Anbieter-Standardwerte (Plattform-Zugangsdaten)
 
-Jeder Servicetyp kann **Plattform**-Umgebungsvariablen überschreiben, die der Billing Manager für Aufrufe der APIs von Hetzner oder DigitalOcean verwendet (Server anlegen, löschen, starten, stoppen, Verfügbarkeitsprüfungen, Auflisten der Servertypen für Admins). Davon getrennt sind die **Produktstandards** der Tarife (`providerConfigDefaults`), die Werte für die Skript-Vorlagen der Kunden-VMs festlegen (einschließlich der verschachtelten `hetznerApiToken` / `digitaloceanApiToken` für die verschachtelte Bereitstellung durch Agenten).
+Jeder Servicetyp kann **Plattform**-Umgebungsvariablen überschreiben, die der Billing Manager für Aufrufe der Provider-APIs verwendet (Server anlegen, löschen, starten, stoppen, Verfügbarkeitsprüfungen, Auflisten der Servertypen für Admins). Davon getrennt sind die **Produktstandards** der Tarife (`providerConfigDefaults`), die Werte für die Skript-Vorlagen der Kunden-VMs festlegen (einschließlich der verschachtelten `hetznerApiToken` / `digitaloceanApiToken` für die verschachtelte Bereitstellung durch Agenten).
 
-| Ebene                  | Wo konfiguriert                    | Beispiele                                       | Zweck                                                                       |
-| ---------------------- | ---------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------- |
-| Anbieter-Standardwerte | Servicetyp (`POST /service-types`) | `HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`   | Eigene API-Aufrufe von Decabill zum Bereitstellen und Verwalten von Servern |
-| Produktstandards       | Tarif (`providerConfigDefaults`)   | `region`, `serverType`, verschachtelte VM-Token | Konfiguration, die per cloud-init in Kundeninstanzen eingefügt wird         |
+| Ebene                  | Wo konfiguriert                    | Beispiele                                             | Zweck                                                                       |
+| ---------------------- | ---------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| Anbieter-Standardwerte | Servicetyp (`POST /service-types`) | `HETZNER_API_TOKEN`, `AWS_PROVISIONING_ACCESS_KEY_ID` | Eigene API-Aufrufe von Decabill zum Bereitstellen und Verwalten von Servern |
+| Produktstandards       | Tarif (`providerConfigDefaults`)   | `region`, `serverType`, verschachtelte VM-Token       | Konfiguration, die per cloud-init in Kundeninstanzen eingefügt wird         |
 
 Admin-Oberfläche: eingeklappter Abschnitt **Anbieter-Standardwerte** unter `/administration/service-types` (entspricht den **Produktstandards** der Tarife). Lassen Sie Felder leer, um die globalen Umgebungsvariablen zu verwenden.
 
@@ -66,17 +66,17 @@ Verhalten der API:
 - `GET /service-types/providers` enthält `envDefaultFields` pro Provider (Feld-Metadaten für die Admin-Oberfläche).
 - `providerDefaults` ist beim Anlegen und Aktualisieren nur beschreibbar; Antworten enthalten nur die Flags `providerDefaultsConfigured` (nie die geheimen Rohwerte).
 - Die überschreibenden Werte werden verschlüsselt gespeichert (AES-256-GCM über `ENCRYPTION_KEY`, wie andere Geheimnisse der Abrechnung).
-- Auflösung: Ein nicht leerer gespeicherter Wert hat Vorrang; andernfalls dient `process.env` als Fallback (abwärtskompatibel).
+- Auflösung: Ein vollständiger gespeicherter Satz hat Vorrang, sonst gelten die Mandanten-Einstellungen und Umgebungsvariablen. Werte beider Ebenen werden nie gemischt (wichtig bei AWS und Azure, die mehrere Werte benötigen). Ein Provider ohne vollständigen Satz ist nicht nutzbar, siehe [Nutzbare Provider](./customer-provider-selection.md#nutzbare-provider).
 
 `GET /service-types/providers/{providerId}/server-types?serviceTypeId={uuid}` verwendet die Zugangsdaten dieses Servicetyps, wenn Servertypen gegen ein eigenes Token geprüft werden.
 
 ### Servertypen
 
-`GET /service-types/providers/{providerId}/server-types` liefert Servertypen mit ID, Name, Spezifikation (Kerne, Arbeitsspeicher, Festplatte), `priceMonthly` und `priceHourly`. Dafür muss das API-Token des Providers in der Umgebung des Billing Managers hinterlegt sein.
+`GET /service-types/providers/{providerId}/server-types` liefert Servertypen mit ID, Name, Spezifikation (Kerne, Arbeitsspeicher, Festplatte), `priceMonthly` und `priceHourly`. Dafür müssen Zugangsdaten des Providers hinterlegt sein. Vultr, Akamai (Linode), AWS und Azure bieten je Region andere Typen und Preise: Übergeben Sie `region` (auch bei `os-images`).
 
 ### Katalogwährung des Providers
 
-Jedes Provider-Modul gibt die Währung seiner Katalogpreise an (`catalogCurrency`; Hetzner `EUR`, DigitalOcean `USD`, fehlend bedeutet EUR). Tarife, Abonnements und alle aus einem Katalog abgeleiteten Preise sind in EUR. Katalogpreise in einer anderen Währung werden daher zum **heutigen** Wechselkurs in EUR umgerechnet (neuester EZB-Kurs oder manueller Kurs von höchstens 14 Tagen, siehe [Buchhaltung](./accounting.md)), bevor sie verwendet werden: für Basispreise von Tarifen, Kundenpreise pro Servertyp, Bestellungen, Konfigurationsänderungen, Rechnungen von Abonnements ohne gespeicherten Basispreis und die [nächtliche Neuberechnung](./automatic-price-recalculation.md). Die Servertyp-Antwort enthält dann `currency: EUR`, und Admins sehen zusätzlich `providerCurrency`, `providerPriceMonthly` und `providerPriceHourly` (die ursprünglichen Katalogpreise).
+Jedes Provider-Modul gibt die Währung seiner Katalogpreise an (`catalogCurrency`; Hetzner und Azure `EUR`; DigitalOcean, Vultr, Akamai (Linode) und AWS `USD`; fehlend bedeutet EUR). Tarife, Abonnements und alle aus einem Katalog abgeleiteten Preise sind in EUR. Katalogpreise in einer anderen Währung werden daher zum **heutigen** Wechselkurs in EUR umgerechnet (neuester EZB-Kurs oder manueller Kurs von höchstens 14 Tagen, siehe [Buchhaltung](./accounting.md)), bevor sie verwendet werden: für Basispreise von Tarifen, Kundenpreise pro Servertyp, Bestellungen, Konfigurationsänderungen, Rechnungen von Abonnements ohne gespeicherten Basispreis und die [nächtliche Neuberechnung](./automatic-price-recalculation.md). Die Servertyp-Antwort enthält dann `currency: EUR`, und Admins sehen zusätzlich `providerCurrency`, `providerPriceMonthly` und `providerPriceHourly` (die ursprünglichen Katalogpreise).
 
 Ohne Kurs wird ein Katalogpreis in Fremdwährung nie als EUR verwendet:
 
@@ -93,7 +93,7 @@ Der Job für die EZB-Kurse läuft, sobald ein aktiver Servicetyp einen Provider 
 
 ### Betriebssystem-Images
 
-`GET /service-types/providers/{providerId}/os-images` liefert die Betriebssystem-Images von Providern, die eine Betriebssystemwahl unterstützen (`supportsOsImageSelection`; Hetzner und DigitalOcean): kanonische `id` (zum Beispiel `ubuntu-26.04`), Image-Referenz des Providers, `label`, `architectures` und optional `regions`. Andere Provider liefern eine leere Liste. Servertypen tragen `architecture` (`x86`, `arm`), damit nur passende Images angeboten werden. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
+`GET /service-types/providers/{providerId}/os-images` liefert die Betriebssystem-Images von Providern, die eine Betriebssystemwahl unterstützen (`supportsOsImageSelection`; alle eingebauten Provider): kanonische `id` (zum Beispiel `ubuntu-26.04`), Image-Referenz des Providers, `label`, `architectures` und optional `regions`. Andere Provider liefern eine leere Liste. Servertypen tragen `architecture` (`x86`, `arm`), damit nur passende Images angeboten werden. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
 
 ## Tarife
 
@@ -135,7 +135,7 @@ Für CRUD-Operationen an Tarifen und für Elemente, die ohne Bereitstellung erf�
 - **Kaufmännische Migration durch Admins** beim Aktualisieren eines Tarifs, optionales Request-Feld `migrateExistingSubscriptions` (wird nicht gespeichert). Ist es true **und** ändern sich `basePrice`, `marginPercent`, `marginFixed` oder `taxCategory` tatsächlich, überführt ein Job `plan-price-migrate.unit` berechtigte Abonnements mit derselben Verrechnung, demselben Neustart der Widerrufsfrist und derselben zusammengefassten Preisänderungs-E-Mail wie die nächtliche Neuberechnung. Ohne diese Option wirken sich Aktualisierungen nur auf neue Bestellungen aus.
 - Basispreis, Marge und berechneter Gesamtpreis für den Kunden
 - `providerConfigDefaults`, die bei der Bestellung mit der `requestedConfig` des Kunden zusammengeführt werden (leer bei Tarifen mit `serviceTypeId` null)
-- Bei Bereitstellungstarifen wählen Kunden aus `provisioningOptions` (integrierte `agenstra-controller`/`agenstra-manager`/`decabill-billing`, eigene Skripte und/oder `none` für einen Server ohne Bereitstellungsprozess). Die drei Stufen — **Provider** (Contributor-Module für Hetzner/DigitalOcean), **integrierte Stacks** (Contributor-Module für Controller/Manager/Billing) und **Add-ons** (Container Manager + Katalog) — folgen demselben Registrierungsmuster für Contributors; eigene Skripte bleiben jsonb-Vorlagen der Admins. Admins konfigurieren diese ausschließlich in der durchsuchbaren Liste **Vom Kunden wählbare Optionen** im Tarifeditor. **Keine Bereitstellung (Bare-Server)** erzeugt den Server ohne vorinstallierten Software-Stack und ohne Skript; er erhält nur die SSH-Grundeinstellungen (siehe [Server-Bereitstellung](./server-provisioning.md#server-ohne-bereitstellung)). Die Felder der **Produktstandards** beschränken sich auf die angehakten Optionen. Neue Tarife enthalten standardmäßig jeden verfügbaren integrierten Stack aus dem Provider-Enum `service` (Agenstra Controller, Agenstra Manager, Decabill Billing und Stacks aus `DYNAMIC_INTEGRATED_STACK_MODULES`); der Editor listet die integrierten Skripte der Stacks. Bestehende ältere Tarife werden durch die Migration `1772000000000_CloudInitAndPlanProvisioningConsolidated` angeglichen. Die integrierten Service-IDs wurden durch die Migration `1775500000000_RenameIntegratedProvisioningServiceIds` von `controller`/`manager` in `agenstra-controller`/`agenstra-manager` umbenannt (die Parser zur Laufzeit akzeptieren weiterhin die alten Aliase).
+- Bei Bereitstellungstarifen wählen Kunden aus `provisioningOptions` (integrierte `agenstra-controller`/`agenstra-manager`/`decabill-billing`, eigene Skripte und/oder `none` für einen Server ohne Bereitstellungsprozess). Die drei Stufen — **Provider** (Contributor-Module), **integrierte Stacks** (Contributor-Module für Controller/Manager/Billing) und **Add-ons** (Container Manager + Katalog) — folgen demselben Registrierungsmuster für Contributors; eigene Skripte bleiben jsonb-Vorlagen der Admins. Admins konfigurieren diese ausschließlich in der durchsuchbaren Liste **Vom Kunden wählbare Optionen** im Tarifeditor. **Keine Bereitstellung (Bare-Server)** erzeugt den Server ohne vorinstallierten Software-Stack und ohne Skript; er erhält nur die SSH-Grundeinstellungen (siehe [Server-Bereitstellung](./server-provisioning.md#server-ohne-bereitstellung)). Die Felder der **Produktstandards** beschränken sich auf die angehakten Optionen. Neue Tarife enthalten standardmäßig jeden verfügbaren integrierten Stack aus dem Provider-Enum `service` (Agenstra Controller, Agenstra Manager, Decabill Billing und Stacks aus `DYNAMIC_INTEGRATED_STACK_MODULES`); der Editor listet die integrierten Skripte der Stacks. Bestehende ältere Tarife werden durch die Migration `1772000000000_CloudInitAndPlanProvisioningConsolidated` angeglichen. Die integrierten Service-IDs wurden durch die Migration `1775500000000_RenameIntegratedProvisioningServiceIds` von `controller`/`manager` in `agenstra-controller`/`agenstra-manager` umbenannt (die Parser zur Laufzeit akzeptieren weiterhin die alten Aliase).
 - **Add-ons** werden über `allowedAddonIds` / `mandatoryAddonIds` angeboten (siehe [Add-ons: Verknüpfung mit Tarifen](./addons.md#verknüpfung-mit-tarifen)). Das Anhaken eines Add-ons oder einer Bereitstellungsoption im Tarifeditor setzt auch die Haken seiner [Unter-Add-ons](./addons.md#unter-add-ons); optionale lassen sich wieder abwählen, verpflichtende bleiben gesperrt. Beim Speichern werden Pflicht-Unter-Add-ons der erlaubten Add-ons und aller Bereitstellungsoptionen in `allowedAddonIds` aufgenommen. Tarifen mit integrierten Stacks wird kein Add-on mehr aufgezwungen (auch nicht Container Manager); bestehende Tarife behalten ihre gespeicherten Listen. Bei der Bestellung werden Pflicht-Unter-Add-ons immer hinzugefügt und gelten als implizit erlaubt, auch wenn der Tarif vor der Verknüpfung gespeichert wurde.
 - `billing_day_of_month` zur Ausrichtung der Abonnementperioden
 - **Zahlungs- und Lieferbedingungen** (`paymentDueDays`, `deliveryTermsCode` / `deliveryTermsPlace` / `deliveryTermsText`): optionale tarifbezogene Abweichungen von den Bedingungen `BILLING_DEFAULT_*`, die für die Abonnementrechnungen des Tarifs gelten und bei der Ausstellung eingefroren werden. `ServicePlanResponse.effectiveDocumentTerms` und das öffentliche Angebot geben die aufgelösten Bedingungen aus. Siehe [Zahlungs- und Lieferbedingungen](./document-terms.md).
@@ -169,13 +169,19 @@ Der Tarifeditor der Konsole hat neben dem Basispreis eine Auswahl der Preiswähr
 
 Ist `allowCustomerLocationSelection` true **und** definiert das zusammengeführte Provider-Schema `region` oder `location` als String mit einem nicht leeren Enum, können Kunden den Standort in der `requestedConfig` von `POST /subscriptions` übergeben. Wird das Flag ohne unterstütztes Schema gesetzt, wird 400 zurückgegeben.
 
-Bei Hetzner und DigitalOcean werden `region` und `location` beim Zusammenführen und bei der Bereitstellung als Aliase behandelt.
+`region` und `location` werden beim Zusammenführen und bei der Bereitstellung als Aliase behandelt.
 
 ### Servertypwahl durch Kunden
 
 Ist `allowCustomerServerTypeSelection` true **und** hat das wirksame Provider-Schema `basePriceFromField: 'serverType'`, konfigurieren Admins `allowedServerTypes`, und Kunden können `serverType` in der `requestedConfig` von `POST /subscriptions` übergeben. Der Wert muss in `allowedServerTypes` enthalten sein; andernfalls wird der Request abgelehnt. Ist das Flag false, wird `serverType` vor dem Zusammenführen aus der `requestedConfig` entfernt.
 
 Ist die Servertypwahl durch Kunden aktiviert, wird der `priceMonthly` des aufgelösten Servertyps als `billingBasePrice` an den Abonnementpositionen gespeichert, für die wiederkehrende Abrechnung und für Erstattungen beim Widerruf. Die Preisvorschau folgt derselben Regel: Live-Katalogpreise ersetzen `basePrice` nur, wenn die Auswahl aktiviert ist. Ist die Auswahl deaktiviert, verwendet die kaufmännische Preisberechnung den gespeicherten `basePrice` des Tarifs, auch wenn `providerConfigDefaults` noch einen `serverType` für die Bereitstellung enthält.
+
+Tarife mit `autoRecalculatePriceDaily` verwenden stattdessen den Preis der genauen Kombination aus Provider, Region und Servertyp, wie ihn der nächtliche Lauf gespeichert hat. Siehe [Preise je Provider, Region und Servertyp](./automatic-price-recalculation.md#preise-je-provider-region-und-servertyp).
+
+### Provider-Einstellungen eines Tarifs
+
+Neben Region und Servertyp können Tarife bei AWS und Azure `diskSizeGb` setzen (Systemfestplatte in GB, Standard 32, Teil des Preises), bei AWS außerdem `subnetId` und `securityGroupId`, bei Azure `networkSecurityGroupId`. Die IDs beziehen sich auf das Plattform-Konto und entfallen bei Bestellungen in einem Kunden-Cloud-Konto. Siehe [Server-Bereitstellung](./server-provisioning.md#unterstützte-provider).
 
 ### Betriebssystemwahl durch Kunden
 
@@ -238,7 +244,7 @@ Die Seite **Anbieter** hat zwei Tabs:
 
 ### DNS-Zonen in Tarifen
 
-Eine Plattformzone, die Kunden-Subdomains erlaubt, kann im Tab DNS in Tarifen angeboten werden (pro Tarif mit dem Label-Modus `generated`, `custom` oder `custom_or_generated`). Services eines solchen Tarifs erhalten Subdomains der Zone, sobald das Add-on [DNS Manager](./dns-manager.md) für sie aktiv ist; bieten Sie das Add-on wie gewohnt in den Add-on-Listen des Tarifs an. Plattformweite Zugangsdaten der Provider (Hetzner, DigitalOcean, DNS-Provider) hinterlegen Sie unter **Administration → Einstellungen → Anbieter**; Servicetypen können die Hetzner- und DigitalOcean-Token weiterhin überschreiben (siehe [Anbieter-Standardwerte](#anbieter-standardwerte-plattform-zugangsdaten)).
+Eine Plattformzone, die Kunden-Subdomains erlaubt, kann im Tab DNS in Tarifen angeboten werden (pro Tarif mit dem Label-Modus `generated`, `custom` oder `custom_or_generated`). Services eines solchen Tarifs erhalten Subdomains der Zone, sobald das Add-on [DNS Manager](./dns-manager.md) für sie aktiv ist; bieten Sie das Add-on wie gewohnt in den Add-on-Listen des Tarifs an. Plattformweite Zugangsdaten der Provider (Cloud- und DNS-Provider) hinterlegen Sie unter **Administration → Einstellungen → Anbieter**; Servicetypen können die Zugangsdaten der Cloud-Provider weiterhin überschreiben (siehe [Anbieter-Standardwerte](#anbieter-standardwerte-plattform-zugangsdaten)).
 
 ## Architektur
 
@@ -249,6 +255,7 @@ flowchart LR
     API --> Registry[ProviderRegistryService]
     Registry --> Hetzner[Hetzner API]
     Registry --> DO[DigitalOcean API]
+    Registry --> Clouds["APIs von Vultr, Linode, AWS und Azure"]
     Registry --> Plugins[Dynamische Metadaten-Plugins]
     API --> DB[(PostgreSQL)]
     DB --> ST[Servicetypen]

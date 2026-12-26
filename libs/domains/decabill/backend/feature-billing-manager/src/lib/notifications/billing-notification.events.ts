@@ -80,6 +80,8 @@ export const BILLING_NOTIFICATION_EVENTS = [
   // Teardown could not delete the server in the customer's own cloud account (credentials invalid after retries): the
   // subscription ended anyway, the server was left in the customer's cloud.
   'subscription.service.left_in_customer_cloud',
+  'subscription.service.deletion_failed',
+  'subscription.service.deletion_resolved',
   'service_plan.price_recalculated',
   'subscription.price_changed',
   'addon.activated',

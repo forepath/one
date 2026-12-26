@@ -33,6 +33,7 @@ export const BillingJobName = {
   SUBSCRIPTION_CONFIG_CHANGE_UNIT: 'subscription-config-change.unit',
   SCRIPT_PAYLOAD_CLEANUP_COORDINATOR: 'script-payload-cleanup.coordinator',
   ADDON_METRICS_COLLECT_COORDINATOR: 'addon-metrics-collect.coordinator',
+  SERVER_TEARDOWN_RETRY_COORDINATOR: 'server-teardown-retry.coordinator',
   NODE_AGENT_MAINTENANCE_COORDINATOR: 'node-agent-maintenance.coordinator',
   INVOICE_OVERDUE_COORDINATOR: 'invoice-overdue.coordinator',
   INVOICE_OVERDUE_UNIT: 'invoice-overdue.unit',
@@ -213,6 +214,12 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
       name: BillingJobName.ADDON_METRICS_COLLECT_COORDINATOR,
       coordinatorJobId: buildCoordinatorJobId('addon-metrics-collect'),
       everyMs: parseIntervalMs('BILLING_ADDON_METRICS_COLLECT_INTERVAL', 300_000),
+    },
+    {
+      // Deletes servers of ended services whose deletion failed before (own backoff per server, all tenants).
+      name: BillingJobName.SERVER_TEARDOWN_RETRY_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('server-teardown-retry'),
+      everyMs: parseIntervalMs('SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL', 60_000),
     },
     {
       // Node agents: expires enrollments and stale actions, reports agents that went offline, purges history and host

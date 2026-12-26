@@ -65,6 +65,11 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
     await this.manager.start();
   }
 
+  /** Re-reads the overrides now, so a change made in another process is not missed until the next interval. */
+  async refresh(): Promise<void> {
+    await this.manager.refresh();
+  }
+
   onModuleDestroy(): void {
     this.manager.stop();
   }

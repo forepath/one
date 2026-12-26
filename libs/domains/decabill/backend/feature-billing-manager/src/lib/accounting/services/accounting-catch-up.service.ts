@@ -171,7 +171,7 @@ export class AccountingCatchUpService {
     // Effect of a settlement on the open balance (positive = reduces it).
     const settledBefore = (documentType: string, documentId: string) => `COALESCE((
              SELECT SUM(CASE WHEN st.type IN ('payment', 'credit', 'write_off', 'discount', 'credit_transfer_in', 'interest_reversal', 'dunning_charge_reversal') THEN st.amount
-                             WHEN st.type IN ('payment_reversal', 'refund', 'credit_transfer_out', 'default_interest', 'dunning_charge') THEN -st.amount
+                             WHEN st.type IN ('payment_reversal', 'refund', 'write_off_reversal', 'credit_transfer_out', 'default_interest', 'dunning_charge') THEN -st.amount
                              ELSE 0 END)
              FROM billing_document_settlements st
              WHERE st.document_type = '${documentType}' AND st.document_id = ${documentId}

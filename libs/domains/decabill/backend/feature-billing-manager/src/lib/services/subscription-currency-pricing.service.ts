@@ -82,6 +82,7 @@ export class SubscriptionCurrencyPricingService {
           serviceType: params.serviceType ?? params.plan.serviceType ?? undefined,
         },
       ],
+      params.plan,
       this.providerServerTypesService,
     );
     let fixedPlanAmount: number | undefined;
@@ -128,6 +129,7 @@ export class SubscriptionCurrencyPricingService {
           serviceType: params.serviceType ?? params.plan.serviceType ?? undefined,
         },
       ],
+      params.plan,
       this.providerServerTypesService,
     );
     let total = await this.planPeriodNet({ currency: code, plan: params.plan, eurBase });

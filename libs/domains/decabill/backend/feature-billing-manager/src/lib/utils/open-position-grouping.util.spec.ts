@@ -7,12 +7,14 @@ describe('groupOpenPositionsBySubscription', () => {
         id: 'pos-1',
         subscriptionId: 'sub-1',
         userId: 'user-1',
+        billFrom: new Date('2023-12-01'),
         billUntil: new Date('2024-01-01'),
       },
       {
         id: 'pos-2',
         subscriptionId: 'sub-1',
         userId: 'user-1',
+        billFrom: new Date('2024-01-01'),
         billUntil: new Date('2024-02-01'),
       },
       {
@@ -27,5 +29,8 @@ describe('groupOpenPositionsBySubscription', () => {
     expect(groups[0].subscriptionId).toBe('sub-1');
     expect(groups[0].positions).toHaveLength(2);
     expect(groups[0].representative.id).toBe('pos-2');
+    expect(groups[0].billFrom).toEqual(new Date('2023-12-01'));
+    expect(groups[0].billUntil).toEqual(new Date('2024-02-01'));
+    expect(groups[1].billFrom).toBeUndefined();
   });
 });

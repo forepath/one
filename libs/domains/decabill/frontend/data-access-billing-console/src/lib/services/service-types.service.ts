@@ -45,8 +45,16 @@ export class ServiceTypesService {
    * Get server types with specs and pricing for a provider (e.g. hetzner).
    * Used for server type dropdown and to auto-set plan base price when configSchema.basePriceFromField is set.
    */
-  /** With `planId`, every type carries `customerPrice` (that plan's final price on it). */
-  getProviderServerTypes(providerId: string, serviceTypeId?: string, planId?: string): Observable<ServerType[]> {
+  /**
+   * With `planId`, every type carries `customerPrice` (that plan's final price on it). `region` limits the types to the
+   * region and returns its prices (default: the plan's or provider's default region).
+   */
+  getProviderServerTypes(
+    providerId: string,
+    serviceTypeId?: string,
+    planId?: string,
+    region?: string | null,
+  ): Observable<ServerType[]> {
     let params = new HttpParams();
 
     if (serviceTypeId?.trim()) {
@@ -55,6 +63,10 @@ export class ServiceTypesService {
 
     if (planId?.trim()) {
       params = params.set('planId', planId);
+    }
+
+    if (region?.trim()) {
+      params = params.set('region', region.trim());
     }
 
     return this.http

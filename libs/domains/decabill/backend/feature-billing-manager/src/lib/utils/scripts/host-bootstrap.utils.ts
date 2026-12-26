@@ -127,8 +127,7 @@ done`;
 }
 
 /**
- * Opens TCP ports when firewalld is running (Enterprise Linux images may enable it); a no-op elsewhere. Ubuntu and
- * Debian cloud images ship no active host firewall.
+ * Opens TCP ports when firewalld (Enterprise Linux images) or ufw (Vultr images) is running; a no-op elsewhere.
  */
 export function buildHostFirewallOpenScript(ports: readonly number[]): string {
   const safePorts = ports.filter((port) => Number.isInteger(port) && port > 0 && port < 65536);
@@ -138,8 +137,11 @@ export function buildHostFirewallOpenScript(ports: readonly number[]): string {
   }
 
   const addPorts = safePorts.map((port) => `--add-port=${port}/tcp`).join(' ');
+  // Some provider images ship with ufw enabled and only ssh allowed (Vultr Ubuntu and Debian).
+  const allowPorts = safePorts.map((port) => `ufw allow ${port}/tcp`).join(' && ');
 
-  return `if firewall-cmd --state &> /dev/null; then firewall-cmd -q --permanent ${addPorts} && firewall-cmd -q --reload || true; fi`;
+  return `if firewall-cmd --state &> /dev/null; then firewall-cmd -q --permanent ${addPorts} && firewall-cmd -q --reload || true; fi
+if ufw status 2> /dev/null | grep -q 'Status: active'; then { ${allowPorts}; } > /dev/null || true; fi`;
 }
 
 /** Packages Certbot's pip installation needs (Python with venv and headers, Augeas, a compiler, OpenSSL). */

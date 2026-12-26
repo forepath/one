@@ -19,6 +19,7 @@ import { BillingScheduleService } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
+import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
 import { ScriptModuleRegistryService } from './script-module-registry.service';
 import { ScriptService } from './script.service';
@@ -39,6 +40,27 @@ jest.mock('../utils/scripts/script-dispatch.utils', () => ({
     return 'agenstra-controller';
   }),
 }));
+
+// Servers are only ordered from providers with platform credentials.
+const savedTokens = { hetzner: process.env['HETZNER_API_TOKEN'], digitalOcean: process.env['DIGITALOCEAN_API_TOKEN'] };
+
+beforeAll(() => {
+  process.env['HETZNER_API_TOKEN'] = 'test-token';
+  process.env['DIGITALOCEAN_API_TOKEN'] = 'test-token';
+});
+
+afterAll(() => {
+  for (const [key, value] of [
+    ['HETZNER_API_TOKEN', savedTokens.hetzner],
+    ['DIGITALOCEAN_API_TOKEN', savedTokens.digitalOcean],
+  ] as const) {
+    if (value === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = value;
+    }
+  }
+});
 
 describe('SubscriptionService', () => {
   const controllerProvisioningDefaults = {
@@ -230,6 +252,11 @@ describe('SubscriptionService', () => {
       new AddonModuleRegistryService(),
       new ScriptModuleRegistryService(),
       new IntegratedStackRegistryService(),
+    ),
+    new PlanInfrastructurePriceService(
+      { findOne: jest.fn(async () => null) } as never,
+      providerServerTypesService,
+      {} as never,
     ),
   );
   const scriptDeliveryService = {
@@ -519,6 +546,7 @@ describe('SubscriptionService', () => {
     expect(provisioningService.provision).toHaveBeenCalledWith(
       'hetzner',
       {
+        onServerId: expect.any(Function),
         name: 'awesome-armadillo-abc12',
         serverType: 'cx23',
         location: 'fsn1',
@@ -526,10 +554,15 @@ describe('SubscriptionService', () => {
         userData: 'mock-user-data',
         sshPublicKey: expect.stringMatching(/^ssh-ed25519 /),
       },
-      {},
+      expect.objectContaining({ apiToken: 'test-token' }),
     );
     // The provider-side key is the same key the user data installs (and the customer can reveal).
     const provisionConfig = (provisioningService.provision as jest.Mock).mock.calls[0][1];
+
+    // Known before the server is ready: an interrupted run must not leave a server nobody deletes.
+    await provisionConfig.onServerId('srv-early');
+    expect(itemsRepository.updateProviderReference).toHaveBeenCalledWith('item-1', 'srv-early');
+
     const userDataParams = (scriptDispatchService.buildUserData as jest.Mock).mock.calls[0][0];
 
     expect(provisionConfig.sshPublicKey).toBe(userDataParams.effectiveConfig.sshPublicKey);
@@ -616,7 +649,7 @@ describe('SubscriptionService', () => {
     expect(provisioningService.provision).toHaveBeenCalledWith(
       'hetzner',
       expect.objectContaining({ userData: 'mock-user-data' }),
-      {},
+      expect.objectContaining({ apiToken: 'test-token' }),
     );
   });
 
@@ -680,7 +713,7 @@ describe('SubscriptionService', () => {
     expect(provisioningService.provision).toHaveBeenCalledWith(
       'hetzner',
       expect.objectContaining({ userData: 'mock-user-data', serverType: 'cx23', location: 'fsn1' }),
-      {},
+      expect.objectContaining({ apiToken: 'test-token' }),
     );
   });
 
@@ -1019,7 +1052,7 @@ describe('SubscriptionService', () => {
     expect(provisioningService.provision).toHaveBeenCalledWith(
       'hetzner',
       expect.objectContaining({ userData: 'stub-user-data' }),
-      {},
+      expect.objectContaining({ apiToken: 'test-token' }),
     );
     expect(scriptDeliveryService.wipeForItem).not.toHaveBeenCalled();
   });
@@ -1083,6 +1116,40 @@ describe('SubscriptionService', () => {
     expect(backorderService.create).not.toHaveBeenCalled();
   });
 
+  it('tracks a server the provider could not remove after a failed creation, so it is deleted later', async () => {
+    plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      isActive: true,
+      id: 'plan-1',
+      serviceTypeId: 'stype-1',
+      billingIntervalType: BillingIntervalType.DAY,
+      billingIntervalValue: 1,
+      billingDayOfMonth: undefined,
+      providerConfigDefaults: controllerProvisioningDefaults,
+    });
+    typesRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
+      id: 'stype-1',
+      provider: 'hetzner',
+      configSchema: { required: ['region'] },
+    });
+    subscriptionsRepository.create = jest.fn().mockResolvedValue({ id: 'sub-1', userId: 'user-1', planId: 'plan-1' });
+    itemsRepository.create = jest.fn().mockResolvedValue({ id: 'item-1' });
+    itemsRepository.updateProviderReference = jest.fn();
+    itemsRepository.updateProvisioningStatus = jest.fn();
+    (availabilityService.checkAvailability as jest.Mock).mockResolvedValue({ isAvailable: true });
+    (provisioningService.provision as jest.Mock).mockRejectedValueOnce(
+      Object.assign(new Error('creation failed'), { leftoverServerId: 'srv-left' }),
+    );
+
+    await service.createSubscription('user-1', 'plan-1', { region: 'fsn1' }, true);
+    await provisionCreatedItem({ provider: 'hetzner', autoBackorder: true });
+
+    expect(itemsRepository.updateProviderReference).toHaveBeenCalledWith('item-1', 'srv-left');
+    expect(itemsRepository.updateProvisioningStatus).toHaveBeenCalledWith('item-1', 'failed');
+    expect(itemsRepository.delete).not.toHaveBeenCalled();
+    expect(subscriptionsRepository.delete).not.toHaveBeenCalled();
+    expect(backorderService.create).not.toHaveBeenCalled();
+  });
+
   it('provisions when provider is digital-ocean', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
       isActive: true,
@@ -1126,7 +1193,7 @@ describe('SubscriptionService', () => {
         serverType: 's-1vcpu-1gb',
         location: 'fra1',
       }),
-      {},
+      expect.objectContaining({ apiToken: 'test-token' }),
     );
     expect(itemsRepository.updateProviderReference).toHaveBeenCalledWith('item-1', 'do-srv-1');
     expect(provisioningService.ensurePublicIpForDns).toHaveBeenCalled();
@@ -1418,7 +1485,8 @@ describe('SubscriptionService', () => {
       withdrawnAt: expect.any(Date),
       withdrawPhase: 'unprovisioned',
     });
-    expect(withdrawalRefundService.estimateRefundGross).not.toHaveBeenCalled();
+    // Undelivered: the whole invoiced price.
+    expect(withdrawalRefundService.estimateRefundGross).toHaveBeenCalledWith(expect.anything(), true);
     expect(result.subscription.status).toBe(SubscriptionStatus.PENDING_WITHDRAWAL);
     expect(result.withdrawalResult?.paymentRefundStatus).toBe('not_applicable');
   });
@@ -1464,6 +1532,22 @@ describe('SubscriptionService', () => {
     expect(withdrawalRefundService.applyProvisionedWithdrawalRefund).not.toHaveBeenCalled();
     expect(result.withdrawalResult?.refundGross).toBe(42);
     expect(result.withdrawalResult?.paymentRefundStatus).toBe('pending');
+  });
+
+  it('shows the expected refund: the whole price before the delivery, the unused time after it', async () => {
+    const estimate = (withdrawalRefundService.estimateRefundGross as jest.Mock).mockReset().mockResolvedValue(59.5);
+    const subscription = { id: 'sub-1', userId: 'user-1', status: SubscriptionStatus.ACTIVE } as never;
+    const show = async (item: object) =>
+      await service.mapToResponse(subscription, [{ createdAt: new Date(), ...item }] as never, {
+        disallowStatutoryWithdrawal: false,
+      });
+
+    expect(await show({ provisioningStatus: 'pending' })).toMatchObject({
+      withdrawalEligibility: { canWithdraw: true, estimatedRefundGross: 59.5 },
+    });
+    expect(estimate).toHaveBeenLastCalledWith(subscription, true);
+    await show({ provisioningStatus: 'active', provisionedAt: new Date() });
+    expect(estimate).toHaveBeenLastCalledWith(subscription, false);
   });
 
   it('queues instant cancel for an active subscription', async () => {

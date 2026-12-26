@@ -179,7 +179,7 @@ export class ServiceMetricsSectionComponent implements OnChanges {
 
   /**
    * Badge / note label of a source: the provider's base metrics are the service's own ("Service", not the provider
-   * implementation such as "Hetzner Cloud-Init"); node agent and add-ons keep their name.
+   * implementation such as "Hetzner"); node agent and add-ons keep their name.
    */
   sourceLabel(source: ServiceMetricsSource): string {
     return source.sourceType === 'provider' ? this.serviceSourceLabel : source.title;

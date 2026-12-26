@@ -1,4 +1,4 @@
-import { buildGvisorInstallScript } from '@forepath/shared/backend/util-container-runtime';
+import { compactUserData } from '@forepath/shared/backend/util-cloud-providers';
 import {
   buildProviderLocationCatalog,
   fetchHetznerLocations,
@@ -17,7 +17,10 @@ import {
   ProvisionServerOptions,
   ServerInfo,
   ServerType,
+  ServerTypeQuery,
 } from '../provisioning-provider.interface';
+
+import { buildAgentManagerUserData } from './provisioning-user-data';
 
 /**
  * Hetzner Cloud provider implementation.
@@ -28,14 +31,16 @@ export class HetznerProvider implements ProvisioningProvider {
   private readonly logger = new Logger(HetznerProvider.name);
   private static readonly TYPE = 'hetzner';
   private static readonly API_BASE_URL = 'https://api.hetzner.cloud/v1';
-  private readonly apiToken: string;
 
-  constructor(private readonly redisCache: RedisCacheService) {
-    this.apiToken = process.env.HETZNER_API_TOKEN || '';
+  constructor(private readonly redisCache: RedisCacheService) {}
 
-    if (!this.apiToken) {
-      this.logger.warn('HETZNER_API_TOKEN environment variable is not set. Hetzner provider will not function.');
-    }
+  /** Read per call: the token can be changed in the settings while the controller runs. */
+  private get apiToken(): string {
+    return process.env.HETZNER_API_TOKEN?.trim() || '';
+  }
+
+  isConfigured(): boolean {
+    return this.apiToken !== '';
   }
 
   /**
@@ -48,41 +53,43 @@ export class HetznerProvider implements ProvisioningProvider {
 
   /**
    * Get the human-readable display name for this provider.
-   * @returns 'Hetzner Cloud'
+   * @returns 'Hetzner'
    */
   getDisplayName(): string {
-    return 'Hetzner Cloud';
+    return 'Hetzner';
   }
 
   /**
    * Get available server types from Hetzner Cloud.
    * @returns Array of server types with specifications and pricing
    */
-  async getServerTypes(): Promise<ServerType[]> {
+  async getServerTypes(options?: ServerTypeQuery): Promise<ServerType[]> {
     if (!this.apiToken) {
       throw new BadRequestException('HETZNER_API_TOKEN environment variable is not set');
     }
 
     try {
       const response = await axios.get<{ server_types: HetznerServerType[] }>(
-        `${HetznerProvider.API_BASE_URL}/server_types`,
+        `${HetznerProvider.API_BASE_URL}/server_types?per_page=50`,
         {
           headers: {
             Authorization: `Bearer ${this.apiToken}`,
           },
         },
       );
+      const location = options?.location || 'fsn1';
 
       return response.data.server_types
-        .filter((st) => !st.deprecated)
+        .filter((st) => !st.deprecated && (!options?.location || st.prices.some((p) => p.location === location)))
         .map((st) => ({
           id: st.name,
           name: st.description || st.name,
           cores: st.cores,
           memory: st.memory,
           disk: st.disk,
-          priceMonthly: st.prices.find((p) => p.location === 'fsn1')?.price_monthly?.gross,
-          priceHourly: st.prices.find((p) => p.location === 'fsn1')?.price_hourly?.gross,
+          priceMonthly: st.prices.find((p) => p.location === location)?.price_monthly?.gross,
+          priceHourly: st.prices.find((p) => p.location === location)?.price_hourly?.gross,
+          currency: 'EUR',
           description: st.description,
         }));
     } catch (error) {
@@ -325,171 +332,24 @@ export class HetznerProvider implements ProvisioningProvider {
    *
    * @param additionalUserData - Additional user data to append (base64 encoded or plain text)
    * @returns Base64-encoded user data script (Hetzner Cloud API requirement)
-   * @throws BadRequestException if the submitted (base64-encoded) user data exceeds the 32KiB Hetzner Cloud limit
+   * @throws BadRequestException if even the compressed user data exceeds the 32KiB Hetzner Cloud limit
    */
   private generateUserDataScript(additionalUserData: string): string {
-    // Decode additional user data if it's base64, otherwise use as-is
-    let decodedAdditionalUserData = '';
-
-    if (additionalUserData && additionalUserData.trim()) {
-      try {
-        decodedAdditionalUserData = Buffer.from(additionalUserData, 'base64').toString('utf-8');
-      } catch {
-        // If decoding fails, assume it's already plain text
-        decodedAdditionalUserData = additionalUserData;
-      }
-    }
-
-    const hasAdditionalUserData = Boolean(decodedAdditionalUserData && decodedAdditionalUserData.trim());
-
-    if (!hasAdditionalUserData) {
-      throw new BadRequestException(
-        'Provisioning user data is missing. Please provision servers through the provisioning service to supply configuration.',
-      );
-    }
-
-    // Cloud-init compatible user-data script
-    // Cloud-init recognizes scripts starting with #!/bin/bash or #!/bin/sh
-    // The script will be executed by cloud-init during instance initialization
-    const script = `#!/bin/bash
-set -euo pipefail
-
-# Cloud-init user-data script for agent-manager provisioning
-# This script is executed by cloud-init during server initialization
-
-# Logging function
-log() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*" | tee -a /var/log/agent-manager-provisioning.log
-}
-
-log "Starting server provisioning script (cloud-init user-data)"
-
-# Ensure network is ready (cloud-init should have this ready, but we verify)
-log "Verifying network connectivity..."
-for i in {1..10}; do
-    if ping -c 1 -W 2 8.8.8.8 > /dev/null 2>&1; then
-        log "Network is ready"
-        break
-    fi
-    if [ $i -eq 10 ]; then
-        log "WARNING: Network connectivity check failed, continuing anyway"
-    fi
-    sleep 1
-done
-
-# Update system
-export DEBIAN_FRONTEND=noninteractive
-log "Updating system packages..."
-apt-get update -qq
-apt-get upgrade -y -qq
-
-# Install openssl for SSL certificate generation
-log "Installing openssl..."
-apt-get install -y openssl
-
-# Install Docker using the convenience script
-# Official method: https://docs.docker.com/engine/install/ubuntu/#install-using-the-convenience-script
-log "Installing prerequisites for Docker installation..."
-apt-get update -qq
-apt-get install -y ca-certificates curl
-
-log "Installing Docker using convenience script..."
-curl -fsSL https://get.docker.com -o get-docker.sh
-sh ./get-docker.sh
-rm -f get-docker.sh
-
-# Start and enable Docker service
-log "Starting Docker service..."
-systemctl enable docker
-systemctl start docker
-
-# Wait for Docker to be ready and verify it's working
-log "Waiting for Docker to be ready..."
-for i in {1..30}; do
-    if docker info > /dev/null 2>&1; then
-        log "Docker is ready"
-        break
-    fi
-    if [ $i -eq 30 ]; then
-        log "ERROR: Docker failed to start after 30 attempts"
-        exit 1
-    fi
-    sleep 2
-done
-
-# Verify Docker is working
-if ! docker info > /dev/null 2>&1; then
-    log "ERROR: Docker is not working properly"
-    exit 1
-fi
-
-${buildGvisorInstallScript()}
-
-# Pull agent-manager image
-log "Pulling agent-manager image..."
-docker pull ghcr.io/forepath/agenstra-manager-api:latest || {
-    log "WARNING: Failed to pull agent-manager image, will try again later"
-}
-
-# Create directory for agent-manager
-log "Creating agent-manager directory..."
-mkdir -p /opt/agent-manager
-
-# Additional user data if provided (for authentication configuration, etc.)
-${
-  decodedAdditionalUserData
-    ? `log "Applying provisioning service configuration..."
-${decodedAdditionalUserData}`
-    : ''
-}
-
-# Ensure docker-compose.yml exists
-if [ ! -f /opt/agent-manager/docker-compose.yml ]; then
-    log "ERROR: docker-compose.yml was not created"
-    exit 1
-fi
-
-# Start agent-manager container
-log "Starting agent-manager container..."
-cd /opt/agent-manager
-docker compose up -d || {
-    log "ERROR: Failed to start agent-manager container"
-    docker compose logs || true
-    exit 1
-}
-
-# Wait a moment for container to start
-sleep 3
-
-# Wait for postgres to be healthy before checking agent-manager
-log "Waiting for postgres to be healthy..."
-sleep 5
-
-# Verify containers are running
-if docker ps | grep -q agent-manager-postgres && docker ps | grep -q agent-manager-api && docker ps | grep -q agent-manager-nginx; then
-    log "SUCCESS: All containers are running"
-    docker ps | grep -E "(agent-manager-postgres|agent-manager-api|agent-manager-nginx)"
-else
-    log "ERROR: One or more containers are not running"
-    docker compose ps || true
-    docker compose logs || true
-    exit 1
-fi
-
-log "agent-manager provisioning completed successfully at $(date)"
-`;
+    const script = buildAgentManagerUserData(additionalUserData);
     // Hetzner Cloud API expects base64-encoded user_data
-    const userData = Buffer.from(script).toString('base64');
+    const encoded = Buffer.from(script).toString('base64');
     // Check size limit: Hetzner Cloud rejects user_data longer than 32KiB ("Length must be between 0 and
     // 32768"). The limit applies to the submitted (base64-encoded) string, not to the raw script.
     const MAX_USER_DATA_SIZE = 32 * 1024; // 32KiB
+    // Larger scripts go out compressed, as a plain text cloud-init message.
+    const userData = encoded.length > MAX_USER_DATA_SIZE ? compactUserData(script, 0) : encoded;
 
     if (userData.length > MAX_USER_DATA_SIZE) {
       const sizeKB = (userData.length / 1024).toFixed(2);
       const maxKB = (MAX_USER_DATA_SIZE / 1024).toFixed(2);
 
       throw new BadRequestException(
-        `User data size (${sizeKB}KB encoded) exceeds Hetzner Cloud limit of ${maxKB}KB. Please reduce the configuration size.`,
+        `User data size (${sizeKB}KB compressed) exceeds Hetzner Cloud limit of ${maxKB}KB. Please reduce the configuration size.`,
       );
     }
 

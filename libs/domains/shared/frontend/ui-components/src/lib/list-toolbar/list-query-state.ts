@@ -8,7 +8,8 @@ import {
   untracked,
   type WritableSignal,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, type ParamMap, Router } from '@angular/router';
 
 import type { FpcTableSort } from '../data-table/data-table.model';
 
@@ -141,7 +142,8 @@ export function fpcDecodeFilterParam(param: string | null | undefined): Record<s
  *
  * The initial values of the applied signals are the defaults (what "Clear all" restores; `defaults` overrides them,
  * e.g. for a computed date range); the URL (if any) seeds
- * them on creation and every applied change / search change is written back (`replaceUrl`, debounced).
+ * them on creation and every applied change / search change is written back (`replaceUrl`, debounced). A link to the
+ * page that is already open (e.g. from the action center) applies its search and filters too.
  */
 export function fpcListQueryState<F extends FpcFilterValues>(
   options: FpcListQueryStateOptions<F>,
@@ -225,6 +227,39 @@ export function fpcListQueryState<F extends FpcFilterValues>(
   if (url && router) {
     let timer: ReturnType<typeof setTimeout> | null = null;
     let first = true;
+    const linkKey = (q: string | null, f: string | null): string => JSON.stringify([q || null, f || null]);
+    const linkKeyOf = (params: ParamMap): string =>
+      linkKey(options.search ? params.get(url.search) : null, params.get(url.filters));
+    // Search and filters the URL is known to hold: anything else came from a link, not from this list.
+    let known = route ? linkKeyOf(route.snapshot.queryParamMap) : linkKey(null, null);
+
+    route?.queryParamMap?.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
+      const key = linkKeyOf(params);
+
+      if (key === known) return;
+
+      known = key;
+
+      // A plain link to the page keeps what the user has set.
+      if (key === linkKey(null, null)) return;
+
+      if (timer) clearTimeout(timer);
+
+      timer = null;
+      const decoded = fpcDecodeFilterParam(params.get(url.filters));
+      const fallback = untracked(defaultsNow);
+
+      for (const filter of keys) {
+        signals[filter].set(
+          decoded[filter] ? (fromParam(decoded[filter], defaults[filter]) as F[typeof filter]) : fallback[filter],
+        );
+      }
+
+      options.search?.set(params.get(url.search) ?? '');
+      toFirstPage();
+
+      if (keys.length > 0) options.changed?.();
+    });
 
     effect(() => {
       const values = applied();
@@ -247,11 +282,14 @@ export function fpcListQueryState<F extends FpcFilterValues>(
         const filters = Object.fromEntries(
           keys.filter((key) => !isDefault(values[key], current[key])).map((key) => [key, toParam(values[key])]),
         );
+        const filterParam = fpcEncodeFilterParam(filters);
+
+        known = linkKey(options.search ? q : null, filterParam);
 
         void router.navigate([], {
           relativeTo: route ?? undefined,
           queryParams: {
-            [url.filters]: fpcEncodeFilterParam(filters),
+            [url.filters]: filterParam,
             ...(options.search ? { [url.search]: q || null } : {}),
             ...(options.page ? { [url.page]: page > 1 ? page : null } : {}),
             ...(options.pageSize ? { [url.pageSize]: size !== defaultPageSize ? size : null } : {}),

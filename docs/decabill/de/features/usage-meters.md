@@ -15,6 +15,7 @@ mandantenbezogene Nutzungszähler steuern die nachträgliche nutzungsbasierte Ab
   - **`sum_positive_deltas`:** Summe der Zuwächse zwischen aufeinanderfolgenden Messwerten (zeitlich sortiert);
     bei einem Zähler-Reset (der Wert sinkt) wird der neue Wert als neue Reihe behandelt und addiert
     (wie bei Prometheus). Nützlich für kumulative Zähler des Providers.
+    Eine Abrechnungsperiode zählt ab dem letzten Messwert davor weiter; nur der allererste Messwert zählt voll.
 - `default_unit_price_net`
 - `default_included_usage` (Standard `0`) – Freikontingent pro Abrechnungsperiode, bevor die zählerbasierte Abrechnung greift
 - `is_active`
@@ -35,7 +36,7 @@ Jede Verknüpfung speichert `source` (`manual` | `module` | `provider`) und `req
 
 **Effektiver Preis:** `coalesce(link.unit_price_net, meter.default_unit_price_net)`.
 
-**Effektive Inklusivnutzung:** `coalesce(link.included_usage, meter.default_included_usage)` – dieselbe Vererbung wie beim Stückpreis; ist die Überschreibung an der Verknüpfung null, gilt der Standardwert aus dem Katalog.
+**Effektive Inklusivnutzung:** `coalesce(link.included_usage, meter.default_included_usage)`, je Abrechnungsperiode: Eine Rechnung über mehrere Perioden gewährt es in jeder davon – dieselbe Vererbung wie beim Stückpreis; ist die Überschreibung an der Verknüpfung null, gilt der Standardwert aus dem Katalog. Eine Periode, die in zwei Teilen abgerechnet wird (etwa vor und nach einer Kündigung), gewährt es einmal: Der zweite Teil berechnet die Nutzung der ganzen Periode abzüglich dessen, was der erste Teil berechnet hat.
 
 **Andere Währungen:** Stückpreise lauten auf EUR. Ein Zähler (`POST /meters`, `POST /meters/{id}`) und eine Überschreibung mit eigenem Stückpreis (`POST .../meters` und `POST .../meters/{meterId}` bei Tarifen, Servicetypen und Add-ons) nehmen explizite Stückpreise je Währung an (`prices: [{ currency, amount }]`, bis zu zwei Nachkommastellen mehr als die kleinste Einheit der Währung, höchstens 4). Andere Währungen werden aus dem EUR-Stückpreis zum EZB-Tageskurs abgeleitet. Die Preise einer Überschreibung setzen deren eigenen `unitPriceNet` voraus (sonst 400) und werden entfernt, wenn die Überschreibung zurückgesetzt oder die Verknüpfung gelöst wird; ohne Überschreibung gelten die Preise des Zählers. Responses: Zähler enthalten `prices` und `currencyPrices`, gebundene Zähler `attachmentId` und `prices`.
 
@@ -99,7 +100,7 @@ Die Idempotenz ist weich: Die Fälligkeit wird gegen das letzte `periodEnd` des 
 
 Push (`POST /admin/usage/record`) und Pull bestehen nebeneinander; Module verwalten ihre Erfassungsfenster selbst.
 
-Die integrierten Provider Hetzner / DigitalOcean registrieren Platzhalter-Collectors (leere Messwerte), bis echte Metrik-APIs angebunden sind.
+Die eingebauten Provider registrieren Platzhalter-Collectors (leere Messwerte), bis echte Metrik-APIs angebunden sind.
 
 ## Ansichten im Abonnement
 
@@ -115,7 +116,7 @@ Für jede Abrechnungsperiode:
 1. Effektive Tarifzähler (Tarifverknüpfungen ∪ Servicetyp-Verknüpfungen) → Einträge mit `attachmentType=plan` für diese `meterId` aggregieren → eigene Zeile für den Tarif
 2. Jedes abrechenbare Add-on des Abonnements → jede Zählerbindung dieses Add-ons → mit `attachmentType=addon` und dieser `addonId` aggregieren → eigene Zeile für das Add-on
 3. Derselbe Katalog-Zähler an Tarif + Add-on A + Add-on B kann bis zu drei Zeilen erzeugen
-4. Gibt es überhaupt keine Zählerbindungen an Tarif oder Add-ons → ältere Logik `extractUsageCost` auf der Basiszeile des Abonnements
+4. Gibt es überhaupt keine Zählerbindungen an Tarif oder Add-ons → ältere Logik `extractUsageCost` auf der Basiszeile des Abonnements, einmalig in der Periode, die das `periodEnd` des Datensatzes enthält
 
 Pro Bindungszeile:
 
@@ -130,7 +131,7 @@ der Messwert endet – nicht in beiden angrenzenden Perioden. Läuft die Erfassu
 Abrechnungsdurchlauf), begrenzen Collector-Messwerte ihr `periodEnd` auf das aktuelle `nextBillingAt` des Abonnements, und
 bei nachträglicher Abrechnung verankert das Weiterschalten des Plans das nächste `currentPeriodStart` am vorherigen
 `nextBillingAt`, sodass verspätete Durchläufe keine Lücke öffnen, in der Messwerte verloren gehen. Zählerzeilen auf der Rechnung verwenden
-das am Plan ausgerichtete `meterPeriodStart` (nicht das nachlaufende `invoice.createdAt`), sodass die Abrechnung offener Positionen
+die Perioden, die die offene Position abdeckt (`bill_from` bis `bill_until`, nicht `invoice.createdAt`), sodass die Abrechnung offener Positionen
 keine Collector-Zeilen nach der Grenze überspringen kann.
 
 Leere Aggregate und Nutzung, die vollständig durch das Freikontingent abgedeckt ist (`billableValue = 0`), erzeugen keine Zeile, wenn der Betrag unter dem Mindestabrechnungsbetrag liegt. Vorausbezahlte Tarife überspringen Zählerkosten.

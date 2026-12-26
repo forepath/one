@@ -322,7 +322,7 @@ credential hash)`). Produktive Manager benötigen ein eigenes Secret mit mindest
 ## Bereitstellung
 
 - **Repository-Compose** (`apps/agenstra/backend-agent-manager/docker-compose.yaml`) und **bereitgestellte Manager**
-  (Server-Bereitstellung durch den Controller auf Hetzner / DigitalOcean, Decabill-cloud-init) setzen
+  (Server-Bereitstellung durch den Controller, Decabill-cloud-init) setzen
   `AGENT_DOCKER_NETWORK=agent-manager-network`, `AGENT_CONTEXT_MCP_MANAGER_URL=http://agent-manager-api:<port>/api` und
   ein zufälliges `AGENT_CONTEXT_TOKEN_SECRET` pro Host. So treten neue Worker der Manager-Bridge bei und übernehmen den
   Kontext-MCP bei ihrer ersten Konfigurationssynchronisierung.

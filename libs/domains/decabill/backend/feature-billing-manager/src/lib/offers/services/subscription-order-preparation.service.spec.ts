@@ -10,6 +10,27 @@ import {
   type PreparedPlanOrderContext,
 } from './subscription-order-preparation.service';
 
+// Servers are only ordered from providers with platform credentials.
+const savedTokens = { hetzner: process.env['HETZNER_API_TOKEN'], digitalOcean: process.env['DIGITALOCEAN_API_TOKEN'] };
+
+beforeAll(() => {
+  process.env['HETZNER_API_TOKEN'] = 'test-token';
+  process.env['DIGITALOCEAN_API_TOKEN'] = 'test-token';
+});
+
+afterAll(() => {
+  for (const [key, value] of [
+    ['HETZNER_API_TOKEN', savedTokens.hetzner],
+    ['DIGITALOCEAN_API_TOKEN', savedTokens.digitalOcean],
+  ] as const) {
+    if (value === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = value;
+    }
+  }
+});
+
 describe('SubscriptionOrderPreparationService.priceInCurrency', () => {
   const invoiceTaxContextService = {
     resolveForUser: jest.fn().mockResolvedValue({
@@ -39,6 +60,7 @@ describe('SubscriptionOrderPreparationService.priceInCurrency', () => {
       {} as never,
       new TaxCalculationService(new TaxRateConfigService()),
       invoiceTaxContextService as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,
@@ -121,6 +143,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () 
       {} as never,
       {} as never,
       {} as never,
+      {} as never,
     );
   }
 
@@ -158,6 +181,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () 
       {} as never,
       {} as never,
       invoiceTaxContextService as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,
@@ -213,6 +237,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
       providerCatalogDispatchService as never,
       providerRegistry as never,
       addonChildren as never,
+      {} as never,
       undefined,
       undefined,
       stacks,
@@ -315,6 +340,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser OS image selection'
       providerCatalogDispatchService as never,
       providerRegistry as never,
       addonChildren as never,
+      { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
       undefined,
       (withOsImageSelection ? osImageSelection : undefined) as never,
     );
@@ -375,6 +401,38 @@ describe('SubscriptionOrderPreparationService.prepareForUser OS image selection'
     expect(osImageSelection.resolveOrderOsImage).toHaveBeenCalledWith(
       expect.objectContaining({ requestedOsImage: 'debian-12' }),
     );
+  });
+
+  it('never takes prices or platform settings from the request', async () => {
+    orderPlan({ providerConfigDefaults: { service: 'none', serverType: 'cx22', region: 'fsn1', firewallId: 7 } });
+
+    const result = await service().prepareForUser('user-1', {
+      planId: 'plan-1',
+      requestedConfig: {
+        billingBasePrice: 0,
+        billingCurrencyPricing: { source: 'fixed' },
+        firewallId: 1,
+        diskSizeGb: 4096,
+      },
+    } as never);
+
+    expect(result.effectiveConfig).not.toHaveProperty('billingBasePrice');
+    expect(result.effectiveConfig).not.toHaveProperty('billingCurrencyPricing');
+    expect(result.effectiveConfig).not.toHaveProperty('diskSizeGb');
+    expect(result.effectiveConfig.firewallId).toBe(7);
+  });
+
+  it('refuses providers without platform credentials', async () => {
+    orderPlan();
+    delete process.env['HETZNER_API_TOKEN'];
+
+    try {
+      await expect(service().prepareForUser('user-1', { planId: 'plan-1' } as never)).rejects.toThrow(
+        /currently not available/,
+      );
+    } finally {
+      process.env['HETZNER_API_TOKEN'] = 'test-token';
+    }
   });
 
   it('never keeps a client-sent osImageProviderRef', async () => {

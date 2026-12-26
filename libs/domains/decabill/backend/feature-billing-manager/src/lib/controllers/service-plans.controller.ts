@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { normalizeDiskSizeGb } from '@forepath/shared/backend/util-cloud-providers';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
@@ -77,6 +78,7 @@ import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
+import { DISK_SIZE_CONFIG_KEY } from '../services/plan-infrastructure-price.service';
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
@@ -110,8 +112,13 @@ import {
   parsePlanMandatoryAddonIds,
   reconcilePlanAddonIdLists,
 } from '../utils/plan-addons.utils';
-import { commercialPricingFieldsChanged, snapshotCommercialPricing } from '../utils/plan-commercial-pricing.utils';
+import {
+  commercialPricingFieldsChanged,
+  frozenPricingOf,
+  snapshotCommercialPricing,
+} from '../utils/plan-commercial-pricing.utils';
 import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
+import { isPlanOrderable, usablePlanProviders } from '../utils/provider-availability.utils';
 import { effectiveSchemaSupportsLocationSelection } from '../utils/provider-location.utils';
 import {
   allowedProvidersEqual,
@@ -182,6 +189,16 @@ export class ServicePlansController {
   private async preparePlanDefaults(
     normalizedDefaultsRaw: Record<string, unknown> | undefined,
   ): Promise<Record<string, unknown>> {
+    const diskSizeGb = normalizedDefaultsRaw?.[DISK_SIZE_CONFIG_KEY];
+
+    if (diskSizeGb !== undefined && diskSizeGb !== null) {
+      try {
+        normalizeDiskSizeGb(diskSizeGb);
+      } catch (error) {
+        throw new BadRequestException((error as Error).message);
+      }
+    }
+
     const osImageDefaults = normalizeOsImageProviderConfigDefaults(normalizedDefaultsRaw ?? {});
 
     if ('error' in osImageDefaults) {
@@ -766,9 +783,16 @@ export class ServicePlansController {
     }
 
     // Explicit currency prices are commercial pricing too: changing them may migrate subscriptions in that currency.
+    const pricingChanged = commercialPricingFieldsChanged(existing, dto);
     const shouldMigrate =
       dto.migrateExistingSubscriptions === true &&
-      (commercialPricingFieldsChanged(existing, dto) || currencyPricesChanged);
+      (pricingChanged || currencyPricesChanged || (await this.subscriptionsRepository.hasFrozenPricing(id)));
+
+    if (pricingChanged) {
+      // Subscriptions keep their price until (and unless) the migration job moves them, with settlement and notice.
+      await this.subscriptionsRepository.freezePricing(id, frozenPricingOf(existing));
+    }
+
     const previousPricing = shouldMigrate ? snapshotCommercialPricing(existing) : null;
     // Only assign defined DTO fields — Object.assign + TypeORM save would otherwise persist `undefined` as NULL
     // and wipe commercial pricing on partial admin updates (e.g. marginFixed-only + migrateExistingSubscriptions).
@@ -1051,11 +1075,10 @@ export class ServicePlansController {
     internal = true,
     views?: CatalogPriceViews,
   ): Promise<ServicePlanResponseDto> {
-    const withdrawalPolicy = row.serviceTypeId
-      ? this.withdrawalPolicyService.buildPolicyInfo(
-          await this.serviceTypesRepository.findByIdOrThrow(row.serviceTypeId),
-        )
-      : this.withdrawalPolicyService.buildPolicyInfo({ disallowStatutoryWithdrawal: false });
+    const serviceType = row.serviceTypeId ? await this.serviceTypesRepository.findByIdOrThrow(row.serviceTypeId) : null;
+    const withdrawalPolicy = serviceType
+      ? this.withdrawalPolicyService.buildPolicyInfo(serviceType, row.billingIntervalType)
+      : this.withdrawalPolicyService.buildPolicyInfo({ disallowStatutoryWithdrawal: false }, row.billingIntervalType);
     const response: ServicePlanResponseDto = {
       id: row.id,
       serviceTypeId: toApiServiceTypeId(row.serviceTypeId),
@@ -1081,6 +1104,8 @@ export class ServicePlansController {
       allowedOsImages: normalizeAllowedOsImages(row.allowedOsImages),
       allowCustomerProviderSelection: row.allowCustomerProviderSelection === true,
       allowedProviders: normalizeAllowedProviders(row.allowedProviders),
+      orderableProviders: serviceType ? usablePlanProviders(row, serviceType) : [],
+      isOrderable: isPlanOrderable(row, serviceType),
       taxCategory: row.taxCategory ?? TaxCategory.STANDARD,
       inventoryArticles: row.inventoryArticles ?? [],
       orderHandling: row.orderHandling ?? OrderHandling.INSTANT,

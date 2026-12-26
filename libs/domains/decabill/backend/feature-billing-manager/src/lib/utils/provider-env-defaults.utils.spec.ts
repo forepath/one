@@ -1,5 +1,9 @@
 import {
   buildStrictProviderDefaults,
+  hasCompleteProviderCredentials,
+  registerProviderEnvDefaultFields,
+  requireProviderCredentialValues,
+  resolveProviderCredentialValues,
   CustomerCloudCredentialsMissingError,
   getProvisioningCredentials,
   requireProviderApiToken,
@@ -115,6 +119,74 @@ describe('provider-env-defaults.utils', () => {
       expect(() => requireProviderApiToken({ strict: true })).toThrow(CustomerCloudCredentialsMissingError);
       expect(() => requireProviderApiToken({ strict: true, apiToken: '  ' })).toThrow(
         CustomerCloudCredentialsMissingError,
+      );
+    });
+  });
+
+  describe('multi-field credentials', () => {
+    const overrides = { AWS_PROVISIONING_ACCESS_KEY_ID: 'own-id', AWS_PROVISIONING_SECRET_ACCESS_KEY: 'own-secret' };
+
+    beforeEach(() => {
+      process.env.AWS_PROVISIONING_ACCESS_KEY_ID = 'platform-id';
+      process.env.AWS_PROVISIONING_SECRET_ACCESS_KEY = 'platform-secret';
+    });
+
+    it('uses the platform set or the complete override', () => {
+      expect(getProvisioningCredentials('aws', {})).toEqual({
+        apiToken: 'platform-id',
+        values: {
+          AWS_PROVISIONING_ACCESS_KEY_ID: 'platform-id',
+          AWS_PROVISIONING_SECRET_ACCESS_KEY: 'platform-secret',
+        },
+      });
+      expect(resolveProviderCredentialValues('aws', overrides)).toEqual(overrides);
+    });
+
+    it('never completes a partial override from the platform', () => {
+      const partial = { AWS_PROVISIONING_ACCESS_KEY_ID: 'own-id' };
+
+      expect(resolveProviderCredentialValues('aws', partial)).toEqual(partial);
+      expect(hasCompleteProviderCredentials('aws', partial)).toBe(false);
+      expect(hasCompleteProviderCredentials('aws', {})).toBe(true);
+    });
+
+    it('keeps an incomplete service type set instead of switching to the platform account', () => {
+      expect(getProvisioningCredentials('aws', { AWS_PROVISIONING_SECRET_ACCESS_KEY: 'only-secret' })).toEqual({
+        values: { AWS_PROVISIONING_SECRET_ACCESS_KEY: 'only-secret' },
+      });
+    });
+
+    it('rejects incomplete strict credentials', () => {
+      expect(() =>
+        getProvisioningCredentials('aws', buildStrictProviderDefaults({ AWS_PROVISIONING_ACCESS_KEY_ID: 'c' })),
+      ).toThrow(CustomerCloudCredentialsMissingError);
+      expect(() => requireProviderCredentialValues('aws', { strict: true })).toThrow(
+        CustomerCloudCredentialsMissingError,
+      );
+    });
+
+    it('ignores the generic AWS variables of other clients', () => {
+      delete process.env.AWS_PROVISIONING_ACCESS_KEY_ID;
+      delete process.env.AWS_PROVISIONING_SECRET_ACCESS_KEY;
+      process.env.AWS_ACCESS_KEY_ID = 's3';
+      process.env.AWS_SECRET_ACCESS_KEY = 's3';
+
+      expect(hasCompleteProviderCredentials('aws', {})).toBe(false);
+    });
+
+    it('supports plugin providers and leaves built-in definitions alone', () => {
+      registerProviderEnvDefaultFields('plugin-x', [
+        { envKey: 'PLUGIN_X_KEY', label: 'Key', sensitive: true, type: 'string' },
+        { envKey: 'PLUGIN_X_NOTE', label: 'Note', sensitive: false, type: 'string', required: false },
+      ]);
+      registerProviderEnvDefaultFields('aws', []);
+
+      expect(hasCompleteProviderCredentials('plugin-x', { PLUGIN_X_KEY: 'k' })).toBe(true);
+      expect(hasCompleteProviderCredentials('plugin-x', {})).toBe(false);
+      expect(hasCompleteProviderCredentials('no-fields', {})).toBe(true);
+      expect(hasCompleteProviderCredentials('aws', {})).toBe(true);
+      expect(getProvisioningCredentials('plugin-x', buildStrictProviderDefaults({ PLUGIN_X_KEY: 'k' })).strict).toBe(
+        true,
       );
     });
   });

@@ -9,8 +9,9 @@ import {
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
+import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
-import { SubscriptionStatus } from '../entities/subscription.entity';
+import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
@@ -25,9 +26,12 @@ import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { BillingOutputLanguageService } from './billing-output-language.service';
+import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { ScriptDeliveryService } from './script-delivery.service';
+import { ServerTeardownService } from './server-teardown.service';
+import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
 
 export interface TeardownOptions {
@@ -52,6 +56,8 @@ export class SubscriptionTeardownService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonLifecycleService: AddonLifecycleService,
+    private readonly serverTeardown: ServerTeardownService,
+    private readonly chargePeriods: SubscriptionChargePeriodService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
@@ -60,6 +66,7 @@ export class SubscriptionTeardownService {
     @Optional() private readonly leasedHostnameDns?: LeasedHostnameDnsService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly cloudAccountNotices?: CustomerCloudAccountNoticesService,
+    @Optional() private readonly billingLock?: CustomerBillingLockService,
   ) {}
 
   /**
@@ -72,24 +79,32 @@ export class SubscriptionTeardownService {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
     const withdrawnAt = subscription.withdrawnAt ?? new Date();
-    const billInAdvance = plan.billInAdvance === true;
+    const billInAdvance = plan.billInAdvance === true || plan.billingIntervalType === BillingIntervalType.ONCE;
 
     // Shipping of the goods is refunded (dropped before it is billed, credited once billed).
-    await this.subscriptionShipping?.refundOnWithdrawal(subscription, plan, withdrawnAt);
+    await this.exclusively(
+      subscription,
+      async () => await this.subscriptionShipping?.refundOnWithdrawal(subscription, plan, withdrawnAt),
+    );
 
     if (billInAdvance) {
-      const unbilled = await this.openPositionsRepository.findUnbilledBySubscription(subscription.id);
+      await this.exclusively(subscription, async () => {
+        const unbilled = await this.openPositionsRepository.findUnbilledPeriodCharges(subscription.id);
 
-      if (unbilled.length > 0) {
-        // Case B (also covers unprovisioned advance): shrink prepaid debt to the used window.
-        // Prefer this over crediting an older invoice from a prior period.
-        await this.openPositionsRepository.updateUnbilledBillUntil(subscription.id, withdrawnAt);
-      } else if (subscription.withdrawPhase === 'withdrawal_period') {
-        // Case A: current period already invoiced — partial credit on the billable invoice.
-        await this.withdrawalRefundService.applyProvisionedWithdrawalRefund(subscription, withdrawnAt);
-      }
-    } else if (subscription.withdrawPhase === 'withdrawal_period') {
-      await this.withdrawalRefundService.applyProvisionedWithdrawalRefund(subscription, withdrawnAt);
+        if (unbilled.length > 0) {
+          // Case B (also covers unprovisioned advance): shrink prepaid debt to the used window.
+          // Prefer this over crediting an older invoice from a prior period.
+          await this.openPositionsRepository.limitUnbilledPeriodCharges(subscription.id, withdrawnAt);
+        } else {
+          // Case A: current period already invoiced, partial credit on the billable invoice. A service that was never
+          // delivered was not used at all, and one-time plans have no unused time: the whole price is given back.
+          await this.withdrawalRefundService.applyProvisionedWithdrawalRefund(
+            subscription,
+            withdrawnAt,
+            subscription.withdrawPhase === 'unprovisioned' || plan.billingIntervalType === BillingIntervalType.ONCE,
+          );
+        }
+      });
     }
 
     await this.teardownImmediate(subscriptionId, {
@@ -112,13 +127,15 @@ export class SubscriptionTeardownService {
     const billInAdvance = plan.billInAdvance === true;
 
     if (billInAdvance) {
-      const unbilled = await this.openPositionsRepository.findUnbilledBySubscription(subscription.id);
+      await this.exclusively(subscription, async () => {
+        const unbilled = await this.openPositionsRepository.findUnbilledPeriodCharges(subscription.id);
 
-      if (unbilled.length > 0) {
-        await this.openPositionsRepository.updateUnbilledBillUntil(subscription.id, cutoff);
-      } else {
-        await this.withdrawalRefundService.applyProvisionedWithdrawalRefund(subscription, cutoff);
-      }
+        if (unbilled.length > 0) {
+          await this.openPositionsRepository.limitUnbilledPeriodCharges(subscription.id, cutoff);
+        } else {
+          await this.withdrawalRefundService.applyProvisionedWithdrawalRefund(subscription, cutoff);
+        }
+      });
 
       await this.teardownImmediate(subscriptionId, {
         withdrawn: false,
@@ -142,6 +159,17 @@ export class SubscriptionTeardownService {
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
 
     this.logger.log(`Tearing down subscription ${subscription.id} with ${items.length} item(s)`);
+
+    const billUntil = options.billUntil ?? new Date();
+
+    // Before anything is removed: when the charge cannot be recorded, the job fails and runs again from the start.
+    // One-time plans are charged once, at their start; running periods up to the end of the subscription.
+    if (!options.skipOpenPosition && plan.billingIntervalType !== BillingIntervalType.ONCE) {
+      await this.exclusively(
+        subscription,
+        async () => await this.recordFinalCharge(subscription, billUntil, options.withdrawn === true),
+      );
+    }
 
     const providerByItemId = new Map<string, string>();
 
@@ -190,46 +218,15 @@ export class SubscriptionTeardownService {
 
       if (item.providerReference && provider && item.serviceType && item.customerCloudAccountId) {
         await this.deprovisionInCustomerCloud(subscription, item, provider);
-      } else if (item.providerReference && provider && item.serviceType) {
-        try {
-          const credentials = await resolveItemCredentials(this.cloudCredentials, item, provider);
-
-          await this.provisioningDispatchService.deprovision(provider, item.providerReference, credentials);
-          await this.subscriptionItemsRepository.clearProviderReference(item.id);
-          this.billingNotificationPublisher.publish(
-            'subscription.service.removed',
-            { subscriptionId: subscription.id, itemId: item.id },
-            subscription.userId,
+      } else if (item.providerReference && item.serviceType && !item.customerCloudAccountId) {
+        // A failed deletion never blocks the end of the subscription: it is recorded and retried by a job.
+        await this.serverTeardown
+          .deleteServer(subscription, item)
+          .catch((error: unknown) =>
+            this.logger.error(
+              `Could not record the failed deletion of server ${item.providerReference} (subscription ${subscription.id}): ${(error as Error).message}`,
+            ),
           );
-        } catch (error) {
-          this.logger.warn(
-            `Failed to deprovision resource ${item.providerReference} for subscription ${subscription.id}: ${(error as Error).message}`,
-          );
-        }
-      }
-    }
-
-    const billUntil = options.billUntil ?? new Date();
-
-    if (!options.skipOpenPosition) {
-      try {
-        // The position's text is printed on the customer's next invoice: in the customer's language.
-        const language = await customerLineLanguage(this.languages, subscription.userId);
-
-        await this.openPositionsRepository.create({
-          subscriptionId: subscription.id,
-          userId: subscription.userId,
-          description: lineText(language, options.withdrawn ? 'subscriptionWithdrawn' : 'subscriptionNumbered', {
-            number: subscription.number,
-          }),
-          billUntil,
-          skipIfNoBillableAmount: true,
-          ...openPositionCurrency(subscription.currency),
-        });
-      } catch (error) {
-        this.logger.warn(
-          `Failed to record open position for subscription ${subscription.id}: ${(error as Error).message}`,
-        );
       }
     }
 
@@ -249,13 +246,46 @@ export class SubscriptionTeardownService {
     }
   }
 
+  /** No invoice of the customer is created meanwhile: it could charge what is being given back. */
+  private async exclusively(subscription: SubscriptionEntity, settle: () => Promise<void>): Promise<void> {
+    await (this.billingLock ? this.billingLock.run(subscription.userId, settle) : settle());
+  }
+
+  /** Charges the time up to the end of the subscription; nothing when it is charged already (repeated job). */
+  private async recordFinalCharge(
+    subscription: SubscriptionEntity,
+    billUntil: Date,
+    withdrawn: boolean,
+  ): Promise<void> {
+    const billFrom = await this.chargePeriods.nextChargeStart(subscription);
+
+    if (billUntil <= billFrom) {
+      return;
+    }
+
+    // The position's text is printed on the customer's next invoice: in the customer's language.
+    const language = await customerLineLanguage(this.languages, subscription.userId);
+
+    await this.openPositionsRepository.create({
+      subscriptionId: subscription.id,
+      userId: subscription.userId,
+      description: lineText(language, withdrawn ? 'subscriptionWithdrawn' : 'subscriptionNumbered', {
+        number: subscription.number,
+      }),
+      billFrom,
+      billUntil,
+      skipIfNoBillableAmount: true,
+      ...openPositionCurrency(subscription.currency),
+    });
+  }
+
   /**
    * Deletes the server of a service that runs in the customer's own cloud account. The account's credentials may be
    * revoked meanwhile: up to `CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS` tries (short backoff), then the subscription ends
    * anyway and the server is left in the customer's cloud (customer and staff are notified; it is their account).
    */
   private async deprovisionInCustomerCloud(
-    subscription: { id: string; userId: string },
+    subscription: { id: string; number: string; userId: string },
     item: SubscriptionItemEntity,
     provider: string,
   ): Promise<void> {
@@ -297,6 +327,7 @@ export class SubscriptionTeardownService {
       'subscription.service.left_in_customer_cloud',
       {
         subscriptionId: subscription.id,
+        subscriptionNumber: subscription.number,
         itemId: item.id,
         customerCloudAccountId: item.customerCloudAccountId,
         providerReference: item.providerReference,

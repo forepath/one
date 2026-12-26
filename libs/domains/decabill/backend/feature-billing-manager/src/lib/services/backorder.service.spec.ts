@@ -5,6 +5,27 @@ import { BackordersRepository } from '../repositories/backorders.repository';
 
 import { BackorderService } from './backorder.service';
 
+// Servers are only ordered from providers with platform credentials.
+const savedTokens = { hetzner: process.env['HETZNER_API_TOKEN'], digitalOcean: process.env['DIGITALOCEAN_API_TOKEN'] };
+
+beforeAll(() => {
+  process.env['HETZNER_API_TOKEN'] = 'test-token';
+  process.env['DIGITALOCEAN_API_TOKEN'] = 'test-token';
+});
+
+afterAll(() => {
+  for (const [key, value] of [
+    ['HETZNER_API_TOKEN', savedTokens.hetzner],
+    ['DIGITALOCEAN_API_TOKEN', savedTokens.digitalOcean],
+  ] as const) {
+    if (value === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = value;
+    }
+  }
+});
+
 describe('BackorderService cancel', () => {
   const backordersRepository = {
     findByIdOrThrow: jest.fn(),
@@ -33,6 +54,7 @@ describe('BackorderService cancel', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn() } as never,
+    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
 
   beforeEach(() => {
@@ -100,6 +122,7 @@ describe('BackorderService retry guard', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn() } as never,
+    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
 
   beforeEach(() => {
@@ -155,6 +178,7 @@ describe('BackorderService server type validation', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
+    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
 
   beforeEach(() => {
@@ -222,6 +246,7 @@ describe('BackorderService fulfilment claim', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn() } as never,
+    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
   const pending = { id: 'bo-1', status: BackorderStatus.RETRYING, userId: 'user-1', planId: 'plan-1' };
 
@@ -338,6 +363,7 @@ describe('BackorderService mapToResponse currency', () => {
       {} as never,
       {} as never,
       {} as never,
+      { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
       customerCurrency as never,
       { planPeriodNet } as never,
     );
@@ -402,6 +428,7 @@ describe('BackorderService cloud-init delivery', () => {
     getServerInfo: jest.fn().mockResolvedValue({ publicIp: '1.2.3.4' }),
     ensurePublicIpForDns: jest.fn().mockResolvedValue('1.2.3.4'),
   };
+  const monthlyBase = jest.fn();
   const scriptDeliveryService = {
     prepareUserData: jest.fn().mockResolvedValue('stub-user-data'),
     wipeForItem: jest.fn().mockResolvedValue(undefined),
@@ -443,6 +470,7 @@ describe('BackorderService cloud-init delivery', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
+    { monthlyBase } as never,
     undefined,
     undefined,
     undefined,
@@ -454,6 +482,18 @@ describe('BackorderService cloud-init delivery', () => {
     jest.clearAllMocks();
     backordersRepository.findByIdOrThrow.mockResolvedValue(backorder);
     backordersRepository.claimForFulfilment.mockResolvedValue(true);
+    monthlyBase.mockResolvedValue(null);
+  });
+
+  it('keeps the price of the day it is fulfilled on the subscription', async () => {
+    provisioningDispatchService.provision.mockResolvedValue({ serverId: 'srv-1' });
+    monthlyBase.mockResolvedValue(5.5);
+
+    await service.retry('bo-1');
+
+    expect(subscriptionItemsRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ configSnapshot: expect.objectContaining({ billingBasePrice: 5.5 }) }),
+    );
   });
 
   it('provisions with the user data prepared by the cloud-init delivery', async () => {
@@ -559,6 +599,7 @@ describe('BackorderService OS image resolution', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(true),
     } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
+    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
     undefined,
     undefined,
     undefined,

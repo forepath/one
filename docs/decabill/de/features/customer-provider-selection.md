@@ -10,9 +10,24 @@ Servicetypen können einen oder mehrere **austauschbare Cloud-Provider** anbiete
 
 `GET /service-types/providers` liefert für jedes `ProviderDetail` die `compatibilityGroup`:
 
-- Die eigenen Provider Hetzner und DigitalOcean verwenden `host-cloud-init`.
+- Alle eingebauten Provider (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) verwenden `host-cloud-init`, sodass ein Servicetyp sie nebeneinander anbieten kann.
 - Fehlt die Gruppe oder ist sie leer, ist der Provider nur mit sich selbst kompatibel (im Zweifel abgelehnt).
 - Dynamische Metadaten-Plugins sollten `compatibilityGroup` setzen, wenn sie mit einem anderen Provider austauschbar sind.
+
+## Nutzbare Provider
+
+Ein Provider ist nur nutzbar, solange auf einer Ebene der Kette ein **vollständiger** Satz Zugangsdaten vorliegt:
+
+1. das eigene [Cloud-Konto](./customer-cloud-accounts.md) des Kunden (wenn der Tarif es erlaubt)
+2. die Anbieter-Standardwerte des Servicetyps
+3. die Mandanten-Einstellungen oder Umgebungsvariablen (siehe [Umgebungskonfiguration](../deployment/environment-configuration.md#bereitstellung-und-dns))
+
+Es gilt die erste Ebene mit einem vollständigen Satz; Werte verschiedener Ebenen werden nie gemischt. Das betrifft jeden eingebauten Provider, auch Hetzner und ebenso DigitalOcean:
+
+- Kunden sehen Provider ohne Zugangsdaten nicht, Bestellungen dafür werden abgelehnt. Tarife ohne nutzbaren Provider fehlen im Bestellkatalog und in den öffentlichen Angeboten. Tarife, die ein eigenes Cloud-Konto des Kunden voraussetzen, bleiben sichtbar.
+- Tarif-Antworten enthalten `orderableProviders` und `isOrderable`.
+- Admins sehen solche Provider im Servicetyp-Editor mit dem Hinweis **(keine Zugangsdaten)**; `GET /service-types/providers` liefert Admins und Managern `credentialsConfigured`.
+- Der Checkout bietet nur Regionen an, die das Provider-Konto anbietet. Einige AWS-Regionen müssen zum Beispiel zuerst im Konto aktiviert werden. Für das eigene Cloud-Konto des Kunden zeigt der Checkout alle Regionen des Tarifs; die Bestellung wird abgelehnt, wenn dieses Konto die Region nicht anbietet.
 
 ## Felder des Servicetyps
 
@@ -48,6 +63,7 @@ Regeln:
 - Ältere Datensätze ohne Kundenauswahl und mit leerer Erlaubnisliste im Tarif greifen weiterhin auf den primären Provider des Servicetyps zurück, bis sie bearbeitet werden.
 - Bei Provider-Auswahl durch Kunden und Preisen pro Servertyp setzen Sie `providerConfigDefaults.serverTypeByProvider`, damit jeder erlaubte Provider einen eigenen Standard-Servertyp hat.
 - Bei Provider-Auswahl durch Kunden und Standortfeldern setzen Sie `providerConfigDefaults.geographyByProvider` auf dieselbe Weise (Standort- bzw. Regions-IDs pro Provider).
+- Provider, Region und Servertyp ändern den Preis nur bei Tarifen mit täglicher Preisneuberechnung (siehe [Preise je Provider, Region und Servertyp](./automatic-price-recalculation.md#preise-je-provider-region-und-servertyp)).
 
 Webhook: `service_plan.allowed_providers_changed`.
 
@@ -56,7 +72,7 @@ Webhook: `service_plan.allowed_providers_changed`.
 1. Ist `allowCustomerProviderSelection` false, wird `provider` aus `requestedConfig` entfernt.
 2. Ist es true, bleibt der vom Client übergebene `provider` erhalten (oder der Standard des Tarifs wird verwendet) und muss in `plan.allowedProviders` enthalten sein.
 3. Der aufgelöste Provider wird in `configSnapshot.provider` geschrieben und steuert Verfügbarkeit, Standorte, Servertyp-Kataloge, Preis-Snapshots und Bereitstellung.
-4. Die Prüfung gegen das Konfigurationsschema verwendet das registrierte Schema des **aufgelösten** Providers (Hetzner `location` bzw. DigitalOcean `region`).
+4. Die Prüfung gegen das Konfigurationsschema verwendet das registrierte Schema des **aufgelösten** Providers (Hetzner `location`, alle anderen `region`).
 5. Ausgewählte Addons, die mit dem aufgelösten Provider nicht kompatibel sind, werden in der Preisvorschau als ungültig markiert und im angelegten Abonnement weggelassen.
 
 ## Verfügbarkeit (`POST /availability/check`)

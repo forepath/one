@@ -105,6 +105,11 @@ export class SettingsOverridesManager {
     replaceSettingsOverrides(await this.store.findAll());
   }
 
+  /** Reloads outside the interval; keeps the current overrides when the store cannot be read. */
+  async refresh(): Promise<void> {
+    await this.reloadSafely();
+  }
+
   private async reloadSafely(): Promise<void> {
     try {
       await this.reload();

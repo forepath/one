@@ -36,7 +36,7 @@ export class HetznerAvailabilityService {
 
     try {
       const response = await axios.get<{ server_types: HetznerServerType[] }>(
-        'https://api.hetzner.cloud/v1/server_types',
+        'https://api.hetzner.cloud/v1/server_types?per_page=50',
         {
           headers: { Authorization: `Bearer ${apiToken}` },
         },

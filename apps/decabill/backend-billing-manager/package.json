@@ -4,6 +4,9 @@
   "license": "BUSL-1.1-or-later",
   "private": true,
   "dependencies": {
+    "@aws-sdk/client-cloudwatch": "3.1173.0",
+    "@aws-sdk/client-ec2": "3.1173.0",
+    "@aws-sdk/client-pricing": "3.1173.0",
     "@aws-sdk/client-s3": "3.1173.0",
     "@nestjs/common": "11.2.11",
     "@nestjs/core": "11.2.11",

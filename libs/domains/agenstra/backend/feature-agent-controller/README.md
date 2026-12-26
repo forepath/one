@@ -315,8 +315,8 @@ Environments use the same workflows through the `agenstra_deployments_*` MCP too
 
 ### Server Provisioning
 
-- `GET /api/clients/provisioning/providers` - List available provisioning providers (e.g., Hetzner Cloud, DigitalOcean)
-- `GET /api/clients/provisioning/providers/:providerType/server-types` - Get available server types for a provider
+- `GET /api/clients/provisioning/providers` - List available provisioning providers with complete credentials (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and plugins)
+- `GET /api/clients/provisioning/providers/:providerType/server-types?location=` - Get available server types for a provider, with the `currency` of their prices (types and prices depend on the location for Vultr, Akamai (Linode), AWS and Azure)
 - `GET /api/clients/provisioning/providers/:providerType/locations` - Get geography options with human-readable labels (API-backed with static fallbacks; cached in Valkey, default TTL 24h)
 - `POST /api/clients/provisioning/provision` - Provision a new server and create a client
 - `GET /api/clients/:id/provisioning/info` - Get server information for a provisioned client
@@ -328,7 +328,7 @@ The provisioning endpoint accepts a `ProvisionServerDto` with the following fiel
 
 **Required Fields:**
 
-- `providerType` - Provider identifier (e.g., `"hetzner"`, `"digital-ocean"`)
+- `providerType` - Provider identifier (`"hetzner"`, `"digital-ocean"`, `"vultr"`, `"linode"`, `"aws"`, `"azure"` or a plugin)
 - `serverType` - Server type identifier (e.g., `"cx11"` for Hetzner, `"s-1vcpu-1gb"` for DigitalOcean)
 - `name` - Server name (auto-generated if not provided)
 - `authenticationType` - Authentication type (`"api_key"` or `"oidc"`)
@@ -353,7 +353,7 @@ The provisioning endpoint accepts a `ProvisionServerDto` with the following fiel
 
 When provisioning a server:
 
-1. **Server Creation**: The provider creates a cloud server instance (e.g., Hetzner Cloud, DigitalOcean)
+1. **Server Creation**: The provider creates a cloud server instance (e.g., Hetzner, DigitalOcean, AWS)
 2. **Docker Installation**: The server automatically installs Docker CE via cloud-init user data script
 3. **Database Setup**: PostgreSQL container is started with health checks
 4. **Agent-Manager Deployment**: Agent-manager container is deployed with:
@@ -366,8 +366,14 @@ When provisioning a server:
 
 #### Supported Providers
 
-- **Hetzner Cloud** (`providerType: "hetzner"`): Requires `HETZNER_API_TOKEN` environment variable
+- **Hetzner** (`providerType: "hetzner"`): Requires `HETZNER_API_TOKEN` environment variable
 - **DigitalOcean** (`providerType: "digital-ocean"`): Requires `DIGITALOCEAN_API_TOKEN` environment variable
+- **Vultr** (`providerType: "vultr"`): Requires `VULTR_API_KEY`
+- **Akamai (Linode)** (`providerType: "linode"`): Requires `LINODE_API_TOKEN`
+- **AWS** (`providerType: "aws"`): Requires `AWS_PROVISIONING_ACCESS_KEY_ID` and `AWS_PROVISIONING_SECRET_ACCESS_KEY`
+- **Azure** (`providerType: "azure"`): Requires `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET` and `AZURE_PROVISIONING_SUBSCRIPTION_ID`
+
+A provider is only listed and accepted while its credentials are complete (environment or controller settings). Vultr, Akamai (Linode), AWS and Azure share the clients of `libs/domains/shared/backend/util-cloud-providers`; they were tested against a simulator of the documented APIs, not against real accounts.
 
 The provisioned server exposes:
 
@@ -764,8 +770,12 @@ nx test agenstra-backend-feature-agent-controller --coverage
 
 ### Provisioning Provider Environment Variables
 
-- `HETZNER_API_TOKEN` - Hetzner Cloud API token (required for Hetzner provider)
+- `HETZNER_API_TOKEN` - Hetzner API token (required for Hetzner provider)
 - `DIGITALOCEAN_API_TOKEN` - DigitalOcean API token (required for DigitalOcean provider)
+- `VULTR_API_KEY` - Vultr API key (required for that provider)
+- `LINODE_API_TOKEN` - Akamai (Linode) API token (required for that provider)
+- `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS access key (required for that provider)
+- `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - Azure app registration and subscription (required for that provider)
 
 ### Workspace Deployments Environment Variables
 

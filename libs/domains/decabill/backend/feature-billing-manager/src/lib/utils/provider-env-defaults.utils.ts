@@ -9,19 +9,84 @@ export const DIGITALOCEAN_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
   { envKey: 'DIGITALOCEAN_API_TOKEN', label: 'API token', sensitive: true, type: 'string' },
 ];
 
-const PROVIDER_ENV_FIELDS: Record<string, ProviderEnvDefaultField[]> = {
-  hetzner: HETZNER_ENV_DEFAULT_FIELDS,
-  'digital-ocean': DIGITALOCEAN_ENV_DEFAULT_FIELDS,
-};
+export const VULTR_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'VULTR_API_KEY', label: 'API key', sensitive: true, type: 'string' },
+];
+
+export const LINODE_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'LINODE_API_TOKEN', label: 'API token', sensitive: true, type: 'string' },
+];
+
+/**
+ * Decabill-specific names: the generic `AWS_*` variables may already configure other clients of the process (S3 file
+ * storage) and must never become provisioning credentials by accident.
+ */
+export const AWS_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'AWS_PROVISIONING_ACCESS_KEY_ID', label: 'Access key ID', sensitive: true, type: 'string', required: true },
+  {
+    envKey: 'AWS_PROVISIONING_SECRET_ACCESS_KEY',
+    label: 'Secret access key',
+    sensitive: true,
+    type: 'string',
+    required: true,
+  },
+];
+
+export const AZURE_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'AZURE_PROVISIONING_TENANT_ID', label: 'Tenant ID', sensitive: false, type: 'string', required: true },
+  { envKey: 'AZURE_PROVISIONING_CLIENT_ID', label: 'Client ID', sensitive: false, type: 'string', required: true },
+  {
+    envKey: 'AZURE_PROVISIONING_CLIENT_SECRET',
+    label: 'Client secret',
+    sensitive: true,
+    type: 'string',
+    required: true,
+  },
+  {
+    envKey: 'AZURE_PROVISIONING_SUBSCRIPTION_ID',
+    label: 'Subscription ID',
+    sensitive: false,
+    type: 'string',
+    required: true,
+  },
+];
+
+const BUILT_IN_PROVIDER_ENV_FIELDS: ReadonlyMap<string, ProviderEnvDefaultField[]> = new Map([
+  ['hetzner', HETZNER_ENV_DEFAULT_FIELDS],
+  ['digital-ocean', DIGITALOCEAN_ENV_DEFAULT_FIELDS],
+  ['vultr', VULTR_ENV_DEFAULT_FIELDS],
+  ['linode', LINODE_ENV_DEFAULT_FIELDS],
+  ['aws', AWS_ENV_DEFAULT_FIELDS],
+  ['azure', AZURE_ENV_DEFAULT_FIELDS],
+]);
+/** Credential fields declared by plugin providers (filled by the provider registry). */
+const pluginProviderEnvFields = new Map<string, ProviderEnvDefaultField[]>();
+
+/** Makes the credential fields of a registered provider known; built-in providers keep their own definition. */
+export function registerProviderEnvDefaultFields(
+  providerId: string,
+  fields: readonly ProviderEnvDefaultField[] | undefined,
+): void {
+  if (BUILT_IN_PROVIDER_ENV_FIELDS.has(providerId)) {
+    return;
+  }
+
+  if (fields?.length) {
+    pluginProviderEnvFields.set(providerId, [...fields]);
+  } else {
+    pluginProviderEnvFields.delete(providerId);
+  }
+}
 
 export interface ProvisioningCredentials {
+  /** Value of the provider's first credential field (the only one of single-token providers). */
   apiToken?: string;
   /**
    * Credentials of a customer cloud account: providers must use exactly these values and never fall back to the
    * platform account (env tokens). See {@link requireProviderApiToken}.
    */
   strict?: boolean;
-  /** All credential values by env key (plugin providers with more than one credential field). */
+  /** All credential values by env key, always from one source (see {@link resolveProviderCredentialValues}). */
   values?: Record<string, string>;
 }
 
@@ -82,7 +147,7 @@ export function getProviderEnvDefaultFields(providerId: string | null | undefine
     return [];
   }
 
-  return PROVIDER_ENV_FIELDS[providerId] ?? [];
+  return BUILT_IN_PROVIDER_ENV_FIELDS.get(providerId) ?? pluginProviderEnvFields.get(providerId) ?? [];
 }
 
 /**
@@ -160,19 +225,56 @@ export function resolveProviderEnvValue(
   return envValue || undefined;
 }
 
+/**
+ * Credential values of a provider by env key. A credential set is never mixed from two sources: as soon as the
+ * overriding map (service type or customer cloud account) carries one of the provider's fields, only its values count
+ * and missing ones stay missing instead of being completed from the platform's environment.
+ */
+export function resolveProviderCredentialValues(
+  providerId: string,
+  providerDefaults?: Record<string, string> | null,
+): Record<string, string> {
+  const fields = getProviderEnvDefaultFields(providerId);
+  const useOverride =
+    isStrictProviderDefaults(providerDefaults) || fields.some((field) => providerDefaults?.[field.envKey]?.trim());
+  const entries: Array<[string, string]> = [];
+
+  for (const field of fields) {
+    const value = (useOverride ? providerDefaults?.[field.envKey] : process.env[field.envKey])?.trim();
+
+    if (value) {
+      entries.push([field.envKey, value]);
+    }
+  }
+
+  return Object.fromEntries(entries);
+}
+
+/**
+ * Whether a complete credential set is available for the provider (service type, platform settings / environment or
+ * customer cloud account). Providers that declare no credential fields need none.
+ */
+export function hasCompleteProviderCredentials(
+  providerId: string,
+  providerDefaults?: Record<string, string> | null,
+): boolean {
+  return hasCompleteCredentialValues(providerId, resolveProviderCredentialValues(providerId, providerDefaults));
+}
+
+export function hasCompleteCredentialValues(providerId: string, values: Record<string, string>): boolean {
+  // Plugins that say nothing about their fields only ever needed the first one.
+  return getProviderEnvDefaultFields(providerId).every(
+    (field, index) => !(field.required ?? index === 0) || Boolean(values[field.envKey]?.trim()),
+  );
+}
+
 export function resolveProviderApiToken(
   providerId: string,
   providerDefaults?: Record<string, string> | null,
 ): string | undefined {
-  if (providerId === 'hetzner') {
-    return resolveProviderEnvValue('HETZNER_API_TOKEN', providerDefaults);
-  }
+  const [firstField] = getProviderEnvDefaultFields(providerId);
 
-  if (providerId === 'digital-ocean') {
-    return resolveProviderEnvValue('DIGITALOCEAN_API_TOKEN', providerDefaults);
-  }
-
-  return undefined;
+  return firstField ? resolveProviderCredentialValues(providerId, providerDefaults)[firstField.envKey] : undefined;
 }
 
 export function getProvisioningCredentials(
@@ -182,7 +284,7 @@ export function getProvisioningCredentials(
   const apiToken = resolveProviderApiToken(providerId, providerDefaults);
 
   if (isStrictProviderDefaults(providerDefaults)) {
-    if (!apiToken) {
+    if (!apiToken || !hasCompleteProviderCredentials(providerId, providerDefaults)) {
       throw new CustomerCloudCredentialsMissingError(providerId);
     }
 
@@ -193,7 +295,29 @@ export function getProvisioningCredentials(
     return { apiToken, strict: true, values };
   }
 
-  return apiToken ? { apiToken } : {};
+  const values = resolveProviderCredentialValues(providerId, providerDefaults);
+
+  // An incomplete set is passed on as it is: dropping it would silently switch to the platform's account.
+  return Object.keys(values).length > 0 ? { ...(apiToken ? { apiToken } : {}), values } : {};
+}
+
+/**
+ * Credential values a multi-field provider module must use for a call. Without passed values the platform's
+ * environment is used; strict credentials never fall back to it.
+ */
+export function requireProviderCredentialValues(
+  providerId: string,
+  credentials: ProvisioningCredentials | undefined,
+): Record<string, string> {
+  if (credentials?.values) {
+    return credentials.values;
+  }
+
+  if (credentials?.strict) {
+    throw new CustomerCloudCredentialsMissingError(providerId);
+  }
+
+  return resolveProviderCredentialValues(providerId);
 }
 
 export function maskProviderDefaultsForResponse(

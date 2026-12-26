@@ -33,6 +33,8 @@ export class PricingTotalsSummaryComponent {
   @Input() currency: string | null | undefined = null;
   /** Warning below the totals (e.g. an item has no price in the customer's currency). */
   @Input() unavailableHint: string | null = null;
+  /** Box layout: a line below the totals (e.g. what a shorter first period costs). */
+  @Input() note: string | null = null;
   @Input() layout: PricingTotalsSummaryLayout = 'box';
   /** Label of the total row instead of "Total"; in the card layout the title of the first card (e.g. "Due now"). */
   @Input() totalLabel: string | null = null;

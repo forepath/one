@@ -6,7 +6,10 @@ import { SubscriptionPeriodChargeService } from './subscription-period-charge.se
 describe('SubscriptionPeriodChargeService', () => {
   const openPositionsRepository = {
     create: jest.fn(),
+    findUnbilledPeriodCharges: jest.fn(),
+    extendUnbilled: jest.fn(),
   };
+  const chargePeriods = { nextChargeStart: jest.fn() };
   const subscriptionsRepository = {
     update: jest.fn(),
   };
@@ -24,10 +27,13 @@ describe('SubscriptionPeriodChargeService', () => {
     billingScheduleService,
     billingNotificationPublisher as never,
     meterBillingService as never,
+    chargePeriods as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
+    openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([]);
+    chargePeriods.nextChargeStart.mockResolvedValue(new Date('2025-01-01T00:00:00Z'));
   });
 
   it('records an open position and publishes period_charged', async () => {
@@ -77,6 +83,7 @@ describe('SubscriptionPeriodChargeService', () => {
       subscriptionId: 'sub-1',
       userId: 'user-1',
       description: 'Subscription 100',
+      billFrom: start,
       billUntil: end,
       skipIfNoBillableAmount: true,
       currency: 'USD',
@@ -85,6 +92,7 @@ describe('SubscriptionPeriodChargeService', () => {
       subscriptionId: 'sub-2',
       userId: 'user-1',
       description: 'Subscription 101',
+      billFrom: start,
       billUntil: end,
       skipIfNoBillableAmount: true,
     });
@@ -190,5 +198,59 @@ describe('SubscriptionPeriodChargeService', () => {
 
     expect(created.billUntil).toBeInstanceOf(Date);
     expect(created.billUntil.getUTCFullYear()).toBeGreaterThanOrEqual(2026);
+  });
+
+  describe('periods that wait for their invoice', () => {
+    const at = (day: string) => new Date(`${day}T10:00:00`);
+    const plan = {
+      billInAdvance: false,
+      billingIntervalType: BillingIntervalType.MONTH,
+      billingIntervalValue: 1,
+    } as never;
+    const subscription = { id: 'sub-1', userId: 'user-1', number: '100', nextBillingAt: at('2026-02-01') } as never;
+
+    beforeEach(() => {
+      chargePeriods.nextChargeStart.mockResolvedValue(at('2026-01-01'));
+      openPositionsRepository.findUnbilledPeriodCharges.mockResolvedValue([
+        { id: 'pos-1', billUntil: at('2026-01-01') },
+      ]);
+      subscriptionsRepository.update.mockResolvedValue({ id: 'sub-1', userId: 'user-1', number: '100' });
+      jest.useFakeTimers().setSystemTime(at('2026-02-02'));
+    });
+
+    afterEach(() => jest.useRealTimers());
+
+    it('share one position', async () => {
+      openPositionsRepository.extendUnbilled.mockResolvedValue(true);
+      await service.processDueBilling(subscription, plan);
+
+      expect(openPositionsRepository.extendUnbilled).toHaveBeenCalledWith('pos-1', at('2026-01-01'), at('2026-02-01'));
+      expect(openPositionsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('get their own position when the waiting one was invoiced in the meantime', async () => {
+      openPositionsRepository.extendUnbilled.mockResolvedValue(false);
+      await service.processDueBilling(subscription, plan);
+
+      expect(openPositionsRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ billFrom: at('2026-01-01'), billUntil: at('2026-02-01') }),
+      );
+    });
+
+    it('are not recorded twice when only the schedule was not advanced', async () => {
+      chargePeriods.nextChargeStart.mockResolvedValue(at('2026-02-01'));
+      await service.processDueBilling(subscription, plan);
+
+      expect(openPositionsRepository.create).not.toHaveBeenCalled();
+      expect(openPositionsRepository.extendUnbilled).not.toHaveBeenCalled();
+      expect(subscriptionsRepository.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('nothing happens before the due date', async () => {
+      jest.setSystemTime(at('2026-01-31'));
+      await service.processDueBilling(subscription, plan);
+
+      expect(subscriptionsRepository.update).not.toHaveBeenCalled();
+    });
   });
 });

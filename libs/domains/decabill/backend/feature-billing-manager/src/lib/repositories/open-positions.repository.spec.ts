@@ -7,6 +7,7 @@ describe('OpenPositionsRepository', () => {
   const mockGetMany = jest.fn();
   const mockGetCount = jest.fn();
   const mockGetOne = jest.fn();
+  const mockGetRawOne = jest.fn();
   const mockSetLock = jest.fn().mockReturnThis();
   const mockOrderBy = jest.fn().mockReturnThis();
   const mockTake = jest.fn().mockReturnThis();
@@ -35,6 +36,7 @@ describe('OpenPositionsRepository', () => {
     getMany: mockGetMany,
     getCount: mockGetCount,
     getOne: mockGetOne,
+    getRawOne: mockGetRawOne,
     update: mockUpdate,
   };
   const mockCreateQueryBuilder = jest.fn(() => createQueryBuilderReturn);
@@ -149,30 +151,107 @@ describe('OpenPositionsRepository', () => {
     });
   });
 
-  describe('hasUnbilledPeriodChargeForSubscription', () => {
-    it('returns true when an unbilled period charge exists', async () => {
-      mockGetCount.mockResolvedValue(1);
+  describe('period charges', () => {
+    const run = <T>(work: (repository: OpenPositionsRepository) => Promise<T>) =>
+      runWithTenantId('default', () => work(new OpenPositionsRepository(mockRepository as never)));
 
-      const repository = new OpenPositionsRepository(mockRepository as never);
-      const result = await runWithTenantId('default', () => repository.hasUnbilledPeriodChargeForSubscription('sub-1'));
+    it('findUnbilledPeriodCharges leaves corrections out', async () => {
+      mockGetMany.mockResolvedValue([
+        { id: 'charge', adjustmentNet: null },
+        { id: 'correction', adjustmentNet: '-1.00' },
+      ]);
 
-      expect(result).toBe(true);
-      expect(mockWhere).toHaveBeenCalledWith('pos.subscription_id = :subscriptionId', {
-        subscriptionId: 'sub-1',
-      });
-      expect(mockAndWhere).toHaveBeenCalledWith('pos.invoice_ref_id IS NULL');
-      expect(mockAndWhere).toHaveBeenCalledWith('pos.adjustment_net IS NULL');
-      expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'default' });
+      expect((await run((repository) => repository.findUnbilledPeriodCharges('sub-1'))).map(({ id }) => id)).toEqual([
+        'charge',
+      ]);
     });
 
-    it('returns false when only unbilled adjustment positions exist', async () => {
-      mockGetCount.mockResolvedValue(0);
+    it('findChargedUntil is the end of the latest charge', async () => {
+      const billUntil = new Date('2026-02-01');
 
-      const repository = new OpenPositionsRepository(mockRepository as never);
-      const result = await runWithTenantId('default', () => repository.hasUnbilledPeriodChargeForSubscription('sub-1'));
+      mockGetOne.mockResolvedValueOnce({ billUntil }).mockResolvedValueOnce(null);
 
-      expect(result).toBe(false);
+      expect(await run((repository) => repository.findChargedUntil('sub-1'))).toBe(billUntil);
+      expect(mockOrderBy).toHaveBeenCalledWith('pos.billUntil', 'DESC');
+      expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'default' });
+      expect(await run((repository) => repository.findChargedUntil('sub-1'))).toBeNull();
+    });
+
+    it('hasBilledPeriodCharge counts invoiced charges only', async () => {
+      mockGetCount.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
+
+      expect(await run((repository) => repository.hasBilledPeriodCharge('sub-1'))).toBe(true);
+      expect(mockAndWhere).toHaveBeenCalledWith('pos.invoice_ref_id IS NOT NULL');
       expect(mockAndWhere).toHaveBeenCalledWith('pos.adjustment_net IS NULL');
+      expect(await run((repository) => repository.hasBilledPeriodCharge('sub-1'))).toBe(false);
+    });
+  });
+
+  it('sumUnbilledCorrections adds up waiting corrections of the tenant', async () => {
+    mockGetRawOne.mockResolvedValueOnce({ net: '12.5000' }).mockResolvedValueOnce(undefined);
+
+    await runWithTenantId('default', async () => {
+      const repository = new OpenPositionsRepository(mockRepository as never);
+
+      expect(await repository.sumUnbilledCorrections('sub-1')).toBe(12.5);
+      expect(await repository.sumUnbilledCorrections('sub-1')).toBe(0);
+    });
+    expect(mockAndWhere).toHaveBeenCalledWith('pos.invoice_ref_id IS NULL');
+    expect(mockAndWhere).toHaveBeenCalledWith('pos.adjustment_net IS NOT NULL');
+    expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'default' });
+  });
+
+  describe('changes of unbilled charges', () => {
+    const update = {
+      set: jest.fn(),
+      where: jest.fn(),
+      andWhere: jest.fn(),
+      execute: jest.fn(),
+    };
+    const run = <T>(work: (repository: OpenPositionsRepository) => Promise<T>) =>
+      runWithTenantId('default', () => work(new OpenPositionsRepository(mockRepository as never)));
+    const until = new Date('2026-03-01');
+
+    beforeEach(() => {
+      update.set.mockReturnValue(update);
+      update.where.mockReturnValue(update);
+      update.andWhere.mockReturnValue(update);
+      mockUpdate.mockReturnValue(update as never);
+    });
+
+    it('extendUnbilled only extends the charge it has read, and never an invoiced one', async () => {
+      const from = new Date('2026-02-01');
+
+      update.execute.mockResolvedValueOnce({ affected: 1 }).mockResolvedValueOnce({ affected: 0 });
+
+      expect(await run((repository) => repository.extendUnbilled('pos-1', from, until))).toBe(true);
+      expect(update.set).toHaveBeenCalledWith({ billUntil: until });
+      expect(update.where).toHaveBeenCalledWith('id = :id AND bill_until = :from AND invoice_ref_id IS NULL', {
+        id: 'pos-1',
+        from,
+      });
+      expect(update.andWhere).toHaveBeenCalledWith(expect.stringContaining('tenant_id = :tenantId'), {
+        tenantId: 'default',
+      });
+      expect(await run((repository) => repository.extendUnbilled('pos-1', from, until))).toBe(false);
+    });
+
+    it('limitUnbilledPeriodCharges shortens open period charges only', async () => {
+      update.execute.mockResolvedValue({ affected: 2 });
+
+      expect(await run((repository) => repository.limitUnbilledPeriodCharges('sub-1', until))).toBe(2);
+      expect(update.andWhere).toHaveBeenCalledWith('invoice_ref_id IS NULL');
+      expect(update.andWhere).toHaveBeenCalledWith('adjustment_net IS NULL');
+      expect(update.andWhere).toHaveBeenCalledWith('bill_until > :billUntil', { billUntil: until });
+    });
+
+    it('markPeriodChargeBilled does not take over a charge of another invoice', async () => {
+      mockGetOne.mockResolvedValue({ id: 'pos-1' });
+
+      await run((repository) => repository.markPeriodChargeBilled('pos-1', 'ref-1', until));
+
+      expect(update.set).toHaveBeenCalledWith({ invoiceRefId: 'ref-1', billUntil: until });
+      expect(update.where).toHaveBeenCalledWith('id = :id AND invoice_ref_id IS NULL', { id: 'pos-1' });
     });
   });
 

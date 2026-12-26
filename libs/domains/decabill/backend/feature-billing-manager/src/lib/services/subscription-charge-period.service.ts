@@ -3,23 +3,40 @@ import { Injectable } from '@nestjs/common';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { InvoicesRepository } from '../repositories/invoices.repository';
+import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
-import { calculateProratedAmount } from '../utils/billing-proration.util';
+import { type ChargedPeriod, chargedPeriods, chargedUnits } from '../utils/billing-proration.util';
+import { subscriptionStartedAt } from '../utils/first-billing-period.util';
+import { earliestBillFrom } from '../utils/open-position-grouping.util';
 import { getEarliestProvisionedAt } from '../utils/provisioned-billing.util';
-
-import { BillingScheduleService } from './billing-schedule.service';
-import { subtractBillingInterval } from './invoicing-period.util';
 
 export interface SubscriptionChargePeriod {
   baseAmount: number;
-  /** Floor used for subscription base proration (often last invoice createdAt). */
+  /** Period prices the charge costs (1 for a whole period); add-ons of the same charge use it too. */
+  units: number;
+  /** The billing periods of the charge (one-time plans: none). */
+  periods: ChargedPeriod[];
   periodStart: Date;
   periodEnd: Date;
-  /**
-   * Floor for meter aggregation. Schedule-aligned when the arrear tick already rolled
-   * the subscription forward, so lagged invoice.createdAt does not drop collector samples.
-   */
-  meterPeriodStart: Date;
+}
+
+/** Time a charge covers: open positions know their start; without one it starts where the last charge ended. */
+export interface ChargeSpan {
+  from?: Date | null;
+  until: Date;
+}
+
+/** How a price change within the running period is settled (see {@link SubscriptionChargePeriodService.priceChange}). */
+export interface PriceChangeSettlement {
+  /** The running period is on an invoice already; otherwise its later charge uses the new price throughout. */
+  periodInvoiced: boolean;
+  /** Net correction before discounts: positive is charged, negative is credited. */
+  adjustmentNet: number;
+  /** Time the correction is about. */
+  from: Date;
+  until: Date;
+  /** The billing periods (or parts of them) in that time. */
+  periods: ChargedPeriod[];
 }
 
 @Injectable()
@@ -27,69 +44,47 @@ export class SubscriptionChargePeriodService {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
-    private readonly billingScheduleService: BillingScheduleService,
+    private readonly openPositionsRepository: OpenPositionsRepository,
   ) {}
 
+  /** Where the next charge of the subscription starts: the end of the last one, else the start of the subscription. */
+  async nextChargeStart(subscription: SubscriptionEntity): Promise<Date> {
+    return (
+      (await this.openPositionsRepository.findChargedUntil(subscription.id)) ??
+      subscriptionStartedAt(subscription) ??
+      subscription.currentPeriodStart ??
+      new Date()
+    );
+  }
+
+  /** Amount of the time `span` covers. Null when there is nothing to charge. */
   async resolveChargePeriod(
     subscription: SubscriptionEntity,
     plan: ServicePlanEntity,
     fullPeriodPrice: number,
-    billUntil: Date,
+    span: ChargeSpan,
     now: Date = new Date(),
   ): Promise<SubscriptionChargePeriod | null> {
     if (plan.billingIntervalType === BillingIntervalType.ONCE) {
       return await this.resolveOneTimeCharge(subscription, fullPeriodPrice, now);
     }
 
-    const subscriptionEndOrToday =
-      subscription.cancelEffectiveAt && subscription.cancelEffectiveAt < now ? subscription.cancelEffectiveAt : now;
-    let effectiveUntil = billUntil;
+    let from = span.from ?? (await this.nextChargeStart(subscription));
+    let until = span.until;
+    const startedAt = subscriptionStartedAt(subscription);
 
-    if (effectiveUntil > subscriptionEndOrToday) {
-      effectiveUntil = subscriptionEndOrToday;
+    // The schedule of a new subscription is calculated a moment before its row is created.
+    if (startedAt && from < startedAt) {
+      from = startedAt;
     }
 
-    const latestInvoice = await this.invoicesRepository.findLatestBySubscription(subscription.id);
-    // After an arrear billing tick the schedule is already rolled forward, so
-    // currentPeriodStart can sit at/after billUntil. Prefer last invoice / createdAt
-    // as the charge floor so the closed period remaining on the open position still bills.
-    const rolledForward = subscription.currentPeriodStart != null && subscription.currentPeriodStart >= billUntil;
-    const periodFloor = rolledForward
-      ? (latestInvoice?.createdAt ?? subscription.createdAt ?? now)
-      : (subscription.currentPeriodStart ?? subscription.createdAt ?? now);
-
-    if (effectiveUntil <= periodFloor) {
-      return null;
+    if (subscription.cancelEffectiveAt && subscription.cancelEffectiveAt < until) {
+      until = subscription.cancelEffectiveAt;
     }
 
-    let lastBillingAt: Date | undefined = latestInvoice?.createdAt;
-
-    if (!lastBillingAt) {
-      lastBillingAt = rolledForward
-        ? (subscription.createdAt ?? periodFloor)
-        : (subscription.currentPeriodStart ?? subscription.createdAt);
-    }
-
-    if (!lastBillingAt) {
-      const meterPeriodStart = this.resolveMeterPeriodStart({
-        subscription,
-        plan,
-        billUntil: effectiveUntil,
-        rolledForward,
-        fallbackStart: periodFloor,
-        hasPriorInvoice: false,
-      });
-
-      return {
-        baseAmount: fullPeriodPrice,
-        periodStart: periodFloor,
-        periodEnd: effectiveUntil,
-        meterPeriodStart,
-      };
-    }
-
-    if (lastBillingAt < periodFloor) {
-      lastBillingAt = periodFloor;
+    // Billed afterwards: only time that has passed.
+    if (plan.billInAdvance !== true && now < until) {
+      until = now;
     }
 
     if (subscription.withdrawnAt) {
@@ -100,94 +95,91 @@ export class SubscriptionChargePeriodService {
         return null;
       }
 
-      if (!lastBillingAt || lastBillingAt < provisionedFrom) {
-        lastBillingAt = provisionedFrom;
+      if (from < provisionedFrom) {
+        from = provisionedFrom;
       }
     }
 
-    if (effectiveUntil <= lastBillingAt) {
+    const periods = chargedPeriods(plan, subscription, from, until);
+
+    if (periods.length === 0) {
       return null;
     }
 
-    const baseAmount = calculateProratedAmount(
-      plan,
-      fullPeriodPrice,
-      lastBillingAt,
-      effectiveUntil,
-      this.billingScheduleService,
-    );
-    const meterPeriodStart = this.resolveMeterPeriodStart({
-      subscription,
-      plan,
-      billUntil: effectiveUntil,
-      rolledForward,
-      fallbackStart: lastBillingAt,
-      hasPriorInvoice: latestInvoice != null,
-    });
+    const units = periods.reduce((sum, period) => sum + period.units, 0);
+
+    return { baseAmount: fullPeriodPrice * units, units, periods, periodStart: from, periodEnd: until };
+  }
+
+  /**
+   * Correction for a price change at `at` within the running period.
+   *
+   * - Period not invoiced yet (always when billed afterwards): the period is later charged at the new price as a whole,
+   *   so the time used until now is corrected by the difference to the old price. This includes earlier periods that
+   *   still wait for their invoice, and works for any number of changes in one period.
+   * - Period already invoiced: only the rest of the period changes its price.
+   */
+  async priceChange(
+    subscription: SubscriptionEntity,
+    plan: ServicePlanEntity,
+    periodDeltaNet: number,
+    at: Date,
+  ): Promise<PriceChangeSettlement> {
+    const unbilled = await this.openPositionsRepository.findUnbilledPeriodCharges(subscription.id);
+    const periodInvoiced = plan.billInAdvance === true && unbilled.length === 0;
+
+    if (plan.billingIntervalType === BillingIntervalType.ONCE) {
+      // One-time plans are paid once at the price they were ordered for.
+      return { periodInvoiced, adjustmentNet: periodInvoiced ? 0 : -periodDeltaNet, from: at, until: at, periods: [] };
+    }
+
+    if (periodInvoiced) {
+      const until = subscription.currentPeriodEnd ?? at;
+
+      return {
+        periodInvoiced,
+        adjustmentNet: periodDeltaNet * chargedUnits(plan, subscription, at, until),
+        from: at,
+        until,
+        periods: chargedPeriods(plan, subscription, at, until),
+      };
+    }
+
+    const from = earliestBillFrom(unbilled) ?? (await this.nextChargeStart(subscription));
 
     return {
-      baseAmount,
-      periodStart: lastBillingAt,
-      periodEnd: effectiveUntil,
-      meterPeriodStart,
+      periodInvoiced,
+      // `|| 0`: a change at the very start of a period corrects nothing (not "-0").
+      adjustmentNet: -periodDeltaNet * chargedUnits(plan, subscription, from, at) || 0,
+      from,
+      until: at,
+      periods: chargedPeriods(plan, subscription, from, at),
     };
   }
 
   /**
-   * One-time plans: the full price, exactly once (no invoice for the subscription yet). A withdrawal before anything
-   * was provisioned charges nothing.
+   * One-time plans: the full price, exactly once (no invoice for the subscription yet). A withdrawal charges nothing:
+   * the whole price would be given back.
    */
   private async resolveOneTimeCharge(
     subscription: SubscriptionEntity,
     fullPeriodPrice: number,
     now: Date,
   ): Promise<SubscriptionChargePeriod | null> {
-    if (await this.invoicesRepository.findLatestBySubscription(subscription.id)) {
+    // An accumulated invoice names only one of its subscriptions: the invoiced position counts as well.
+    if (
+      (await this.openPositionsRepository.hasBilledPeriodCharge(subscription.id)) ||
+      (await this.invoicesRepository.findLatestBySubscription(subscription.id))
+    ) {
       return null;
     }
 
     if (subscription.withdrawnAt) {
-      const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
-
-      if (!getEarliestProvisionedAt(items)) {
-        return null;
-      }
+      return null;
     }
 
     const start = subscription.createdAt ?? now;
 
-    return { baseAmount: fullPeriodPrice, periodStart: start, periodEnd: now, meterPeriodStart: start };
-  }
-
-  private resolveMeterPeriodStart(params: {
-    subscription: SubscriptionEntity;
-    plan: ServicePlanEntity;
-    billUntil: Date;
-    rolledForward: boolean;
-    fallbackStart: Date;
-    hasPriorInvoice: boolean;
-  }): Date {
-    const createdAt = params.subscription.createdAt ?? params.fallbackStart;
-
-    if (params.rolledForward && params.hasPriorInvoice) {
-      const alignedStart = subtractBillingInterval(params.billUntil, params.plan);
-
-      return alignedStart.getTime() > createdAt.getTime() ? alignedStart : createdAt;
-    }
-
-    // Direct createInvoice / in-period charges: do not let a lagged invoice.createdAt
-    // push the meter floor past the open schedule period start.
-    const scheduleStart = params.subscription.currentPeriodStart;
-
-    if (
-      params.hasPriorInvoice &&
-      scheduleStart &&
-      scheduleStart.getTime() < params.billUntil.getTime() &&
-      scheduleStart.getTime() < params.fallbackStart.getTime()
-    ) {
-      return scheduleStart.getTime() > createdAt.getTime() ? scheduleStart : createdAt;
-    }
-
-    return params.fallbackStart;
+    return { baseAmount: fullPeriodPrice, units: 1, periods: [], periodStart: start, periodEnd: now };
   }
 }

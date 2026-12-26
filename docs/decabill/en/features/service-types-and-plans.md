@@ -31,7 +31,7 @@ A service type links a product name to one or more interchangeable provider ids 
 - Optional `configSchema` for admin UI and subscription validation
 - Dynamic metadata from `DYNAMIC_BILLING_PROVIDER_METADATA` plugins
 
-First-party Hetzner and DigitalOcean register as **contributor Nest modules** at startup (metadata + provisioning hooks) with `compatibilityGroup: host-cloud-init`. Additional providers can be registered via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` or full `DYNAMIC_BILLING_PROVIDER_MODULES` with optional `nestModule`).
+The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure register as **contributor Nest modules** at startup (metadata + provisioning hooks) with `compatibilityGroup: host-cloud-init`. Additional providers can be registered via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` or full `DYNAMIC_BILLING_PROVIDER_MODULES` with optional `nestModule`).
 
 ### Config Schema
 
@@ -52,12 +52,12 @@ Service types may set **`disallowStatutoryWithdrawal`** (admin checkbox in the b
 
 ### Provider defaults (platform credentials)
 
-Each service type can override **platform** environment variables used by the billing manager when calling Hetzner or DigitalOcean APIs (create/delete/start/stop servers, availability checks, admin server-type listing). This is separate from **Product defaults** on service plans (`providerConfigDefaults`), which configure values baked into customer VM script (including nested `hetznerApiToken` / `digitaloceanApiToken` for agent nested provisioning).
+Each service type can override **platform** environment variables used by the billing manager when calling the provider APIs (create/delete/start/stop servers, availability checks, admin server-type listing). This is separate from **Product defaults** on service plans (`providerConfigDefaults`), which configure values baked into customer VM script (including nested `hetznerApiToken` / `digitaloceanApiToken` for agent nested provisioning).
 
-| Layer             | Where configured                        | Examples                                      | Purpose                                                |
-| ----------------- | --------------------------------------- | --------------------------------------------- | ------------------------------------------------------ |
-| Provider defaults | Service type (`POST /service-types`)    | `HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN` | Decabill's own API calls to provision/manage servers   |
-| Product defaults  | Service plan (`providerConfigDefaults`) | `region`, `serverType`, nested VM tokens      | Config injected into customer instances via cloud-init |
+| Layer             | Where configured                        | Examples                                              | Purpose                                                |
+| ----------------- | --------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| Provider defaults | Service type (`POST /service-types`)    | `HETZNER_API_TOKEN`, `AWS_PROVISIONING_ACCESS_KEY_ID` | Decabill's own API calls to provision/manage servers   |
+| Product defaults  | Service plan (`providerConfigDefaults`) | `region`, `serverType`, nested VM tokens              | Config injected into customer instances via cloud-init |
 
 Admin UI: collapsed **Provider defaults** section on `/administration/service-types` (mirrors **Product defaults** on service plans). Leave fields blank to use global environment variables.
 
@@ -66,17 +66,17 @@ API behavior:
 - `GET /service-types/providers` includes `envDefaultFields` per provider (field metadata for the admin UI).
 - Write-only `providerDefaults` on create/update; responses expose `providerDefaultsConfigured` flags only (never raw secrets).
 - Overrides are stored encrypted at rest (AES-256-GCM via `ENCRYPTION_KEY`, same as other billing secrets).
-- Resolution: non-empty stored value wins; otherwise `process.env` fallback (backwards compatible).
+- Resolution: a complete stored set wins, otherwise the tenant settings and environment variables apply. Values of both levels are never mixed (relevant for AWS and Azure, which need several values). A provider without a complete set is not usable, see [Usable providers](./customer-provider-selection.md#usable-providers).
 
 `GET /service-types/providers/{providerId}/server-types?serviceTypeId={uuid}` uses that service type's credentials when validating server types against a custom token.
 
 ### Server Types
 
-`GET /service-types/providers/{providerId}/server-types` returns server types with id, name, specs (cores, memory, disk), `priceMonthly`, and `priceHourly`. Requires the provider API token in the billing manager environment.
+`GET /service-types/providers/{providerId}/server-types` returns server types with id, name, specs (cores, memory, disk), `priceMonthly`, and `priceHourly`. Requires the credentials of the provider. Vultr, Akamai (Linode), AWS and Azure offer different types and prices per region: pass `region` (also on `os-images`).
 
 ### Provider catalog currency
 
-Each provider module declares the currency of its catalog prices (`catalogCurrency`; Hetzner `EUR`, DigitalOcean `USD`, missing means EUR). Plans, subscriptions and every price derived from a catalog are EUR, so catalog prices in another currency are converted into EUR at **today's** exchange rate (latest ECB or manual rate of at most 14 days, see [Accounting](./accounting.md)) before anything uses them: plan base prices, customer prices per server type, orders, configuration changes, invoices of subscriptions without a stored base price and the [nightly recalculation](./automatic-price-recalculation.md). The server-type response then carries `currency: EUR`, and admins also see `providerCurrency`, `providerPriceMonthly` and `providerPriceHourly` (the original catalog prices).
+Each provider module declares the currency of its catalog prices (`catalogCurrency`; Hetzner and Azure `EUR`; DigitalOcean, Vultr, Akamai (Linode) and AWS `USD`; missing means EUR). Plans, subscriptions and every price derived from a catalog are EUR, so catalog prices in another currency are converted into EUR at **today's** exchange rate (latest ECB or manual rate of at most 14 days, see [Accounting](./accounting.md)) before anything uses them: plan base prices, customer prices per server type, orders, configuration changes, invoices of subscriptions without a stored base price and the [nightly recalculation](./automatic-price-recalculation.md). The server-type response then carries `currency: EUR`, and admins also see `providerCurrency`, `providerPriceMonthly` and `providerPriceHourly` (the original catalog prices).
 
 Without a rate a foreign catalog price is never used as EUR:
 
@@ -93,7 +93,7 @@ The ECB rates job runs as soon as an active service type uses a provider whose c
 
 ### OS Images
 
-`GET /service-types/providers/{providerId}/os-images` returns the operating system images of providers that support OS image selection (`supportsOsImageSelection`; Hetzner and DigitalOcean): canonical `id` (for example `ubuntu-26.04`), provider image reference, `label`, `architectures` and optional `regions`. Other providers return an empty list. Server types carry `architecture` (`x86`, `arm`) so only matching images are offered. See [Customer operating system selection](./customer-os-image-selection.md).
+`GET /service-types/providers/{providerId}/os-images` returns the operating system images of providers that support OS image selection (`supportsOsImageSelection`; all built-in providers): canonical `id` (for example `ubuntu-26.04`), provider image reference, `label`, `architectures` and optional `regions`. Other providers return an empty list. Server types carry `architecture` (`x86`, `arm`) so only matching images are offered. See [Customer operating system selection](./customer-os-image-selection.md).
 
 ## Service Plans
 
@@ -135,7 +135,7 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 - **Admin commercial migrate** on plan update, optional request field `migrateExistingSubscriptions` (not stored). When true **and** `basePrice`, `marginPercent`, `marginFixed`, or `taxCategory` actually change, a `plan-price-migrate.unit` job migrates eligible subscriptions with the same settlement, withdrawal restart, and consolidated price-change email as nightly recalc. Unchecked updates affect new orders only.
 - Base price, margin, and computed customer total
 - `providerConfigDefaults` merged with customer `requestedConfig` on order (empty for null-`serviceTypeId` plans)
-- For provisioning plans, customers choose from `provisioningOptions` (integrated `agenstra-controller`/`agenstra-manager`/`decabill-billing`, custom scripts, and/or `none` for a bare server without a provisioning process). The three stages—**providers** (Hetzner/DigitalOcean contributor modules), **integrated stacks** (controller/manager/billing contributor modules), and **addons** (Container Manager + catalog)—share the same contributor registration pattern; custom scripts remain admin jsonb templates. Admins configure these exclusively in the searchable **Customer-selectable options** list of the plan editor. **No provisioning (bare server)** creates the server without a preinstalled software stack and without a script; it only gets the SSH access baseline (see [Server Provisioning](./server-provisioning.md#bare-servers-no-provisioning)). **Product defaults** fields are scoped to the checked options only. New plans default to every available integrated stack present in the provider `service` enum (Agenstra Controller, Agenstra Manager, Decabill Billing and stacks from `DYNAMIC_INTEGRATED_STACK_MODULES`); the editor lists the integrated scripts of the stacks. Existing legacy plans are reconciled by migration `1772000000000_CloudInitAndPlanProvisioningConsolidated`. Integrated service ids were renamed from `controller`/`manager` to `agenstra-controller`/`agenstra-manager` by migration `1775500000000_RenameIntegratedProvisioningServiceIds` (runtime parsers still accept the legacy aliases).
+- For provisioning plans, customers choose from `provisioningOptions` (integrated `agenstra-controller`/`agenstra-manager`/`decabill-billing`, custom scripts, and/or `none` for a bare server without a provisioning process). The three stages—**providers** (contributor modules), **integrated stacks** (controller/manager/billing contributor modules), and **addons** (Container Manager + catalog)—share the same contributor registration pattern; custom scripts remain admin jsonb templates. Admins configure these exclusively in the searchable **Customer-selectable options** list of the plan editor. **No provisioning (bare server)** creates the server without a preinstalled software stack and without a script; it only gets the SSH access baseline (see [Server Provisioning](./server-provisioning.md#bare-servers-no-provisioning)). **Product defaults** fields are scoped to the checked options only. New plans default to every available integrated stack present in the provider `service` enum (Agenstra Controller, Agenstra Manager, Decabill Billing and stacks from `DYNAMIC_INTEGRATED_STACK_MODULES`); the editor lists the integrated scripts of the stacks. Existing legacy plans are reconciled by migration `1772000000000_CloudInitAndPlanProvisioningConsolidated`. Integrated service ids were renamed from `controller`/`manager` to `agenstra-controller`/`agenstra-manager` by migration `1775500000000_RenameIntegratedProvisioningServiceIds` (runtime parsers still accept the legacy aliases).
 - **Addons** are offered via `allowedAddonIds` / `mandatoryAddonIds` (see [Addons: Plan linkage](./addons.md#plan-linkage)). Ticking an addon or provisioning option in the plan editor also ticks its [child addons](./addons.md#child-addons); optional children can be unticked, mandatory ones stay locked. On save, mandatory children of allowed addons and of every provisioning option are added to `allowedAddonIds`. No addon is forced onto plans with integrated stacks anymore (Container Manager included); existing plans keep their stored lists. At order time, mandatory children are always added and implicitly allowed, even when the plan was saved before the child link existed.
 - `billing_day_of_month` for subscription period alignment
 - **Payment and delivery terms** (`paymentDueDays`, `deliveryTermsCode` / `deliveryTermsPlace` / `deliveryTermsText`): optional per-plan overrides of the `BILLING_DEFAULT_*` terms, applied to the plan's subscription invoices and frozen on issue. `ServicePlanResponse.effectiveDocumentTerms` and the public offering expose the resolved terms. See [Payment and delivery terms](./document-terms.md).
@@ -169,13 +169,19 @@ The console plan editor has a price currency select next to the base price and a
 
 When `allowCustomerLocationSelection` is true **and** the merged provider schema defines `region` or `location` as a string with a non-empty enum, customers may pass geography in `POST /subscriptions` `requestedConfig`. Setting the flag without a supported schema returns 400.
 
-For Hetzner and DigitalOcean, `region` and `location` are treated as aliases during merge and provisioning.
+`region` and `location` are treated as aliases during merge and provisioning.
 
 ### Customer Server Type Selection
 
 When `allowCustomerServerTypeSelection` is true **and** the effective provider schema has `basePriceFromField: 'serverType'`, admins configure `allowedServerTypes` and customers may pass `serverType` in `POST /subscriptions` `requestedConfig`. The value must be in `allowedServerTypes`; otherwise the request is rejected. When the flag is false, `serverType` is stripped from `requestedConfig` before merge.
 
 When customer server type selection is enabled, the resolved server type’s `priceMonthly` is snapshotted as `billingBasePrice` on subscription items for recurring billing and withdrawal refunds. Pricing preview follows the same rule: live catalog prices override `basePrice` only when selection is enabled. When selection is disabled, commercial pricing uses the plan’s stored `basePrice` even if `providerConfigDefaults` still contains a provisioning `serverType`.
+
+Plans with `autoRecalculatePriceDaily` price the exact provider, region and server type instead, as stored by the nightly run. See [Prices per provider, region and server type](./automatic-price-recalculation.md#prices-per-provider-region-and-server-type).
+
+### Provider settings of a plan
+
+Besides region and server type, plans on AWS and Azure can set `diskSizeGb` (system disk in GB, default 32, part of the price), AWS also `subnetId` and `securityGroupId`, Azure `networkSecurityGroupId`. The IDs refer to the platform account and are dropped for orders in a customer cloud account. See [Server provisioning](./server-provisioning.md#supported-providers).
 
 ### Customer Operating System Selection
 
@@ -238,7 +244,7 @@ The **Providers** page has two tabs:
 
 ### DNS zones in plans
 
-A platform zone that allows customer subdomains can be offered in plans from the DNS tab (per plan with label mode `generated`, `custom` or `custom_or_generated`). Services of such a plan get subdomains of the zone once the [DNS Manager](./dns-manager.md) add-on is active on them; offer the add-on in the plan's addon lists as usual. Platform-wide provider credentials (Hetzner, DigitalOcean, DNS providers) are set under **Administration → Settings → Providers**; service types can still override the Hetzner and DigitalOcean tokens (see [Provider defaults](#provider-defaults-platform-credentials)).
+A platform zone that allows customer subdomains can be offered in plans from the DNS tab (per plan with label mode `generated`, `custom` or `custom_or_generated`). Services of such a plan get subdomains of the zone once the [DNS Manager](./dns-manager.md) add-on is active on them; offer the add-on in the plan's addon lists as usual. Platform-wide provider credentials (cloud and DNS providers) are set under **Administration → Settings → Providers**; service types can still override the cloud provider credentials (see [Provider defaults](#provider-defaults-platform-credentials)).
 
 ## Architecture
 
@@ -249,6 +255,7 @@ flowchart LR
     API --> Registry[ProviderRegistryService]
     Registry --> Hetzner[Hetzner API]
     Registry --> DO[DigitalOcean API]
+    Registry --> Clouds["Vultr, Linode, AWS and Azure APIs"]
     Registry --> Plugins[Dynamic Metadata Plugins]
     API --> DB[(PostgreSQL)]
     DB --> ST[Service Types]

@@ -14,7 +14,7 @@ This application provides:
 
 - **HTTP REST API** - Full CRUD operations for client management and proxied agent operations
 - **WebSocket Gateway** - Real-time bidirectional event forwarding to remote agent-manager services
-- **Server Provisioning** - Automated cloud server provisioning (Hetzner Cloud, DigitalOcean) with Docker and agent-manager deployment
+- **Server Provisioning** - Automated cloud server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) with Docker and agent-manager deployment
 - **Per-Client Permissions** - Fine-grained access control with user roles per client (admin/user)
 - **Secure Authentication** - OIDC, SAML 2.0, built-in users (JWT) or static API key
 - **Database Support** - PostgreSQL with TypeORM for data persistence
@@ -244,8 +244,12 @@ See the [library documentation](../../libs/domains/agenstra/backend/feature-agen
 
 **Server Provisioning:**
 
-- `HETZNER_API_TOKEN` - Hetzner Cloud API token (for server provisioning)
+- `HETZNER_API_TOKEN` - Hetzner API token (for server provisioning)
 - `DIGITALOCEAN_API_TOKEN` - DigitalOcean API token (for server provisioning)
+- `VULTR_API_KEY` - Vultr API key (for server provisioning)
+- `LINODE_API_TOKEN` - Akamai (Linode) API token (for server provisioning)
+- `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS access key (for server provisioning)
+- `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - Azure app registration and subscription (for server provisioning)
 - `ENCRYPTION_KEY` - Encryption key for sensitive data
 
 **Workspace deployments:**

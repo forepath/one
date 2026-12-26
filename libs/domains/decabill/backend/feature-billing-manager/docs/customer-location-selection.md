@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Some products are provisioned in a specific geography (Hetzner `location`, DigitalOcean `region`). Plan defaults live in `providerConfigDefaults`. This feature lets admins opt in to **customer-selectable** geography on the order flow when the provider schema defines a bounded list (`enum`) for `region` or `location`.
+Some products are provisioned in a specific geography (Hetzner `location`, all other built-in providers `region`). Plan defaults live in `providerConfigDefaults`. This feature lets admins opt in to **customer-selectable** geography on the order flow when the provider schema defines a bounded list (`enum`) for `region` or `location`.
 
 ## Service plan field
 
@@ -18,7 +18,7 @@ Some products are provisioned in a specific geography (Hetzner `location`, Digit
 
 1. If **`allowCustomerLocationSelection` is false**, `region` and `location` are removed from `requestedConfig` before merging with `providerConfigDefaults`.
 2. If **true**, client-supplied `region` / `location` are merged like other keys.
-3. For **`hetzner` and `digital-ocean`**, the effective geography string is resolved from **`region` or `location`** (aliases), then **both keys are set** to that value so validation and downstream code stay consistent.
+3. The effective geography string is resolved from **`region` or `location`** (aliases), then **both keys are set** to that value so validation and downstream code stay consistent.
 4. **`validateConfigSchema`** enforces property types and, when `enum` is present on a property, that the value is allowed.
 
 ## Backorder retry

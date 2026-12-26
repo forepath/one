@@ -414,7 +414,9 @@ Automatische Bereitstellung von Cloud-Servern per Cloud-init, wenn Tarife Infras
 
 **Wichtigste Funktionen**:
 
-- Integrierte Provider Hetzner Cloud und DigitalOcean
+- Eingebaute Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure
+- Nur Provider mit vollständigen Zugangsdaten werden angeboten
+- Preise je Provider, Region und Servertyp bei Tarifen mit täglicher Neuberechnung
 - Docker-Stack mit PostgreSQL, Backend-API und Frontend-Console hinter Nginx
 - TLS über Let's Encrypt mit dem DNS-A-Eintrag in der Hostnamen-Zone des Mandanten
 - Scheduler für Updates von Abonnementpositionen per SSH
@@ -425,7 +427,7 @@ Betriebssystem-Image je bereitgestelltem Server, ermittelt bei der Bestellung.
 
 **Wichtigste Funktionen**:
 
-- Providerneutrale Image-IDs (`ubuntu-26.04`) mit Live-Katalogen der Provider (Hetzner, DigitalOcean; `getOsImages` für Plugins)
+- Providerneutrale Image-IDs (`ubuntu-26.04`) mit Live-Katalogen der Provider (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure; `getOsImages` für Plugins)
 - Standard-Image im Tarif, optionale Kundenwahl aus erlaubten Images (`allowCustomerOsImageSelection`, `allowedOsImages`)
 - `compatibleOsImages` an Skripten, Add-ons und integrierten Stacks (IDs, Globs, Versionsvergleiche); inkompatible Bestellungen werden abgelehnt
 - Image nach der Bestellung fest; Add-ons bei Konfigurationsänderungen berücksichtigen es; Webhook `service_plan.allowed_os_images_changed`
@@ -510,7 +512,7 @@ Standarddiagramme eines Services im Abschnitt Monitoring des Tabs Details.
 
 **Wichtigste Funktionen**:
 
-- Provider-Hook `getServerMetrics` mit einem Standardsatz für Hetzner Cloud und DigitalOcean
+- Provider-Hook `getServerMetrics` mit einem Standardsatz für die eingebauten Provider
 - Add-on-Diagramme aus Modul-Add-ons (`getMetrics`) und aus Metrikskripten per SSH
 - Zeiträume 1 Stunde, 24 Stunden, 7 Tage und 30 Tage; Werte standardmäßig 30 Tage aufbewahrt
 

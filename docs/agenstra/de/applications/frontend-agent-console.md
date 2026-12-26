@@ -30,7 +30,7 @@ Die Anwendung bietet:
 - **Container-Isolation** Auswahl der Isolationsstufe beim Anlegen von Umgebungen, Isolations-Badges und eine Aktion zum erneuten Prüfen des Hosts ([Container-Isolationsstufen](../features/container-isolation.md))
 - **Atlassian-Import** Admin-Oberfläche für Atlassian-Site-Verbindungen und Jira-/Confluence-Importkonfigurationen ([Atlassian-Import](../features/atlassian-import.md))
 - **Agentenautonomie** Legen Sie pro Workspace fest, welche Agenten autonom arbeiten dürfen
-- **Server-Bereitstellung** Cloud-Server (Hetzner, DigitalOcean) automatisiert bereitstellen
+- **Server-Bereitstellung** Cloud-Server (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) automatisiert bereitstellen
 - **Audit** Audit-Ansichten für Administratoren (`/audit`)
 - **State Management** NgRx für ein vorhersagbares State Management
 - **Authentifizierung** Je nach Konfiguration der Bereitstellung OIDC, SAML, integrierte Benutzer (JWT) oder API-Schlüssel über `@forepath/identity/frontend`

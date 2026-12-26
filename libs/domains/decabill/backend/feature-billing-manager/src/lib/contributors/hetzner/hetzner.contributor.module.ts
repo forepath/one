@@ -61,7 +61,7 @@ export class HetznerContributorModule implements OnModuleInit {
           apiToken: requireProviderApiToken(options?.credentials),
         }),
       getLocations: (providerDefaults) => this.catalogService.getLocations(providerDefaults),
-      getServerTypes: (providerDefaults) => this.catalogService.getServerTypes(providerDefaults),
+      getServerTypes: (providerDefaults, options) => this.catalogService.getServerTypes(providerDefaults, options),
       getOsImages: (providerDefaults) => this.catalogService.getOsImages(providerDefaults),
       verifyCredentials: (credentials) => this.catalogService.verifyCredentials(credentials),
       catalogCurrency: HETZNER_CATALOG_CURRENCY,

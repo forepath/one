@@ -10,6 +10,8 @@ export class ConfigChangeEligibilityDto {
   hasPendingChange!: boolean;
   /** Effective cloud provider for this subscription (configSnapshot, then service-type primary). */
   provider?: string;
+  /** Region of the server; server type prices can depend on it. */
+  region?: string;
   currentServerType?: string;
   /** Canonical OS image of the server (e.g. ubuntu-26.04); add-ons are only offered when compatible with it. */
   currentOsImage?: string;
@@ -49,6 +51,8 @@ export class ConfigChangeAmountsDto {
    * negative is credited back to the customer.
    */
   immediateAdjustmentNet!: number;
+  /** The running period is on an invoice already (only plans billed in advance). */
+  periodInvoiced!: boolean;
   /** Share of the current billing period still unconsumed, in [0, 1]. */
   remainingPeriodRatio!: number;
 }

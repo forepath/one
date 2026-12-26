@@ -62,6 +62,10 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
    * Without: single pinned provider when the service type has multiple providers.
    */
   allowedProviders!: string[];
+  /** Providers of the plan the platform can deploy to right now (complete credentials). */
+  orderableProviders!: string[];
+  /** False when no provider of the plan has credentials and it cannot run in a customer's cloud account. */
+  isOrderable!: boolean;
   taxCategory!: TaxCategory;
   /** Admins only: articles handed out with the plan (per period, once, or as lending). */
   inventoryArticles?: Array<{ articleId: string; quantity: number; mode?: ServicePlanArticleMode }>;

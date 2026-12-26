@@ -1,0 +1,105 @@
+import { gzipSync } from 'node:zlib';
+
+import { CloudProviderError } from '@forepath/shared/backend/util-cloud-providers';
+
+import { ProvisioningProviderFactory } from '../provisioning-provider.factory';
+
+import { CLOUD_SERVER_PROVIDERS, CloudServerProvider } from './cloud-server.provider';
+import { HetznerProvider } from './hetzner.provider';
+import { buildAgentManagerUserData } from './provisioning-user-data';
+
+const AWS_KEYS = ['AWS_PROVISIONING_ACCESS_KEY_ID', 'AWS_PROVISIONING_SECRET_ACCESS_KEY'];
+
+describe('CloudServerProvider', () => {
+  const saved = { ...process.env };
+  const client = {
+    createServer: jest.fn(),
+    getServer: jest.fn(),
+    deleteServer: jest.fn(),
+    listServerTypes: jest.fn(),
+  };
+  const createClient = jest.fn((..._args: unknown[]) => client);
+  const aws = CLOUD_SERVER_PROVIDERS.find(({ type }) => type === 'aws')!;
+  // Only the test of the time limit runs into it: on a busy machine even a few steps take longer than a short limit.
+  const provider = (readyMs = 60_000) =>
+    new CloudServerProvider(aws, {} as never, { createClient: createClient as never, pollMs: 1, readyMs });
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    createClient.mockReturnValue(client);
+    AWS_KEYS.forEach((key) => (process.env[key] = `value-${key}`));
+  });
+
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+
+  it('is offered only with a complete credential set', async () => {
+    const factory = new ProvisioningProviderFactory();
+
+    delete process.env['HETZNER_API_TOKEN'];
+    factory.registerProvider(provider());
+    factory.registerProvider(new HetznerProvider({} as never));
+
+    expect(factory.getConfiguredProviders().map((entry) => entry.getType())).toEqual(['aws']);
+    delete process.env['AWS_PROVISIONING_SECRET_ACCESS_KEY'];
+    expect(factory.getConfiguredProviders()).toEqual([]);
+    expect(factory.isProviderConfigured('aws')).toBe(false);
+    // Existing servers stay manageable once credentials are back.
+    expect(factory.hasProvider('aws')).toBe(true);
+    await expect(provider().getServerTypes()).rejects.toThrow('credentials are not configured');
+    expect(createClient).not.toHaveBeenCalled();
+  });
+
+  it('waits for the address and returns the manager endpoint', async () => {
+    client.createServer.mockResolvedValue({ serverId: 'srv-1' });
+    client.getServer
+      .mockResolvedValueOnce({ serverId: 'srv-1', name: 'n', status: 'initializing', publicIp: '' })
+      .mockResolvedValue({
+        serverId: 'srv-1',
+        name: 'n',
+        status: 'running',
+        publicIp: '192.0.2.4',
+        region: 'eu-west-1',
+      });
+
+    const result = await provider().provisionServer({
+      name: 'n',
+      serverType: 't3.small',
+      location: 'eu-west-1',
+      userData: Buffer.from('echo configured').toString('base64'),
+    });
+
+    expect(result).toMatchObject({ endpoint: 'https://192.0.2.4:3000', metadata: { region: 'eu-west-1' } });
+    expect(client.createServer).toHaveBeenCalledWith(
+      expect.objectContaining({ region: 'eu-west-1', userData: expect.stringContaining('echo configured') }),
+    );
+    expect(client.deleteServer).not.toHaveBeenCalled();
+  });
+
+  it('removes a server that never becomes ready', async () => {
+    client.createServer.mockResolvedValue({ serverId: 'srv-1' });
+    client.getServer.mockResolvedValue({ serverId: 'srv-1', name: 'n', status: 'starting', publicIp: '' });
+    client.deleteServer.mockResolvedValue(undefined);
+
+    await expect(
+      provider(20).provisionServer({ name: 'n', serverType: 't3.small', userData: 'ZWNobw==' }),
+    ).rejects.toThrow('did not become ready');
+    expect(client.deleteServer).toHaveBeenCalledWith('srv-1');
+  });
+
+  it('reports provider errors without internals', async () => {
+    client.listServerTypes.mockRejectedValue(new CloudProviderError('forbidden', 'AWS refused the request'));
+
+    await expect(provider().getServerTypes({ location: 'eu-west-1' })).rejects.toThrow(
+      'Failed to fetch server types: AWS refused the request',
+    );
+    expect(client.listServerTypes).toHaveBeenCalledWith({ region: 'eu-west-1' });
+  });
+
+  it('keeps the compressed bootstrap script within the AWS user data limit', () => {
+    const script = buildAgentManagerUserData('echo agenstra-additional-user-data');
+
+    expect(gzipSync(script).length).toBeLessThan(16 * 1024 - 6 * 1024);
+  });
+});

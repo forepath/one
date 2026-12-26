@@ -6,7 +6,7 @@ Bestellen Sie Tarife, verwalten Sie den Lebenszyklus von Abonnements und stellen
 
 ## Übersicht
 
-Abonnements verknüpfen einen Benutzer mit einem Tarif. Tarife verweisen in der Regel auf einen Servicetyp, der eine Bereitstellung bei Hetzner oder DigitalOcean enthalten kann. Tarife können auch `serviceTypeId: null` verwenden (nur Abrechnung, keine Bereitstellung). Jedes Abonnement kann eine oder mehrere Abonnementpositionen haben, die bereitgestellte, ausstehende oder sofort aktive (nicht bereitgestellte) Instanzen darstellen.
+Abonnements verknüpfen einen Benutzer mit einem Tarif. Tarife verweisen in der Regel auf einen Servicetyp, der eine Bereitstellung bei einem Cloud-Provider enthalten kann. Tarife können auch `serviceTypeId: null` verwenden (nur Abrechnung, keine Bereitstellung). Jedes Abonnement kann eine oder mehrere Abonnementpositionen haben, die bereitgestellte, ausstehende oder sofort aktive (nicht bereitgestellte) Instanzen darstellen.
 
 Der Bestellablauf setzt ein vollständiges [Kundenprofil](./customer-profiles.md) voraus, bevor `POST /subscriptions` angenommen wird.
 
@@ -86,7 +86,7 @@ Ein Abonnement rechnet in der **Rechnungswährung** ab, die der Kunde zum Bestel
 
 Bei anderen Währungen wird die Bestellung wie die Preisvorschau für Kunden bepreist, und die Preisgrundlage wird an der Abonnementposition eingefroren (`billingCurrencyPricing` in der Positionskonfiguration, zusammen mit dem EUR-Basispreis des Servertyps `billingBasePrice`):
 
-- **Tarif**: der explizite Preis des Tarifs in der Währung, wenn der Tarif keinen eigenen Servertyp-Preis hat, andernfalls der EUR-Periodenpreis (Basis + Margen; Providerkosten von Hetzner in EUR bzw. DigitalOcean in USD werden zuerst in EUR umgerechnet) × EZB-Kurs des Bestelltags. Spätere Rechnungen verwenden den eingefrorenen Kurs, sodass tägliche Wechselkursschwankungen den Preis nie ändern.
+- **Tarif**: der explizite Preis des Tarifs in der Währung, wenn der Tarif keinen eigenen Servertyp-Preis hat, andernfalls der EUR-Periodenpreis (Basis + Margen; Providerkosten in USD werden zuerst in EUR umgerechnet) × EZB-Kurs des Bestelltags. Spätere Rechnungen verwenden den eingefrorenen Kurs, sodass tägliche Wechselkursschwankungen den Preis nie ändern.
 - **Add-ons**: der explizite Add-on-Preis oder der EUR-Preis zum Kurs des Bestelltags, je Add-on eingefroren in `unit_price_snapshot` mit `currency`. Später hinzugefügte Add-ons (Konfigurationsänderung) verwenden die eingefrorene Grundlage des Abonnements: den expliziten Add-on-Preis, sonst den EUR-Preis × eingefrorenen Kurs des Abonnements. Ein Abonnement, das nur über explizite Preise bepreist ist (kein eingefrorener Kurs), erhält beim Absenden den Tageskurs für die Änderung eingefroren (`requestedPayload.addonCurrencyRate`), sodass Vorschau und Provisioning immer übereinstimmen.
 - **Zähler**: Stückpreise in der Währung zum Abrechnungszeitpunkt (expliziter Preis des Zählers oder seiner Überschreibungszeile, sonst der EUR-Stückpreis zum Tageskurs), gerundet auf die kleinste Einheit der Währung plus zwei Stellen.
 
@@ -177,11 +177,11 @@ Migriert eine [automatische Preisneuberechnung](./automatic-price-recalculation.
 
 Erfolgt der Widerruf nach der Bereitstellung und innerhalb der gesetzlichen Frist:
 
-1. Die ungenutzte Zeit von `withdrawnAt` bis `currentPeriodEnd` wird anteilig nach derselben Logik wie bei der Rechnungserstellung berechnet.
+1. Erstattet wird der ungenutzte Anteil dessen, was der aktuelle Zeitraum kostet: `withdrawnAt` bis `currentPeriodEnd` im Verhältnis zum ganzen Zeitraum (ein [erster Zeitraum](./advance-billing-and-yearly-interval.md#erster-zeitraum) kostet nur seine Tage), einschließlich Add-ons und abzüglich der Rabattaktionen dieser Rechnung. Bei nachträglicher Abrechnung gibt es keine Erstattung: Für die ungenutzte Zeit wurde nichts bezahlt.
 2. Eine **Teilgutschrift** wird als PDF erzeugt und per E-Mail versendet.
 3. **Bezahlte** Rechnungen: Erstattung über Stripe (oder den konfigurierten Zahlungsanbieter) in Höhe des gutgeschriebenen Bruttobetrags, begrenzt auf den gezahlten Betrag.
 4. **Unbezahlte** ausgestellte/überfällige Rechnungen: `balance_due` wird reduziert; der Zahlungsanbieter wird nicht aufgerufen.
-5. Widerruf **vor der Bereitstellung**: keine Teilerstattung; keine offene Position (keine Abrechnung).
+5. Widerruf **vor der Bereitstellung**: Es wird nichts berechnet. Ein im Voraus in Rechnung gestellter Preis wird vollständig erstattet, auch bei einmaligen Tarifen. Einmalige Tarife werden auch nach der Bereitstellung (innerhalb der gesetzlichen Frist) vollständig erstattet: Sie haben keine ungenutzte Zeit.
 6. Widerruf **nach der Bereitstellung**: Die offene Position rechnet nur von `provisionedAt` bis `withdrawnAt` ab; die ungenutzte Periode wird gegebenenfalls erstattet.
 
 Die Widerrufsrichtlinie wird beim Lesen von Tarifen als `withdrawalPolicy` (`periodDays`, `allowedAfterProvisioning`, `provisionedRefundPolicy`) für die Offenlegung im Checkout bereitgestellt.

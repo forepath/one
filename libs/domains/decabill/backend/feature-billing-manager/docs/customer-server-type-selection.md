@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provisioning plans (Hetzner, DigitalOcean) use `basePriceFromField: 'serverType'` in the provider registry. Plan defaults live in `providerConfigDefaults.serverType` and `basePrice` is derived from that type’s `priceMonthly`. This feature lets admins opt in to **customer-selectable** server types on the order flow when the effective provider schema uses server-type-based pricing.
+Provisioning plans (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) use `basePriceFromField: 'serverType'` in the provider registry. Plan defaults live in `providerConfigDefaults.serverType` and `basePrice` is derived from that type’s `priceMonthly`. This feature lets admins opt in to **customer-selectable** server types on the order flow when the effective provider schema uses server-type-based pricing.
 
 ## Service plan fields
 

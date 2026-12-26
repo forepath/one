@@ -493,4 +493,88 @@ describe('MeterService', () => {
       expect(meter).not.toHaveProperty('prices');
     });
   });
+
+  describe.each([
+    ['plan', 'PlanMeter', servicePlanMetersRepository, 'PlanAndMeter', 'service_plan'],
+    ['add-on', 'AddonMeter', addonMetersRepository, 'AddonAndMeter', 'addon'],
+    ['service type', 'ServiceTypeMeter', serviceTypeMetersRepository, 'ServiceTypeAndMeter', 'service_type'],
+  ] as const)('meter of a %s', (_name, method, links, key, event) => {
+    const api = service as any;
+    const repository = links as any;
+    const link = { id: 'link-1', meterId: 'meter-1', unitPriceNet: '0.5', includedUsage: '10', meter: catalogMeter };
+
+    beforeEach(() => {
+      metersRepository.findByIdOrThrow.mockResolvedValue(catalogMeter);
+      repository[`findBy${key}`].mockResolvedValue(null);
+      repository[`findBy${key}OrThrow`].mockResolvedValue(link);
+      repository.create.mockImplementation(async (row: object) => ({ id: 'link-1', ...row }));
+      repository.update.mockImplementation(async (_id: string, patch: object) => ({ ...link, ...patch }));
+    });
+
+    it('uses the catalog price unless it has its own, also a price of 0', async () => {
+      await expect(api[`attach${method}`]('owner', 'meter-1')).resolves.toMatchObject({
+        effectiveUnitPriceNet: 0.01,
+        effectiveIncludedUsage: 100,
+      });
+      await expect(api[`attach${method}`]('owner', 'meter-1', 0, 0)).resolves.toMatchObject({
+        effectiveUnitPriceNet: 0,
+        effectiveIncludedUsage: 0,
+      });
+      expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
+        `${event}.meter_attached`,
+        expect.objectContaining({ meterId: 'meter-1', unitPriceNet: 0, includedUsage: 0 }),
+      );
+    });
+
+    it('is attached once, and only while the meter is active', async () => {
+      repository[`findBy${key}`].mockResolvedValue(link);
+      await expect(api[`attach${method}`]('owner', 'meter-1')).rejects.toThrow('already attached');
+      metersRepository.findByIdOrThrow.mockResolvedValue({ ...catalogMeter, isActive: false });
+      await expect(api[`attach${method}`]('owner', 'meter-1')).rejects.toThrow('inactive');
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
+    it('changes only what was sent; null goes back to the catalog', async () => {
+      await expect(api[`update${method}`]('owner', 'meter-1', undefined, 5)).resolves.toMatchObject({
+        effectiveUnitPriceNet: 0.5,
+        effectiveIncludedUsage: 5,
+      });
+      await expect(api[`update${method}`]('owner', 'meter-1', null)).resolves.toMatchObject({
+        effectiveUnitPriceNet: 0.01,
+        effectiveIncludedUsage: 10,
+      });
+    });
+
+    it('is detached unless it is required', async () => {
+      await api[`detach${method}`]('owner', 'meter-1');
+      expect(repository[`deleteBy${key}`]).toHaveBeenCalledWith('owner', 'meter-1');
+      repository[`deleteBy${key}`].mockClear();
+      repository[`findBy${key}OrThrow`].mockResolvedValue({ ...link, required: true });
+      await expect(api[`detach${method}`]('owner', 'meter-1')).rejects.toThrow('Required meters');
+      expect(repository[`deleteBy${key}`]).not.toHaveBeenCalled();
+    });
+  });
+
+  it('prices in other currencies need an own price, each currency once', async () => {
+    const catalogPrices = {
+      validatePrice: jest.fn((_target: string, currency: string, amount: number) => ({ currency, amount })),
+      replaceAll: jest.fn(),
+      deleteForTarget: jest.fn(),
+      listForTargets: jest.fn(async () => new Map([['link-1', [{ currency: 'USD', amount: 2 }]]])),
+    };
+    const priced = Object.assign(Object.create(MeterService.prototype), service, { catalogPrices }) as MeterService;
+    const usd = { currency: 'USD', amount: 2 };
+
+    metersRepository.findByIdOrThrow.mockResolvedValue(catalogMeter);
+    servicePlanMetersRepository.findByPlanAndMeter.mockResolvedValue(null);
+    servicePlanMetersRepository.create.mockImplementation(async (row: object) => ({ id: 'link-1', ...row }));
+    await expect(priced.attachPlanMeter('plan-1', 'meter-1', null, null, [usd])).rejects.toThrow('own unit price');
+    await expect(priced.attachPlanMeter('plan-1', 'meter-1', 1, null, [usd, usd])).rejects.toThrow('more than once');
+    expect(servicePlanMetersRepository.create).not.toHaveBeenCalled();
+    await expect(priced.attachPlanMeter('plan-1', 'meter-1', 1, null, [usd])).resolves.toMatchObject({ prices: [usd] });
+    expect(catalogPrices.replaceAll).toHaveBeenCalledWith(expect.any(String), 'link-1', [usd]);
+    // Without an own price the row has no prices of its own.
+    await priced.attachPlanMeter('plan-1', 'meter-1');
+    expect(catalogPrices.deleteForTarget).toHaveBeenCalledWith(expect.any(String), 'link-1');
+  });
 });

@@ -6,7 +6,7 @@ Order service plans, manage subscription lifecycle, and provision cloud infrastr
 
 ## Overview
 
-Subscriptions link a user to a service plan. Plans usually reference a service type that may include Hetzner or DigitalOcean provisioning. Plans may also use `serviceTypeId: null` (billing-only, no deployment). Each subscription can have one or more subscription items representing provisioned, pending, or immediately active (non-provisioned) instances.
+Subscriptions link a user to a service plan. Plans usually reference a service type that may include provisioning at a cloud provider. Plans may also use `serviceTypeId: null` (billing-only, no deployment). Each subscription can have one or more subscription items representing provisioned, pending, or immediately active (non-provisioned) instances.
 
 The order flow requires a complete [Customer Profile](./customer-profiles.md) before `POST /subscriptions` is accepted.
 
@@ -86,7 +86,7 @@ A subscription bills in the customer's **billing currency** at order time (`Cust
 
 For other currencies the order is priced like the customer price preview and the pricing basis is frozen on the subscription item (`billingCurrencyPricing` in the item config, together with the EUR server type base `billingBasePrice`):
 
-- **Plan**: the plan's explicit price in the currency when the plan has no server type price of its own, otherwise the EUR period price (base + margins, Hetzner EUR / DigitalOcean USD provider costs converted to EUR first) × the ECB rate of the order day. Later bills use the frozen rate, so daily FX noise never changes the price.
+- **Plan**: the plan's explicit price in the currency when the plan has no server type price of its own, otherwise the EUR period price (base + margins, provider costs in USD converted to EUR first) × the ECB rate of the order day. Later bills use the frozen rate, so daily FX noise never changes the price.
 - **Addons**: the explicit addon price or the EUR price at the order day's rate, frozen per addon in `unit_price_snapshot` with `currency`. Addons added later (configuration change) use the subscription's frozen basis: the explicit addon price, else the EUR price × the frozen rate of the subscription; a subscription priced only by explicit prices (no frozen rate) gets today's rate frozen on the change at submit (`requestedPayload.addonCurrencyRate`), so preview and provisioning always agree.
 - **Meters**: unit prices in the currency at billing time (explicit price of the meter or of its override row, else the EUR unit price at today's rate), rounded to the currency's minor units plus two.
 
@@ -177,11 +177,11 @@ After an [automatic price recalculation](./automatic-price-recalculation.md) mig
 
 When withdrawal occurs after provisioning and within the statutory window:
 
-1. Unused time from `withdrawnAt` to `currentPeriodEnd` is prorated using the same logic as invoice creation.
+1. The refund is the unused share of what the current period costs: `withdrawnAt` to `currentPeriodEnd` of the whole period (a [first period](./advance-billing-and-yearly-interval.md#first-period) costs its days only), including add-ons and less the promotions of that invoice. Plans billed afterwards have no refund: nothing was paid for the unused time.
 2. A **partial credit note** PDF is generated and emailed.
 3. **Paid** invoices: Stripe refund (or configured processor) for the credited gross amount, capped by amount paid.
 4. **Unpaid** issued/overdue invoices: `balance_due` is reduced; no payment processor call.
-5. **Unprovisioned** withdrawal: no partial refund; no open position (no billing).
+5. **Unprovisioned** withdrawal: nothing is charged. A price that was invoiced in advance is given back in full, also for one-time plans. One-time plans are also given back in full after the provisioning (within the statutory window): they have no unused time.
 6. **Provisioned** withdrawal: open position bills only from `provisionedAt` to `withdrawnAt`; unused period refunded when applicable.
 
 Withdrawal policy is exposed on service plan reads as `withdrawalPolicy` (`periodDays`, `allowedAfterProvisioning`, `provisionedRefundPolicy`) for checkout disclosure.

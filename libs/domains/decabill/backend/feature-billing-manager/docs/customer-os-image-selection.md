@@ -4,7 +4,7 @@ Library-level notes for Decabill billing manager. Product docs: [customer-os-ima
 
 ## Purpose
 
-Provisioned servers (Hetzner, DigitalOcean) used to be created from a fixed Ubuntu image. Each order now resolves an **operating system image** server-side: plan defaults preselect it, admins may opt in to **customer-selectable** images, and scripts, addons and integrated stacks declare which images they work on. The image is chosen once at order time and cannot be changed afterwards.
+Provisioned servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) used to be created from a fixed Ubuntu image. Each order now resolves an **operating system image** server-side: plan defaults preselect it, admins may opt in to **customer-selectable** images, and scripts, addons and integrated stacks declare which images they work on. The image is chosen once at order time and cannot be changed afterwards.
 
 ## Canonical image ids
 
@@ -85,8 +85,8 @@ The image cannot be changed after the order. `GET /subscriptions/:id/config-chan
 ## Catalog, caching and fallback
 
 - `GET /service-types/providers/:providerId/os-images?serviceTypeId=` (scope `catalog:read`) returns `OsImageDto[]` (`id`, `providerImage`, `distribution`, `version`, `label`, `architectures`, optional `regions`, `deprecated`). Deprecated images are filtered out; providers without OS image support return `[]`. `serviceTypeId` resolves the provider credentials of that service type.
-- `GET /service-types/providers` exposes `supportsOsImageSelection` (true for Hetzner and DigitalOcean); `ServerTypeDto.architecture` (`x86` | `arm`) is used to filter images per server type.
-- Hetzner reads `GET /v1/images?type=system`, DigitalOcean `GET /v2/images?type=distribution`. Catalogs are cached in Valkey per provider (`<prefix>:provider-os-images:<provider>`), TTL **`PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS`** (default 86400). The key carries no credential scope: only public system / distribution images are listed, which are the same for every account (no token or token derivative is stored or hashed). A fallback caused by rejected credentials (401/403) is never cached, so one service type's bad token cannot affect others.
+- `GET /service-types/providers` exposes `supportsOsImageSelection` (true for all built-in providers); `ServerTypeDto.architecture` (`x86` | `arm`) is used to filter images per server type.
+- Hetzner reads `GET /v1/images?type=system`, DigitalOcean `GET /v2/images?type=distribution`, Vultr its `/os` list and Akamai (Linode) its public images. AWS and Azure offer a fixed list of Ubuntu and Debian versions whose image reference is resolved per region when the server is created. Catalogs are cached in Valkey per provider (`<prefix>:provider-os-images:<provider>`), TTL **`PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS`** (default 86400). The key carries no credential scope: only public system / distribution images are listed, which are the same for every account (no token or token derivative is stored or hashed). A fallback caused by rejected credentials (401/403) is never cached, so one service type's bad token cannot affect others.
 - When the provider API fails, a static catalog of Ubuntu 22.04 / 24.04 / 26.04 is used and cached for only 5 minutes.
 - Dynamic providers opt in with the metadata flag `supportsOsImageSelection: true` and the optional module hook `getOsImages(providerDefaults)`; without both, the provider offers no OS selection (fail closed).
 

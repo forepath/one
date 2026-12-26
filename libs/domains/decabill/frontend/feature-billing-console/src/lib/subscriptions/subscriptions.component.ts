@@ -229,6 +229,11 @@ import {
   type OrderOsImageResolution,
 } from '../plan-order-configurator/order-os-image.util';
 import {
+  offeredRegions,
+  selectableOrderProviders,
+  serverTypesDependOnRegion,
+} from '../plan-order-configurator/order-provider.util';
+import {
   buildOrderAuthProviderConfig,
   createDefaultOidcOrderConfig,
   createDefaultSamlOrderConfig,
@@ -243,6 +248,7 @@ import {
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import {
   buildPricingTotalsSummary,
+  formatPricingCurrencyAmount,
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
@@ -899,6 +905,7 @@ export class SubscriptionsComponent implements OnInit {
   });
   readonly servicePlansLoading$ = this.servicePlansFacade.getServicePlansLoading$();
   readonly providerDetails$ = this.serviceTypesFacade.getProviderDetails$();
+  private readonly providerDetails = toSignal(this.providerDetails$, { initialValue: [] as ProviderDetail[] });
   readonly serviceTypes = toSignal(this.serviceTypesFacade.getServiceTypes$(), {
     initialValue: [] as ServiceTypeResponse[],
   });
@@ -1062,6 +1069,9 @@ export class SubscriptionsComponent implements OnInit {
   /** Canonical schema key for geography when customer may choose (region or location). */
   orderGeographyFieldKey: 'region' | 'location' | null = null;
   orderLocationOptions: string[] = [];
+  /** Regions of the plan, before those the provider account does not offer are left out. */
+  private orderAllLocationOptions: string[] = [];
+  private orderLocationsRequestId = 0;
   orderProvisioningLocation = '';
   orderLocationCatalog: ProviderLocationCatalog = new Map();
   orderProvisioningProvider = '';
@@ -1114,7 +1124,8 @@ export class SubscriptionsComponent implements OnInit {
   /** Plans matching the search (name, description, highlights), in catalog order. */
   readonly orderPlanCatalogPlans = computed(() => {
     const terms = this.orderPlanSearch().trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const plans = this.servicePlans();
+    // Plans nobody can deploy right now (no provider credentials) are not offered.
+    const plans = this.servicePlans().filter((plan) => plan.isOrderable !== false);
 
     if (terms.length === 0) {
       return plans;
@@ -1754,6 +1765,20 @@ export class SubscriptionsComponent implements OnInit {
     return (
       this.orderPricingPreview()?.priceUnavailable === true || this.getCurrentOrderPlan()?.priceUnavailable === true
     );
+  }
+
+  /** A first period up to the next billing date is charged by the day: what it costs. */
+  orderFirstPeriodNote(): string | null {
+    const pricing = this.orderPricingPreview();
+    const first = pricing?.firstPeriod;
+
+    if (!first || pricing.priceUnavailable) {
+      return null;
+    }
+
+    const amount = formatPricingCurrencyAmount(first.totalGross, this.orderCurrency());
+
+    return $localize`:@@featureSubscriptions-firstPeriodNote:The first period until ${this.formatDate(first.endsAt)}:date: is charged by the day (${first.days}:days: of ${first.fullDays}:fullDays: days): ${amount}:amount:`;
   }
 
   orderPricingLeadingRows(): PricingTotalsLeadingRow[] {
@@ -2589,7 +2614,31 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   onOrderLocationChange(): void {
+    const plan = this.getCurrentOrderPlan();
+    const chosen = this.orderProvisioningServerType;
+
+    // Server types and prices of the new region; the price follows once they are loaded.
+    if (
+      plan?.allowCustomerServerTypeSelection === true &&
+      normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0 &&
+      this.orderServerTypeRegion(plan)
+    ) {
+      this.syncOrderServerTypeState(chosen);
+
+      return;
+    }
+
     this.syncOrderPricingPreview();
+  }
+
+  /** Region the order's server types are loaded for; undefined when they do not depend on it. */
+  private orderServerTypeRegion(plan: ServicePlanResponse): string | undefined {
+    const providerId = this.resolveOrderProviderId(plan, this.serviceTypes());
+    const provider = this.providerDetails().find((entry) => entry.id === providerId);
+
+    return plan.allowCustomerLocationSelection && serverTypesDependOnRegion(plan, provider)
+      ? this.orderProvisioningLocation.trim() || undefined
+      : undefined;
   }
 
   onOrderProviderChange(): void {
@@ -2598,8 +2647,8 @@ export class SubscriptionsComponent implements OnInit {
       plan?.allowCustomerServerTypeSelection === true &&
       normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0;
 
-    this.syncOrderServerTypeState();
     this.syncOrderProvisioningLocationState();
+    this.syncOrderServerTypeState();
 
     // When server types reload for the new provider, pricing refreshes after that catalog loads.
     if (!willReloadServerTypes) {
@@ -2614,7 +2663,7 @@ export class SubscriptionsComponent implements OnInit {
       return [];
     }
 
-    return this.resolvePlanAllowedProvidersForOrder(plan, this.serviceTypes());
+    return this.selectableProvidersForOrder(plan, this.serviceTypes());
   }
 
   orderHasProviderSelection(): boolean {
@@ -2701,10 +2750,13 @@ export class SubscriptionsComponent implements OnInit {
     }
 
     if (this.orderHasConfigurationStep()) {
-      steps.push({ id: 'configuration', label: 'Configuration' });
+      steps.push({
+        id: 'configuration',
+        label: $localize`:@@featureSubscriptions-orderStepConfiguration:Configuration`,
+      });
     }
 
-    steps.push({ id: 'summary', label: 'Summary' });
+    steps.push({ id: 'summary', label: $localize`:@@featureSubscriptions-orderStepSummary:Summary` });
 
     return steps;
   }
@@ -3520,6 +3572,19 @@ export class SubscriptionsComponent implements OnInit {
   onOrderCloudAccountChange(): void {
     const account = this.orderCloudAccountOptions().find((choice) => choice.id === this.orderCloudAccountId);
 
+    // Without the account, its provider may have no platform credentials.
+    if (
+      !account &&
+      this.orderProvisioningProvider &&
+      this.orderHasProviderSelection() &&
+      !this.orderProviderOptions().includes(this.orderProvisioningProvider)
+    ) {
+      this.orderProvisioningProvider = this.orderProviderOptions()[0];
+      this.onOrderProviderChange();
+
+      return;
+    }
+
     // The account decides the provider: switch the provider selection along.
     if (account && this.orderHasProviderSelection() && account.providerId !== this.orderProvisioningProvider) {
       this.orderProvisioningProvider = account.providerId;
@@ -3528,6 +3593,7 @@ export class SubscriptionsComponent implements OnInit {
       return;
     }
 
+    this.applyOrderRegions();
     this.syncOrderPricingPreview();
   }
 
@@ -3593,7 +3659,7 @@ export class SubscriptionsComponent implements OnInit {
       return;
     }
 
-    const allowed = this.resolvePlanAllowedProvidersForOrder(plan, this.serviceTypes());
+    const allowed = this.selectableProvidersForOrder(plan, this.serviceTypes());
 
     if (allowed.length === 0) {
       this.orderProvisioningProvider = '';
@@ -3620,6 +3686,22 @@ export class SubscriptionsComponent implements OnInit {
     const primary = serviceType.provider?.trim();
 
     return primary ? [primary] : [];
+  }
+
+  /** Providers the order can use: with platform credentials, or the one of the chosen own cloud account. */
+  private selectableProvidersForOrder(
+    plan: ServicePlanResponse,
+    serviceTypes: ServiceTypeResponse[] | null | undefined,
+  ): string[] {
+    const allowed = this.resolvePlanAllowedProvidersForOrder(plan, serviceTypes);
+
+    if (plan.allowCustomerProviderSelection !== true) {
+      return allowed;
+    }
+
+    const account = this.orderCloudAccountChoices().find((choice) => choice.id === this.orderCloudAccountId);
+
+    return selectableOrderProviders(plan, allowed, account?.providerId);
   }
 
   /** Mirrors backend resolvePlanAllowedProviders for order UI. */
@@ -3653,7 +3735,7 @@ export class SubscriptionsComponent implements OnInit {
     plan: ServicePlanResponse,
     serviceTypes: ServiceTypeResponse[] | null | undefined,
   ): string | null {
-    const allowed = this.resolvePlanAllowedProvidersForOrder(plan, serviceTypes);
+    const allowed = this.selectableProvidersForOrder(plan, serviceTypes);
 
     if (plan.allowCustomerProviderSelection === true && allowed.length > 0) {
       const chosen = this.orderProvisioningProvider.trim();
@@ -3784,8 +3866,28 @@ export class SubscriptionsComponent implements OnInit {
     return formatBillingProviderLocationLabel(slug, this.orderLocationCatalog);
   }
 
+  /** Offers the regions of the platform's provider account; every region for the customer's own cloud account. */
+  private applyOrderRegions(): void {
+    this.orderLocationOptions = this.orderCloudAccountId
+      ? this.orderAllLocationOptions
+      : offeredRegions(this.orderAllLocationOptions, this.orderLocationCatalog.keys());
+
+    if (
+      this.orderLocationOptions.length === 0 ||
+      this.orderLocationOptions.includes(this.orderProvisioningLocation.trim())
+    ) {
+      return;
+    }
+
+    this.orderProvisioningLocation = this.orderLocationOptions[0];
+    this.onOrderLocationChange();
+  }
+
   private syncOrderProvisioningLocationState(): void {
+    const requestId = ++this.orderLocationsRequestId;
+
     this.orderGeographyFieldKey = null;
+    this.orderAllLocationOptions = [];
     this.orderLocationOptions = [];
     this.orderProvisioningLocation = '';
     this.orderLocationCatalog = new Map();
@@ -3809,6 +3911,7 @@ export class SubscriptionsComponent implements OnInit {
         if (!resolved) return;
 
         this.orderGeographyFieldKey = resolved.field;
+        this.orderAllLocationOptions = resolved.options;
         this.orderLocationOptions = resolved.options;
         const defaults = plan.providerConfigDefaults ?? {};
         const fromPlanStr = this.resolvePlanDefaultGeography(defaults, providerId, resolved.field);
@@ -3824,17 +3927,26 @@ export class SubscriptionsComponent implements OnInit {
         if (providerId) {
           this.serviceTypesService.getProviderLocations(providerId, plan.serviceTypeId ?? undefined).subscribe({
             next: (locations) => {
+              if (requestId !== this.orderLocationsRequestId) {
+                return;
+              }
+
               this.orderLocationCatalog = providerLocationCatalogFromList(locations);
+              this.applyOrderRegions();
+              this.cdr.markForCheck();
             },
             error: () => {
-              this.orderLocationCatalog = new Map();
+              if (requestId === this.orderLocationsRequestId) {
+                this.orderLocationCatalog = new Map();
+              }
             },
           });
         }
       });
   }
 
-  private syncOrderServerTypeState(): void {
+  /** `keepServerType`: stays selected when still offered. */
+  private syncOrderServerTypeState(keepServerType?: string): void {
     const requestId = ++this.orderServerTypesRequestId;
 
     this.syncOrderOsImageCatalog();
@@ -3869,7 +3981,12 @@ export class SubscriptionsComponent implements OnInit {
         const allowed = new Set(normalizeAllowedServerTypeIds(plan.allowedServerTypes));
 
         this.serviceTypesService
-          .getProviderServerTypes(providerId, plan.serviceTypeId ?? undefined, plan.id)
+          .getProviderServerTypes(
+            providerId,
+            plan.serviceTypeId ?? undefined,
+            plan.id,
+            this.orderServerTypeRegion(plan),
+          )
           .subscribe({
             next: (types) => {
               if (requestId !== this.orderServerTypesRequestId) {
@@ -3880,7 +3997,7 @@ export class SubscriptionsComponent implements OnInit {
               const defaults = plan.providerConfigDefaults ?? {};
               const fromPlanStr = this.resolvePlanDefaultServerType(defaults, providerId);
               const options = this.orderServerTypeOptions.map((st) => st.id);
-              const prefilled = this.cartPrefillString('serverType');
+              const prefilled = keepServerType?.trim() || this.cartPrefillString('serverType');
 
               this.orderProvisioningServerType =
                 prefilled && options.includes(prefilled)
@@ -4171,7 +4288,12 @@ export class SubscriptionsComponent implements OnInit {
         this.configChangeServerType = eligibility.currentServerType?.trim() ?? '';
         this.configChangeSelectedAddonIds = new Set(eligibility.activeAddonIds);
         this.loadConfigChangeAddons(sub.planId, eligibility.provider);
-        this.loadConfigChangeServerTypes(sub.planId, eligibility.allowedServerTypes, eligibility.provider);
+        this.loadConfigChangeServerTypes(
+          sub.planId,
+          eligibility.allowedServerTypes,
+          eligibility.provider,
+          eligibility.region,
+        );
         this.cdr.detectChanges();
       });
 
@@ -4245,6 +4367,7 @@ export class SubscriptionsComponent implements OnInit {
     planId: string,
     allowedServerTypes: string[],
     eligibilityProvider?: string | null,
+    region?: string | null,
   ): void {
     const requestId = ++this.configChangeServerTypesRequestId;
 
@@ -4287,7 +4410,7 @@ export class SubscriptionsComponent implements OnInit {
 
         const allowed = new Set(allowedServerTypes);
 
-        this.serviceTypesService.getProviderServerTypes(providerId, serviceType.id, planId).subscribe({
+        this.serviceTypesService.getProviderServerTypes(providerId, serviceType.id, planId, region).subscribe({
           next: (types) => {
             if (requestId !== this.configChangeServerTypesRequestId) {
               return;

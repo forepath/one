@@ -140,4 +140,28 @@ describe('UsageRecordsRepository', () => {
     expect(mockSkip).toHaveBeenCalledWith(50);
     expect(result).toEqual({ items: [{ id: 'usage-1' }], total: 42 });
   });
+
+  it('findMeteredForSubscription narrows to one attachment of a meter', async () => {
+    const queries = { ...createQueryBuilderReturn, getMany: jest.fn(async () => []) };
+    const repository = new UsageRecordsRepository({ createQueryBuilder: () => queries } as never);
+
+    await runWithTenantId('default', () =>
+      repository.findMeteredForSubscription('sub-1', { meterId: 'm-1', attachmentType: 'addon', addonId: 'addon-1' }),
+    );
+    expect(mockAndWhere).toHaveBeenCalledWith('usage.meter_id = :meterId', { meterId: 'm-1' });
+    expect(mockAndWhere).toHaveBeenCalledWith('usage.attachment_type = :attachmentType', { attachmentType: 'addon' });
+    expect(mockAndWhere).toHaveBeenCalledWith('usage.addon_id = :addonId', { addonId: 'addon-1' });
+  });
+
+  it('an entry of another subscription is not found', async () => {
+    mockGetOne.mockResolvedValue(null);
+
+    const repository = new UsageRecordsRepository({ createQueryBuilder: () => createQueryBuilderReturn } as never);
+
+    await expect(
+      runWithTenantId('default', () => repository.findByIdForSubscriptionOrThrow('sub-1', 'entry-1')),
+    ).rejects.toThrow('not found');
+    expect(mockWhere).toHaveBeenCalledWith('usage.subscription_id = :subscriptionId', { subscriptionId: 'sub-1' });
+    expect(mockAndWhere).toHaveBeenCalledWith('usage.id = :entryId', { entryId: 'entry-1' });
+  });
 });

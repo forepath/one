@@ -124,7 +124,7 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 - `ClientAgentProxyService` - Proxy für HTTP-Requests
 - `ClientsGateway` - WebSocket-Namespace `socket/clients`
 - `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets`
-- `ProvisioningService` - Server-Bereitstellung (Hetzner, DigitalOcean)
+- `ProvisioningService` - Server-Bereitstellung (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 - Entities für Deployment-Verbindungen, -Workflows und -Läufe (`deployment_connections`, `deployment_workflows`, `deployment_runs`) sowie die CI/CD-Deployment-Provider
 
 **Implementierung**: Bibliothek des Backend Agent Controllers
@@ -266,8 +266,9 @@ graph TB
 
 ### Cloud-Provider
 
-- **Hetzner Cloud** Provider für die Server-Bereitstellung
+- **Hetzner** Provider für die Server-Bereitstellung
 - **DigitalOcean** Provider für die Server-Bereitstellung
+- **Vultr**, **Akamai (Linode)**, **AWS**, **Azure** Provider für die Server-Bereitstellung
 
 ## Kommunikation zwischen Komponenten
 

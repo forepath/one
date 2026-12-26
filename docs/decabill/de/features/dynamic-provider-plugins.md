@@ -35,11 +35,11 @@ Capability-Flags der Provider-Metadaten (alle **im Zweifel abgelehnt**: fehlen s
 
 Optionale Metadaten für austauschbare Provider an einem Servicetyp:
 
-| Feld                 | Bedeutung                                                                                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `compatibilityGroup` | Gemeinsame Gruppen-ID (z. B. `host-cloud-init` für die eingebauten Provider Hetzner und DigitalOcean). Fehlt sie oder ist sie leer, ist der Provider nur mit sich selbst kompatibel. |
+| Feld                 | Bedeutung                                                                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatibilityGroup` | Gemeinsame Gruppen-ID (z. B. `host-cloud-init` für die eingebauten Provider). Fehlt sie oder ist sie leer, ist der Provider nur mit sich selbst kompatibel. |
 
-Siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md), [Add-ons](./addons.md) und [Konfigurationsänderung von Abonnements](./subscription-config-change.md). Betreiber, die dynamische Provider ausliefern, müssen die Flags für den Servertypwechsel explizit setzen; die eingebauten Provider Hetzner und DigitalOcean registrieren bereits beide.
+Siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md), [Add-ons](./addons.md) und [Konfigurationsänderung von Abonnements](./subscription-config-change.md). Betreiber, die dynamische Provider ausliefern, müssen die Flags für den Servertypwechsel explizit setzen; die eingebauten Provider registrieren sie bereits.
 
 ### Betriebssystem-Images
 
@@ -66,7 +66,7 @@ Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen si
 ### Deklarierte Zähler und Erfassung
 
 - Metadaten-Pakete (`DYNAMIC_BILLING_PROVIDER_METADATA`) und Addon-Module können `meters` (einschließlich optionalem `collectionIntervalMs`) für den Katalogabgleich deklarieren.
-- **Provider-Module** zur Laufzeit (`DYNAMIC_BILLING_PROVIDER_MODULES` sowie die eigenen Contributor-Module für Hetzner und DigitalOcean) implementieren `collectMeters(ctx)` und können ebenfalls `meters` deklarieren (bei der Ermittlung der Intervalle hat die Laufzeitangabe für denselben Schlüssel Vorrang vor den Metadaten). Module mit `provision` werden über den `ProvisioningDispatchService` geleitet.
+- **Provider-Module** zur Laufzeit (`DYNAMIC_BILLING_PROVIDER_MODULES` sowie die Contributor-Module der eingebauten Provider) implementieren `collectMeters(ctx)` und können ebenfalls `meters` deklarieren (bei der Ermittlung der Intervalle hat die Laufzeitangabe für denselben Schlüssel Vorrang vor den Metadaten). Module mit `provision` werden über den `ProvisioningDispatchService` geleitet.
 - Addon-Module können optional `collectMeters` für Zähler mit `collectionIntervalMs` implementieren.
 - Zum BullMQ-Job meter-collect siehe [Nutzungszähler](./usage-meters.md).
 
@@ -83,9 +83,9 @@ Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen si
 
 **Code-Pakete** für Addons, integrierte Stacks, Skripte und **Provider** können außerdem eine Nest-`@Module`-Klasse als **`nestModule`** exportieren, dazu **`contributorKey`** (oder einen Umgebungsalias wie `acme-ops=@pkg`). API und Worker laden diese Klassen **vor** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`), sodass sich Controller und `@WebSocketGateway()`-Provider wie eigener Code registrieren.
 
-Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean) und **integrierten Stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) sind Contributor-Nest-Module. Provider registrieren Metadaten und Laufzeit-Hooks in `onModuleInit`; Stacks registrieren `IntegratedStackModule` mit **`buildUserData`**. `ProvisioningDispatchService` und `ScriptDispatchService` lösen registrierte Module zur Laufzeit über ID bzw. Schlüssel auf; fehlende Hooks führen zur Ablehnung. Pakete der Betreiber in `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` können auf dieselbe Weise vollständige Produkte ausliefern (`createProvider` mit Hooks, optional `nestModule`).
+Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) und **integrierten Stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) sind Contributor-Nest-Module. Provider registrieren Metadaten und Laufzeit-Hooks in `onModuleInit`; Stacks registrieren `IntegratedStackModule` mit **`buildUserData`**. `ProvisioningDispatchService` und `ScriptDispatchService` lösen registrierte Module zur Laufzeit über ID bzw. Schlüssel auf; fehlende Hooks führen zur Ablehnung. Pakete der Betreiber in `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` können auf dieselbe Weise vollständige Produkte ausliefern (`createProvider` mit Hooks, optional `nestModule`).
 
-**Hooks für Sperren.** Provider-Module können `suspendServer(serverId, credentials)` implementieren, das einen JSON-serialisierbaren `ProviderSuspensionState` ohne Secrets zurückgibt (bei Servern `{ wasRunning, previousStatus }`), sowie `unsuspendServer(serverId, state, credentials)`, das diesen Zustand wiederherstellt. Beide sind erforderlich: Provider ohne diese Hooks erhalten reine Decabill-Sperren (Kundenaktionen werden blockiert, beim Provider ändert sich nichts). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` aus `@forepath/decabill/backend` erzeugt das Paar aus Ausschalten und Wiederherstellen, das die eingebauten Module für Hetzner und DigitalOcean verwenden. Siehe [Servicedetails](./service-details.md#sperrung).
+**Hooks für Sperren.** Provider-Module können `suspendServer(serverId, credentials)` implementieren, das einen JSON-serialisierbaren `ProviderSuspensionState` ohne Secrets zurückgibt (bei Servern `{ wasRunning, previousStatus }`), sowie `unsuspendServer(serverId, state, credentials)`, das diesen Zustand wiederherstellt. Beide sind erforderlich: Provider ohne diese Hooks erhalten reine Decabill-Sperren (Kundenaktionen werden blockiert, beim Provider ändert sich nichts). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` aus `@forepath/decabill/backend` erzeugt das Paar aus Ausschalten und Wiederherstellen, das die Module der eingebauten Provider verwenden. Siehe [Servicedetails](./service-details.md#sperrung).
 
 **Erlaubnisliste für Pfade, im Zweifel abgelehnt** (normalisiert, ohne führenden Schrägstrich). Akzeptiert werden nur diese Präfixe, wobei `{sourceKey}` dem Slug des Contributor-Schlüssels entspricht:
 
@@ -308,7 +308,7 @@ Das optionale `providerMetadata.meters` (und dasselbe Feld in `ProviderDetail`) 
 
 Über `DYNAMIC_ADDON_MODULES` registrierte Addon-Module können `meters` auf dieselbe Weise deklarieren; diese werden als `source=module`, `required=true` mit `billing_addon_meters` abgeglichen.
 
-Die eingebauten Provider Hetzner und DigitalOcean registrieren sich statisch, wenn API-Tokens vorhanden sind. Sie setzen `supportsAddons`, `supportsServerTypeUpgrade` und `supportsServerTypeDowngrade` auf `true`.
+Die eingebauten Provider (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) registrieren sich immer; nutzbar sind sie, sobald vollständige Zugangsdaten vorliegen (siehe [Nutzbare Provider](./customer-provider-selection.md#nutzbare-provider)). Sie setzen `supportsAddons`, `supportsServerTypeUpgrade` und `supportsServerTypeDowngrade` auf `true` (Vultr unterstützt keine Verkleinerung).
 
 Dynamische Metadaten-Pakete, die `changeServerType` im laufenden Betrieb implementieren (oder kapseln), müssen die passenden Flags für Upgrade/Downgrade exportieren. Bleiben beide ungesetzt, bleibt der Servertypwechsel während der Laufzeit bei Berechtigungsprüfung, Vorschau und Übermittlung deaktiviert, selbst wenn andere Provider-APIs funktionieren.
 

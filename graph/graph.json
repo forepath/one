@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T15:09:19.165Z",
+  "generatedAt": "2026-12-25T19:35:26.121Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -966,6 +966,27 @@
         "domain": "decabill",
         "context": "backend",
         "featureGroup": "feature"
+      }
+    },
+    {
+      "id": "project:shared-backend-util-cloud-providers",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-cloud-providers",
+        "root": "libs/domains/shared/backend/util-cloud-providers",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
       }
     },
     {
@@ -2634,6 +2655,30 @@
         ],
         "type": "tool",
         "targets": []
+      }
+    },
+    {
+      "id": "package:@aws-sdk/client-cloudwatch",
+      "type": "package",
+      "attrs": {
+        "name": "@aws-sdk/client-cloudwatch",
+        "version": "3.1173.0"
+      }
+    },
+    {
+      "id": "package:@aws-sdk/client-ec2",
+      "type": "package",
+      "attrs": {
+        "name": "@aws-sdk/client-ec2",
+        "version": "3.1173.0"
+      }
+    },
+    {
+      "id": "package:@aws-sdk/client-pricing",
+      "type": "package",
+      "attrs": {
+        "name": "@aws-sdk/client-pricing",
+        "version": "3.1173.0"
       }
     },
     {
@@ -7751,6 +7796,15 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/cloud-server.provider.ts",
+      "type": "provider",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/cloud-server.provider.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-controller"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/digital-ocean.provider.ts",
       "type": "provider",
       "attrs": {
@@ -10193,6 +10247,24 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/aws/aws.contributor.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/aws/aws.contributor.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/azure/azure.contributor.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/azure/azure.contributor.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "type": "module",
       "attrs": {
@@ -10841,6 +10913,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/linode/linode.contributor.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/linode/linode.contributor.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/network-manager/controllers/admin-network-manager.controller.ts",
       "type": "controller",
       "attrs": {
@@ -11070,6 +11151,15 @@
       "type": "module",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/update-manager/update-manager.contributor.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/vultr/vultr.contributor.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/vultr/vultr.contributor.module.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -11430,6 +11520,15 @@
       "type": "controller",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/scripts.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -12839,6 +12938,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/service-plan-prices.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/service-plan-prices.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/service-plan-response.dto.ts",
       "type": "dto",
       "attrs": {
@@ -13545,6 +13653,15 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/service-plan-meter.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/service-plan-price-variant.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/service-plan-price-variant.entity.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -15476,6 +15593,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plan-price-variants.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plan-price-variants.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
       "type": "repository",
       "attrs": {
@@ -15935,6 +16061,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-catalog-pricing.service.ts",
       "type": "service",
       "attrs": {
@@ -16385,6 +16520,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
       "type": "service",
       "attrs": {
@@ -16587,6 +16731,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -30733,6 +30886,28 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/service-plan-prices/changes",
+        "operationId": "previewServicePlanPriceChanges",
+        "summary": "Preview the next daily price recalculation",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/service-plan-prices/{planId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/service-plan-prices/{planId}",
+        "operationId": "listServicePlanPriceVariants",
+        "summary": "List the stored provider prices of a plan",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/service-plans/{id}/scripts/{scriptId}/order-fields",
       "type": "endpoint",
       "attrs": {
@@ -32731,6 +32906,28 @@
         "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
         "operationId": "adminResetSubscriptionItemSshHostKey",
         "summary": "Reset the pinned SSH host key of a service (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+        "operationId": "adminRetrySubscriptionItemServerDeletion",
+        "summary": "Try again to delete the leftover server of an ended service (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
+        "operationId": "adminMarkSubscriptionItemServerDeleted",
+        "summary": "Mark the leftover server of an ended service as deleted (admin)",
         "specKind": "openapi"
       }
     },
@@ -43938,6 +44135,24 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "subscription.resumed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:subscription.service.deletion_failed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "subscription.service.deletion_failed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:subscription.service.deletion_resolved",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "subscription.service.deletion_resolved",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -58476,12 +58691,12 @@
       }
     },
     {
-      "id": "concept:decabill-j-hrliches-intervall",
+      "id": "concept:decabill-l-nge-des-intervalls",
       "type": "concept",
       "attrs": {
-        "title": "Jährliches Intervall",
+        "title": "Länge des Intervalls",
         "docPath": "docs/decabill/de/features/advance-billing-and-yearly-interval.md",
-        "sectionAnchor": "j-hrliches-intervall",
+        "sectionAnchor": "l-nge-des-intervalls",
         "domain": "decabill"
       }
     },
@@ -58492,6 +58707,16 @@
         "title": "Im Voraus und nachträglich",
         "docPath": "docs/decabill/de/features/advance-billing-and-yearly-interval.md",
         "sectionAnchor": "im-voraus-und-nachtr-glich",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-erster-zeitraum",
+      "type": "concept",
+      "attrs": {
+        "title": "Erster Zeitraum",
+        "docPath": "docs/decabill/de/features/advance-billing-and-yearly-interval.md",
+        "sectionAnchor": "erster-zeitraum",
         "domain": "decabill"
       }
     },
@@ -58962,6 +59187,16 @@
         "title": "Was neu berechnet wird",
         "docPath": "docs/decabill/de/features/automatic-price-recalculation.md",
         "sectionAnchor": "was-neu-berechnet-wird",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-preise-je-provider-region-und-servertyp",
+      "type": "concept",
+      "attrs": {
+        "title": "Preise je Provider, Region und Servertyp",
+        "docPath": "docs/decabill/de/features/automatic-price-recalculation.md",
+        "sectionAnchor": "preise-je-provider-region-und-servertyp",
         "domain": "decabill"
       }
     },
@@ -59782,6 +60017,16 @@
         "title": "Provider-Kompatibilität",
         "docPath": "docs/decabill/de/features/customer-provider-selection.md",
         "sectionAnchor": "provider-kompatibilit-t",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-nutzbare-provider",
+      "type": "concept",
+      "attrs": {
+        "title": "Nutzbare Provider",
+        "docPath": "docs/decabill/de/features/customer-provider-selection.md",
+        "sectionAnchor": "nutzbare-provider",
         "domain": "decabill"
       }
     },
@@ -62542,6 +62787,16 @@
         "title": "Benachrichtigungen zum Ergebnis der Bereitstellung",
         "docPath": "docs/decabill/de/features/server-provisioning.md",
         "sectionAnchor": "benachrichtigungen-zum-ergebnis-der-bereitstellung",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-l-schen-des-servers-am-ende-eines-dienstes",
+      "type": "concept",
+      "attrs": {
+        "title": "Löschen des Servers am Ende eines Dienstes",
+        "docPath": "docs/decabill/de/features/server-provisioning.md",
+        "sectionAnchor": "l-schen-des-servers-am-ende-eines-dienstes",
         "domain": "decabill"
       }
     },
@@ -66096,12 +66351,12 @@
       }
     },
     {
-      "id": "concept:decabill-yearly-interval",
+      "id": "concept:decabill-interval-length",
       "type": "concept",
       "attrs": {
-        "title": "Yearly interval",
+        "title": "Interval length",
         "docPath": "docs/decabill/en/features/advance-billing-and-yearly-interval.md",
-        "sectionAnchor": "yearly-interval",
+        "sectionAnchor": "interval-length",
         "domain": "decabill"
       }
     },
@@ -66112,6 +66367,16 @@
         "title": "Advance vs arrear",
         "docPath": "docs/decabill/en/features/advance-billing-and-yearly-interval.md",
         "sectionAnchor": "advance-vs-arrear",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-first-period",
+      "type": "concept",
+      "attrs": {
+        "title": "First period",
+        "docPath": "docs/decabill/en/features/advance-billing-and-yearly-interval.md",
+        "sectionAnchor": "first-period",
         "domain": "decabill"
       }
     },
@@ -66482,6 +66747,16 @@
         "title": "What is recalculated",
         "docPath": "docs/decabill/en/features/automatic-price-recalculation.md",
         "sectionAnchor": "what-is-recalculated",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-prices-per-provider-region-and-server-type",
+      "type": "concept",
+      "attrs": {
+        "title": "Prices per provider, region and server type",
+        "docPath": "docs/decabill/en/features/automatic-price-recalculation.md",
+        "sectionAnchor": "prices-per-provider-region-and-server-type",
         "domain": "decabill"
       }
     },
@@ -67182,6 +67457,16 @@
         "title": "Provider compatibility",
         "docPath": "docs/decabill/en/features/customer-provider-selection.md",
         "sectionAnchor": "provider-compatibility",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-usable-providers",
+      "type": "concept",
+      "attrs": {
+        "title": "Usable providers",
+        "docPath": "docs/decabill/en/features/customer-provider-selection.md",
+        "sectionAnchor": "usable-providers",
         "domain": "decabill"
       }
     },
@@ -69686,6 +69971,16 @@
       }
     },
     {
+      "id": "concept:decabill-server-deletion-when-a-service-ends",
+      "type": "concept",
+      "attrs": {
+        "title": "Server deletion when a service ends",
+        "docPath": "docs/decabill/en/features/server-provisioning.md",
+        "sectionAnchor": "server-deletion-when-a-service-ends",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-optional-instance-configuration",
       "type": "concept",
       "attrs": {
@@ -71774,6 +72069,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:shared-backend-util-cloud-providers",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:shared-backend-util-provisioning-geography",
       "type": "depends_on"
     },
@@ -71834,12 +72134,12 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "project:shared-backend-util-container-runtime",
+      "to": "project:shared-backend-util-queue",
       "type": "depends_on"
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "project:shared-backend-util-queue",
+      "to": "project:shared-backend-util-container-runtime",
       "type": "depends_on"
     },
     {
@@ -71965,6 +72265,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-backend-util-dynamic-provider-registry",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-cloud-providers",
       "type": "depends_on"
     },
     {
@@ -73319,6 +73624,21 @@
     },
     {
       "from": "project:agenstra-backend-agent-controller",
+      "to": "package:@aws-sdk/client-cloudwatch",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "package:@aws-sdk/client-ec2",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "package:@aws-sdk/client-pricing",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
       "to": "package:@aws-sdk/client-s3",
       "type": "depends_on"
     },
@@ -74180,6 +74500,21 @@
     {
       "from": "project:forepath-frontend-billing-console",
       "to": "package:zone.js",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:@aws-sdk/client-cloudwatch",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:@aws-sdk/client-ec2",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:@aws-sdk/client-pricing",
       "type": "depends_on"
     },
     {
@@ -77974,6 +78309,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/cloud-server.provider.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/digital-ocean.provider.ts",
       "type": "contains"
     },
@@ -79304,6 +79644,16 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/aws/aws.contributor.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/azure/azure.contributor.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "type": "contains"
     },
@@ -79664,6 +80014,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/linode/linode.contributor.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/network-manager/controllers/admin-network-manager.controller.ts",
       "type": "contains"
     },
@@ -79790,6 +80145,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/update-manager/update-manager.contributor.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/vultr/vultr.contributor.module.ts",
       "type": "contains"
     },
     {
@@ -79990,6 +80350,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/scripts.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
       "type": "contains"
     },
     {
@@ -80774,6 +81139,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/service-plan-prices.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/service-plan-response.dto.ts",
       "type": "contains"
     },
@@ -81165,6 +81535,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/service-plan-meter.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/service-plan-price-variant.entity.ts",
       "type": "contains"
     },
     {
@@ -82239,6 +82614,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plan-price-variants.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
       "type": "contains"
     },
@@ -82494,6 +82874,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-catalog-pricing.service.ts",
       "type": "contains"
     },
@@ -82744,6 +83129,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
       "type": "contains"
     },
@@ -82855,6 +83245,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
       "type": "contains"
     },
     {
@@ -88554,6 +88949,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/service-plans/{id}/scripts/{scriptId}/order-fields",
       "type": "contains"
     },
@@ -89745,6 +90150,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
       "type": "contains"
     },
     {
@@ -95110,6 +95525,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.resumed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.service.deletion_failed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:subscription.service.deletion_resolved",
       "type": "contains"
     },
     {
@@ -105729,12 +106154,17 @@
     },
     {
       "from": "file:docs/decabill/de/features/advance-billing-and-yearly-interval.md",
-      "to": "concept:decabill-j-hrliches-intervall",
+      "to": "concept:decabill-l-nge-des-intervalls",
       "type": "contains"
     },
     {
       "from": "file:docs/decabill/de/features/advance-billing-and-yearly-interval.md",
       "to": "concept:decabill-im-voraus-und-nachtr-glich",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/advance-billing-and-yearly-interval.md",
+      "to": "concept:decabill-erster-zeitraum",
       "type": "contains"
     },
     {
@@ -106055,6 +106485,11 @@
     {
       "from": "file:docs/decabill/de/features/automatic-price-recalculation.md",
       "to": "concept:decabill-was-neu-berechnet-wird",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/automatic-price-recalculation.md",
+      "to": "concept:decabill-preise-je-provider-region-und-servertyp",
       "type": "contains"
     },
     {
@@ -106620,6 +107055,11 @@
     {
       "from": "file:docs/decabill/de/features/customer-provider-selection.md",
       "to": "concept:decabill-provider-kompatibilit-t",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-provider-selection.md",
+      "to": "concept:decabill-nutzbare-provider",
       "type": "contains"
     },
     {
@@ -108615,6 +109055,11 @@
     {
       "from": "file:docs/decabill/de/features/server-provisioning.md",
       "to": "concept:decabill-benachrichtigungen-zum-ergebnis-der-bereitstellung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/server-provisioning.md",
+      "to": "concept:decabill-l-schen-des-servers-am-ende-eines-dienstes",
       "type": "contains"
     },
     {
@@ -111464,12 +111909,17 @@
     },
     {
       "from": "file:docs/decabill/en/features/advance-billing-and-yearly-interval.md",
-      "to": "concept:decabill-yearly-interval",
+      "to": "concept:decabill-interval-length",
       "type": "contains"
     },
     {
       "from": "file:docs/decabill/en/features/advance-billing-and-yearly-interval.md",
       "to": "concept:decabill-advance-vs-arrear",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/advance-billing-and-yearly-interval.md",
+      "to": "concept:decabill-first-period",
       "type": "contains"
     },
     {
@@ -111790,6 +112240,11 @@
     {
       "from": "file:docs/decabill/en/features/automatic-price-recalculation.md",
       "to": "concept:decabill-what-is-recalculated",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/automatic-price-recalculation.md",
+      "to": "concept:decabill-prices-per-provider-region-and-server-type",
       "type": "contains"
     },
     {
@@ -112355,6 +112810,11 @@
     {
       "from": "file:docs/decabill/en/features/customer-provider-selection.md",
       "to": "concept:decabill-provider-compatibility",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-provider-selection.md",
+      "to": "concept:decabill-usable-providers",
       "type": "contains"
     },
     {
@@ -114350,6 +114810,11 @@
     {
       "from": "file:docs/decabill/en/features/server-provisioning.md",
       "to": "concept:decabill-provisioning-outcome-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/server-provisioning.md",
+      "to": "concept:decabill-server-deletion-when-a-service-ends",
       "type": "contains"
     },
     {
@@ -121534,6 +121999,26 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent",
       "type": "implements"
     },
@@ -127519,6 +128004,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent",
       "type": "implements"
     },
@@ -128060,6 +128555,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-references.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
       "type": "implements"
     },
     {
@@ -128650,6 +129155,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
       "type": "implements"
     },
     {
@@ -132583,6 +133098,26 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
       "to": "api:HTTP:GET:/service-plans",
       "type": "implements"
@@ -135005,6 +135540,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
       "type": "implements"
     },
     {
@@ -138315,6 +138860,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
       "type": "implements"
     },
     {
@@ -142275,6 +142830,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
       "type": "implements"
     },
     {
@@ -149788,6 +150353,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/cloud-server.provider.ts",
+      "to": "file:libs/domains/shared/backend/util-redis-cache/src/lib/redis-cache.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/digital-ocean.provider.ts",
       "to": "file:libs/domains/shared/backend/util-redis-cache/src/lib/redis-cache.service.ts",
       "type": "injects"
@@ -153078,6 +153648,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-items.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-subscription-meters.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -153359,7 +153934,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-service-plan-offerings.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-server-types.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
       "type": "injects"
     },
     {
@@ -153400,6 +153975,26 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/scripts.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
       "type": "injects"
     },
     {
@@ -153545,6 +154140,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-catalog-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
       "type": "injects"
     },
     {
@@ -155974,6 +156574,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-currency-pricing.service.ts",
       "type": "injects"
     },
@@ -156924,6 +157529,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-currency.service.ts",
       "type": "injects"
     },
@@ -157739,11 +158349,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-creation.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-schedule.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-creation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/meter-billing.service.ts",
       "type": "injects"
     },
@@ -157765,6 +158370,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-creation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-output-language.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-creation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
       "type": "injects"
     },
     {
@@ -158313,6 +158923,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/open-position-invoice.job-handler.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-catalog-dispatch.service.ts",
       "type": "injects"
@@ -158459,7 +159074,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-pricing-preview.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-server-types.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
       "type": "injects"
     },
     {
@@ -158823,6 +159438,26 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provisioning-dispatch.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
       "type": "injects"
@@ -158840,11 +159475,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-addons.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/open-positions.repository.ts",
       "type": "injects"
     },
     {
@@ -158870,6 +159500,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change-billing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
       "type": "injects"
     },
     {
@@ -158944,11 +159579,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-billing.job-handler.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/open-positions.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-billing.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-period-charge.service.ts",
       "type": "injects"
     },
@@ -158964,7 +159594,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-charge-period.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-schedule.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/open-positions.repository.ts",
       "type": "injects"
     },
     {
@@ -159029,12 +159659,22 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change-billing.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-charge-period.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change-billing.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/oss-threshold.service.ts",
       "type": "injects"
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change-billing.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-output-language.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change-billing.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
       "type": "injects"
     },
     {
@@ -159059,7 +159699,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change.job-handler.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-server-types.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
       "type": "injects"
     },
     {
@@ -159114,7 +159754,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/open-positions.repository.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-charge-period.service.ts",
       "type": "injects"
     },
     {
@@ -159145,6 +159785,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
       "type": "injects"
     },
     {
@@ -159324,6 +159969,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-period-charge.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-charge-period.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-period-charge.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-output-language.service.ts",
       "type": "injects"
     },
@@ -159424,6 +160074,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-charge-period.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
       "type": "injects"
     },
@@ -159455,6 +160115,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-account-notices.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
       "type": "injects"
     },
     {
@@ -159919,11 +160584,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-schedule.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/tax-calculation.service.ts",
       "type": "injects"
     },
@@ -159990,6 +160650,26 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/promotion-application.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/open-positions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/withdrawal-refund.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-output-language.service.ts",
       "type": "injects"
     },
     {
@@ -162378,6 +163058,16 @@
       "type": "injects"
     },
     {
+      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-settings.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/forepath/backend/feature-communication-manager/src/lib/communication.module.ts",
       "to": "file:libs/domains/forepath/backend/feature-communication-manager/src/lib/controllers/public-contact-requests.controller.ts",
       "type": "provides"
@@ -163063,6 +163753,16 @@
       "type": "provides"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
+      "to": "file:libs/domains/shared/backend/util-redis-cache/src/lib/redis-cache.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/providers/provisioning/cloud-server.provider.ts",
+      "type": "provides"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/context-import.module.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/context-import.controller.ts",
       "type": "provides"
@@ -163295,6 +163995,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plan-prices.controller.ts",
       "type": "provides"
     },
     {
@@ -163714,6 +164419,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-teardown.service.ts",
       "type": "provides"
     },
@@ -163940,6 +164650,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-server-types.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plan-price-variants.repository.ts",
       "type": "provides"
     },
     {
@@ -165200,6 +165920,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-renewal-reminder.job-handler.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-billing-lock.service.ts",
       "type": "provides"
     },
     {
@@ -167279,6 +168004,16 @@
     },
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/retry-server-deletion",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/mark-server-deleted",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/meters/history",
       "type": "calls"
     },
@@ -168045,6 +168780,16 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
       "to": "api:HTTP:GET:/service-plans",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/service-plans.service.ts",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
       "type": "calls"
     },
     {
@@ -172238,6 +172983,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-unterst-tzte-provider",
+      "to": "api:HTTP:GET:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-unterst-tzte-provider",
+      "to": "api:HTTP:POST:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-unterst-tzte-provider",
+      "to": "api:HTTP:GET:/clients/provisioning/providers",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-wer-server-bereitstellen-darf-und-wer-zahlt",
       "to": "api:HTTP:GET:/clients",
       "type": "documents"
@@ -174653,6 +175413,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-supported-providers",
+      "to": "api:HTTP:GET:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-supported-providers",
+      "to": "api:HTTP:POST:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-supported-providers",
+      "to": "api:HTTP:GET:/clients/provisioning/providers",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-who-can-provision-and-who-pays",
       "to": "api:HTTP:GET:/clients",
       "type": "documents"
@@ -175139,12 +175914,42 @@
     },
     {
       "from": "concept:decabill-http-api-des-billing-managers",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-http-api-des-billing-managers",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-http-api-des-billing-managers",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-http-api-des-billing-managers",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/server-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-http-api-des-billing-managers",
       "to": "api:HTTP:GET:/service-plans",
       "type": "documents"
     },
     {
       "from": "concept:decabill-http-api-des-billing-managers",
       "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-http-api-des-billing-managers",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-http-api-des-billing-managers",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
       "type": "documents"
     },
     {
@@ -176613,6 +177418,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-erster-zeitraum",
+      "to": "api:HTTP:POST:/pricing/preview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-erster-zeitraum",
+      "to": "api:HTTP:GET:/invoices/{subscriptionId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-erster-zeitraum",
+      "to": "api:HTTP:POST:/invoices/{subscriptionId}",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-nutzungsbasierte-abrechnung",
       "to": "api:HTTP:POST:/admin/usage/record",
       "type": "documents"
@@ -177235,6 +178055,26 @@
     {
       "from": "concept:decabill-was-neu-berechnet-wird",
       "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-preise-je-provider-region-und-servertyp",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-preise-je-provider-region-und-servertyp",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-preise-je-provider-region-und-servertyp",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-preise-je-provider-region-und-servertyp",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -178515,6 +179355,31 @@
     {
       "from": "concept:decabill-provider-kompatibilit-t",
       "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-nutzbare-provider",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-nutzbare-provider",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-nutzbare-provider",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-nutzbare-provider",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-nutzbare-provider",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -181018,6 +181883,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-l-schen-des-servers-am-ende-eines-dienstes",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-l-schen-des-servers-am-ende-eines-dienstes",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-api-endpoints",
       "to": "api:HTTP:GET:/meters",
       "type": "documents"
@@ -183199,12 +184074,42 @@
     },
     {
       "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/server-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
       "to": "api:HTTP:GET:/service-plans",
       "type": "documents"
     },
     {
       "from": "concept:decabill-billing-manager-http-api",
       "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
       "type": "documents"
     },
     {
@@ -184423,6 +185328,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-first-period",
+      "to": "api:HTTP:POST:/pricing/preview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-first-period",
+      "to": "api:HTTP:GET:/invoices/{subscriptionId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-first-period",
+      "to": "api:HTTP:POST:/invoices/{subscriptionId}",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-usage-based-billing",
       "to": "api:HTTP:POST:/admin/usage/record",
       "type": "documents"
@@ -184770,6 +185690,26 @@
     {
       "from": "concept:decabill-what-is-recalculated",
       "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-prices-per-provider-region-and-server-type",
+      "to": "api:HTTP:GET:/service-plan-prices/changes",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-prices-per-provider-region-and-server-type",
+      "to": "api:HTTP:GET:/service-plan-prices/{planId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-prices-per-provider-region-and-server-type",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-prices-per-provider-region-and-server-type",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -185855,6 +186795,31 @@
     {
       "from": "concept:decabill-provider-compatibility",
       "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-usable-providers",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-usable-providers",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-usable-providers",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-usable-providers",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-usable-providers",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -188223,6 +189188,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-server-deletion-when-a-service-ends",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-server-deletion-when-a-service-ends",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-service-details",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
@@ -190323,6 +191298,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-provisioning-issues",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-bull-board-and-queue-debugging",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
@@ -191060,6 +192040,21 @@
     {
       "from": "project:decabill-backend-feature-node-agent",
       "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-cloud-providers",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-cloud-providers",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-cloud-providers",
+      "to": "feature-group:util",
       "type": "belongs_to"
     },
     {
@@ -199798,12 +200793,17 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-j-hrliches-intervall",
+      "from": "concept:decabill-l-nge-des-intervalls",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
     {
       "from": "concept:decabill-im-voraus-und-nachtr-glich",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-erster-zeitraum",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -200039,6 +201039,11 @@
     },
     {
       "from": "concept:decabill-was-neu-berechnet-wird",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-preise-je-provider-region-und-servertyp",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -200449,6 +201454,11 @@
     },
     {
       "from": "concept:decabill-provider-kompatibilit-t",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-nutzbare-provider",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -201829,6 +202839,11 @@
     },
     {
       "from": "concept:decabill-benachrichtigungen-zum-ergebnis-der-bereitstellung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-l-schen-des-servers-am-ende-eines-dienstes",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -203608,12 +204623,17 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-yearly-interval",
+      "from": "concept:decabill-interval-length",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
     {
       "from": "concept:decabill-advance-vs-arrear",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-first-period",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -203799,6 +204819,11 @@
     },
     {
       "from": "concept:decabill-what-is-recalculated",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-prices-per-provider-region-and-server-type",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -204149,6 +205174,11 @@
     },
     {
       "from": "concept:decabill-provider-compatibility",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-usable-providers",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -205399,6 +206429,11 @@
     },
     {
       "from": "concept:decabill-provisioning-outcome-notifications",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-server-deletion-when-a-service-ends",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

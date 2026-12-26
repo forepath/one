@@ -172,8 +172,15 @@ Ausgehende Requests an von Admins konfigurierte Integrationen (CI/CD-Deployment-
 
 ### Server-Bereitstellung
 
-- `HETZNER_API_TOKEN` - API-Token für Hetzner Cloud (für die Server-Bereitstellung)
+- `HETZNER_API_TOKEN` - API-Token für Hetzner (für die Server-Bereitstellung)
 - `DIGITALOCEAN_API_TOKEN` - API-Token für DigitalOcean (für die Server-Bereitstellung)
+- `VULTR_API_KEY` - API-Schlüssel für Vultr (für die Server-Bereitstellung)
+- `LINODE_API_TOKEN` - API-Token für Akamai (Linode) (für die Server-Bereitstellung)
+- `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS-Zugriffsschlüssel (für die Server-Bereitstellung)
+- `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - App-Registrierung und Abonnement in Azure (für die Server-Bereitstellung)
+
+Ein Provider wird nur angeboten, solange alle seine Werte gesetzt sind. Nötige Berechtigungen: siehe [Server-Bereitstellung](../features/server-provisioning.md#unterstützte-provider).
+
 - `ENCRYPTION_KEY` - Schlüssel zum Verschlüsseln sensibler Daten (Atlassian-Token, Authentifizierungs-/Signatur-Secrets von Webhooks), Base64-kodierte 32 Byte. **Pflicht**, außer wenn `NODE_ENV` gleich `development` / `test` ist (andernfalls beendet sich der Prozess beim Start; nur Entwicklung / Test greifen auf einen festen Entwicklungsschlüssel zurück). Ein gespeicherter Wert, der sich nicht entschlüsseln lässt (falscher Schlüssel), lässt den Lesevorgang jetzt fehlschlagen, statt als leer gelesen zu werden; ein falscher Schlüssel kann daher verschlüsselte JSON-Einstellungen beim nächsten Speichern nicht mehr löschen.
 
 ### Atlassian-Import (extern)

@@ -13,6 +13,8 @@ import type {
   OrderProvisioningOption,
   PlanAddonOptionDto,
   ServicePlanImage,
+  ServicePlanPriceChange,
+  ServicePlanPriceVariant,
   ServicePlanResponse,
   UpdateAttachedMeterDto,
   UpdateServicePlanDto,
@@ -52,6 +54,21 @@ export class ServicePlansService {
 
     return this.http.get<ServicePlanResponse[]>(`${this.apiUrl}/service-plans`, {
       params: httpParams,
+    });
+  }
+
+  /** Prices the last daily recalculation stored for a plan (administrators; empty before the first run). */
+  listPlanPriceVariants(planId: string): Observable<ServicePlanPriceVariant[]> {
+    return this.http.get<ServicePlanPriceVariant[]>(`${this.apiUrl}/service-plan-prices/${planId}`);
+  }
+
+  /**
+   * Dry run of the daily price recalculation with the current provider prices (administrators): one plan, or every plan
+   * with recalculation. Nothing is stored, billed or announced.
+   */
+  previewPlanPriceChanges(planId?: string | null): Observable<ServicePlanPriceChange[]> {
+    return this.http.get<ServicePlanPriceChange[]>(`${this.apiUrl}/service-plan-prices/changes`, {
+      params: planId ? { planId } : {},
     });
   }
 

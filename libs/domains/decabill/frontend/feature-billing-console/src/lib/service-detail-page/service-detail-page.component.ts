@@ -753,15 +753,16 @@ export class ServiceDetailPageComponent implements OnInit {
       return fromCatalog;
     }
 
-    if (providerId === 'hetzner') {
-      return 'Hetzner Cloud';
-    }
+    const fallbackNames: Record<typeof providerId, string> = {
+      hetzner: 'Hetzner',
+      'digital-ocean': 'DigitalOcean',
+      vultr: 'Vultr',
+      linode: 'Akamai (Linode)',
+      aws: 'AWS',
+      azure: 'Azure',
+    };
 
-    if (providerId === 'digital-ocean') {
-      return 'DigitalOcean';
-    }
-
-    return undefined;
+    return fallbackNames[providerId];
   }
 
   showConsoleLink(detail: SubscriptionItemDetailResponse): boolean {

@@ -12,7 +12,10 @@ import { CustomerCloudVerificationError } from '../../cloud-accounts/constants/c
 import type { OsImageDto } from '../../dto/os-image.dto';
 import { ProviderLocationDto } from '../../dto/provider-location.dto';
 import { ServerTypeDto } from '../../dto/server-type.dto';
-import type { ProviderCredentialsVerification } from '../../services/provider-module-registry.service';
+import type {
+  ProviderCredentialsVerification,
+  ServerTypeCatalogOptions,
+} from '../../services/provider-module-registry.service';
 import { type ProvisioningCredentials, resolveProviderApiToken } from '../../utils/provider-env-defaults.utils';
 import { getOrSetProviderOsImagesCatalog } from '../../utils/provider-os-images-cache.utils';
 
@@ -131,7 +134,10 @@ export class HetznerCatalogService {
     );
   }
 
-  async getServerTypes(providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
+  async getServerTypes(
+    providerDefaults?: Record<string, string>,
+    options?: ServerTypeCatalogOptions,
+  ): Promise<ServerTypeDto[]> {
     const apiToken = resolveProviderApiToken(HETZNER_PROVIDER_ID, providerDefaults);
 
     if (!apiToken) {
@@ -139,15 +145,20 @@ export class HetznerCatalogService {
     }
 
     try {
-      const response = await axios.get<{ server_types: HetznerServerType[] }>(`${HETZNER_API_BASE}/server_types`, {
-        headers: { Authorization: `Bearer ${apiToken}` },
-      });
+      const response = await axios.get<{ server_types: HetznerServerType[] }>(
+        `${HETZNER_API_BASE}/server_types?per_page=50`,
+        {
+          headers: { Authorization: `Bearer ${apiToken}` },
+        },
+      );
       const serverTypes = response.data.server_types ?? [];
+      const region = options?.region;
 
       return serverTypes
         .filter((st) => !st.deprecated)
+        .filter((st) => !region || st.prices.some((p) => p.location === region))
         .map((st) => {
-          const priceFsn1 = st.prices.find((p) => p.location === 'fsn1');
+          const price = st.prices.find((p) => p.location === (region ?? 'fsn1'));
 
           return {
             id: st.name,
@@ -155,8 +166,8 @@ export class HetznerCatalogService {
             cores: st.cores,
             memory: st.memory,
             disk: st.disk,
-            priceMonthly: parseProviderPrice(priceFsn1?.price_monthly?.gross),
-            priceHourly: parseProviderPrice(priceFsn1?.price_hourly?.gross),
+            priceMonthly: parseProviderPrice(price?.price_monthly?.gross),
+            priceHourly: parseProviderPrice(price?.price_hourly?.gross),
             currency: HETZNER_CATALOG_CURRENCY,
             description: st.description,
             ...(st.architecture ? { architecture: st.architecture } : {}),

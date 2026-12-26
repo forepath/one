@@ -549,6 +549,7 @@ export class SubscriptionItemServerService {
       name: info.name,
       publicIp: info.publicIp,
       privateIp: info.privateIp,
+      ...(info.isPrivateNetworkIsolated ? { isPrivateNetworkIsolated: true } : {}),
       status: info.status,
       metadata,
     });

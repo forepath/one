@@ -29,7 +29,7 @@ Provisioning providers declare two fail-closed flags:
 | `supportsServerTypeUpgrade`   | In-place resize to a more expensive type |
 | `supportsServerTypeDowngrade` | In-place resize to a cheaper type        |
 
-Built-in Hetzner and DigitalOcean register both `true`. Dynamic plugins must opt in. Equal-price (“lateral”) server-type changes are **rejected** there is no lateral-change rule.
+All built-in providers register both `true`, except Vultr, whose servers can only be upgraded. The server types offered are those of the region of the service (`region` in the eligibility response). Dynamic plugins must opt in. Equal-price (“lateral”) server-type changes are **rejected** there is no lateral-change rule.
 
 Server type changes use the provider resize APIs (never recreate/destroy the VM). Location is never accepted on this path.
 
@@ -90,18 +90,17 @@ Stuck `processing` rows are reclaimed once after `CONFIG_CHANGE_PROCESSING_TIMEO
 
 ## Billing
 
-| Mode                                    | Behavior                                                                                                                                                                                                                                                                                                                                           |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Post-usage (`billInAdvance === false`)  | Partial open position for elapsed period at **old** price; billing anchor reset to change instant                                                                                                                                                                                                                                                  |
-| Pre-usage, unbilled **period charge**   | Signed open-position correction (`config_change_credit` or `config_change_charge`) for the elapsed share of the delta; the pending period invoice uses the new full-period price. End state equals `old×elapsed + new×remaining`.                                                                                                                  |
-| Pre-usage, period charge already billed | Remaining share of the delta: charge OP, or partial credit note (`reason: config_change`) against the invoice that billed the period charge (including accumulated invoices stamped with another subscription via OP `invoice_ref_id`). PDF/eInvoice; DATEV on later export. Leftover **adjustment** open positions alone do not flip this branch. |
-| Absolute gross &lt; €0.01               | `billingOutcome: none` (audit only); post-usage still resets the anchor when the change succeeds                                                                                                                                                                                                                                                   |
+| Mode                                                                     | Behavior                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Running period **not invoiced** yet (always for plans billed afterwards) | The period is charged at the new price later. An open position corrects the used time by `-delta × used share` (`config_change_credit` or `config_change_charge`), including earlier periods that still wait for their invoice. End state equals `old×elapsed + new×remaining`.                                                                    |
+| Running period already invoiced (plans billed in advance)                | Remaining share of the delta: charge OP, or partial credit note (`reason: config_change`) against the invoice that billed the period charge (including accumulated invoices stamped with another subscription via OP `invoice_ref_id`). PDF/eInvoice; DATEV on later export. Leftover **adjustment** open positions alone do not flip this branch. |
+| Absolute gross &lt; €0.01                                                | `billingOutcome: none` (audit only)                                                                                                                                                                                                                                                                                                                |
 
-Rounding and tax follow `TaxCalculationService` (half-up to 2 decimals; net → tax → gross). Active promotions carry over; discounts apply to net before tax.
+Rounding and tax follow `TaxCalculationService` (half-up to 2 decimals; net → tax → gross). Active promotions carry over: the correction is reduced by the discount the period itself gets (percentages, free days, free periods), so a customer never pays or gets back money for a waived period. A promotion that covers only some of the corrected periods reduces only their share. The start of the billing period does not move with a change.
 
 All amounts are in the **subscription currency** (preview `amounts.currency`, the disclaimer snapshot and the adjustment open positions; EUR for EUR subscriptions regardless of `BILLING_DEFAULT_CURRENCY`). Subscriptions in other currencies price the new server type at their frozen rate (see [Subscription currency](./subscriptions.md#subscription-currency)) and added addons on the same frozen basis (explicit addon price, else EUR price × the subscription's frozen rate, or the rate frozen on the change at submit when the basis has none; preview and provisioning use the identical rate); amounts round to the currency's minor units and the "worth billing" floor is one unit of its smallest coin.
 
-Settlement is implemented via shared `SubscriptionConfigChangeBillingService.applySettlement` (also used by [automatic daily price recalculation](./automatic-price-recalculation.md) with `price_recalc_*` source refs and credit reason). Prepaid branching uses `hasUnbilledPeriodChargeForSubscription` (unbilled OP with `adjustment_net IS NULL`), not “any open position.”
+Settlement is implemented via shared `SubscriptionConfigChangeBillingService.applySettlement` (also used by [automatic daily price recalculation](./automatic-price-recalculation.md) with `price_recalc_*` source refs and credit reason). Whether the period is invoiced is decided by its own charge (`findChargedUntil`, `hasBilledPeriodCharge`), not by “any open position”.
 
 **Recurring billing authority:** After any step commits to item/addon snapshots, subsequent period charges use those committed prices **even if** the config-change row ends `failed`.
 
@@ -145,7 +144,7 @@ Operators who need real remote cleanup must set a reverse script (or module tear
 
 ### Dynamic providers and resize flags
 
-Built-in Hetzner / DigitalOcean set both resize flags. **Dynamic** billing provider metadata must set `supportsServerTypeUpgrade` and/or `supportsServerTypeDowngrade` explicitly when in-place resize is supported. Omitted flags are treated as `false` (fail closed). Without them, customers cannot change server type on that provider even if `changeServerType` exists in code. See [Dynamic provider plugins](./dynamic-provider-plugins.md).
+The built-in providers set both resize flags (Vultr only the upgrade flag). **Dynamic** billing provider metadata must set `supportsServerTypeUpgrade` and/or `supportsServerTypeDowngrade` explicitly when in-place resize is supported. Omitted flags are treated as `false` (fail closed). Without them, customers cannot change server type on that provider even if `changeServerType` exists in code. See [Dynamic provider plugins](./dynamic-provider-plugins.md).
 
 ### Operator expectations after failure
 

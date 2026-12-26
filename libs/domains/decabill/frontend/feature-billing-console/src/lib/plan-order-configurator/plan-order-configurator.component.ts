@@ -70,6 +70,7 @@ import {
 import { addonPickerItems, pickById } from '../shared/addon-picker-items';
 import { productConfigFieldsOfRequestedConfig } from '../subscriptions/cart-plan-prefill.util';
 
+import { planAllowsCustomerCloud } from './customer-cloud-order.util';
 import {
   orderAddonLockHint,
   resolveOrderAddonState,
@@ -86,6 +87,7 @@ import {
   type OrderOsImageContext,
   type OrderOsImageResolution,
 } from './order-os-image.util';
+import { offeredRegions, selectableOrderProviders, serverTypesDependOnRegion } from './order-provider.util';
 import {
   buildPlanOrderAddonConfigs,
   buildPlanOrderRequestedConfig,
@@ -216,6 +218,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   private customFieldsRequestId = 0;
   private pricingRequestId = 0;
   private serverTypesRequestId = 0;
+  /** What the server types were last requested for (null without a server type choice). */
+  private loadedServerTypes: { planId: string; providerId: string; region: string | undefined } | null = null;
   private locationRequestId = 0;
   /** Custom env values of a stored line, applied once the order fields of its script are loaded. */
   private pendingCustomEnv: Record<string, string> | null = null;
@@ -271,7 +275,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       return [];
     }
 
-    return this.resolvePlanAllowedProviders(plan);
+    return this.resolveSelectableProviders(plan);
   }
 
   durationLabel(value: number, type: string): string {
@@ -432,8 +436,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       plan?.allowCustomerServerTypeSelection === true &&
       normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0;
 
-    this.syncServerTypeState();
     this.syncLocationState();
+    this.syncServerTypeState();
 
     if (!willReloadServerTypes) {
       this.syncPricingPreview();
@@ -449,7 +453,38 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
   onLocationChange(): void {
     this.syncLineState();
-    this.syncPricingPreview();
+
+    // Reloaded server types refresh the price themselves.
+    if (!this.syncServerTypesRegion()) {
+      this.syncPricingPreview();
+    }
+  }
+
+  /** Region the server types are loaded for; undefined when they do not depend on it. */
+  private serverTypeRegion(plan: ServicePlanResponse, providerId: string | null): string | undefined {
+    const provider = this.providerDetails().find((entry) => entry.id === providerId);
+
+    return plan.allowCustomerLocationSelection && serverTypesDependOnRegion(plan, provider)
+      ? this.provisioningLocation.trim() || undefined
+      : undefined;
+  }
+
+  /** Reloads loaded server types when their region changed; returns whether it did. */
+  private syncServerTypesRegion(): boolean {
+    const plan = this.selectedPlan();
+    const loaded = this.loadedServerTypes;
+
+    if (!plan || loaded?.planId !== plan.id) {
+      return false;
+    }
+
+    if (this.serverTypeRegion(plan, loaded.providerId) === loaded.region) {
+      return false;
+    }
+
+    this.syncServerTypeState();
+
+    return true;
   }
 
   onProvisioningOptionKeyChange(optionKey: string): void {
@@ -1140,7 +1175,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       return;
     }
 
-    const allowed = this.resolvePlanAllowedProviders(plan);
+    const allowed = this.resolveSelectableProviders(plan);
 
     if (allowed.length === 0) {
       this.provisioningProvider = '';
@@ -1223,6 +1258,17 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
               }
 
               this.locationCatalog = providerLocationCatalogFromList(locations);
+
+              // The customer's own cloud account (chosen later) may offer other regions than the platform's.
+              if (!planAllowsCustomerCloud(plan)) {
+                this.locationOptions = offeredRegions(resolved.options, this.locationCatalog.keys());
+
+                if (!this.locationOptions.includes(this.provisioningLocation.trim())) {
+                  this.provisioningLocation = this.locationOptions[0] ?? '';
+                  this.onLocationChange();
+                }
+              }
+
               this.cdr.detectChanges();
             },
             error: () => {
@@ -1237,6 +1283,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
         }
 
         this.syncLineState();
+        // The region can arrive after the server types were requested.
+        this.syncServerTypesRegion();
         this.cdr.detectChanges();
       });
   }
@@ -1247,6 +1295,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
     this.serverTypeOptions = [];
     this.serverTypesLoading = false;
+    this.loadedServerTypes = null;
 
     if (!planId) {
       this.provisioningServerType = '';
@@ -1290,45 +1339,59 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
         this.serverTypesLoading = true;
         const allowed = new Set(normalizeAllowedServerTypeIds(plan.allowedServerTypes));
+        const region = this.serverTypeRegion(plan, providerId);
 
-        this.serviceTypesService.getProviderServerTypes(providerId, plan.serviceTypeId ?? undefined).subscribe({
-          next: (types) => {
-            if (requestId !== this.serverTypesRequestId) {
-              return;
-            }
+        this.loadedServerTypes = { planId, providerId, region };
+        this.serviceTypesService
+          .getProviderServerTypes(providerId, plan.serviceTypeId ?? undefined, plan.id, region)
+          .subscribe({
+            next: (types) => {
+              if (requestId !== this.serverTypesRequestId) {
+                return;
+              }
 
-            this.serverTypeOptions = types.filter((entry) => allowed.has(entry.id));
-            const defaults = plan.providerConfigDefaults ?? {};
-            const fromPlan = this.resolvePlanDefaultServerType(defaults, providerId);
-            const options = this.serverTypeOptions.map((entry) => entry.id);
+              this.serverTypeOptions = types.filter((entry) => allowed.has(entry.id));
+              const defaults = plan.providerConfigDefaults ?? {};
+              const fromPlan = this.resolvePlanDefaultServerType(defaults, providerId);
+              const options = this.serverTypeOptions.map((entry) => entry.id);
 
-            if (!options.includes(this.provisioningServerType.trim())) {
-              this.provisioningServerType = options.includes(fromPlan) ? fromPlan : (options[0] ?? '');
-            }
+              if (!options.includes(this.provisioningServerType.trim())) {
+                this.provisioningServerType = options.includes(fromPlan) ? fromPlan : (options[0] ?? '');
+              }
 
-            this.serverTypesLoading = false;
-            this.syncLineState();
-            this.syncPricingPreview();
-            this.cdr.detectChanges();
-          },
-          error: () => {
-            if (requestId !== this.serverTypesRequestId) {
-              return;
-            }
+              this.serverTypesLoading = false;
+              this.syncLineState();
+              this.syncPricingPreview();
+              this.cdr.detectChanges();
+            },
+            error: () => {
+              if (requestId !== this.serverTypesRequestId) {
+                return;
+              }
 
-            this.serverTypeOptions = [];
-            this.provisioningServerType = '';
-            this.serverTypesLoading = false;
-            this.syncLineState();
-            this.syncPricingPreview();
-            this.cdr.detectChanges();
-          },
-        });
+              this.serverTypeOptions = [];
+              this.provisioningServerType = '';
+              this.serverTypesLoading = false;
+              this.syncLineState();
+              this.syncPricingPreview();
+              this.cdr.detectChanges();
+            },
+          });
       });
   }
 
   /** Re-prices the line (e.g. after its customer cloud flag changed in the offer line editor). */
   refreshPricing(): void {
+    const provider = this.provisioningProvider;
+
+    this.syncProviderState();
+
+    if (provider !== this.provisioningProvider) {
+      this.onProviderChange();
+
+      return;
+    }
+
     this.syncPricingPreview();
   }
 
@@ -1377,6 +1440,15 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       });
   }
 
+  /** Offer lines on the customer's own cloud account may use every provider of the plan. */
+  private resolveSelectableProviders(plan: ServicePlanResponse): string[] {
+    const allowed = this.resolvePlanAllowedProviders(plan);
+
+    return plan.allowCustomerProviderSelection === true && !this.line.customerCloud
+      ? selectableOrderProviders(plan, allowed)
+      : allowed;
+  }
+
   private resolvePlanAllowedProviders(plan: ServicePlanResponse): string[] {
     const serviceType = this.serviceTypes().find((entry) => entry.id === plan.serviceTypeId);
     const planAllowedRaw = normalizeAllowedProviders(plan.allowedProviders);
@@ -1412,7 +1484,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   }
 
   private resolveOrderProviderId(plan: ServicePlanResponse, _serviceTypes: ServiceTypeResponse[]): string | null {
-    const allowed = this.resolvePlanAllowedProviders(plan);
+    const allowed = this.resolveSelectableProviders(plan);
 
     if (plan.allowCustomerProviderSelection === true && allowed.length > 0) {
       const chosen = this.provisioningProvider.trim();

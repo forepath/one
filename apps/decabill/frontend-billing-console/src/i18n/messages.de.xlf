@@ -5139,12 +5139,12 @@
         <target>Automatische tägliche Preisneuberechnung</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-autoRecalculatePriceDailyHelpFull" datatype="html">
-        <source>Opt in only when required for EU compliance. When enabled, the package price is recalculated nightly at midnight from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes.</source>
-        <target>Nur aktivieren, wenn es für EU-Konformität erforderlich ist. Wenn aktiviert, wird der Paketpreis jede Nacht um Mitternacht aus dem Anbieterkatalog neu berechnet. Der Checkout muss dies und den Neustart des gesetzlichen Widerrufsrechts bei Preisänderungen anzeigen.</target>
+        <source>When enabled, the price of every allowed provider, region and server type is recalculated nightly from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes.</source>
+        <target>Wenn aktiviert, wird der Preis für jeden erlaubten Anbieter, Standort und Servertyp nachts aus dem Anbieterkatalog neu berechnet. Der Checkout muss darauf und auf den Neustart der gesetzlichen Widerrufsfrist bei Preisänderungen hinweisen.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-autoRecalculatePriceDailyHelp" datatype="html">
-        <source> Only for EU compliance: reprices nightly from the provider catalog. </source>
-        <target>Nur für EU-Konformität: nächtliche Neuberechnung aus dem Anbieterkatalog.</target>
+        <source>Reprices nightly from the provider catalog.</source>
+        <target>Berechnet den Preis jede Nacht aus dem Anbieterkatalog neu.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-migrateExistingSubscriptions" datatype="html">
         <source>Apply base price, margin, and VAT changes to existing subscriptions</source>
@@ -14954,13 +14954,197 @@
         <source>Time zone of the schedule and run date.</source>
         <target>Zeitzone von Zeitplan und Laufdatum.</target>
       </trans-unit>
+      <trans-unit id="featureBillingSettings-title-VULTR_API_KEY" datatype="html">
+        <source>Vultr API key</source>
+        <target>Vultr-API-Schlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-VULTR_API_KEY" datatype="html">
+        <source>Default Vultr key for server provisioning.</source>
+        <target>Standard-Schlüssel für Vultr bei der Serverbereitstellung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-LINODE_API_TOKEN" datatype="html">
+        <source>Akamai (Linode) API token</source>
+        <target>Akamai-(Linode-)API-Token</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-LINODE_API_TOKEN" datatype="html">
+        <source>Default Linode token for server provisioning.</source>
+        <target>Standard-Token für Linode bei der Serverbereitstellung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-AWS_PROVISIONING_ACCESS_KEY_ID" datatype="html">
+        <source>AWS access key ID</source>
+        <target>AWS-Zugriffsschlüssel-ID</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-AWS_PROVISIONING_ACCESS_KEY_ID" datatype="html">
+        <source>Access key of the default AWS account for server provisioning.</source>
+        <target>Zugriffsschlüssel des Standard-AWS-Kontos für die Serverbereitstellung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-AWS_PROVISIONING_SECRET_ACCESS_KEY" datatype="html">
+        <source>AWS secret access key</source>
+        <target>Geheimer AWS-Zugriffsschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-AWS_PROVISIONING_SECRET_ACCESS_KEY" datatype="html">
+        <source>Secret of the access key.</source>
+        <target>Geheimnis zum Zugriffsschlüssel.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-AZURE_PROVISIONING_TENANT_ID" datatype="html">
+        <source>Azure tenant ID</source>
+        <target>Azure-Mandanten-ID</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-AZURE_PROVISIONING_TENANT_ID" datatype="html">
+        <source>Directory of the default Azure app registration for server provisioning.</source>
+        <target>Verzeichnis der Standard-App-Registrierung in Azure für die Serverbereitstellung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-AZURE_PROVISIONING_CLIENT_ID" datatype="html">
+        <source>Azure client ID</source>
+        <target>Azure-Client-ID</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-AZURE_PROVISIONING_CLIENT_ID" datatype="html">
+        <source>Application ID of the app registration.</source>
+        <target>Anwendungs-ID der App-Registrierung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-AZURE_PROVISIONING_CLIENT_SECRET" datatype="html">
+        <source>Azure client secret</source>
+        <target>Azure-Clientgeheimnis</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-AZURE_PROVISIONING_CLIENT_SECRET" datatype="html">
+        <source>Client secret of the app registration.</source>
+        <target>Clientgeheimnis der App-Registrierung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-AZURE_PROVISIONING_SUBSCRIPTION_ID" datatype="html">
+        <source>Azure subscription ID</source>
+        <target>Azure-Abonnement-ID</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID" datatype="html">
+        <source>Subscription the servers are created in.</source>
+        <target>Abonnement, in dem die Server angelegt werden.</target>
+      </trans-unit>
+      <trans-unit id="featureServiceTypes-providerWithoutCredentials" datatype="html">
+        <source><x id="provider" equiv-text="provider"/> (no credentials)</source>
+        <target><x id="provider" equiv-text="provider"/> (keine Zugangsdaten)</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-autoRecalculateOffChoiceHint" datatype="html">
+        <source>Off: the provider or region a customer chooses does not change the price.</source>
+        <target>Aus: Der vom Kunden gewählte Anbieter oder Standort ändert den Preis nicht.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesChangesAction" datatype="html">
+        <source>Review the next price recalculation</source>
+        <target>Nächste Preisneuberechnung prüfen</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesAction" datatype="html">
+        <source>Provider prices</source>
+        <target>Anbieterpreise</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesRecalculationOff" datatype="html">
+        <source>Daily price recalculation is off for this plan, so nothing below is applied. The list shows what would change if you turned it on.</source>
+        <target>Die tägliche Preisneuberechnung ist für diesen Tarif aus, daher wird nichts davon angewendet. Die Liste zeigt, was sich beim Einschalten ändern würde.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesPlansTitle" datatype="html">
+        <source>Plans with daily recalculation</source>
+        <target>Tarife mit täglicher Neuberechnung</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesSubscriptionsTitle" datatype="html">
+        <source>Subscriptions with a new price</source>
+        <target>Abonnements mit neuem Preis</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesEmpty" datatype="html">
+        <source>No prices available for this plan.</source>
+        <target>Für diesen Tarif sind keine Preise verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesPlansEmpty" datatype="html">
+        <source>No plan uses daily recalculation.</source>
+        <target>Kein Tarif nutzt die tägliche Neuberechnung.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesSubscriptionsEmpty" datatype="html">
+        <source>The next run changes no subscription.</source>
+        <target>Der nächste Lauf ändert kein Abonnement.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesLoadFailed" datatype="html">
+        <source>The stored prices could not be loaded.</source>
+        <target>Die gespeicherten Preise konnten nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesChangesFailed" datatype="html">
+        <source>The changes of the next run could not be calculated.</source>
+        <target>Die Änderungen des nächsten Laufs konnten nicht berechnet werden.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesOrderable" datatype="html">
+        <source>Orderable</source>
+        <target>Bestellbar</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesInUse" datatype="html">
+        <source>Existing subscriptions only</source>
+        <target>Nur bestehende Abonnements</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesUnavailable" datatype="html">
+        <source>Not available</source>
+        <target>Nicht verfügbar</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColCurrent" datatype="html">
+        <source>Current price</source>
+        <target>Aktueller Preis</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColNext" datatype="html">
+        <source>After the next run</source>
+        <target>Nach dem nächsten Lauf</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColPlan" datatype="html">
+        <source>Plan</source>
+        <target>Tarif</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesDialogTitle" datatype="html">
+        <source>Provider prices of <x id="planName" equiv-text="planName"/></source>
+        <target>Anbieterpreise von <x id="planName" equiv-text="planName"/></target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesChangesTitle" datatype="html">
+        <source>Next price recalculation</source>
+        <target>Nächste Preisneuberechnung</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesCardTitleRun" datatype="html">
+        <source>Prices (last run: <x id="date" equiv-text="date"/>)</source>
+        <target>Preise (letzter Lauf: <x id="date" equiv-text="date"/>)</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesCardTitleNoRun" datatype="html">
+        <source>Prices (no run yet)</source>
+        <target>Preise (noch kein Lauf)</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColServerType" datatype="html">
+        <source>Server type</source>
+        <target>Servertyp</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColRegion" datatype="html">
+        <source>Region</source>
+        <target>Region</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColBase" datatype="html">
+        <source>Provider price (monthly)</source>
+        <target>Anbieterpreis (monatlich)</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColPeriod" datatype="html">
+        <source>Plan price with margins</source>
+        <target>Tarifpreis mit Aufschlägen</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColNextBase" datatype="html">
+        <source>Provider price after the next run</source>
+        <target>Anbieterpreis nach dem nächsten Lauf</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColAvailability" datatype="html">
+        <source>Availability</source>
+        <target>Verfügbarkeit</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColSubscriptions" datatype="html">
+        <source>Subscriptions affected</source>
+        <target>Betroffene Abonnements</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesColSubscription" datatype="html">
+        <source>Subscription</source>
+        <target>Abonnement</target>
+      </trans-unit>
       <trans-unit id="featureBillingSettings-title-HETZNER_API_TOKEN" datatype="html">
         <source>Hetzner API token</source>
         <target>Hetzner-API-Token</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-description-HETZNER_API_TOKEN" datatype="html">
-        <source>Default Hetzner Cloud token for server provisioning.</source>
-        <target>Standard-Token für Hetzner Cloud bei der Serverbereitstellung.</target>
+        <source>Default Hetzner token for server provisioning.</source>
+        <target>Standard-Token für Hetzner bei der Serverbereitstellung.</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-DIGITALOCEAN_API_TOKEN" datatype="html">
         <source>DigitalOcean API token</source>
@@ -17937,6 +18121,10 @@
       <trans-unit id="featureBilling-settlementDunningCharge" datatype="html">
         <source>Dunning charges collected</source>
         <target>Mahnkosten vereinnahmt</target>
+      </trans-unit>
+      <trans-unit id="featureBilling-settlementWriteOffReversal" datatype="html">
+        <source>Write-off taken back</source>
+        <target>Ausbuchung zurückgenommen</target>
       </trans-unit>
       <trans-unit id="featureBilling-settlementInterestReversal" datatype="html">
         <source>Default interest taken back</source>
@@ -29899,6 +30087,158 @@
       <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_SOCKET_URL" datatype="html">
         <source>https URL agents connect to; empty: the origin of the public API URL.</source>
         <target state="translated">https-URL, mit der sich Agents verbinden; leer: Ursprung der öffentlichen API-URL.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-leftoverServer" datatype="html">
+        <source>Server not deleted</source>
+        <target state="translated">Server nicht gelöscht</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-retryServerDeletion" datatype="html">
+        <source>Try deletion again</source>
+        <target state="translated">Löschung erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-markServerDeleted" datatype="html">
+        <source>Mark as deleted</source>
+        <target state="translated">Als gelöscht markieren</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastServerDeleted" datatype="html">
+        <source>The server was deleted.</source>
+        <target state="translated">Der Server wurde gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastServerMarkedDeleted" datatype="html">
+        <source>The server was marked as deleted.</source>
+        <target state="translated">Der Server wurde als gelöscht markiert.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-markServerDeletedTitle" datatype="html">
+        <source>Mark server as deleted?</source>
+        <target state="translated">Server als gelöscht markieren?</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-markServerDeletedMessage" datatype="html">
+        <source>Only do this if the server no longer exists at the provider. Decabill stops trying to delete it; a server that still runs keeps causing costs.</source>
+        <target state="translated">Nur ausführen, wenn der Server beim Anbieter nicht mehr existiert. Decabill versucht dann nicht mehr, ihn zu löschen; ein noch laufender Server verursacht weiter Kosten.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-serverDeletionFailedTitle" datatype="html">
+        <source>Servers not deleted</source>
+        <target state="translated">Server nicht gelöscht</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-serverDeletionFailedDescription" datatype="html">
+        <source>Ended services whose server could not be deleted at the provider and may still cause costs. The deletion is retried automatically.</source>
+        <target state="translated">Beendete Dienste, deren Server beim Anbieter nicht gelöscht werden konnte und weiter Kosten verursachen kann. Die Löschung wird automatisch wiederholt.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-serverDeletionFailedTitle" datatype="html">
+        <source>Server not deleted</source>
+        <target state="translated">Server nicht gelöscht</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-serverDeletionFailedMessage" datatype="html">
+        <source>The server <x id="server"/> of the ended subscription <x id="number"/> could not be deleted at the provider and may still cause costs. The deletion is retried automatically.</source>
+        <target state="translated">Der Server <x id="server"/> des beendeten Abonnements <x id="number"/> konnte beim Anbieter nicht gelöscht werden und kann weiter Kosten verursachen. Die Löschung wird automatisch wiederholt.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-serverDeletionResolvedTitle" datatype="html">
+        <source>Server deleted</source>
+        <target state="translated">Server gelöscht</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-serverDeletionResolvedMessage" datatype="html">
+        <source>The server <x id="server"/> of the ended subscription <x id="number"/> is gone.</source>
+        <target state="translated">Der Server <x id="server"/> des beendeten Abonnements <x id="number"/> ist gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL" datatype="html">
+        <source>Server deletion retries: interval</source>
+        <target state="translated">Wiederholte Serverlöschung: Intervall</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-SERVER_TEARDOWN_RETRY_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often due retries of failed server deletions run (e.g. 60000 or 1m).</source>
+        <target state="translated">Wie oft fällige Wiederholungen fehlgeschlagener Serverlöschungen laufen (z. B. 60000 oder 1m).</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-loadingServerTypes" datatype="html">
+        <source>Loading server types...</source>
+        <target state="translated">Servertypen werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-serverTypeLabel" datatype="html">
+        <source>Server type</source>
+        <target state="translated">Servertyp</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-serverTypeHint" datatype="html">
+        <source>Choose the server size for this subscription. Price updates based on your selection.</source>
+        <target state="translated">Wählen Sie die Servergröße für dieses Abonnement. Der Preis richtet sich nach Ihrer Auswahl.</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-locationLabel" datatype="html">
+        <source>Region / location</source>
+        <target state="translated">Region / Standort</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-locationHint" datatype="html">
+        <source>Choose where the server is provisioned. Options come from the product configuration.</source>
+        <target state="translated">Wählen Sie, wo der Server bereitgestellt wird. Die Auswahl ergibt sich aus der Produktkonfiguration.</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-orderStepConfiguration" datatype="html">
+        <source>Configuration</source>
+        <target state="translated">Konfiguration</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-orderStepSummary" datatype="html">
+        <source>Summary</source>
+        <target state="translated">Zusammenfassung</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowLocation" datatype="html">
+        <source>Allow location selection</source>
+        <target state="translated">Standortauswahl erlauben</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowLocationHelp" datatype="html">
+        <source>Customers may override the region if the provider supports it.</source>
+        <target state="translated">Kunden können die Region ändern, wenn der Anbieter das unterstützt.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowServerType" datatype="html">
+        <source>Allow server type selection</source>
+        <target state="translated">Auswahl des Servertyps erlauben</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowServerTypeHelp" datatype="html">
+        <source>Customers can pick a server type from the selected options.</source>
+        <target state="translated">Kunden können einen der ausgewählten Servertypen wählen.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-defaultForProvider" datatype="html">
+        <source>Default for <x id="INTERPOLATION"/></source>
+        <target state="translated">Standard für <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-loadingLocations" datatype="html">
+        <source>Loading locations...</source>
+        <target state="translated">Standorte werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-prepaidNoMeters" datatype="html">
+        <source>Prepaid plans cannot record or bill metered usage. Detach meters or disable bill-in-advance before using meters.</source>
+        <target state="translated">Tarife mit Abrechnung im Voraus können keinen gemessenen Verbrauch erfassen oder abrechnen. Trennen Sie die Zähler oder deaktivieren Sie die Abrechnung im Voraus, bevor Sie Zähler verwenden.</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-composeTemplate" datatype="html">
+        <source>Docker Compose template</source>
+        <target state="translated">Docker-Compose-Vorlage</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-resetToDefault" datatype="html">
+        <source>Reset to default</source>
+        <target state="translated">Auf Standard zurücksetzen</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-userDataScript" datatype="html">
+        <source>Cloud-init user-data script</source>
+        <target state="translated">Cloud-init-User-Data-Skript</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-dockerImageFor" datatype="html">
+        <source>Docker image (for <x id="INTERPOLATION"/>)</source>
+        <target state="translated">Docker-Image (für <x id="INTERPOLATION"/>)</target>
+      </trans-unit>
+      <trans-unit id="featureEditor-undo" datatype="html">
+        <source>Undo (Ctrl+Z)</source>
+        <target state="translated">Rückgängig (Strg+Z)</target>
+      </trans-unit>
+      <trans-unit id="featureEditor-redo" datatype="html">
+        <source>Redo (Ctrl+Y)</source>
+        <target state="translated">Wiederholen (Strg+Y)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-trustUnavailable" datatype="html">
+        <source>Trust details are currently unavailable.</source>
+        <target state="translated">Details zur Vertrauensbewertung sind derzeit nicht verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-firstPeriodNote" datatype="html">
+        <source>The first period until <x id="date" equiv-text="date"/> is charged by the day (<x id="days" equiv-text="days"/> of <x id="fullDays" equiv-text="fullDays"/> days): <x id="amount" equiv-text="amount"/></source>
+        <target state="translated">Der erste Zeitraum bis <x id="date" equiv-text="date"/> wird taggenau berechnet (<x id="days" equiv-text="days"/> von <x id="fullDays" equiv-text="fullDays"/> Tagen): <x id="amount" equiv-text="amount"/></target>
+      </trans-unit>
+      <trans-unit id="featureCart-firstPeriodNet" datatype="html">
+        <source>Until <x id="date" equiv-text="date"/> (<x id="days" equiv-text="days"/> of <x id="fullDays" equiv-text="fullDays"/> days, net)</source>
+        <target state="translated">Bis <x id="date" equiv-text="date"/> (<x id="days" equiv-text="days"/> von <x id="fullDays" equiv-text="fullDays"/> Tagen, netto)</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL" datatype="html">
         <source>Node agents: maintenance interval</source>

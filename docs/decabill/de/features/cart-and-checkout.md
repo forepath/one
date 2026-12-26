@@ -32,7 +32,7 @@ Jede Position zeigt, was **mit der Bestellung fällig** ist; Tarife zeigen zusä
 
 - Artikel: die Positionssumme.
 - Einmalige Tarife: der Tarifpreis.
-- Im Voraus abgerechnete Tarife: die erste Periode.
+- Im Voraus abgerechnete Tarife: die erste Periode (taggenau, wenn sie kürzer als eine volle ist, siehe [Erster Zeitraum](./advance-billing-and-yearly-interval.md#erster-zeitraum)). Bei allen Tarifen zeigt die Position, was ein kürzerer erster Zeitraum kostet.
 - Nachträglich abgerechnete Tarife: Jetzt ist nichts fällig, nur der wiederkehrende Preis pro Intervall.
 
 Die Summen unten im Warenkorb und auf der Kassenseite (Zwischensumme, Rabatt, Steuern je Steuersatz, Gesamtbetrag) umfassen, was mit der Bestellung fällig ist, getrennt nach Währung. Rabatte sind Schätzungen auf Basis des Aktionscodes der Position; die Rechnungen wenden den tatsächlichen Rabatt an.

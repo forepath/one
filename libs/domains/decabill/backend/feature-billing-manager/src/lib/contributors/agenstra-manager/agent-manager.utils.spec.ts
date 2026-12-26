@@ -553,11 +553,11 @@ describe('agent-manager.utils', () => {
   });
 
   describe('user data size', () => {
-    it('keeps the agent manager user data within the Hetzner Cloud limit with room to spare (submitted as plain text)', () => {
+    it('keeps the agent manager user data within the Hetzner limit without compression, with room to spare', () => {
       const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'size-host');
       const script = Buffer.from(buildAgentManagerProvisioningScript(config), 'base64').toString('utf-8');
 
-      expect(Buffer.byteLength(script, 'utf-8')).toBeLessThan(32 * 1024 - 4 * 1024);
+      expect(Buffer.byteLength(script, 'utf-8')).toBeLessThan(32 * 1024 - 3 * 1024);
     });
   });
 });

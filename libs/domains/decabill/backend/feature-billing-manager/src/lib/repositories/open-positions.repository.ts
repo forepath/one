@@ -10,6 +10,9 @@ import {
 import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
 import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
+/** Corrections that charged the used part of a period themselves (written by earlier versions only). */
+const PERIOD_CHARGE_ADJUSTMENT_KINDS = ['config_change_arrear', 'price_recalc_arrear', 'plan_price_migrate_arrear'];
+
 @Injectable()
 export class OpenPositionsRepository {
   constructor(
@@ -103,41 +106,6 @@ export class OpenPositionsRepository {
     return await qb.getMany();
   }
 
-  async hasUnbilledForSubscription(subscriptionId: string): Promise<boolean> {
-    const qb = this.repository
-      .createQueryBuilder('pos')
-      .innerJoin('users', 'user', 'user.id = pos.user_id')
-      .where('pos.subscription_id = :subscriptionId', { subscriptionId })
-      .andWhere('pos.invoice_ref_id IS NULL');
-
-    applyUserTenantFilter(qb, 'user');
-
-    const count = await qb.getCount();
-
-    return count > 0;
-  }
-
-  /**
-   * True when the subscription still has an unbilled recurring period charge.
-   * Period charges never set `adjustment_net`; one-shot corrections always do.
-   * Use this for prepaid period-price settlement so leftover adjustment OPs do not
-   * steal an already-invoiced period off the partial-credit path.
-   */
-  async hasUnbilledPeriodChargeForSubscription(subscriptionId: string): Promise<boolean> {
-    const qb = this.repository
-      .createQueryBuilder('pos')
-      .innerJoin('users', 'user', 'user.id = pos.user_id')
-      .where('pos.subscription_id = :subscriptionId', { subscriptionId })
-      .andWhere('pos.invoice_ref_id IS NULL')
-      .andWhere('pos.adjustment_net IS NULL');
-
-    applyUserTenantFilter(qb, 'user');
-
-    const count = await qb.getCount();
-
-    return count > 0;
-  }
-
   async findUnbilledBySubscription(subscriptionId: string): Promise<OpenPositionEntity[]> {
     const qb = this.repository
       .createQueryBuilder('pos')
@@ -149,6 +117,73 @@ export class OpenPositionsRepository {
     applyUserTenantFilter(qb, 'user');
 
     return await qb.getMany();
+  }
+
+  /** Unbilled recurring charges of the subscription (no corrections, shipping or offer lines). */
+  async findUnbilledPeriodCharges(subscriptionId: string): Promise<OpenPositionEntity[]> {
+    return (await this.findUnbilledBySubscription(subscriptionId)).filter((position) => position.adjustmentNet == null);
+  }
+
+  /**
+   * End of the time already charged or waiting to be invoiced; the next charge starts here. Corrections of the kinds
+   * `*_arrear` (written by earlier versions) charged the used part of a period, too.
+   */
+  async findChargedUntil(subscriptionId: string): Promise<Date | null> {
+    const qb = this.repository
+      .createQueryBuilder('pos')
+      .innerJoin('users', 'user', 'user.id = pos.user_id')
+      .where('pos.subscription_id = :subscriptionId', { subscriptionId })
+      .andWhere('(pos.adjustment_net IS NULL OR pos.adjustment_kind IN (:...kinds))', {
+        kinds: PERIOD_CHARGE_ADJUSTMENT_KINDS,
+      })
+      .orderBy('pos.billUntil', 'DESC')
+      .take(1);
+
+    applyUserTenantFilter(qb, 'user');
+
+    return (await qb.getOne())?.billUntil ?? null;
+  }
+
+  /** True when a recurring or one-time charge of the subscription was invoiced. */
+  async hasBilledPeriodCharge(subscriptionId: string): Promise<boolean> {
+    const qb = this.repository
+      .createQueryBuilder('pos')
+      .innerJoin('users', 'user', 'user.id = pos.user_id')
+      .where('pos.subscription_id = :subscriptionId', { subscriptionId })
+      .andWhere('pos.invoice_ref_id IS NOT NULL')
+      .andWhere('pos.adjustment_net IS NULL');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return (await qb.getCount()) > 0;
+  }
+
+  /** Net sum of the corrections of a subscription that wait for their invoice (negative: credits). */
+  async sumUnbilledCorrections(subscriptionId: string): Promise<number> {
+    const qb = this.repository
+      .createQueryBuilder('pos')
+      .innerJoin('users', 'user', 'user.id = pos.user_id')
+      .select('COALESCE(SUM(pos.adjustment_net), 0)', 'net')
+      .where('pos.subscription_id = :subscriptionId', { subscriptionId })
+      .andWhere('pos.invoice_ref_id IS NULL')
+      .andWhere('pos.adjustment_net IS NOT NULL');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return Number((await qb.getRawOne<{ net: string }>())?.net ?? 0);
+  }
+
+  /** Extends an unbilled period charge; false when it was invoiced in the meantime. */
+  async extendUnbilled(id: string, from: Date, billUntil: Date): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(OpenPositionEntity)
+      .set({ billUntil })
+      .where('id = :id AND bill_until = :from AND invoice_ref_id IS NULL', { id, from })
+      .andWhere(`user_id IN (SELECT id FROM users WHERE tenant_id = :tenantId)`, { tenantId: getRequiredTenantId() })
+      .execute();
+
+    return (result.affected ?? 0) > 0;
   }
 
   /**
@@ -182,13 +217,16 @@ export class OpenPositionsRepository {
     return await qb.getOne();
   }
 
-  async updateUnbilledBillUntil(subscriptionId: string, billUntil: Date): Promise<number> {
+  /** Ends the unbilled period charges at `billUntil` (never extends them; corrections keep their date). */
+  async limitUnbilledPeriodCharges(subscriptionId: string, billUntil: Date): Promise<number> {
     const result = await this.repository
       .createQueryBuilder()
       .update(OpenPositionEntity)
       .set({ billUntil })
       .where('subscription_id = :subscriptionId', { subscriptionId })
       .andWhere('invoice_ref_id IS NULL')
+      .andWhere('adjustment_net IS NULL')
+      .andWhere('bill_until > :billUntil', { billUntil })
       .andWhere(`user_id IN (SELECT id FROM users WHERE tenant_id = :tenantId)`, { tenantId: getRequiredTenantId() })
       .execute();
 
@@ -207,6 +245,20 @@ export class OpenPositionsRepository {
     const rows = await qb.getRawMany<{ userId: string }>();
 
     return rows.map((row) => row.userId);
+  }
+
+  /**
+   * Marks a period charge as invoiced up to `billUntil`: a due period added to the position while its invoice was
+   * created is not on that invoice and is charged by the next billing run.
+   */
+  async markPeriodChargeBilled(id: string, invoiceRefId: string, billUntil: Date): Promise<void> {
+    await this.findByIdInTenant(id);
+    await this.repository
+      .createQueryBuilder()
+      .update(OpenPositionEntity)
+      .set({ invoiceRefId, billUntil })
+      .where('id = :id AND invoice_ref_id IS NULL', { id })
+      .execute();
   }
 
   async markBilled(id: string, invoiceRefId: string, manager?: EntityManager): Promise<OpenPositionEntity> {

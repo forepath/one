@@ -124,7 +124,7 @@ This document provides a detailed breakdown of all system components, their resp
 - `ClientAgentProxyService` - HTTP request proxying
 - `ClientsGateway` - WebSocket `socket/clients` namespace
 - `TicketsBoardGateway` - WebSocket `socket/tickets` namespace
-- `ProvisioningService` - Server provisioning (Hetzner, DigitalOcean)
+- `ProvisioningService` - Server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 - Deployment connection, workflow and run entities (`deployment_connections`, `deployment_workflows`, `deployment_runs`) and the CI/CD deployment providers
 
 **Implementation**: Backend Agent Controller library
@@ -266,8 +266,9 @@ graph TB
 
 ### Cloud Providers
 
-- **Hetzner Cloud** Server provisioning provider
+- **Hetzner** Server provisioning provider
 - **DigitalOcean** Server provisioning provider
+- **Vultr**, **Akamai (Linode)**, **AWS**, **Azure** Server provisioning providers
 
 ## Component Communication
 

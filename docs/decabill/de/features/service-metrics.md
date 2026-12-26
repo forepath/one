@@ -6,11 +6,11 @@ Standarddiagramme eines Services (CPU, Netzwerk, Datenträger, Add-on-Werte) im 
 
 ## Überblick
 
-| Quelle                | Geliefert von                                                       | Daten                                   |
-| --------------------- | ------------------------------------------------------------------- | --------------------------------------- |
-| Provisioning-Provider | `getServerMetrics` am Provider-Modul (live gelesen)                 | Provider-API (Hetzner, DigitalOcean)    |
-| Add-on, Typ `module`  | `getMetrics` am `BillingAddonModule`                                | Was das Modul speichert oder liest      |
-| Add-on, Skript-Typ    | Optionales **Metrikskript** des Katalog-Add-ons, per SSH ausgeführt | Werte in `billing_addon_metric_samples` |
+| Quelle                | Geliefert von                                                       | Daten                                    |
+| --------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| Provisioning-Provider | `getServerMetrics` am Provider-Modul (live gelesen)                 | Provider-API (alle eingebauten Provider) |
+| Add-on, Typ `module`  | `getMetrics` am `BillingAddonModule`                                | Was das Modul speichert oder liest       |
+| Add-on, Skript-Typ    | Optionales **Metrikskript** des Katalog-Add-ons, per SSH ausgeführt | Werte in `billing_addon_metric_samples`  |
 
 Jede Quelle erscheint als eigene Gruppe mit Titel. Eine Quelle, die fehlschlägt oder zu lange braucht, wird als nicht verfügbar gemeldet; die anderen Quellen werden trotzdem angezeigt. Kunden sehen eine allgemeine Meldung, Admins den Fehler.
 
@@ -48,16 +48,18 @@ Die Schrittweite einer Abfrage ist `max(60 s, Zeitfenster / 180)`.
 
 Provider-Ergebnisse werden pro Server und Zeitraum 60 Sekunden zwischengespeichert; ein Aufruf bricht nach 20 Sekunden ab.
 
-| Diagramm               | Hetzner Cloud         | DigitalOcean                                         |
-| ---------------------- | --------------------- | ---------------------------------------------------- |
-| CPU                    | ja                    | ja (aus den kumulierten CPU-Modus-Zählern)           |
-| Netzwerkverkehr        | eingehend / ausgehend | öffentlich eingehend / ausgehend                     |
-| Netzwerkpakete         | eingehend / ausgehend | nein                                                 |
-| Datenträgerdurchsatz   | lesen / schreiben     | lesen / schreiben                                    |
-| Datenträgeroperationen | lesen / schreiben     | nein                                                 |
-| Arbeitsspeicher        | nein                  | belegt in %, benötigt den DigitalOcean-Agent         |
-| Datenträgerbelegung    | nein                  | belegt in % von `/`, benötigt den DigitalOcean-Agent |
-| Last                   | nein                  | 1 / 5 / 15 min, benötigt den DigitalOcean-Agent      |
+| Diagramm                        | Hetzner               | DigitalOcean            | Vultr                              | Akamai (Linode)       | AWS, Azure            |
+| ------------------------------- | --------------------- | ----------------------- | ---------------------------------- | --------------------- | --------------------- |
+| CPU                             | ja                    | ja                      | nein                               | ja                    | ja                    |
+| Netzwerkverkehr                 | eingehend / ausgehend | eingehend / ausgehend   | eingehend / ausgehend (Tageswerte) | eingehend / ausgehend | eingehend / ausgehend |
+| Netzwerkpakete                  | eingehend / ausgehend | nein                    | nein                               | nein                  | nein                  |
+| Datenträgerdurchsatz            | lesen / schreiben     | lesen / schreiben       | nein                               | nein                  | lesen / schreiben     |
+| Datenträgeroperationen          | lesen / schreiben     | nein                    | nein                               | gesamt                | nein                  |
+| Arbeitsspeicher (%)             | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  |
+| Datenträgerbelegung (% von `/`) | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  |
+| Last (1 / 5 / 15 min)           | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  |
+
+Vultr meldet über seine API nur das Übertragungsvolumen pro Tag. Die Diagramme von Akamai (Linode) reichen 24 Stunden zurück.
 
 Diagramme ohne Daten werden ausgelassen.
 

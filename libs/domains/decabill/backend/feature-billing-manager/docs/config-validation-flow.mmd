@@ -2,7 +2,7 @@ flowchart TB
     Input["requestedConfig from client"] --> Sanitize["Strip region/location if plan disallows customer selection"]
     PlanDefaults["plan.providerConfigDefaults"] --> Merge["Merged effectiveConfig"]
     Sanitize --> Merge
-    Merge --> Mirror["Mirror region/location for Hetzner or digital-ocean"]
+    Merge --> Mirror["Mirror region/location"]
     Mirror --> Schema["Service type configSchema"]
     Schema --> Validator["validateConfigSchema types + enum"]
     Validator -->|Valid| OsImage["Resolve OS image: catalog ∩ allowedOsImages ∩ provisioning + addon compatibleOsImages"]

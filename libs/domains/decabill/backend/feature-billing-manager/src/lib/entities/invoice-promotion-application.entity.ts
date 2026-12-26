@@ -28,6 +28,10 @@ export class InvoicePromotionApplicationEntity {
   @Column({ type: 'int', default: 0, name: 'periods_consumed' })
   periodsConsumed!: number;
 
+  /** `coveredUntil` of the redemption before this invoice (restored when the invoice is voided). */
+  @Column({ type: 'timestamp', nullable: true, name: 'previous_covered_until' })
+  previousCoveredUntil?: Date | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 }

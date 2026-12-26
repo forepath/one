@@ -148,6 +148,8 @@ Events are published from the **billing** service after successful mutations. Ch
 - `dunning_level.updated`: the tenant dunning levels were replaced or reset (see [Dunning and collection](./dunning.md))
 - `service_plan.price_recalculated`, `subscription.price_changed` (see [Automatic price recalculation](./automatic-price-recalculation.md))
 - `subscription.service.renamed`, `subscription.service.started`, `subscription.service.stopped`, `subscription.service.restarted`, `subscription.service.suspended`, `subscription.service.unsuspended`, `subscription.service.removed` (see [Service details](./service-details.md))
+- `subscription.service.deletion_failed`: the server of an ended service could not be deleted on the platform's provider account and the first retry failed too (`subscriptionId`, `subscriptionNumber`, `itemId`, `providerId`, `providerReference`, `attempts`; sent once per server, no provider error text)
+- `subscription.service.deletion_resolved`: a server reported before is gone (same fields without `attempts`, plus `resolution`: `deleted` or `marked_deleted`)
 - `usage.recorded`, `usage.updated`, `usage.deleted` (high volume; no email)
 
 `subscription.period_charged` may include `meterCharges[]` (`meterId`, `attachmentType`, optional `addonId`, `aggregatedValue`, `effectiveIncludedUsage`, `billableValue`, charge amounts) with `currency` (the subscription currency, EUR by default). `subscription.created` with add-ons adds `addonsCurrency` for the add-on `periodPrice` values, and `subscription.price_changed` carries the subscription `currency`. Meter catalog and attachment events include `defaultIncludedUsage` / `includedUsage` where applicable. See [Usage meters](./usage-meters.md).
@@ -197,7 +199,7 @@ Payloads of `offer.*`, `invoice.*`, `subscription.*`, `project.*` and `article_o
 
 - `customer_cloud_account.created`, `customer_cloud_account.updated`, `customer_cloud_account.deleted`: a customer's own cloud provider accounts (`customerCloudAccountId`, `userId`, `name`, `providerId`, `status`, `isActive`, `verificationErrorCode`; never credentials)
 - `customer_cloud_account.verified`, `customer_cloud_account.verification_failed`: result of a credential verification (same fields)
-- `subscription.service.left_in_customer_cloud`: the teardown could not delete the server in the customer's cloud account (`subscriptionId`, `itemId`, `customerCloudAccountId`, `providerReference`)
+- `subscription.service.left_in_customer_cloud`: the teardown could not delete the server in the customer's cloud account (`subscriptionId`, `subscriptionNumber`, `itemId`, `customerCloudAccountId`, `providerReference`)
 
 ### Documents and e-signatures
 

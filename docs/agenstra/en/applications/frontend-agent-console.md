@@ -30,7 +30,7 @@ This application provides:
 - **Container isolation** Isolation level selection when creating environments, isolation badges and a host re-check action ([Container Isolation Levels](../features/container-isolation.md))
 - **Atlassian import** Admin UI for Atlassian site connections and Jira/Confluence import configs ([Atlassian import](../features/atlassian-import.md))
 - **Agent autonomy** Configure which agents may run autonomously per workspace
-- **Server Provisioning** Provision cloud servers (Hetzner, DigitalOcean) with automated deployment
+- **Server Provisioning** Provision cloud servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) with automated deployment
 - **Audit** Audit views for administrators (`/audit`)
 - **State Management** NgRx for predictable state management
 - **Authentication** OIDC, SAML, built-in users (JWT) or API key via `@forepath/identity/frontend`, depending on deployment configuration

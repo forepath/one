@@ -34,6 +34,15 @@ describe('billing-period.util', () => {
     expect(end.getMonth()).toBe(1);
   });
 
+  it('counts all months of the interval', () => {
+    const start = new Date(2026, 0, 31, 12);
+    const quarter = { billingIntervalType: 'month' as const, billingIntervalValue: 3 };
+
+    expect(getBillingPeriodEnd(quarter, start).getMonth()).toBe(3);
+    expect(getBillingPeriodEnd(quarter, start).getDate()).toBe(1);
+    expect(getBillingPeriodEnd({ ...quarter, billingDayOfMonth: 31 }, start).getDate()).toBe(30);
+  });
+
   it('computes yearly billing period end', () => {
     const start = new Date('2026-03-15T10:30:00Z');
     const end = getBillingPeriodEnd({ billingIntervalType: 'year', billingIntervalValue: 1 }, start);

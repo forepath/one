@@ -549,6 +549,7 @@ ip() {
   if [ "$1" = link ] && [ "$2" = add ]; then mkdir -p "${net}/$4"; return 0; fi
   if [ "$1" = link ] && [ "$2" = del ]; then rmdir "${net}/$4" 2> /dev/null; return 0; fi
   if [ "$1" = -o ] && [ "$2" = addr ]; then [ "$5" = dic-0a1b2c3d ] && echo "7: dic-0a1b2c3d    inet 10.200.9.9/32 scope global dic-0a1b2c3d"; return 0; fi
+  if [ "$1" = -o ] && [ "$2" = route ] && [ "$3" = get ]; then [ -f ${mockRoot}/nat ] && echo "$4 via 172.31.0.1 dev ens5 src 172.31.0.5 uid 0"; return 0; fi
   if [ "$1" = -4 ] && [ "$2" = route ] && [ "$3" = show ]; then
     echo "10.200.3.2 dev dic-0a1b2c3d metric 10"
     echo "10.99.0.0/24 dev dic-0a1b2c3d metric 100"
@@ -644,6 +645,15 @@ export -f ip wg iptables ip6tables nft systemctl timeout vtysh chown
       expect(result.calls.some((call) => call.includes('enp7s0') && call.includes('del'))).toBe(false);
       expect(existsSync(`${INTERCONNECT_PSK_DIR}/dic-deadbeef.key`)).toBe(false);
       expect(existsSync(`${INTERCONNECT_PSK_DIR}/dic-0a1b2c3d.key`)).toBe(true);
+    });
+
+    it('starts tunnels from the private address when the public one is translated by the provider', () => {
+      writeFileSync(`${mockRoot}/nat`, '');
+      writeChange(buildInterconnectChangeFiles(state));
+
+      expect(run().calls).toContain(
+        'ip link add dev dic-4e5f6a7b type vxlan id 4242 local 172.31.0.5 remote 10.0.0.4 dstport 51830',
+      );
     });
 
     it('is idempotent: unchanged links are not recreated', () => {

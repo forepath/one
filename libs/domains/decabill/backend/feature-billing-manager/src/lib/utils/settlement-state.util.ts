@@ -37,6 +37,13 @@ function sumOf(settlements: SettlementLike[], types: SettlementType[]): number {
   return settlements.filter((s) => types.includes(s.type)).reduce((total, s) => total + Number(s.amount), 0);
 }
 
+/** Written off and not taken back. */
+export function writtenOffNet(settlements: SettlementLike[]): number {
+  return roundMoney(
+    sumOf(settlements, [SettlementType.WRITE_OFF]) - sumOf(settlements, [SettlementType.WRITE_OFF_REVERSAL]),
+  );
+}
+
 function startOfUtcDay(value: Date): number {
   return Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate());
 }
@@ -65,7 +72,7 @@ export function deriveSettlementState(input: SettlementStateInput): SettlementSt
     sumOf(input.settlements, [SettlementType.PAYMENT]) -
       sumOf(input.settlements, [SettlementType.PAYMENT_REVERSAL, SettlementType.REFUND]),
   );
-  const writtenOff = sumOf(input.settlements, [SettlementType.WRITE_OFF]);
+  const writtenOff = writtenOffNet(input.settlements);
 
   if (balanceDue <= EPSILON) {
     if (input.settlements.length === 0 || cashNet > EPSILON) {

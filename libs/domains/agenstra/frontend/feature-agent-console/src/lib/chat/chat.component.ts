@@ -2209,6 +2209,14 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   }
 
   constructor() {
+    // A server type the new location does not offer is no longer selected.
+    this.serverTypes$.pipe(takeUntilDestroyed()).subscribe((serverTypes) => {
+      const selected = this.selectedServerType();
+
+      if (selected && serverTypes.length > 0 && !serverTypes.some((serverType) => serverType.id === selected)) {
+        this.selectedServerType.set('');
+      }
+    });
     // Rail tables: load exactly the requested page (replaces the rail rows).
     effect(() => {
       const query = chatRailPageQuery(
@@ -5151,16 +5159,26 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     }
   }
 
+  /** Server types and prices depend on the location. */
+  onProvisioningLocationChange(location: string): void {
+    this.selectedLocation.set(location);
+
+    if (this.selectedProvider()) {
+      this.clientsFacade.loadServerTypes(this.selectedProvider(), location || undefined);
+    }
+  }
+
   defaultProvisioningLocationSlug(providerType: string): string {
-    if (providerType === 'digital-ocean') {
-      return 'fra1';
-    }
+    const defaults: Record<string, string> = {
+      'digital-ocean': 'fra1',
+      hetzner: 'fsn1',
+      vultr: 'fra',
+      linode: 'eu-central',
+      aws: 'eu-central-1',
+      azure: 'germanywestcentral',
+    };
 
-    if (providerType === 'hetzner') {
-      return 'fsn1';
-    }
-
-    return '';
+    return defaults[providerType] ?? '';
   }
 
   defaultProvisioningLocationLabel(
@@ -6248,6 +6266,13 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     return numPrice.toFixed(2);
   }
 
+  /** Symbol shown before a provider price (EUR when the API names no currency). */
+  currencySymbol(currency: string | null | undefined): string {
+    const code = currency?.trim().toUpperCase() || 'EUR';
+
+    return { EUR: '\u20ac', USD: '$' }[code] ?? `${code} `;
+  }
+
   /**
    * Extract hostname and port from a URL string
    * @param url - The full URL string
@@ -6273,7 +6298,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
    * Get the display name for a provisioning provider type.
    * @param providerType - The provider type (e.g., 'hetzner')
    * @param providers - Array of provisioning provider info
-   * @returns The display name (e.g., 'Hetzner Cloud') or null if not found
+   * @returns The display name (e.g., 'Hetzner') or null if not found
    */
   getProviderDisplayName(
     providerType: string | undefined,

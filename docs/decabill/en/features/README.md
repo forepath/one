@@ -414,7 +414,9 @@ Automated cloud server provisioning via cloud-init when service plans include in
 
 **Key Capabilities**:
 
-- Hetzner Cloud and DigitalOcean built-in providers
+- Built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure
+- Only providers with complete credentials are offered
+- Regional prices per provider, region and server type on plans with daily recalculation
 - Docker stack with PostgreSQL, backend API, and frontend console behind Nginx
 - Let's Encrypt TLS with the DNS A record in the tenant's hostname zone
 - SSH-based subscription item update scheduler
@@ -425,7 +427,7 @@ Operating system image per provisioned server, resolved at order time.
 
 **Key Capabilities**:
 
-- Provider-neutral image ids (`ubuntu-26.04`) with live provider catalogs (Hetzner, DigitalOcean; `getOsImages` for plugins)
+- Provider-neutral image ids (`ubuntu-26.04`) with live provider catalogs (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure; `getOsImages` for plugins)
 - Plan default image, optional customer choice from allowed images (`allowCustomerOsImageSelection`, `allowedOsImages`)
 - `compatibleOsImages` on scripts, addons and integrated stacks (ids, globs, version comparisons); incompatible orders are rejected
 - Image fixed after the order; config-change addons respect it; `service_plan.allowed_os_images_changed` webhook
@@ -510,7 +512,7 @@ Standard charts of a service in the Monitoring section of its Details tab.
 
 **Key Capabilities**:
 
-- Provider hook `getServerMetrics` with a standard set for Hetzner Cloud and DigitalOcean
+- Provider hook `getServerMetrics` with a standard set for the built-in providers
 - Add-on charts from module add-ons (`getMetrics`) and from metrics scripts run over SSH
 - Ranges 1 hour, 24 hours, 7 days and 30 days; samples kept 30 days by default
 

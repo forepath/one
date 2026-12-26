@@ -119,7 +119,7 @@ Processes BullMQ unit jobs: billing cycles, expiration, reminders, provisioning,
 | Production (light) | 1-2  | 2-4 GiB      | Mostly email and status polling                    |
 | Production (heavy) | 2-4  | 4-8 GiB      | Provisioning, PDF batches, or high concurrency     |
 
-Scale **worker replicas** horizontally. Tune `QUEUE_WORKER_CONCURRENCY` to CPU count and external API rate limits (Stripe, Hetzner, DigitalOcean).
+Scale **worker replicas** horizontally. Tune `QUEUE_WORKER_CONCURRENCY` to CPU count and external API rate limits (Stripe, cloud providers).
 
 ### Scheduler (`QUEUE_ROLE=scheduler`)
 
@@ -186,14 +186,14 @@ Acceptable for staging or a single-tenant pilot. Split worker from API before pr
 
 ## Network and External Dependencies
 
-| Dependency                 | Required   | Notes                                                |
-| -------------------------- | ---------- | ---------------------------------------------------- |
-| PostgreSQL                 | Yes        | Reachable from API, worker, and scheduler            |
-| Valkey                     | Yes        | Same network; align `VALKEY_KEY_PREFIX` across roles |
-| SMTP                       | Production | Replace Mailhog with production SMTP                 |
-| Stripe API                 | Optional   | Checkout and webhooks when payments enabled          |
-| Hetzner / DigitalOcean API | Optional   | When service plans include infrastructure            |
-| Outbound HTTPS             | Yes        | Payment, cloud, and email providers                  |
+| Dependency          | Required   | Notes                                                |
+| ------------------- | ---------- | ---------------------------------------------------- |
+| PostgreSQL          | Yes        | Reachable from API, worker, and scheduler            |
+| Valkey              | Yes        | Same network; align `VALKEY_KEY_PREFIX` across roles |
+| SMTP                | Production | Replace Mailhog with production SMTP                 |
+| Stripe API          | Optional   | Checkout and webhooks when payments enabled          |
+| Cloud provider APIs | Optional   | When service plans include infrastructure            |
+| Outbound HTTPS      | Yes        | Payment, cloud, and email providers                  |
 
 Ingress: expose console (**4202** or behind TLS terminator) and API (**3200**) with `/api/`, `/socket/`, and `/socket.io/` proxied to `PORT`. Restrict Bull Board (`/admin/queues`) to operations networks.
 

@@ -78,7 +78,7 @@ Eine Rechnung kann übergeben werden, sobald eine Mahnung ausgestellt und deren 
 
 **Auszahlungen.** Erfassen Sie, was das Inkassounternehmen beim Schuldner eingezogen hat (Bruttobetrag, der auf die Rechnung angerechnet wird), und die einbehaltene Provision. Der Betrag wird zu einer Zahlung auf die Rechnung (Quelle `collection`; ein Überschuss begleicht die Mahnforderungen), die Provision wird als Inkassokosten gegen das Bankkonto gebucht. Eine Auszahlungsreferenz macht die Erfassung idempotent. Ist die Rechnung beglichen, wird der Fall als `recovered` geschlossen.
 
-**Abschließen.** `uncollectible` (oder `partially_recovered` nach Auszahlungen) schreibt den Restsaldo ab (Forderungsausfall); `withdrawn` zieht den Fall zurück (beim Provider, sofern unterstützt) und pausiert das Mahnverfahren, während die Rechnung offen bleibt; `recovered` setzt eine beglichene Rechnung voraus. Rechnungen, die während des Inkassos direkt bezahlt werden, erscheinen in der Aufgabenzentrale (`decabill.collection.settled`), damit der Fall geschlossen werden kann.
+**Abschließen.** `uncollectible` (oder `partially_recovered` nach Auszahlungen) schreibt den Restsaldo ab (Forderungsausfall); `withdrawn` zieht den Fall zurück (beim Provider, sofern unterstützt) und pausiert das Mahnverfahren, während die Rechnung offen bleibt; `recovered` setzt eine beglichene Rechnung voraus. Eine Auszahlung nach dem Abschluss nimmt die Abschreibung um ihren Betrag zurück, statt zu Kundenguthaben zu werden. Rechnungen, die während des Inkassos direkt bezahlt werden, erscheinen in der Aufgabenzentrale (`decabill.collection.settled`), damit der Fall geschlossen werden kann.
 
 ## Bestellsperre und Service-Sperre
 

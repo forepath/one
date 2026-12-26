@@ -2,7 +2,7 @@
 
 # Kunden-Cloud-Konten
 
-Kunden können Dienste in **ihrem eigenen Cloud-Anbieter-Konto** betreiben (zum Beispiel in ihrem eigenen Hetzner-Cloud-Projekt) statt im Konto der Plattform. Sie hinterlegen die Zugangsdaten jedes Kontos einmal im Kundenportal (**Cloud-Konten**) und wählen das Konto bei der Bestellung eines Tarifs, der es erlaubt. Decabill stellt den Server dann mit diesen Zugangsdaten bereit, betreibt, überwacht und entfernt ihn. Ein Kunden-Cloud-Konto ist eine weitere Ebene über den Plattform-Anbietervorgaben des Diensttyps; ein Kunde kann mehrere Konten pro Diensttyp haben (zum Beispiel eines pro Projekt).
+Kunden können Dienste in **ihrem eigenen Cloud-Anbieter-Konto** betreiben (zum Beispiel in ihrem eigenen Hetzner-Projekt) statt im Konto der Plattform. Sie hinterlegen die Zugangsdaten jedes Kontos einmal im Kundenportal (**Cloud-Konten**) und wählen das Konto bei der Bestellung eines Tarifs, der es erlaubt. Decabill stellt den Server dann mit diesen Zugangsdaten bereit, betreibt, überwacht und entfernt ihn. Ein Kunden-Cloud-Konto ist eine weitere Ebene über den Plattform-Anbietervorgaben des Diensttyps; ein Kunde kann mehrere Konten pro Diensttyp haben (zum Beispiel eines pro Projekt).
 
 ## Tarife
 
@@ -14,7 +14,7 @@ Die Karte **Kundenauswahl** eines Tarifs legt fest, ob Kunden ihr eigenes Konto 
 | `optional`   | Kunden wählen Plattform-Infrastruktur oder eines ihrer Cloud-Konten.                                 |
 | `required`   | Kunden müssen den Dienst in einem ihrer Cloud-Konten betreiben.                                      |
 
-Die Option setzt einen Diensttyp voraus, dessen Anbieter Kunden-Cloud-Konten unterstützt (`supportsCustomerCloudAccounts` in `GET /service-types/providers`; Hetzner und DigitalOcean unterstützen es). Das gewählte Konto bestimmt den Anbieter: Mit Anbieterauswahl im Tarif folgt der Anbieter dem Konto; ein auf einen Anbieter festgelegter Tarif akzeptiert nur Konten dieses Anbieters.
+Die Option setzt einen Diensttyp voraus, dessen Anbieter Kunden-Cloud-Konten unterstützt (`supportsCustomerCloudAccounts` in `GET /service-types/providers`; alle eingebauten Anbieter unterstützen es). Das gewählte Konto bestimmt den Anbieter: Mit Anbieterauswahl im Tarif folgt der Anbieter dem Konto; ein auf einen Anbieter festgelegter Tarif akzeptiert nur Konten dieses Anbieters.
 
 ## Preise
 
@@ -41,6 +41,7 @@ Tarif-Antworten enthalten `customerCloudCustomerPrice` (den Preis in der Währun
 | `GET /customer-cloud-accounts/choices`        | `cloud_accounts:read`  | Gültige, aktive Konten für eine Bestellung (`serviceTypeId`, nur Namen) |
 | `/admin/billing/customer-cloud-accounts(...)` | `cloud_accounts:admin` | Admins und Manager: Liste je Kunde, prüfen, deaktivieren, Auswahl       |
 
+- **Felder je Anbieter**: Hetzner, DigitalOcean, Vultr und Akamai (Linode) benötigen ein Token oder einen Schlüssel, AWS eine Zugriffsschlüssel-ID und den geheimen Schlüssel, Azure Mandanten-, Client- und Abonnement-ID sowie ein Clientgeheimnis. Nötige Berechtigungen: siehe [Server-Bereitstellung](./server-provisioning.md#unterstützte-provider).
 - **Zugangsdaten sind nur schreibbar**: verschlüsselt gespeichert (AES-256-GCM), nie zurückgegeben; Antworten nennen nur, welche Felder gesetzt sind (`credentialsConfigured`). Admins sehen oder ändern sie nie.
 - **Prüfung** beim Anlegen, beim Erneuern und auf Wunsch: Das Token muss akzeptiert werden und Server anlegen dürfen. Abgelehnte, nur lesende oder unvollständige Zugangsdaten werden zurückgewiesen (400 mit `code`); ist der Anbieter nicht erreichbar, wird das Konto als `unverified` gespeichert. Nur `valid` und aktive Konten sind bestellbar.
 - **Erneuerung** hält laufende Dienste am Laufen: Die neuen Zugangsdaten müssen jeden laufenden Server des Kontos sehen (gleiches Projekt), sonst wird die Änderung abgelehnt (`project_mismatch`).
@@ -49,7 +50,7 @@ Tarif-Antworten enthalten `customerCloudCustomerPrice` (den Preis in der Währun
 
 ## Bestellungen, Angebote und Bereitstellung
 
-- **Bestellungen und Warenkörbe** senden das gewählte Konto als `requestedConfig.customerCloudAccountId`. Der Server prüft es (Inhaber, Mandant, gültig, aktiv, dem Diensttyp des Tarifs zugeordnet, Anbieter des Tarifs) und speichert es am Abonnement-Element. Tarifvorgaben, die auf Ressourcen des Plattform-Kontos verweisen (Hetzner `firewallId`), werden entfernt. Kunden-Cloud-Bestellungen werden nie nachbestellt: Eine nicht verfügbare Konfiguration wird abgelehnt.
+- **Bestellungen und Warenkörbe** senden das gewählte Konto als `requestedConfig.customerCloudAccountId`. Der Server prüft es (Inhaber, Mandant, gültig, aktiv, dem Diensttyp des Tarifs zugeordnet, Anbieter des Tarifs) und speichert es am Abonnement-Element. Tarifvorgaben, die auf Ressourcen des Plattform-Kontos verweisen (Hetzner `firewallId`, AWS `subnetId` und `securityGroupId`, Azure `networkSecurityGroupId`), werden entfernt. Kunden-Cloud-Bestellungen werden nie nachbestellt: Eine nicht verfügbare Konfiguration wird abgelehnt.
 - **Angebote**: Tarifpositionen können als Kunden-Cloud markiert werden (`customerCloud`, bei Pflicht-Tarifen erzwungen) und optional `recommendedCloudAccountId` tragen. Der Kunde wählt das Konto bei der Annahme (`cloudAccountSelections` an `POST /offers/:id/accept`; Admins, die die Annahme erfassen, nutzen dasselbe Feld); ohne Wahl gilt die Empfehlung.
 - **Strikte Zugangsdaten**: Jeder Anbieteraufruf des Dienstes (Bereitstellung, Ein- und Ausschalten, Sperre, Metriken, Updates, Servertyp-Wechsel, Add-ons, Rückbau) nutzt die Zugangsdaten des Kontos und fällt nie auf das Plattform-Token zurück.
 - **Rückbau** mit abgelehnten Zugangsdaten wird dreimal versucht; danach endet das Abonnement trotzdem und der Server verbleibt in der Cloud des Kunden (`leftInCustomerCloudAt` am Element, Ereignis `subscription.service.left_in_customer_cloud`, E-Mail an den Kunden, Aufgabe für das Team für 30 Tage).

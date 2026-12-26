@@ -1,6 +1,7 @@
 import type { TaxCategory } from '../constants/tax-category.constants';
 import type { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
+import type { SubscriptionEntity } from '../entities/subscription.entity';
 import type { PlanCommercialPricingSnapshot } from '../queue/plan-price-migrate.payload';
 
 import { resolvePlanTaxCategory } from './plan-tax.utils';
@@ -30,6 +31,43 @@ export function snapshotCommercialPricing(plan: ServicePlanEntity): PlanCommerci
     customerCloudMarginPercent: plan.customerCloudMarginPercent ?? null,
     customerCloudMarginFixed: plan.customerCloudMarginFixed ?? null,
   };
+}
+
+/** The plan with other commercial terms; a missing `basePrice` keeps the plan's. */
+export function planWithPricing<T extends ServicePlanEntity>(
+  plan: T,
+  pricing: Partial<PlanCommercialPricingSnapshot>,
+): T {
+  return {
+    ...plan,
+    ...(pricing.basePrice !== undefined ? { basePrice: pricing.basePrice ?? undefined } : {}),
+    marginPercent: pricing.marginPercent ?? undefined,
+    marginFixed: pricing.marginFixed ?? undefined,
+    taxCategory: pricing.taxCategory ?? plan.taxCategory,
+    ...(pricing.customerCloudPricingMode !== undefined
+      ? {
+          customerCloudPricingMode: pricing.customerCloudPricingMode ?? 'standard',
+          customerCloudBasePrice: pricing.customerCloudBasePrice ?? null,
+          customerCloudMarginPercent: pricing.customerCloudMarginPercent ?? null,
+          customerCloudMarginFixed: pricing.customerCloudMarginFixed ?? null,
+        }
+      : {}),
+  };
+}
+
+/** The plan with the terms a subscription is billed with (kept when the plan changed for new orders only). */
+export function subscriptionPlan<T extends ServicePlanEntity>(
+  plan: T,
+  subscription: Pick<SubscriptionEntity, 'frozenPricing'>,
+): T {
+  return subscription.frozenPricing ? planWithPricing(plan, subscription.frozenPricing) : plan;
+}
+
+/** Terms existing subscriptions keep on a plan change; recalculated plans take their base price from the daily run. */
+export function frozenPricingOf(plan: ServicePlanEntity): PlanCommercialPricingSnapshot {
+  const { basePrice, ...terms } = snapshotCommercialPricing(plan);
+
+  return plan.autoRecalculatePriceDaily ? terms : { basePrice, ...terms };
 }
 
 /** True when the update payload changes base price, margins, or VAT category vs the stored plan. */

@@ -66,6 +66,14 @@ When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_
 - DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_DATABASE
 - HETZNER_API_TOKEN
 - DIGITALOCEAN_API_TOKEN
+- VULTR_API_KEY
+- LINODE_API_TOKEN
+- AWS_PROVISIONING_ACCESS_KEY_ID
+- AWS_PROVISIONING_SECRET_ACCESS_KEY
+- AZURE_PROVISIONING_TENANT_ID
+- AZURE_PROVISIONING_CLIENT_ID
+- AZURE_PROVISIONING_CLIENT_SECRET
+- AZURE_PROVISIONING_SUBSCRIPTION_ID
 - OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL (optional; default 86400000 ms = daily)
 - SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL (optional; default 86400000 ms = 24 hours; SSH update scheduler)
 - DUNNING_SCHEDULER_INTERVAL (optional; default 3600000 ms = hourly), DUNNING_SCHEDULER_BATCH_SIZE (optional; default 100) – dunning coordinator
@@ -73,7 +81,7 @@ When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_
 - BILLING_DEFAULT_DNS_PROVIDER (optional; default `cloudflare`) – DNS provider for new zones and customer domains (tenant setting)
 - CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (tenant settings, console **Settings → Providers → DNS**, no restart) – built-in Cloudflare DNS provider; the token needs Zone:DNS:Edit on managed zones and Zone:Zone:Edit on the account to create customer zones; the account id is only needed to create zones
 - CLOUDFLARE_ZONE_ID, DNS_BASE_DOMAIN (legacy; optional, default base domain `spirde.com`) – used for service host names only while the tenant has no hostname zone; adopted once at startup as a platform hostname zone for tenants without DNS zones. DNS zones are managed under **Administration → Providers → DNS** (see `docs/decabill/en/features/dns-manager.md`)
-- BILLING_PUBLIC_API_URL (optional; `https:` base URL including `/api`) – enables remote cloud-init delivery for providers with `supportsRemoteUserData` (Hetzner, DigitalOcean): servers get a bootstrap stub that fetches the full script from `GET /public/scripts/payloads/:id`; BILLING_SCRIPT_REMOTE_DELIVERY (default `true`), BILLING_SCRIPT_PAYLOAD_TTL_MINUTES (default 60), SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL (default 300000 ms)
+- BILLING_PUBLIC_API_URL (optional; `https:` base URL including `/api`) – enables remote cloud-init delivery for providers with `supportsRemoteUserData` (all built-in providers): servers get a bootstrap stub that fetches the full script from `GET /public/scripts/payloads/:id`; BILLING_SCRIPT_REMOTE_DELIVERY (default `true`), BILLING_SCRIPT_PAYLOAD_TTL_MINUTES (default 60), SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL (default 300000 ms)
 - `PORT` (optional; default `3200`) – HTTP REST, Socket.IO, and Engine.IO on one port
 - `WEBSOCKET_NAMESPACE` (optional; default `socket/billing`) – Dashboard status Socket.IO namespace
 - `PROJECTS_WEBSOCKET_NAMESPACE` (optional; default `socket/projects`) – Project board Socket.IO namespace
@@ -104,7 +112,7 @@ samples via provider/addon `collectMeters` into usage history with `usageSource:
 
 ## Provider details
 
-`GET /service-types/providers` returns all registered provisioning providers with id, display name, and optional config schema. This is used by the billing console to show a provider dropdown when creating service types and to render provider default config fields when creating/editing service plans. First-party Hetzner and DigitalOcean register via contributor Nest modules (`HetznerContributorModule`, `DigitalOceanContributorModule`); additional metadata-only plugins load from `DYNAMIC_BILLING_PROVIDER_METADATA`; full runtime modules from `DYNAMIC_BILLING_PROVIDER_MODULES` (optional `nestModule`, `contributor/provider/{key}` path allowlist).
+`GET /service-types/providers` returns all registered provisioning providers with id, display name, and optional config schema. This is used by the billing console to show a provider dropdown when creating service types and to render provider default config fields when creating/editing service plans. First-party Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure register via contributor Nest modules (`HetznerContributorModule`, `DigitalOceanContributorModule`); additional metadata-only plugins load from `DYNAMIC_BILLING_PROVIDER_METADATA`; full runtime modules from `DYNAMIC_BILLING_PROVIDER_MODULES` (optional `nestModule`, `contributor/provider/{key}` path allowlist).
 
 **Dynamic provider plugins:**
 
@@ -140,15 +148,15 @@ Plugins can be baked into the billing backend deploy graph or mounted after imag
 
 **Base price from field:** The schema may include a top-level `basePriceFromField` (e.g. `'serverType'`). When set, the billing console fetches options from `GET /service-types/providers/:providerId/server-types` for that field and uses the selected option’s `priceMonthly` as the plan base price when the user selects a server type.
 
-**Server types endpoint:** `GET /service-types/providers/:providerId/server-types` returns server types with specs and pricing for the given provider (e.g. `hetzner`, `digital-ocean`). Used by the billing console to show a server type dropdown (name, cores, memory, disk, price) and to auto-set the plan base price when `configSchema.basePriceFromField` is `'serverType'`.
+**Server types endpoint:** `GET /service-types/providers/:providerId/server-types` returns server types with specs and pricing for the given provider (e.g. `hetzner`, `aws`); `region` selects the region for providers whose types and prices depend on it (Vultr, Akamai (Linode), AWS, Azure). Used by the billing console to show a server type dropdown (name, cores, memory, disk, price) and to auto-set the plan base price when `configSchema.basePriceFromField` is `'serverType'`.
 
-**Locations endpoint:** `GET /service-types/providers/:providerId/locations` returns geography options (`id`, `name`, optional `city`/`country`) for Hetzner and DigitalOcean. The billing console uses this to show human-readable labels for `location`/`region` schema enums while keeping technical slugs as stored values. Labels are resolved from the provider API (`/v1/locations`, `/v2/regions`) with static per-provider fallbacks when the API is unavailable; unknown slugs display as-is. Responses are cached in Valkey (default TTL 24h, override with `PROVIDER_LOCATIONS_CACHE_TTL_SECONDS`; disable with `VALKEY_CACHE_ENABLED=false`).
+**Locations endpoint:** `GET /service-types/providers/:providerId/locations` returns geography options (`id`, `name`, optional `city`/`country`) for the built-in providers. The billing console uses this to show human-readable labels for `location`/`region` schema enums while keeping technical slugs as stored values. Labels are resolved from the provider API (`/v1/locations`, `/v2/regions`) with static per-provider fallbacks when the API is unavailable; unknown slugs display as-is. Responses are cached in Valkey (default TTL 24h, override with `PROVIDER_LOCATIONS_CACHE_TTL_SECONDS`; disable with `VALKEY_CACHE_ENABLED=false`).
 
 **Customer location selection:** On each service plan, `allowCustomerLocationSelection` (default `false`) controls whether `POST /subscriptions` accepts `region` or `location` in `requestedConfig` to override `providerConfigDefaults`. The admin UI only shows this option when the service type’s merged schema defines `region` or `location` as a string with a non-empty `enum` (same rule as `providerConfigSchemaSupportsLocationSelection` in code). Setting the flag to `true` for other schemas returns 400. When the flag is `false`, geography keys are removed from `requestedConfig` before merging so clients cannot override the plan default. For Hetzner vs DigitalOcean, `region` and `location` are treated as aliases for provisioning geography; after merge, both keys are mirrored to the resolved value for availability and provisioning.
 
 **Customer server type selection:** On each service plan, `allowCustomerServerTypeSelection` (default `false`) and `allowedServerTypes` control whether customers may choose among server types at checkout when the effective provider schema has `basePriceFromField: 'serverType'`. When the flag is `true`, admins multi-select allowed types; `providerConfigDefaults.serverType` defaults to the first selection. Customers pass `serverType` in `requestedConfig` only when the flag is true and the value is in `allowedServerTypes`; otherwise `serverType` is stripped before merge. Resolved infrastructure price is snapshotted as `configSnapshot.billingBasePrice` on subscription items. Public offerings expose `totalPriceFrom` (minimum total across allowed types) for marketing “from €X” copy. See `docs/customer-server-type-selection.md`.
 
-**OS images endpoint:** `GET /service-types/providers/:providerId/os-images` returns the operating system images a provider offers (`id` = provider-neutral canonical id such as `ubuntu-26.04`, `providerImage`, `distribution`, `version`, `label`, `architectures`, optional `regions`). Providers declare support with `supportsOsImageSelection` and the optional `getOsImages` module hook (Hetzner and DigitalOcean); others return `[]` and provision their own default image. Deprecated images are filtered out. Catalogs are cached in Valkey (default TTL 24h, override with `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS`); provider API failures fall back to a static Ubuntu 22.04 / 24.04 / 26.04 catalog cached for 5 minutes.
+**OS images endpoint:** `GET /service-types/providers/:providerId/os-images` returns the operating system images a provider offers (`id` = provider-neutral canonical id such as `ubuntu-26.04`, `providerImage`, `distribution`, `version`, `label`, `architectures`, optional `regions`). Providers declare support with `supportsOsImageSelection` and the optional `getOsImages` module hook (all built-in providers); others return `[]` and provision their own default image. Deprecated images are filtered out. Catalogs are cached in Valkey (default TTL 24h, override with `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS`); provider API failures fall back to a static Ubuntu 22.04 / 24.04 / 26.04 catalog cached for 5 minutes.
 
 **Customer OS image selection:** On each service plan, `allowCustomerOsImageSelection` (default `false`) and `allowedOsImages` (canonical ids; empty = every catalog image) control whether customers may choose the operating system at checkout (`requestedConfig.osImage`). `providerConfigDefaults.osImage` / `osImageByProvider` preselect the image (default `ubuntu-26.04`). Scripts, addons and integrated stacks declare `compatibleOsImages` (exact ids, globs such as `ubuntu-*` or version comparisons such as `ubuntu>=24.04`; empty = every image); built-in provisioning requires `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9`. The server resolves the image from catalog ∩ allow-list ∩ every compatibility list, stores `osImage` and `osImageProviderRef` in the item `configSnapshot` and passes both to `provision()`. The image cannot be changed later; config-change addon eligibility respects it. See `docs/customer-os-image-selection.md`.
 
@@ -166,6 +174,12 @@ For provisioning, the following provider-specific config keys are used:
 - `digital-ocean`:
   - `region` (string, required by default schema; enum pre-populated in UI)
   - `serverType` (string, required; options and price from GET .../server-types; selection can auto-set plan base price)
+- `vultr`, `linode`, `aws`, `azure`:
+  - `region` and `serverType` (string, required)
+  - `aws` and `azure`: `diskSizeGb` (number, default 32, part of the price)
+  - `aws`: `subnetId`, `securityGroupId` (string, optional); `azure`: `networkSecurityGroupId` (resource ID, optional). Without a group, one that allows all inbound traffic is created per server.
+
+A provider is only usable with a complete credential set (customer cloud account, service type `providerDefaults` or tenant settings/env; sets are never mixed). Plans with `autoRecalculatePriceDaily` store a price per provider, region and server type (`billing_service_plan_price_variants`) in the nightly run; `GET /service-plan-prices/{planId}` returns them, `GET /service-plan-prices/changes` is a dry run of the next one.
 
 Optional instance configuration (requestedConfig) can include authentication (users, api-key, oidc, saml), SMTP, and optional provisioning tokens so the instance can provision additional servers itself:
 

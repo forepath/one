@@ -11,6 +11,7 @@ import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentRefundStatus } from '../entities/payment-refund.entity';
+import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
@@ -18,16 +19,20 @@ import { CustomerProfilesRepository } from '../repositories/customer-profiles.re
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
+import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
 import { PaymentRefundsRepository } from '../repositories/payment-refunds.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
+import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
-import { calculateProratedAmount } from '../utils/billing-proration.util';
-import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
-import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
-import { lineText } from '../utils/line-text.util';
+import { chargedUnits, unusedPeriodAmount } from '../utils/billing-proration.util';
+import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
+import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { subscriptionStartedAt } from '../utils/first-billing-period.util';
+import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
+import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import {
   ignoreProviderPriceUnavailable,
@@ -37,7 +42,7 @@ import { extractSubscriptionCurrencyPricing } from '../utils/subscription-curren
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
-import { BillingScheduleService } from './billing-schedule.service';
+import { BillingOutputLanguageService } from './billing-output-language.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -45,10 +50,16 @@ import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
 import { OssThresholdService } from './oss-threshold.service';
 import { PricingService } from './pricing.service';
+import { PromotionApplicationService } from './promotion-application.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { TaxCalculationService } from './tax-calculation.service';
+
+/** `billing_open_positions.adjustment_kind` of a refund taken off corrections that were not invoiced yet. */
+export const WITHDRAWAL_CREDIT_KIND = 'withdrawal_credit';
+
+const later = (left: Date, right: Date) => (left > right ? left : right);
 
 export type PaymentRefundOutcome = 'not_applicable' | 'pending' | 'succeeded' | 'failed';
 
@@ -68,7 +79,6 @@ export class WithdrawalRefundService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly billingScheduleService: BillingScheduleService,
     private readonly taxCalculationService: TaxCalculationService,
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly invoicesRepository: InvoicesRepository,
@@ -88,6 +98,10 @@ export class WithdrawalRefundService {
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly ossThresholdService?: OssThresholdService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly subscriptionAddonsRepository?: SubscriptionAddonsRepository,
+    @Optional() private readonly promotions?: PromotionApplicationService,
+    @Optional() private readonly openPositionsRepository?: OpenPositionsRepository,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   /**
@@ -95,8 +109,13 @@ export class WithdrawalRefundService {
    * right now (provider catalog unreadable, missing exchange rate). The refund itself ({@link
    * applyProvisionedWithdrawalRefund}) still fails loudly.
    */
-  async estimateRefundGross(subscription: SubscriptionEntity): Promise<number | undefined> {
-    const amounts = await this.calculateRefundAmounts(subscription, new Date()).catch(ignoreProviderPriceUnavailable);
+  async estimateRefundGross(subscription: SubscriptionEntity, undelivered = false): Promise<number | undefined> {
+    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const amounts = await this.calculateRefundAmounts(
+      subscription,
+      new Date(),
+      undelivered || plan.billingIntervalType === BillingIntervalType.ONCE,
+    ).catch(ignoreProviderPriceUnavailable);
 
     return amounts?.refundGross;
   }
@@ -104,16 +123,19 @@ export class WithdrawalRefundService {
   async applyProvisionedWithdrawalRefund(
     subscription: SubscriptionEntity,
     withdrawnAt: Date,
+    /** The service was never delivered, or a one-time plan was withdrawn: the whole invoiced price is given back. */
+    wholePrice = false,
   ): Promise<WithdrawalRefundResult> {
-    const amounts = await this.calculateRefundAmounts(subscription, withdrawnAt);
+    const sourceRef = `withdrawal:${subscription.id}:${withdrawnAt.getTime()}`;
+    const amounts = await this.calculateRefundAmounts(subscription, withdrawnAt, wholePrice);
 
     if (!amounts) {
       return { paymentRefundStatus: 'not_applicable' };
     }
 
-    const invoice = await this.invoicesRepository.findLatestBillableBySubscription(subscription.id);
+    const periodInvoice = await this.invoicesRepository.findLatestBillableBySubscription(subscription.id);
 
-    if (!invoice?.invoiceNumber) {
+    if (!periodInvoice?.invoiceNumber) {
       return {
         refundNet: amounts.refundNet,
         refundGross: amounts.refundGross,
@@ -121,11 +143,108 @@ export class WithdrawalRefundService {
       };
     }
 
-    // Credit from the invoice that was actually issued (its tax snapshot, never more than it charged).
-    const snapshotAmounts = await this.capToInvoice(invoice, amounts);
+    // The invoice of the period first. A price increase after it was charged separately: what is left is credited on
+    // the invoices of such corrections, and taken off the ones that still wait for their invoice.
+    const corrections = await this.invoicesRepository.findBillableWithCorrections(
+      subscription.id,
+      subscription.currentPeriodStart ?? subscription.createdAt,
+    );
+    const invoices = [periodInvoice, ...corrections.filter(({ id }) => id !== periodInvoice.id)];
+    const results: WithdrawalRefundResult[] = [];
+    let left = amounts.refundNet;
+
+    for (const [index, invoice] of invoices.entries()) {
+      if (left < minBillableAmount(invoice.currency)) {
+        break;
+      }
+
+      const ref = index === 0 ? sourceRef : `${sourceRef}:${index}`;
+      // The job runs again when a later step failed: the credit exists already.
+      const existing = await this.invoiceCreditDocumentsRepository.findBySourceRef(ref);
+
+      if (existing) {
+        this.logger.warn(`Withdrawal of subscription ${subscription.id} was credited before; not credited again`);
+        left -= Number(existing.creditNet ?? 0);
+        continue;
+      }
+
+      const result = await this.creditInvoice(subscription, invoice, left, withdrawnAt, wholePrice, ref);
+
+      if (result) {
+        left -= result.refundNet ?? 0;
+        results.push(result);
+      }
+    }
+
+    await this.reduceUnbilledCorrections(subscription, left, withdrawnAt, sourceRef);
+
+    return combinedRefund(results);
+  }
+
+  /** Takes a refund that no invoice can carry off the corrections that still wait for their invoice (never more). */
+  private async reduceUnbilledCorrections(
+    subscription: SubscriptionEntity,
+    refundNet: number,
+    at: Date,
+    sourceRef: string,
+  ): Promise<void> {
+    const minimum = minBillableAmount(subscription.currency);
+    const ref = `${sourceRef}:rest`;
+
+    if (!this.openPositionsRepository || refundNet < minimum) {
+      return;
+    }
+
+    if (await this.openPositionsRepository.findBySourceRef(ref)) {
+      return;
+    }
+
+    const net = roundCurrencyAmount(
+      Math.min(refundNet, await this.openPositionsRepository.sumUnbilledCorrections(subscription.id)),
+      normalizeCurrency(subscription.currency),
+    );
+
+    if (net < minimum) {
+      return;
+    }
+
+    await this.openPositionsRepository.createUniqueBySourceRef({
+      subscriptionId: subscription.id,
+      userId: subscription.userId,
+      // Printed on the customer's next invoice: in the customer's language.
+      description: lineText(await customerLineLanguage(this.languages, subscription.userId), 'unusedPeriod', {
+        number: subscription.number,
+      }),
+      billUntil: at,
+      skipIfNoBillableAmount: true,
+      adjustmentNet: (-net).toFixed(4),
+      adjustmentKind: WITHDRAWAL_CREDIT_KIND,
+      sourceRef: ref,
+      ...openPositionCurrency(subscription.currency),
+    });
+  }
+
+  /** Issues one credit note, never more than the invoice has left; undefined when nothing is left on it. */
+  private async creditInvoice(
+    subscription: SubscriptionEntity,
+    invoice: InvoiceEntity,
+    refundNet: number,
+    withdrawnAt: Date,
+    wholePrice: boolean,
+    sourceRef: string,
+  ): Promise<WithdrawalRefundResult | undefined> {
+    // Credit from the invoice that was actually issued (its tax snapshot).
+    const snapshotAmounts = await this.capToInvoice(invoice, refundNet);
+
+    if (snapshotAmounts.refundGross < minBillableAmount(invoice.currency)) {
+      return undefined;
+    }
+
     const suffix = withdrawnAt.getTime().toString(36);
     // The credit note is in the language of the invoice it corrects (its line text too).
-    const lineDescription = lineText(documentLanguageOf(invoice), 'unusedPeriod', { number: subscription.number });
+    const lineDescription = lineText(documentLanguageOf(invoice), wholePrice ? 'withdrawnPrice' : 'unusedPeriod', {
+      number: subscription.number,
+    });
     const buyer = await this.customerProfilesRepository.findByUserId(subscription.userId);
 
     if (!buyer) {
@@ -133,7 +252,7 @@ export class WithdrawalRefundService {
     }
 
     const issuer = this.billingIssuerConfig.getConfig();
-    const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    const plan = subscriptionPlan(await this.servicePlansRepository.findByIdOrThrow(subscription.planId), subscription);
     const taxCategory = resolvePlanTaxCategory(plan);
     const purchaseOrderReference = resolvePurchaseOrderReference(subscription.number, subscription.id);
     const invoicingPeriod = resolveInvoicingPeriod(invoice, subscription, plan);
@@ -150,7 +269,6 @@ export class WithdrawalRefundService {
       suffix,
       taxCategory,
     );
-    const sourceRef = `withdrawal:${subscription.id}:${withdrawnAt.getTime()}`;
     const settled = await this.dataSource.transaction(async (manager) => {
       const credit = await this.invoiceCreditDocumentsRepository.create(
         {
@@ -486,10 +604,15 @@ export class WithdrawalRefundService {
 
   private async capToInvoice(
     invoice: InvoiceEntity,
-    amounts: { refundNet: number; refundGross: number },
+    refundNet: number,
   ): Promise<{ refundNet: number; refundGross: number; taxRate: number }> {
     const lines = await this.invoiceLineItemsRepository.findByInvoiceId(invoice.id);
-    const credit = creditFromInvoiceSnapshot(invoice, lines, amounts.refundNet);
+    const credit = creditFromInvoiceSnapshot(
+      invoice,
+      lines,
+      refundNet,
+      creditedNetOf(await this.invoiceCreditDocumentsRepository.findByInvoiceId(invoice.id)),
+    );
 
     return { refundNet: credit.net, refundGross: credit.gross, taxRate: credit.taxRate };
   }
@@ -497,19 +620,28 @@ export class WithdrawalRefundService {
   private async calculateRefundAmounts(
     subscription: SubscriptionEntity,
     withdrawnAt: Date,
+    wholePrice = false,
   ): Promise<{ refundNet: number; refundGross: number } | undefined> {
-    const periodEnd = subscription.currentPeriodEnd;
+    const plan = planPricingViewFor(
+      subscriptionPlan(await this.servicePlansRepository.findByIdOrThrow(subscription.planId), subscription),
+      subscription.priceVariant,
+    );
+    const oneTime = plan.billingIntervalType === BillingIntervalType.ONCE;
+    const periodStart = subscription.currentPeriodStart ?? subscription.createdAt;
+    const unusedFrom = wholePrice ? periodStart : withdrawnAt;
+    const periodEnd = subscription.currentPeriodEnd ?? unusedFrom;
 
-    if (!periodEnd || withdrawnAt >= periodEnd) {
+    // Billed afterwards: the running period was never invoiced. One-time plans have no unused time: all or nothing.
+    if (oneTime ? !wholePrice : plan.billInAdvance !== true || unusedFrom >= periodEnd) {
       return undefined;
     }
 
-    const plan = planPricingViewFor(
-      await this.servicePlansRepository.findByIdOrThrow(subscription.planId),
-      subscription.priceVariant,
-    );
     const items = await this.subscriptionItemsRepository.findBySubscription(subscription.id);
-    const basePriceOverride = await resolveSubscriptionBillingBaseOverride(items, this.providerServerTypesService);
+    const basePriceOverride = await resolveSubscriptionBillingBaseOverride(
+      items,
+      plan,
+      this.providerServerTypesService,
+    );
     // The refund is in the subscription currency (the currency its period invoices are in).
     const currency = normalizeCurrency(subscription.currency);
     const periodPrice =
@@ -521,7 +653,35 @@ export class WithdrawalRefundService {
             eurBase: basePriceOverride,
             snapshot: extractSubscriptionCurrencyPricing(items),
           });
-    const refundNet = calculateProratedAmount(plan, periodPrice, withdrawnAt, periodEnd, this.billingScheduleService);
+    // The period was invoiced with its add-ons, less the promotions of that invoice.
+    const addons = (await this.subscriptionAddonsRepository?.findBillableBySubscriptionId(subscription.id)) ?? [];
+    const fullPrice = addons.reduce(
+      (sum, addon) => sum + Math.max(0, Number(addon.unitPriceSnapshot ?? 0) || 0),
+      periodPrice,
+    );
+    const invoice = await this.invoicesRepository.findLatestBillableBySubscription(subscription.id);
+
+    if (wholePrice && !invoice) {
+      return undefined;
+    }
+
+    // The invoice may charge earlier periods as well (its promotions discounted all of them).
+    const servicePeriodStart = invoice?.servicePeriodStart ? new Date(invoice.servicePeriodStart) : periodStart;
+    const startedAt = subscriptionStartedAt(subscription) ?? periodStart;
+    const invoicedFrom = servicePeriodStart < periodStart ? later(servicePeriodStart, startedAt) : periodStart;
+    const discountShare =
+      invoice && this.promotions
+        ? await this.promotions.invoicedDiscountShare({
+            invoiceId: invoice.id,
+            subscriptionId: subscription.id,
+            chargedNet: fullPrice * (oneTime ? 1 : chargedUnits(plan, subscription, invoicedFrom, periodEnd)),
+            from: unusedFrom,
+            until: periodEnd,
+            currency,
+          })
+        : 0;
+    const refundNet =
+      (oneTime ? fullPrice : unusedPeriodAmount(plan, subscription, fullPrice, unusedFrom)) * (1 - discountShare);
 
     if (refundNet < minBillableAmount(currency)) {
       return undefined;
@@ -617,3 +777,27 @@ export class WithdrawalRefundService {
     }
   }
 }
+
+/** Several credit notes of one refund as one result; a failed payment refund is reported before the others. */
+function combinedRefund(results: WithdrawalRefundResult[]): WithdrawalRefundResult {
+  const [first, ...others] = results;
+
+  if (!first) {
+    return { paymentRefundStatus: 'not_applicable' };
+  }
+
+  return others.reduce<WithdrawalRefundResult>(
+    (sum, result) => ({
+      ...sum,
+      refundNet: roundMoney((sum.refundNet ?? 0) + (result.refundNet ?? 0)),
+      refundGross: roundMoney((sum.refundGross ?? 0) + (result.refundGross ?? 0)),
+      paymentRefundStatus:
+        (['failed', 'pending', 'succeeded'] as const).find((status) =>
+          [sum.paymentRefundStatus, result.paymentRefundStatus].includes(status),
+        ) ?? 'not_applicable',
+    }),
+    first,
+  );
+}
+
+const roundMoney = (value: number) => Math.round(value * 100) / 100;

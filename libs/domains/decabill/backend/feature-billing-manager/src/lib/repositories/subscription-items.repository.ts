@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, LessThanOrEqual, Not, Repository } from 'typeorm';
 
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
@@ -410,6 +410,75 @@ export class SubscriptionItemsRepository {
     const entity = await this.findByIdInTenant(id);
 
     await this.repository.update({ id: entity.id }, { leftInCustomerCloudAt: at });
+  }
+
+  /**
+   * The server is gone: clears its reference and the retry state. Bound to the reference that was deleted; resolves
+   * `false` when another attempt already completed.
+   */
+  async completeServerTeardown(id: string, providerReference: string): Promise<boolean> {
+    const entity = await this.findByIdInTenant(id);
+    const result = await this.repository.update(
+      { id: entity.id, providerReference },
+      {
+        providerReference: null,
+        teardownAttempts: 0,
+        teardownFailedAt: null,
+        teardownNextAt: null,
+        teardownLastError: null,
+      },
+    );
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  /** Records a failed deletion and its next attempt; resolves `false` when the server is gone meanwhile. */
+  async recordServerTeardownFailure(
+    id: string,
+    providerReference: string,
+    failure: { attempts: number; failedAt: Date; nextAt: Date; error: string },
+  ): Promise<boolean> {
+    const entity = await this.findByIdInTenant(id);
+    const result = await this.repository.update(
+      { id: entity.id, providerReference },
+      {
+        teardownAttempts: failure.attempts,
+        teardownFailedAt: failure.failedAt,
+        teardownNextAt: failure.nextAt,
+        teardownLastError: failure.error,
+      },
+    );
+
+    return (result.affected ?? 0) > 0;
+  }
+
+  /** Server deletions whose next attempt is due (all tenants, oldest first). */
+  async findDueServerTeardowns(
+    now: Date,
+    limit: number,
+  ): Promise<Array<{ itemId: string; subscriptionId: string; tenantId: string }>> {
+    return await this.repository
+      .createQueryBuilder('item')
+      .innerJoin('item.subscription', 'sub')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .select('item.id', 'itemId')
+      .addSelect('sub.id', 'subscriptionId')
+      .addSelect('user.tenant_id', 'tenantId')
+      .where('item.teardown_next_at <= :now', { now })
+      .andWhere('item.provider_reference IS NOT NULL')
+      .orderBy('item.teardown_next_at', 'ASC')
+      .limit(limit)
+      .getRawMany();
+  }
+
+  /** Reserves a due deletion for one worker; resolves `false` when another one took it. */
+  async claimServerTeardown(id: string, now: Date, until: Date): Promise<boolean> {
+    const result = await this.repository.update(
+      { id, teardownNextAt: LessThanOrEqual(now), providerReference: Not(IsNull()) },
+      { teardownNextAt: until },
+    );
+
+    return (result.affected ?? 0) > 0;
   }
 
   /** Items running in a customer cloud account (any lifecycle state) of the current tenant. */

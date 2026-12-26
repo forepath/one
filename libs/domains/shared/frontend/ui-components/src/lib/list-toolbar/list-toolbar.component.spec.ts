@@ -181,6 +181,40 @@ describe('fpcListQueryState', () => {
     expect(fpcDecodeFilterParam(encoded)).toEqual({ project: ['a', 'b c'], status: ['failed'] });
     expect(fpcEncodeFilterParam({})).toBeNull();
   });
+
+  it('applies the search and filters of a link to the page that is already open', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+    const fixture = TestBed.createComponent(HostComponent);
+    const host = fixture.componentInstance;
+    const settle = async () => {
+      fixture.detectChanges();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await fixture.whenStable();
+    };
+
+    await settle();
+    host.status.set('failed');
+    host.search.set('old');
+    await settle();
+    expect(router.url).toContain('q=old');
+
+    await router.navigateByUrl('/?q=SUB-1');
+    await settle();
+    expect(host.search()).toBe('SUB-1');
+    expect(host.status()).toBe('');
+    expect(router.url).toBe('/?q=SUB-1');
+
+    // Clearing the search and following the same link again finds it again.
+    host.search.set('');
+    await settle();
+    expect(router.url).toBe('/');
+    await router.navigateByUrl('/?q=SUB-1');
+    await settle();
+    expect(host.search()).toBe('SUB-1');
+  });
 });
 
 @Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Eager, template: '' })

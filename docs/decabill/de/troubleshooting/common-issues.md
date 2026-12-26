@@ -180,7 +180,12 @@ Häufige Probleme in Decabill und ihre Lösungen.
 
 **Lösungen**:
 
-- Prüfen Sie, ob `HETZNER_API_TOKEN` bzw. `DIGITALOCEAN_API_TOKEN` gültig ist
+- Prüfen Sie, ob die Zugangsdaten des Providers gültig sind (Kunden-Cloud-Konto, Servicetyp oder **Administration → Einstellungen → Anbieter**)
+- Ein Provider oder Tarif fehlt im Bestellformular: Es gibt keinen vollständigen Satz Zugangsdaten (AWS und Azure benötigen mehrere Werte), siehe [Nutzbare Provider](../features/customer-provider-selection.md#nutzbare-provider)
+- AWS `AddressLimitExceeded`: Das Konto hat in der Region keine Elastic-IP-Adresse mehr frei (Standardkontingent 5), erhöhen Sie **EC2-VPC Elastic IPs**
+- AWS `OptInRequired`: Aktivieren Sie die Region im AWS-Konto
+- Azure: Registrieren Sie die Ressourcenanbieter `Microsoft.Compute` und `Microsoft.Network` im Abonnement und prüfen Sie das vCPU-Kontingent der Region
+- „Server type is currently not available“: Der Provider nennt für diese Kombination aus Provider, Region und Servertyp keinen Preis
 - Prüfen Sie die Worker-Logs auf Fehler der Cloud-API
 - Untersuchen Sie die Jobs `backorder-retry` in Bull Board
 - Lesen Sie **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-skript-vorlagen)** zur SSH-Konfiguration neuer Instanzen

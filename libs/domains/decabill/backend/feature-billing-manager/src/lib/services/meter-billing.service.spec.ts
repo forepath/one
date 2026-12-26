@@ -324,6 +324,38 @@ describe('MeterBillingService charges and summaries', () => {
     );
   });
 
+  it('buildMeterChargeLines grants the included usage in every period of a longer charge', async () => {
+    const end = (date: string) => new Date(`${date}T00:00:00Z`);
+
+    usageRecordsRepository.findMeteredForSubscription.mockResolvedValue(
+      [
+        { id: 'e1', value: '150', periodEnd: end('2026-01-15') },
+        { id: 'e2', value: '120', periodEnd: end('2026-02-15') },
+      ].map((entry) => ({
+        ...entry,
+        meterId,
+        attachmentType: 'plan',
+        addonId: null,
+        periodStart: entry.periodEnd,
+        createdAt: entry.periodEnd,
+      })),
+    );
+
+    const lines = await service.buildMeterChargeLines({
+      subscription: subscription as never,
+      plan: plan as never,
+      periodStart: end('2026-01-01'),
+      periodEnd: end('2026-03-01'),
+      periods: [
+        { start: end('2026-01-01'), end: end('2026-02-01') },
+        { start: end('2026-02-01'), end: end('2026-03-01') },
+      ],
+    } as never);
+
+    // 50 + 20, not 270 - 100.
+    expect(lines.map((line) => line.billableValue)).toEqual([70]);
+  });
+
   it('buildMeterChargeLines omits lines when usage is fully included', async () => {
     usageRecordsRepository.findMeteredForSubscription.mockResolvedValue([
       {

@@ -1,6 +1,5 @@
 import { EMPTY_CUSTOMER_REFERENCES } from '../utils/customer-reference.utils';
 
-import { BillingScheduleService } from './billing-schedule.service';
 import { InvoiceCreationService } from './invoice-creation.service';
 import { ProviderCatalogUnavailableException } from './provider-server-types.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
@@ -21,11 +20,11 @@ describe('InvoiceCreationService', () => {
     },
     itemsRepository = subscriptionItemsRepository,
   ) {
-    return new SubscriptionChargePeriodService(
-      invoicesRepository as any,
-      itemsRepository,
-      new BillingScheduleService(),
-    );
+    return new SubscriptionChargePeriodService(invoicesRepository as any, itemsRepository, {
+      // The last charge ended with the last invoice in these tests.
+      findChargedUntil: async () => (await invoicesRepository.findLatestBySubscription())?.createdAt ?? null,
+      hasBilledPeriodCharge: jest.fn().mockResolvedValue(false),
+    } as any);
   }
 
   function createService(
@@ -43,7 +42,6 @@ describe('InvoiceCreationService', () => {
       taxCalculationService?: any;
       invoiceTaxContextService?: any;
       subscriptionAddonsRepository?: any;
-      billingScheduleService?: any;
       meterBillingService?: any;
       languages?: any;
     } = {},
@@ -87,8 +85,14 @@ describe('InvoiceCreationService', () => {
       deps.plansRepository ?? ({} as any),
       deps.pricingService ?? ({} as any),
       deps.invoiceService ?? ({} as any),
-      deps.usageRecordsRepository ?? ({} as any),
-      deps.openPositionsRepository ?? ({} as any),
+      { findBySubscriptionId: jest.fn().mockResolvedValue([]), ...deps.usageRecordsRepository } as any,
+      {
+        findUnbilledPeriodCharges: jest.fn().mockResolvedValue([]),
+        markPeriodChargeBilled: jest.fn().mockResolvedValue(undefined),
+        create: jest.fn().mockResolvedValue({}),
+        markManyBilled: jest.fn().mockResolvedValue(undefined),
+        ...deps.openPositionsRepository,
+      } as any,
       itemsRepository,
       providerServerTypesService,
       deps.promotionApplicationService ?? defaultPromotionApplicationService,
@@ -99,7 +103,6 @@ describe('InvoiceCreationService', () => {
         ({
           findBillableBySubscriptionId: jest.fn().mockResolvedValue([]),
         } as any),
-      deps.billingScheduleService ?? ({ calculateSchedule: jest.fn() } as any),
       deps.meterBillingService ??
         ({
           hasAnyMeterAttachments: jest.fn().mockResolvedValue(false),
@@ -111,6 +114,27 @@ describe('InvoiceCreationService', () => {
       deps.languages,
     );
   }
+
+  it('never invoices a plan billed in advance up to today: its open position carries the period already', async () => {
+    const invoiceService = { createAndIssue: jest.fn() };
+    const service = createService({
+      subscriptionsRepository: {
+        findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'sub-1', userId: 'user-1', planId: 'plan-1' }),
+      },
+      plansRepository: {
+        findByIdOrThrow: jest
+          .fn()
+          .mockResolvedValue({ id: 'plan-1', billInAdvance: true, billingIntervalType: 'month' }),
+      },
+      invoiceService,
+    });
+
+    await expect(service.createInvoice('sub-1', 'user-1')).rejects.toThrow('invoiced from their open position');
+    await expect(
+      service.createInvoice('sub-1', 'user-1', undefined, { skipIfNoBillableAmount: true }),
+    ).resolves.toBeUndefined();
+    expect(invoiceService.createAndIssue).not.toHaveBeenCalled();
+  });
 
   it('creates invoice for subscription', async () => {
     const subscriptionsRepository = {
@@ -202,7 +226,6 @@ describe('InvoiceCreationService', () => {
           .fn()
           .mockResolvedValue([{ addonId: 'addon-1', addonNameSnapshot: 'Backup', unitPriceSnapshot: '1000' }]),
       },
-      billingScheduleService: new BillingScheduleService(),
       meterBillingService,
       languages,
     });
@@ -273,6 +296,7 @@ describe('InvoiceCreationService', () => {
       lineInputs: [expect.objectContaining({ description: 'Manual', unitPriceNet: 30 })],
       promotionApplications: [],
       language: 'en',
+      servicePeriod: { start: lastInvoiceAt, end: billUntil },
     });
   });
 
@@ -327,7 +351,29 @@ describe('InvoiceCreationService', () => {
       lineInputs: [expect.objectContaining({ description: 'Final', unitPriceNet: 90 })],
       promotionApplications: [],
       language: 'en',
+      servicePeriod: { start: lastInvoiceAt, end: new Date('2024-01-10T00:00:00Z') },
     });
+  });
+
+  it('charges usage without a meter once, in the period it was reported for', async () => {
+    const service = createService({
+      usageRecordsRepository: {
+        findBySubscriptionId: jest.fn().mockResolvedValue([
+          { periodEnd: new Date('2024-01-20'), usagePayload: { totalCost: 5 } },
+          { periodEnd: new Date('2023-12-20'), usagePayload: { totalCost: 99 } },
+          { periodEnd: new Date('2024-01-21'), meterId: 'm', usagePayload: { totalCost: 7 } },
+        ]),
+      },
+    });
+    const usage = (start: string, end: string) =>
+      (service as any).legacyUsageCost('sub-1', {
+        periods: [],
+        periodStart: new Date(start),
+        periodEnd: new Date(end),
+      });
+
+    await expect(usage('2024-01-01', '2024-02-01')).resolves.toBe(5);
+    await expect(usage('2024-02-01', '2024-03-01')).resolves.toBe(0);
   });
 
   it('skips invoice when total is below minimum and skipIfNoBillableAmount is true', async () => {
@@ -359,7 +405,8 @@ describe('InvoiceCreationService', () => {
     const subscriptionChargePeriodService = {
       resolveChargePeriod: jest.fn().mockResolvedValue({
         baseAmount: 0.005,
-        meterPeriodStart: new Date('2024-01-01T00:00:00Z'),
+        units: 1,
+        periods: [],
         periodStart: new Date('2024-01-01T00:00:00Z'),
         periodEnd: new Date('2024-01-01T00:02:00Z'),
       }),
@@ -411,7 +458,8 @@ describe('InvoiceCreationService', () => {
     const subscriptionChargePeriodService = {
       resolveChargePeriod: jest.fn().mockResolvedValue({
         baseAmount: 0.005,
-        meterPeriodStart: new Date('2024-01-01T00:00:00Z'),
+        units: 1,
+        periods: [],
         periodStart: new Date('2024-01-01T00:00:00Z'),
         periodEnd: new Date('2024-01-01T00:02:00Z'),
       }),
@@ -464,7 +512,8 @@ describe('InvoiceCreationService', () => {
     const subscriptionChargePeriodService = {
       resolveChargePeriod: jest.fn().mockResolvedValue({
         baseAmount: 0.5,
-        meterPeriodStart: new Date('2024-01-01T00:00:00Z'),
+        units: 1,
+        periods: [],
         periodStart: new Date('2024-01-01T00:00:00Z'),
         periodEnd: new Date('2024-01-01T00:02:00Z'),
       }),
@@ -517,7 +566,8 @@ describe('InvoiceCreationService', () => {
     const subscriptionChargePeriodService = {
       resolveChargePeriod: jest.fn().mockResolvedValue({
         baseAmount: 0.5,
-        meterPeriodStart: new Date('2024-01-01T00:00:00Z'),
+        units: 1,
+        periods: [],
         periodStart: new Date('2024-01-01T00:00:00Z'),
         periodEnd: new Date('2024-01-01T00:02:00Z'),
       }),
@@ -590,7 +640,7 @@ describe('InvoiceCreationService', () => {
         createAndIssue: jest.fn().mockResolvedValue({ invoiceRefId: 'ref-1' }),
       } as any;
       const usageRecordsRepository = { findLatestForSubscription: jest.fn().mockResolvedValue(null) } as any;
-      const openPositionsRepository = { markManyBilled: jest.fn().mockResolvedValue(undefined) } as any;
+      const openPositionsRepository = { markManyBilled: jest.fn(), markPeriodChargeBilled: jest.fn() } as any;
       const service = createService({
         subscriptionsRepository,
         plansRepository,
@@ -613,8 +663,10 @@ describe('InvoiceCreationService', () => {
         promotionApplications: [],
         customerReferences: EMPTY_CUSTOMER_REFERENCES,
         language: 'en',
+        servicePeriod: { start: new Date('2024-01-01'), end: new Date('2024-02-01') },
       });
-      expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-1', 'pos-2'], 'ref-1');
+      expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith('pos-1', 'ref-1', expect.any(Date));
+      expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith('pos-2', 'ref-1', expect.any(Date));
     });
 
     it('creates one line item per subscription when duplicate open positions exist', async () => {
@@ -645,7 +697,7 @@ describe('InvoiceCreationService', () => {
         createAndIssue: jest.fn().mockResolvedValue({ invoiceRefId: 'ref-1' }),
       } as any;
       const usageRecordsRepository = { findLatestForSubscription: jest.fn().mockResolvedValue(null) } as any;
-      const openPositionsRepository = { markManyBilled: jest.fn().mockResolvedValue(undefined) } as any;
+      const openPositionsRepository = { markManyBilled: jest.fn(), markPeriodChargeBilled: jest.fn() } as any;
       const service = createService({
         subscriptionsRepository,
         plansRepository,
@@ -655,11 +707,12 @@ describe('InvoiceCreationService', () => {
         openPositionsRepository,
       });
 
-      (service as any).getBillableChargeForPosition = jest.fn().mockResolvedValue({
+      (service as any).getBillableChargeForGroup = jest.fn().mockResolvedValue({
         amount: 10,
         chargePeriod: {
           baseAmount: 10,
-          meterPeriodStart: new Date('2024-01-01'),
+          units: 1,
+          periods: [],
           periodStart: new Date('2024-01-01'),
           periodEnd: new Date('2024-02-01'),
         },
@@ -674,7 +727,8 @@ describe('InvoiceCreationService', () => {
         }),
       );
       expect(invoiceService.createAndIssue.mock.calls[0][0].lineInputs).toHaveLength(1);
-      expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-1', 'pos-2'], 'ref-1');
+      expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith('pos-1', 'ref-1', expect.any(Date));
+      expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith('pos-2', 'ref-1', expect.any(Date));
     });
 
     it('creates one invoice per currency of the open positions (EUR call unchanged)', async () => {
@@ -722,7 +776,7 @@ describe('InvoiceCreationService', () => {
           .mockResolvedValueOnce({ invoiceRefId: 'ref-eur' })
           .mockResolvedValueOnce({ invoiceRefId: 'ref-usd' }),
       } as any;
-      const openPositionsRepository = { markManyBilled: jest.fn().mockResolvedValue(undefined) } as any;
+      const openPositionsRepository = { markManyBilled: jest.fn(), markPeriodChargeBilled: jest.fn() } as any;
       const service = createService({
         subscriptionsRepository,
         plansRepository,
@@ -733,20 +787,21 @@ describe('InvoiceCreationService', () => {
         amount: 10,
         chargePeriod: {
           baseAmount: 10,
-          meterPeriodStart: new Date('2024-01-01'),
+          units: 1,
+          periods: [],
           periodStart: new Date('2024-01-01'),
           periodEnd: new Date('2024-02-01'),
         },
         meterLines: [],
       });
 
-      (service as any).getBillableChargeForPosition = charge;
+      (service as any).getBillableChargeForGroup = charge;
 
       const result = await service.createAccumulatedInvoice('user-1', positions);
 
       expect(result).toEqual({ invoiceRefId: 'ref-eur', invoiceRefIds: ['ref-eur', 'ref-usd'] });
-      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-eur' }), 'EUR', 'en');
-      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-usd' }), 'USD', 'en');
+      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ subscriptionId: 'sub-eur' }), 'EUR', 'en');
+      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ subscriptionId: 'sub-usd' }), 'USD', 'en');
       expect(invoiceService.createAndIssue).toHaveBeenNthCalledWith(1, {
         subscriptionId: 'sub-eur',
         userId: 'user-1',
@@ -754,6 +809,7 @@ describe('InvoiceCreationService', () => {
         promotionApplications: [],
         customerReferences: EMPTY_CUSTOMER_REFERENCES,
         language: 'en',
+        servicePeriod: { start: new Date('2024-01-01'), end: new Date('2024-02-01') },
       });
       expect(invoiceService.createAndIssue).toHaveBeenNthCalledWith(2, {
         subscriptionId: 'sub-usd',
@@ -766,6 +822,7 @@ describe('InvoiceCreationService', () => {
         promotionApplications: [],
         customerReferences: EMPTY_CUSTOMER_REFERENCES,
         language: 'en',
+        servicePeriod: { start: new Date('2024-01-01'), end: new Date('2024-02-01') },
       });
       expect(defaultPromotionApplicationService.calculatePromotions).toHaveBeenCalledWith(
         expect.objectContaining({ subscriptionId: 'sub-usd', currency: 'USD' }),
@@ -773,8 +830,17 @@ describe('InvoiceCreationService', () => {
       expect(defaultPromotionApplicationService.calculatePromotions).toHaveBeenCalledWith(
         expect.not.objectContaining({ currency: expect.anything() }),
       );
-      expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-eur'], 'ref-eur');
-      expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-usd', 'pos-usd-adj'], 'ref-usd');
+      expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith(
+        'pos-eur',
+        'ref-eur',
+        expect.any(Date),
+      );
+      expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith(
+        'pos-usd',
+        'ref-usd',
+        expect.any(Date),
+      );
+      expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-usd-adj'], 'ref-usd');
     });
 
     it('bills positions with different customer references on separate invoices', async () => {
@@ -860,8 +926,8 @@ describe('InvoiceCreationService', () => {
       });
 
       await expect(
-        (service as any).getBillableChargeForPosition(
-          { id: 'p1', subscriptionId: 'sub-1', userId: 'user-1', currency: 'EUR' },
+        (service as any).getBillableChargeForGroup(
+          { representative: { id: 'p1', subscriptionId: 'sub-1', userId: 'user-1', currency: 'EUR' } },
           'EUR',
         ),
       ).resolves.toBeNull();
@@ -902,7 +968,7 @@ describe('InvoiceCreationService', () => {
         openPositionsRepository,
       });
 
-      (service as any).getBillableChargeForPosition = jest.fn().mockResolvedValue(null);
+      (service as any).getBillableChargeForGroup = jest.fn().mockResolvedValue(null);
 
       const result = await service.createAccumulatedInvoice('user-1', positions);
 
@@ -954,11 +1020,12 @@ describe('InvoiceCreationService', () => {
           taxCalculationService,
         });
 
-        (service as any).getBillableChargeForPosition = jest.fn().mockResolvedValue({
+        (service as any).getBillableChargeForGroup = jest.fn().mockResolvedValue({
           amount: 0.5,
           chargePeriod: {
             baseAmount: 0.5,
-            meterPeriodStart: new Date('2024-01-01'),
+            units: 1,
+            periods: [],
             periodStart: new Date('2024-01-01'),
             periodEnd: new Date('2024-02-01'),
           },
@@ -1004,7 +1071,7 @@ describe('InvoiceCreationService', () => {
           createAndIssue: jest.fn().mockResolvedValue({ invoiceRefId: 'ref-1' }),
         } as any;
         const usageRecordsRepository = { findLatestForSubscription: jest.fn().mockResolvedValue(null) } as any;
-        const openPositionsRepository = { markManyBilled: jest.fn().mockResolvedValue(undefined) } as any;
+        const openPositionsRepository = { markManyBilled: jest.fn(), markPeriodChargeBilled: jest.fn() } as any;
         const taxCalculationService = {
           computeLines: jest.fn().mockReturnValue({
             subtotalNet: 10,
@@ -1024,11 +1091,12 @@ describe('InvoiceCreationService', () => {
           taxCalculationService,
         });
 
-        (service as any).getBillableChargeForPosition = jest.fn().mockResolvedValue({
+        (service as any).getBillableChargeForGroup = jest.fn().mockResolvedValue({
           amount: 10,
           chargePeriod: {
             baseAmount: 10,
-            meterPeriodStart: new Date('2024-01-01'),
+            units: 1,
+            periods: [],
             periodStart: new Date('2024-01-01'),
             periodEnd: new Date('2024-02-01'),
           },
@@ -1038,7 +1106,7 @@ describe('InvoiceCreationService', () => {
 
         expect(result).toEqual({ invoiceRefId: 'ref-1' });
         expect(invoiceService.createAndIssue).toHaveBeenCalled();
-        expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-1'], 'ref-1');
+        expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith('pos-1', 'ref-1', expect.any(Date));
       } finally {
         if (previousEnv === undefined) {
           delete process.env.BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT;
@@ -1073,7 +1141,7 @@ describe('InvoiceCreationService', () => {
           createAndIssue: jest.fn().mockResolvedValue({ invoiceRefId: 'ref-promo' }),
         } as any;
         const usageRecordsRepository = { findLatestForSubscription: jest.fn().mockResolvedValue(null) } as any;
-        const openPositionsRepository = { markManyBilled: jest.fn().mockResolvedValue(undefined) } as any;
+        const openPositionsRepository = { markManyBilled: jest.fn(), markPeriodChargeBilled: jest.fn() } as any;
         const taxCalculationService = {
           computeLines: jest.fn().mockReturnValue({
             subtotalNet: 0,
@@ -1093,11 +1161,12 @@ describe('InvoiceCreationService', () => {
           taxCalculationService,
         });
 
-        (service as any).getBillableChargeForPosition = jest.fn().mockResolvedValue({
+        (service as any).getBillableChargeForGroup = jest.fn().mockResolvedValue({
           amount: 10,
           chargePeriod: {
             baseAmount: 10,
-            meterPeriodStart: new Date('2024-01-01'),
+            units: 1,
+            periods: [],
             periodStart: new Date('2024-01-01'),
             periodEnd: new Date('2024-02-01'),
           },
@@ -1107,7 +1176,11 @@ describe('InvoiceCreationService', () => {
 
         expect(result).toEqual({ invoiceRefId: 'ref-promo' });
         expect(invoiceService.createAndIssue).toHaveBeenCalled();
-        expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-1'], 'ref-promo');
+        expect(openPositionsRepository.markPeriodChargeBilled).toHaveBeenCalledWith(
+          'pos-1',
+          'ref-promo',
+          expect.any(Date),
+        );
       } finally {
         if (previousEnv === undefined) {
           delete process.env.BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT;
@@ -1119,6 +1192,35 @@ describe('InvoiceCreationService', () => {
   });
 
   describe('getUnbilledTotalForUser', () => {
+    it('counts what the invoice will ask for: the time of the charge, less promotions', async () => {
+      const calculatePromotions = jest.fn().mockResolvedValue({ adjustedSubtotalNet: 4 });
+      const service = createService({
+        subscriptionsRepository: { findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'sub-1', planId: 'plan-1' }) },
+        plansRepository: { findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'plan-1' }) },
+        promotionApplicationService: { calculatePromotions },
+      }) as any;
+      const periodStart = new Date('2026-12-25');
+      const periodEnd = new Date('2027-01-01');
+      const periods = [{ start: periodStart, end: periodEnd, periodEnd, units: 7 / 31, startsPeriod: true }];
+      const group = { representative: { subscriptionId: 'sub-1' } };
+
+      service.getBillableChargeForGroup = jest
+        .fn()
+        .mockResolvedValueOnce({ amount: 9, chargePeriod: { baseAmount: 7, periodStart, periodEnd, periods } })
+        .mockResolvedValueOnce(null);
+
+      await expect(service.getBillableNetTotalAfterPromotionsForGroup(group, 'user-1')).resolves.toBe(4);
+      expect(calculatePromotions).toHaveBeenCalledWith(
+        expect.objectContaining({
+          chargeLines: [expect.objectContaining({ unitPriceNet: 9 })],
+          subscriptionChargeNet: 7,
+          chargePeriod: { start: periodStart, end: periodEnd },
+          periods,
+        }),
+      );
+      await expect(service.getBillableNetTotalAfterPromotionsForGroup(group, 'user-1')).resolves.toBe(0);
+    });
+
     it('returns 0 when user has no unbilled positions', async () => {
       const openPositionsRepository = {
         findUnbilledByUserId: jest.fn().mockResolvedValue([]),
@@ -1141,11 +1243,11 @@ describe('InvoiceCreationService', () => {
       const service = createService({ openPositionsRepository });
       const netTotal = jest
         .fn()
-        .mockImplementation(async (position: { currency: string }, _userId: string, currency: string) =>
+        .mockImplementation(async (_group: unknown, _userId: string, currency: string) =>
           currency === 'USD' ? 7.333 : 10,
         );
 
-      (service as any).getBillableNetTotalAfterPromotionsForPosition = netTotal;
+      (service as any).getBillableNetTotalAfterPromotionsForGroup = netTotal;
 
       await expect(service.getUnbilledTotalsForUser('user-1')).resolves.toEqual([
         { currency: 'EUR', amount: 11.25 },
@@ -1162,7 +1264,7 @@ describe('InvoiceCreationService', () => {
       } as any;
       const service = createService({ openPositionsRepository });
 
-      (service as any).getBillableNetTotalAfterPromotionsForPosition = jest
+      (service as any).getBillableNetTotalAfterPromotionsForGroup = jest
         .fn()
         .mockImplementation(async (position: { subscriptionId: string }) => {
           if (position.subscriptionId === 's-hetzner') {
@@ -1188,100 +1290,9 @@ describe('InvoiceCreationService', () => {
       } as any;
       const service = createService({ openPositionsRepository });
 
-      (service as any).getBillableNetTotalAfterPromotionsForPosition = jest
-        .fn()
-        .mockRejectedValue(new Error('db down'));
+      (service as any).getBillableNetTotalAfterPromotionsForGroup = jest.fn().mockRejectedValue(new Error('db down'));
 
       await expect(service.getUnbilledTotalsForUser('user-1')).rejects.toThrow('db down');
-    });
-  });
-
-  describe('withdrawn subscription billing', () => {
-    it('returns zero billable amount for unprovisioned statutory withdrawal', async () => {
-      const subscriptionsRepository = {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
-          id: 'sub-1',
-          userId: 'user-1',
-          planId: 'plan-1',
-          createdAt: new Date('2024-01-01T00:00:00Z'),
-          currentPeriodStart: new Date('2024-01-01T00:00:00Z'),
-          withdrawnAt: new Date('2024-01-05T00:00:00Z'),
-        }),
-      } as any;
-      const plansRepository = {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
-          id: 'plan-1',
-          billingIntervalType: 'day',
-          billInAdvance: false,
-          autoRecalculatePriceDaily: false,
-          billingIntervalValue: 1,
-        }),
-      } as any;
-      const invoicesRepository = { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as any;
-      const itemsRepository = {
-        findBySubscription: jest
-          .fn()
-          .mockResolvedValue([{ provisioningStatus: 'pending', createdAt: new Date('2024-01-01T00:00:00Z') }]),
-      } as any;
-      const service = createService({
-        subscriptionsRepository,
-        plansRepository,
-        invoicesRepository,
-        itemsRepository,
-      });
-      const amount = await (service as any).calculateBaseAmountSinceLastBilling(
-        await subscriptionsRepository.findByIdOrThrow('sub-1'),
-        await plansRepository.findByIdOrThrow('plan-1'),
-        30,
-        new Date('2024-01-05T00:00:00Z'),
-      );
-
-      expect(amount).toBe(0);
-    });
-
-    it('bills only from earliest provisionedAt for withdrawn provisioned subscription', async () => {
-      const periodStart = new Date('2024-01-01T00:00:00Z');
-      const provisionedAt = new Date('2024-01-07T00:00:00Z');
-      const withdrawnAt = new Date('2024-01-10T00:00:00Z');
-      const subscriptionsRepository = {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
-          id: 'sub-1',
-          userId: 'user-1',
-          planId: 'plan-1',
-          createdAt: periodStart,
-          currentPeriodStart: periodStart,
-          withdrawnAt,
-        }),
-      } as any;
-      const plansRepository = {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
-          id: 'plan-1',
-          billingIntervalType: 'day',
-          billInAdvance: false,
-          autoRecalculatePriceDaily: false,
-          billingIntervalValue: 1,
-        }),
-      } as any;
-      const invoicesRepository = { findLatestBySubscription: jest.fn().mockResolvedValue(null) } as any;
-      const itemsRepository = {
-        findBySubscription: jest
-          .fn()
-          .mockResolvedValue([{ provisioningStatus: 'active', provisionedAt, createdAt: periodStart }]),
-      } as any;
-      const service = createService({
-        subscriptionsRepository,
-        plansRepository,
-        invoicesRepository,
-        itemsRepository,
-      });
-      const amount = await (service as any).calculateBaseAmountSinceLastBilling(
-        await subscriptionsRepository.findByIdOrThrow('sub-1'),
-        await plansRepository.findByIdOrThrow('plan-1'),
-        30,
-        withdrawnAt,
-      );
-
-      expect(amount).toBe(90);
     });
   });
 
@@ -1324,6 +1335,7 @@ describe('InvoiceCreationService', () => {
       ]);
       const plan = {
         id: 'plan-1',
+        allowCustomerServerTypeSelection: true,
         basePrice: '4.15',
         marginPercent: '0',
         marginFixed: '0',

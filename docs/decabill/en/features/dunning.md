@@ -138,7 +138,8 @@ invoice is settled, the case closes as `recovered`.
 
 **Closing.** `uncollectible` (or `partially_recovered` after payouts) writes the remaining balance off (bad debt);
 `withdrawn` withdraws the case (at the provider when supported) and pauses dunning while the invoice stays open;
-`recovered` requires a settled invoice. Invoices paid directly while in collection are listed in the action center
+`recovered` requires a settled invoice. A payout that arrives after closing takes the write-off back by its amount
+instead of becoming customer credit. Invoices paid directly while in collection are listed in the action center
 (`decabill.collection.settled`) so the case can be closed.
 
 ## Order block and service suspension

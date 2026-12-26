@@ -95,10 +95,11 @@ export function resolveDefaultServerTypeForProvider(
     return byProvider[provider];
   }
 
-  const legacy = defaults['serverType'];
+  const legacy = typeof defaults['serverType'] === 'string' ? defaults['serverType'].trim() : '';
 
-  if (typeof legacy === 'string' && legacy.trim()) {
-    return legacy.trim();
+  // Server type ids are provider-specific: the plan-wide value is skipped when it is another provider's default.
+  if (legacy && !(provider && Object.values(byProvider).includes(legacy))) {
+    return legacy;
   }
 
   return null;

@@ -47,7 +47,7 @@ export interface DunningStatisticsDto {
 type SeriesKey = keyof Omit<DunningStatisticsSeriesPoint, 'period'>;
 
 /** Signed contribution of a settlement row to the dunning figures (reversals count negative), in its own currency. */
-const SETTLEMENT_SIGNED_AMOUNT = `CASE WHEN s.type IN ('interest_reversal', 'dunning_charge_reversal') THEN -s.amount ELSE s.amount END`;
+const SETTLEMENT_SIGNED_AMOUNT = `CASE WHEN s.type IN ('interest_reversal', 'dunning_charge_reversal', 'write_off_reversal') THEN -s.amount ELSE s.amount END`;
 const BUCKET_ORDER: Record<DunningStatisticsLevelBucket['key'], number> = {
   overdue: 0,
   level: 1,
@@ -86,7 +86,7 @@ export class DunningStatisticsService {
           WHERE s.document_type = 'invoice' AND u.tenant_id = $1
             AND s.occurred_at >= $2 AND s.occurred_at <= $3
             AND (s.type IN ('default_interest', 'interest_reversal', 'dunning_charge', 'dunning_charge_reversal')
-                 OR (s.source = 'collection' AND s.type IN ('payment', 'write_off')))
+                 OR (s.source = 'collection' AND s.type IN ('payment', 'write_off', 'write_off_reversal')))
             ${seriesUser}`;
     const rows: Array<{ period: Date; interest: string; charges: string; recovered: string; written_off: string }> =
       await this.dataSource.query(
@@ -94,7 +94,7 @@ export class DunningStatisticsService {
                 COALESCE(SUM(CASE s.type WHEN 'default_interest' THEN ${amount} WHEN 'interest_reversal' THEN -${amount} ELSE 0 END), 0) AS interest,
                 COALESCE(SUM(CASE s.type WHEN 'dunning_charge' THEN ${amount} WHEN 'dunning_charge_reversal' THEN -${amount} ELSE 0 END), 0) AS charges,
                 COALESCE(SUM(CASE WHEN s.type = 'payment' AND s.source = 'collection' THEN ${amount} ELSE 0 END), 0) AS recovered,
-                COALESCE(SUM(CASE WHEN s.type = 'write_off' AND s.source = 'collection' THEN ${amount} ELSE 0 END), 0) AS written_off
+                COALESCE(SUM(CASE WHEN s.source <> 'collection' THEN 0 WHEN s.type = 'write_off' THEN ${amount} WHEN s.type = 'write_off_reversal' THEN -${amount} ELSE 0 END), 0) AS written_off
            ${seriesFrom}
           GROUP BY 1
           ORDER BY 1`,

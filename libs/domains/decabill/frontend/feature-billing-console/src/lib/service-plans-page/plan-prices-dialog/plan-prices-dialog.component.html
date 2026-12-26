@@ -1,0 +1,72 @@
+<fpc-modal [(open)]="open" size="xl" [title]="title()" data-testid="plan-prices-dialog">
+  @if (open()) {
+    @if (plan(); as current) {
+      @if (current.autoRecalculatePriceDaily !== true) {
+        <fpc-alert variant="info" class="d-block mb-3" data-testid="plan-prices-recalculation-off">
+          <span i18n="@@featureServicePlans-pricesRecalculationOff"
+            >Daily price recalculation is off for this plan, so nothing below is applied. The list shows what would
+            change if you turned it on.</span
+          >
+        </fpc-alert>
+      }
+      <fpc-item-card class="d-block mb-3" flush [title]="pricesTitle()" data-testid="plan-prices-card">
+        <fpc-data-table
+          nested
+          [ariaLabel]="pricesTitle()"
+          [columns]="priceColumns"
+          [rows]="priceRows()"
+          [groupBy]="providerOf"
+          [groupLabel]="providerLabel"
+          [loading]="storedLoading()"
+          [error]="storedError()"
+          [showColumnChooser]="false"
+          paging="client"
+          emptyIcon="cash-stack"
+          data-testid="plan-prices-table"
+        >
+          <span fpcDataTableEmpty>
+            <fpc-empty-state size="sm" icon="cash-stack" [message]="emptyPrices" />
+          </span>
+        </fpc-data-table>
+      </fpc-item-card>
+    } @else {
+      <fpc-item-card class="d-block mb-3" flush [title]="plansTitle" data-testid="plan-price-changes-card">
+        <fpc-data-table
+          nested
+          [ariaLabel]="plansTitle"
+          [columns]="planColumns"
+          [rows]="changes()"
+          [rowId]="planIdOf"
+          [loading]="changesLoading()"
+          [error]="changesError()"
+          [showColumnChooser]="false"
+          paging="client"
+          emptyIcon="cash-stack"
+          data-testid="plan-price-changes-table"
+        >
+          <span fpcDataTableEmpty>
+            <fpc-empty-state size="sm" icon="cash-stack" [message]="emptyPlans" />
+          </span>
+        </fpc-data-table>
+      </fpc-item-card>
+    }
+    <fpc-item-card class="d-block" flush [title]="subscriptionsTitle" data-testid="plan-price-subscriptions-card">
+      <fpc-data-table
+        nested
+        [ariaLabel]="subscriptionsTitle"
+        [columns]="subscriptionColumns()"
+        [rows]="subscriptionRows()"
+        [loading]="changesLoading()"
+        [error]="changesError()"
+        [showColumnChooser]="false"
+        paging="client"
+        emptyIcon="check2-circle"
+        data-testid="plan-price-subscriptions-table"
+      >
+        <span fpcDataTableEmpty>
+          <fpc-empty-state size="sm" icon="check2-circle" [message]="emptySubscriptions" />
+        </span>
+      </fpc-data-table>
+    </fpc-item-card>
+  }
+</fpc-modal>

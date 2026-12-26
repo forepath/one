@@ -189,8 +189,14 @@
         @if (isComposeTemplateMode(createForm)) {
           <div class="col-12">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-              <fpc-label>Docker Compose template</fpc-label>
-              <fpc-button variant="dark" (clicked)="resetComposeTemplate('create')"> Reset to default </fpc-button>
+              <fpc-label i18n="@@featureScripts-composeTemplate">Docker Compose template</fpc-label>
+              <fpc-button
+                variant="dark"
+                (clicked)="resetComposeTemplate('create')"
+                i18n="@@featureScripts-resetToDefault"
+              >
+                Reset to default
+              </fpc-button>
             </div>
             <fpc-form-field forId="createComposeTemplate" [hint]="templatePlaceholderHelp">
               <framework-monaco-editor-wrapper
@@ -202,7 +208,11 @@
             </fpc-form-field>
           </div>
           <div class="col-12">
-            <fpc-form-field forId="createDockerImageOptional" label="Docker image (for {{'{{DOCKER_IMAGE}}'}})">
+            <fpc-form-field
+              forId="createDockerImageOptional"
+              i18n-label="@@featureScripts-dockerImageFor"
+              label="Docker image (for {{'{{DOCKER_IMAGE}}'}})"
+            >
               <fpc-form-control
                 controlId="createDockerImageOptional"
                 name="createDockerImageOptional"
@@ -214,7 +224,7 @@
         @if (isUserDataTemplateMode(createForm)) {
           <div class="col-12">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-              <fpc-label>Cloud-init user-data script</fpc-label>
+              <fpc-label i18n="@@featureScripts-userDataScript">Cloud-init user-data script</fpc-label>
               <fpc-button
                 variant="dark"
                 iconOnly
@@ -289,12 +299,12 @@
       <ng-template fpcListEditorItem [fpcListEditorItemOf]="createForm.environmentVariableRows" let-row let-i="index">
         <div class="row g-2 align-items-end">
           <div class="col-12 col-md-2">
-            <fpc-form-field [forId]="'createEnvKey' + i" label="Key">
+            <fpc-form-field [forId]="'createEnvKey' + i" i18n-label="@@featureAddons-envKey" label="Key">
               <fpc-form-control [controlId]="'createEnvKey' + i" [(ngModel)]="row.key" [name]="'createEnvKey' + i" />
             </fpc-form-field>
           </div>
           <div class="col-12 col-md-2">
-            <fpc-form-field [forId]="'createEnvLabel' + i" label="Label">
+            <fpc-form-field [forId]="'createEnvLabel' + i" i18n-label="@@featureAddons-envLabel" label="Label">
               <fpc-form-control
                 [controlId]="'createEnvLabel' + i"
                 [(ngModel)]="row.label"
@@ -303,7 +313,11 @@
             </fpc-form-field>
           </div>
           <div class="col-12 col-md-4">
-            <fpc-form-field [forId]="'createEnvDesc' + i" label="Description">
+            <fpc-form-field
+              [forId]="'createEnvDesc' + i"
+              i18n-label="@@featureAddons-envDescription"
+              label="Description"
+            >
               <fpc-form-control
                 [controlId]="'createEnvDesc' + i"
                 [(ngModel)]="row.description"
@@ -318,10 +332,11 @@
               [ngModel]="row.useRandomDefault"
               (ngModelChange)="onEnvRandomDefaultChange(row, $event)"
               [name]="'createEnvRandom' + i"
+              i18n-label="@@featureAddons-envRandom"
               label="Random"
             />
             @if (!row.useRandomDefault) {
-              <fpc-form-field [forId]="'createEnvDefault' + i" label="Default">
+              <fpc-form-field [forId]="'createEnvDefault' + i" i18n-label="@@featureAddons-envDefault" label="Default">
                 <fpc-form-control
                   inputType="password"
                   [controlId]="'createEnvDefault' + i"
@@ -331,7 +346,11 @@
                 />
               </fpc-form-field>
             } @else {
-              <fpc-form-field [forId]="'createEnvRandomLength' + i" label="Length">
+              <fpc-form-field
+                [forId]="'createEnvRandomLength' + i"
+                i18n-label="@@featureAddons-envRandomLength"
+                label="Length"
+              >
                 <fpc-form-control
                   inputType="number"
                   [controlId]="'createEnvRandomLength' + i"
@@ -344,6 +363,7 @@
                 [checkId]="'createEnvRandomSpecial' + i"
                 [(ngModel)]="row.randomDefaultSpecialChars"
                 [name]="'createEnvRandomSpecial' + i"
+                i18n-label="@@featureAddons-envRandomSpecial"
                 label="Special chars"
               />
             }
@@ -354,6 +374,7 @@
               [checkId]="'createEnvShow' + i"
               [(ngModel)]="row.showInOrderForm"
               [name]="'createEnvShow' + i"
+              i18n-label="@@featureAddons-envOrder"
               label="Order"
             />
           </div>
@@ -528,8 +549,14 @@
           @if (isComposeTemplateMode(editForm)) {
             <div class="col-12">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                <fpc-label>Docker Compose template</fpc-label>
-                <fpc-button variant="dark" (clicked)="resetComposeTemplate('edit')"> Reset to default </fpc-button>
+                <fpc-label i18n="@@featureScripts-composeTemplate">Docker Compose template</fpc-label>
+                <fpc-button
+                  variant="dark"
+                  (clicked)="resetComposeTemplate('edit')"
+                  i18n="@@featureScripts-resetToDefault"
+                >
+                  Reset to default
+                </fpc-button>
               </div>
               <fpc-form-field forId="editComposeTemplate" [hint]="templatePlaceholderHelp">
                 <framework-monaco-editor-wrapper
@@ -541,7 +568,11 @@
               </fpc-form-field>
             </div>
             <div class="col-12">
-              <fpc-form-field forId="editDockerImageOptional" label="Docker image (for {{'{{DOCKER_IMAGE}}'}})">
+              <fpc-form-field
+                forId="editDockerImageOptional"
+                i18n-label="@@featureScripts-dockerImageFor"
+                label="Docker image (for {{'{{DOCKER_IMAGE}}'}})"
+              >
                 <fpc-form-control
                   controlId="editDockerImageOptional"
                   name="editDockerImageOptional"
@@ -553,7 +584,7 @@
           @if (isUserDataTemplateMode(editForm)) {
             <div class="col-12">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                <fpc-label>Cloud-init user-data script</fpc-label>
+                <fpc-label i18n="@@featureScripts-userDataScript">Cloud-init user-data script</fpc-label>
                 <fpc-button
                   variant="dark"
                   iconOnly
@@ -630,12 +661,12 @@
         <ng-template fpcListEditorItem [fpcListEditorItemOf]="editForm.environmentVariableRows" let-row let-i="index">
           <div class="row g-2 align-items-end">
             <div class="col-12 col-md-2">
-              <fpc-form-field [forId]="'editEnvKey' + i" label="Key">
+              <fpc-form-field [forId]="'editEnvKey' + i" i18n-label="@@featureAddons-envKey" label="Key">
                 <fpc-form-control [controlId]="'editEnvKey' + i" [(ngModel)]="row.key" [name]="'editEnvKey' + i" />
               </fpc-form-field>
             </div>
             <div class="col-12 col-md-2">
-              <fpc-form-field [forId]="'editEnvLabel' + i" label="Label">
+              <fpc-form-field [forId]="'editEnvLabel' + i" i18n-label="@@featureAddons-envLabel" label="Label">
                 <fpc-form-control
                   [controlId]="'editEnvLabel' + i"
                   [(ngModel)]="row.label"
@@ -644,7 +675,11 @@
               </fpc-form-field>
             </div>
             <div class="col-12 col-md-4">
-              <fpc-form-field [forId]="'editEnvDesc' + i" label="Description">
+              <fpc-form-field
+                [forId]="'editEnvDesc' + i"
+                i18n-label="@@featureAddons-envDescription"
+                label="Description"
+              >
                 <fpc-form-control
                   [controlId]="'editEnvDesc' + i"
                   [(ngModel)]="row.description"
@@ -659,10 +694,11 @@
                 [ngModel]="row.useRandomDefault"
                 (ngModelChange)="onEnvRandomDefaultChange(row, $event)"
                 [name]="'editEnvRandom' + i"
+                i18n-label="@@featureAddons-envRandom"
                 label="Random"
               />
               @if (!row.useRandomDefault) {
-                <fpc-form-field [forId]="'editEnvDefault' + i" label="Default">
+                <fpc-form-field [forId]="'editEnvDefault' + i" i18n-label="@@featureAddons-envDefault" label="Default">
                   <fpc-form-control
                     inputType="password"
                     [controlId]="'editEnvDefault' + i"
@@ -672,7 +708,11 @@
                   />
                 </fpc-form-field>
               } @else {
-                <fpc-form-field [forId]="'editEnvRandomLength' + i" label="Length">
+                <fpc-form-field
+                  [forId]="'editEnvRandomLength' + i"
+                  i18n-label="@@featureAddons-envRandomLength"
+                  label="Length"
+                >
                   <fpc-form-control
                     inputType="number"
                     [controlId]="'editEnvRandomLength' + i"
@@ -685,6 +725,7 @@
                   [checkId]="'editEnvRandomSpecial' + i"
                   [(ngModel)]="row.randomDefaultSpecialChars"
                   [name]="'editEnvRandomSpecial' + i"
+                  i18n-label="@@featureAddons-envRandomSpecial"
                   label="Special chars"
                 />
               }
@@ -695,6 +736,7 @@
                 [checkId]="'editEnvShow' + i"
                 [(ngModel)]="row.showInOrderForm"
                 [name]="'editEnvShow' + i"
+                i18n-label="@@featureAddons-envOrder"
                 label="Order"
               />
             </div>

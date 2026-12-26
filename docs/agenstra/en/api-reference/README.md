@@ -34,7 +34,7 @@ The Agent Controller HTTP API provides:
 - Workspace deployments: workflows, runs, jobs and logs (`/clients/:id/deployments/*`, scopes `deployments:read` / `deployments:write`) and CI/CD deployment connections for administrators (`/connections/deployments/*`, scope `connections:admin`)
 - Proxied file operations (read, write, create, delete, move)
 - Proxied version control operations (including workspace prepare-clean and automation verify-commands)
-- Server provisioning (Hetzner Cloud, DigitalOcean)
+- Server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure)
 
 #### Knowledge REST
 

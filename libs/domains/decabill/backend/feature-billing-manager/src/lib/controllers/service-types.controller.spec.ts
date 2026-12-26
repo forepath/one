@@ -4,11 +4,13 @@ import { QueryFailedError } from 'typeorm';
 
 import { ServiceTypeEntity } from '../entities/service-type.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ServicePlanPriceVariantsRepository } from '../repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { OsImageSelectionService } from '../services/os-image-selection.service';
+import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
@@ -95,6 +97,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: {} },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: serverTypesService },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -122,6 +126,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: {} },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: serverTypesService },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -167,6 +173,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: {} },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: serverTypesService },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -214,6 +222,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: {} },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: serverTypesService },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -253,6 +263,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: serviceTypesRepository },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: serverTypesService },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -281,6 +293,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: {} },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: locationsService },
           meterProvider,
           notificationProvider,
@@ -316,6 +330,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: serviceTypesRepository },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -404,6 +420,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: {} },
           { provide: ProviderRegistryService, useValue: providerRegistry },
           { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -440,6 +458,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: {} },
           { provide: ProviderRegistryService, useValue: providerRegistry },
           { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -472,6 +492,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: serviceTypesRepository },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -513,6 +535,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: serviceTypesRepository },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
@@ -543,6 +567,8 @@ describe('ServiceTypesController', () => {
           { provide: ServiceTypesRepository, useValue: { delete: deleteImpl } },
           { provide: ProviderRegistryService, useValue: providerRegistryStub },
           { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          PlanInfrastructurePriceService,
+          { provide: ServicePlanPriceVariantsRepository, useValue: { findByPlanId: jest.fn(async () => []) } },
           { provide: ProviderLocationsService, useValue: mockProviderLocations },
           meterProvider,
           notificationProvider,
