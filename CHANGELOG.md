@@ -2,6 +2,49 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.2.0](https://github.com/forepath/one/compare/v6.1.1...v6.2.0) (2026-12-26)
+
+
+### Features
+
+* **decabill:** application store ([#851](https://github.com/forepath/one/issues/851)) ([8a84bd5](https://github.com/forepath/one/commit/8a84bd55bdce853dff61621f831d116fb786794e))
+* **decabill:** cloud provisioning providers ([#853](https://github.com/forepath/one/issues/853)) ([ce1bbba](https://github.com/forepath/one/commit/ce1bbba1fc205fc0d65ffbd5ec9b371dddd29750))
+* **decabill:** custom customer notification routing ([#835](https://github.com/forepath/one/issues/835)) ([77b57c4](https://github.com/forepath/one/commit/77b57c4df7f76fa262c7de602e93316b9b8b60cb))
+* **decabill:** customer cloud accounts ([#852](https://github.com/forepath/one/issues/852)) ([716fae7](https://github.com/forepath/one/commit/716fae7602a87811c4f7239f8ba662885c987195))
+* **decabill:** customer reference documents ([#834](https://github.com/forepath/one/issues/834)) ([7921386](https://github.com/forepath/one/commit/7921386e1734f9071b6a3f51f854148a55ebe569))
+* **decabill:** deferred offer acceptance billing ([#833](https://github.com/forepath/one/issues/833)) ([c1b7798](https://github.com/forepath/one/commit/c1b77982ce4f84722d3447a930c87631b280224f))
+* **decabill:** document management and signature ([#836](https://github.com/forepath/one/issues/836)) ([65b640d](https://github.com/forepath/one/commit/65b640da8bdadd4704c3ee17578a9c6fe2393f2f))
+* **decabill:** dynamic dns providers ([#824](https://github.com/forepath/one/issues/824)) ([88c8047](https://github.com/forepath/one/commit/88c80478579a2968eb733bd38a2fc7dd412fe8dd))
+* **decabill:** extended addon inheritance ([#822](https://github.com/forepath/one/issues/822)) ([ebe9900](https://github.com/forepath/one/commit/ebe99000ab4cce0c481d4f689ece43e05809ffa2))
+* **decabill:** external cloudinit payloads ([#823](https://github.com/forepath/one/issues/823)) ([0cbd321](https://github.com/forepath/one/commit/0cbd321039a490fc76fdb18ceeacbbad81618c66))
+* **decabill:** host management addons ([#838](https://github.com/forepath/one/issues/838)) ([e607014](https://github.com/forepath/one/commit/e6070141482f1e722a0ae94e564f78c3d453e71b))
+* **decabill:** node agent ([#826](https://github.com/forepath/one/issues/826)) ([b15b8e0](https://github.com/forepath/one/commit/b15b8e01865cc54bf9f065aa2997d6c5b93fdbbc))
+* **decabill:** os image selection ([#829](https://github.com/forepath/one/issues/829)) ([2f4e094](https://github.com/forepath/one/commit/2f4e094f0d16dfcf7fa89b05e8ff0fd90e9f2613))
+* **decabill:** profile detail pages ([#837](https://github.com/forepath/one/issues/837)) ([4578bb7](https://github.com/forepath/one/commit/4578bb78df59cafe397d6848250a7923ea5a4279))
+* **decabill:** service interconnect addon ([#848](https://github.com/forepath/one/issues/848)) ([e33ab65](https://github.com/forepath/one/commit/e33ab65e1680896476fc8f9a67a0b72e2d7313a0))
+* **shared:** unified notification concept ([#840](https://github.com/forepath/one/issues/840)) ([5c82105](https://github.com/forepath/one/commit/5c82105abf8307a19126aac49172a4a0b438ea64))
+
+
+### Bug Fixes
+
+* **agenstra:** add i18n-iso-countries to backend runtime dependencies ([#839](https://github.com/forepath/one/issues/839)) ([8ecaee4](https://github.com/forepath/one/commit/8ecaee4748053442024158c9bce1372520696199)), closes [#836](https://github.com/forepath/one/issues/836)
+* **decabill:** graph placeholders ([#854](https://github.com/forepath/one/issues/854)) ([f75788d](https://github.com/forepath/one/commit/f75788d10311eab9e71c815a96b3dc5179ac3f8b))
+* **decabill:** mandatory addon locking ([#821](https://github.com/forepath/one/issues/821)) ([e0e9827](https://github.com/forepath/one/commit/e0e982725c6bbfd485c0074287ac3e92e489bcbe))
+* **decabill:** unified provisioning patterns ([#832](https://github.com/forepath/one/issues/832)) ([b688ab0](https://github.com/forepath/one/commit/b688ab0371080444722812ae07e471dfaa351248))
+* **shared:** canonical home url tailing slash ([#845](https://github.com/forepath/one/issues/845)) ([c71e889](https://github.com/forepath/one/commit/c71e8899e4db85cf8e86c52bbe5dd974496f4fac))
+* **shared:** landingpage 404 page ([#850](https://github.com/forepath/one/issues/850)) ([d8d574a](https://github.com/forepath/one/commit/d8d574a34e017eab29855cfd872da4b4572ba6a2))
+* **shared:** missing pages indication ([#847](https://github.com/forepath/one/issues/847)) ([cfaab0a](https://github.com/forepath/one/commit/cfaab0a839dac7b493e306697f9a0700fd3dc8c9))
+* **shared:** missing robots.txt configuration ([#843](https://github.com/forepath/one/issues/843)) ([65447c5](https://github.com/forepath/one/commit/65447c5e22c8dbbc56f668cc46cfc979b4318ac2))
+* **shared:** split angular components ([#816](https://github.com/forepath/one/issues/816)) ([3e4fefa](https://github.com/forepath/one/commit/3e4fefa36a9a413122a02d65eafffbae1ce4a83f))
+* **shared:** unprefixed and invalid links ([#846](https://github.com/forepath/one/issues/846)) ([bc39c23](https://github.com/forepath/one/commit/bc39c236cefc94936a98c83c8ba4dc7ddb331094))
+
+
+### Chores
+
+* **decabill:** bump provisioning provider default images ([#828](https://github.com/forepath/one/issues/828)) ([a99cb0c](https://github.com/forepath/one/commit/a99cb0cd24466e655a6e33190cb4fb0e918d249d))
+* **decabill:** migrate dns manager ([#831](https://github.com/forepath/one/issues/831)) ([5dc6afe](https://github.com/forepath/one/commit/5dc6afe8a37067406d9f81122fb5bcebe0663eb6))
+* **forepath:** remove legacy supplier ([#842](https://github.com/forepath/one/issues/842)) ([93071e9](https://github.com/forepath/one/commit/93071e981f1ccbc14d9373e9c2dfe7826f0e8ae0))
+
 ## [6.1.1](https://github.com/forepath/one/compare/v6.1.0...v6.1.1) (2026-12-11)
 
 
