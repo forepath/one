@@ -64,4 +64,8 @@ export class ScriptOrderFieldDto {
   required!: boolean;
   /** True when the admin configured a static or server-generated default; value is not exposed to customers. */
   hasDefault!: boolean;
+  /** Fixed choices of the field. */
+  options?: Array<{ value: string; label: string }>;
+  /** Preselected choice; only set together with `options`. */
+  defaultValue?: string;
 }

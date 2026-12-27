@@ -1,0 +1,17 @@
+<ul class="list-unstyled mb-4 border-top">
+  @for (provider of providers; track provider.id) {
+    <li class="row gx-0 gy-2 py-3 border-bottom">
+      <div class="col-md-5">
+        <strong class="d-block">{{ provider.name }}</strong>
+        <span class="text-muted small">{{ provider.company }} ({{ provider.country }})</span>
+      </div>
+      <div class="col-md-7 d-flex flex-wrap column-gap-4 row-gap-2 align-items-center">
+        @for (document of provider[documents()]; track document.url) {
+          <a class="text-decoration-none" [href]="document.url" target="_blank" rel="noopener"
+            >{{ document.label }}<span class="visually-hidden"> ({{ provider.name }})</span></a
+          >
+        }
+      </div>
+    </li>
+  }
+</ul>

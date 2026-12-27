@@ -29,6 +29,7 @@ import {
   type AppStoreRepositoryDto,
   type AppStoreTemplateDto,
 } from '../dto/application-store.dto';
+import type { AppStoreRepositoryEntity } from '../entities/app-store-repository.entity';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
 import { AppStoreRepositoriesRepository } from '../repositories/app-store-repositories.repository';
 import { AppStoreCatalogService } from '../services/app-store-catalog.service';
@@ -83,6 +84,8 @@ export class AdminApplicationStoreController {
       trusted: false,
       isDefault: false,
       enabled: dto.enabled ?? true,
+      publicListing: dto.publicListing ?? false,
+      publicApps: dto.publicApps ?? null,
       status: 'pending',
     });
 
@@ -107,6 +110,8 @@ export class AdminApplicationStoreController {
       throw new BadRequestException('The default repository is configured in the settings (Application Store)');
     }
 
+    const source = sourceOf(row);
+
     if (dto.url !== undefined) row.url = dto.url.trim();
 
     if (dto.ref !== undefined) row.ref = dto.ref.trim();
@@ -115,8 +120,14 @@ export class AdminApplicationStoreController {
 
     if (dto.enabled !== undefined) row.enabled = dto.enabled;
 
+    if (dto.publicListing !== undefined) row.publicListing = dto.publicListing;
+
+    if (dto.publicApps !== undefined) row.publicApps = dto.publicApps;
+
     this.assertSource(row.url, this.sync.effectiveKeys(row), { allowEmptyKeys: row.isDefault });
-    row.status = row.enabled ? 'pending' : 'disabled';
+
+    // A verified repository stays verified when only its public listing changes.
+    if (row.status !== 'ok' || sourceOf(row) !== source) row.status = row.enabled ? 'pending' : 'disabled';
 
     return await this.catalog.toRepositoryDto(await this.repositories.save(row));
   }
@@ -224,4 +235,9 @@ export class AdminApplicationStoreController {
       throw new BadRequestException('Add the Ed25519 public key (PEM) the repository index is signed with');
     }
   }
+}
+
+/** Settings that need a new fetch when they change. */
+function sourceOf(row: Pick<AppStoreRepositoryEntity, 'url' | 'ref' | 'publicKeys' | 'enabled'>): string {
+  return JSON.stringify([row.url, row.ref, row.publicKeys.trim(), row.enabled]);
 }

@@ -111,13 +111,13 @@
       >
         <div class="col-lg-4 flex-shrink-0 pricing-tier-col" style="min-width: min(100%, 300px)">
           <article class="card h-100 border rounded-3 shadow-sm bg-body">
-            <div class="card-body p-4 p-lg-5 d-flex flex-column">
+            <div class="card-body p-4 p-xl-5 d-flex flex-column">
               <div class="text-center mb-4">
                 <h3 class="h4 m-0" i18n="@@featureDecabillPricing-openSourceTitle">Open Source</h3>
                 <fpc-badge color="primary" class="my-2" i18n="@@featureDecabillPricing-selfHostedBadge"
                   >Self-Hosted</fpc-badge
                 >
-                <div class="pricing-price p-3 my-3">
+                <div class="pricing-price px-1 py-3 my-3">
                   <div class="display-6 fw-bold text-primary mb-1" i18n="@@featureDecabillPricing-openSourcePrice">
                     Free
                   </div>
@@ -171,13 +171,13 @@
 
         <div class="col-lg-4 flex-shrink-0 pricing-tier-col" style="min-width: min(100%, 300px)">
           <article class="card h-100 border rounded-3 shadow-sm bg-body">
-            <div class="card-body p-4 p-lg-5 d-flex flex-column">
+            <div class="card-body p-4 p-xl-5 d-flex flex-column">
               <div class="text-center mb-4">
                 <h3 class="h4 m-0" i18n="@@featureDecabillPricing-startupTitle">Startup</h3>
                 <fpc-badge color="primary" class="my-2" i18n="@@featureDecabillPricing-selfHostedBadge"
                   >Self-Hosted</fpc-badge
                 >
-                <div class="pricing-price p-3 my-3">
+                <div class="pricing-price px-1 py-3 my-3">
                   <div class="display-6 fw-bold text-primary mb-1" i18n="@@featureDecabillPricing-startupPrice">
                     Free
                   </div>
@@ -240,15 +240,18 @@
                 >Most Popular</span
               >
             </div>
-            <div class="card-body p-4 p-lg-5 d-flex flex-column">
+            <div class="card-body p-4 p-xl-5 d-flex flex-column">
               <div class="text-center mb-4">
                 <h3 class="h4 m-0" i18n="@@featureDecabillPricing-businessTitle">Business</h3>
                 <fpc-badge color="primary" class="my-2" i18n="@@featureDecabillPricing-selfHostedBadge"
                   >Self-Hosted</fpc-badge
                 >
-                <div class="pricing-price p-3 my-3">
-                  <div class="display-6 fw-bold text-primary mb-1" i18n="@@featureDecabillPricing-businessPrice">
-                    {{ 499 | landingPrice: 0 }}/mo
+                <div class="pricing-price px-1 py-3 my-3">
+                  <div class="display-6 fw-bold text-primary mb-1">
+                    {{ 499 | landingPrice: 0 }}
+                    <span class="fs-6 text-muted fw-normal text-nowrap" i18n="@@featureDecabillPricing-cloudPriceUnit"
+                      >/ month</span
+                    >
                   </div>
                   <p class="text-muted small mb-0" i18n="@@featureDecabillPricing-businessLicense">
                     BUSL-1.1 with Additional Use Grant
@@ -286,13 +289,13 @@
 
         <div class="col-lg-4 flex-shrink-0 pricing-tier-col" style="min-width: min(100%, 300px)" #enterpriseCard>
           <article class="card h-100 border rounded-3 shadow-sm bg-body">
-            <div class="card-body p-4 p-lg-5 d-flex flex-column">
+            <div class="card-body p-4 p-xl-5 d-flex flex-column">
               <div class="text-center mb-4">
                 <h3 class="h4 m-0" i18n="@@featureDecabillPricing-enterpriseTitle">Enterprise</h3>
                 <fpc-badge color="primary" class="my-2" i18n="@@featureDecabillPricing-selfHostedBadge"
                   >Self-Hosted</fpc-badge
                 >
-                <div class="pricing-price p-3 my-3">
+                <div class="pricing-price px-1 py-3 my-3">
                   <div class="display-6 fw-bold text-primary mb-1" i18n="@@featureDecabillPricing-enterprisePrice">
                     Ask Us
                   </div>

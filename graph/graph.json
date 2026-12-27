@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T19:35:26.121Z",
+  "generatedAt": "2026-12-27T20:43:35.169Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1095,6 +1095,27 @@
       }
     },
     {
+      "id": "project:spirde-frontend-feature-landingpage",
+      "type": "lib",
+      "attrs": {
+        "name": "spirde-frontend-feature-landingpage",
+        "root": "libs/domains/spirde/frontend/feature-landingpage",
+        "tags": [
+          "domain:spirde",
+          "scope:frontend",
+          "type:feature"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "spirde",
+        "context": "frontend",
+        "featureGroup": "feature"
+      }
+    },
+    {
       "id": "project:identity-frontend-data-access-auth",
       "type": "lib",
       "attrs": {
@@ -1177,6 +1198,27 @@
         ],
         "domain": "shared",
         "context": "shared",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:spirde-frontend-util-configuration",
+      "type": "lib",
+      "attrs": {
+        "name": "spirde-frontend-util-configuration",
+        "root": "libs/domains/spirde/frontend/util-configuration",
+        "tags": [
+          "domain:spirde",
+          "scope:frontend",
+          "type:util"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "spirde",
+        "context": "frontend",
         "featureGroup": "util"
       }
     },
@@ -2065,6 +2107,37 @@
       }
     },
     {
+      "id": "project:spirde-frontend-billing-console",
+      "type": "app",
+      "attrs": {
+        "name": "spirde-frontend-billing-console",
+        "root": "apps/spirde/frontend-billing-console",
+        "tags": [
+          "domain:spirde",
+          "type:app",
+          "scope:frontend"
+        ],
+        "type": "app",
+        "targets": [
+          "lint",
+          "sbom",
+          "build",
+          "prebuild-server",
+          "stage-monaco-assets",
+          "serve",
+          "extract-i18n-angular",
+          "extract-i18n",
+          "serve-static",
+          "server",
+          "server-container-image",
+          "start-containers"
+        ],
+        "domain": "spirde",
+        "context": "frontend",
+        "featureGroup": "app"
+      }
+    },
+    {
       "id": "project:agenstra-backend-agent-manager",
       "type": "app",
       "attrs": {
@@ -2268,6 +2341,7 @@
         "targets": [
           "lint",
           "test",
+          "sbom",
           "build",
           "serve",
           "extract-i18n-angular",
@@ -2308,6 +2382,37 @@
         ],
         "domain": "decabill",
         "context": "backend",
+        "featureGroup": "app"
+      }
+    },
+    {
+      "id": "project:spirde-frontend-landingpage",
+      "type": "app",
+      "attrs": {
+        "name": "spirde-frontend-landingpage",
+        "root": "apps/spirde/frontend-landingpage",
+        "tags": [
+          "domain:spirde",
+          "type:app",
+          "scope:frontend"
+        ],
+        "type": "app",
+        "targets": [
+          "lint",
+          "test",
+          "sbom",
+          "build",
+          "serve",
+          "extract-i18n-angular",
+          "extract-i18n",
+          "serve-static",
+          "build-delegating-server",
+          "postbuild",
+          "server-container-image",
+          "start-containers"
+        ],
+        "domain": "spirde",
+        "context": "frontend",
         "featureGroup": "app"
       }
     },
@@ -11489,6 +11594,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-plan-builder.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-plan-builder.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-script-payloads.controller.ts",
       "type": "controller",
       "attrs": {
@@ -12852,6 +12966,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/public-exchange-rates.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/public-plan-builder.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/public-plan-builder.dto.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -16682,6 +16805,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-withdrawal.service.ts",
       "type": "service",
       "attrs": {
@@ -19543,6 +19675,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/data-access-portal/src/lib/services/public-plan-builder.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-portal/src/lib/services/public-plan-builder.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-portal"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/frontend/data-access-portal/src/lib/services/public-service-plan-offerings.service.ts",
       "type": "service",
       "attrs": {
@@ -20008,6 +20149,15 @@
       }
     },
     {
+      "id": "file:libs/domains/spirde/frontend/feature-landingpage/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/spirde/frontend/feature-landingpage/README.md",
+        "languageOrKind": "md",
+        "projectName": "spirde-frontend-feature-landingpage"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/frontend/data-access-auth/README.md",
       "type": "readme",
       "attrs": {
@@ -20111,6 +20261,15 @@
         "path": "libs/domains/shared/shared/util-release-signing/README.md",
         "languageOrKind": "md",
         "projectName": "shared-shared-util-release-signing"
+      }
+    },
+    {
+      "id": "file:libs/domains/spirde/frontend/util-configuration/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/spirde/frontend/util-configuration/README.md",
+        "languageOrKind": "md",
+        "projectName": "spirde-frontend-util-configuration"
       }
     },
     {
@@ -21680,38 +21839,11 @@
       }
     },
     {
-      "id": "file:apps/agenstra/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "apps/agenstra/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-frontend-landingpage"
-      }
-    },
-    {
-      "id": "file:apps/decabill/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "apps/decabill/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-landingpage"
-      }
-    },
-    {
       "id": "file:apps/forepath/frontend-landingpage/public/assets/models/qwen2.5-1.5b-instruct/README.md",
       "type": "readme",
       "attrs": {
         "path": "apps/forepath/frontend-landingpage/public/assets/models/qwen2.5-1.5b-instruct/README.md",
         "languageOrKind": "md",
-        "projectName": "forepath-frontend-landingpage"
-      }
-    },
-    {
-      "id": "file:apps/forepath/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "apps/forepath/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-        "languageOrKind": "ts",
         "projectName": "forepath-frontend-landingpage"
       }
     },
@@ -30508,6 +30640,39 @@
         "pathOrChannel": "/public/service-plan-offerings/cheapest",
         "operationId": "getCheapestPublicServicePlanOffering",
         "summary": "Get cheapest public service plan offering (unauthenticated)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/public/service-plan-offerings/{planId}/options",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/public/service-plan-offerings/{planId}/options",
+        "operationId": "getPublicServicePlanOptions",
+        "summary": "Options of a plan for a price calculator (unauthenticated)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/public/service-plan-offerings/{planId}/estimate",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/public/service-plan-offerings/{planId}/estimate",
+        "operationId": "estimatePublicServicePlan",
+        "summary": "Price of a plan selection (unauthenticated)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/contributor/addon/application-store/public-apps",
+        "operationId": "listPublicApplications",
+        "summary": "Publicly listed applications of the Application Store (unauthenticated)",
         "specKind": "openapi"
       }
     },
@@ -59731,6 +59896,16 @@
       }
     },
     {
+      "id": "concept:decabill-provider-ohne-zugangsdaten-der-plattform",
+      "type": "concept",
+      "attrs": {
+        "title": "Provider ohne Zugangsdaten der Plattform",
+        "docPath": "docs/decabill/de/features/customer-cloud-accounts.md",
+        "sectionAnchor": "provider-ohne-zugangsdaten-der-plattform",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-konten",
       "type": "concept",
       "attrs": {
@@ -67201,6 +67376,16 @@
       }
     },
     {
+      "id": "concept:decabill-providers-without-platform-credentials",
+      "type": "concept",
+      "attrs": {
+        "title": "Providers without platform credentials",
+        "docPath": "docs/decabill/en/features/customer-cloud-accounts.md",
+        "sectionAnchor": "providers-without-platform-credentials",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-accounts",
       "type": "concept",
       "attrs": {
@@ -71941,6 +72126,16 @@
       }
     },
     {
+      "id": "domain:spirde",
+      "type": "domain",
+      "attrs": {
+        "name": "spirde",
+        "kind": "domain",
+        "label": "domain",
+        "source": "tag"
+      }
+    },
+    {
       "id": "domain:identity",
       "type": "domain",
       "attrs": {
@@ -72793,6 +72988,36 @@
       "type": "depends_on"
     },
     {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "project:decabill-frontend-data-access-portal",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "project:shared-frontend-feature-landingpage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "project:shared-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "project:shared-frontend-util-provisioning-geography",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "project:shared-frontend-util-meta",
+      "type": "depends_on"
+    },
+    {
       "from": "project:identity-frontend-data-access-auth",
       "to": "project:shared-shared-util-security",
       "type": "depends_on"
@@ -72800,6 +73025,11 @@
     {
       "from": "project:identity-frontend-data-access-auth",
       "to": "project:identity-backend-util-auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-util-configuration",
+      "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
     },
     {
@@ -73363,6 +73593,26 @@
       "type": "depends_on"
     },
     {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "project:shared-platform-authentication",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "project:decabill-backend-billing-manager",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "project:spirde-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "project:decabill-frontend-billing-console",
+      "type": "depends_on"
+    },
+    {
       "from": "project:agenstra-backend-agent-manager",
       "to": "project:shared-platform-authentication",
       "type": "depends_on"
@@ -73444,6 +73694,11 @@
     },
     {
       "from": "project:agenstra-frontend-landingpage",
+      "to": "project:shared-frontend-feature-landingpage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-landingpage",
       "to": "project:decabill-frontend-data-access-billing-console",
       "type": "depends_on"
     },
@@ -73489,6 +73744,11 @@
     },
     {
       "from": "project:decabill-frontend-landingpage",
+      "to": "project:shared-frontend-feature-landingpage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-landingpage",
       "to": "project:decabill-frontend-data-access-billing-console",
       "type": "depends_on"
     },
@@ -73519,6 +73779,11 @@
     },
     {
       "from": "project:forepath-frontend-landingpage",
+      "to": "project:shared-frontend-feature-landingpage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
       "to": "project:decabill-frontend-data-access-billing-console",
       "type": "depends_on"
     },
@@ -73540,6 +73805,41 @@
     {
       "from": "project:decabill-backend-node-agent",
       "to": "project:decabill-backend-feature-node-agent",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:shared-frontend-util-cookie-consent",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:spirde-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:shared-frontend-feature-landingpage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:decabill-frontend-data-access-billing-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:shared-frontend-util-meta",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:spirde-frontend-feature-landingpage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:shared-frontend-util-express-server",
       "type": "depends_on"
     },
     {
@@ -75043,6 +75343,196 @@
       "type": "depends_on"
     },
     {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/animations",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/common",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/compiler",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/core",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/forms",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/platform-browser",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/platform-server",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/router",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@angular/ssr",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@milkdown/crepe",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@milkdown/kit",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@milkdown/plugin-listener",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@ngrx/effects",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@ngrx/store",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:apexcharts",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:cookieconsent",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:express",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:i18n-iso-countries",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:leaflet",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:marked",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:monaco-editor",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:ng-apexcharts",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:ngx-cookieconsent",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:ngx-monaco-editor-v2",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:pdfjs-dist",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:qrcode",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:react",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:rxjs",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:sass",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:socket.io-client",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "package:zone.js",
+      "type": "depends_on"
+    },
+    {
       "from": "project:agenstra-backend-agent-manager",
       "to": "package:@aws-sdk/client-s3",
       "type": "depends_on"
@@ -75978,6 +76468,146 @@
       "type": "depends_on"
     },
     {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/animations",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/common",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/compiler",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/core",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/forms",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/platform-browser",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/platform-server",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/router",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@angular/ssr",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@ngrx/effects",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@ngrx/store",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@opentelemetry/api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-metrics-otlp-http",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@opentelemetry/exporter-prometheus",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@opentelemetry/host-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@opentelemetry/resources",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@opentelemetry/sdk-metrics",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:@opentelemetry/semantic-conventions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:cookieconsent",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:express",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:marked",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:ngx-cookieconsent",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:ngx-turnstile",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:react",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:rxjs",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:sass",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:socket.io-client",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "package:zone.js",
+      "type": "depends_on"
+    },
+    {
       "from": "project:agenstra-agent-context-mcp",
       "to": "package:@modelcontextprotocol/server",
       "type": "depends_on"
@@ -76248,6 +76878,16 @@
       "type": "depends_on"
     },
     {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "project:sbom",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "tool:ci",
+      "type": "depends_on"
+    },
+    {
       "from": "project:agenstra-backend-agent-manager",
       "to": "project:sbom",
       "type": "depends_on"
@@ -76289,6 +76929,21 @@
     },
     {
       "from": "project:forepath-frontend-landingpage",
+      "to": "project:sbom",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-frontend-landingpage",
+      "to": "project:seo",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "project:sbom",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
       "to": "project:seo",
       "type": "depends_on"
     },
@@ -80334,6 +80989,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-plan-builder.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-script-payloads.controller.ts",
       "type": "contains"
     },
@@ -81090,6 +81750,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/public-exchange-rates.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/public-plan-builder.dto.ts",
       "type": "contains"
     },
     {
@@ -83219,6 +83884,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-withdrawal.service.ts",
       "type": "contains"
     },
@@ -84804,6 +85474,11 @@
     },
     {
       "from": "project:decabill-frontend-data-access-portal",
+      "to": "file:libs/domains/decabill/frontend/data-access-portal/src/lib/services/public-plan-builder.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-portal",
       "to": "file:libs/domains/decabill/frontend/data-access-portal/src/lib/services/public-service-plan-offerings.service.ts",
       "type": "contains"
     },
@@ -85048,6 +85723,11 @@
       "type": "contains"
     },
     {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "file:libs/domains/spirde/frontend/feature-landingpage/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:identity-frontend-data-access-auth",
       "to": "file:libs/domains/identity/frontend/data-access-auth/README.md",
       "type": "contains"
@@ -85090,6 +85770,11 @@
     {
       "from": "project:shared-shared-util-release-signing",
       "to": "file:libs/domains/shared/shared/util-release-signing/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:spirde-frontend-util-configuration",
+      "to": "file:libs/domains/spirde/frontend/util-configuration/README.md",
       "type": "contains"
     },
     {
@@ -85963,23 +86648,8 @@
       "type": "contains"
     },
     {
-      "from": "project:agenstra-frontend-landingpage",
-      "to": "file:apps/agenstra/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-landingpage",
-      "to": "file:apps/decabill/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
-      "type": "contains"
-    },
-    {
       "from": "project:forepath-frontend-landingpage",
       "to": "file:apps/forepath/frontend-landingpage/public/assets/models/qwen2.5-1.5b-instruct/README.md",
-      "type": "contains"
-    },
-    {
-      "from": "project:forepath-frontend-landingpage",
-      "to": "file:apps/forepath/frontend-landingpage/src/app/viewport-scroller-offset.service.ts",
       "type": "contains"
     },
     {
@@ -88775,6 +89445,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/public/service-plan-offerings/cheapest",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/public/service-plan-offerings/{planId}/options",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/public/service-plan-offerings/{planId}/estimate",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
       "type": "contains"
     },
     {
@@ -106879,6 +107564,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-provider-ohne-zugangsdaten-der-plattform",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-cloud-accounts.md",
       "to": "concept:decabill-preise",
       "type": "contains"
     },
@@ -112630,6 +113320,11 @@
     {
       "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
       "to": "concept:decabill-plans",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-cloud-accounts.md",
+      "to": "concept:decabill-providers-without-platform-credentials",
       "type": "contains"
     },
     {
@@ -120665,6 +121360,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/admin/billing/contributor/addon/application-store/repositories/{repositoryId}/sync",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
       "type": "implements"
     },
     {
@@ -133005,6 +133710,26 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:GET:/public/service-plan-offerings/cheapest",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-service-plan-offerings.controller.ts",
+      "to": "api:HTTP:GET:/public/service-plan-offerings/{planId}/options",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/public/service-plan-offerings/{planId}/options",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-service-plan-offerings.controller.ts",
+      "to": "api:HTTP:POST:/public/service-plan-offerings/{planId}/estimate",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/public/service-plan-offerings/{planId}/estimate",
       "type": "implements"
     },
     {
@@ -153903,6 +154628,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-plan-builder.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-script-payloads.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script-delivery.service.ts",
       "type": "injects"
@@ -159313,6 +160043,76 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-infrastructure-price.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-pricing-preview.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/tax-calculation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-tax-context.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-catalog-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-locations.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/meter.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-withdrawal.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
       "type": "injects"
@@ -163984,6 +164784,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-plan-builder.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/public-withdrawal.controller.ts",
       "type": "provides"
     },
@@ -165330,6 +166135,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-pricing-preview.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/public-plan-builder.service.ts",
       "type": "provides"
     },
     {
@@ -177533,6 +178343,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-vorlagen-repositories",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-und-ereignisse",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-api-scopes-und-ereignisse",
       "to": "api:HTTP:GET:/subscriptions",
       "type": "documents"
@@ -178818,6 +179638,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-provider-ohne-zugangsdaten-der-plattform",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-provider-ohne-zugangsdaten-der-plattform",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-konten",
       "to": "api:HTTP:GET:/customer-cloud-accounts",
       "type": "documents"
@@ -179399,6 +180229,16 @@
     },
     {
       "from": "concept:decabill-ffentlicher-katalog",
+      "to": "api:HTTP:GET:/public/service-plan-offerings/{planId}/options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ffentlicher-katalog",
+      "to": "api:HTTP:POST:/public/service-plan-offerings/{planId}/estimate",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ffentlicher-katalog",
       "to": "api:HTTP:GET:/service-plans",
       "type": "documents"
     },
@@ -179459,6 +180299,16 @@
     },
     {
       "from": "concept:decabill-ffentlicher-katalog",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ffentlicher-katalog",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ffentlicher-katalog",
       "to": "api:HTTP:POST:/pricing/preview",
       "type": "documents"
     },
@@ -179470,6 +180320,16 @@
     {
       "from": "concept:decabill-ffentlicher-katalog",
       "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ffentlicher-katalog",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ffentlicher-katalog",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -185378,6 +186238,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-template-repositories",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api-scopes-and-events",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/public-apps",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-api-scopes-and-events",
       "to": "api:HTTP:GET:/subscriptions",
       "type": "documents"
@@ -186268,6 +187138,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-providers-without-platform-credentials",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-providers-without-platform-credentials",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-accounts",
       "to": "api:HTTP:GET:/customer-cloud-accounts",
       "type": "documents"
@@ -186839,6 +187719,16 @@
     },
     {
       "from": "concept:decabill-public-catalog",
+      "to": "api:HTTP:GET:/public/service-plan-offerings/{planId}/options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-public-catalog",
+      "to": "api:HTTP:POST:/public/service-plan-offerings/{planId}/estimate",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-public-catalog",
       "to": "api:HTTP:GET:/service-plans",
       "type": "documents"
     },
@@ -186899,6 +187789,16 @@
     },
     {
       "from": "concept:decabill-public-catalog",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-public-catalog",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-public-catalog",
       "to": "api:HTTP:POST:/pricing/preview",
       "type": "documents"
     },
@@ -186910,6 +187810,16 @@
     {
       "from": "concept:decabill-public-catalog",
       "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-public-catalog",
+      "to": "api:HTTP:GET:/customer-cloud-accounts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-public-catalog",
+      "to": "api:HTTP:POST:/customer-cloud-accounts",
       "type": "documents"
     },
     {
@@ -192133,6 +193043,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "domain:spirde",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-feature-landingpage",
+      "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:identity-frontend-data-access-auth",
       "to": "domain:identity",
       "type": "belongs_to"
@@ -192189,6 +193114,21 @@
     },
     {
       "from": "project:shared-shared-util-release-signing",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-util-configuration",
+      "to": "domain:spirde",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-util-configuration",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-util-configuration",
       "to": "feature-group:util",
       "type": "belongs_to"
     },
@@ -192748,6 +193688,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "domain:spirde",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-billing-console",
+      "to": "feature-group:app",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:agenstra-backend-agent-manager",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -192864,6 +193819,21 @@
     },
     {
       "from": "project:decabill-backend-node-agent",
+      "to": "feature-group:app",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "domain:spirde",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:spirde-frontend-landingpage",
       "to": "feature-group:app",
       "type": "belongs_to"
     },
@@ -201313,6 +202283,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-provider-ohne-zugangsdaten-der-plattform",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-konten",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -205044,6 +206019,11 @@
     },
     {
       "from": "concept:decabill-plans",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-providers-without-platform-credentials",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

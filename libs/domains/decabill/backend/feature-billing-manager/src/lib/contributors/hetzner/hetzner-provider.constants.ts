@@ -22,7 +22,7 @@ export const HETZNER_CONFIG_SCHEMA: Record<string, unknown> = {
       location: {
         type: 'string',
         description: 'Hetzner location',
-        enum: ['fsn1', 'nbg1', 'hel1', 'ash', 'hil', 'sgp'],
+        enum: ['fsn1', 'nbg1', 'hel1', 'ash', 'hil', 'sin'],
       },
       firewallId: { type: 'number', description: 'Optional firewall ID to attach to server' },
     },

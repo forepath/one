@@ -9,8 +9,9 @@ import {
   input,
   NgZone,
 } from '@angular/core';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 
-export type SharedHeroMascotBrand = 'forepath' | 'agenstra' | 'decabill';
+export type SharedHeroMascotBrand = 'forepath' | 'agenstra' | 'decabill' | 'spirde';
 
 /**
  * `point`: standing on the ground, pointing up and to the right at what stands beside it.
@@ -109,6 +110,23 @@ const SHARED_HERO_MASCOT_BODIES: Record<SharedHeroMascotBrand, SharedHeroMascotB
       [67, 98],
     ],
     peekHands: [14, 89],
+  },
+  // The rounded square ring, tilted a little; the eyes stay level.
+  spirde: {
+    d: 'M18.32,8.68L65.63,0.34A22.17,22.17 0 0 1 91.32,18.32L99.66,65.63A22.17,22.17 0 0 1 81.68,91.32L34.37,99.66A22.17,22.17 0 0 1 8.68,81.68L0.34,34.37A22.17,22.17 0 0 1 18.32,8.68ZM32.34,29.66A9.24,9.24 0 0 0 24.85,40.36L29.66,67.66A9.24,9.24 0 0 0 40.36,75.15L67.66,70.34A9.24,9.24 0 0 0 75.15,59.64L70.34,32.34A9.24,9.24 0 0 0 59.64,24.85Z',
+    transform: null,
+    eyes: [
+      [33, 17, 14.5],
+      [67, 17, 14.5],
+    ],
+    eyeStroke: 2,
+    pointShoulder: [90, 38],
+    hipShoulder: [9, 62],
+    hips: [
+      [36, 92],
+      [66, 90],
+    ],
+    peekHands: [15, 87],
   },
 };
 /** Standing: where the shoes stand, in the body box; the viewBox ends at their soles (GROUND + 1 + ry 4). */
@@ -308,9 +326,10 @@ export class SharedHeroMascotComponent {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const zone = inject(NgZone);
     const destroyRef = inject(DestroyRef);
+    const router = inject(Router, { optional: true });
 
     afterNextRender(() => {
-      this.keepPageBottomWhileFooterGrows(host, zone, destroyRef);
+      this.keepPageBottomWhileFooterGrows(host, zone, destroyRef, router);
 
       // The eyes follow the pointer over the area the character sits in (`section`, `footer` or
       // `[data-hero-mascot-area]`, which also makes a peeking one pull itself up), or over a wider
@@ -406,8 +425,16 @@ export class SharedHeroMascotComponent {
    * the very bottom would see that growth open below the viewport, the risen character cut off by its
    * edge: while the footer grows (its transition, a little longer to be safe), keep them at the bottom so
    * the page scrolls along. Leaving needs nothing: the page shrinks and the browser clamps the scroll.
+   *
+   * Not around a navigation: while the pages are swapped, the footer slides under the resting pointer, and
+   * following it would pull the new page from its top to its bottom.
    */
-  private keepPageBottomWhileFooterGrows(host: HTMLElement, zone: NgZone, destroyRef: DestroyRef): void {
+  private keepPageBottomWhileFooterGrows(
+    host: HTMLElement,
+    zone: NgZone,
+    destroyRef: DestroyRef,
+    router: Router | null,
+  ): void {
     const footer = host.closest<HTMLElement>('footer');
 
     if (!footer || this.pose() !== 'peek' || !mediaMatches('(hover: hover)')) {
@@ -417,11 +444,16 @@ export class SharedHeroMascotComponent {
     const scroller = document.scrollingElement ?? document.documentElement;
     let frame = 0;
     let until = 0;
+    let navigatedUntil = 0;
     const follow = () => {
       scroller.scrollTop = scroller.scrollHeight;
       frame = performance.now() < until ? requestAnimationFrame(follow) : 0;
     };
     const onEnter = () => {
+      if (performance.now() < navigatedUntil) {
+        return;
+      }
+
       if (Math.ceil(scroller.scrollTop + scroller.clientHeight) < scroller.scrollHeight - 2) {
         return;
       }
@@ -429,10 +461,18 @@ export class SharedHeroMascotComponent {
       until = performance.now() + 800;
       frame ||= requestAnimationFrame(follow);
     };
+    const navigations = router?.events.subscribe((event) => {
+      if (event instanceof NavigationStart || event instanceof NavigationEnd) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        navigatedUntil = performance.now() + 1000;
+      }
+    });
 
     zone.runOutsideAngular(() => footer.addEventListener('pointerenter', onEnter, { passive: true }));
 
     destroyRef.onDestroy(() => {
+      navigations?.unsubscribe();
       cancelAnimationFrame(frame);
       footer.removeEventListener('pointerenter', onEnter);
     });

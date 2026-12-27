@@ -1,0 +1,91 @@
+@use '../../page.component' as page;
+
+// One night on a managed server: stops on a line, below each other on phones and side by side from lg up.
+.spirde-night {
+  --night-mark: 3rem;
+
+  display: grid;
+  gap: 2rem;
+
+  &__stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem var(--night-mark) 1fr;
+    gap: 1rem;
+    align-items: start;
+    text-align: start;
+
+    // The line to the next stop.
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: var(--night-mark);
+      bottom: -2rem;
+      left: calc(4.5rem + var(--night-mark) / 2);
+      border-left: 1px dashed var(--bs-border-color);
+    }
+  }
+
+  &__time {
+    line-height: var(--night-mark);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__mark {
+    display: grid;
+    place-items: center;
+    width: var(--night-mark);
+    height: var(--night-mark);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 50%;
+    background-color: var(--bs-body-bg);
+    font-size: 1.25rem;
+  }
+
+  &__stop--you &__mark {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary);
+    color: var(--bs-body-bg);
+  }
+
+  &__copy {
+    padding-top: 0.625rem;
+  }
+
+  @media (min-width: 992px) {
+    --night-mark: 4rem;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    &__stop {
+      grid-template-columns: 1fr;
+      align-content: start;
+      justify-items: center;
+      gap: 0.75rem;
+      text-align: center;
+
+      &:not(:last-child)::before {
+        top: calc(1.5rem + 0.75rem + var(--night-mark) / 2);
+        bottom: auto;
+        left: calc(50% + var(--night-mark) / 2);
+        width: calc(100% + 2rem - var(--night-mark));
+        border-left: 0;
+        border-top: 1px dashed var(--bs-border-color);
+      }
+    }
+
+    &__time {
+      line-height: 1.5rem;
+    }
+
+    &__mark {
+      font-size: 1.5rem;
+    }
+
+    &__copy {
+      max-width: 15rem;
+      padding-top: 0;
+    }
+  }
+}

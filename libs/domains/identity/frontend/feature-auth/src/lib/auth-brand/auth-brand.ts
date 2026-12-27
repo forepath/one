@@ -5,6 +5,7 @@ const AUTH_BRANDS: Record<string, SharedHeroMascotBrand> = {
   agenstra: 'agenstra',
   decabill: 'decabill',
   forepath: 'forepath',
+  spirde: 'spirde',
 };
 
 /** The brand whose artwork the auth pages of `productName` show, or null for a product without one. */

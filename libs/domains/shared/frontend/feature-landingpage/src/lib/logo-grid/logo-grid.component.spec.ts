@@ -1,4 +1,4 @@
-import { PLATFORM_ID } from '@angular/core';
+import { NgZone, PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SharedLogoGridComponent, SharedLogoGridLogo } from './logo-grid.component';
@@ -106,6 +106,12 @@ describe('SharedLogoGridComponent', () => {
       jest.advanceTimersByTime(4000);
       fixture.detectChanges();
     }
+  });
+
+  it('lets the app become stable while it rotates', () => {
+    render([[logo('a'), logo('b')], [logo('c')]]);
+
+    expect(TestBed.inject(NgZone).hasPendingMacrotasks).toBe(false);
   });
 
   it('does not rotate when every logo already has a column', () => {

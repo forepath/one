@@ -1656,22 +1656,57 @@
                             [label]="field.label"
                             [required]="field.required"
                           >
-                            <fpc-form-control
-                              [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
-                              [controlId]="'orderAddonConfig_' + addon.id + '_' + field.key"
-                              [name]="'orderAddonConfig_' + addon.id + '_' + field.key"
-                              [ngModel]="getOrderAddonConfigValue(addon.id, field.key)"
-                              (ngModelChange)="setOrderAddonConfigValue(addon.id, field.key, $event)"
-                              [required]="field.required && !isKeptOrderSecret('addon:' + addon.id + '.' + field.key)"
-                              [placeholder]="
-                                orderSecretPlaceholder(
-                                  'addon:' + addon.id + '.' + field.key,
-                                  field.hasDefault ? orderFieldDefaultPlaceholder : ''
-                                )
-                              "
-                              [disabled]="(subscriptionsCreating$ | async) === true"
-                              autocomplete="off"
-                            />
+                            @if (field.options?.length) {
+                              <fpc-form-control
+                                controlType="select"
+                                [controlId]="'orderAddonConfig_' + addon.id + '_' + field.key"
+                                [name]="'orderAddonConfig_' + addon.id + '_' + field.key"
+                                [ngModel]="
+                                  getOrderAddonConfigValue(addon.id, field.key) ||
+                                  (isKeptOrderSecret('addon:' + addon.id + '.' + field.key)
+                                    ? ''
+                                    : field.defaultValue) ||
+                                  ''
+                                "
+                                (ngModelChange)="setOrderAddonConfigValue(addon.id, field.key, $event)"
+                                [required]="field.required && !isKeptOrderSecret('addon:' + addon.id + '.' + field.key)"
+                                [disabled]="(subscriptionsCreating$ | async) === true"
+                              >
+                                @if (isKeptOrderSecret('addon:' + addon.id + '.' + field.key)) {
+                                  <option value="">
+                                    {{ orderSecretPlaceholder('addon:' + addon.id + '.' + field.key, '') }}
+                                  </option>
+                                } @else if (!field.defaultValue) {
+                                  <option
+                                    value=""
+                                    [disabled]="field.required"
+                                    i18n="@@featureSubscriptions-orderFieldChoose"
+                                  >
+                                    Please choose
+                                  </option>
+                                }
+                                @for (option of field.options; track option.value) {
+                                  <option [value]="option.value">{{ option.label }}</option>
+                                }
+                              </fpc-form-control>
+                            } @else {
+                              <fpc-form-control
+                                [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
+                                [controlId]="'orderAddonConfig_' + addon.id + '_' + field.key"
+                                [name]="'orderAddonConfig_' + addon.id + '_' + field.key"
+                                [ngModel]="getOrderAddonConfigValue(addon.id, field.key)"
+                                (ngModelChange)="setOrderAddonConfigValue(addon.id, field.key, $event)"
+                                [required]="field.required && !isKeptOrderSecret('addon:' + addon.id + '.' + field.key)"
+                                [placeholder]="
+                                  orderSecretPlaceholder(
+                                    'addon:' + addon.id + '.' + field.key,
+                                    field.hasDefault ? orderFieldDefaultPlaceholder : ''
+                                  )
+                                "
+                                [disabled]="(subscriptionsCreating$ | async) === true"
+                                autocomplete="off"
+                              />
+                            }
                             @if (showOrderFieldDescription(field)) {
                               <div fpcFormFieldHint>{{ field.description }}</div>
                             }
@@ -2189,17 +2224,46 @@
                                       [label]="field.label"
                                       [required]="field.required"
                                     >
-                                      <fpc-form-control
-                                        [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
-                                        [controlId]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
-                                        [name]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
-                                        [required]="field.required"
-                                        [ngModel]="getConfigChangeAddonConfigValue(addon.id, field.key)"
-                                        (ngModelChange)="setConfigChangeAddonConfigValue(addon.id, field.key, $event)"
-                                        [placeholder]="field.hasDefault ? orderFieldDefaultPlaceholder : ''"
-                                        [disabled]="configChangeSubmitting()"
-                                        autocomplete="off"
-                                      />
+                                      @if (field.options?.length) {
+                                        <fpc-form-control
+                                          controlType="select"
+                                          [controlId]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
+                                          [name]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
+                                          [ngModel]="
+                                            getConfigChangeAddonConfigValue(addon.id, field.key) ||
+                                            field.defaultValue ||
+                                            ''
+                                          "
+                                          (ngModelChange)="setConfigChangeAddonConfigValue(addon.id, field.key, $event)"
+                                          [required]="field.required"
+                                          [disabled]="configChangeSubmitting()"
+                                        >
+                                          @if (!field.defaultValue) {
+                                            <option
+                                              value=""
+                                              [disabled]="field.required"
+                                              i18n="@@featureSubscriptions-orderFieldChoose"
+                                            >
+                                              Please choose
+                                            </option>
+                                          }
+                                          @for (option of field.options; track option.value) {
+                                            <option [value]="option.value">{{ option.label }}</option>
+                                          }
+                                        </fpc-form-control>
+                                      } @else {
+                                        <fpc-form-control
+                                          [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
+                                          [controlId]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
+                                          [name]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
+                                          [required]="field.required"
+                                          [ngModel]="getConfigChangeAddonConfigValue(addon.id, field.key)"
+                                          (ngModelChange)="setConfigChangeAddonConfigValue(addon.id, field.key, $event)"
+                                          [placeholder]="field.hasDefault ? orderFieldDefaultPlaceholder : ''"
+                                          [disabled]="configChangeSubmitting()"
+                                          autocomplete="off"
+                                        />
+                                      }
                                       @if (showOrderFieldDescription(field)) {
                                         <div fpcFormFieldHint>{{ field.description }}</div>
                                       }

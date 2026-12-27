@@ -81,6 +81,8 @@ The default repository follows the settings (`BILLING_APP_STORE_REPOSITORY_URL`,
 
 Admins add further repositories under **Administration → Template repositories** (URL, branch or tag, Ed25519 public keys). Added repositories are not trusted. A repository without a key is never fetched (`untrusted`).
 
+**Public list.** `GET /contributor/addon/application-store/public-apps` lists apps without a sign-in, for example for the application page of a website. The official repository is listed by default. Other repositories, also a default repository with another URL, are not: switch them on or off per repository (**List the applications publicly**) and, if needed, pick the apps to show. The list has name, title, summary, categories, licence, homepage, upstream version and icon; system applications, deprecated apps and apps without an installable version are left out, and repository details are never shown. Each tenant has its own list.
+
 ### Signing
 
 `index.yaml` lists every application, version and file with its sha256 and is signed with Ed25519 (`index.yaml.sig`, base64 over the raw bytes). Decabill trusts only the configured keys (setting `BILLING_APP_STORE_PUBLIC_KEYS` for the default repository, or the keys of the repository entry); keys inside the repository are never trusted by themselves. Decabill ships the public key of the official forepath templates as the default of that setting. The repository's CI builds and signs the index with a secret key.
@@ -128,6 +130,7 @@ Environment only: `BILLING_APP_STORE_SSH_PRIVATE_KEY` (SSH key for clones, `\n` 
 
 - Customer: `GET|POST /subscriptions/{subscriptionId}/items/{itemId}/application-store[/installations...]` and `GET /contributor/addon/application-store/{catalog,targets,installations}`; scopes `applications:read` (catalog, installations, status) and `applications:write` (install, change, update, redeploy, remove, reveal secrets, preview).
 - Admin: the same service routes under `/admin/billing/...` and `/admin/billing/contributor/addon/application-store/{catalog,installations,repositories}`; scope `applications:admin`.
+- Public: `GET /contributor/addon/application-store/public-apps` (30 requests per minute and client), only for repositories with the public list switched on.
 - Webhooks (ids, names, versions and statuses only): `app_installation.installed`, `app_installation.updated`, `app_installation.uninstalled`, `app_installation.failed`, `app_installation.taken_down`, `app_repository.synced`, `app_repository.sync_failed`.
 - In-app notifications for installations (customer) and failed repository syncs (staff); an email for failed operations (routing group **Service**); the action center lists services with failing applications.
 - Errors: `APP_STORE_INVALID_VALUES` (with `issues`), `APP_STORE_TEMPLATE_NOT_INSTALLABLE`, `APP_STORE_NAME_TAKEN`, `APP_STORE_INSTALLATION_BUSY`, `APP_STORE_DEPENDENCY_IN_USE`, `APP_STORE_UPDATE_NOT_ALLOWED`, `APP_STORE_CONFIRM_NAME`.

@@ -1,0 +1,38 @@
+<shared-app-illustration [label]="label()" address="portal.spirde.com/services/web-01" [width]="1200" [height]="680">
+  <nav class="sai-rail">
+    <span class="sai-rail__brand"><img src="assets/images/icon_light.svg" alt="" /></span>
+    <span class="sai-rail__item sai-rail__item--active"><i class="bi bi-hdd-stack"></i></span>
+    <span class="sai-rail__item"><i class="bi bi-diagram-3"></i></span>
+    <span class="sai-rail__item"><i class="bi bi-receipt"></i></span>
+    <span class="sai-rail__item mt-auto"><i class="bi bi-gear"></i></span>
+  </nav>
+
+  <section class="sai-col sai-col--grow">
+    <div class="spirde-illustration__summary">
+      <fpc-summary-card icon="cpu" label="CPU" value="23%" />
+      <fpc-summary-card icon="memory" label="Memory" value="4.1 / 8 GB" />
+      <fpc-summary-card icon="arrow-repeat" label="Pending updates" value="0" tone="success" />
+      <fpc-summary-card icon="shield-check" label="Antivirus" value="Clean" tone="success" />
+    </div>
+    <fpc-lane-header title="Applications" flush />
+    <fpc-list [flush]="true" class="sai-body">
+      @for (row of rows; track row.name) {
+        <fpc-list-item>
+          <span fpcListItemTitle>{{ row.name }}</span>
+          <span fpcListItemMeta>{{ row.meta }}</span>
+          <fpc-badge
+            fpcListItemActions
+            [class.sai-motion-pulse]="row.progress !== null"
+            [color]="row.color"
+            variant="info"
+            size="sm"
+            >{{ row.state }}</fpc-badge
+          >
+          @if (row.progress !== null) {
+            <fpc-progress class="sai-motion-progress" [value]="row.progress" height="0.375rem" />
+          }
+        </fpc-list-item>
+      }
+    </fpc-list>
+  </section>
+</shared-app-illustration>

@@ -18,6 +18,9 @@ import {
   Req,
 } from '@nestjs/common';
 
+import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '../cloud-accounts/constants/customer-cloud.constants';
+import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
+import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { CreateServiceTypeDto } from '../dto/create-service-type.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
@@ -37,11 +40,12 @@ import { IntegratedStackRegistryService } from '../services/integrated-stack-reg
 import { MeterService } from '../services/meter.service';
 import { OsImageSelectionService } from '../services/os-image-selection.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
+import { previewPriceVariant } from '../services/plan-pricing-preview.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
-import type { RequestWithUser } from '../utils/billing-access.utils';
+import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { withProvisioningServiceEnum } from '../utils/integrated-stack-order.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
 import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
@@ -77,6 +81,7 @@ export class ServiceTypesController {
     private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
   /**
@@ -91,21 +96,11 @@ export class ServiceTypesController {
     @Query('planId', new ParseUUIDPipe({ version: '4', optional: true })) planId?: string,
     @Req() req?: RequestWithUser,
     @Query('region') region?: string,
+    @Query('customerCloudAccountId', new ParseUUIDPipe({ version: '4', optional: true }))
+    customerCloudAccountId?: string,
   ): Promise<ServerTypeDto[]> {
     const chosenRegion = parseRegion(providerId, region);
-    let providerDefaults: Record<string, string> | undefined;
-
-    if (serviceTypeId) {
-      const serviceType = await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId);
-      const allowed = resolveServiceTypeAllowedProviders(serviceType);
-
-      if (!allowed.includes(providerId)) {
-        providerDefaults = {};
-      } else {
-        providerDefaults = normalizeStoredProviderDefaults(serviceType.providerDefaults);
-      }
-    }
-
+    const providerDefaults = await this.catalogDefaults(providerId, serviceTypeId, customerCloudAccountId, req);
     // Tenant-scoped lookup: a foreign tenant's plan is "not found".
     const plan = planId ? await this.servicePlansRepository.findByIdOrThrow(planId) : null;
     // With a plan: the prices its orders use (stored prices when the plan is recalculated daily).
@@ -115,15 +110,29 @@ export class ServiceTypesController {
           ? this.providerServerTypesService.getServerTypes(providerId, providerDefaults, { region: chosenRegion })
           : this.providerServerTypesService.getServerTypes(providerId, providerDefaults));
     const internal = canViewInternalPricing(req);
+    // Own prices for customer cloud accounts are the same for every server type: no price per type.
+    const pricedPlan =
+      plan &&
+      !(
+        customerCloudAccountId &&
+        ignoresInfrastructureBase(
+          planPricingViewFor(
+            plan,
+            previewPriceVariant(plan, { [CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY]: customerCloudAccountId }),
+          ),
+        )
+      )
+        ? plan
+        : null;
     // Customers get `customerPrice` in their billing currency (derived from the EUR price; EUR unchanged).
     const customerCurrency = internal ? null : await this.customerCatalogPricing.currencyForRequest(req);
     const converted =
-      customerCurrency && customerCurrency !== DEFAULT_CURRENCY && plan
+      customerCurrency && customerCurrency !== DEFAULT_CURRENCY && pricedPlan
         ? await Promise.all(
             types.map((type) =>
               type.priceMonthly != null && Number.isFinite(type.priceMonthly)
                 ? this.customerCatalogPricing.deriveAmount(
-                    this.pricingService.calculate(plan, type.priceMonthly).totalPrice,
+                    this.pricingService.calculate(pricedPlan, type.priceMonthly).totalPrice,
                     customerCurrency,
                   )
                 : Promise.resolve(undefined),
@@ -133,8 +142,8 @@ export class ServiceTypesController {
 
     return types.map((type, index) => {
       const eurCustomerPrice =
-        plan && type.priceMonthly != null && Number.isFinite(type.priceMonthly)
-          ? this.pricingService.calculate(plan, type.priceMonthly).totalPrice
+        pricedPlan && type.priceMonthly != null && Number.isFinite(type.priceMonthly)
+          ? this.pricingService.calculate(pricedPlan, type.priceMonthly).totalPrice
           : undefined;
 
       if (converted && customerCurrency) {
@@ -180,19 +189,11 @@ export class ServiceTypesController {
   async getProviderLocations(
     @Param('providerId') providerId: string,
     @Query('serviceTypeId', new ParseUUIDPipe({ version: '4', optional: true })) serviceTypeId?: string,
+    @Req() req?: RequestWithUser,
+    @Query('customerCloudAccountId', new ParseUUIDPipe({ version: '4', optional: true }))
+    customerCloudAccountId?: string,
   ): Promise<ProviderLocationDto[]> {
-    let providerDefaults: Record<string, string> | undefined;
-
-    if (serviceTypeId) {
-      const serviceType = await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId);
-      const allowed = resolveServiceTypeAllowedProviders(serviceType);
-
-      if (!allowed.includes(providerId)) {
-        providerDefaults = {};
-      } else {
-        providerDefaults = normalizeStoredProviderDefaults(serviceType.providerDefaults);
-      }
-    }
+    const providerDefaults = await this.catalogDefaults(providerId, serviceTypeId, customerCloudAccountId, req);
 
     return this.providerLocationsService.getLocations(providerId, providerDefaults);
   }
@@ -209,6 +210,9 @@ export class ServiceTypesController {
     @Query('serviceTypeId', new ParseUUIDPipe({ version: '4', optional: true })) serviceTypeId?: string,
     @Query('serverType') serverType?: string,
     @Query('region') region?: string,
+    @Req() req?: RequestWithUser,
+    @Query('customerCloudAccountId', new ParseUUIDPipe({ version: '4', optional: true }))
+    customerCloudAccountId?: string,
   ): Promise<OsImageDto[]> {
     const chosenRegion = parseRegion(providerId, region);
     const serverTypeFilter = serverType?.trim();
@@ -221,16 +225,7 @@ export class ServiceTypesController {
       return [];
     }
 
-    let providerDefaults: Record<string, string> | undefined;
-
-    if (serviceTypeId) {
-      const serviceType = await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId);
-      const allowed = resolveServiceTypeAllowedProviders(serviceType);
-
-      providerDefaults = allowed.includes(providerId)
-        ? normalizeStoredProviderDefaults(serviceType.providerDefaults)
-        : {};
-    }
+    const providerDefaults = await this.catalogDefaults(providerId, serviceTypeId, customerCloudAccountId, req);
 
     return this.osImageSelection.getCatalog(providerId, providerDefaults, {
       serverType: serverTypeFilter || null,
@@ -517,6 +512,39 @@ export class ServiceTypesController {
     }
 
     return undefined;
+  }
+
+  /**
+   * Credentials for reading a provider's catalog: the caller's own cloud account when given (strict, never the
+   * platform's), else those of the service type.
+   */
+  private async catalogDefaults(
+    providerId: string,
+    serviceTypeId: string | undefined,
+    customerCloudAccountId: string | undefined,
+    req: RequestWithUser | undefined,
+  ): Promise<Record<string, string> | undefined> {
+    if (customerCloudAccountId) {
+      if (!this.cloudCredentials) {
+        throw new BadRequestException('Customer cloud accounts are not available');
+      }
+
+      return await this.cloudCredentials.providerDefaultsOfOwnAccount({
+        userId: getUserFromRequest(req ?? ({} as RequestWithUser)).userId,
+        accountId: customerCloudAccountId,
+        providerId,
+      });
+    }
+
+    if (!serviceTypeId) {
+      return undefined;
+    }
+
+    const serviceType = await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId);
+
+    return resolveServiceTypeAllowedProviders(serviceType).includes(providerId)
+      ? normalizeStoredProviderDefaults(serviceType.providerDefaults)
+      : {};
   }
 
   private mapToResponse(row: ServiceTypeEntity): ServiceTypeResponseDto {

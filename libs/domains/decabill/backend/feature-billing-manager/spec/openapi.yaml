@@ -146,6 +146,102 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /public/service-plan-offerings/{planId}/options:
+    get:
+      summary: Options of a plan for a price calculator (unauthenticated)
+      description: |
+        Providers, regions, server types and add-ons a visitor can combine on an active, orderable plan. Prices are the
+        final prices per billing period (net and gross with the issuer's domestic tax); provider prices, margins and
+        credentials are never included. Only providers the platform can deliver are listed; for the visitor's own cloud
+        account (`customerCloud=true`) with its own prices, every provider of the plan is. 60 requests per minute.
+      operationId: getPublicServicePlanOptions
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/PublicPlanId'
+        - { in: query, name: provider, schema: { type: string } }
+        - { in: query, name: region, schema: { type: string } }
+        - in: query
+          name: customerCloud
+          schema: { type: string, enum: ['true', 'false'] }
+          description: Options for the visitor's own cloud account (ignored on plans that prohibit it)
+        - $ref: '#/components/parameters/PublicOfferingCurrency'
+      responses:
+        '200':
+          description: Options with the plan's defaults preselected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPlanBuilderOptions'
+        '400':
+          description: Provider, region or currency not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown, inactive or not orderable plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/service-plan-offerings/{planId}/estimate:
+    post:
+      summary: Price of a plan selection (unauthenticated)
+      description: |
+        Same calculation as an order, with the issuer's domestic tax instead of a customer's. Mandatory add-ons are
+        always included. Nothing is stored. 60 requests per minute.
+      operationId: estimatePublicServicePlan
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/PublicPlanId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicPlanEstimateRequest'
+      responses:
+        '200':
+          description: Price per billing period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPlanEstimate'
+        '400':
+          description: The plan does not offer the selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Unknown, inactive or not orderable plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The provider's price list cannot be read right now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/application-store/public-apps:
+    get:
+      summary: Publicly listed applications of the Application Store (unauthenticated)
+      description: |
+        Installable apps of the template repositories with public listing (`publicListing`), optionally only the picked
+        ones (`publicApps`). By default only the official repository is listed. 30 requests per minute, cacheable for 5 minutes.
+      operationId: listPublicApplications
+      security: []
+      responses:
+        '200':
+          description: Applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicApplication'
   /public/withdrawal/addressee:
     get:
       summary: Get statutory withdrawal addressee (unauthenticated)
@@ -910,6 +1006,13 @@ paths:
             type: string
             maxLength: 63
             examples: [eu-central-1]
+        - name: customerCloudAccountId
+          in: query
+          required: false
+          description: One of the caller's own cloud accounts of this provider. The catalog is read with its credentials, so the platform needs none for the provider. 400 for accounts of other customers or providers.
+          schema:
+            type: string
+            format: uuid
       responses:
         '200':
           description: List of server types with id, name, specs, priceMonthly, priceHourly
@@ -949,6 +1052,13 @@ paths:
           in: query
           required: false
           description: When set, resolves platform API credentials from this service type instead of global environment variables.
+          schema:
+            type: string
+            format: uuid
+        - name: customerCloudAccountId
+          in: query
+          required: false
+          description: One of the caller's own cloud accounts of this provider. The catalog is read with its credentials, so the platform needs none for the provider. 400 for accounts of other customers or providers.
           schema:
             type: string
             format: uuid
@@ -1017,6 +1127,13 @@ paths:
             type: string
             maxLength: 63
             examples: [eu-central-1]
+        - name: customerCloudAccountId
+          in: query
+          required: false
+          description: One of the caller's own cloud accounts of this provider. The catalog is read with its credentials, so the platform needs none for the provider. 400 for accounts of other customers or providers.
+          schema:
+            type: string
+            format: uuid
       responses:
         '200':
           description: OS images sorted by the provider catalog (empty for providers without OS image support)
@@ -37230,6 +37347,11 @@ components:
         type: string
         format: uuid
       description: Interconnect peering ID
+    PublicPlanId:
+      in: path
+      name: planId
+      required: true
+      schema: { type: string, format: uuid }
     PublicOfferingCurrency:
       in: query
       name: currency
@@ -37985,6 +38107,19 @@ components:
         trusted: { type: boolean }
         isDefault: { type: boolean }
         enabled: { type: boolean }
+        publicListing:
+          {
+            type: boolean,
+            description: 'List the apps in GET /contributor/addon/application-store/public-apps (default false)',
+          }
+        publicApps:
+          {
+            type: array,
+            nullable: true,
+            items: { type: string },
+            description: 'App names to list; null: all',
+          }
+        appNames: { type: array, items: { type: string } }
         status:
           { type: string, enum: [pending, ok, error, untrusted, disabled] }
         error: { type: string, nullable: true }
@@ -38011,6 +38146,18 @@ components:
         ref: { type: string, example: main }
         publicKeys: { type: string, description: 'Ed25519 public keys (PEM)' }
         enabled: { type: boolean }
+        publicListing:
+          {
+            type: boolean,
+            description: 'List the apps in GET /contributor/addon/application-store/public-apps (default false)',
+          }
+        publicApps:
+          {
+            type: array,
+            nullable: true,
+            items: { type: string },
+            description: 'App names to list; null: all',
+          }
     AppStoreRepositoryChangeRequest:
       type: object
       properties:
@@ -38018,6 +38165,18 @@ components:
         ref: { type: string }
         publicKeys: { type: string }
         enabled: { type: boolean }
+        publicListing:
+          {
+            type: boolean,
+            description: 'List the apps in GET /contributor/addon/application-store/public-apps (default false)',
+          }
+        publicApps:
+          {
+            type: array,
+            nullable: true,
+            items: { type: string },
+            description: 'App names to list; null: all',
+          }
     AppRepositorySyncResult:
       type: object
       properties:
@@ -39861,6 +40020,204 @@ components:
                   example: 1.0827,
                 }
               rateDate: { type: string, format: date }
+    PublicApplication:
+      type: object
+      required:
+        [
+          name,
+          title,
+          summary,
+          categories,
+          license,
+          homepage,
+          appVersion,
+          icon,
+          minMemoryMb,
+          minDiskGb,
+        ]
+      properties:
+        name: { type: string, example: nextcloud }
+        title: { $ref: '#/components/schemas/PublicLocalizedText' }
+        summary: { $ref: '#/components/schemas/PublicLocalizedText' }
+        categories: { type: array, items: { type: string } }
+        license: { type: string }
+        homepage: { type: string, nullable: true }
+        appVersion: { type: string }
+        icon: { type: string, nullable: true, description: 'SVG as data URI' }
+        minMemoryMb:
+          {
+            type: integer,
+            nullable: true,
+            description: 'Memory the application needs at least (MB)',
+          }
+        minDiskGb:
+          {
+            type: integer,
+            nullable: true,
+            description: 'Disk space the application needs at least (GB)',
+          }
+    PublicLocalizedText:
+      type: object
+      required: [en]
+      properties:
+        en: { type: string }
+        de: { type: string }
+    PublicPlanBuilderOptions:
+      type: object
+      properties:
+        planId: { type: string, format: uuid }
+        currency: { type: string }
+        taxRate: { type: number }
+        billingIntervalType: { type: string }
+        billingIntervalValue: { type: integer }
+        customerCloudAccountMode:
+          { type: string, enum: [prohibited, optional, required] }
+        customerCloud:
+          {
+            type: boolean,
+            description: 'The provider bills the servers to the visitor separately',
+          }
+        allowCustomerProviderSelection: { type: boolean }
+        allowCustomerLocationSelection: { type: boolean }
+        allowCustomerServerTypeSelection: { type: boolean }
+        allowCustomerOsImageSelection: { type: boolean }
+        providers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+        provider: { type: string, nullable: true }
+        regions:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              city: { type: string }
+              country: { type: string }
+        region: { type: string, nullable: true }
+        serverTypes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              cores: { type: number }
+              memory: { type: number }
+              disk: { type: number }
+              architecture: { type: string }
+              priceNet: { type: number, nullable: true }
+              priceGross: { type: number, nullable: true }
+        serverType: { type: string, nullable: true }
+        serverTypesUnavailable: { type: boolean }
+        osImages:
+          type: array
+          description: Operating systems to choose from, newest first; empty without the choice or when they cannot be read
+          items:
+            type: object
+            required: [id, label, distribution, version, architectures]
+            properties:
+              id: { type: string, example: ubuntu-26.04 }
+              label: { type: string }
+              distribution: { type: string }
+              version: { type: string }
+              architectures: { type: array, items: { type: string } }
+        osImage: { type: string, nullable: true }
+        addons:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              description: { type: string, nullable: true }
+              mandatory: { type: boolean }
+              priceNet: { type: number, nullable: true }
+              priceGross: { type: number, nullable: true }
+              usageBased: { type: boolean }
+              preselected:
+                {
+                  type: boolean,
+                  description: Costs nothing extra and fits the operating system of the plan (good default selection),
+                }
+              feature:
+                {
+                  type: string,
+                  nullable: true,
+                  description: 'Feature of an integrated add-on, e.g. update-manager or application-store',
+                }
+              fields:
+                type: array
+                description: Order fields with fixed choices; other order fields are asked for in the order
+                items:
+                  type: object
+                  required: [key, label, options, defaultValue]
+                  properties:
+                    key: { type: string }
+                    label: { type: string }
+                    options:
+                      type: array
+                      items: { $ref: '#/components/schemas/ConfigFieldOption' }
+                    defaultValue: { type: string, nullable: true }
+              incompatibleOsImages:
+                type: array
+                description: Offered operating systems the add-on does not run on
+                items: { type: string }
+        usageBased: { type: boolean }
+    PublicPlanEstimateRequest:
+      type: object
+      properties:
+        provider: { type: string }
+        region: { type: string }
+        serverType: { type: string }
+        addonIds:
+          type: array
+          maxItems: 50
+          uniqueItems: true
+          items: { type: string, format: uuid }
+        customerCloud: { type: boolean }
+        currency: { type: string, example: EUR }
+    PublicPlanEstimate:
+      type: object
+      properties:
+        planId: { type: string, format: uuid }
+        currency: { type: string }
+        billingIntervalType: { type: string }
+        billingIntervalValue: { type: integer }
+        customerCloud: { type: boolean }
+        selection:
+          type: object
+          properties:
+            provider: { type: string, nullable: true }
+            region: { type: string, nullable: true }
+            serverType: { type: string, nullable: true }
+        planNet: { type: number }
+        addons:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              priceNet: { type: number, nullable: true }
+        totalNet: { type: number }
+        taxRate: { type: number }
+        taxTotal: { type: number }
+        totalGross: { type: number }
+        priceUnavailable: { type: boolean }
+        firstPeriod:
+          type: object
+          properties:
+            endsAt: { type: string, format: date-time }
+            days: { type: integer }
+            fullDays: { type: integer }
+            totalNet: { type: number }
+            taxTotal: { type: number }
+            totalGross: { type: number }
     PublicServicePlanOffering:
       type: object
       required:
@@ -40952,6 +41309,10 @@ components:
           type: string
           nullable: true
           description: Effective cloud provider for this subscription (configSnapshot, then service-type primary).
+        customerCloudAccountId:
+          type: string
+          format: uuid
+          description: Own cloud account the service runs in; its catalog lists the server types.
         region:
           type: string
           description: Region of the server; server type prices can depend on it.
@@ -46671,6 +47032,21 @@ components:
             type: boolean,
             description: True when the admin configured a static or server-generated default. The value is not exposed to customers.,
           }
+        options:
+          type: array
+          description: Fixed choices of the field; other values are refused
+          items: { $ref: '#/components/schemas/ConfigFieldOption' }
+        defaultValue:
+          {
+            type: string,
+            description: Preselected choice; only set together with options,
+          }
+    ConfigFieldOption:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string }
+        label: { type: string }
     CreateScriptDto:
       type: object
       required: [key, name]

@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 
 import {
   assertAddonConfigsMatchSelection,
+  assertAddonConfigsValid,
   getAddonOrderFields,
   interpolateAddonScriptTemplate,
   mergeAddonDefaultValues,
@@ -87,9 +88,48 @@ describe('addon-config.utils', () => {
         BadRequestException,
       );
     });
+
+    it.each(['__proto__', 'constructor', 'prototype'])('refuses the prototype-related key %s', (key) => {
+      // A JSON body can carry "__proto__" as an own key (JSON.parse defines it instead of setting the prototype).
+      const config = JSON.parse(`{"REGION":"eu","${key}":"polluted"}`) as Record<string, unknown>;
+
+      expect(() => resolveAddonConfigValues(fields, { API_KEY: 'admin' }, config)).toThrow(BadRequestException);
+      expect(Object.getPrototypeOf({})).toBe(Object.prototype);
+    });
+
+    it('refuses values for fields customers do not see and values outside the fixed choices', () => {
+      const mode = {
+        key: 'MODE',
+        label: 'Mode',
+        showInOrderForm: true,
+        hasDefault: true,
+        options: [{ value: 'on', label: 'On' }],
+      };
+      const hidden = { key: 'LIMIT', label: 'Limit', showInOrderForm: false, hasDefault: true };
+      const resolve = (config: Record<string, string>) =>
+        resolveAddonConfigValues([mode, hidden], { MODE: 'off', LIMIT: '5' }, config);
+
+      expect(resolve({ MODE: 'on' })).toEqual({ MODE: 'on', LIMIT: '5' });
+      expect(() => resolve({ LIMIT: '500' })).toThrow('Unknown addon config key: LIMIT');
+      expect(() => resolve({ MODE: 'max' })).toThrow('Invalid value for addon config MODE: use on');
+    });
   });
 
   describe('getAddonOrderFields', () => {
+    it('names the preselected choice only when it is one of the fixed choices', () => {
+      const field = {
+        key: 'MODE',
+        label: 'Mode',
+        showInOrderForm: true,
+        hasDefault: true,
+        options: [{ value: 'on', label: 'On' }],
+      };
+
+      expect(getAddonOrderFields([field], { MODE: 'on' })[0].defaultValue).toBe('on');
+      expect(getAddonOrderFields([field], { MODE: 'secret' })[0]).not.toHaveProperty('defaultValue');
+      expect(getAddonOrderFields([{ ...field, options: undefined }], { MODE: 'on' })[0]).not.toHaveProperty('options');
+    });
+
     it('returns only showInOrderForm fields without values', () => {
       expect(
         getAddonOrderFields([
@@ -119,6 +159,35 @@ describe('addon-config.utils', () => {
   describe('assertAddonConfigsMatchSelection', () => {
     it('rejects configs for unselected addons', () => {
       expect(() => assertAddonConfigsMatchSelection(['a'], { b: { KEY: '1' } })).toThrow(BadRequestException);
+    });
+  });
+
+  describe('assertAddonConfigsValid', () => {
+    const addon = {
+      id: 'a',
+      configSchema: {
+        environmentVariables: [
+          { key: 'MODE', label: 'Mode', showInOrderForm: true, options: [{ value: 'all', label: 'All' }] },
+          { key: 'INTERNAL', label: 'Internal', showInOrderForm: false },
+        ],
+      },
+      configDefaultValues: { INTERNAL: 'x' },
+    };
+
+    it('refuses hidden, unknown and invalid settings', () => {
+      expect(() => assertAddonConfigsValid([addon], { a: { INTERNAL: 'y' } })).toThrow('Unknown addon config key');
+      expect(() => assertAddonConfigsValid([addon], { a: { OTHER: 'y' } })).toThrow('Unknown addon config key');
+      expect(() => assertAddonConfigsValid([addon], { a: { MODE: 'evil' } })).toThrow('Invalid value');
+    });
+
+    it('requires all settings only when the order is placed', () => {
+      expect(() => assertAddonConfigsValid([addon], undefined)).not.toThrow();
+      expect(() => assertAddonConfigsValid([addon], undefined, { complete: true })).toThrow('Missing required');
+      expect(() => assertAddonConfigsValid([addon], { a: { MODE: 'all' } }, { complete: true })).not.toThrow();
+    });
+
+    it('ignores settings of add-ons without fields', () => {
+      expect(() => assertAddonConfigsValid([{ id: 'b' }], { b: { KEY: '1' } }, { complete: true })).not.toThrow();
     });
   });
 });

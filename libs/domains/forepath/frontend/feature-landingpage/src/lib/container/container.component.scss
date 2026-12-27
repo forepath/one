@@ -733,8 +733,12 @@
 
   @media (min-width: 768px) {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0;
+  }
+
+  @media (min-width: 1200px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -770,6 +774,17 @@
     & + & {
       border-left: var(--bs-border-width) solid var(--bs-border-color);
     }
+
+    // Two rows of two columns.
+    @media (max-width: 1199.98px) {
+      &:nth-child(odd) {
+        border-left: 0;
+      }
+
+      &:nth-child(n + 3) {
+        border-top: var(--bs-border-width) solid var(--bs-border-color);
+      }
+    }
   }
 
   &:is(a):hover,
@@ -785,6 +800,20 @@
 
 .portal-nav-product--decabill {
   --portal-nav-product-color: #32a852;
+}
+
+// Spirde is black and white: the ink of the theme.
+.portal-nav-product--spirde {
+  --portal-nav-product-color: var(--bs-body-color);
+  --portal-nav-product-on-color: var(--bs-body-bg);
+
+  .portal-nav-product__icon {
+    border-radius: 0;
+
+    :host-context([data-bs-theme='dark']) & {
+      filter: invert(1);
+    }
+  }
 }
 
 // Loadweaver is not released yet: a popping gold, with dark text on the gold surfaces.

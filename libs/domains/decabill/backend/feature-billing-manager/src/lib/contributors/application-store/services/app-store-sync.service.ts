@@ -10,7 +10,7 @@ import {
 } from '@forepath/decabill/shared/util-app-store';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { DEFAULT_REPOSITORY_NAME } from '../constants/application-store.constants';
+import { DEFAULT_REPOSITORY_NAME, DEFAULT_REPOSITORY_URL } from '../constants/application-store.constants';
 import {
   appStorePublicKeys,
   appStoreRefreshMinutes,
@@ -72,6 +72,9 @@ export class AppStoreSyncService {
 
     if (existing) {
       if (existing.url !== url || existing.ref !== ref) {
+        // Another source may be private: only the official templates are listed publicly without a decision.
+        if (existing.url !== url) existing.publicListing = url === DEFAULT_REPOSITORY_URL;
+
         existing.url = url;
         existing.ref = ref;
 
@@ -90,6 +93,7 @@ export class AppStoreSyncService {
       publicKeys: '',
       trusted: true,
       isDefault: true,
+      publicListing: url === DEFAULT_REPOSITORY_URL,
       enabled: true,
       status: 'pending',
     });

@@ -225,6 +225,11 @@ export interface AppStoreRepository {
   trusted: boolean;
   isDefault: boolean;
   enabled: boolean;
+  /** Apps are listed publicly (e.g. on a website). */
+  publicListing: boolean;
+  /** Apps listed publicly; null: all of them. */
+  publicApps: string[] | null;
+  appNames: string[];
   status: 'pending' | 'ok' | 'error' | 'untrusted' | 'disabled';
   error: string | null;
   resolvedCommit: string | null;

@@ -1,0 +1,67 @@
+<framework-spirde-page-hero
+  heading="What we take care of"
+  i18n-heading="@@featureSpirde-features-title"
+  lead="The work every server needs, done by a platform that never forgets it. That way you get more out of a server you pay for anyway."
+  i18n-lead="@@featureSpirde-features-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud">
+    <i class="bi bi-sliders" aria-hidden="true"></i><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<framework-spirde-module-grid
+  sectionId="operation"
+  heading="Healthy and up to date"
+  i18n-heading="@@featureSpirde-features-operation"
+  lead="Problems show up early, and known gaps get closed."
+  i18n-lead="@@featureSpirde-features-operation-lead"
+  [modules]="operation"
+  [tinted]="true"
+/>
+
+<section id="night" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-features-night">While you sleep</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-features-night-text">
+        Updates, scans and checks run on your schedule. In the morning you see what happened, and only get involved if
+        something needs a decision.
+      </p>
+    </div>
+    <framework-spirde-night />
+  </div>
+</section>
+
+<framework-spirde-module-grid
+  sectionId="software"
+  heading="Your software, running"
+  i18n-heading="@@featureSpirde-features-software"
+  lead="From the ready-made application to your own containers."
+  i18n-lead="@@featureSpirde-features-software-lead"
+  [modules]="software"
+  [columns]="2"
+  [tinted]="true"
+/>
+<framework-spirde-module-grid
+  sectionId="network"
+  heading="Connected and protected"
+  i18n-heading="@@featureSpirde-features-network-title"
+  [modules]="network"
+/>
+<framework-spirde-feature-grid
+  sectionId="administration"
+  heading="Good to know before you start"
+  i18n-heading="@@featureSpirde-features-rest"
+  [features]="administration"
+  [tinted]="true"
+>
+  <div class="card border rounded-3 shadow-sm overflow-hidden mt-4">
+    <framework-spirde-operating-systems />
+  </div>
+</framework-spirde-feature-grid>
+<framework-spirde-cta
+  heading="Try it with your own numbers"
+  i18n-heading="@@featureSpirde-features-cta"
+  lead="The cloud builder shows which functions a plan includes and what the others cost."
+  i18n-lead="@@featureSpirde-features-cta-lead"
+/>

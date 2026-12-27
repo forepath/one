@@ -13,6 +13,12 @@ export type AdminScriptProvisioningMode = 'simple' | 'compose-template' | 'user-
 export type ScriptProvisioningMode = AdminScriptProvisioningMode | 'module';
 
 /** Ordered env var metadata for a script template (defaults stored separately, encrypted). */
+/** Fixed choice of a config field. */
+export interface ConfigFieldOption {
+  value: string;
+  label: string;
+}
+
 export interface ScriptEnvVariableDefinition {
   key: string;
   label: string;
@@ -22,6 +28,8 @@ export interface ScriptEnvVariableDefinition {
   useRandomDefault?: boolean;
   randomDefaultLength?: number;
   randomDefaultSpecialChars?: boolean;
+  /** Only these values are accepted from customers (select in the forms). Never use it for secrets. */
+  options?: ConfigFieldOption[];
 }
 
 export type { ScriptServiceTabDefinition };

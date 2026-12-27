@@ -202,6 +202,9 @@
       "@forepath/shared/frontend/feature-landingpage/branding": [
         "libs/domains/shared/frontend/feature-landingpage/src/branding.ts"
       ],
+      "@forepath/shared/frontend/feature-landingpage/scroll": [
+        "libs/domains/shared/frontend/feature-landingpage/src/scroll.ts"
+      ],
       "@forepath/shared/backend/feature-agent-harness": [
         "libs/domains/shared/backend/feature-agent-harness/src/index.ts"
       ],
@@ -295,8 +298,15 @@
       "@forepath/decabill/frontend/util-configuration": [
         "libs/domains/decabill/frontend/util-configuration/src/index.ts"
       ],
+      "@forepath/spirde/frontend": ["libs/domains/spirde/frontend/index.ts"],
       "@forepath/forepath/frontend/util-configuration": [
         "libs/domains/forepath/frontend/util-configuration/src/index.ts"
+      ],
+      "@forepath/spirde/frontend/util-configuration": [
+        "libs/domains/spirde/frontend/util-configuration/src/index.ts"
+      ],
+      "@forepath/spirde/frontend/feature-landingpage": [
+        "libs/domains/spirde/frontend/feature-landingpage/src/index.ts"
       ],
       "@forepath/agenstra/backend/feature-isolation-lab": [
         "libs/domains/agenstra/backend/feature-isolation-lab/src/index.ts"

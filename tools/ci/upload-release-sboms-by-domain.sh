@@ -10,13 +10,16 @@ BUCKET="${4:-}"
 ENDPOINT_URL="${5:-}"
 
 usage() {
-  echo "Usage: $0 <agenstra|decabill> [sbom-dir] <release-version> <bucket> <endpoint-url>" >&2
+  echo "Usage: $0 <agenstra|decabill|spirde|forepath> [sbom-dir] <release-version> <bucket> <endpoint-url>" >&2
 }
 
-if [ "$DOMAIN" != "agenstra" ] && [ "$DOMAIN" != "decabill" ]; then
-  usage
-  exit 1
-fi
+case "$DOMAIN" in
+  agenstra | decabill | spirde | forepath) ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac
 
 if [ -z "$RELEASE_VERSION" ] || [ -z "$BUCKET" ] || [ -z "$ENDPOINT_URL" ]; then
   usage
@@ -28,15 +31,16 @@ if [ ! -d "$SBOM_DIR" ]; then
   exit 1
 fi
 
-is_decabill_sbom() {
+# Every SBOM belongs to exactly one domain; everything without its own bucket goes to agenstra.
+sbom_domain() {
   local filename="$1"
   case "$filename" in
-    decabill-*.cdx.json) return 0 ;;
-    container-decabill-*.cdx.json) return 0 ;;
-    # Legacy container image names retained for older release artifacts.
-    container-agenstra-billing-api*.cdx.json) return 0 ;;
-    container-agenstra-billing-console-server*.cdx.json) return 0 ;;
-    *) return 1 ;;
+    decabill-*.cdx.json | container-decabill-*.cdx.json) echo decabill ;;
+    # Legacy container image name retained for older release artifacts.
+    container-agenstra-billing-api*.cdx.json) echo decabill ;;
+    spirde-*.cdx.json | container-spirde-*.cdx.json) echo spirde ;;
+    forepath-*.cdx.json | container-forepath-*.cdx.json) echo forepath ;;
+    *) echo agenstra ;;
   esac
 }
 
@@ -53,12 +57,7 @@ shopt -s nullglob
 matched=0
 for bom_path in "${SBOM_DIR}"/*.cdx.json; do
   filename="$(basename "$bom_path")"
-  if [ "$DOMAIN" = "decabill" ]; then
-    if is_decabill_sbom "$filename"; then
-      cp "$bom_path" "${staging_dir}/${filename}"
-      matched=1
-    fi
-  elif ! is_decabill_sbom "$filename"; then
+  if [ "$(sbom_domain "$filename")" = "$DOMAIN" ]; then
     cp "$bom_path" "${staging_dir}/${filename}"
     matched=1
   fi

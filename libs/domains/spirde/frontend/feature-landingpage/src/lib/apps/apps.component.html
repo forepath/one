@@ -1,0 +1,148 @@
+<framework-spirde-page-hero
+  heading="Software that is simply there"
+  i18n-heading="@@featureSpirde-apps-title"
+  lead="One server can do more than one job. Install open source applications with a few clicks. We maintain the templates, you use the software."
+  i18n-lead="@@featureSpirde-apps-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud">
+    <i class="bi bi-sliders" aria-hidden="true"></i><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="apps" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-apps-list">
+        Applications in the catalog
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-apps-list-lead">
+        Pick one and we open the configurator with everything it needs.
+      </p>
+    </div>
+    @if (state() === 'ready' && apps().length) {
+      <div class="spirde-app-search mx-auto mb-4">
+        <label class="visually-hidden" for="apps-search" i18n="@@featureSpirde-apps-search">Search applications</label>
+        <input
+          id="apps-search"
+          type="search"
+          class="form-control form-control-lg"
+          placeholder="Search applications"
+          i18n-placeholder="@@featureSpirde-apps-search"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+      </div>
+      <div
+        class="d-flex flex-wrap gap-2 justify-content-center mb-5"
+        role="group"
+        aria-label="Category"
+        i18n-aria-label="@@featureSpirde-apps-category"
+      >
+        <button
+          type="button"
+          class="btn btn-sm spirde-chip"
+          [class.spirde-chip--active]="!category()"
+          [attr.aria-pressed]="!category()"
+          (click)="category.set(null)"
+        >
+          <span i18n="@@featureSpirde-apps-category-all">All categories</span>
+        </button>
+        @for (item of categories(); track item.id) {
+          <button
+            type="button"
+            class="btn btn-sm spirde-chip"
+            [class.spirde-chip--active]="category() === item.id"
+            [attr.aria-pressed]="category() === item.id"
+            (click)="category.set(item.id)"
+          >
+            {{ item.label }}
+          </button>
+        }
+      </div>
+      <p class="visually-hidden" role="status">{{ visibleApps().length }}</p>
+      <div class="row g-3 landing-align-start">
+        @for (app of visibleApps(); track app.name) {
+          <div class="col-md-6 col-lg-4">
+            <article class="card border rounded-3 shadow-sm h-100 p-4">
+              <div class="d-flex gap-3 align-items-center mb-3">
+                @if (app.icon) {
+                  <img class="spirde-app-icon" [src]="app.icon" alt="" loading="lazy" />
+                } @else {
+                  <i class="bi bi-box-seam icon-lg" aria-hidden="true"></i>
+                }
+                <div class="text-start">
+                  <h3 class="h6 fw-semibold mb-0">{{ app.title }}</h3>
+                  <span class="small text-muted">{{ app.version }} ({{ app.license }})</span>
+                </div>
+              </div>
+              <p class="small text-muted mb-0 text-start">{{ app.summary }}</p>
+              <div class="d-flex flex-wrap align-items-center gap-3 mt-auto pt-3">
+                <a
+                  class="small fw-semibold text-decoration-none"
+                  routerLink="/cloud"
+                  [queryParams]="{ app: app.name }"
+                  fragment="builder"
+                  ><span i18n="@@featureSpirde-module-start">Get started</span
+                  ><span class="visually-hidden">: {{ app.title }}</span></a
+                >
+                @if (app.homepage) {
+                  <a
+                    class="small fw-semibold text-decoration-none"
+                    [href]="app.homepage"
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
+                    <span i18n="@@featureSpirde-apps-homepage">Project website</span>
+                    <span class="visually-hidden"> {{ app.title }}</span>
+                  </a>
+                }
+              </div>
+            </article>
+          </div>
+        } @empty {
+          <p class="text-center text-muted mb-0" i18n="@@featureSpirde-apps-none">
+            No application matches your search.
+          </p>
+        }
+      </div>
+    } @else {
+      <div class="text-center">
+        <p class="lead text-muted mb-4">
+          @if (state() === 'loading') {
+            <span i18n="@@featureSpirde-apps-loading">Loading applications</span>
+          } @else if (state() === 'failed') {
+            <span i18n="@@featureSpirde-apps-failed">The list could not be loaded.</span>
+          } @else {
+            <span i18n="@@featureSpirde-apps-empty"
+              >The public list is being prepared. Ask us about the application you need.</span
+            >
+          }
+        </p>
+        @if (state() === 'failed') {
+          <fpc-button variant="primary" (click)="retry()"
+            ><span i18n="@@featureSpirde-builder-retry">Try again</span></fpc-button
+          >
+        } @else if (state() === 'ready') {
+          <fpc-button variant="outline-primary" routerLink="/contact"
+            ><span i18n="@@featureSpirde-cta-contact">Talk to us</span></fpc-button
+          >
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<framework-spirde-feature-grid
+  sectionId="care"
+  heading="More than a download"
+  i18n-heading="@@featureSpirde-apps-care"
+  lead="You use the software. The platform takes care of what makes it run."
+  i18n-lead="@@featureSpirde-apps-care-lead"
+  [features]="care"
+/>
+<framework-spirde-cta
+  heading="Missing something?"
+  i18n-heading="@@featureSpirde-apps-cta"
+  lead="You can run your own containers next to the catalog. Or tell us which application you would like to see."
+  i18n-lead="@@featureSpirde-apps-cta-lead"
+/>

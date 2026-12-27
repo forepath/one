@@ -1,0 +1,95 @@
+<framework-spirde-page-hero
+  heading="How it works"
+  i18n-heading="@@featureSpirde-how-title"
+  lead="You decide what you need. Our platform sets it up and does the routine, every day. People help where it takes judgement."
+  i18n-lead="@@featureSpirde-how-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud">
+    <i class="bi bi-sliders" aria-hidden="true"></i><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="steps" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-how-steps">
+        From the order to everyday operation
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-how-steps-lead">
+        A few minutes of your time at the start. After that you look in whenever you like.
+      </p>
+    </div>
+    <framework-spirde-steps [steps]="steps" />
+  </div>
+</section>
+
+<section id="story" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <framework-spirde-showcase
+      heading="We build the platform we run on"
+      i18n-heading="@@featureSpirde-how-story"
+      badge="One night on a managed server"
+      i18n-badge="@@featureSpirde-how-story-badge"
+    >
+      <p class="text-muted" i18n="@@featureSpirde-how-story-1">
+        Spirde belongs to the ForePath family and runs on Decabill, the platform we develop ourselves for ordering,
+        operating and billing services.
+      </p>
+      <p class="text-muted" i18n="@@featureSpirde-how-story-2">
+        When we notice that a task repeats, we do not write a checklist for it. We build it into the platform, and every
+        customer benefits with the next update.
+      </p>
+      <p class="text-muted" i18n="@@featureSpirde-how-story-3">
+        That is why a small server gets the same treatment here as a large one.
+      </p>
+      <div class="pt-3">
+        <fpc-button variant="primary" btnClass="rounded-3" routerLink="/resellers"
+          ><i class="bi bi-arrow-right" aria-hidden="true"></i
+          ><span i18n="@@featureSpirde-how-story-link">Use the platform yourself</span></fpc-button
+        >
+      </div>
+      <framework-spirde-automation-illustration
+        visual
+        label="Routine work of one night: updates, a virus scan and a firewall change"
+        i18n-label="@@featureSpirde-home-why-illustration"
+      />
+    </framework-spirde-showcase>
+  </div>
+</section>
+
+<framework-spirde-feature-grid
+  sectionId="principles"
+  heading="Four principles"
+  i18n-heading="@@featureSpirde-how-principles"
+  [features]="principles"
+  [columns]="4"
+/>
+
+<section id="promises" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-how-no">What we do not do</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-how-no-lead">
+        Three habits of the industry that you will not find here.
+      </p>
+    </div>
+    <ul class="row g-4 list-unstyled mb-0">
+      @for (item of promises; track item) {
+        <li class="col-md-4">
+          <div class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5 text-start landing-align-start">
+            <i class="bi bi-x-lg icon-md mb-3" aria-hidden="true"></i>
+            <p class="fw-semibold mb-0">{{ item }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<framework-spirde-cta
+  heading="Get to know us"
+  i18n-heading="@@featureSpirde-how-cta"
+  lead="Ask your questions directly, or look at the prices first."
+  i18n-lead="@@featureSpirde-how-cta-lead"
+  [showPeople]="true"
+/>

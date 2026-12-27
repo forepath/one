@@ -10,6 +10,8 @@ export class ConfigChangeEligibilityDto {
   hasPendingChange!: boolean;
   /** Effective cloud provider for this subscription (configSnapshot, then service-type primary). */
   provider?: string;
+  /** Own cloud account the service runs in; its catalog lists the server types. */
+  customerCloudAccountId?: string;
   /** Region of the server; server type prices can depend on it. */
   region?: string;
   currentServerType?: string;

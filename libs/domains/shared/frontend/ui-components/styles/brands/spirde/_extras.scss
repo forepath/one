@@ -1,0 +1,21 @@
+// Spirde-only portal extras (after shared brands/_extras.scss).
+@use 'dark-primary';
+
+:root {
+  // Black lines on the pale surface read stronger than a hue does.
+  --fpc-contour-chrome-opacity: 0.4;
+  --bs-body-bg-alt: #f3f3f4;
+}
+
+[data-bs-theme='dark'] {
+  @include dark-primary.fpc-spirde-dark-primary;
+
+  --fpc-contour-chrome-opacity: 0.3;
+
+  // The white mark sits on the primary, which is near-white here; the black mark sits on dark surfaces.
+  .fpc-top-bar__brand-icon,
+  .brand-icon,
+  .sai-rail__brand img {
+    filter: invert(1);
+  }
+}

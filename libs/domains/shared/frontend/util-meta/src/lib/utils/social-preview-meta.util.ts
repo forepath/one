@@ -11,8 +11,8 @@ const SOCIAL_DESCRIPTION_MAX_LENGTH = 200;
 
 export const AGENSTRA_SOCIAL_SITE_NAME = 'Agenstra';
 
-const OG_IMAGE_WIDTH = '1200';
-const OG_IMAGE_HEIGHT = '630';
+const OG_IMAGE_WIDTH = '1920';
+const OG_IMAGE_HEIGHT = '1080';
 
 /**
  * Open Graph / Twitter Card input. The page URL (`og:url`) is not part of it: `CanonicalUrlService` owns it together

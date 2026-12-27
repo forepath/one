@@ -49,7 +49,8 @@ export function createBuiltinAddonModules(deps: InterconnectModuleDeps = {}): Bi
       integratedCatalogAddon: {
         key: INTERCONNECT_ADDON_KEY,
         name: INTERCONNECT_DISPLAY_NAME,
-        description: 'Private networks between your servers and devices (WireGuard mesh, hub and spoke, peering).',
+        description:
+          'Private networks between your servers and devices (mesh, hub and spoke, peering), encrypted by default.',
         compatibleOsImages: BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
       },
       requiredModules: [{ moduleKey: INTERCONNECT_REQUIRED_MODULE_KEY }],

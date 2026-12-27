@@ -47,13 +47,15 @@ export class ServiceTypesService {
    */
   /**
    * With `planId`, every type carries `customerPrice` (that plan's final price on it). `region` limits the types to the
-   * region and returns its prices (default: the plan's or provider's default region).
+   * region and returns its prices (default: the plan's or provider's default region). `customerCloudAccountId` reads the
+   * catalog of the customer's own account instead of the platform's (also for regions and OS images).
    */
   getProviderServerTypes(
     providerId: string,
     serviceTypeId?: string,
     planId?: string,
     region?: string | null,
+    customerCloudAccountId?: string | null,
   ): Observable<ServerType[]> {
     let params = new HttpParams();
 
@@ -69,6 +71,10 @@ export class ServiceTypesService {
       params = params.set('region', region.trim());
     }
 
+    if (customerCloudAccountId?.trim()) {
+      params = params.set('customerCloudAccountId', customerCloudAccountId.trim());
+    }
+
     return this.http
       .get<unknown>(`${this.apiUrl}/service-types/providers/${encodeURIComponent(providerId)}/server-types`, {
         params,
@@ -79,8 +85,16 @@ export class ServiceTypesService {
   /**
    * Get geography options with human-readable labels for a provider (e.g. hetzner).
    */
-  getProviderLocations(providerId: string, serviceTypeId?: string): Observable<ProviderLocation[]> {
+  getProviderLocations(
+    providerId: string,
+    serviceTypeId?: string,
+    customerCloudAccountId?: string | null,
+  ): Observable<ProviderLocation[]> {
     let params = new HttpParams();
+
+    if (customerCloudAccountId?.trim()) {
+      params = params.set('customerCloudAccountId', customerCloudAccountId.trim());
+    }
 
     if (serviceTypeId?.trim()) {
       params = params.set('serviceTypeId', serviceTypeId);
@@ -99,7 +113,7 @@ export class ServiceTypesService {
   getProviderOsImages(
     providerId: string,
     serviceTypeId?: string,
-    options: { serverType?: string | null } = {},
+    options: { serverType?: string | null; customerCloudAccountId?: string | null } = {},
   ): Observable<OsImage[]> {
     let params = new HttpParams();
 
@@ -110,6 +124,10 @@ export class ServiceTypesService {
     // Fixed plan server types: the backend keeps only images available for that server type's architecture.
     if (options.serverType?.trim()) {
       params = params.set('serverType', options.serverType.trim());
+    }
+
+    if (options.customerCloudAccountId?.trim()) {
+      params = params.set('customerCloudAccountId', options.customerCloudAccountId.trim());
     }
 
     return this.http

@@ -1,0 +1,7 @@
+@use '../page.component' as page;
+
+// Sections hide their overflow, which would make them the scroll container of the sticky price summary. `clip` cuts
+// off the same way without one.
+#builder {
+  overflow: clip;
+}

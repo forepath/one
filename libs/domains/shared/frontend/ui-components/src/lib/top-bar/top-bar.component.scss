@@ -105,7 +105,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--bs-white);
+  color: var(--fpc-primary-contrast, #fff);
 }
 
 .fpc-top-bar__actions {

@@ -19,8 +19,10 @@ Application listeners use separate numeric bands: backend HTTP services use `3xx
 | Decabill billing console      | 4202 | Frontend                       |
 | Forepath landing page         | 4300 | Frontend                       |
 | Forepath billing console      | 4301 | Frontend                       |
-| Shared documentation          | 4400 | Frontend                       |
-| Shared UI Storybook           | 4401 | Frontend tooling               |
+| Spirde landing page           | 4400 | Frontend                       |
+| Spirde billing console        | 4401 | Frontend                       |
+| Shared documentation          | 4500 | Frontend                       |
+| Shared UI Storybook           | 4501 | Frontend tooling               |
 
 The `ai`, `code`, `graph`, and shared MCP proxy servers use stdio transport and do not bind network ports. Reserve `5xxx` for MCP servers that introduce a network transport. The native agent console selects an available local port at runtime.
 

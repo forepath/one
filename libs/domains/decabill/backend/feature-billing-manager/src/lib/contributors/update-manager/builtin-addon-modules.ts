@@ -47,8 +47,14 @@ export function createBuiltinAddonModules(deps: UpdateManagerModuleDeps = {}): B
       configFields: [
         {
           key: UPDATE_MANAGER_CONFIG_DEFAULT_AUTOMATIC_UPDATES,
-          label: 'Automatic updates set on first install (off, security or all)',
-          showInOrderForm: false,
+          label: 'Automatic updates',
+          // Customers can change it on the service page at any time, so they may choose it with the order as well.
+          showInOrderForm: true,
+          options: [
+            { value: 'security', label: 'Security updates' },
+            { value: 'all', label: 'All updates' },
+            { value: 'off', label: 'Off' },
+          ],
           defaultValue: DEFAULT_UPDATE_MANAGER_AUTOMATIC_MODE,
         },
         {
@@ -75,11 +81,11 @@ export function createBuiltinAddonModules(deps: UpdateManagerModuleDeps = {}): B
           ]
         : [],
       async provision(ctx): Promise<void> {
-        // Admin-only defaults are read from the live catalog add-on (ctx.addonId), not the order-time snapshot.
         updateManager?.startToolingInstallInBackground({
           subscriptionId: ctx.subscriptionId,
           itemId: ctx.subscriptionItemId,
           addonId: ctx.addonId,
+          automaticUpdates: ctx.configSnapshot?.[UPDATE_MANAGER_CONFIG_DEFAULT_AUTOMATIC_UPDATES],
         });
       },
       async teardown(ctx): Promise<void> {

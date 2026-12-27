@@ -204,6 +204,10 @@
         "cwd": "apps/forepath/frontend-landingpage",
         "command": "docker compose up -d --force-recreate --remove-orphans && docker image prune --force --filter label=io.forepath.one.test-project=forepath-frontend-landingpage"
       }
+    },
+    "sbom": {
+      "executor": "@forepath/sbom:sbom",
+      "dependsOn": ["sbom:build", "build"]
     }
   }
 }

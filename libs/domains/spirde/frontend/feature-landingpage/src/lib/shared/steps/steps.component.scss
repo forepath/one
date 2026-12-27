@@ -1,0 +1,80 @@
+@use '../../page.component' as page;
+
+.spirde-steps {
+  --mark: 4rem;
+
+  display: grid;
+  gap: 2.5rem;
+
+  &__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--mark) 1fr;
+    gap: 1.25rem;
+    text-align: start;
+
+    // The line to the next step.
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--mark) + 0.5rem);
+      bottom: -2rem;
+      left: calc(var(--mark) / 2);
+      border-left: 1px dashed var(--bs-secondary-color);
+    }
+  }
+
+  &__mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--mark);
+    height: var(--mark);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 50%;
+    background: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow-sm);
+    font-size: 1.5rem;
+  }
+
+  &__number {
+    position: absolute;
+    top: -0.25rem;
+    right: -0.25rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--bs-emphasis-color);
+    color: var(--bs-body-bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 992px) {
+    --mark: 5rem;
+
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+
+    &__step {
+      grid-template-columns: 1fr;
+      align-content: start;
+      justify-items: center;
+      text-align: center;
+
+      &:not(:last-child)::before {
+        top: calc(var(--mark) / 2);
+        bottom: auto;
+        left: calc(50% + var(--mark) / 2 + 0.75rem);
+        width: calc(100% + 2.5rem - var(--mark) - 1.5rem);
+        border-top: 1px dashed var(--bs-secondary-color);
+        border-left: 0;
+      }
+    }
+
+    &__copy {
+      max-width: 20rem;
+    }
+  }
+}

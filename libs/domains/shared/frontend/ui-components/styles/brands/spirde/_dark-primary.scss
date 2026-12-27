@@ -1,0 +1,114 @@
+// Dark mode primary of the grayscale brand: near-white with dark ink. Bootstrap compiles `$primary` into the locals of
+// some components, so those are pointed at the variables here. Include inside a `[data-bs-theme='dark']` scope.
+@mixin fpc-spirde-dark-primary {
+  --bs-primary: #f4f4f5;
+  --bs-primary-rgb: 244, 244, 245;
+  --bs-primary-dark: color-mix(in srgb, var(--bs-primary) 88%, black);
+  --bs-focus-ring-color: rgba(244, 244, 245, 0.25);
+  --fpc-primary-contrast: #111113;
+  --fpc-primary-fill: #f4f4f5;
+  --fpc-primary-fill-tone: #fff;
+
+  .btn-primary {
+    --bs-btn-bg: var(--bs-primary);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--bs-primary) 88%, black);
+    --bs-btn-active-bg: color-mix(in srgb, var(--bs-primary) 80%, black);
+    --bs-btn-disabled-bg: var(--bs-primary);
+    --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+  }
+
+  .btn-outline-primary {
+    --bs-btn-color: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-color: var(--fpc-primary-contrast);
+    --bs-btn-hover-bg: var(--bs-primary);
+    --bs-btn-hover-border-color: var(--bs-primary);
+    --bs-btn-active-color: var(--fpc-primary-contrast);
+    --bs-btn-active-bg: var(--bs-primary);
+    --bs-btn-active-border-color: var(--bs-primary);
+    --bs-btn-disabled-color: var(--bs-primary);
+    --bs-btn-disabled-border-color: var(--bs-primary);
+    --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+  }
+
+  .text-bg-primary {
+    color: var(--fpc-primary-contrast) !important;
+  }
+
+  // White copy and dividers on a primary panel (price totals of the order pages).
+  .bg-primary.text-white {
+    color: var(--fpc-primary-contrast) !important;
+
+    .border-white {
+      border-color: color-mix(in srgb, var(--fpc-primary-contrast) 25%, transparent) !important;
+    }
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  .form-check-input:focus {
+    border-color: color-mix(in srgb, var(--bs-primary) 50%, transparent);
+    box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+  }
+
+  .form-check-input:checked,
+  .form-check-input[type='checkbox']:indeterminate {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+  }
+
+  // Marks in the dark ink (Bootstrap's are white).
+  .form-check-input:checked[type='checkbox'] {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23111113' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  }
+
+  .form-check-input:checked[type='radio'] {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23111113'/%3e%3c/svg%3e");
+  }
+
+  .form-check-input[type='checkbox']:indeterminate {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23111113' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/%3e%3c/svg%3e");
+  }
+
+  .form-switch .form-check-input:checked {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23111113'/%3e%3c/svg%3e");
+  }
+
+  .form-range {
+    &::-webkit-slider-thumb {
+      background-color: var(--bs-primary);
+    }
+
+    &::-moz-range-thumb {
+      background-color: var(--bs-primary);
+    }
+  }
+
+  .progress,
+  .progress-stacked {
+    --bs-progress-bar-bg: var(--bs-primary);
+    --bs-progress-bar-color: var(--fpc-primary-contrast);
+  }
+
+  .nav-pills {
+    --bs-nav-pills-link-active-bg: var(--bs-primary);
+    --bs-nav-pills-link-active-color: var(--fpc-primary-contrast);
+  }
+
+  .pagination {
+    --bs-pagination-active-bg: var(--bs-primary);
+    --bs-pagination-active-border-color: var(--bs-primary);
+    --bs-pagination-active-color: var(--fpc-primary-contrast);
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-link-active-bg: var(--bs-primary);
+    --bs-dropdown-link-active-color: var(--fpc-primary-contrast);
+  }
+
+  .list-group {
+    --bs-list-group-active-bg: var(--bs-primary);
+    --bs-list-group-active-border-color: var(--bs-primary);
+    --bs-list-group-active-color: var(--fpc-primary-contrast);
+  }
+}

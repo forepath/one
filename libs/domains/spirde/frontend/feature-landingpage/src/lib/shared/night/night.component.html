@@ -1,0 +1,12 @@
+<ol class="spirde-night list-unstyled mb-0">
+  @for (stop of night; track stop.time) {
+    <li class="spirde-night__stop" [class.spirde-night__stop--you]="$last">
+      <time class="spirde-night__time">{{ stop.time }}</time>
+      <span class="spirde-night__mark"><i class="bi" [class]="'bi-' + stop.icon" aria-hidden="true"></i></span>
+      <div class="spirde-night__copy">
+        <h3 class="h6 fw-semibold mb-1">{{ stop.title }}</h3>
+        <p class="small text-muted mb-0">{{ stop.text }}</p>
+      </div>
+    </li>
+  }
+</ol>

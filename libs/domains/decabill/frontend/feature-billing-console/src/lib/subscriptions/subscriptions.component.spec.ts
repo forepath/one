@@ -72,6 +72,8 @@ describe('SubscriptionsComponent (bulk actions)', () => {
   let orderWithdrawn$: Subject<unknown>;
   let activePlans$: BehaviorSubject<unknown[]>;
   let plansLoading$: BehaviorSubject<boolean>;
+  let serviceTypes$: BehaviorSubject<unknown[]>;
+  let typesLoading$: BehaviorSubject<boolean>;
   let component: SubscriptionsComponent;
   let notify: Record<string, jest.Mock>;
   let canceling$: BehaviorSubject<boolean>;
@@ -97,6 +99,8 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     orderWithdrawn$ = new Subject();
     activePlans$ = new BehaviorSubject<unknown[]>([]);
     plansLoading$ = new BehaviorSubject(false);
+    serviceTypes$ = new BehaviorSubject<unknown[]>([]);
+    typesLoading$ = new BehaviorSubject(false);
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
@@ -156,7 +160,13 @@ describe('SubscriptionsComponent (bulk actions)', () => {
           }),
         },
         { provide: ServicePlansService, useValue: stub() },
-        { provide: ServiceTypesFacade, useValue: stub() },
+        {
+          provide: ServiceTypesFacade,
+          useValue: stub({
+            getServiceTypes$: jest.fn(() => serviceTypes$),
+            getServiceTypesLoading$: jest.fn(() => typesLoading$),
+          }),
+        },
         { provide: ServiceTypesService, useValue: stub() },
         { provide: AvailabilityService, useValue: stub() },
         { provide: CustomerProfileFacade, useValue: stub() },
@@ -456,6 +466,70 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     });
   });
 
+  describe('own cloud account of the plan order', () => {
+    const plan = {
+      id: 'cloud',
+      name: 'Cloud',
+      serviceTypeId: 'st-1',
+      customerCloudAccountMode: 'optional',
+      allowCustomerProviderSelection: true,
+      allowedProviders: ['hetzner', 'aws'],
+      orderableProviders: ['hetzner'],
+      allowCustomerServerTypeSelection: true,
+      allowedServerTypes: ['cx23', 't3.medium'],
+      customerPrice: 10,
+      currency: 'EUR',
+      billingIntervalType: 'month',
+      billingIntervalValue: 1,
+    };
+    let types: Record<string, jest.Mock>;
+
+    beforeEach(() => {
+      serviceTypes$.next([{ id: 'st-1', allowedProviders: ['hetzner', 'aws'] }]);
+      activePlans$.next([plan]);
+      types = {
+        getProviderServerTypes: jest.fn(() =>
+          of([{ id: 't3.medium', name: 't3.medium', cores: 2, memory: 4, disk: 40 }]),
+        ),
+        getProviderLocations: jest.fn(() => of([])),
+        getProviderOsImages: jest.fn(() => of([])),
+      };
+      Object.assign(component as unknown as Record<string, unknown>, { serviceTypesService: types });
+      component.orderPlanId = 'cloud';
+      component.orderProvisioningProvider = 'hetzner';
+      component.orderCloudAccountChoices.set([
+        { id: 'acc-1', name: 'My AWS', providerId: 'aws' },
+        { id: 'acc-2', name: 'Other AWS', providerId: 'aws' },
+      ]);
+    });
+
+    it('reads the catalog of the account, also for a provider the platform has no credentials for', () => {
+      component.orderCloudAccountId = 'acc-1';
+      component.onOrderCloudAccountChange();
+
+      expect(component.orderProvisioningProvider).toBe('aws');
+      expect(types['getProviderServerTypes']).toHaveBeenLastCalledWith('aws', 'st-1', 'cloud', undefined, 'acc-1');
+      expect(types['getProviderOsImages']).toHaveBeenLastCalledWith('aws', 'st-1', {
+        serverType: null,
+        customerCloudAccountId: 'acc-1',
+      });
+      expect(component.orderProvisioningServerType).toBe('t3.medium');
+      expect(component.formatServerTypeOptionLabel(component.orderServerTypeOptions[0])).not.toContain('€');
+    });
+
+    it('reloads the catalog for another account of the same provider and keeps the server type', () => {
+      component.orderCloudAccountId = 'acc-1';
+      component.onOrderCloudAccountChange();
+      types['getProviderServerTypes'].mockClear();
+      component.orderCloudAccountId = 'acc-2';
+      component.onOrderCloudAccountChange();
+
+      expect(types['getProviderServerTypes']).toHaveBeenCalledTimes(1);
+      expect(types['getProviderServerTypes']).toHaveBeenCalledWith('aws', 'st-1', 'cloud', undefined, 'acc-2');
+      expect(component.orderProvisioningServerType).toBe('t3.medium');
+    });
+  });
+
   describe('plan order catalog', () => {
     const plan = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
       id,
@@ -583,6 +657,41 @@ describe('SubscriptionsComponent (bulk actions)', () => {
       expect(component.showOrderPlanCatalog()).toBe(false);
     });
 
+    it('keeps the provider of a price calculator link when the service types load after the plans', () => {
+      const plan = {
+        id: 'flex',
+        name: 'Flex',
+        serviceTypeId: 'st-1',
+        allowCustomerProviderSelection: true,
+        allowedProviders: [],
+      };
+
+      typesLoading$.next(true);
+      activePlans$.next([plan]);
+      component.openOrderPlanModal('flex', null, { requestedConfig: { provider: 'hetzner' }, addonIds: [] });
+
+      expect(component.orderPlanId).toBe('');
+
+      serviceTypes$.next([{ id: 'st-1', allowedProviders: ['aws', 'hetzner'] }]);
+      typesLoading$.next(false);
+
+      expect(component.orderPlanId).toBe('flex');
+      expect(component.orderProvisioningProvider).toBe('hetzner');
+
+      // The page reloads both lists (opened from cached ones): the types arrive before the plans.
+      component.ngOnInit();
+      plansLoading$.next(true);
+      typesLoading$.next(true);
+      activePlans$.next([]);
+      serviceTypes$.next([]);
+      serviceTypes$.next([{ id: 'st-1', allowedProviders: ['aws', 'hetzner'] }]);
+      typesLoading$.next(false);
+      activePlans$.next([plan]);
+      plansLoading$.next(false);
+
+      expect(component.orderProvisioningProvider).toBe('hetzner');
+    });
+
     it('never shows the catalog when editing a cart line (the plan is fixed)', () => {
       component.openOrderPlanModal(null, {
         id: 'i1',
@@ -646,7 +755,10 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     component.orderPlanId = 'p1';
     component.onOrderPlanIdChange();
 
-    expect(serviceTypesService['getProviderOsImages']).toHaveBeenCalledWith('hetzner', 'st-1', { serverType: null });
+    expect(serviceTypesService['getProviderOsImages']).toHaveBeenCalledWith('hetzner', 'st-1', {
+      serverType: null,
+      customerCloudAccountId: null,
+    });
 
     component.orderProvisioningOptions = [
       { optionKey: 'none', type: 'none', label: 'Bare server', compatibleOsImages: ['ubuntu>=22.04'] },

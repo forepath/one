@@ -17,6 +17,8 @@ KNOWN_IMAGE_NAMES=(
   forepath-billing-console-server
   forepath-communication-api
   forepath-landingpage-server
+  spirde-billing-console-server
+  spirde-landingpage-server
   agenstra-billing-console-server
   agenstra-console-server
   agenstra-controller-api

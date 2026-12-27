@@ -7,6 +7,7 @@ import {
   inject,
   input,
   linkedSignal,
+  NgZone,
   PLATFORM_ID,
 } from '@angular/core';
 
@@ -50,6 +51,7 @@ export class SharedLogoGridComponent {
   readonly rotationIntervalMs = input(4000);
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly zone = inject(NgZone);
 
   /** Every logo once, interleaved across slots so the rotation mixes the slots' categories. */
   private readonly pool = computed(() => {
@@ -100,9 +102,10 @@ export class SharedLogoGridComponent {
       }
 
       const total = this.pool().length;
-      const timer = setInterval(
-        () => this.offset.update((offset) => (offset + columns) % total),
-        this.rotationIntervalMs(),
+      // Outside the zone: a repeating timer inside it keeps the app unstable for good, and the router then drops the
+      // scroll of every navigation.
+      const timer = this.zone.runOutsideAngular(() =>
+        setInterval(() => this.offset.update((offset) => (offset + columns) % total), this.rotationIntervalMs()),
       );
 
       onCleanup(() => clearInterval(timer));

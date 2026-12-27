@@ -158,6 +158,10 @@
         <source>I am part of that, but your message still reaches real people who know Decabill, and a person takes responsibility for every answer.</source>
         <target>Ich bin ein Teil davon, aber Ihre Nachricht erreicht trotzdem echte Menschen, die Decabill kennen, und für jede Antwort übernimmt ein Mensch die Verantwortung.</target>
       </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageSpirde" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Spirde, and a person takes responsibility for every answer.</source>
+        <target>Ich bin ein Teil davon, aber Ihre Nachricht erreicht trotzdem echte Menschen, die Spirde kennen, und für jede Antwort übernimmt ein Mensch die Verantwortung.</target>
+      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageForepath" datatype="html">
         <source>I am part of that, but your message still reaches real people on our team, and a person takes responsibility for every answer.</source>
         <target>Ich bin ein Teil davon, aber Ihre Nachricht erreicht trotzdem echte Menschen in unserem Team, und für jede Antwort übernimmt ein Mensch die Verantwortung.</target>
@@ -177,6 +181,10 @@
       <trans-unit id="sharedFeatureLandingpageContactPerson-messageDecabill" datatype="html">
         <source>We build Decabill with AI every day, because it makes the product better and lets us ship faster.</source>
         <target>Wir entwickeln Decabill jeden Tag mit KI, weil sie das Produkt besser macht und uns schneller ausliefern lässt.</target>
+      </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageSpirde" datatype="html">
+        <source>We run Spirde with automation and AI every day, because it keeps the quality up and your bill down.</source>
+        <target>Wir betreiben Spirde jeden Tag mit Automatisierung und KI, weil das die Qualität hoch und Ihre Rechnung niedrig hält.</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-messageForepath" datatype="html">
         <source>We work with AI every day, because it makes us faster and our results better.</source>

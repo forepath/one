@@ -9,6 +9,7 @@ import {
   ElementRef,
   inject,
   input,
+  NgZone,
   PLATFORM_ID,
   signal,
   viewChild,
@@ -59,6 +60,7 @@ export class FpcSummaryBarComponent {
 
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
+  private readonly zone = inject(NgZone);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
   private readonly cards = contentChildren(FpcSummaryCardComponent);
@@ -128,9 +130,12 @@ export class FpcSummaryBarComponent {
         return;
       }
 
-      const timer = setInterval(
-        () => this.scrollToPage((this.activePage() + 1) % this.pageCount()),
-        Math.max(this.autoplayInterval(), 1000),
+      // Outside the zone: a repeating timer inside it keeps the app unstable for good (router scrolling waits for it).
+      const timer = this.zone.runOutsideAngular(() =>
+        setInterval(
+          () => this.scrollToPage((this.activePage() + 1) % this.pageCount()),
+          Math.max(this.autoplayInterval(), 1000),
+        ),
       );
 
       onCleanup(() => clearInterval(timer));

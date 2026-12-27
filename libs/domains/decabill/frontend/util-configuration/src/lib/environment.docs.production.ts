@@ -4,7 +4,7 @@ import { createDecabillShell } from './shell';
 export const environment: DecabillDocsEnvironment = {
   ...createDecabillShell({
     production: true,
-    socialPreviewImageUrl: 'https://decabill.com/assets/images/og-preview.png',
+    socialPreviewImageUrl: 'https://docs.decabill.com/assets/images/og-preview.png',
     cookieConsentEnabled: true,
   }),
   docs: {

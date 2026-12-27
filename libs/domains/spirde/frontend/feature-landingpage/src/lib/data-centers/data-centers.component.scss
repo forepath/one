@@ -1,0 +1,33 @@
+@use '../page.component' as page;
+
+.spirde-proof {
+  display: grid;
+  gap: 0.25rem 2rem;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+
+  + .spirde-proof {
+    border-top: 1px solid var(--bs-border-color);
+  }
+
+  @media (min-width: 992px) {
+    grid-template-columns: 11rem 1fr auto;
+  }
+
+  &__swatch {
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+  }
+}
+
+// One card, two halves: the divider runs from top to bottom, behind the zoom lines of the drawing.
+.spirde-duty + .spirde-duty {
+  border-top: 1px solid var(--bs-border-color);
+
+  @media (min-width: 992px) {
+    border-top: 0;
+    border-left: 1px solid var(--bs-border-color);
+  }
+}

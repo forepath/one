@@ -1,0 +1,29 @@
+@use '../../page.component' as page;
+
+// One panel with hairlines between the cells: the gap shows the border colour of the container.
+.spirde-panel {
+  display: grid;
+  gap: 1px;
+  background: var(--bs-border-color);
+
+  > article {
+    background: var(--bs-body-bg);
+  }
+
+  @media (min-width: 768px) {
+    &--2,
+    &--4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 992px) {
+    &--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &--4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}

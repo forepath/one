@@ -1,0 +1,42 @@
+@use '../../page.component' as page;
+
+.spirde-app-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+
+  .form-check-input {
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+
+  &__logo {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+    text-align: center;
+  }
+
+  &__name {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+
+    > :last-child {
+      flex-shrink: 0;
+    }
+  }
+
+  &__body {
+    display: grid;
+    flex-grow: 1;
+    min-width: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+}

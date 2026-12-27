@@ -55,6 +55,7 @@ describe('Update Manager add-on module', () => {
       subscriptionId: 'sub',
       itemId: 'item',
       addonId: 'a',
+      automaticUpdates: 'all',
     });
   });
 

@@ -1,0 +1,78 @@
+<framework-spirde-page-hero
+  heading="Build your managed cloud"
+  i18n-heading="@@featureSpirde-cloud-title"
+  lead="Choose what you need and see what it costs. The platform gets the most out of your server, whether it is in our cloud or in your own account."
+  i18n-lead="@@featureSpirde-cloud-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="." fragment="builder">
+    <i class="bi bi-sliders" aria-hidden="true"></i><span i18n="@@featureSpirde-cloud-start">Start building</span>
+  </fpc-button>
+  <fpc-button variant="outline-primary" size="xl" btnClass="rounded-3" routerLink="/resellers">
+    <i class="bi bi-shop" aria-hidden="true"></i><span i18n="@@featureSpirde-cloud-own-msp">Build your own MSP</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="builder" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-cloud-builder-title">
+        Your server, your price
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-cloud-builder-lead">
+        What costs nothing extra is already switched on. Change whatever you like, the price follows.
+      </p>
+    </div>
+    <framework-spirde-cloud-builder />
+  </div>
+</section>
+
+<section id="own-cloud" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <framework-spirde-showcase
+      heading="Mix both, connect everything"
+      i18n-heading="@@featureSpirde-cloud-own-title"
+      badge="Two clouds, one network"
+      i18n-badge="@@featureSpirde-cloud-own-badge"
+    >
+      <p class="text-muted" i18n="@@featureSpirde-cloud-own-lead">
+        Keep one server in our cloud and the next in your own account. Interconnect links them through an encrypted
+        private network.
+      </p>
+      <p class="text-muted" i18n="@@featureSpirde-cloud-own-text">
+        Existing conditions, credits or company rules with a provider? Keep them. All we need is an API key, and you
+        choose the account when you order.
+      </p>
+      <div class="pt-3">
+        <fpc-button variant="primary" btnClass="rounded-3" routerLink="/locations"
+          ><i class="bi bi-arrow-right" aria-hidden="true"></i
+          ><span i18n="@@featureSpirde-features-interconnect-link">See the locations</span></fpc-button
+        >
+      </div>
+      <framework-spirde-choice-illustration
+        visual
+        label="Servers in both clouds connected in one private network"
+        i18n-label="@@featureSpirde-cloud-own-illustration"
+      />
+    </framework-spirde-showcase>
+  </div>
+</section>
+
+<section id="next" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-cloud-next">
+        From this page to a running server
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-cloud-next-lead">
+        The price is calculated with the same rules as your order, so there is no surprise on the way.
+      </p>
+    </div>
+    <framework-spirde-steps [steps]="next" />
+  </div>
+</section>
+<framework-spirde-cta
+  heading="Not sure what fits?"
+  i18n-heading="@@featureSpirde-cloud-cta"
+  lead="Tell us what you want to run. We suggest a setup and say honestly if you need something else."
+  i18n-lead="@@featureSpirde-cloud-cta-lead"
+/>

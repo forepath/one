@@ -15,6 +15,7 @@ import type {
   AppStoreEnvFieldDto,
   AppStoreRepositoryDto,
   AppStoreTemplateDto,
+  PublicApplicationDto,
 } from '../dto/application-store.dto';
 import type { AppStoreRepositoryEntity } from '../entities/app-store-repository.entity';
 import type { AppStoreTemplateVersionEntity } from '../entities/app-store-template-version.entity';
@@ -71,6 +72,56 @@ export class AppStoreCatalogService {
     }
 
     return apps.sort((a, b) => Number(b.official) - Number(a.official) || a.title.en.localeCompare(b.title.en));
+  }
+
+  /**
+   * Apps of the repositories switched to public listing (optionally only the picked ones). System apps, deprecated apps
+   * and apps without an installable version are left out; an app of several repositories is listed once.
+   */
+  async listPublicApps(): Promise<PublicApplicationDto[]> {
+    const listed = new Map(
+      (await this.repositories.findAll())
+        .filter((repository) => repository.publicListing)
+        .map((repository) => [repository.id, repository.publicApps ? new Set(repository.publicApps) : null]),
+    );
+
+    if (listed.size === 0) return [];
+
+    const apps = new Map<string, AppStoreAppDto>();
+
+    for (const app of await this.listApps()) {
+      if (!listed.has(app.repositoryId) || !app.latestVersion || app.deprecated || apps.has(app.name)) continue;
+
+      const picked = listed.get(app.repositoryId);
+
+      if (!picked || picked.has(app.name)) apps.set(app.name, app);
+    }
+
+    const repositoryIds = [...listed.keys()];
+    const [icons, summaries] = await Promise.all([
+      this.versions.findIcons(repositoryIds),
+      this.versions.findSummaries(repositoryIds),
+    ]);
+
+    return [...apps.values()].map((app) => {
+      const icon = icons.get(`${app.repositoryId}/${app.name}`);
+      const resources = summaries.find(
+        (row) => row.repositoryId === app.repositoryId && row.app === app.name && row.version === app.latestVersion,
+      )?.manifest?.['resources'] as { minMemoryMb?: number; minDiskGb?: number } | undefined;
+
+      return {
+        name: app.name,
+        title: app.title,
+        summary: app.summary,
+        categories: app.categories,
+        license: app.license,
+        homepage: app.homepage,
+        appVersion: app.versions.find((version) => version.version === app.latestVersion)?.appVersion ?? '',
+        icon: icon ? `data:image/svg+xml;base64,${Buffer.from(icon, 'utf8').toString('base64')}` : null,
+        minMemoryMb: resources?.minMemoryMb ?? null,
+        minDiskGb: resources?.minDiskGb ?? null,
+      };
+    });
   }
 
   async getApp(repositoryId: string, app: string): Promise<AppStoreAppDto> {
@@ -141,6 +192,12 @@ export class AppStoreCatalogService {
       trusted: repository.trusted,
       isDefault: repository.isDefault,
       enabled: repository.enabled,
+      publicListing: repository.publicListing === true,
+      publicApps: repository.publicApps ?? null,
+      appNames: (this.indexOf(repository)?.apps ?? [])
+        .filter((app) => app.role === 'app')
+        .map((app) => app.name)
+        .sort(),
       status: repository.status,
       error: repository.error,
       resolvedCommit: repository.resolvedCommit,

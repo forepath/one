@@ -61,6 +61,7 @@ export { FpcAvatarComponent } from './lib/avatar/avatar.component';
 export type { FpcAvatarSize } from './lib/avatar/avatar.component';
 export { FpcBadgeComponent } from './lib/badge/badge.component';
 export type { FpcBadgeColor, FpcBadgeSize, FpcBadgeTone, FpcBadgeVariant } from './lib/badge/badge.component';
+export { FpcMadeInBadgeComponent } from './lib/made-in-badge/made-in-badge.component';
 export {
   FPC_DATA_TABLE_DEFAULT_LABELS,
   FPC_DATA_TABLE_LABELS,

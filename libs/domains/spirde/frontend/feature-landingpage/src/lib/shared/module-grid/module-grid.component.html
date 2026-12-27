@@ -1,0 +1,56 @@
+<section
+  [id]="sectionId()"
+  class="py-10 grid-section"
+  [class.bg-body]="!tinted()"
+  [class.bg-body-tertiary]="tinted()"
+  [attr.aria-labelledby]="sectionId() + '-heading'"
+>
+  <div class="container grid-section__container">
+    <div class="row justify-content-center text-center pb-10">
+      <div class="col-lg-9">
+        <h2 [id]="sectionId() + '-heading'" class="h2 fw-semibold text-body-emphasis" [class.mb-4]="lead()">
+          {{ heading() }}
+        </h2>
+        @if (lead(); as text) {
+          <p class="lead text-muted mb-0 mx-auto section-lead">{{ text }}</p>
+        }
+      </div>
+    </div>
+    <div class="spirde-modules landing-align-start" [style.--modules]="columns()">
+      @for (item of modules(); track item.title) {
+        <article class="card border rounded-3 shadow-sm overflow-hidden" [class.spirde-modules__wide]="item.wide">
+          <div class="spirde-modules__visual border-bottom">
+            <framework-spirde-feature-visual [kind]="item.visual" />
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1 align-items-start">
+            <h3 class="h6 fw-semibold d-flex gap-2">
+              <i class="bi" [class]="'bi-' + item.icon" aria-hidden="true"></i>{{ item.title }}
+            </h3>
+            <p class="text-muted small mb-3">{{ item.text }}</p>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-auto">
+              @if (item.addon) {
+                <a
+                  class="small fw-semibold text-decoration-none"
+                  routerLink="/cloud"
+                  [queryParams]="{ feature: item.addon }"
+                  fragment="builder"
+                  ><span i18n="@@featureSpirde-module-start">Get started</span
+                  ><span class="visually-hidden">: {{ item.title }}</span></a
+                >
+              }
+              @if (!item.addon && item.included) {
+                <span class="d-flex gap-2 small"
+                  ><i class="bi bi-check-lg" aria-hidden="true"></i
+                  ><span i18n="@@featureSpirde-module-included">Part of every server</span></span
+                >
+              }
+              @if (item.link; as link) {
+                <a class="small fw-semibold text-decoration-none" [routerLink]="link.routerLink">{{ link.label }}</a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

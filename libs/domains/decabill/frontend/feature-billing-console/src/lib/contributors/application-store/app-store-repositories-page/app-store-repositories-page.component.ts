@@ -1,5 +1,14 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
@@ -7,6 +16,7 @@ import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
+  FpcCheckPickerComponent,
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
@@ -14,10 +24,12 @@ import {
   FpcFormFieldComponent,
   FpcFormSwitchComponent,
   FpcItemCardComponent,
+  FpcLabelComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
   FpcTableCellDirective,
+  type FpcCheckPickerItem,
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
@@ -25,6 +37,27 @@ import {
 import { appStoreErrorMessage } from '../application-store.labels';
 import { ApplicationStoreService } from '../application-store.service';
 import type { AppStoreRepository } from '../application-store.types';
+
+interface RepositoryForm {
+  name: string;
+  url: string;
+  ref: string;
+  publicKeys: string;
+  enabled: boolean;
+  publicListing: boolean;
+  /** Null: every app. */
+  publicApps: string[] | null;
+}
+
+const emptyForm = (): RepositoryForm => ({
+  name: '',
+  url: '',
+  ref: 'main',
+  publicKeys: '',
+  enabled: true,
+  publicListing: false,
+  publicApps: null,
+});
 
 /**
  * Template repositories (admin `/administration/extensions/template-repositories`): the default repository (URL and
@@ -39,6 +72,7 @@ import type { AppStoreRepository } from '../application-store.types';
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
+    FpcCheckPickerComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
@@ -46,6 +80,7 @@ import type { AppStoreRepository } from '../application-store.types';
     FpcFormFieldComponent,
     FpcFormSwitchComponent,
     FpcItemCardComponent,
+    FpcLabelComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
@@ -88,6 +123,11 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
     keysFromSettings: $localize`:@@featureAppStore-keysFromSettings:The keys of the default repository are set in the settings (Application Store).`,
     defaultFromSettings: $localize`:@@featureAppStore-defaultFromSettings:URL and branch of the default repository are set in the settings (Application Store).`,
     enabled: $localize`:@@featureAppStore-repositoryEnabled:Enabled`,
+    public: $localize`:@@featureAppStore-publicBadge:Public`,
+    publicList: $localize`:@@featureAppStore-publicList:Public list`,
+    publicListing: $localize`:@@featureAppStore-publicListing:List the applications publicly, for example on a website`,
+    publicAll: $localize`:@@featureAppStore-publicAll:List every application`,
+    publicApps: $localize`:@@featureAppStore-publicApps:Listed applications`,
     cancel: $localize`:@@featureAppStore-cancel:Cancel`,
     save: $localize`:@@featureAppStore-save:Save`,
     synced: $localize`:@@featureAppStore-repositorySynced:The repository was fetched.`,
@@ -108,7 +148,10 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
   readonly editing = signal<AppStoreRepository | null>(null);
   readonly busy = signal(false);
   readonly modalError = signal<string | null>(null);
-  form = { name: '', url: '', ref: 'main', publicKeys: '', enabled: true };
+  form = emptyForm();
+  readonly appItems = computed<FpcCheckPickerItem[]>(() =>
+    (this.editing()?.appNames ?? []).map((name) => ({ id: name, label: name })),
+  );
 
   readonly columns: FpcTableColumn<AppStoreRepository>[] = [
     { id: 'name', label: this.t.colName, value: (row) => row.name, required: true },
@@ -188,7 +231,7 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
 
   openCreate(): void {
     this.editing.set(null);
-    this.form = { name: '', url: '', ref: 'main', publicKeys: '', enabled: true };
+    this.form = emptyForm();
     this.modalError.set(null);
     this.modalOpen.set(true);
   }
@@ -215,6 +258,8 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
         ref: row.ref,
         publicKeys: row.keysFromSettings ? '' : row.publicKeys,
         enabled: row.enabled,
+        publicListing: row.publicListing,
+        publicApps: row.publicApps,
       };
       this.modalError.set(null);
       this.modalOpen.set(true);
@@ -224,6 +269,11 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
     }
   }
 
+  /** Switching to a selection starts with every app picked. */
+  setPublicAll(all: boolean): void {
+    this.form.publicApps = all ? null : (this.editing()?.appNames ?? []);
+  }
+
   save(): void {
     const editing = this.editing();
     const request = editing
@@ -231,6 +281,8 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
           ...(editing.isDefault ? {} : { url: this.form.url.trim(), ref: this.form.ref.trim() }),
           ...(editing.keysFromSettings ? {} : { publicKeys: this.form.publicKeys }),
           enabled: this.form.enabled,
+          publicListing: this.form.publicListing,
+          publicApps: this.form.publicApps,
         })
       : this.service.createRepository({
           name: this.form.name.trim(),
@@ -238,6 +290,7 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
           ref: this.form.ref.trim(),
           publicKeys: this.form.publicKeys,
           enabled: this.form.enabled,
+          publicListing: this.form.publicListing,
         });
 
     this.busy.set(true);

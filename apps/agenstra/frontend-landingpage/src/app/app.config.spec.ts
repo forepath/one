@@ -4,12 +4,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ROUTER_CONFIGURATION, Route, Router } from '@angular/router';
 import { ENVIRONMENT, environment, LocaleService } from '@forepath/agenstra/frontend/util-configuration';
+import { LandingViewportScroller } from '@forepath/shared/frontend/feature-landingpage/scroll';
 import { Store } from '@ngrx/store';
 import { StoreDevtools } from '@ngrx/store-devtools';
 import { NgcCookieConsentConfig, NgcCookieConsentService } from 'ngx-cookieconsent';
 
 import { appConfig } from './app.config';
-import { ViewportScrollerOffset } from './viewport-scroller-offset.service';
 
 // A marker proves the lazy route imports the right library and export.
 const mockFeatureRoutes = [{ path: 'feature-landingpage-marker' }];
@@ -48,7 +48,7 @@ describe('appConfig (agenstra landing page)', () => {
   });
 
   it('scrolls anchors below the fixed navbar', () => {
-    expect(TestBed.inject(ViewportScroller)).toBeInstanceOf(ViewportScrollerOffset);
+    expect(TestBed.inject(ViewportScroller)).toBeInstanceOf(LandingViewportScroller);
   });
 
   it('sends the tenant to the billing API', () => {

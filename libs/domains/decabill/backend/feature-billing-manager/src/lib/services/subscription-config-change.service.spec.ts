@@ -493,6 +493,29 @@ describe('SubscriptionConfigChangeService', () => {
     );
   });
 
+  it('refuses unknown add-on settings, and missing ones once the change is submitted', async () => {
+    addonsRepository.findByIds.mockResolvedValue([
+      {
+        id: 'addon-1',
+        key: 'backup',
+        name: 'Backup',
+        isActive: true,
+        compatibleProviders: [],
+        configSchema: { environmentVariables: [{ key: 'TOKEN', label: 'Token', showInOrderForm: true }] },
+        basePrice: '2',
+        priceIntervalType: BillingIntervalType.MONTH,
+        priceIntervalValue: 1,
+      },
+    ]);
+
+    await expect(service.preview('sub-1', 'user-1', { addAddonIds: ['addon-1'] })).resolves.toBeDefined();
+    await expect(
+      service.preview('sub-1', 'user-1', { addAddonIds: ['addon-1'], addonConfigs: { 'addon-1': { OTHER: 'x' } } }),
+    ).rejects.toThrow('Unknown addon config key');
+    await expect(service.submit('sub-1', 'user-1', { addAddonIds: ['addon-1'] })).rejects.toThrow('Missing required');
+    expect(configChangesRepository.create).not.toHaveBeenCalled();
+  });
+
   it('previews an arrear upgrade as a credit for the time used at the old price', async () => {
     periodInvoiced = false;
     const preview = await service.preview('sub-1', 'user-1', { serverType: 'cx21' });

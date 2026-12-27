@@ -376,7 +376,13 @@ export class UpdateManagerService {
    * Activation: starts the tooling install in the background (activation must not hold up provisioning). The detached
    * script waits for cloud-init and the host package lock itself. Failures are reported as collection failures.
    */
-  startToolingInstallInBackground(params: { subscriptionId: string; itemId?: string; addonId?: string }): boolean {
+  startToolingInstallInBackground(params: {
+    subscriptionId: string;
+    itemId?: string;
+    addonId?: string;
+    /** Automatic updates chosen with the order; without a valid choice the default of the catalog add-on applies. */
+    automaticUpdates?: unknown;
+  }): boolean {
     const itemId = params.itemId;
 
     if (!itemId || this.toolingStarts.has(itemId)) {
@@ -388,7 +394,7 @@ export class UpdateManagerService {
       .then((config) =>
         this.startSystemRun(params.subscriptionId, itemId, {
           action: 'install-tooling',
-          mode: readDefaultAutomaticMode(config),
+          mode: toAutomaticMode(params.automaticUpdates) ?? readDefaultAutomaticMode(config),
         }),
       )
       .catch(async (error: unknown) => {
@@ -982,8 +988,11 @@ export class UpdateManagerService {
     const rows = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscriptionId);
     const row = rows.find((candidate) => candidate.addon?.moduleKey === UPDATE_MANAGER_MODULE_KEY);
 
-    // The live catalog add-on (admin setting), never the order-time snapshot.
-    return readDefaultAutomaticMode(row?.addon?.configDefaultValues ?? undefined);
+    // The choice made with the order, else the live catalog add-on (admin setting).
+    return (
+      toAutomaticMode(row?.configSnapshot?.[UPDATE_MANAGER_CONFIG_DEFAULT_AUTOMATIC_UPDATES]) ??
+      readDefaultAutomaticMode(row?.addon?.configDefaultValues ?? undefined)
+    );
   }
 
   /** Audit entry `update_manager.<resourceType>.<action>` plus the `addon.action_performed` webhook (ids only). */

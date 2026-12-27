@@ -35,6 +35,28 @@ describe('server-type-billing.utils', () => {
     });
   });
 
+  it('never asks the platform for prices of own cloud accounts that do not contain the server', async () => {
+    const service = {
+      getServerTypes: jest.fn().mockRejectedValue(new ProviderCatalogUnavailableException('hetzner', 'no token')),
+    };
+    const plan = {
+      basePrice: '7.5',
+      autoRecalculatePriceDaily: false,
+      allowCustomerServerTypeSelection: true,
+      pricingVariant: 'customer_cloud' as const,
+    };
+    const item = { configSnapshot: { serverType: 'cx23' }, serviceType: { provider: 'hetzner' } };
+
+    await expect(resolveSubscriptionBillingBaseOverride([item], plan, service as never)).resolves.toBeUndefined();
+    await expect(
+      resolveConfigSnapshotBillingBaseOverride(item.configSnapshot, item.serviceType, plan, service as never),
+    ).resolves.toBeUndefined();
+    expect(service.getServerTypes).not.toHaveBeenCalled();
+    await expect(
+      resolveSubscriptionBillingBaseOverride([item], { ...plan, pricingVariant: undefined }, service as never),
+    ).rejects.toThrow();
+  });
+
   describe('resolveServerTypePriceMonthly', () => {
     it('treats a price of zero as missing', async () => {
       const service = { getServerTypes: jest.fn().mockResolvedValue([{ id: 'cx11', priceMonthly: 0 }]) };

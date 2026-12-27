@@ -28,25 +28,27 @@
           </td>
           <td class="text-center bg-body-tertiary px-4 py-3">
             @let ag = matrixStrengthVisual(row.agenstra);
-            <span
-              class="comparison-matrix-icon d-inline-flex justify-content-center"
-              [attr.title]="row.agenstraTooltip"
-              role="img"
-              [attr.aria-label]="ag.label + '. Agenstra. ' + row.dimension"
-            >
-              <i class="bi fs-4" [ngClass]="[ag.iconClass, ag.colorClass]" aria-hidden="true"></i>
-            </span>
+            <fpc-tooltip [text]="row.agenstraTooltip" [nativeTitle]="false">
+              <span
+                class="comparison-matrix-icon d-inline-flex justify-content-center"
+                role="img"
+                [attr.aria-label]="ag.label + '. Agenstra. ' + row.dimension"
+              >
+                <i class="bi fs-4" [ngClass]="[ag.iconClass, ag.colorClass]" aria-hidden="true"></i>
+              </span>
+            </fpc-tooltip>
           </td>
           <td class="text-center px-4 py-3">
             @let co = matrixStrengthVisual(row.competitor);
-            <span
-              class="comparison-matrix-icon d-inline-flex justify-content-center"
-              [attr.title]="row.competitorTooltip"
-              role="img"
-              [attr.aria-label]="co.label + '. ' + competitorColumnLabel + '. ' + row.dimension"
-            >
-              <i class="bi fs-4" [ngClass]="[co.iconClass, co.colorClass]" aria-hidden="true"></i>
-            </span>
+            <fpc-tooltip [text]="row.competitorTooltip" [nativeTitle]="false">
+              <span
+                class="comparison-matrix-icon d-inline-flex justify-content-center"
+                role="img"
+                [attr.aria-label]="co.label + '. ' + competitorColumnLabel + '. ' + row.dimension"
+              >
+                <i class="bi fs-4" [ngClass]="[co.iconClass, co.colorClass]" aria-hidden="true"></i>
+              </span>
+            </fpc-tooltip>
           </td>
         </tr>
       }

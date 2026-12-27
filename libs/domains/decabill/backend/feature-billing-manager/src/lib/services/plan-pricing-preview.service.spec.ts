@@ -1,3 +1,5 @@
+import { BadRequestException } from '@nestjs/common';
+
 import { BillingIntervalType } from '../entities/service-plan.entity';
 
 import { PlanPricingPreviewService, previewPriceVariant } from './plan-pricing-preview.service';
@@ -67,6 +69,40 @@ describe('PlanPricingPreviewService first period', () => {
   });
 });
 
+describe('PlanPricingPreviewService without a customer', () => {
+  it('uses the tax of the issuer and the requested currency, never a customer profile', async () => {
+    const resolveForUser = jest.fn();
+    const currencyForUser = jest.fn();
+    const plan = {
+      id: 'plan-1',
+      basePrice: '31',
+      billingIntervalType: BillingIntervalType.MONTH,
+      billingIntervalValue: 1,
+      serviceTypeId: null,
+    };
+    const service = new PlanPricingPreviewService(
+      new PricingService(),
+      new TaxCalculationService(new TaxRateConfigService()),
+      { resolveForUser, resolveIssuerDefault: jest.fn().mockResolvedValue({}) } as never,
+      { findByIdOrThrow: jest.fn().mockResolvedValue(plan) } as never,
+      {} as never,
+      { monthlyBase: jest.fn() } as never,
+      {} as never,
+      {
+        currencyForUser,
+        planPrice: jest.fn().mockResolvedValue(62),
+        addonBasePrices: jest.fn().mockResolvedValue(new Map()),
+      } as never,
+      {} as never,
+    );
+
+    await expect(service.previewAnonymous('EUR', { planId: 'plan-1' })).resolves.toMatchObject({ grandTotal: 31 });
+    await expect(service.previewAnonymous('USD', { planId: 'plan-1' })).resolves.toMatchObject({ grandTotal: 62 });
+    expect(resolveForUser).not.toHaveBeenCalled();
+    expect(currencyForUser).not.toHaveBeenCalled();
+  });
+});
+
 describe('PlanPricingPreviewService base price', () => {
   it('asks for the price of exactly the selection the order would use', async () => {
     const plan = {
@@ -96,5 +132,56 @@ describe('PlanPricingPreviewService base price', () => {
       { serverType: 'cx33', region: 'sin' },
     );
     expect(monthlyBase).toHaveBeenLastCalledWith(expect.objectContaining({ region: null, serverType: 'cx23' }));
+  });
+
+  it('prices the own cloud account with its credentials, and with the platform when the account is gone', async () => {
+    const monthlyBase = jest.fn().mockResolvedValue(20);
+    const providerDefaultsOfOwnAccount = jest.fn().mockResolvedValue({ AWS: 'customer' });
+    const service = new PlanPricingPreviewService(
+      new PricingService(),
+      new TaxCalculationService(new TaxRateConfigService()),
+      { resolveForUser: jest.fn().mockResolvedValue({}) } as never,
+      {
+        findByIdOrThrow: jest.fn().mockResolvedValue({
+          id: 'plan-1',
+          serviceTypeId: 'type-1',
+          basePrice: '10',
+          billingIntervalType: 'month',
+          billingIntervalValue: 1,
+          customerCloudAccountMode: 'optional',
+          allowCustomerProviderSelection: true,
+          allowedProviders: ['hetzner', 'aws'],
+        }),
+      } as never,
+      {
+        findByIdOrThrow: jest.fn().mockResolvedValue({
+          id: 'type-1',
+          allowedProviders: ['hetzner', 'aws'],
+          providerDefaults: { PLATFORM: 'token' },
+        }),
+      } as never,
+      { monthlyBase } as never,
+      {
+        orderProviderSupportsAddons: jest.fn().mockResolvedValue(true),
+        resolveOrderAddonSelection: jest.fn().mockResolvedValue({ compatible: [], incompatible: [] }),
+      } as never,
+      { currencyForUser: jest.fn().mockResolvedValue('EUR') } as never,
+      { expandPlanOrderAddons: jest.fn().mockResolvedValue({ addonIds: [], allowedIds: [] }) } as never,
+      undefined,
+      { providerDefaultsOfOwnAccount } as never,
+    );
+    const requestedConfig = { provider: 'aws', customerCloudAccountId: 'acc-1' };
+
+    await service.preview('user-1', { planId: 'plan-1', requestedConfig });
+    expect(providerDefaultsOfOwnAccount).toHaveBeenCalledWith({
+      userId: 'user-1',
+      accountId: 'acc-1',
+      providerId: 'aws',
+    });
+    expect(monthlyBase).toHaveBeenLastCalledWith(expect.objectContaining({ providerDefaults: { AWS: 'customer' } }));
+
+    providerDefaultsOfOwnAccount.mockRejectedValue(new BadRequestException('not found'));
+    await service.preview('user-1', { planId: 'plan-1', requestedConfig });
+    expect(monthlyBase).toHaveBeenLastCalledWith(expect.objectContaining({ providerDefaults: { PLATFORM: 'token' } }));
   });
 });

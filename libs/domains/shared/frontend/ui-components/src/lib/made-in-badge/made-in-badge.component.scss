@@ -1,0 +1,45 @@
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+}
+
+.made-in__text > strong {
+  display: block;
+  font-weight: 600;
+  color: var(--bs-emphasis-color);
+}
+
+.made-in__flag {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.made-in__square {
+  width: 0.4375rem;
+  aspect-ratio: 1;
+  border-radius: 0.125rem;
+}
+
+.made-in__square--black {
+  background-color: #000;
+}
+
+.made-in__square--red {
+  background-color: #d00;
+}
+
+.made-in__square--gold {
+  background-color: #ffce00;
+}
+
+// Pure black would disappear on the dark page.
+:host-context([data-bs-theme='dark']) .made-in__square--black {
+  background-color: #4a4a50;
+}

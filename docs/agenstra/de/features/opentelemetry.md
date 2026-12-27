@@ -191,7 +191,7 @@ Die Express-Server der Frontends (Konsolen, Landingpages, Dokumentation) bieten 
 | ------------- | ------------- | ------------------------------ |
 | Agent-Konsole | `4100`        | `agenstra-agent-console`       |
 | Landingpage   | `4101`        | `agenstra-landingpage`         |
-| Dokumentation | `4400`        | `agenstra-docs`                |
+| Dokumentation | `4500`        | `agenstra-docs`                |
 
 - Die Scrape-Route wird vor Security-Headern, statischen Dateien, SSR und Locale-Verarbeitung beantwortet. Sie wird daher nie gecacht oder gerendert, und die SSR-Prüfung der erlaubten Hosts greift nicht. Ist OTEL deaktiviert, fällt der Pfad an die normale Anwendung durch (SSR- oder SPA-Fallback).
 - Host- und Prozessmetriken sowie `otel_enabled` wie bei den Backends (ohne automatische Instrumentierung).

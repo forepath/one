@@ -5,7 +5,7 @@ services:
     container_name: ${DOCS_SERVER_CONTAINER_NAME:-docs-server}
     environment:
       HOST: ${HOST:-0.0.0.0}
-      PORT: ${PORT:-4400}
+      PORT: ${PORT:-4500}
       NODE_ENV: ${NODE_ENV:-production}
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-en}
       CSP_ENFORCE: ${CSP_ENFORCE:-true}
@@ -20,7 +20,7 @@ services:
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
-      - '${PORT:-4400}:${PORT:-4400}'
+      - '${PORT:-4500}:${PORT:-4500}'
     networks:
       - docs-network
     restart: unless-stopped

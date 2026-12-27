@@ -1,5 +1,6 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { Public, RequireScopes } from '@forepath/identity/backend';
 import { Controller, Get, Header, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
 import type { RequestWithUser } from '../../../utils/billing-access.utils';
 import type {
@@ -7,11 +8,15 @@ import type {
   AppStoreAppDto,
   AppStoreServiceTargetDto,
   AppStoreTemplateDto,
+  PublicApplicationDto,
 } from '../dto/application-store.dto';
 import { AppStoreCatalogService } from '../services/app-store-catalog.service';
 import { AppStoreInstallationsService } from '../services/app-store-installations.service';
 
 import { assertAppName, assertUuid, assertVersion, customerActor } from './app-store-controller.utils';
+
+/** Unauthenticated: stricter per-client limit than the global one (the list embeds the icons). */
+export const PUBLIC_APPS_THROTTLE = { default: { limit: 30, ttl: 60_000 } };
 
 /** The store for customers: catalog, install targets and the customer's installations (`applications:read`). */
 @Controller('contributor/addon/application-store')
@@ -20,6 +25,20 @@ export class ApplicationStoreController {
     private readonly catalog: AppStoreCatalogService,
     private readonly installations: AppStoreInstallationsService,
   ) {}
+
+  /**
+   * Apps the tenant lists publicly, for websites (no sign-in). The official repository by default, others once an administrator
+   * switches them on.
+   * Contributor modules own fixed controller paths, so the public list lives here instead of under `public/`.
+   */
+  @Get('public-apps')
+  @Public()
+  @Throttle(PUBLIC_APPS_THROTTLE)
+  @Header('Cache-Control', 'public, max-age=300')
+  @Header('Vary', 'X-Tenant, Origin')
+  async listPublicApps(): Promise<PublicApplicationDto[]> {
+    return await this.catalog.listPublicApps();
+  }
 
   @Get('catalog')
   @RequireScopes('applications:read')

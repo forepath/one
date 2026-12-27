@@ -84,7 +84,7 @@ function setup(
     findActiveBySubscriptionId: jest.fn().mockResolvedValue(
       (options.moduleKeys ?? ['update-manager']).map((moduleKey) => ({
         status: 'active',
-        // Order-time snapshot: must never be used for admin-only flags.
+        // Order-time snapshot: only the automatic updates are the customer's choice, never admin-only flags.
         configSnapshot: { UPDATES_DEFAULT_AUTOMATIC: 'all', UPDATES_UNINSTALL_ON_DEACTIVATION: 'true' },
         addon: {
           id: `addon-${moduleKey}`,
@@ -142,6 +142,7 @@ function setup(
     billingNotificationPublisher,
     auditLog,
     addonsRepository,
+    subscriptionAddonsRepository,
     item,
   };
 }
@@ -432,12 +433,20 @@ describe('UpdateManagerService', () => {
     expect(nodeExecution.exec).not.toHaveBeenCalled();
   });
 
-  it('reads admin defaults from the live catalog add-on, never from the order snapshot', async () => {
-    const { service, runsRepository, addonsRepository } = setup();
+  it('uses the automatic updates of the order and admin-only flags of the live catalog add-on', async () => {
+    const { service, runsRepository, addonsRepository, subscriptionAddonsRepository } = setup();
 
-    await service.installTooling(SUB, ITEM, { userId: OWNER });
     // Row snapshot says "all", the live catalog add-on of the row says "off".
-    expect(runsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ option: 'off' }));
+    await service.installTooling(SUB, ITEM, { userId: OWNER });
+    expect(runsRepository.create).toHaveBeenLastCalledWith(expect.objectContaining({ option: 'all' }));
+
+    const [row] = await subscriptionAddonsRepository.findActiveBySubscriptionId();
+
+    subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([
+      { ...row, configSnapshot: { UPDATES_DEFAULT_AUTOMATIC: 'rm -rf' } },
+    ]);
+    await service.installTooling(SUB, ITEM, { userId: OWNER });
+    expect(runsRepository.create).toHaveBeenLastCalledWith(expect.objectContaining({ option: 'off' }));
 
     addonsRepository.findById.mockResolvedValueOnce({
       configDefaultValues: { UPDATES_UNINSTALL_ON_DEACTIVATION: 'YES' },

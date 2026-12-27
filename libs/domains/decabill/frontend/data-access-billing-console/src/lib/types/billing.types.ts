@@ -238,6 +238,12 @@ export type ScriptProvisioningMode = AdminScriptProvisioningMode | 'module';
 /** Values of the `authenticationMethod` product field of integrated stacks. */
 export type IntegratedStackAuthenticationMethod = 'users' | 'api-key' | 'oidc' | 'saml';
 
+/** Fixed choice of a config field. */
+export interface ConfigFieldOption {
+  value: string;
+  label: string;
+}
+
 export interface ScriptEnvVariableDefinition {
   key: string;
   label: string;
@@ -247,6 +253,7 @@ export interface ScriptEnvVariableDefinition {
   useRandomDefault?: boolean;
   randomDefaultLength?: number;
   randomDefaultSpecialChars?: boolean;
+  options?: ConfigFieldOption[];
 }
 
 export interface ScriptServiceTabDefinition {
@@ -310,6 +317,10 @@ export interface ScriptOrderField {
   description?: string | null;
   required: boolean;
   hasDefault: boolean;
+  /** Fixed choices: the form shows a select. */
+  options?: ConfigFieldOption[];
+  /** Preselected choice; only set together with `options`. */
+  defaultValue?: string;
 }
 
 export type PlanProvisioningOption =

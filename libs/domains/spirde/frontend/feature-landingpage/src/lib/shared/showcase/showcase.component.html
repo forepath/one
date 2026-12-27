@@ -1,0 +1,19 @@
+<article class="landing-align-start card border rounded-3 shadow-sm overflow-hidden">
+  <div class="row g-0 align-items-stretch" [class.flex-lg-row-reverse]="reverse()">
+    <div
+      class="col-lg-5 p-4 p-lg-5 d-flex flex-column justify-content-center align-items-start text-start landing-align-start"
+    >
+      <h2 class="h3 fw-semibold mb-4 text-body-emphasis">{{ heading() }}</h2>
+      <ng-content />
+    </div>
+    <div
+      class="col-lg-7 landing-bento-visual spirde-showcase__visual"
+      [class.spirde-showcase__visual--reverse]="reverse()"
+    >
+      @if (badge(); as text) {
+        <span class="badge bento-badge spirde-showcase__badge">{{ text }}</span>
+      }
+      <div class="spirde-showcase__scene"><ng-content select="[visual]" /></div>
+    </div>
+  </div>
+</article>

@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  NgZone,
   PLATFORM_ID,
   signal,
 } from '@angular/core';
@@ -138,6 +139,7 @@ export class CodeIllustrationComponent {
   });
 
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly zone = inject(NgZone);
 
   constructor() {
     effect((onCleanup) => {
@@ -145,7 +147,10 @@ export class CodeIllustrationComponent {
         return;
       }
 
-      const timer = setInterval(() => this.active.update((index) => (index + 1) % FILES.length), ROTATION_INTERVAL_MS);
+      // Outside the zone: a repeating timer inside it keeps the app unstable for good (see `SharedLogoGridComponent`).
+      const timer = this.zone.runOutsideAngular(() =>
+        setInterval(() => this.active.update((index) => (index + 1) % FILES.length), ROTATION_INTERVAL_MS),
+      );
 
       onCleanup(() => clearInterval(timer));
     });

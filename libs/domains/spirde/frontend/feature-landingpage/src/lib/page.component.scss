@@ -1,0 +1,179 @@
+section {
+  scroll-margin-top: 80px;
+}
+
+// Hero background (contour field) lives in the shared `ui-components/styles/_landing.scss`.
+#hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-title {
+  color: rgba(var(--landing-ink-rgb), 0.85);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hero-lead,
+.hero-cta-line {
+  color: rgba(var(--landing-ink-rgb), 0.85);
+}
+
+// CTA copy on the brand-coloured box: white in both themes.
+.cta-lead-light {
+  max-width: 700px;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.cta-sub-light {
+  max-width: 600px;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.max-w-650 {
+  max-width: 650px;
+}
+
+.max-w-700 {
+  max-width: 700px;
+}
+
+.max-w-750 {
+  max-width: 750px;
+}
+
+.icon-md {
+  font-size: 1.5rem;
+}
+
+.icon-solution {
+  font-size: 1.25rem;
+}
+
+.icon-lg {
+  font-size: 2rem;
+}
+
+.icon-xl {
+  font-size: 2.5rem;
+}
+
+.letter-spacing-wide {
+  letter-spacing: 0.08em;
+}
+
+.section-lead {
+  max-width: 700px;
+}
+
+.iteration-badge {
+  width: 32px;
+  height: 32px;
+  font-size: 0.875rem;
+}
+
+// Monochrome marks: white in dark mode, black in light mode, so dark logos stay visible.
+.logo-partner {
+  filter: brightness(0) invert(1);
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+  max-height: 24px;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  :host-context([data-bs-theme='light']) & {
+    filter: brightness(0);
+  }
+}
+
+.logo-partner--small {
+  max-height: 16px;
+}
+
+// Marketing CTA sizing + #cta/#fit/#hero tones live on `fpc-button` (`size="xl"`).
+
+// Card, tab and icon-tile helpers live in the shared `ui-components/styles/_landing.scss`.
+
+.bento-badge {
+  position: relative;
+  z-index: 1;
+}
+
+// From lg up the hero copy sits on the left (the brand character holds the hero's right edge): keep the
+// title to a readable width.
+@media (min-width: 992px) {
+  #hero .hero-title {
+    max-width: 900px;
+  }
+}
+
+// Call to action box: dark in both themes, with white copy (the primary of the dark theme is white).
+.spirde-ink-box {
+  background-color: #18181a;
+  color: #fff;
+
+  :host-context([data-bs-theme='dark']) & {
+    background-color: #29292d;
+  }
+}
+
+// Card that is one link as a whole.
+.spirde-card-link {
+  .card,
+  .bi {
+    transition:
+      border-color 0.2s ease,
+      translate 0.2s ease;
+  }
+
+  &:hover .card,
+  &:focus-visible .card {
+    border-color: var(--bs-emphasis-color) !important;
+  }
+
+  &:hover .bi,
+  &:focus-visible .bi {
+    translate: 0.25rem;
+  }
+}
+
+// Large figure of a fact.
+.spirde-figure {
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+// Filter button of the map and the application list.
+.spirde-chip {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-bg: var(--bs-body-bg);
+  --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-border-color: var(--bs-primary);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &--active {
+    border-color: var(--bs-primary);
+    box-shadow: inset 0 0 0 1px var(--bs-primary);
+  }
+}
+
+// Data center photos: grayscale files, a little darker in the dark theme.
+.spirde-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+
+  :host-context([data-bs-theme='dark']) & {
+    filter: brightness(0.75);
+  }
+}

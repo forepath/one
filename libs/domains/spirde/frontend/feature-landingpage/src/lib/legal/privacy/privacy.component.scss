@@ -1,0 +1,8 @@
+@use '../../page.component' as page;
+
+// The German title is a single long word: it must fit next to the page margins of a phone.
+@media (max-width: 575.98px) {
+  .hero-title {
+    font-size: 7.4vw;
+  }
+}

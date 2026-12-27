@@ -4,9 +4,9 @@
 # Registry:   ghcr.io/forepath/agenstra-docs-server
 # Base:       node:26.13.1-alpine
 # User:       node (APP_UID / APP_GID, default 1000)
-# Exposes:    4400 (Express static server)
+# Exposes:    4500 (Express static server)
 # Build:      npx nx run frontend-docs:server-container-image
-# Run:        nx docker:run agenstra-frontend-docs -p 4400:4400
+# Run:        nx docker:run agenstra-frontend-docs -p 4500:4500
 # Notes:      —
 # -----------------------------------------------------------------------------
 #
@@ -18,7 +18,7 @@ ARG VERSION=0.0.0
 ENV VERSION=${VERSION}
 
 ENV HOST=0.0.0.0
-ENV PORT=4400
+ENV PORT=4500
 ENV NODE_ENV=production
 
 WORKDIR /app

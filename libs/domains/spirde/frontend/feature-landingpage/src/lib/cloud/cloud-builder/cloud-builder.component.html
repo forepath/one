@@ -1,0 +1,403 @@
+@if (plans.failed()) {
+  <div class="card border rounded-3 shadow-sm p-5 text-center" role="alert">
+    <p class="lead mb-4" i18n="@@featureSpirde-builder-failed">The prices could not be loaded.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <fpc-button variant="primary" (click)="retry()"
+        ><span i18n="@@featureSpirde-builder-retry">Try again</span></fpc-button
+      >
+      <fpc-button variant="outline-primary" routerLink="/contact"
+        ><span i18n="@@featureSpirde-cta-contact">Talk to us</span></fpc-button
+      >
+    </div>
+  </div>
+} @else if (plans.loaded() && !plans.plans().length) {
+  <div class="card border rounded-3 shadow-sm p-5 text-center">
+    <p class="lead mb-4" i18n="@@featureSpirde-builder-empty">
+      There are no plans to order online right now. Tell us what you need and we will make you an offer.
+    </p>
+    <div>
+      <fpc-button variant="primary" routerLink="/contact"
+        ><span i18n="@@featureSpirde-cta-contact">Talk to us</span></fpc-button
+      >
+    </div>
+  </div>
+} @else if (!plans.plans().length) {
+  <div class="card border rounded-3 shadow-sm p-5 text-center" aria-busy="true">
+    <div class="spinner-border mx-auto mb-3" aria-hidden="true"></div>
+    <p class="text-muted mb-0" i18n="@@featureSpirde-builder-loading">Loading plans and prices</p>
+  </div>
+} @else {
+  <div class="landing-align-start row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+      <fieldset class="card border rounded-3 shadow-sm p-4">
+        <legend class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-plan">Plan</legend>
+        <div class="spirde-choices">
+          @for (item of plans.plans(); track item.id) {
+            <label class="spirde-choice" [class.spirde-choice--active]="item.id === planId()">
+              <input
+                type="radio"
+                name="plan"
+                class="form-check-input"
+                [checked]="item.id === planId()"
+                (change)="selectPlan(item)"
+              />
+              <span class="spirde-choice__body">
+                <span class="fw-semibold">{{ item.name }}</span>
+                @if (item.description) {
+                  <span class="small text-muted">{{ item.description }}</span>
+                }
+                @if (planPrice(item); as itemPrice) {
+                  <span class="small">{{ itemPrice }} {{ planInterval(item) }}</span>
+                }
+              </span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (options().state === 'failed') {
+        <div class="card border rounded-3 shadow-sm p-4" role="alert">
+          <p class="mb-3" i18n="@@featureSpirde-builder-options-failed">This plan could not be loaded.</p>
+          <div>
+            <fpc-button variant="primary" (click)="retry()"
+              ><span i18n="@@featureSpirde-builder-retry">Try again</span></fpc-button
+            >
+          </div>
+        </div>
+      }
+
+      @if (options().value; as offer) {
+        @if (offer.customerCloudAccountMode !== 'prohibited') {
+          <fieldset class="card border rounded-3 shadow-sm p-4">
+            <legend class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-place">Where it runs</legend>
+            <div class="spirde-choices">
+              @if (offer.customerCloudAccountMode === 'optional') {
+                <label class="spirde-choice" [class.spirde-choice--active]="!offer.customerCloud">
+                  <input
+                    type="radio"
+                    name="place"
+                    class="form-check-input"
+                    [checked]="!offer.customerCloud"
+                    (change)="selectPlace(false)"
+                  />
+                  <span class="spirde-choice__body">
+                    <span class="fw-semibold" i18n="@@featureSpirde-home-place-ours">In our cloud</span>
+                    <span class="small text-muted" i18n="@@featureSpirde-builder-place-ours"
+                      >Server and management in one price.</span
+                    >
+                  </span>
+                </label>
+              }
+              <label class="spirde-choice" [class.spirde-choice--active]="offer.customerCloud">
+                <input
+                  type="radio"
+                  name="place"
+                  class="form-check-input"
+                  [checked]="offer.customerCloud"
+                  (change)="selectPlace(true)"
+                />
+                <span class="spirde-choice__body">
+                  <span class="fw-semibold" i18n="@@featureSpirde-home-place-yours">In your cloud</span>
+                  <span class="small text-muted" i18n="@@featureSpirde-builder-place-yours"
+                    >You pay the server directly to your provider.</span
+                  >
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        }
+
+        @if (offer.providers.length) {
+          <fieldset class="card border rounded-3 shadow-sm p-4">
+            <legend class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-location">Provider and location</legend>
+            <div class="spirde-choices mb-3">
+              @for (item of offer.providers; track item.id) {
+                <label class="spirde-choice" [class.spirde-choice--active]="item.id === offer.provider">
+                  <input
+                    type="radio"
+                    name="provider"
+                    class="form-check-input"
+                    [checked]="item.id === offer.provider"
+                    (change)="selectProvider(item.id)"
+                  />
+                  <span class="spirde-choice__body">
+                    <span class="fw-semibold">{{ item.name }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+            @if (offer.regions.length) {
+              <label class="form-label small text-muted" for="builder-region" i18n="@@featureSpirde-builder-region"
+                >Location</label
+              >
+              <select
+                id="builder-region"
+                class="form-select"
+                [disabled]="offer.regions.length === 1"
+                (change)="selectRegion($any($event.target).value)"
+              >
+                @for (item of offer.regions; track item.id) {
+                  <option [value]="item.id" [selected]="item.id === offer.region">
+                    {{ regionLabel(item, offer.provider) }}
+                  </option>
+                }
+              </select>
+            }
+          </fieldset>
+        }
+
+        @if (offer.serverTypes.length) {
+          <fieldset class="card border rounded-3 shadow-sm p-4">
+            <legend class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-server">Server</legend>
+            <div class="spirde-choices">
+              @for (item of offer.serverTypes; track item.id) {
+                <label class="spirde-choice" [class.spirde-choice--active]="item.id === serverType()">
+                  <input
+                    type="radio"
+                    name="server"
+                    class="form-check-input"
+                    [checked]="item.id === serverType()"
+                    (change)="serverType.set(item.id)"
+                  />
+                  <span class="spirde-choice__body">
+                    <span class="fw-semibold">{{ item.name }}</span>
+                    <span class="small text-muted"
+                      >{{ item.cores }} vCPU, {{ item.memory }} GB RAM, {{ item.disk }} GB</span
+                    >
+                    @if (item.priceGross !== null) {
+                      <span class="small">{{ price(item.priceGross, offer.currency) }} {{ intervalSuffix() }}</span>
+                    }
+                  </span>
+                </label>
+              }
+            </div>
+          </fieldset>
+        } @else if (soldOut()) {
+          <p class="mb-0" role="status" i18n="@@featureSpirde-builder-sold-out">
+            No server of this plan is available at this location right now. Please pick another location.
+          </p>
+        } @else if (offer.serverTypesUnavailable) {
+          <p class="text-muted mb-0" role="status" i18n="@@featureSpirde-builder-servers-unavailable">
+            The provider's server list is not available right now. Please try again later or pick another provider.
+          </p>
+        }
+
+        @if (operatingSystems().length) {
+          <fieldset class="card border rounded-3 shadow-sm p-4" data-testid="builder-systems">
+            <legend class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-system">Operating system</legend>
+            <div class="spirde-choices spirde-choices--compact">
+              @for (item of operatingSystems(); track item.id) {
+                <label class="spirde-choice" [class.spirde-choice--active]="item.current.id === osImage()">
+                  <input
+                    type="radio"
+                    name="system"
+                    class="form-check-input"
+                    [checked]="item.current.id === osImage()"
+                    (change)="osImageChoice.set(item.current.id)"
+                  />
+                  @if (item.logo) {
+                    <svg
+                      class="spirde-choice__logo"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path [attr.d]="item.logo" />
+                    </svg>
+                  } @else {
+                    <i class="bi bi-terminal spirde-choice__logo" aria-hidden="true"></i>
+                  }
+                  <span class="spirde-choice__body">
+                    <span class="fw-semibold">{{ item.name }}</span>
+                    <span class="small text-muted">{{ item.current.version }}</span>
+                  </span>
+                </label>
+              }
+            </div>
+            @if (systemVersions(); as versions) {
+              <label
+                class="form-label small text-muted mt-3"
+                for="builder-system-version"
+                i18n="@@featureSpirde-builder-system-version"
+                >Version</label
+              >
+              <select
+                id="builder-system-version"
+                class="form-select"
+                [disabled]="versions.length === 1"
+                (change)="osImageChoice.set($any($event.target).value)"
+              >
+                @for (image of versions; track image.id) {
+                  <option [value]="image.id" [selected]="image.id === osImage()">{{ image.label }}</option>
+                }
+              </select>
+            }
+          </fieldset>
+        } @else if (offer.allowCustomerOsImageSelection && options().state === 'ready' && !soldOut()) {
+          <p class="text-muted mb-0" i18n="@@featureSpirde-builder-system-later">
+            You choose the operating system in the portal when you order.
+          </p>
+        }
+
+        @if (wantedMissing()) {
+          <p
+            class="card border rounded-3 p-4 mb-0 text-start"
+            role="status"
+            i18n="@@featureSpirde-builder-wanted-missing"
+          >
+            This plan does not offer the function you came for. Please try another plan or talk to us.
+          </p>
+        }
+        @if (offer.addons.length) {
+          <fieldset class="card border rounded-3 shadow-sm p-4">
+            <legend class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-addons">Managed features</legend>
+            <div class="spirde-choices">
+              @for (item of offer.addons; track item.id) {
+                <label class="spirde-choice" [class.spirde-choice--active]="isActive(item)">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [checked]="isActive(item)"
+                    [disabled]="item.mandatory || !fitsOsImage(item)"
+                    (change)="toggleAddon(item.id)"
+                  />
+                  <span class="spirde-choice__body">
+                    <span class="fw-semibold">{{ item.name }}</span>
+                    @if (item.description) {
+                      <span class="small text-muted">{{ item.description }}</span>
+                    }
+                    @if (!item.mandatory && !fitsOsImage(item)) {
+                      <span class="small text-muted" i18n="@@featureSpirde-builder-system-unfit"
+                        >Not available for this operating system</span
+                      >
+                    }
+                    <span class="small">
+                      @if (item.mandatory) {
+                        <span i18n="@@featureSpirde-builder-part-of-plan">Part of the plan</span>
+                      }
+                      @if (item.priceGross) {
+                        + {{ price(item.priceGross, offer.currency) }} {{ intervalSuffix() }}
+                      } @else if (item.priceGross === 0 && !item.mandatory) {
+                        <span i18n="@@featureSpirde-builder-free">No extra charge</span>
+                      }
+                      @if (item.usageBased) {
+                        <span i18n="@@featureSpirde-builder-usage">plus usage</span>
+                      }
+                    </span>
+                  </span>
+                </label>
+              }
+            </div>
+            @if (addonFields().length) {
+              <div class="spirde-settings mt-3">
+                @for (field of addonFields(); track field.id) {
+                  <div>
+                    <label class="form-label small text-muted" [for]="field.id"
+                      >{{ field.addonName }}: {{ field.label }}</label
+                    >
+                    <select
+                      class="form-select"
+                      [id]="field.id"
+                      (change)="chooseField(field.addonId, field.key, $any($event.target).value)"
+                    >
+                      @for (option of field.options; track option.value) {
+                        <option [value]="option.value" [selected]="option.value === field.value">
+                          {{ option.label }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                }
+              </div>
+            }
+          </fieldset>
+        }
+
+        @if (hasApplicationStore()) {
+          <framework-spirde-app-picker [(selected)]="apps" [server]="serverSize()" />
+        }
+      }
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="card border rounded-3 shadow-sm p-4 spirde-summary" aria-labelledby="builder-summary">
+        <h3 id="builder-summary" class="h5 fw-semibold" i18n="@@featureSpirde-builder-summary">Your cloud</h3>
+        <p class="text-muted small">{{ plan()?.name }}</p>
+        <div aria-live="polite" [attr.aria-busy]="estimate().state === 'loading'">
+          @if (estimate().value; as result) {
+            @if (result.priceUnavailable) {
+              <p i18n="@@featureSpirde-builder-price-unavailable">
+                There is no price in this currency. Please choose another one.
+              </p>
+            } @else {
+              <dl class="spirde-summary__lines small">
+                <div>
+                  <dt i18n="@@featureSpirde-builder-line-plan">Plan and server</dt>
+                  <dd>{{ price(result.planNet, result.currency) }}</dd>
+                </div>
+                @for (line of result.addons; track line.id) {
+                  <div>
+                    <dt>{{ line.name }}</dt>
+                    <dd>{{ price(line.priceNet ?? 0, result.currency) }}</dd>
+                  </div>
+                }
+                <div>
+                  <dt class="fw-bold" i18n="@@featureSpirde-builder-line-net">Net</dt>
+                  <dd class="fw-bold">{{ price(result.totalNet, result.currency) }}</dd>
+                </div>
+                <div>
+                  <dt><span i18n="@@featureSpirde-builder-line-tax">VAT</span> {{ result.taxRate }}%</dt>
+                  <dd>{{ price(result.taxTotal, result.currency) }}</dd>
+                </div>
+              </dl>
+              <p class="mb-1">
+                <span class="h2 fw-semibold" data-testid="builder-total">{{
+                  price(result.totalGross, result.currency)
+                }}</span>
+                <span class="text-muted"> {{ intervalSuffix() }}</span>
+              </p>
+              @if (result.firstPeriod; as first) {
+                <p class="small text-muted">
+                  <span i18n="@@featureSpirde-builder-first">First invoice if you order today:</span>
+                  {{ price(first.totalGross, result.currency) }}
+                </p>
+              }
+              @if (options().value?.usageBased) {
+                <p class="small text-muted" i18n="@@featureSpirde-builder-usage-note">Usage is billed on top.</p>
+              }
+              @if (result.customerCloud) {
+                <p class="small text-muted" i18n="@@featureSpirde-builder-own-note">
+                  Your provider bills the server to you separately.
+                </p>
+              }
+            }
+          } @else if (estimate().state === 'failed') {
+            <p i18n="@@featureSpirde-builder-estimate-failed">This price could not be calculated right now.</p>
+            <fpc-button variant="outline-primary" (click)="retry()"
+              ><span i18n="@@featureSpirde-builder-retry">Try again</span></fpc-button
+            >
+          } @else if (soldOut() || estimate().state === 'rejected') {
+            <p i18n="@@featureSpirde-builder-rejected">
+              This combination is not available. Please change your selection.
+            </p>
+          } @else if (options().state !== 'failed') {
+            <p class="placeholder-glow mb-3">
+              <span class="visually-hidden" i18n="@@featureSpirde-builder-calculating">Calculating the price</span>
+              <span class="placeholder col-8 placeholder-lg" aria-hidden="true"></span>
+            </p>
+          }
+        </div>
+        @if (!soldOut() && estimate().state !== 'rejected') {
+          <fpc-button variant="primary" size="lg" class="mt-3" [block]="true" [href]="orderUrl()">
+            <span i18n="@@featureSpirde-builder-order">Continue in the portal</span>
+          </fpc-button>
+        }
+        <p class="small text-muted mt-3 mb-0" i18n="@@featureSpirde-builder-note">
+          Price for customers in Germany, including VAT. Your tax can differ by country and company. You check
+          everything again before you order.
+        </p>
+      </aside>
+    </div>
+  </div>
+}

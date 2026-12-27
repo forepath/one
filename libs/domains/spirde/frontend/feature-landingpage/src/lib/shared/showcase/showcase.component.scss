@@ -1,0 +1,43 @@
+@use '../../page.component' as page;
+
+.spirde-showcase {
+  &__visual {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 0 0 1.5rem;
+    border-top: 1px solid var(--bs-border-color);
+    overflow: hidden;
+
+    @media (min-width: 992px) {
+      min-height: 25rem;
+      padding: 2rem 0 0 2.5rem;
+      border-top: 0;
+      border-left: 1px solid var(--bs-border-color);
+
+      &--reverse {
+        padding: 2rem 2.5rem 0 0;
+        border-right: 1px solid var(--bs-border-color);
+        border-left: 0;
+      }
+    }
+  }
+
+  &__badge {
+    align-self: flex-start;
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    font-weight: 500;
+  }
+
+  // The window runs off the outer and the lower edge.
+  &__scene {
+    width: 112%;
+    margin-bottom: -2rem;
+
+    .spirde-showcase__visual--reverse & {
+      margin-left: -12%;
+    }
+  }
+}

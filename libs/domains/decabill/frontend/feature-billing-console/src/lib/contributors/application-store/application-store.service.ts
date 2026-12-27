@@ -202,13 +202,21 @@ export class ApplicationStoreService {
     ref: string;
     publicKeys: string;
     enabled?: boolean;
+    publicListing?: boolean;
   }): Observable<AppStoreRepository> {
     return this.http.post<AppStoreRepository>(`${this.storePath(true)}/repositories`, input);
   }
 
   changeRepository(
     id: string,
-    input: { url?: string; ref?: string; publicKeys?: string; enabled?: boolean },
+    input: {
+      url?: string;
+      ref?: string;
+      publicKeys?: string;
+      enabled?: boolean;
+      publicListing?: boolean;
+      publicApps?: string[] | null;
+    },
   ): Observable<AppStoreRepository> {
     return this.http.put<AppStoreRepository>(`${this.storePath(true)}/repositories/${encodeURIComponent(id)}`, input);
   }

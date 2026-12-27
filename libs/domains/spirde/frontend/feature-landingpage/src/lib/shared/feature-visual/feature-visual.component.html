@@ -1,0 +1,106 @@
+<div class="visual" [class]="'visual--' + kind()" aria-hidden="true">
+  @switch (kind()) {
+    @case ('monitoring') {
+      <svg viewBox="0 0 400 130" preserveAspectRatio="none">
+        <path class="visual__grid" d="M0,32H400M0,65H400M0,98H400" />
+        <path
+          class="visual__area"
+          d="M0,96C30,90 45,60 75,66S120,104 150,92 190,34 225,42 270,86 300,74 350,30 400,46V130H0Z"
+        />
+        <path
+          class="visual__line"
+          d="M0,96C30,90 45,60 75,66S120,104 150,92 190,34 225,42 270,86 300,74 350,30 400,46"
+        />
+        <path
+          class="visual__line visual__line--soft"
+          d="M0,112C40,110 60,98 100,102S170,112 210,96 280,100 320,104 370,92 400,98"
+        />
+      </svg>
+    }
+    @case ('updates') {
+      <ul>
+        @for (name of updates; track name) {
+          <li>
+            <span class="visual__mono">{{ name }}</span>
+            <span class="visual__bar"><span [style.animation-delay.s]="$index * 0.6"></span></span>
+            <i class="bi bi-check-circle-fill"></i>
+          </li>
+        }
+      </ul>
+    }
+    @case ('antivirus') {
+      <span class="visual__shield"><i class="bi bi-shield-check"></i><span class="visual__scan"></span></span>
+    }
+    @case ('network') {
+      <ul>
+        @for (rule of ports; track rule.port) {
+          <li [class.visual__closed]="!rule.open">
+            <i class="bi" [class]="rule.open ? 'bi-unlock' : 'bi-lock-fill'"></i>
+            <span class="visual__mono">{{ rule.port }}</span>
+            <span class="visual__wire"></span>
+            <i class="bi" [class]="rule.open ? 'bi-arrow-right' : 'bi-x-lg'"></i>
+          </li>
+        }
+      </ul>
+    }
+    @case ('apps') {
+      <div class="visual__tiles">
+        @for (icon of apps; track icon) {
+          <span><i class="bi" [class]="'bi-' + icon"></i></span>
+        }
+      </div>
+    }
+    @case ('containers') {
+      <div class="visual__stack">
+        <span class="visual__mono">web</span>
+        <span class="visual__mono">worker</span>
+        <span class="visual__mono">db</span>
+        <span class="visual__mono">cache</span>
+        <span class="visual__host"><i class="bi bi-hdd-stack"></i></span>
+      </div>
+    }
+    @case ('dns') {
+      <ul>
+        @for (record of records; track record.type) {
+          <li>
+            <span class="visual__type">{{ record.type }}</span>
+            <span class="visual__mono">{{ record.name }}</span>
+            <span class="visual__wire"></span>
+            <span class="visual__mono visual__soft">{{ record.value }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @case ('interconnect') {
+      <svg viewBox="0 0 640 176" preserveAspectRatio="xMidYMid slice">
+        @for (link of links; track link) {
+          <path class="visual__link" [attr.d]="link" />
+          <path class="visual__pulse" [attr.d]="link" pathLength="100" [style.animation-delay.s]="-$index * 0.7" />
+        }
+        @for (node of nodes; track $index) {
+          <circle [attr.cx]="node.x" [attr.cy]="node.y" r="9" />
+        }
+      </svg>
+    }
+    @case ('one-bill') {
+      <div class="visual__bills">
+        <span class="visual__bill visual__bill--wide"
+          ><i class="bi bi-hdd-stack"></i><i class="bi bi-plus-lg"></i><i class="bi bi-person-gear"></i
+        ></span>
+      </div>
+    }
+    @case ('two-bills') {
+      <div class="visual__bills">
+        <span class="visual__bill visual__bill--soft"><i class="bi bi-hdd-stack"></i></span>
+        <span class="visual__bill"><i class="bi bi-person-gear"></i></span>
+      </div>
+    }
+    @case ('days') {
+      <div class="visual__days">
+        @for (paid of days; track $index) {
+          <span [class.visual__day--paid]="paid"></span>
+        }
+      </div>
+    }
+  }
+</div>

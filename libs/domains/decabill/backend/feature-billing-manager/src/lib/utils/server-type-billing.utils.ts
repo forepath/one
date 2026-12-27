@@ -1,3 +1,4 @@
+import { ignoresInfrastructureBase } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { PricingService } from '../services/pricing.service';
 import type { ServerTypeCatalogOptions } from '../services/provider-module-registry.service';
@@ -122,7 +123,7 @@ export interface SubscriptionItemBillingContext {
 
 export type PlanBasePriceSource = Pick<
   ServicePlanEntity,
-  'autoRecalculatePriceDaily' | 'allowCustomerServerTypeSelection' | 'basePrice'
+  'autoRecalculatePriceDaily' | 'allowCustomerServerTypeSelection' | 'basePrice' | 'pricingVariant'
 >;
 
 /**
@@ -147,7 +148,8 @@ export async function resolveSubscriptionBillingBaseOverride(
   plan: PlanBasePriceSource,
   providerServerTypesService: ProviderServerTypesService,
 ): Promise<number | undefined> {
-  if (!items.length) {
+  // Own prices of customer cloud accounts never contain the server: the platform may have no credentials to ask.
+  if (!items.length || ignoresInfrastructureBase(plan)) {
     return undefined;
   }
 
@@ -202,6 +204,10 @@ export async function resolveConfigSnapshotBillingBaseOverride(
   plan: PlanBasePriceSource,
   providerServerTypesService: ProviderServerTypesService,
 ): Promise<number | undefined> {
+  if (ignoresInfrastructureBase(plan)) {
+    return undefined;
+  }
+
   const fromSnapshot = extractBillingBasePriceOverride(configSnapshot);
 
   if (fromSnapshot != null) {

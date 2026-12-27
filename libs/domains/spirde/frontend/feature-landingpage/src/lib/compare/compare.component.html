@@ -1,0 +1,181 @@
+<framework-spirde-page-hero [heading]="page.title" [lead]="page.lead">
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="." fragment="matrix">
+    <span i18n="@@featureSpirde-compare-jump">To the comparison</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="overview" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-compare-overview">
+        Two ways to run a server
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-compare-overview-lead">
+        Both have their place. They are made for different situations.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5 text-start landing-align-start">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <i class="bi bi-building icon-lg" aria-hidden="true"></i>
+            <h3 class="h5 fw-semibold mb-0">{{ page.name }}</h3>
+          </div>
+          <p class="text-muted mb-0 lh-lg">{{ page.focus }}</p>
+        </article>
+      </div>
+      <div class="col-lg-6">
+        <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5 text-start landing-align-start">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <i class="bi bi-gear-wide-connected icon-lg" aria-hidden="true"></i>
+            <h3 class="h5 fw-semibold mb-0">Spirde</h3>
+          </div>
+          <p class="text-muted mb-0 lh-lg">{{ spirdeFocus }}</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="matrix" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-compare-matrix">Side by side</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-compare-matrix-lead">
+        The same eight questions on every page, so you can compare the alternatives with each other as well.
+      </p>
+    </div>
+    <div class="border rounded-3 shadow-sm bg-body overflow-hidden">
+      <table class="table fpc-table--plain-head align-middle mb-0 spirde-compare">
+        <thead>
+          <tr>
+            <th scope="col" i18n="@@featureSpirde-compare-col">Topic</th>
+            <th scope="col" class="text-center bg-body-tertiary">Spirde</th>
+            <th scope="col" class="text-center">{{ page.name }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.dimension) {
+            <tr>
+              <th scope="row">
+                <span class="d-block fw-semibold">{{ row.dimension }}</span>
+                <span class="d-block small fw-normal text-muted mt-1">{{ row.question }}</span>
+              </th>
+              @for (cell of [row.spirde, row.other]; track $index) {
+                <td class="text-center" [class.bg-body-tertiary]="$first">
+                  <fpc-tooltip [text]="cell.text" [nativeTitle]="false">
+                    <i
+                      class="bi fs-4"
+                      [class]="'bi-' + ratings[cell.rating].icon"
+                      [class.text-muted]="cell.rating !== 'good'"
+                      aria-hidden="true"
+                    ></i>
+                    <span class="visually-hidden">{{ ratings[cell.rating].label }}: {{ cell.text }}</span>
+                  </fpc-tooltip>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <ul
+      class="list-unstyled d-flex flex-wrap justify-content-center gap-4 small text-muted mt-4 mb-0"
+      aria-hidden="true"
+    >
+      @for (rating of legend; track rating.icon) {
+        <li class="d-flex gap-2"><i class="bi" [class]="'bi-' + rating.icon"></i>{{ rating.label }}</li>
+      }
+    </ul>
+    <p class="small text-muted text-center mt-3 mb-0 mx-auto section-lead" i18n="@@featureSpirde-compare-note">
+      Point at or tap a symbol to read the reason. This is our own assessment of typical offers. Individual providers
+      can differ, so check the details for your case.
+    </p>
+  </div>
+</section>
+
+<section id="fit" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-compare-fit">What fits you better?</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-compare-fit-lead">
+        If the right side sounds more like you, we would rather say so now than after your order.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5 text-start landing-align-start">
+          <h3 class="h5 fw-semibold mb-4" i18n="@@featureSpirde-compare-choose-spirde">Choose Spirde if</h3>
+          <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+            @for (item of page.spirdeFits; track item) {
+              <li class="d-flex gap-3">
+                <i class="bi bi-check-lg text-primary" aria-hidden="true"></i><span>{{ item }}</span>
+              </li>
+            }
+          </ul>
+        </article>
+      </div>
+      <div class="col-lg-6">
+        <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5 text-start landing-align-start">
+          <h3 class="h5 fw-semibold mb-4" i18n="@@featureSpirde-compare-choose-other">
+            The alternative fits better if
+          </h3>
+          <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+            @for (item of page.strengths; track item) {
+              <li class="d-flex gap-3">
+                <i class="bi bi-arrow-right text-muted" aria-hidden="true"></i><span>{{ item }}</span>
+              </li>
+            }
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="next" class="py-10 bg-body-tertiary grid-section grid-section--deep">
+  <div class="container grid-section__container">
+    <div class="row g-4 g-lg-5 align-items-stretch">
+      <div class="col-lg-7">
+        <article class="spirde-ink-box rounded-4 h-100 p-4 p-lg-5 text-start landing-align-start">
+          <h2 class="h2 fw-semibold mb-4" i18n="@@featureSpirde-compare-cta">Compare the price too</h2>
+          <p class="lead mb-5 cta-lead-light" i18n="@@featureSpirde-compare-cta-lead">
+            The cloud builder calculates your server in a minute, without an account.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <fpc-button variant="light" size="xl" btnClass="rounded-3" routerLink="/cloud">
+              <i class="bi bi-sliders" aria-hidden="true"></i
+              ><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+            </fpc-button>
+            <fpc-button variant="outline-light" size="xl" btnClass="rounded-3" routerLink="/contact">
+              <i class="bi bi-chat-dots" aria-hidden="true"></i
+              ><span i18n="@@featureSpirde-cta-contact">Talk to us</span>
+            </fpc-button>
+          </div>
+        </article>
+      </div>
+      <div class="col-lg-5">
+        <aside class="card border rounded-4 h-100 p-4 p-lg-5 text-start landing-align-start">
+          <h2 class="h5 fw-semibold mb-3" i18n="@@featureSpirde-compare-more">More comparisons</h2>
+          <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+            @for (other of others; track other.slug) {
+              <li>
+                <a class="small fw-semibold text-decoration-none" [routerLink]="'/compare/' + other.slug">{{
+                  other.name
+                }}</a>
+              </li>
+            }
+            <li>
+              <a
+                class="small fw-semibold text-decoration-none"
+                routerLink="/what-is-an-msp"
+                i18n="@@featureSpirde-compare-more-msp"
+                >What is an MSP?</a
+              >
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>

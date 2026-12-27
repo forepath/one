@@ -242,7 +242,7 @@ components:
           maxLength: 320
         product:
           type: string
-          enum: [agenstra, decabill, forepath, shared, other]
+          enum: [agenstra, decabill, forepath, spirde, shared, other]
         description:
           type: string
           minLength: 1

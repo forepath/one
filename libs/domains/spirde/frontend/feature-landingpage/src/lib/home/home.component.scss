@@ -1,0 +1,287 @@
+@use '../page.component' as page;
+
+.hero-container {
+  max-width: 900px;
+}
+
+.hero-lead {
+  max-width: 700px;
+}
+
+.hero-feature-badges {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-illustration {
+  position: relative;
+  z-index: 3;
+  max-width: 68rem;
+  margin: 3rem auto 0;
+}
+
+// Below lg: the brand character hangs from the window's top-right corner, in front of the window.
+.hero-mascot-corner {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: clamp(5.5rem, 18vw, 8rem);
+}
+
+// The hero window sits on the section edge, so only its top corners are rounded.
+.hero-illustration ::ng-deep .shared-app-illustration__window {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+// Wide screens: the hero copy sits in the left columns (like the other brands' home heroes); the
+// right column holds the product window over the brand mark stack (`shared-mark-stack`).
+// The window is taken out of the flow (the copy sets the height) and sized from the column's height:
+// it starts `--hero-scene-top` below the hero's top edge and runs `--hero-scene-overhang` past its
+// bottom edge, its width follows the scene's aspect ratio (1200 x 680 plus the address bar, at most
+// 2.25rem: it shrinks with the window, which only shortens the overhang),
+// and whatever does not fit runs off the right edge; the hero's `overflow: hidden` crops both.
+@media (min-width: 992px) {
+  #hero {
+    // The hero's vertical padding (`pt-10`, and `pb-10` again now that the window no longer sits on
+    // the bottom edge): 6rem from md up. The window is positioned from it.
+    --hero-padding: 6rem;
+    padding-bottom: var(--hero-padding) !important;
+  }
+
+  .hero-container,
+  .hero-container .hero-feature-badges {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  // A size container, so the window can be sized from the column's (the copy's) height.
+  .hero-visual {
+    position: relative;
+    align-self: stretch;
+    container-type: size;
+  }
+
+  .hero-illustration {
+    --hero-scene-top: 3rem;
+    --hero-scene-overhang: 4rem;
+    --hero-scene-height: calc(100cqh + 2 * var(--hero-padding) - var(--hero-scene-top) + var(--hero-scene-overhang));
+
+    position: absolute;
+    top: calc(var(--hero-scene-top) - var(--hero-padding));
+    // 6rem (the `*-10` spacing) from the copy: the column's left edge plus half the gutter is the copy edge.
+    left: calc(6rem - var(--bs-gutter-x, 1.5rem) / 2);
+    width: calc((var(--hero-scene-height) - 2.25rem - 2px) * 1200 / 680);
+    max-width: none;
+    margin: 0;
+  }
+}
+
+// Wide screens: the brand character (`shared-hero-mascot`) stands on the hero's bottom edge (its box
+// ends at the soles), just left of the product window, and points up at it. Positioned in the visual column like the window: its
+// right edge a little short of the window's left edge.
+@media (min-width: 992px) {
+  .hero-mascot {
+    --hero-mascot-width: clamp(8rem, 11vw, 12rem);
+
+    position: absolute;
+    z-index: 4;
+    bottom: calc(-1 * var(--hero-padding));
+    left: calc(6rem - var(--bs-gutter-x, 1.5rem) / 2 - var(--hero-mascot-width) - 0.5rem);
+    width: var(--hero-mascot-width);
+  }
+}
+
+// Two facts side by side. Both cards share their three rows (figure, picture, footnote), so the
+// dividing lines meet at the same height whatever the texts need.
+.home-facts {
+  display: grid;
+  gap: 1.5rem;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 7fr 5fr;
+    grid-template-rows: auto 1fr auto;
+    row-gap: 0;
+
+    > .card {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
+}
+
+// Order to running server: a line that fills up while the stages switch on one after the other.
+.home-launch {
+  --mark: 3.5rem;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--mark) / 2 - 1px);
+    right: 12.5%;
+    left: 12.5%;
+    height: 2px;
+    background: var(--bs-border-color);
+  }
+
+  &::after {
+    background: var(--bs-emphasis-color);
+    transform-origin: left;
+    animation: home-launch-line 8s linear infinite;
+  }
+
+  li {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+
+  &__mark {
+    display: grid;
+    place-items: center;
+    width: var(--mark);
+    height: var(--mark);
+    border: 1px solid var(--bs-emphasis-color);
+    border-radius: 50%;
+    background: var(--bs-emphasis-color);
+    color: var(--bs-body-bg);
+    font-size: 1.375rem;
+    animation: home-launch-mark 8s linear infinite;
+    animation-delay: calc(var(--delay) * 1.6s - 8s);
+  }
+}
+
+@keyframes home-launch-line {
+  from {
+    transform: scaleX(0);
+  }
+
+  60%,
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes home-launch-mark {
+  0% {
+    transform: scale(1);
+  }
+
+  4% {
+    transform: scale(1.14);
+  }
+
+  10%,
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-launch::after,
+  .home-launch__mark {
+    animation: none;
+  }
+}
+
+.home-apps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 0.25rem;
+  align-content: center;
+
+  &__app {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    color: var(--bs-body-color);
+    font-size: 0.75rem;
+    text-align: center;
+    text-decoration: none;
+
+    img,
+    i {
+      display: grid;
+      place-items: center;
+      width: 3.25rem;
+      height: 3.25rem;
+      padding: 0.625rem;
+      border: 1px solid var(--bs-border-color);
+      border-radius: var(--bs-border-radius-lg);
+      background: #fff;
+      color: #18181a;
+      font-size: 1.25rem;
+      object-fit: contain;
+      transition: border-color 0.2s ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--bs-emphasis-color);
+
+      img,
+      i {
+        border-color: var(--bs-emphasis-color);
+      }
+    }
+
+    span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.home-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--bs-border-color);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem 1.5rem;
+    background: var(--bs-body-bg);
+  }
+
+  > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+
+    > div:last-child {
+      grid-column: auto;
+    }
+  }
+}
+
+// Beside the copy the photo fills the height of the card.
+@media (min-width: 992px) {
+  .home-datacenter {
+    position: relative;
+    min-height: 27rem;
+
+    .spirde-photo {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+  }
+}

@@ -1,0 +1,87 @@
+// Spirde palette - Sass overrides before `bootstrap/scss/bootstrap`.
+// App entry still imports `bootstrap/scss/functions` for Bootstrap helpers (`to-rgb`, ...).
+//
+// Grayscale: near-black primary in light mode. Black does not show on the dark surfaces, so dark mode swaps the
+// primary for near-white (see `_dark-primary.scss`, included by `_extras.scss`). All surfaces are pure neutral greys;
+// only the semantic colours (success, warning, danger, info) keep a hue, so states stay readable.
+
+@use 'sass:color';
+
+$primary: #18181a;
+$secondary: #5b5b60;
+$tertiary: #77777d;
+$success: #0f8a5f;
+$warning: #c77700;
+$danger: #dc2f3d;
+$info: #3a6fd8;
+$light: #f7f7f7;
+$dark: #0f0f11;
+
+$code-color: #3a3a3f;
+
+$gray-100: #f3f3f4;
+$gray-200: #e5e5e7;
+$gray-300: #d3d3d6;
+$gray-400: #a0a0a5;
+$gray-500: #72727a;
+$gray-600: #4d4d53;
+$gray-700: #2b2b2f;
+$gray-800: #19191b;
+$gray-900: #0f0f11;
+
+// Dark mode maps $light-text-emphasis-dark to $gray-100; pinned like the other brands.
+$light-text-emphasis-dark: #f3f3f4;
+
+$body-bg: #f7f7f8;
+
+// Borders are solid colours (what the former translucent ink looked like on the page background),
+// not translucent ink: a translucent hairline comes out darker on the grey surfaces (sidebar, top bar,
+// grey sections) than on the page, so lines that meet looked uneven. Dark mode mixes on `$gray-900`,
+// its body background.
+$border-color: color.mix(#0f0f11, $body-bg, 10%);
+$border-color-dark: color.mix(#fff, $gray-900, 8%);
+$border-color-translucent: color.mix(#0f0f11, $body-bg, 6%);
+$border-color-translucent-dark: color.mix(#fff, $gray-900, 6%);
+$body-color: #3d3d42;
+$body-emphasis-color: #161618;
+
+$body-secondary-bg: #e9e9eb;
+$body-tertiary-bg: #efeff1;
+
+$link-color: #26262a;
+
+$primary-text-emphasis: #18181a;
+$secondary-text-emphasis: #3d3d42;
+$success-text-emphasis: color.mix(#000, $success, 38%);
+$info-text-emphasis: color.mix(#000, $info, 38%);
+$warning-text-emphasis: color.mix(#000, $warning, 38%);
+$danger-text-emphasis: color.mix(#000, $danger, 38%);
+$light-text-emphasis: $gray-600;
+$dark-text-emphasis: $gray-700;
+
+$primary-bg-subtle: #e4e4e7;
+$secondary-bg-subtle: #ebebed;
+$success-bg-subtle: color.mix($success, #fff, 12%);
+$info-bg-subtle: color.mix($info, #fff, 12%);
+$warning-bg-subtle: color.mix($warning, #fff, 12%);
+$danger-bg-subtle: color.mix($danger, #fff, 12%);
+$light-bg-subtle: color.mix($gray-100, $body-bg, 55%);
+$dark-bg-subtle: #d8d8db;
+
+$primary-border-subtle: #cbcbd0;
+$secondary-border-subtle: #d8d8db;
+$success-border-subtle: color.mix($success, #fff, 30%);
+$info-border-subtle: color.mix($info, #fff, 30%);
+$warning-border-subtle: color.mix($warning, #fff, 30%);
+$danger-border-subtle: color.mix($danger, #fff, 30%);
+$light-border-subtle: $gray-200;
+$dark-border-subtle: #bcbcc1;
+
+// Dark mode: Bootstrap derives these from `$primary` (tints and shades of black would vanish on dark surfaces).
+$primary-text-emphasis-dark: #f4f4f5;
+$primary-bg-subtle-dark: #29292c;
+$primary-border-subtle-dark: #4a4a50;
+$secondary-text-emphasis-dark: #b9b9bf;
+$link-color-dark: #ececee;
+$link-hover-color-dark: #fff;
+$code-color-dark: #d3d3d6;

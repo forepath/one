@@ -1,0 +1,28 @@
+<shared-app-illustration [label]="label()" address="portal.your-msp.example/plans" [width]="1000" [height]="560">
+  <nav class="sai-rail">
+    <span class="sai-rail__brand"><img src="assets/images/icon_light.svg" alt="" /></span>
+    <span class="sai-rail__item sai-rail__item--active"><i class="bi bi-hdd-stack"></i></span>
+    <span class="sai-rail__item"><i class="bi bi-diagram-3"></i></span>
+    <span class="sai-rail__item"><i class="bi bi-receipt"></i></span>
+    <span class="sai-rail__item mt-auto"><i class="bi bi-gear"></i></span>
+  </nav>
+
+  <section class="sai-col sai-col--grow">
+    <div class="spirde-illustration__summary">
+      <fpc-summary-card icon="people" label="Customers" value="24" />
+      <fpc-summary-card icon="hdd-stack" label="Servers" value="61" />
+      <fpc-summary-card icon="percent" label="Margin" value="30%" tone="success" />
+      <fpc-summary-card icon="receipt" label="Invoices" value="Automatic" tone="success" />
+    </div>
+    <fpc-lane-header title="Service plans" flush />
+    <fpc-list [flush]="true" class="sai-body">
+      @for (row of rows; track row.name) {
+        <fpc-list-item>
+          <span fpcListItemTitle>{{ row.name }}</span>
+          <span fpcListItemMeta>{{ row.meta }}</span>
+          <fpc-badge fpcListItemActions [color]="row.color" variant="info" size="sm">{{ row.state }}</fpc-badge>
+        </fpc-list-item>
+      }
+    </fpc-list>
+  </section>
+</shared-app-illustration>

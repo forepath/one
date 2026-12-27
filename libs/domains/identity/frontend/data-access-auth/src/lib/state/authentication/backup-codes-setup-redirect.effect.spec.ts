@@ -1,4 +1,4 @@
-import { NavigationEnd } from '@angular/router';
+import { NavigationEnd, NavigationStart } from '@angular/router';
 import { createMockIdentityAuthEnvironment } from '@forepath/identity/frontend';
 import { of } from 'rxjs';
 
@@ -8,8 +8,18 @@ import { backupCodesSetupRedirect$ } from './authentication.effects';
 describe('backupCodesSetupRedirect$', () => {
   const environment = createMockIdentityAuthEnvironment({ authentication: { type: 'users' } });
 
-  function run(status: Record<string, unknown>, url = '/invoices', type: 'users' | 'oidc' = 'users') {
-    const router = { url, events: of(new NavigationEnd(1, url, url)), navigate: jest.fn().mockResolvedValue(true) };
+  function run(
+    status: Record<string, unknown>,
+    url = '/invoices',
+    type: 'users' | 'oidc' = 'users',
+    { requested, running }: { requested?: string; running?: string } = {},
+  ) {
+    const router = {
+      url,
+      currentNavigation: () => (running ? { extractedUrl: { toString: () => running } } : null),
+      events: of(...(requested ? [new NavigationStart(1, requested)] : []), new NavigationEnd(1, url, url)),
+      navigate: jest.fn().mockResolvedValue(true),
+    };
     const authService = { getTwoFactorStatus: jest.fn().mockReturnValue(of(status)) };
 
     backupCodesSetupRedirect$(
@@ -40,5 +50,20 @@ describe('backupCodesSetupRedirect$', () => {
     expect(
       run({ backupCodesSetupRequired: true }, '/invoices', 'oidc').authService.getTwoFactorStatus,
     ).not.toHaveBeenCalled();
+  });
+
+  it('returns to the address as requested, although the page has dropped its one-time parameters', () => {
+    const requested = '/subscriptions?order=true&plan=p1&addons=a1';
+    const expected = [['/backup-codes'], { queryParams: { returnUrl: requested } }];
+    const status = { backupCodesSetupRequired: true };
+
+    expect(run(status, '/subscriptions?plan=p1', 'users', { requested }).router.navigate).toHaveBeenCalledWith(
+      ...expected,
+    );
+    // The navigation had already started when the login succeeded.
+    expect(
+      run(status, '/subscriptions?plan=p1', 'users', { running: requested, requested: '/subscriptions?plan=p1' }).router
+        .navigate,
+    ).toHaveBeenCalledWith(...expected);
   });
 });

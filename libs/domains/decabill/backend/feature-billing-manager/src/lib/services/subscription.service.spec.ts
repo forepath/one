@@ -1398,6 +1398,35 @@ describe('SubscriptionService', () => {
         addonConfigs: { 'addon-1': { KEY: 'a' } },
       }),
     );
+
+    // A refused or missing add-on setting must not leave a subscription behind.
+    (addonService.resolveOrderAddonSelection as jest.Mock).mockResolvedValue({
+      compatible: [
+        {
+          ...compatibleAddon,
+          configSchema: { environmentVariables: [{ key: 'KEY', label: 'Key', showInOrderForm: true }] },
+        },
+      ],
+      incompatible: [],
+    });
+    (subscriptionsRepository.create as jest.Mock).mockClear();
+
+    for (const configs of [{ 'addon-1': { OTHER: 'a' } }, undefined]) {
+      await expect(
+        service.createSubscription(
+          'user-1',
+          'plan-1',
+          { location: 'fsn1', serverType: 'cx23' },
+          true,
+          undefined,
+          undefined,
+          ['addon-1'],
+          configs,
+        ),
+      ).rejects.toThrow(BadRequestException);
+    }
+
+    expect(subscriptionsRepository.create).not.toHaveBeenCalled();
   });
 
   it('throws BadRequestException when customer profile is null', async () => {
