@@ -57,6 +57,8 @@ export class BackupTargetsService {
   async create(dto: CreateBackupTargetDto, actor: BackupActor): Promise<BackupTargetDto> {
     const userId = this.access.ownerOf(actor, dto.userId);
 
+    await this.access.assertAvailable(actor);
+
     // Admins name the customer: it must be one of this tenant with a service that has the add-on.
     if (actor.asAdmin && (await this.access.servicesOf(userId)).length === 0) {
       throw new BadRequestException('This customer has no service with backups');
@@ -101,6 +103,9 @@ export class BackupTargetsService {
 
   async update(id: string, dto: UpdateBackupTargetDto, actor: BackupActor): Promise<BackupTargetDto> {
     const row = await this.require(id, actor);
+
+    await this.access.assertAvailable(actor);
+
     const before = targetAddress(row.config);
 
     if (dto.name !== undefined) row.name = dto.name.trim();
@@ -142,6 +147,7 @@ export class BackupTargetsService {
   async setDefault(id: string, actor: BackupActor): Promise<BackupTargetDto> {
     const row = await this.require(id, actor);
 
+    await this.access.assertAvailable(actor);
     await this.targets.setDefault(row.userId, row.id);
     row.isDefault = true;
     await this.audit(row, actor, 'set_default');

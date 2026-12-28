@@ -98,6 +98,7 @@ export class InterconnectNetworkDetailPageComponent {
   readonly detail = toSignal(this.facade.detail$, { initialValue: null });
   readonly loading = toSignal(this.facade.detailLoading$, { initialValue: false });
   readonly error = toSignal(this.facade.detailError$, { initialValue: null as string | null });
+  readonly editable = toSignal(this.facade.detailEditable$, { initialValue: false });
   readonly writable = toSignal(this.facade.detailWritable$, { initialValue: false });
   readonly pending = toSignal(this.facade.pending$, { initialValue: null });
   readonly activeTab = signal<InterconnectDetailTab>('members');
@@ -110,6 +111,7 @@ export class InterconnectNetworkDetailPageComponent {
     delete: $localize`:@@featureInterconnect-deleteNetwork:Delete network`,
     deleteText: $localize`:@@featureInterconnect-deleteNetworkText:Every member leaves the network and all its links, subnets, rules and peerings are removed from the servers.`,
     readOnly: $localize`:@@featureInterconnect-readOnly:Private networks are read-only for your account.`,
+    serviceRequired: $localize`:@@featureInterconnect-serviceRequired:You can already create networks. Add the Interconnect add-on to a service to connect servers and devices.`,
     saved: $localize`:@@featureInterconnect-saved:The change was saved. The servers are updated in the background.`,
     deleted: $localize`:@@featureInterconnect-networkDeleted:The network was deleted.`,
   };

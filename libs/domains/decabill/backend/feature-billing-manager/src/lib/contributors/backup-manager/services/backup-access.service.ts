@@ -11,6 +11,7 @@ import type { SubscriptionEntity } from '../../../entities/subscription.entity';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
+import { AddonOfferingService } from '../../../services/addon-offering.service';
 import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
 import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
@@ -41,7 +42,13 @@ export class BackupAccessService {
     private readonly subscriptions: SubscriptionsRepository,
     private readonly items: SubscriptionItemsRepository,
     private readonly addons: SubscriptionAddonsRepository,
+    private readonly offering: AddonOfferingService,
   ) {}
+
+  /** Customers prepare targets only for an add-on they can get (403 `ADDON_NOT_OFFERED`); admins always can. */
+  async assertAvailable(actor: BackupActor): Promise<void> {
+    if (actor.asAdmin !== true) await this.offering.assertAvailable(actor.userId ?? '', BACKUP_MODULE_KEY);
+  }
 
   /** The caller's service (admins: any) with the active add-on; changes are refused while it is suspended. */
   async assertService(

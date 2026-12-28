@@ -71,6 +71,16 @@ describe('InterconnectNetworksPageComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/addons', 'networks', NETWORK_ID]);
   });
 
+  it('offers create before a service has Interconnect and says what is missing', () => {
+    const { fixture, el } = setup(false);
+
+    facade.list$.next({ ...LIST, serviceRequired: true });
+    fixture.detectChanges();
+
+    expect(testId(el, 'interconnect-networks-create')).not.toBeNull();
+    expect(testId(el, 'interconnect-networks-service-required')).not.toBeNull();
+  });
+
   it('hides create when read-only or at the limit', () => {
     const { fixture, el } = setup(false);
 

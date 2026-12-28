@@ -39768,6 +39768,10 @@
         <source>Private networks are read-only for your account.</source>
         <target>Private Netzwerke sind für Ihr Konto schreibgeschützt.</target>
       </trans-unit>
+      <trans-unit id="featureInterconnect-serviceRequired" datatype="html">
+        <source>You can already create networks. Add the Interconnect add-on to a service to connect servers and devices.</source>
+        <target>Sie können schon Netzwerke anlegen. Fügen Sie einem Dienst das Add-on Interconnect hinzu, um Server und Geräte zu verbinden.</target>
+      </trans-unit>
       <trans-unit id="featureInterconnect-networkLimitReached" datatype="html">
         <source>You have reached the maximum number of networks.</source>
         <target>Sie haben die maximale Anzahl an Netzwerken erreicht.</target>

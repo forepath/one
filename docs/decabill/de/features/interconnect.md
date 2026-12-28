@@ -34,6 +34,8 @@ Interconnect ist wie das Add-on Netzwerk ein **integriertes Add-on**: Decabill h
 
 Die Werte kommen aus dem aktuellen Katalog-Add-on (Standardwerte des Admins; `true`, `1` und `yes` gelten unabhängig von Groß- und Kleinschreibung als wahr); bei der Bestellung erfasste Werte werden nie verwendet. Netzweite Änderungen nutzen den strengsten Wert: Sobald eines der aktiven Interconnect-Add-ons des Kunden `read` ist, ist der Kunde nur lesend (`403`, `code: INTERCONNECT_READ_ONLY`).
 
+Kunden können Netze vorbereiten, **bevor einer ihrer Services Interconnect hat**: Sie legen eigene Netze innerhalb des Limits je Kunde an, bearbeiten und löschen sie, sofern das aktive Katalog-Add-on nicht `read` ist. Mitglieder, externe Geräte, Verbindungen, Subnetze, Richtlinie, Routing und Peerings lassen sich erst ändern, wenn ein Service das Add-on hat; bis dahin meldet die API `serviceRequired: true`. Bietet kein aktiver Tarif Interconnect an, werden Anlegen und Bearbeiten abgelehnt (`403`, `code: ADDON_NOT_OFFERED`); Löschen bleibt möglich.
+
 ## Einstellungen
 
 Die Einstellungen stehen unter **Administration → Einstellungen → Add-ons → Interconnect**. Jeder Leser begrenzt auf den Bereich; ein ungültiger Wert fällt auf den Standard zurück.

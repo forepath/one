@@ -53,11 +53,22 @@ describe('InterconnectNetworksService', () => {
   let service: InterconnectNetworksService;
 
   beforeEach(() => {
-    access = mockOf(['network', 'writableNetwork', 'assertWritable', 'isReadOnly', 'assertMemberHostWritable'], {
-      network: network(),
-      writableNetwork: network(),
-      isReadOnly: false,
-    });
+    access = mockOf(
+      [
+        'network',
+        'writableNetwork',
+        'preparableNetwork',
+        'assertCanPrepare',
+        'customerState',
+        'assertMemberHostWritable',
+      ],
+      {
+        network: network(),
+        writableNetwork: network(),
+        preparableNetwork: network(),
+        customerState: { readOnly: false, serviceRequired: false },
+      },
+    );
     networks = mockOf(
       [
         'countByUserId',
@@ -206,7 +217,7 @@ describe('InterconnectNetworksService', () => {
 
       const result = await service.createNetwork({ name: 'office' }, customer);
 
-      expect(access.assertWritable).toHaveBeenCalledWith(USER_ID, customer);
+      expect(access.assertCanPrepare).toHaveBeenCalledWith(USER_ID, customer);
       expect(networks.build).toHaveBeenCalledWith(
         expect.objectContaining({
           userId: USER_ID,
@@ -260,10 +271,10 @@ describe('InterconnectNetworksService', () => {
     });
 
     it('refuses changes for read-only customers (access check first)', async () => {
-      access.assertWritable.mockRejectedValueOnce(new ForbiddenException('Interconnect changes are not available'));
+      access.assertCanPrepare.mockRejectedValueOnce(new ForbiddenException('Interconnect changes are not available'));
       await expect(service.createNetwork({ name: 'office' }, customer)).rejects.toBeInstanceOf(ForbiddenException);
 
-      access.writableNetwork.mockRejectedValueOnce(new ForbiddenException('Interconnect changes are not available'));
+      access.preparableNetwork.mockRejectedValueOnce(new ForbiddenException('Interconnect changes are not available'));
       await expect(service.deleteNetwork(NETWORK_ID, customer)).rejects.toBeInstanceOf(ForbiddenException);
       expect(networks.deleteById).not.toHaveBeenCalled();
     });

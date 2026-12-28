@@ -166,6 +166,7 @@ export function toNetworkDto(
     links: readonly InterconnectLinkEntity[];
     peeringCount: number;
     readOnly: boolean;
+    serviceRequired: boolean;
   },
 ): InterconnectNetworkDto {
   const members = context.members.filter((member) => member.networkId === network.id);
@@ -191,6 +192,7 @@ export function toNetworkDto(
     linksUp: links.filter((link) => link.status === 'up').length,
     peeringCount: context.peeringCount,
     readOnly: context.readOnly,
+    serviceRequired: context.serviceRequired,
     createdAt: iso(network.createdAt) ?? new Date(0).toISOString(),
     updatedAt: iso(network.updatedAt) ?? new Date(0).toISOString(),
   };

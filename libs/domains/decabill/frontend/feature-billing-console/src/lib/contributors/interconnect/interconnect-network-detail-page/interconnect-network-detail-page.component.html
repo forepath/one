@@ -20,7 +20,7 @@
         modeLabels[network.mode]
       }}</fpc-badge>
     }
-    @if (detail() && writable()) {
+    @if (detail() && editable()) {
       <div fpcPageHeaderActions class="d-flex gap-2">
         <fpc-button
           variant="secondary"
@@ -57,6 +57,13 @@
   @if (detail(); as network) {
     @if (network.readOnly && !adminMode) {
       <fpc-alert [flush]="true" variant="info" [message]="t.readOnly" data-testid="interconnect-network-read-only" />
+    } @else if (network.serviceRequired && !adminMode) {
+      <fpc-alert
+        [flush]="true"
+        variant="info"
+        [message]="t.serviceRequired"
+        data-testid="interconnect-network-service-required"
+      />
     }
     @for (warning of network.warnings; track warning) {
       <fpc-alert

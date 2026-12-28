@@ -12,6 +12,7 @@ import {
 } from '../utils/addon-navigation.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { AddonOfferingService } from './addon-offering.service';
 
 /** Upper bound for one module-declared `isVisible` rule; slower rules hide their entry. */
 export const ADDON_NAVIGATION_VISIBILITY_TIMEOUT_MS = 2_000;
@@ -39,6 +40,7 @@ export class AddonNavigationService {
     private readonly registry: AddonModuleRegistryService,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly addonsRepository: AddonsRepository,
+    private readonly offering: AddonOfferingService,
   ) {}
 
   async resolveForUser(ctx: AddonNavigationVisibilityContext): Promise<AddonNavigationResult> {
@@ -127,30 +129,39 @@ export class AddonNavigationService {
     }
 
     try {
+      // Customer entries: an active plan offers the add-on, so its pages can be set up before the first service uses it
+      // (e.g. backup targets), OR one of the customer's services has it (the plan may be retired).
       if (area === 'customer') {
-        return new Set(await this.subscriptionAddonsRepository.findActiveModuleKeysForUser(ctx.userId, unique));
+        return new Set(await this.offering.findAvailableModuleKeys(ctx.userId, unique));
       }
 
       // Admin entries: the module's catalog add-on is active AND at least one service of the tenant uses it (integrated
       // add-ons are always active in the catalog, so the catalog alone would show the entry everywhere).
       const [active, inUse] = await Promise.all([
-        Promise.all(
-          unique.map(async (moduleKey) => {
-            const addons = await this.addonsRepository.findByModuleKey(moduleKey);
-
-            return addons.some((addon) => addon.isActive) ? moduleKey : null;
-          }),
-        ),
+        this.findCatalogActiveModules(unique),
         this.subscriptionAddonsRepository.findActiveModuleKeysInTenant(unique),
       ]);
       const used = new Set(inUse);
 
-      return new Set(active.filter((key): key is string => key !== null && used.has(key)));
+      return new Set(active.filter((key) => used.has(key)));
     } catch (error) {
       this.logger.warn(`Navigation visibility lookup failed: ${(error as Error).message}`);
 
       return new Set();
     }
+  }
+
+  /** Module keys (of `moduleKeys`) with an active catalog add-on in the current tenant. */
+  private async findCatalogActiveModules(moduleKeys: string[]): Promise<string[]> {
+    const active = await Promise.all(
+      moduleKeys.map(async (moduleKey) => {
+        const addons = await this.addonsRepository.findByModuleKey(moduleKey);
+
+        return addons.some((addon) => addon.isActive);
+      }),
+    );
+
+    return moduleKeys.filter((_, index) => active[index]);
   }
 
   private async runVisibilityRule(candidate: CandidateEntry, ctx: AddonNavigationVisibilityContext): Promise<boolean> {

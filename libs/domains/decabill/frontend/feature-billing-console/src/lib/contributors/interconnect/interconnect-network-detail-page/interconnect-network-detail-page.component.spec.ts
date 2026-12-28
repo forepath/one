@@ -219,12 +219,28 @@ describe('InterconnectNetworkDetailPageComponent', () => {
     const { fixture, el } = setup();
 
     facade.detail$.next({ ...DETAIL, readOnly: true });
+    facade.detailEditable$.next(false);
     facade.detailWritable$.next(false);
     fixture.detectChanges();
 
     expect(testId(el, 'interconnect-network-read-only')).not.toBeNull();
     expect(testId(el, 'interconnect-network-edit')).toBeNull();
     expect(testId(el, 'interconnect-add-server')).toBeNull();
+  });
+
+  it('without a service with Interconnect the network can be edited and deleted, but gets no members', () => {
+    const { fixture, el } = setup();
+
+    facade.detail$.next({ ...DETAIL, serviceRequired: true });
+    facade.detailWritable$.next(false);
+    fixture.detectChanges();
+
+    expect(testId(el, 'interconnect-network-service-required')).not.toBeNull();
+    expect(testId(el, 'interconnect-network-read-only')).toBeNull();
+    expect(testId(el, 'interconnect-network-edit')).not.toBeNull();
+    expect(testId(el, 'interconnect-network-delete')).not.toBeNull();
+    expect(testId(el, 'interconnect-add-server')).toBeNull();
+    expect(testId(el, 'interconnect-add-external')).toBeNull();
   });
 
   it('toasts generic results, navigates back after deleting', () => {

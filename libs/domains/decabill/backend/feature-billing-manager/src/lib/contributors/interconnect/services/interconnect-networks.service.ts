@@ -147,6 +147,7 @@ import {
   InterconnectAccessService,
   findInterconnectRow,
   type InterconnectAccessOptions,
+  type InterconnectCustomerState,
 } from './interconnect-access.service';
 import { InterconnectAuditService } from './interconnect-audit.service';
 import { InterconnectEventsService } from './interconnect-events.service';
@@ -202,12 +203,12 @@ export class InterconnectNetworksService {
   async listNetworks(options: InterconnectAccessOptions): Promise<InterconnectNetworkListDto> {
     const userId = requireUser(options);
     const networks = await this.networksRepository.findByUserId(userId);
-    const readOnly = await this.access.isReadOnly(userId, options);
+    const state = await this.access.customerState(userId, options);
 
     return {
-      items: await this.networkDtos(networks, readOnly),
+      items: await this.networkDtos(networks, state),
       total: networks.length,
-      readOnly,
+      ...state,
       limits: this.limits(),
     };
   }
@@ -220,7 +221,7 @@ export class InterconnectNetworksService {
       offset: query.offset ?? 0,
     });
 
-    return { items: await this.networkDtos(page.rows, false), total: page.total };
+    return { items: await this.networkDtos(page.rows, { readOnly: false, serviceRequired: false }), total: page.total };
   }
 
   /**
@@ -272,7 +273,7 @@ export class InterconnectNetworksService {
       this.subnetsRepository.findByNetworkId(network.id),
       this.peeringsRepository.findByNetworkId(network.id),
     ]);
-    const readOnly = await this.access.isReadOnly(network.userId, options);
+    const state = await this.access.customerState(network.userId, options);
     const warnings: InterconnectWarning[] = [];
 
     if (externalMembersWithoutTransit(members)) {
@@ -286,7 +287,7 @@ export class InterconnectNetworksService {
         members,
         links,
         peeringCount: peerings.filter((peering) => peering.status === 'active' || peering.status === 'pending').length,
-        readOnly,
+        ...state,
       }),
       members: members.map(toMemberDto),
       links: links.map((link) => toLinkDto(link, linkView(network.id, members, peerings, options))),
@@ -301,7 +302,7 @@ export class InterconnectNetworksService {
   ): Promise<InterconnectNetworkDetailDto> {
     const userId = requireUser(options);
 
-    await this.access.assertWritable(userId, options);
+    await this.access.assertCanPrepare(userId, options);
 
     if ((await this.networksRepository.countByUserId(userId)) >= interconnectMaxNetworksPerCustomer()) {
       throw limitReached(`At most ${interconnectMaxNetworksPerCustomer()} networks are allowed`);
@@ -389,7 +390,7 @@ export class InterconnectNetworksService {
     dto: InterconnectNetworkUpdateDto,
     options: InterconnectAccessOptions,
   ): Promise<InterconnectNetworkDetailDto> {
-    const network = await this.access.writableNetwork(networkId, options);
+    const network = await this.access.preparableNetwork(networkId, options);
     const changes: string[] = [];
 
     if (dto.name !== undefined) {
@@ -443,7 +444,7 @@ export class InterconnectNetworksService {
   }
 
   async deleteNetwork(networkId: string, options: InterconnectAccessOptions): Promise<void> {
-    const network = await this.access.writableNetwork(networkId, options);
+    const network = await this.access.preparableNetwork(networkId, options, 'delete');
     const members = await this.membersRepository.findByNetworkId(network.id);
 
     for (const member of members) await this.access.assertMemberHostWritable(member, options);
@@ -1403,7 +1404,7 @@ export class InterconnectNetworksService {
 
   private async networkDtos(
     networks: readonly InterconnectNetworkEntity[],
-    readOnly: boolean,
+    state: InterconnectCustomerState,
   ): Promise<InterconnectNetworkDto[]> {
     const ids = networks.map((network) => network.id);
     const [members, links] = await Promise.all([
@@ -1421,7 +1422,7 @@ export class InterconnectNetworksService {
           links,
           peeringCount: peerings.filter((peering) => peering.status === 'active' || peering.status === 'pending')
             .length,
-          readOnly,
+          ...state,
         }),
       );
     }

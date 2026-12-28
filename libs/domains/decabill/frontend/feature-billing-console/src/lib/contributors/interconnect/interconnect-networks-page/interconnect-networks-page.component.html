@@ -19,6 +19,13 @@
     <fpc-alert [flush]="true" variant="info" [message]="t.readOnly" data-testid="interconnect-networks-read-only" />
   } @else if (limitReached()) {
     <fpc-alert [flush]="true" variant="info" [message]="t.limitReached" data-testid="interconnect-networks-limit" />
+  } @else if (serviceRequired()) {
+    <fpc-alert
+      [flush]="true"
+      variant="info"
+      [message]="t.serviceRequired"
+      data-testid="interconnect-networks-service-required"
+    />
   }
 
   <fpc-data-table

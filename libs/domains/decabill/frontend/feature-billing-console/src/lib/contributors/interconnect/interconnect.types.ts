@@ -47,7 +47,10 @@ export interface InterconnectNetwork {
   linkCount: number;
   linksUp: number;
   peeringCount: number;
+  /** Nothing can be changed by the customer. */
   readOnly: boolean;
+  /** No service of the customer has Interconnect yet: only the network itself can be changed. */
+  serviceRequired?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -57,6 +60,7 @@ export interface InterconnectNetworkList {
   items: InterconnectNetwork[];
   total: number;
   readOnly?: boolean;
+  serviceRequired?: boolean;
   limits?: InterconnectLimits;
 }
 
