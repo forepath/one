@@ -14,7 +14,7 @@ Standarddiagramme eines Services (CPU, Netzwerk, Datenträger, Add-on-Werte) im 
 
 Jede Quelle erscheint als eigene Gruppe mit Titel. Eine Quelle, die fehlschlägt oder zu lange braucht, wird als nicht verfügbar gemeldet; die anderen Quellen werden trotzdem angezeigt. Kunden sehen eine allgemeine Meldung, Admins den Fehler. Eine Quelle ohne bisherige Messwerte zeigt ihre Diagramme leer über den gewählten Zeitraum, damit erkennbar ist, welche Werte gemeldet werden.
 
-Die Zeitraumauswahl bietet **1 Stunde**, **24 Stunden**, **7 Tage** und **30 Tage** (Standard 24 Stunden). Dieselbe Auswahl steht über dem Bereich **Monitoring** eines Containers im Container Manager.
+Die Zeitraumauswahl bietet **1 Stunde**, **24 Stunden**, **7 Tage** und **30 Tage** (Standard 24 Stunden). Dieselbe Auswahl steht über dem Bereich **Monitoring** eines Containers im Add-on Container.
 
 ## API
 
@@ -38,7 +38,7 @@ Die Antwort enthält `sources`, jeweils mit `sourceType` (`provider` | `addon`),
 }
 ```
 
-- `unit`: `percent`, `bytes`, `bytes_per_second`, `ops_per_second`, `packets_per_second`, `count` oder `load`
+- `unit`: `percent`, `bytes`, `bytes_per_second`, `ops_per_second`, `packets_per_second`, `count`, `load` oder `seconds`
 - `points`: `[Epoch-Millisekunden, Wert]`
 - Decabill bereinigt jede Quelle: höchstens 12 Diagramme pro Quelle und 8 Reihen pro Diagramm, Schlüssel `[a-z0-9._-]`, nur endliche Werte, Punkte auf das angefragte Zeitfenster begrenzt und auf höchstens 360 ausgedünnt
 
@@ -77,7 +77,7 @@ getServerMetrics?(serverId: string, query: MetricQuery, credentials?: ProviderCr
 
 ### Modul-Add-ons
 
-Ein `BillingAddonModule` kann `getMetrics(ctx, query)` implementieren; `ctx` ist der Lifecycle-Kontext plus `subscriptionItemId`. Der Container Manager nutzt ihn nicht: seine Diagramme pro Container bleiben im Tab Container Manager.
+Ein `BillingAddonModule` kann `getMetrics(ctx, query)` implementieren; `ctx` ist der Lifecycle-Kontext plus `subscriptionItemId`. Das Add-on Container nutzt ihn nicht: seine Diagramme pro Container bleiben im Tab Container.
 
 ### Skript-Add-ons
 
@@ -117,5 +117,5 @@ Beide stehen unter **Administration → Einstellungen → Hintergrundjobs**.
 
 - **[Service-Details](./service-details.md)** Tab Details und weitere Tabs
 - **[Addons](./addons.md)** Implementierungstypen und Skripte
-- **[Container Manager](./container-manager.md)** Verlauf der Container-Nutzung
+- **[Container](./container-manager.md)** Verlauf der Container-Nutzung
 - **[Dynamische Provider-Plugins](./dynamic-provider-plugins.md)** Provider- und Add-on-Module

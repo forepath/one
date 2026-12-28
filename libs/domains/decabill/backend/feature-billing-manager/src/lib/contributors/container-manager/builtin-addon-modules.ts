@@ -29,11 +29,11 @@ export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {})
   return [
     {
       key: CONTAINER_MANAGER_MODULE_KEY,
-      displayName: 'Container Manager',
+      displayName: 'Containers',
       // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
       integratedCatalogAddon: {
         key: CONTAINER_MANAGER_ADDON_KEY,
-        name: 'Container Manager',
+        name: 'Containers',
         description:
           'Docker host insights: compose projects, containers, images, volumes and networks with usage, logs and actions.',
         // Its Docker setup uses the host toolkit of the built-in provisioning (apt and dnf images).
@@ -43,7 +43,7 @@ export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {})
       serviceTabs: [
         {
           id: 'container-manager',
-          label: 'Container Manager',
+          label: 'Containers',
           order: 100,
         },
       ],

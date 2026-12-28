@@ -1644,7 +1644,7 @@ export class NetworkManagerService {
 
       if (!state.toolingInstalled) {
         throw new ConflictException({
-          message: 'The Network Manager tooling is not installed',
+          message: 'The network tooling is not installed',
           code: NETWORK_TOOLING_MISSING_CODE,
         });
       }
@@ -2238,7 +2238,7 @@ export class NetworkManagerService {
     await this.auditLog.log({
       process: `network_manager.${action.resourceType}.${action.action}`,
       level: action.status === 'failed' ? 'warn' : 'info',
-      message: `Network Manager: ${action.action} ${action.resourceType} ${action.resourceId}`,
+      message: `Network: ${action.action} ${action.resourceType} ${action.resourceId}`,
       userId: target.ownerUserId,
       correlationId: `network-manager:${target.item.id}`,
       context: { ...event, actorUserId: options.actorUserId ?? options.userId ?? null, asAdmin: !!options.asAdmin },
@@ -2284,7 +2284,7 @@ export class NetworkManagerService {
     }
 
     if (!this.addonModuleRegistry.has(NETWORK_MANAGER_MODULE_KEY)) {
-      throw new BadRequestException('Network Manager module is not registered');
+      throw new BadRequestException('Network module is not registered');
     }
 
     const activeAddons = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscriptionId);
@@ -2296,7 +2296,7 @@ export class NetworkManagerService {
     );
 
     if (!moduleRow) {
-      throw new NotFoundException('Network Manager is not enabled for this service');
+      throw new NotFoundException('The Network add-on is not enabled for this service');
     }
 
     const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);

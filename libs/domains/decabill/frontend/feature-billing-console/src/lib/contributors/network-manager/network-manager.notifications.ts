@@ -41,5 +41,5 @@ export function networkManagerNotificationPresenters(
 }
 
 export function networkManagerNotificationSources(): Record<string, string> {
-  return { 'network-manager': $localize`:@@decabillNotifications-sourceNetworkManager:Network Manager` };
+  return { 'network-manager': $localize`:@@decabillNotifications-sourceNetworkManager:Network` };
 }

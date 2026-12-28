@@ -13,6 +13,7 @@ flowchart TB
   Vies(["EU VIES<br/>VAT id validation"])
   GitHubReleases(["GitHub Releases<br/>update checks"])
   TemplateRepos(["Application template repositories<br/>Git over SSH or https, Ed25519-signed index"])
+  BackupTargets(["Backup storage of the customers<br/>S3, SFTP, FTPS, FTP, WebDAV (restic sets, encrypted on the server)"])
   S3(["S3-compatible storage<br/>AWS, R2, B2, Ceph, MinIO"])
   Datev(["DATEV<br/>EXTF CSV + document ZIP import"])
   Registry(["ghcr.io/forepath<br/>decabill-billing-api, decabill-billing-console-server,<br/>decabill-docs-server, Agenstra + Spirde images"])
@@ -52,7 +53,7 @@ flowchart TB
     Search["Search<br/>OpenSearch indexes, SQL ILIKE fallback"]
     Notify["Notifications + updates<br/>email templates, webhooks, release checks,<br/>in-app relay (rules, add-on notice sink, staff preference),<br/>stored history per user (30 days, read state, /in-app-notifications)"]
     Contributors["Contributor host<br/>provider, addon, integrated stack and cloud-init module registries;<br/>dynamic plugins via DYNAMIC_* env, contributor jobs + migrations"]
-    BuiltIn["First-party contributors<br/>providers: Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS,<br/>Azure, dataforest (OS image catalogs);<br/>integrated stacks (self-contained, kept as integrated scripts):<br/>Agenstra controller, Agenstra manager, Decabill billing;<br/>addons: Container Manager, DNS Manager, Antivirus, Update Manager,<br/>Network Manager, Interconnect, Application Store"]
+    BuiltIn["First-party contributors<br/>providers: Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS,<br/>Azure, dataforest (OS image catalogs);<br/>integrated stacks (self-contained, kept as integrated scripts):<br/>Agenstra controller, Agenstra manager, Decabill billing;<br/>addons: Containers, DNS, Antivirus, Updates,<br/>Network, Interconnect, Application Store, Backups"]
     Ssh["SSH executor<br/>docker compose pull / update, container stats + logs"]
     Queue["BullMQ queue billing (coordinator + unit jobs)<br/>subscription billing, provisioning, item update, config change,<br/>expiration, instant cancel, withdrawal, renewal reminder,<br/>invoice overdue, auto-payment, open-position invoice, bill now,<br/>backorder retry, server deletion retry, meter + contributor collect, price recalc<br/>(plans with it on: price variants per provider, region + server type),<br/>plan price migrate, offer expiration + fulfillment,<br/>VAT id validation, DATEV export, search reindex"]
     BPg[("Postgres<br/>tenants, users, catalog, plan price variants, subscriptions + items, invoices,<br/>open positions, payments, offers, projects, suppliers,<br/>usage records, container stats, DATEV, audit log")]
@@ -109,6 +110,7 @@ flowchart TB
     CloudInit["cloud-init user data<br/>Docker, Let's Encrypt, stack compose,<br/>appended addon scripts"]
     Stack["Workload<br/>integrated stack (Agenstra controller / manager, Decabill billing)<br/>or custom cloud-init config (image, compose or user-data template)"]
     StoreApps["Application Store installations<br/>owned compose projects /opt/compose/as-*,<br/>shared Traefik ingress (80 / 443, Let's Encrypt)"]
+    BackupRuns["Backups add-on<br/>restic + rclone, detached runs,<br/>live database exports, restore"]
     DockerHost[("Docker host<br/>containers, networks, stats")]
   end
 
@@ -117,5 +119,7 @@ flowchart TB
   CloudInit --> Stack
   Stack --> DockerHost
   StoreApps --> DockerHost
+  BackupRuns --> DockerHost
+  BackupRuns -->|"encrypted backups + restore"| BackupTargets
   Ssh -->|"SSH (per-item key)"| DockerHost
   Registry -.images.-> Manager & Console & Docs & Stack

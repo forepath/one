@@ -6,7 +6,7 @@ First-party Decabill add-on module that connects a customer's servers (and exter
 
 Interconnect is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/interconnect`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, navigation entries, required modules, readiness, jobs, settings, `getServiceSummary`, `getMetrics`). All host changes go through the internal API of the [Network Manager](./network-manager.md#internal-module-api).
+- **Backend** (`contributors/interconnect`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, navigation entries, required modules, readiness, jobs, settings, `getServiceSummary`, `getMetrics`). All host changes go through the internal API of the [Network add-on](./network-manager.md#internal-module-api).
 - **Console** (`contributors/interconnect`): the Interconnect contributor UI module with the service tab, the customer and admin **Networks** pages (registered as `pages` for the navigation entry `networks`), its NgRx store, HTTP service, browser key helpers, types and the labels of its settings.
 
 ## Overview
@@ -19,11 +19,11 @@ Interconnect is a **self-contained first-party contributor**:
 | Required module  | `network-manager` (`requiredModules`): selected, provisioned before and torn down after Interconnect; cannot be removed while Interconnect stays          |
 | Service tab      | `id: interconnect`, label `Interconnect`, `order: 150`                                                                                                    |
 | Navigation       | Entry `networks` (icon `diagram-3`, `order: 100`) in the customer area (`/addons/networks`) and in the admin area (`/administration/extensions/networks`) |
-| Provisioning     | Non-blocking: activation registers the service and joins in the background once the Network Manager is ready                                              |
+| Provisioning     | Non-blocking: activation registers the service and joins in the background once the Network add-on is ready                                               |
 | Operating system | Ubuntu 22.04 and later, Debian 12 and later, Rocky Linux, AlmaLinux and CentOS Stream 9 and later                                                         |
 | Pricing          | Registered with price `0`; configurable by the admin like any other add-on (billed per service, networks are free)                                        |
 
-Interconnect is an **integrated add-on**, like the Network Manager: Decabill keeps its catalog add-on in every tenant (always active, not deletable; key, implementation type and module key are fixed). Admins attach it to plans like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)). Because of `requiredModules`, the Network Manager is a locked dependency child: ordering Interconnect also orders the Network Manager, removing Interconnect leaves the Network Manager in place, and removing the Network Manager while Interconnect stays is refused with `CONFIG_CHANGE_ADDON_REQUIRED` (see [Addons: Module dependencies and runtime guards](./addons.md#module-dependencies-and-runtime-guards)).
+Interconnect is an **integrated add-on**, like the Network add-on: Decabill keeps its catalog add-on in every tenant (always active, not deletable; key, implementation type and module key are fixed). Admins attach it to plans like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)). Because of `requiredModules`, the Network add-on is a locked dependency child: ordering Interconnect also orders the Network add-on, removing Interconnect leaves the Network add-on in place, and removing the Network add-on while Interconnect stays is refused with `CONFIG_CHANGE_ADDON_REQUIRED` (see [Addons: Module dependencies and runtime guards](./addons.md#module-dependencies-and-runtime-guards)).
 
 ### Configuration of the catalog add-on
 
@@ -78,7 +78,7 @@ A **network** belongs to one customer and has a name (unique per customer), an I
 | `hub`     | Transit server: spokes link only to hubs, hubs forward between them                                                        |
 | `gateway` | Transit server that may additionally announce subnets behind it, peer with other networks and talk BGP to external routers |
 
-Member status: `waiting` (the Network Manager is not ready yet), `joining` (the Interconnect tooling installs), `active`, `failed`, `leaving`, `unreachable` (the service is suspended or cannot be reached). A separate sync status (`in_sync`, `pending`, `failed`) shows whether the server carries the latest state.
+Member status: `waiting` (the Network add-on is not ready yet), `joining` (the Interconnect tooling installs), `active`, `failed`, `leaving`, `unreachable` (the service is suspended or cannot be reached). A separate sync status (`in_sync`, `pending`, `failed`) shows whether the server carries the latest state.
 
 ### Topology
 
@@ -111,7 +111,7 @@ Servers on Vultr, Akamai (Linode), AWS, Azure and dataforest are always connecte
 
 ### Private underlay
 
-Interconnect needs no setup at the provider and calls no provider API. The Network Manager's detection lists the private networks a server is attached to (RFC 1918, 100.64.0.0/10 and IPv6 ULA addresses on interfaces other than the primary one, plus the provider's private IP). When both ends of a link have an address in the same private network that the provider confirms (the private IP the provider reports for each server, e.g. a Hetzner private network or a DigitalOcean VPC), the link uses those addresses automatically (preferred), else the public addresses (IPv4 when both have one, else IPv6). Other private networks the detection finds (local VLANs, bonds, customer-made networks) are never chosen automatically, because a shared subnet alone does not prove that the servers reach each other; they can be selected per link end (see below). The underlay can be pinned per link (`underlay: private` is refused when the two servers share no private network; `null` returns to automatic).
+Interconnect needs no setup at the provider and calls no provider API. The Network add-on's detection lists the private networks a server is attached to (RFC 1918, 100.64.0.0/10 and IPv6 ULA addresses on interfaces other than the primary one, plus the provider's private IP). When both ends of a link have an address in the same private network that the provider confirms (the private IP the provider reports for each server, e.g. a Hetzner private network or a DigitalOcean VPC), the link uses those addresses automatically (preferred), else the public addresses (IPv4 when both have one, else IPv6). Other private networks the detection finds (local VLANs, bonds, customer-made networks) are never chosen automatically, because a shared subnet alone does not prove that the servers reach each other; they can be selected per link end (see below). The underlay can be pinned per link (`underlay: private` is refused when the two servers share no private network; `null` returns to automatic).
 
 **Endpoint per link end:** the underlay address of each server end can be selected per link (console: **Edit link**, field **Endpoint** per end; API: `endpointA` / `endpointB`, `null` or an empty string returns to automatic). The selectable addresses come from the cached host state (`GET …/links/{linkId}/endpoint-candidates`, no host call): the public IPv4 / IPv6 address of the server (Interconnect summary, else the provider's public IP) and its addresses in detected private networks, each with family, interface and network. A selected endpoint overrides the underlay pin; the underlay (`private` / `public`) follows from the addresses. When only one end is selected, the other end picks its address in the same private network (private address) or its public address of the same family. Only addresses detected on that server are accepted (`400`, `INTERCONNECT_ENDPOINT_INVALID`, also for external devices, which use their own endpoint); ends that cannot reach each other (different families, no address of the other end in the same private network) are refused (`409`, `INTERCONNECT_ENDPOINT_UNREACHABLE`). On a peering link the managing side selects its own end only. A changed endpoint rebuilds the link (new pre-shared key generation) and reconciles both servers. When a selected address is no longer detected, the link falls back to the automatic choice and the network detail carries the warning `INTERCONNECT_ENDPOINT_PIN_STALE` (`linkId`, `address`) until the selection is changed or the address is back. Links with a selected endpoint show a pin icon in the links table.
 
@@ -131,19 +131,19 @@ The mesh traffic policy lives in its own nftables table `inet decabill_ic` (file
 
 Forwarded traffic (hubs, gateways, peering gateways) follows the same rules, also traffic that enters the mesh from another interface of the server (for example an announced LAN), so the default policy `deny` applies in both directions; servers that do not forward for a network drop forwarded traffic of it. `PUT …/policy` replaces the whole ordered list.
 
-### Network Manager integration
+### Network integration
 
-Interconnect never touches the firewall or the network configuration of the server itself. Every host change is one owned change through `NetworkManagerModuleApi.applyOwnedChange` (owner module `interconnect`, reference = link or member id), so it shares the per-service lock, the host lock `/run/decabill-network-change.lock`, commit-confirm with the automatic rollback and the Network Manager change history (kinds `interconnect.*`). The Network Manager owns for Interconnect:
+Interconnect never touches the firewall or the network configuration of the server itself. Every host change is one owned change through `NetworkManagerModuleApi.applyOwnedChange` (owner module `interconnect`, reference = link or member id), so it shares the per-service lock, the host lock `/run/decabill-network-change.lock`, commit-confirm with the automatic rollback and the Network change history (kinds `interconnect.*`). The Network add-on owns for Interconnect:
 
 - input openings for the UDP port of each WireGuard and VXLAN link (source: the peer's underlay address) and for GRE (protocol `gre`) of GRE and gretap links,
 - accepting traffic on `dic-*` interfaces (exact interface names on firewalld, which has no wildcards),
 - forward rules and IPv4 / IPv6 forwarding on hubs, gateways and peering gateways.
 
-These rows appear in the Network Manager tab with a lock and **Managed by Interconnect** and cannot be removed there (see [Network Manager: Rows managed by other add-ons](./network-manager.md#rows-managed-by-other-add-ons)); `dic-*` interfaces are marked the same way. On Docker hosts (Docker's `FORWARD` policy drops routed traffic) the apply program accepts `dic-+` traffic in the `DOCKER-USER` chain and removes these rules again when the server has no links.
+These rows appear in the Network tab with a lock and **Managed by Interconnect** and cannot be removed there (see [Network: Rows managed by other add-ons](./network-manager.md#rows-managed-by-other-add-ons)); `dic-*` interfaces are marked the same way. On Docker hosts (Docker's `FORWARD` policy drops routed traffic) the apply program accepts `dic-+` traffic in the `DOCKER-USER` chain and removes these rules again when the server has no links.
 
 ### Readiness and joining
 
-Activation is **non-blocking**: the Network Manager install can take up to 20 minutes, longer than a config-change job may run. Provisioning registers the service at once (the add-on row becomes active) and waits in the background for the generic readiness of the Network Manager (polling every 20 seconds for up to 30 minutes); members show **Waiting for Network Manager** meanwhile. Once it is ready, the Interconnect tooling installs and the server joins its networks. The reconcile job catches up when the API restarted in between or the wait timed out. A failed Network Manager install keeps the members `waiting` with an error; **Retry** in the tab starts over.
+Activation is **non-blocking**: the Network install can take up to 20 minutes, longer than a config-change job may run. Provisioning registers the service at once (the add-on row becomes active) and waits in the background for the generic readiness of the Network add-on (polling every 20 seconds for up to 30 minutes); members show **Waiting for the Network add-on** meanwhile. Once it is ready, the Interconnect tooling installs and the server joins its networks. The reconcile job catches up when the API restarted in between or the wait timed out. A failed Network install keeps the members `waiting` with an error; **Retry** in the tab starts over.
 
 Every API change triggers an immediate reconciliation of the affected servers (debounced, bounded by `BILLING_INTERCONNECT_COLLECT_CONCURRENCY`); the reconcile job compares the desired state of every server (computed from the database) with the server and applies only differences. An unchanged state causes no host change.
 
@@ -192,8 +192,8 @@ Links of a suspended service stay up. Customer changes that touch a suspended se
 
 ### Removal
 
-- **Deactivation** (the add-on leaves a running service): the server leaves every network (its peers are reconciled, its peerings revoked) and one Network Manager change removes all `dic-*` links, the `decabill_ic` table, the FRR configuration Decabill wrote and the owned Network Manager rows. The tooling stays unless `INTERCONNECT_UNINSTALL_ON_DEACTIVATION` is set; then it is removed in the background (links, table, Decabill FRR configuration, `DOCKER-USER` rules, unit, apply program, the state directory with the host key, and the packages Decabill installed: `wireguard-tools`, FRR only while its configuration is Decabill's). There is no uninstall button or API.
-- **Subscription teardown:** the peers are reconciled and only the database rows are deleted (the server is deleted right after). Teardown runs before the Network Manager's (dependents first).
+- **Deactivation** (the add-on leaves a running service): the server leaves every network (its peers are reconciled, its peerings revoked) and one Network change removes all `dic-*` links, the `decabill_ic` table, the FRR configuration Decabill wrote and the owned Network rows. The tooling stays unless `INTERCONNECT_UNINSTALL_ON_DEACTIVATION` is set; then it is removed in the background (links, table, Decabill FRR configuration, `DOCKER-USER` rules, unit, apply program, the state directory with the host key, and the packages Decabill installed: `wireguard-tools`, FRR only while its configuration is Decabill's). There is no uninstall button or API.
+- **Subscription teardown:** the peers are reconciled and only the database rows are deleted (the server is deleted right after). Teardown runs before the Network add-on's (dependents first).
 
 ### Billing
 
@@ -205,7 +205,7 @@ Interconnect is billed like any other add-on, per service (one subscription add-
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Networks** (customer) | List of the customer's networks (name, range, mode, members, links up / total, peerings); network detail with Members, Links, Subnets, Policy, Routing, Peerings and History. Read-only access hides changes |
 | **Networks** (admin)    | Networks of every customer (owner, search, paging); the same detail, always writable                                                                                                                         |
-| **Interconnect** tab    | Per service: tooling, Network Manager readiness, public key, WireGuard and FRR availability, memberships, links with health, sync status, warnings; refresh and retry                                        |
+| **Interconnect** tab    | Per service: tooling, Network readiness, public key, WireGuard and FRR availability, memberships, links with health, sync status, warnings; refresh and retry                                                |
 
 The customer entry is shown when the user has a pending or active Interconnect add-on on one of their services, the admin entry to admins and managers (see [Addons: Navigation entries](./addons.md#navigation-entries)).
 
@@ -336,7 +336,7 @@ With a connected [node agent](./node-agent.md) every command runs through the ag
 - Peering prefixes are private address space only; extensions of an accepted peering need the other side's confirmation; every server filters imported prefixes against its underlay and its own networks; the peering link is managed by the inviting side only
 - Reading the service overview never starts a tooling install (side-effect-free readiness check)
 - Every change writes an audit entry `interconnect.<resource>.<action>` and publishes `addon.action_performed`; webhooks and history carry ids only
-- The Network Manager protections apply: rules that would block SSH or the node agent are refused and every host change rolls back automatically unless Decabill reaches the server again
+- The Network protections apply: rules that would block SSH or the node agent are refused and every host change rolls back automatically unless Decabill reaches the server again
 
 See also [Accepted risks: DR-010](../security/accepted-risks.md#dr-010-interconnect-private-networks-and-peering).
 
@@ -351,7 +351,7 @@ See also [Accepted risks: DR-010](../security/accepted-risks.md#dr-010-interconn
 
 ## Related
 
-- [Network Manager](./network-manager.md)
+- [Network](./network-manager.md)
 - [Addons](./addons.md)
 - [Service details](./service-details.md)
 - [Service metrics](./service-metrics.md)

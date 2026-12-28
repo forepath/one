@@ -1,10 +1,10 @@
-<!-- nav: Network Manager -->
+<!-- nav: Netzwerk -->
 
-# Network Manager
+# Netzwerk
 
 Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-details.md) Firewall, Schnittstellen, Adressen, Routen, Weiterleitung und NAT des Servers eines Service verwaltet. Jede Änderung wird mit **automatischer Rücknahme** angewendet: Erreicht Decabill den Server danach nicht wieder, stellt der Server den vorherigen Zustand selbst wieder her.
 
-Network Manager ist ein **in sich geschlossener eigener Contributor**:
+Das Add-on Netzwerk ist ein **in sich geschlossener eigener Contributor**:
 
 - **Backend** (`contributors/network-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Einstellungen, `getServiceSummary`).
 - **Konsole** (`contributors/network-manager`): das Modul `networkManagerContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
@@ -16,12 +16,12 @@ Network Manager ist ein **in sich geschlossener eigener Contributor**:
 | Katalogschlüssel | `network-manager`                                                                                             |
 | Modulschlüssel   | `network-manager`                                                                                             |
 | Typ              | `module` (eigener Contributor)                                                                                |
-| Service-Tab      | `id: network-manager`, Bezeichnung `Network Manager`, `order: 140`                                            |
+| Service-Tab      | `id: network-manager`, Bezeichnung `Netzwerk`, `order: 140`                                                   |
 | Bereitstellung   | Die Aktivierung installiert die Werkzeuge im Hintergrund; die Deaktivierung lässt Firewall, Regeln und Routen |
 | Betriebssystem   | Ubuntu ab 22.04, Debian ab 12, Rocky Linux, AlmaLinux und CentOS Stream ab 9                                  |
 | Preise           | Mit Preis `0` angelegt; vom Admin wie jedes andere Add-on konfigurierbar                                      |
 
-Network Manager ist wie der [Container Manager](./container-manager.md) und der [DNS Manager](./dns-manager.md) ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (immer aktiv, nicht löschbar; Schlüssel, Implementierungstyp und Modulschlüssel sind fest). Admins hängen es wie jedes andere Add-on an Tarife (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)).
+Das Add-on Netzwerk ist wie das Add-on [Container](./container-manager.md) und das Add-on [DNS](./dns-manager.md) ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (immer aktiv, nicht löschbar; Schlüssel, Implementierungstyp und Modulschlüssel sind fest). Admins hängen es wie jedes andere Add-on an Tarife (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)).
 
 ### Konfiguration des Katalog-Add-ons
 
@@ -81,7 +81,7 @@ Diese Änderungen berühren die Erreichbarkeit nicht und laufen daher ohne Rück
 
 ### Von anderen Add-ons verwaltete Einträge
 
-Andere Add-ons (zum Beispiel [Interconnect](./interconnect.md)) ändern Firewall und Netzwerkkonfiguration über den Network Manager. Ihre Regeln und Einträge gehören dem Add-on: Sie erscheinen mit Schloss und dem Namen des Add-ons (**Verwaltet von Interconnect**), haben keine Aktionen und lassen sich weder im Tab noch über die API entfernen (`400 Managed by <Add-on>`). Das Add-on entfernt sie selbst, sobald sie nicht mehr gebraucht werden. Eine Weiterleitung, die ein Add-on braucht, lässt sich nicht ausschalten, und Schnittstellen, die es angelegt hat (Interconnect-Verbindungen `dic-*`), tragen seinen Namen und bieten keine Aktionen (Hoch- oder Herunterfahren, Adressen hinzufügen).
+Andere Add-ons (zum Beispiel [Interconnect](./interconnect.md)) ändern Firewall und Netzwerkkonfiguration über das Add-on Netzwerk. Ihre Regeln und Einträge gehören dem Add-on: Sie erscheinen mit Schloss und dem Namen des Add-ons (**Verwaltet von Interconnect**), haben keine Aktionen und lassen sich weder im Tab noch über die API entfernen (`400 Managed by <Add-on>`). Das Add-on entfernt sie selbst, sobald sie nicht mehr gebraucht werden. Eine Weiterleitung, die ein Add-on braucht, lässt sich nicht ausschalten, und Schnittstellen, die es angelegt hat (Interconnect-Verbindungen `dic-*`), tragen seinen Namen und bieten keine Aktionen (Hoch- oder Herunterfahren, Adressen hinzufügen).
 
 Eigene Regeln eines Add-ons können mehr als Kundenregeln: die Forward-Kette (über den Server weitergeleiteter Verkehr), eine ausgehende Schnittstelle und Platzhalter für Schnittstellen (`dic-*`). Je Firewall:
 
@@ -98,7 +98,7 @@ Die Gruppe **Schnittstellen** beginnt mit **Bonds und VLANs**: alle Bonds und VL
 | Herkunft | Bedeutung                                                                                                                                                                                                    |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | System   | Vom Anbieter, vom Betriebssystem oder einem anderen Werkzeug eingerichtet (z. B. ein vorkonfigurierter Bond mit der primären Schnittstelle). Nur lesend aufgeführt: kann weder geändert noch entfernt werden |
-| Decabill | Über den Network Manager angelegt (ein Eintrag in `network.conf`): Bearbeiten und Entfernen über das Zeilenmenü                                                                                              |
+| Decabill | Über das Add-on Netzwerk angelegt (ein Eintrag in `network.conf`): Bearbeiten und Entfernen über das Zeilenmenü                                                                                              |
 
 Schnittstellen anderer Add-ons (z. B. Interconnect-Links `dic-*`) behalten ihren Besitzer. Die Schnittstellenansicht zeigt den Typ (physisch, Bond, VLAN, Bridge, Dummy, WireGuard, VXLAN, GRETAP, ...), die Herkunft und den Bond, zu dem eine Schnittstelle gehört. Adressen kommen auf Bonds und VLANs wie auf jede andere Schnittstelle (nicht auf Bond-Mitglieder).
 
@@ -206,14 +206,14 @@ Andere Add-on-Module ändern Firewall und `network.conf` nie selbst. Sie importi
 | `readiness(subscriptionId, itemId)`     | `ready`, sobald die Werkzeuge installiert sind, `pending` während der Installation (eine verlorene Installation wird neu gestartet), `failed` nach einer fehlgeschlagenen Installation. Zugleich der generische `readiness`-Hook des Moduls: Abhängige Module (`requiredModules`) warten darauf, ohne zu blockieren |
 | `peekReadiness(subscriptionId, itemId)` | Wie `readiness`, aber ohne Nebenwirkungen für Lesepfade (GET-Endpunkte): keine Live-Erkennung und nie ein Installationsstart; unbekannter Zustand ist `pending`                                                                                                                                                     |
 | `ensureTooling(target)`                 | Startet die Installation, wenn die Werkzeuge fehlen und keine läuft (Wiederholung nach `failed`)                                                                                                                                                                                                                    |
-| `applyOwnedChange(target, owner, plan)` | Fügt Regeln und Einträge im Besitz von `owner.module` hinzu (Referenz je Eintrag, sonst `owner.ref`), entfernt die Einträge des Moduls zu den angegebenen Referenzen, schreibt die Dateien des Moduls (unter `/etc/decabill` oder `/etc/frr`, nie Dateien des Network Managers) und führt seine Befehle aus         |
+| `applyOwnedChange(target, owner, plan)` | Fügt Regeln und Einträge im Besitz von `owner.module` hinzu (Referenz je Eintrag, sonst `owner.ref`), entfernt die Einträge des Moduls zu den angegebenen Referenzen, schreibt die Dateien des Moduls (unter `/etc/decabill` oder `/etc/frr`, nie Dateien des Add-ons Netzwerk) und führt seine Befehle aus         |
 | `removeOwned(target, module, ref?)`     | Entfernt die Einträge des Moduls (alle oder eine Referenz) über dieselbe Pipeline (Deaktivierung)                                                                                                                                                                                                                   |
 | `deleteOwnedRows(target, module)`       | Entfernt die Einträge nur aus der Datenbank (Abo-Ende: der Server wird direkt danach gelöscht)                                                                                                                                                                                                                      |
 | `listOwned(target, module)`             | Die Einträge des Moduls auf einem Service                                                                                                                                                                                                                                                                           |
 | `detect(target)`                        | Lesender Zustand des Servers: Schnittstellen, Adressen, Routen, Firewall, Weiterleitung sowie `privateNetworks`                                                                                                                                                                                                     |
 | `bindableAddresses(target)`             | Adressen, an die Dienste binden können: globale Adressen der eigenen Schnittstellen des Servers (ohne Loopback, Link-Local und Container-Bridges) mit Schnittstelle, Art, `private` und `primary`                                                                                                                   |
 
-Eine solche Änderung durchläuft dieselbe Pipeline wie eine Kundenänderung: Sperre je Service, Sperre auf dem Server, Commit-Confirm mit automatischer Rücknahme (das `apply` des Moduls läuft nach den Befehlen des Network Managers, sein `rollback` davor), Änderungsverlauf (mit der Art des Moduls, z. B. `interconnect.member.join`), Audit-Eintrag `network_manager.owned_change.apply` / `.remove` und die üblichen Webhooks. Sie überspringt die Prüfungen auf Eigentum, Kundenzugriff und Sperrung (das aufrufende Modul berechtigt seine Nutzer selbst), der Service muss aber aktiv, der Network Manager aktiv und seine Werkzeuge installiert sein; Regeln, die SSH oder den Node-Agenten sperren würden, werden abgelehnt, und bereits vorhandene Einträge machen die Änderung wirkungslos. Schnittstellen eines Moduls werden über ein Namenspräfix markiert (`registerNetworkInterfaceOwner('dic-', 'interconnect', 'Interconnect')`) und bei der Erkennung privater Netze ausgelassen.
+Eine solche Änderung durchläuft dieselbe Pipeline wie eine Kundenänderung: Sperre je Service, Sperre auf dem Server, Commit-Confirm mit automatischer Rücknahme (das `apply` des Moduls läuft nach den Befehlen des Add-ons Netzwerk, sein `rollback` davor), Änderungsverlauf (mit der Art des Moduls, z. B. `interconnect.member.join`), Audit-Eintrag `network_manager.owned_change.apply` / `.remove` und die üblichen Webhooks. Sie überspringt die Prüfungen auf Eigentum, Kundenzugriff und Sperrung (das aufrufende Modul berechtigt seine Nutzer selbst), der Service muss aber aktiv, das Add-on Netzwerk aktiv und seine Werkzeuge installiert sein; Regeln, die SSH oder den Node-Agenten sperren würden, werden abgelehnt, und bereits vorhandene Einträge machen die Änderung wirkungslos. Schnittstellen eines Moduls werden über ein Namenspräfix markiert (`registerNetworkInterfaceOwner('dic-', 'interconnect', 'Interconnect')`) und bei der Erkennung privater Netze ausgelassen.
 
 `privateNetworks` listet die privaten Subnetze, an denen der Server hängt (Adressen aus RFC 1918, 100.64.0.0/10 und IPv6-ULA auf anderen als der primären Schnittstelle, ohne Container-, Bridge-, Tunnel- und Modul-Schnittstellen): Das Subnetz stammt aus der Route der Schnittstelle, die die Adresse abdeckt (Hetzner setzt eine /32 auf die Schnittstelle und leitet das Netz über ein Gateway), weitere private Routen der Schnittstelle erscheinen mit `source: route`, und die private IP des Providers (`serverInfoSnapshot.privateIp`) ist mit `providerMatch` markiert. Es wird keine Provider-API aufgerufen.
 
@@ -227,7 +227,7 @@ Der Contributor-Job `collect-network` aktualisiert die Zusammenfassung, vermerkt
 | `BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY`   | `3`      | Parallel abgefragte Server                                                                                            |
 | `BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS` | `90`     | Aufbewahrung des Änderungsverlaufs in Tagen (der ganze Mandant, auch Services ohne Add-on; offene Änderungen bleiben) |
 
-Die Einstellungen stehen unter **Administration → Einstellungen → Add-ons → Network Manager**.
+Die Einstellungen stehen unter **Administration → Einstellungen → Add-ons → Netzwerk**.
 
 ## Node-Agent
 
@@ -258,5 +258,5 @@ Alle enthalten `subscriptionId` und `itemId`. Siehe [Webhooks](./webhooks.md).
 
 - [Add-ons](./addons.md)
 - [Servicedetails](./service-details.md)
-- [Container Manager](./container-manager.md)
+- [Container](./container-manager.md)
 - [Node-Agent](./node-agent.md)

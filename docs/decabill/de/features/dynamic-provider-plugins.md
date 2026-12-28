@@ -98,7 +98,7 @@ Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werd
 
 Die Angular-Oberfläche kann zur Laufzeit keine unbekannten Bundles laden (keine Module Federation). Contributor-Tabs, Seiten (`pages`), zusätzliche Routen, NgRx und Navigationseinträge werden **zur Build-Zeit** eingebunden (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in der Billing Console). Ein `DYNAMIC_FRONTEND_*` gibt es nicht.
 
-Siehe [Servicedetails](./service-details.md) und [Container Manager](./container-manager.md).
+Siehe [Servicedetails](./service-details.md) und [Container](./container-manager.md).
 
 Dispatcher (nicht ein eigener BullMQ-Jobname pro Plugin):
 
@@ -107,7 +107,7 @@ Dispatcher (nicht ein eigener BullMQ-Jobname pro Plugin):
 | `BILLING_CONTRIBUTOR_COLLECT_ENABLED`  | Standard `true`; mit `false` wird der Coordinator deaktiviert                                       |
 | `BILLING_CONTRIBUTOR_COLLECT_INTERVAL` | Takt des Coordinators in ms (Standard `30000`); jeder Job nutzt weiterhin sein eigenes `intervalMs` |
 
-Siehe [Servicedetails](./service-details.md) und [Container Manager](./container-manager.md).
+Siehe [Servicedetails](./service-details.md) und [Container](./container-manager.md).
 
 Gemeinsame Feineinstellungen:
 
@@ -229,7 +229,7 @@ DNS-Provider implementieren das Interface `DnsProvider` (exportiert aus `@forepa
 - Einträge: `listRecords(ref, filter?)`, `getRecord(ref, id)`, `createRecord(ref, input)`, `updateRecord(ref, id, input)`, `deleteRecord(ref, id)`; Namen sind absolut, in Kleinbuchstaben und ohne abschließenden Punkt, TTL `1` bedeutet automatisch
 - Werfen Sie `DnsProviderError` mit `retryable` (und dem HTTP-`status` des Providers, falls bekannt); Meldungen dürfen keine Zugangsdaten enthalten
 
-Decabill prüft Namen und beschränkt sie auf die Zone oder Subdomain, bevor der Provider aufgerufen wird; ein Provider darf trotzdem nie außerhalb der übergebenen Zonenreferenz handeln. Eingebaut: `cloudflare` über `CloudflareDnsProvider`. Siehe [DNS Manager](./dns-manager.md).
+Decabill prüft Namen und beschränkt sie auf die Zone oder Subdomain, bevor der Provider aufgerufen wird; ein Provider darf trotzdem nie außerhalb der übergebenen Zonenreferenz handeln. Eingebaut: `cloudflare` über `CloudflareDnsProvider`. Siehe [DNS](./dns-manager.md).
 
 ## Provider-Einstellungen
 
@@ -266,7 +266,7 @@ Neben `provision` / `teardown` kann ein Add-on-Modul (`BillingAddonModule`, `DYN
 | `readiness(ctx)`         | `ready`, `pending` oder `failed` für einen Service; abhängige Module warten im Hintergrund darauf (`AddonRuntimeGuardService.whenReady`). Siehe [Modulabhängigkeiten und Laufzeit-Guards](./addons.md#modulabhängigkeiten-und-laufzeit-guards)                                                                                      |
 | `navigationEntries`      | Eigene Bereiche in der Seitenleiste (`customer` oder `admin`) mit `id`, `area`, `label`, `icon`, `order` und optionalem `isVisible(ctx)`, je Benutzer aufgelöst über `GET /contributor/navigation`. Siehe [Navigationseinträge](./addons.md#navigationseinträge)                                                                    |
 
-Konsolen-Module (`ContributorUiModule`) bringen die Tab-Komponente, ihren NgRx-Store und die übersetzten Bezeichnungen ihrer Einstellungen (`settingLabels`) mit. Für `navigationEntries` registrieren sie `pages` je Eintrags-ID (`{ area, routes, label?, title? }`), eingehängt unter `/addons/<id>` (Kunde) oder `/administration/extensions/<id>` (Admin); siehe [Navigationseinträge](./addons.md#navigationseinträge). Der eigene Container Manager ist so aufgebaut (siehe [Container Manager](./container-manager.md)).
+Konsolen-Module (`ContributorUiModule`) bringen die Tab-Komponente, ihren NgRx-Store und die übersetzten Bezeichnungen ihrer Einstellungen (`settingLabels`) mit. Für `navigationEntries` registrieren sie `pages` je Eintrags-ID (`{ area, routes, label?, title? }`), eingehängt unter `/addons/<id>` (Kunde) oder `/administration/extensions/<id>` (Admin); siehe [Navigationseinträge](./addons.md#navigationseinträge). Der eigene Container ist so aufgebaut (siehe [Container](./container-manager.md)).
 
 ## Module für integrierte Stacks
 
@@ -362,7 +362,7 @@ Siehe [Docker-Bereitstellung](../deployment/docker-deployment.md).
 
 - **[Zahlungsabwicklung](./payment-processing.md)** Eingebauter Zahlungsanbieter Stripe
 - **[Postversand](./postal-delivery.md)** und **[Mahnwesen und Inkasso](./dunning.md)** Postdienstleister und Inkasso-Provider
-- **[DNS Manager](./dns-manager.md)** DNS-Zonen und der eingebaute Cloudflare-Provider
+- **[DNS](./dns-manager.md)** DNS-Zonen und der eingebaute Cloudflare-Provider
 - **[Servicetypen und Tarife](./service-types-and-plans.md)** Nutzung der Provider-Registry
 - **[Umgebungskonfiguration](../deployment/environment-configuration.md)** Referenz zu `DYNAMIC_*`
 - **[Backend Billing Manager](../applications/backend-billing-manager.md)** Compose und Umgebungsvariablen

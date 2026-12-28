@@ -4,7 +4,7 @@
 
 First-party Decabill add-on module that runs the open-source virus scanner [ClamAV](https://www.clamav.net/) on a service's server: signature database and its updates, on-demand and scheduled scans, findings and a quarantine, all in an **Antivirus** tab on the [service details](./service-details.md) page.
 
-Antivirus is a **self-contained first-party contributor**, like the [Container Manager](./container-manager.md):
+Antivirus is a **self-contained first-party contributor**, like the [Containers add-on](./container-manager.md):
 
 - **Backend** (`contributors/antivirus`): Nest module with its controllers, services, entities, repositories, settings, collect job and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, settings, `getServiceSummary`).
 - **Console** (`contributors/antivirus`): the `antivirusContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
@@ -123,7 +123,7 @@ The item detail carries `addonSummaries.antivirus` (`installed`, `signatureVersi
 
 ## Periodic collection
 
-The contributor job `collect-status` of the `antivirus` add-on module runs on the billing worker like the Container Manager's job:
+The contributor job `collect-status` of the `antivirus` add-on module runs on the billing worker like the Containers add-on's job:
 
 | Setting                                 | Default  | Meaning                                                                                |
 | --------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
@@ -158,6 +158,6 @@ Scan events carry `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `scanId`,
 ## Related
 
 - [Addons](./addons.md)
-- [Container Manager](./container-manager.md)
+- [Containers](./container-manager.md)
 - [Service details](./service-details.md)
 - [Node agent](./node-agent.md)

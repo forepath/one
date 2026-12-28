@@ -9,7 +9,7 @@ Automated cloud server provisioning via cloud-init when service plans include in
 When a [Subscription](./subscriptions.md) order includes a provisioning-enabled [Service Type](./service-types-and-plans.md), the billing manager:
 
 1. Checks provider availability
-2. Reserves a hostname in the tenant's service hostname zone (see [DNS Manager](./dns-manager.md#service-host-names))
+2. Reserves a hostname in the tenant's service hostname zone (see [DNS](./dns-manager.md#service-host-names))
 3. Creates a cloud server at the chosen provider from the operating system image resolved at order time
 4. Runs cloud-init to install Docker and deploy the bundled product stack
 5. Creates the DNS A record through the zone's DNS provider when a hostname zone (or the legacy configuration) exists
@@ -87,7 +87,7 @@ Differences from Hetzner and from DigitalOcean:
 - **Regional server types:** types and prices are read per region (`GET /service-types/providers/{id}/server-types?region=`).
 - **Prices:** AWS and Azure prices contain the server, the system disk and the public IPv4 address, but no traffic. Vultr, Akamai (Linode) and AWS list prices in USD, which are converted at the ECB rate; Azure prices are read in EUR. dataforest prices are net prices in EUR and contain the public IPv4 address, which dataforest bills separately.
 - **System disk (AWS, Azure):** `diskSizeGb` on the plan, default 32 GB.
-- **Firewall:** as with Hetzner, all inbound traffic is open at the provider and the host manages its own firewall with the [Network Manager](./network-manager.md). AWS and Azure need a security group: Decabill creates one per server that allows all inbound traffic, unless the plan names one (`securityGroupId`, or `networkSecurityGroupId` as full resource ID). `subnetId` selects a subnet on AWS; without it the default VPC is used. Subnets and groups belong to one region and account, so set them only on plans with a fixed region.
+- **Firewall:** as with Hetzner, all inbound traffic is open at the provider and the host manages its own firewall with the [Network add-on](./network-manager.md). AWS and Azure need a security group: Decabill creates one per server that allows all inbound traffic, unless the plan names one (`securityGroupId`, or `networkSecurityGroupId` as full resource ID). `subnetId` selects a subnet on AWS; without it the default VPC is used. Subnets and groups belong to one region and account, so set them only on plans with a fixed region.
 - **Resize:** Vultr and dataforest servers can only be upgraded.
 - **Stop:** dataforest servers are shut down first; the power is only cut when the system does not shut down within 45 seconds.
 - **Lost answers:** an order at dataforest is repeated with the same idempotency key, so a time-out never leads to a second server.
@@ -211,7 +211,7 @@ TLS uses Let's Encrypt via Certbot installed in cloud-init (pip/venv under `/opt
 - On success, Nginx switches to Let's Encrypt certificate paths
 - Automatic renewal in crontab with deploy hook to reload the Nginx container
 
-The A record is created in the tenant's **service hostname zone** (Administration → Providers → DNS) through that zone's DNS provider. The item stores the zone and the record ID, so teardown deletes the record from the zone it was created in. Without a hostname zone, the legacy settings `CLOUDFLARE_ZONE_ID` and `DNS_BASE_DOMAIN` still apply; at startup they are adopted once as a platform hostname zone for tenants without zones. Without either, no record is created (warning only) and the server is still provisioned. See [DNS Manager](./dns-manager.md).
+The A record is created in the tenant's **service hostname zone** (Administration → Providers → DNS) through that zone's DNS provider. The item stores the zone and the record ID, so teardown deletes the record from the zone it was created in. Without a hostname zone, the legacy settings `CLOUDFLARE_ZONE_ID` and `DNS_BASE_DOMAIN` still apply; at startup they are adopted once as a platform hostname zone for tenants without zones. Without either, no record is created (warning only) and the server is still provisioned. See [DNS](./dns-manager.md).
 
 Environment:
 
@@ -239,7 +239,7 @@ A webhook (`subscription.ssh_access_granted`) and customer email are sent on suc
 
 ### SSH host key pinning
 
-Platform SSH connections (provisioning login probe, item updates, addon scripts, Container Manager) verify the server's host key. The provider APIs do not expose host keys, so Decabill uses **trust on first use**: the first successful connection after provisioning pins the SHA-256 fingerprint (`SHA256:...`, stored encrypted in `ssh_host_key_fingerprint` of the subscription item) and every later connection must present the same key. A different key refuses the connection with a clear error and an error log (possible man-in-the-middle or a reused IP). Provisioning a new server for the item clears the pin. After a legitimate key change (rebuilt or restored server) an admin or manager resets the pin with `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key` (scope `subscriptions:admin`, audited); the next connection pins the new key. The guest power-off fallback of DigitalOcean (no subscription item context) does not verify host keys.
+Platform SSH connections (provisioning login probe, item updates, addon scripts, Containers) verify the server's host key. The provider APIs do not expose host keys, so Decabill uses **trust on first use**: the first successful connection after provisioning pins the SHA-256 fingerprint (`SHA256:...`, stored encrypted in `ssh_host_key_fingerprint` of the subscription item) and every later connection must present the same key. A different key refuses the connection with a clear error and an error log (possible man-in-the-middle or a reused IP). Provisioning a new server for the item clears the pin. After a legitimate key change (rebuilt or restored server) an admin or manager resets the pin with `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key` (scope `subscriptions:admin`, audited); the next connection pins the new key. The guest power-off fallback of DigitalOcean (no subscription item context) does not verify host keys.
 
 **Accepted risk [DR-001](../security/accepted-risks.md#dr-001-provisioning-ssh-cloud-init-templates):** Cloud-init may configure root SSH access and install root `authorized_keys` for first-boot automation. Compensating controls include network restrictions, key rotation, and bastion access. See [Security (Accepted risks)](../security/accepted-risks.md).
 
@@ -319,7 +319,7 @@ Provisioning itself is triggered internally by subscription and backorder servic
 
 - **[Subscriptions](./subscriptions.md)** Order flow
 - **[Backorders](./backorders.md)** Retry when capacity unavailable
-- **[DNS Manager](./dns-manager.md)** DNS zones, hostname zone and DNS providers
+- **[DNS](./dns-manager.md)** DNS zones, hostname zone and DNS providers
 - **[Service Types and Plans](./service-types-and-plans.md)** Provider schemas
 - **[Customer operating system selection](./customer-os-image-selection.md)** OS images per order
 - **[Dashboard and Server Control](./dashboard-and-server-control.md)** Power actions

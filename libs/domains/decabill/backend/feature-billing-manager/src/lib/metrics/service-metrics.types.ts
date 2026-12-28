@@ -12,6 +12,7 @@ export const METRIC_UNITS = [
   'packets_per_second',
   'count',
   'load',
+  'seconds',
 ] as const;
 export type MetricUnit = (typeof METRIC_UNITS)[number];
 

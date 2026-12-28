@@ -251,6 +251,23 @@ describe('Decabill action center sources', () => {
     expect(sql).toContain("ad.module_key = 'application-store'");
   });
 
+  it.each([
+    ["r.status = 'failed'", 'decabill.services.backups_failed', 'danger'],
+    ['overdue_notified_at IS NOT NULL', 'decabill.services.backups_overdue', 'warning'],
+    ['FROM billing_backup_targets', 'decabill.services.backups_no_target', 'warning'],
+  ])('lists services whose backups need attention (%s)', async (marker, type, severity) => {
+    const row = { id: 'item-6', subscription_id: 'sub-6', number: 'SUB-6', label: 'web-1', customer: 'ACME' };
+    const { runner, captured } = recordingRunner((sql) =>
+      sql.includes('billing_backup_plans') && sql.includes(marker)
+        ? [{ ...row, count: '1', at: new Date('2026-12-28T09:00:00Z'), total: '1' }]
+        : [],
+    );
+    const groups = await new BillingServicesActionSource(runner as never).collect(context);
+
+    expect(groups.map((group) => [group.type, group.severity, group.total])).toEqual([[type, severity, 1]]);
+    expect(captured.find((entry) => entry.sql.includes(marker))?.sql).toContain("ad.module_key = 'backup-manager'");
+  });
+
   it('lists failed spool jobs and letters that need attention', async () => {
     const { runner } = recordingRunner((sql) =>
       sql.includes('billing_spool_jobs')

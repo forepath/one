@@ -21,7 +21,7 @@ info:
     `subscribeSubscriptionMeters` joins room `subscription:{id}`. Customers must own the subscription.
     ADMIN sockets may join any tenant subscription after an existence check (no ownership required).
 
-    **Container Manager:** Live container/network diagnostics are primarily fetched via REST polling
+    **Containers:** Live container/network diagnostics are primarily fetched via REST polling
     (`GET .../container-manager/containers` and related paths). An optional future push event
     `billing/containerManagerUpdate` on room `subscription:{id}:container-manager` is documented below
     so clients can adopt push when the gateway emits it; until then, treat REST as the source of truth.
@@ -714,7 +714,10 @@ components:
               `app_installation.installed` / `updated` / `uninstalled` / `failed` / `taken_down` to the customer (params:
               `subscriptionId`, `itemId`, `installationId`, `app`, `name`, `version`, `previousVersion`, `operation`;
               failed ends with the next successful operation) and `app_repository.sync_failed` to staff;
-              `app_repository.synced` is a webhook only
+              `app_repository.synced` is a webhook only. Backups relays `backup.failed`, `backup.overdue`,
+              `backup_restore.completed` / `failed` and `backup_target.missing` to the customer (params: `subscriptionId`,
+              `itemId`, `serviceName`, plan, backup and restore ids, `errorCode`); the next completed backup of the plan
+              ends a failure; `backup.completed` is a webhook only
           severity:
             type: string
             enum: [success, info, warning, danger]
@@ -878,11 +881,11 @@ components:
                 periodEnd: { type: string, format: date-time, nullable: true }
     ContainerManagerUpdate:
       name: ContainerManagerUpdate
-      summary: Optional push of Container Manager containers summary
+      summary: Optional push of Containers containers summary
       description: |
         Room: `subscription:{subscriptionId}:container-manager`.
 
-        Container Manager currently uses REST polling. This message aligns with the containers
+        the Containers add-on currently uses REST polling. This message aligns with the containers
         summary (`ContainerManagerContainersResponse`) for optional future Socket.IO push.
         Until the gateway emits it, clients should keep calling the REST endpoints.
       contentType: application/json

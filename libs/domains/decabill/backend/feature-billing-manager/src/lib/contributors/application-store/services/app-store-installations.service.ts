@@ -354,7 +354,7 @@ export class AppStoreInstallationsService {
     }
 
     if (Object.values(bindings.http).some((entry) => entry.enabled && entry.kind === 'dns')) {
-      warnings.push('DNS records are not created for detached projects: add them in the DNS Manager.');
+      warnings.push('DNS records are not created for detached projects: add them in the DNS add-on.');
     }
 
     return {

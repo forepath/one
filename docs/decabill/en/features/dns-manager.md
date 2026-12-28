@@ -1,15 +1,15 @@
-<!-- nav: DNS Manager -->
+<!-- nav: DNS -->
 
-# DNS Manager
+# DNS
 
-DNS zones of the operator and of customers, managed through a DNS provider. Decabill uses them for the host names of provisioned services and, with the **DNS Manager** add-on, lets customers manage records of their service in a **DNS Manager** tab.
+DNS zones of the operator and of customers, managed through a DNS provider. Decabill uses them for the host names of provisioned services and, with the **DNS** add-on, lets customers manage records of their service in a **DNS** tab.
 
 ## Overview
 
 - **DNS providers** are pluggable. The built-in provider is `cloudflare`; further providers are loaded from `DYNAMIC_DNS_PROVIDERS` (see [Dynamic Provider Plugins](./dynamic-provider-plugins.md#dns-providers)). `BILLING_DEFAULT_DNS_PROVIDER` selects the provider per tenant (default `cloudflare`).
 - **DNS zones** are managed under **Administration → Providers → DNS** (route `/administration/dns-zones`). The Providers page has two tabs: **Plans** (service types) and **DNS**.
 - One platform zone per tenant can be the **service hostname zone**: generated host names of provisioned services (`<hostname>.<zone>`) are created there. See [Server provisioning](./server-provisioning.md#tls-and-dns).
-- The **DNS Manager** add-on (module key `dns-manager`) adds a **DNS Manager** tab to the [service details](./service-details.md). Customers manage records of subdomains under platform zones and of their own domains.
+- The **DNS** add-on (module key `dns-manager`) adds a **DNS** tab to the [service details](./service-details.md). Customers manage records of subdomains under platform zones and of their own domains.
 - Provider credentials are read per call inside the tenant context, so tenant overrides apply without a restart and each tenant can use its own provider account.
 
 ## DNS providers
@@ -36,7 +36,7 @@ Both are tenant settings under **Administration → Settings → Providers → D
 | `status`                  | `pending` (nameservers not delegated yet), `active` or `error`                                                             |
 | `nameservers`             | Nameservers the domain must be delegated to (reported by the provider)                                                     |
 | `isServiceHostnameZone`   | Service host names are created in this zone. At most one zone per tenant; setting it on a zone clears it on the others     |
-| `allowCustomerSubdomains` | Plans may offer subdomains of this zone to the DNS Manager add-on                                                          |
+| `allowCustomerSubdomains` | Plans may offer subdomains of this zone to the DNS add-on                                                                  |
 | `ownerUserId`             | Customer zones: the customer the domain belongs to (optional)                                                              |
 | `createdAtProvider`       | The zone was created at the provider by Decabill (only such zones can be deleted at the provider)                          |
 | `description`             | Free text for admins                                                                                                       |
@@ -61,13 +61,13 @@ The provider must be configured for the tenant. **Check at provider** (`POST …
 
 A platform zone with `allowCustomerSubdomains` can be offered in plans (`GET` / `PUT /admin/billing/dns/zones/{id}/plans`, body `{ offers: [{ planId, labelMode }] }`). Each plan is listed once with a label mode:
 
-| Label mode            | Console label       | Behavior                                                           |
-| --------------------- | ------------------- | ------------------------------------------------------------------ |
-| `generated`           | Generated           | A random label is created when the DNS Manager add-on is activated |
-| `custom`              | Chosen by customer  | The customer claims a label of their choice in the DNS tab         |
-| `custom_or_generated` | Chosen or generated | The customer chooses a label or lets Decabill generate one         |
+| Label mode            | Console label       | Behavior                                                   |
+| --------------------- | ------------------- | ---------------------------------------------------------- |
+| `generated`           | Generated           | A random label is created when the DNS add-on is activated |
+| `custom`              | Chosen by customer  | The customer claims a label of their choice in the DNS tab |
+| `custom_or_generated` | Chosen or generated | The customer chooses a label or lets Decabill generate one |
 
-Only services of an offering plan with an active DNS Manager add-on get subdomains of the zone.
+Only services of an offering plan with an active DNS add-on get subdomains of the zone.
 
 ## Service host names
 
@@ -75,21 +75,21 @@ Provisioning (immediate orders and [backorders](./backorders.md)) creates the A 
 
 **Legacy configuration:** without a hostname zone, `CLOUDFLARE_ZONE_ID` and `DNS_BASE_DOMAIN` keep working as before. At startup, a tenant without any DNS zone adopts them once as a platform zone marked as hostname zone (idempotent; provider `cloudflare`). After that, manage the zone on the DNS page; the two settings are no longer needed.
 
-## DNS Manager add-on
+## DNS add-on
 
 | Aspect       | Detail                                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------------- |
 | Module key   | `dns-manager`                                                                                   |
 | Type         | `module` (first-party contributor; also loadable via `DYNAMIC_ADDON_MODULES`)                   |
-| Service tab  | `id: dns-manager`, label `DNS Manager`, `order: 110`                                            |
+| Service tab  | `id: dns-manager`, label `DNS`, `order: 110`                                                    |
 | Activation   | Creates one generated subdomain per plan offer in `generated` mode (within the subdomain limit) |
 | Deactivation | Releases subdomains (all records under them are deleted) and detaches customer zones            |
 
-The DNS Manager is an **integrated add-on**: Decabill keeps its catalog add-on in every tenant (registered on startup with price `0`; an existing catalog add-on of the module is adopted with its configuration). Integrated add-ons are always active and cannot be deleted; key, implementation type and module key are fixed. Name, description, prices, config defaults, compatibility, child add-ons and meters stay configurable. Being in the catalog does not offer it anywhere: attach it like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)), the same way as the [Container Manager](./container-manager.md).
+The DNS add-on is an **integrated add-on**: Decabill keeps its catalog add-on in every tenant (registered on startup with price `0`; an existing catalog add-on of the module is adopted with its configuration). Integrated add-ons are always active and cannot be deleted; key, implementation type and module key are fixed. Name, description, prices, config defaults, compatibility, child add-ons and meters stay configurable. Being in the catalog does not offer it anywhere: attach it like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)), the same way as the [Containers add-on](./container-manager.md).
 
-The add-on is a **self-contained first-party contributor**, packaged like the Container Manager:
+The add-on is a **self-contained first-party contributor**, packaged like the Containers add-on:
 
-- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` with the customer and admin DNS Manager controllers, the DNS Manager service, label holds and the add-on module definition. Platform DNS stays in the core (`dns/`): providers, zones, plan zone offers, zone grants and service host names. The DNS provider registry is a host singleton shared by both.
+- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` with the customer and admin DNS controllers, the DNS add-on service, label holds and the add-on module definition. Platform DNS stays in the core (`dns/`): providers, zones, plan zone offers, zone grants and service host names. The DNS provider registry is a host singleton shared by both.
 - **Console** (`contributors/dns-manager`): the `dnsManagerContributorUi` module with the service tab, its HTTP service, types and constants.
 
 ### Configuration
@@ -137,11 +137,11 @@ Record names are entered relative to the grant (`@` for its root). Before an upd
 
 ### Owned records
 
-Records another add-on creates through the DNS Manager's internal module API (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), for example the hostnames of [Application Store](./application-store.md) installations, are marked in `billing_dns_owned_records` (grant, provider record id, owner module and reference; no record contents). The tab shows them with a lock and the owner's name and without edit or delete; the API refuses changes with `403` and `code: DNS_RECORD_OWNED_BY_MODULE`, through every grant that covers the zone. The owner acts for the customer: records go only into grants the customer can write, the record quota applies, and an existing record of the same name is never taken over. Releasing a grant removes its rows with its records.
+Records another add-on creates through the DNS add-on's internal module API (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), for example the hostnames of [Application Store](./application-store.md) installations, are marked in `billing_dns_owned_records` (grant, provider record id, owner module and reference; no record contents). The tab shows them with a lock and the owner's name and without edit or delete; the API refuses changes with `403` and `code: DNS_RECORD_OWNED_BY_MODULE`, through every grant that covers the zone. The owner acts for the customer: records go only into grants the customer can write, the record quota applies, and an existing record of the same name is never taken over. Releasing a grant removes its rows with its records.
 
 ### Security
 
-- Customer routes require ownership of the subscription (otherwise 404) and a live subscription status. Without an active DNS Manager add-on they answer 404.
+- Customer routes require ownership of the subscription (otherwise 404) and a live subscription status. Without an active DNS add-on they answer 404.
 - Suspended services: customer routes return 403; admins keep access (see [Service details: Suspension](./service-details.md#suspension)).
 - Creating, changing and deleting records, claiming subdomains, adding domains and removing grants are limited to 30 requests per minute and client.
 - Releasing a subdomain deletes its records first, so a later owner never inherits them.
@@ -178,7 +178,7 @@ Admin routes require the admin or manager role. Record bodies: `{ type, name?, c
 
 | Scope       | Grants                                                                                 |
 | ----------- | -------------------------------------------------------------------------------------- |
-| `dns:read`  | Zones and records of the caller's services (DNS Manager tab)                           |
+| `dns:read`  | Zones and records of the caller's services (DNS tab)                                   |
 | `dns:write` | Records of the caller's services, claiming subdomains, adding and removing own domains |
 | `dns:admin` | Zone administration, plan offers and every service's DNS (admins and managers only)    |
 

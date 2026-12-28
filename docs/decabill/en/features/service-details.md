@@ -2,7 +2,7 @@
 
 # Service details
 
-Customer and admin views for a provisioned subscription item (cloud service instance), including live status, displayable server metadata, optional rename, suspension, usage-meter history charts, and contributor-registered tabs from addons, integrated stacks, and scripts (for example Container Manager).
+Customer and admin views for a provisioned subscription item (cloud service instance), including live status, displayable server metadata, optional rename, suspension, usage-meter history charts, and contributor-registered tabs from addons, integrated stacks, and scripts (for example Containers).
 
 ## Routes
 
@@ -13,7 +13,7 @@ Customer and admin views for a provisioned subscription item (cloud service inst
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect` or `application-store`). Unknown tabs fall back to `details`.
+Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` or `backups`). Unknown tabs fall back to `details`.
 
 Customer deep links also come from the dashboard cloud-instances lane. Admin entry is from the Subscriptions list (`/administration/subscriptions`) nested services subsection; the admin dashboard does not link to individual services. Live provisioned items remain open while removal is only planned (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, and other non-terminal live statuses). Items on **canceled** subscriptions, failed items, and active items without a live provider show as **Removed** (or **Removing** while teardown is queued but the provider reference still exists) and **cannot** open this page once the instance is gone (UI hides the action; API returns 404). The customer dashboard keeps listing the same live instances until deprovisioned.
 
@@ -49,7 +49,7 @@ Customer: `GET /subscriptions/{subscriptionId}/items/{itemId}` returns the item 
 - `service`, `serviceLabel`, `serviceCapabilities` — the item's provisioning service (stack key, `custom` or `none`), the display name of its integrated stack (the tenant's integrated script name) and the stack's service page features (`consoleLink`); label and capabilities are absent for custom scripts, bare servers and stacks that are no longer loaded
 - `tabs` — always includes the built-in Details tab (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); additional tabs come from active module addons, the item's integrated stack, and/or the active script
 - `activeAddons` — active/pending subscription addon summaries for the UI
-- optional `containerManager` summary (`containerCount`, `healthyCount`, `lastCollectedAt`) when Container Manager is active
+- optional `containerManager` summary (`containerCount`, `healthyCount`, `lastCollectedAt`) when the Containers add-on is active
 
 Detail-eligible only when the parent subscription is still live (`active`, `pending_cancel`, `pending_config_change`, or `pending_backorder`), `provisioningStatus === active`, and a live provider reference exists (`hasProviderReference` on list payloads; the reference value is never returned). When a subscription ends, teardown removes the server and clears the reference (`hasProviderReference: false`); `provisioningStatus` stays `active` because billing and withdrawal refunds use it as "was provisioned".
 
@@ -77,9 +77,9 @@ The provider's optional `suspendServer` / `unsuspendServer` hooks do the work at
 ### What a suspension blocks
 
 - Customers see the service as suspended with its cause: `suspensionCause` is `payment` (dunning) or `administrative` (admin); the admin's reason text is never shown to them.
-- Every customer service action is rejected with 403 ("This service is suspended. Please contact support."): power actions (start, stop, restart), rename, revealing the SSH key, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager, Interconnect, Application Store, and on the whole subscription resuming a scheduled cancellation and configuration changes. Cancelling and withdrawing stay possible: they are contract rights (cancellation button, statutory withdrawal), not service actions.
-- Admins keep full access through the admin routes (power, rename, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager, Interconnect, Application Store, cancel).
-- Background jobs that reach the server over SSH (integrated stack updates, Container Manager, Antivirus, Update Manager and Network Manager collection) skip suspended services. Interconnect keeps the mesh links of a suspended service up and marks its members `unreachable` until the suspension is lifted.
+- Every customer service action is rejected with 403 ("This service is suspended. Please contact support."): power actions (start, stop, restart), rename, revealing the SSH key, Containers, DNS, Antivirus, Updates, Network, Interconnect, Application Store, Backups, and on the whole subscription resuming a scheduled cancellation and configuration changes. Cancelling and withdrawing stay possible: they are contract rights (cancellation button, statutory withdrawal), not service actions.
+- Admins keep full access through the admin routes (power, rename, Containers, DNS, Antivirus, Updates, Network, Interconnect, Application Store, Backups, cancel).
+- Background jobs that reach the server over SSH (integrated stack updates, Containers, Antivirus, Updates and Network collection) skip suspended services. Interconnect keeps the mesh links of a suspended service up and marks its members `unreachable` until the suspension is lifted.
 
 ### Sources and lifting
 
@@ -108,24 +108,24 @@ Frontend mapping:
 - Built-in Details content is always available
 - Extension tabs resolve through `SERVICE_DETAIL_TAB_REGISTRY`, merged from compile-time `FIRST_PARTY_CONTRIBUTOR_UI_MODULES` (`tabComponents`); unknown registered tabs without a UI component show an unavailable message
 - Contributor tab labels use the API `tab.label` (only the built-in `details` tab is i18n in the host)
-- Extra Angular `routes.customer` / `routes.admin` and `navItems` from those modules are spread into the console shell (Container Manager and first-party stacks ship none; service detail `/:tab` already exists)
+- Extra Angular `routes.customer` / `routes.admin` and `navItems` from those modules are spread into the console shell (Containers and first-party stacks ship none; service detail `/:tab` already exists)
 - There is no runtime `DYNAMIC_FRONTEND_*` (this repo has no Module Federation)
 
 ### Monitoring
 
 The Details tab ends with a **Monitoring** section: standard charts from the provisioning provider and from active add-ons, with a 1 hour / 24 hours / 7 days / 30 days range selector. See [Service metrics](./service-metrics.md).
 
-### Container Manager tab
+### Containers tab
 
-When the `container-manager` module addon is active, the detail page exposes tab `container-manager` (order `100`, `source: addon`). That tab loads Docker containers and networks via on-demand SSH REST, and stats history from persisted worker samples (see [Container Manager](./container-manager.md)).
+When the `container-manager` module addon is active, the detail page exposes tab `container-manager` (order `100`, `source: addon`). That tab loads Docker containers and networks via on-demand SSH REST, and stats history from persisted worker samples (see [Containers](./container-manager.md)).
 
-### DNS Manager tab
+### DNS tab
 
-When the `dns-manager` module addon is active, the detail page exposes tab `dns-manager` (label `DNS Manager`, order `110`, `source: addon`). It lists the zones and subdomains granted to the service, lets customers claim subdomains, add own domains (when allowed) and manage records; admins additionally grant zones, switch access and remove grants. For suspended services the tab is closed to customers (403); admins keep access. See [DNS Manager](./dns-manager.md).
+When the `dns-manager` module addon is active, the detail page exposes tab `dns-manager` (label `DNS`, order `110`, `source: addon`). It lists the zones and subdomains granted to the service, lets customers claim subdomains, add own domains (when allowed) and manage records; admins additionally grant zones, switch access and remove grants. For suspended services the tab is closed to customers (403); admins keep access. See [DNS](./dns-manager.md).
 
 ### Interconnect tab
 
-When the `interconnect` module addon is active, the detail page exposes tab `interconnect` (label `Interconnect`, order `150`, `source: addon`). It shows the Interconnect tooling, the readiness of the required Network Manager (**Waiting for Network Manager** while it installs), the server's public key, WireGuard and FRR availability, the networks the service is a member of, its links with health and the sync status, with refresh and retry. The networks themselves are managed in the **Networks** area of the sidebar. Customer changes are refused (403) while the service is suspended; admins keep access. See [Interconnect](./interconnect.md).
+When the `interconnect` module addon is active, the detail page exposes tab `interconnect` (label `Interconnect`, order `150`, `source: addon`). It shows the Interconnect tooling, the readiness of the required Network add-on (**Waiting for the Network add-on** while it installs), the server's public key, WireGuard and FRR availability, the networks the service is a member of, its links with health and the sync status, with refresh and retry. The networks themselves are managed in the **Networks** area of the sidebar. Customer changes are refused (403) while the service is suspended; admins keep access. See [Interconnect](./interconnect.md).
 
 ## Contributor jobs
 
@@ -154,7 +154,7 @@ Billing namespace (`/billing`):
 
 Customers must own the subscription to join the meter room. **ADMIN** sockets may join any tenant subscription after an existence check (no ownership required).
 
-Container Manager uses REST polling today; an optional future push on room `subscription:{id}:container-manager` is described in AsyncAPI.
+The Containers add-on uses REST polling today; an optional future push on room `subscription:{id}:container-manager` is described in AsyncAPI.
 
 ## Notifications
 
@@ -170,8 +170,8 @@ Container Manager uses REST polling today; an optional future push on room `subs
 - [Subscriptions](./subscriptions.md)
 - [Dunning and collection](./dunning.md)
 - [Addons](./addons.md)
-- [Container Manager](./container-manager.md)
-- [DNS Manager](./dns-manager.md)
+- [Containers](./container-manager.md)
+- [DNS](./dns-manager.md)
 - [Interconnect](./interconnect.md)
 - [Usage meters](./usage-meters.md)
 - [Billing administration](./billing-administration.md)

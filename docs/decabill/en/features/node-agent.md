@@ -3,7 +3,7 @@
 # Node agent
 
 The Decabill node agent is a small service on provisioned servers. It connects out to the billing API, receives the
-operations queued for its server (provisioning scripts, add-on scripts, stack updates, Container Manager queries,
+operations queued for its server (provisioning scripts, add-on scripts, stack updates, Containers queries,
 metrics scripts), runs them and reports the results. It is the third way scripts reach a server, next to the two
 cloud-init variants:
 
@@ -83,7 +83,7 @@ fallback).
 | Mode          | Used for                                                                   | Kept                                  |
 | ------------- | -------------------------------------------------------------------------- | ------------------------------------- |
 | `durable`     | Provisioning script, add-on provision / deprovision scripts, stack updates | Redelivered after reconnects; history |
-| `interactive` | Container Manager listings and actions, metrics scripts, Docker checks     | Deleted one hour after completion     |
+| `interactive` | Containers listings and actions, metrics scripts, Docker checks            | Deleted one hour after completion     |
 
 An action id runs at most once on the node. Queued actions expire after `BILLING_NODE_AGENT_ACTION_TTL_HOURS`
 (default 24); running actions time out after their own timeout. Every operation that used SSH before

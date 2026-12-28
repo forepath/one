@@ -132,8 +132,8 @@ Events are published from the **billing** service after successful mutations. Ch
 - `subscription.provisioned`, `subscription.provision_failed` (itemId plus hostname/service/providerReference or errorMessage; never secrets). `subscription.provisioned` also carries `osImage`, the canonical OS image id the server was created from (`null` for providers without OS image support)
 - `subscription.ssh_access_granted` (metadata only: subscription/item ids, hostname, grantedAt — never the private key)
 - `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`
-- `addon.collection_failed` (webhook-only; no email — an add-on module could not collect information from the service, e.g. Container Manager Docker data, antivirus, update or network status)
-- `addon.action_performed` (webhook-only; no email — an add-on module ran an action on the service, e.g. Container Manager started a container or removed an image)
+- `addon.collection_failed` (webhook-only; no email — an add-on module could not collect information from the service, e.g. Containers Docker data, antivirus, update or network status)
+- `addon.action_performed` (webhook-only; no email — an add-on module ran an action on the service, e.g. The Containers add-on started a container or removed an image)
 - `addon.notice` (webhook and live notification; no email — an add-on, provider, stack or script module reported a state change of a service, e.g. `update_manager.reboot_required` or `antivirus.signatures_outdated`)
 - `addon.notice_resolved` (webhook only; no email — the condition of an earlier warning or error notice is over, e.g. the virus scanner runs again or no security updates are pending anymore)
 - `meter.created`, `meter.updated`, `meter.deleted`
@@ -160,7 +160,7 @@ Catalog CRUD emits `service_type.*`, `service_plan.*` and `addon.created|updated
 
 Addon payloads include subscription id/number, plan id/name, addon id/key/name, and status timestamps. Config snapshots and secrets are never included. See [Addons](./addons.md).
 
-`addon.collection_failed` also includes `itemId` and a generic `errorMessage` (never Docker stdout or SSH material). `addon.action_performed` carries `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `action`, `resourceType` and `resourceId`. See [Container Manager](./container-manager.md).
+`addon.collection_failed` also includes `itemId` and a generic `errorMessage` (never Docker stdout or SSH material). `addon.action_performed` carries `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `action`, `resourceType` and `resourceId`. See [Containers](./container-manager.md).
 
 `addon.notice` carries `moduleKey`, `code` (`<module>.<code>`, e.g. `update_manager.security_updates_pending`), `severity` (`success`, `info`, `warning`, `danger`), `subscriptionId`, `itemId` (both `null` for notices without a service) and `params` (ids, names and counts only). Notices are sent on state transitions and limited to 20 per module and service per minute.
 
@@ -251,9 +251,9 @@ Both are scoped to the tenant of the letter / job; `client_id` is the customer f
 
 ### DNS
 
-- `dns_zone.created`, `dns_zone.updated` (also plan offers changed), `dns_zone.deleted`, `dns_zone.verified` (status and nameservers refreshed): zone administration (see [DNS Manager](./dns-manager.md)). Payload: `id`, `name`, `kind`, `providerType`, `status`, `isServiceHostnameZone`.
+- `dns_zone.created`, `dns_zone.updated` (also plan offers changed), `dns_zone.deleted`, `dns_zone.verified` (status and nameservers refreshed): zone administration (see [DNS](./dns-manager.md)). Payload: `id`, `name`, `kind`, `providerType`, `status`, `isServiceHostnameZone`.
 - `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: a zone or subdomain granted to a service, its access changed, or released. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (subdomains only), `access`, `origin`.
-- `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: record changes through the DNS Manager. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Record content is never included.
+- `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: record changes through the DNS add-on. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Record content is never included.
 
 ### Host management add-ons
 
@@ -261,15 +261,19 @@ Ids, counts and names only; never scan output, file paths, signature names, pack
 
 - `antivirus_scan.completed`, `antivirus_scan.failed`: an antivirus scan finished or failed (not sent for canceled scans). Payload: `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `scanId`, `kind` (`manual` | `scheduled`), `status`, `infectedFiles`, `scannedFiles`.
 - `antivirus_threat.detected`: a scan found infected files. Payload: `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `scanId`, `kind`, `infectedFiles`. Also sends the `antivirus-threat-detected` email (routing group Service). See [Antivirus](./antivirus.md).
-- `system_update.completed`, `system_update.failed`: a package task finished (refresh, upgrade, install, remove, hold, unhold, automatic updates, tooling install or uninstall; reboots send none). Payload: `subscriptionId`, `itemId`, `runId`, `addonKey`, `moduleKey`, `action`, `manager`, `packageCount`, `exitCode`. See [Update Manager](./update-manager.md).
-- `firewall_rule.created`, `firewall_rule.deleted`: a firewall rule was added or removed through the Network Manager. Payload: `subscriptionId`, `itemId`, `ruleId`, `backend`.
-- `network_change.applied`, `network_change.rolled_back`: a network or firewall change was confirmed, or rolled back because the server was not reachable afterwards. Payload: `subscriptionId`, `itemId`, `changeId`, `kind`. See [Network Manager](./network-manager.md).
+- `system_update.completed`, `system_update.failed`: a package task finished (refresh, upgrade, install, remove, hold, unhold, automatic updates, tooling install or uninstall; reboots send none). Payload: `subscriptionId`, `itemId`, `runId`, `addonKey`, `moduleKey`, `action`, `manager`, `packageCount`, `exitCode`. See [Updates](./update-manager.md).
+- `firewall_rule.created`, `firewall_rule.deleted`: a firewall rule was added or removed through the Network add-on. Payload: `subscriptionId`, `itemId`, `ruleId`, `backend`.
+- `network_change.applied`, `network_change.rolled_back`: a network or firewall change was confirmed, or rolled back because the server was not reachable afterwards. Payload: `subscriptionId`, `itemId`, `changeId`, `kind`. See [Network](./network-manager.md).
 - `interconnect_network.created`, `interconnect_network.updated`, `interconnect_network.deleted`: an Interconnect network was created, changed (name, defaults, routing) or deleted. Payload: `networkId`, `name`, plus `changes` (updated: the changed field names).
 - `interconnect_member.joined`, `interconnect_member.left`, `interconnect_member.failed`: a server finished joining a network (or an external device was added), a member left, or a server could not join. Payload: `networkId`, `memberId`, `kind` (`server` | `external`), `subscriptionId`, `itemId` (servers), `errorMessage` (failed: a fixed text, never host output).
 - `interconnect_link.up`, `interconnect_link.down`: a link between two members came up or went down (collect job). Payload: `networkId`, `linkId`, `memberAId`, `memberBId`, `interfaceName`, `transport`, `subscriptionId`, `itemId` (the reporting server).
 - `interconnect_peering.requested`, `interconnect_peering.accepted`, `interconnect_peering.revoked`: a peering invitation was created, accepted or revoked; accepted and revoked go to both network owners (`client_id` is the owner of `networkId`). Payload: `peeringId`, `networkId`, `peerNetworkId` (accepted). Accepted also sends the `interconnect-peering-accepted` email to both owners, revoked the `interconnect-peering-revoked` email to the other side (both sides when an administrator revokes; routing group Service). Never the invitation token, keys or pre-shared keys. See [Interconnect](./interconnect.md).
 - `app_installation.installed`, `app_installation.updated`, `app_installation.uninstalled`, `app_installation.failed`, `app_installation.taken_down`: an Application Store installation was installed, changed (update, settings change, redeploy), removed, failed (an operation, or its containers stopped running) or its version was withdrawn by the publisher. Payload: `installationId`, `subscriptionId`, `itemId`, `app`, `name`, `version`, plus `previousVersion` (updated), `operation`, `errorMessage` (failed: a short text) and `reason` (taken down). Never values, secrets or outputs. Failed also sends the `app-installation-failed` email (routing group Service). See [Application Store](./application-store.md).
 - `app_repository.synced`, `app_repository.sync_failed`: a template repository was fetched and verified, or could not be fetched or verified (tenant-wide, no `client_id`). Payload: `repositoryId`, `name`, plus `commit`, `apps`, `versions`, `installable` (synced) or `errorMessage` (failed).
+- `backup.completed`, `backup.failed`: a backup of a service finished or failed. Payload: `backupId`, `subscriptionId`, `itemId`, `serviceName`, `planId`, `planName`, `targetName`, `kind` (`backup` | `safety`), `mode` (`incremental` | `full`), `status`, `bytesTotal`, `bytesAdded` and `errorCode` (failed: a fixed code). Failed also sends the `backup-failed` email (routing group Service). See [Backups](./backups.md).
+- `backup.overdue`: a plan had no usable backup for twice its interval (once until the next usable backup). Payload: `subscriptionId`, `itemId`, `serviceName`, `planId`, `planName`, `lastSuccessAt`. Also sends the `backup-overdue` email (routing group Service).
+- `backup_restore.completed`, `backup_restore.failed`: a backup was restored to a service, or the restore failed. Payload: `restoreId`, `backupId`, `subscriptionId`, `itemId`, `serviceName`, `scope` (`server` | `files` | `volumes` | `projects` | `dump`), `status`, `errorCode`.
+- `backup_target.missing`: backups are enabled on a service, but its customer has no backup target. Payload: `subscriptionId`, `itemId`, `serviceName`. None of the backup events carry addresses, credentials, file names or output.
 
 ### Node agents
 

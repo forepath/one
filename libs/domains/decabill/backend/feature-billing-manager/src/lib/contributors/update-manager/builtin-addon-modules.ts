@@ -34,11 +34,11 @@ export function createBuiltinAddonModules(deps: UpdateManagerModuleDeps = {}): B
   return [
     {
       key: UPDATE_MANAGER_MODULE_KEY,
-      displayName: 'Update Manager',
+      displayName: 'Updates',
       // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
       integratedCatalogAddon: {
         key: UPDATE_MANAGER_ADDON_KEY,
-        name: 'Update Manager',
+        name: 'Updates',
         description:
           'System updates: pending and security updates of apt, dnf, snap, flatpak and Homebrew, upgrades, packages, holds, automatic updates and reboots.',
         // apt and dnf images of the built-in provisioning (same host toolkit).
@@ -65,7 +65,7 @@ export function createBuiltinAddonModules(deps: UpdateManagerModuleDeps = {}): B
         },
       ],
       settings: UPDATE_MANAGER_SETTINGS,
-      serviceTabs: [{ id: UPDATE_MANAGER_TAB_ID, label: 'Update Manager', order: 130 }],
+      serviceTabs: [{ id: UPDATE_MANAGER_TAB_ID, label: 'Updates', order: 130 }],
       jobs: collectService
         ? [
             {

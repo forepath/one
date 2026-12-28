@@ -8,11 +8,11 @@ describe('Network Manager createBuiltinAddonModules', () => {
     expect(module.integratedCatalogAddon).toEqual(
       expect.objectContaining({
         key: 'network-manager',
-        name: 'Network Manager',
+        name: 'Network',
         compatibleOsImages: expect.arrayContaining(['ubuntu>=22.04', 'debian>=12']),
       }),
     );
-    expect(module.serviceTabs).toEqual([{ id: 'network-manager', label: 'Network Manager', order: 140 }]);
+    expect(module.serviceTabs).toEqual([{ id: 'network-manager', label: 'Network', order: 140 }]);
     expect(module.configFields?.map((field) => [field.key, field.defaultValue])).toEqual([
       ['NETWORK_CUSTOMER_ACCESS', 'write'],
       ['NETWORK_ROLLBACK_SECONDS', '120'],

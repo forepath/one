@@ -272,7 +272,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   originTitle(origin: string): string {
     const template = origin.replace(/^[^:]+:/, '').replace('@', ' ');
 
-    return $localize`:@@featureContainerManager-originTitle:Prefilled from the template ${template}:template:. Once saved, this is a normal compose project of the Container Manager: the store does not update or manage it.`;
+    return $localize`:@@featureContainerManager-originTitle:Prefilled from the template ${template}:template:. Once saved, this is a normal compose project of the Containers add-on: the store does not update or manage it.`;
   }
   readonly cpuChartTitle = $localize`:@@featureContainerManager-cpuHistoryTitle:CPU`;
   readonly memoryChartTitle = $localize`:@@featureContainerManager-memoryHistoryTitle:Memory`;

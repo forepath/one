@@ -55,6 +55,7 @@ export const updateManagerContributorUi: ContributorUiModule = {
       rebootUpdateManagerHost$,
     },
   },
+  tabLabels: updateManagerNotificationSources,
   settingLabels: UPDATE_MANAGER_SETTING_LABELS,
   notificationPresenters: updateManagerNotificationPresenters,
   noticePresenters: updateManagerNoticePresenters,

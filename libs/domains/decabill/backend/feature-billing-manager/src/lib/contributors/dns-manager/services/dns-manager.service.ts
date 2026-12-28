@@ -937,13 +937,13 @@ export class DnsManagerService {
     }
 
     if (!this.addonModuleRegistry.has(DNS_MANAGER_MODULE_KEY)) {
-      throw new BadRequestException('DNS Manager module is not registered');
+      throw new BadRequestException('DNS module is not registered');
     }
 
     const moduleRow = await this.findModuleRow(subscriptionId);
 
     if (!moduleRow) {
-      throw new NotFoundException('DNS Manager is not enabled for this service');
+      throw new NotFoundException('The DNS add-on is not enabled for this service');
     }
 
     const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);

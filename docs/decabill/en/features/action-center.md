@@ -62,10 +62,13 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Subscriptions   | `decabill.services.antivirus_threats`             | Services with open Antivirus findings (not quarantined or deleted, not superseded by a later full scan; danger)   | all    |
 | Subscriptions   | `decabill.services.antivirus_scanner_down`        | The resident virus scanner is not running although the service uses the daemon mode (danger)                      | all    |
 | Subscriptions   | `decabill.services.antivirus_signatures_outdated` | The virus signatures were older than 3 days at the last collection (warning)                                      | all    |
-| Subscriptions   | `decabill.services.reboot_required`               | The server needs a reboot to finish installing updates (Update Manager; warning)                                  | all    |
-| Subscriptions   | `decabill.services.security_updates_pending`      | Security updates are pending on the server (Update Manager, with their number; warning)                           | all    |
+| Subscriptions   | `decabill.services.reboot_required`               | The server needs a reboot to finish installing updates (Updates; warning)                                         | all    |
+| Subscriptions   | `decabill.services.security_updates_pending`      | Security updates are pending on the server (Updates, with their number; warning)                                  | all    |
 | Subscriptions   | `decabill.services.interconnect_link_down`        | Interconnect links of the server are down (either end, with their number; warning)                                | all    |
 | Subscriptions   | `decabill.services.app_installations_failing`     | Application Store installations of the server failed, need attention or stopped (with their number; warning)      | all    |
+| Subscriptions   | `decabill.services.backups_failed`                | The latest backup of a plan failed (Backups, with the number of plans; danger)                                    | all    |
+| Subscriptions   | `decabill.services.backups_overdue`               | A backup plan had no usable backup for twice its interval (Backups, with the number of plans; warning)            | all    |
+| Subscriptions   | `decabill.services.backups_no_target`             | Backups are enabled, but the customer has no backup target (warning)                                              | all    |
 | Inventory       | `decabill.orders.confirmation_pending`            | Shop article orders that wait for an admin's confirmation                                                         | all    |
 | Inventory       | `decabill.inventory.withdrawal_pending`           | Withdrawal requests waiting for a decision                                                                        | all    |
 | Inventory       | `decabill.inventory.awaiting_shipment`            | Withdrawn articles with a delivery address not in a dispatched shipment yet                                       | all    |

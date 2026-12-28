@@ -12,6 +12,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 export class SpirdeNightComponent {
   readonly night = [
     {
+      time: '01:00',
+      icon: 'cloud-arrow-up',
+      title: $localize`:@@featureSpirde-home-night-backup:Backup`,
+      text: $localize`:@@featureSpirde-home-night-backup-text:With backups switched on, an encrypted copy goes to your storage.`,
+    },
+    {
       time: '02:00',
       icon: 'shield-check',
       title: $localize`:@@featureSpirde-home-night-scan:Virus scan`,

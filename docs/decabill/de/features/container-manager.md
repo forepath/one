@@ -1,10 +1,10 @@
-<!-- nav: Container Manager -->
+<!-- nav: Container -->
 
-# Container Manager
+# Container
 
 Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-details.md) alle Docker-Ressourcen des Hosts eines Service zeigt (Compose-Projekte, Container, Images, Volumes, Netzwerke), mit Nutzungsverlauf, Logs und grundlegenden Aktionen.
 
-Container Manager ist ein **in sich geschlossener eigener Contributor**:
+Das Add-on Container ist ein **in sich geschlossener eigener Contributor**:
 
 - **Backend** (`contributors/container-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Metriken, Einstellungen, `getServiceSummary`).
 - **Konsole** (`contributors/container-manager`): das Modul `containerManagerContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
@@ -16,11 +16,11 @@ Container Manager ist ein **in sich geschlossener eigener Contributor**:
 | Katalogschlüssel | `container-manager`                                                                          |
 | Modulschlüssel   | `container-manager`                                                                          |
 | Typ              | `module` (eigener Contributor; auch über `DYNAMIC_ADDON_MODULES` ladbar)                     |
-| Service-Tab      | `id: container-manager`, Bezeichnung `Container Manager`, `order: 100`                       |
+| Service-Tab      | `id: container-manager`, Bezeichnung `Container`, `order: 100`                               |
 | Bereitstellung   | `provision` / `teardown` tun nichts (Docker ist auf dem integrierten Host bereits vorhanden) |
 | Preise           | Mit Preis `0` angelegt; vom Admin wie jedes andere Add-on konfigurierbar                     |
 
-Container Manager ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (beim Start mit Preis `0` angelegt; ein vorhandenes Katalog-Add-on des Moduls wird samt Konfiguration übernommen). Integrierte Add-ons sind immer aktiv und können nicht gelöscht werden; Schlüssel, Implementierungstyp und Modulschlüssel sind fest. Name, Beschreibung, Preise, Standardwerte, Kompatibilität, Unter-Add-ons und Zähler bleiben konfigurierbar. Im Katalog zu stehen bietet es noch nirgends an: Hängen Sie es wie jedes andere Add-on an: in den Add-on-Listen des Tarifs (auf Wunsch verpflichtend) oder als Unter-Add-on des integrierten Stacks (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)). Der [DNS Manager](./dns-manager.md) funktioniert genauso.
+Das Add-on Container ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (beim Start mit Preis `0` angelegt; ein vorhandenes Katalog-Add-on des Moduls wird samt Konfiguration übernommen). Integrierte Add-ons sind immer aktiv und können nicht gelöscht werden; Schlüssel, Implementierungstyp und Modulschlüssel sind fest. Name, Beschreibung, Preise, Standardwerte, Kompatibilität, Unter-Add-ons und Zähler bleiben konfigurierbar. Im Katalog zu stehen bietet es noch nirgends an: Hängen Sie es wie jedes andere Add-on an: in den Add-on-Listen des Tarifs (auf Wunsch verpflichtend) oder als Unter-Add-on des integrierten Stacks (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)). Das Add-on [DNS](./dns-manager.md) funktioniert genauso.
 
 ## Der Tab
 
@@ -61,12 +61,13 @@ Anlegen, Bearbeiten und Neu bereitstellen können zuerst neue Images laden und a
 
 ### Verwaltete Projekte
 
-Projekte, die ein anderes Add-on über die interne Modul-API des Container Managers bereitstellt (`ContainerManagerModuleApi`: `deployOwned`, `redeployOwned`, `removeOwned`, `listOwned`; `listNetworks` listet die Docker-Netzwerke des Hosts mit ihren Eigentümern), gehören diesem Add-on, z. B. die Installationen des [Application Stores](./application-store.md). Die Projektzeile speichert `owner_module` / `owner_ref`, und der Eigentümer setzt die Labels `io.decabill.owner` / `io.decabill.owner-ref` auf die Services, Volumes und Netzwerke des Projekts.
+Projekte, die ein anderes Add-on über die interne Modul-API des Add-ons Container bereitstellt (`ContainerManagerModuleApi`: `deployOwned`, `redeployOwned`, `removeOwned`, `listOwned`; `listNetworks` listet die Docker-Netzwerke des Hosts mit ihren Eigentümern), gehören diesem Add-on, z. B. die Installationen des [Application Stores](./application-store.md). Die Projektzeile speichert `owner_module` / `owner_ref`, und der Eigentümer setzt die Labels `io.decabill.owner` / `io.decabill.owner-ref` auf die Services, Volumes und Netzwerke des Projekts.
 
 - Der Tab listet verwaltete Projekte, Container, Volumes und Netzwerke mit Schloss und "Verwaltet von …"; Bearbeiten, Neu bereitstellen und Entfernen des Projekts, Starten / Stoppen / Neustarten seiner Container und das Entfernen seiner Volumes oder Netzwerke sind deaktiviert. Logs, Auslastung und Details bleiben verfügbar.
 - Die API lehnt solche Änderungen mit `409` und `code: CONTAINER_MANAGER_OWNED_BY_MODULE` ab (Eigentümer in `owner`). Die Prüfung läuft auch auf dem Host: Aktionen auf einem Container, Volume oder Netzwerk mit Eigentümer-Label werden abgelehnt, bevor Docker aufgerufen wird.
 - Hier gespeicherte Compose-Dateien dürfen die Labels `io.decabill.owner` nicht setzen (`400`).
 - Ein Projekt, das im erweiterten Modus des Stores aus einer Vorlage entsteht, ist ein normales Projekt; `origin` (`application-store:<app>@<version>`) hält nur zur Information fest, woher es stammt.
+- Das Add-on [Backups](./backups.md) nutzt die Bestandsliste dieses Add-ons, um Compose-Projekte und Volumes in seinen Backup-Plänen anzubieten. Das Wiederherstellen eines Projekts ersetzt seinen Ordner und seine Volumes und startet es wieder; hier bleibt es ein normales Projekt.
 
 ## REST-API
 
@@ -105,7 +106,7 @@ Messwerte für die Diagramme werden **nicht** beim Öffnen des Tabs oder des sta
 | SSH-Parallelität      | `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY` (Standard `3`)                                                                                         |
 | Persistenz            | `billing_container_stats_samples` (aufbewahrt `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS`, Standard `30`) und `billing_container_stats_summaries` |
 
-Die drei Einstellungen deklariert das Add-on-Modul; sie stehen unter **Administration → Einstellungen → Add-ons → Container Manager**.
+Die drei Einstellungen deklariert das Add-on-Modul; sie stehen unter **Administration → Einstellungen → Add-ons → Container**.
 
 Voraussetzungen (im Zweifel abgelehnt): aktiver Abonnementstatus, `provisioningStatus === active`, Provider-Referenz, literale öffentliche IPv4/IPv6, SSH-Schlüssel und ein **aktives** Modul-Add-on `container-manager`. Benutzerdefinierte script-Hosts werden nur einbezogen, wenn dieses Add-on im Abonnement enthalten ist.
 
@@ -124,7 +125,7 @@ Der Worker-Pfad collect-stats nutzt dasselbe Parsen von `ps` und `stats --no-str
 
 ## Node-Agent
 
-Hat der Service einen verbundenen [Node-Agent](./node-agent.md), laufen alle Container-Manager-Befehle (Listen, Logs, Compose-Dateien, Aktionen, Docker-Einrichtung) über dessen Ende-zu-Ende verschlüsselte Verbindung statt über SSH; der Server braucht dann keinen eingehenden SSH-Zugang. Ohne verbundenen Agent nutzen die Befehle wie beschrieben SSH.
+Hat der Service einen verbundenen [Node-Agent](./node-agent.md), laufen alle Container-Befehle (Listen, Logs, Compose-Dateien, Aktionen, Docker-Einrichtung) über dessen Ende-zu-Ende verschlüsselte Verbindung statt über SSH; der Server braucht dann keinen eingehenden SSH-Zugang. Ohne verbundenen Agent nutzen die Befehle wie beschrieben SSH.
 
 ## Sicherheit
 
@@ -132,7 +133,7 @@ Hat der Service einen verbundenen [Node-Agent](./node-agent.md), laufen alle Con
 - Der Zugriff setzt dieselben aktiven Abonnementstatus wie die Servicedetails und eine aktive, bereitgestellte Position voraus
 - Admin-Routen erfordern ADMIN und `subscriptions:admin`; Eigentümerschaft ist nicht nötig
 - Kundenrouten antworten mit 403, solange der Service [gesperrt](./service-details.md#sperrung) ist; Admin-Routen bleiben verfügbar. Der Job `collect-stats` überspringt gesperrte Services
-- Ohne aktiven Container Manager im Abonnement antworten die Endpoints mit 404
+- Ohne aktiven Container im Abonnement antworten die Endpoints mit 404
 - IDs werden vor jedem SSH-Aufruf geprüft: Container- und Netzwerk-IDs hexadezimal, Image-IDs `sha256:<hex>` oder hexadezimal, Volume-Namen `[a-zA-Z0-9][a-zA-Z0-9_.-]*`; Listenbefehle übergeben nur IDs, die Docker selbst ausgegeben hat
 - SSH-Ziele müssen literale IPv4/IPv6 aus dem Server-Info-Snapshot sein; private Schlüssel bleiben auf dem Server
 

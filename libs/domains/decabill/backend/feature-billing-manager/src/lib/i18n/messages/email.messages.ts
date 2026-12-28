@@ -70,6 +70,17 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'The {operation} of {appTitle} ({installationName}) on {serviceName} did not complete. A failed update keeps the previous version running.',
     'email.appInstallationFailed.action':
       'Open the Applications tab of the service to see what went wrong, then retry or change the settings.',
+    'email.backupFailed.subject': 'Backup failed: {serviceName}',
+    'email.backupFailed.title': 'A backup needs your attention',
+    'email.backupFailed.body': 'The backup "{planName}" of {serviceName} failed. {reason}',
+    'email.backupFailed.action':
+      'Open the Backups tab of the service to see the details. The next backup starts at its regular time; earlier backups are not affected.',
+    'email.backupOverdue.subject': 'Backup overdue: {serviceName}',
+    'email.backupOverdue.title': 'No recent backup',
+    'email.backupOverdue.body': 'The backup "{planName}" of {serviceName} has not completed for longer than planned.',
+    'email.backupOverdue.last': 'Last completed backup: {lastSuccessAt}',
+    'email.backupOverdue.never': 'This plan has no completed backup yet.',
+    'email.backupOverdue.action': 'Open the Backups tab of the service to check the plan and its target.',
     'email.addonTeardownFailed.subject': 'Addon teardown failed: {addonName}',
     'email.addonTeardownFailed.title': 'Addon teardown failed',
     'email.addonTeardownFailed.body':
@@ -357,6 +368,18 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'Der Vorgang {operation} von {appTitle} ({installationName}) auf {serviceName} wurde nicht abgeschlossen. Nach einem fehlgeschlagenen Update läuft die vorherige Version weiter.',
     'email.appInstallationFailed.action':
       'Im Tab Anwendungen des Dienstes sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
+    'email.backupFailed.subject': 'Backup fehlgeschlagen: {serviceName}',
+    'email.backupFailed.title': 'Ein Backup braucht Ihre Aufmerksamkeit',
+    'email.backupFailed.body': 'das Backup „{planName}“ von {serviceName} ist fehlgeschlagen. {reason}',
+    'email.backupFailed.action':
+      'Im Tab Backups des Dienstes finden Sie die Einzelheiten. Das nächste Backup startet zur geplanten Zeit, frühere Backups sind nicht betroffen.',
+    'email.backupOverdue.subject': 'Backup überfällig: {serviceName}',
+    'email.backupOverdue.title': 'Kein aktuelles Backup',
+    'email.backupOverdue.body':
+      'das Backup „{planName}“ von {serviceName} wurde länger als geplant nicht abgeschlossen.',
+    'email.backupOverdue.last': 'Letztes abgeschlossenes Backup: {lastSuccessAt}',
+    'email.backupOverdue.never': 'Für diesen Plan gibt es noch kein abgeschlossenes Backup.',
+    'email.backupOverdue.action': 'Prüfen Sie im Tab Backups des Dienstes den Plan und sein Ziel.',
     'email.addonTeardownFailed.subject': 'Deaktivierung des Add-ons fehlgeschlagen: {addonName}',
     'email.addonTeardownFailed.title': 'Deaktivierung des Add-ons fehlgeschlagen',
     'email.addonTeardownFailed.body':

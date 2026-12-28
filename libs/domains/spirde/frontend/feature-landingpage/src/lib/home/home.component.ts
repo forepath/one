@@ -67,6 +67,7 @@ export class SpirdeHomeComponent {
       $localize`:@@featureSpirde-home-badge-updates:Automatic updates`,
       $localize`:@@featureSpirde-home-badge-monitoring:Monitoring included`,
       $localize`:@@featureSpirde-home-badge-security:Antivirus and firewall`,
+      $localize`:@@featureSpirde-home-badge-backups:Encrypted backups`,
       $localize`:@@featureSpirde-home-badge-price:See the price before you order`,
     ],
     [
@@ -119,9 +120,10 @@ export class SpirdeHomeComponent {
     MANAGED_FEATURES.antivirus,
     MANAGED_FEATURES.apps,
     MANAGED_FEATURES.containers,
+    { ...MANAGED_FEATURES.backups, wide: true },
     { ...MANAGED_FEATURES.interconnect, wide: true },
-    { ...MANAGED_FEATURES.network, wide: true },
-    { ...MANAGED_FEATURES.dns, wide: true },
+    MANAGED_FEATURES.network,
+    MANAGED_FEATURES.dns,
   ];
 
   readonly places = [

@@ -98,7 +98,7 @@ describe('SettingsManagerComponent', () => {
         categories: ['email', 'addons_network-manager', 'runtime_other'],
         settings: [
           setting({ group: 'Mail' }),
-          setting({ key: 'NM_INTERVAL', category: 'addons_network-manager', group: 'Network Manager' }),
+          setting({ key: 'NM_INTERVAL', category: 'addons_network-manager', group: 'Network' }),
           setting({ key: 'OTHER_VALUE', category: 'runtime_other', group: 'Other' }),
         ],
       }),
@@ -106,13 +106,13 @@ describe('SettingsManagerComponent', () => {
 
     const [email, addon, other] = component.categories();
 
-    expect(addon).toMatchObject({ label: 'Network Manager', section: 'Add-ons', groupHeadings: false });
+    expect(addon).toMatchObject({ label: 'Network', section: 'Add-ons', groupHeadings: false });
     expect(other).toMatchObject({ label: 'runtime_other', section: undefined, groupHeadings: true });
     expect(email.groupHeadings).toBe(true);
 
     component.search.set('nm_interval');
     expect(component.categories().map((category) => [category.id, category.label])).toEqual([
-      ['addons_network-manager', 'Network Manager'],
+      ['addons_network-manager', 'Network'],
     ]);
   });
 

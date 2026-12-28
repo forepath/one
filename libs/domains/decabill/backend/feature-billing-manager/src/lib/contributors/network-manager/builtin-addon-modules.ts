@@ -36,11 +36,11 @@ export function createBuiltinAddonModules(deps: NetworkManagerModuleDeps = {}): 
   return [
     {
       key: NETWORK_MANAGER_MODULE_KEY,
-      displayName: 'Network Manager',
+      displayName: 'Network',
       // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
       integratedCatalogAddon: {
         key: NETWORK_MANAGER_ADDON_KEY,
-        name: 'Network Manager',
+        name: 'Network',
         description: 'Firewall rules, interfaces, addresses, routes, forwarding and NAT with automatic rollback.',
         // Host scripts of the built-in provisioning toolkit (apt and dnf images).
         compatibleOsImages: BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
@@ -66,7 +66,7 @@ export function createBuiltinAddonModules(deps: NetworkManagerModuleDeps = {}): 
         },
       ],
       settings: NETWORK_MANAGER_SETTINGS,
-      serviceTabs: [{ id: NETWORK_MANAGER_TAB_ID, label: 'Network Manager', order: 140 }],
+      serviceTabs: [{ id: NETWORK_MANAGER_TAB_ID, label: 'Network', order: 140 }],
       jobs: collectService
         ? [
             {

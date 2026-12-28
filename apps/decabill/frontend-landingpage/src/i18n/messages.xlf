@@ -2364,7 +2364,7 @@
         <source>Paddle covers checkout terms as merchant of record but offers no contract drafting or signature collection for your own agreements.</source>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howPointServerTools" datatype="html">
-        <source>Servers come with containers, antivirus, system updates, firewall management and private networking built in</source>
+        <source>Servers come with containers, antivirus, system updates, encrypted backups, firewall management and private networking built in</source>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraMeshBadge" datatype="html">
         <source>Interconnect add-on</source>
@@ -2418,7 +2418,7 @@
         <source>Settings with generated passwords, private or public ports and applications that use each other</source>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraStorePoint2" datatype="html">
-        <source>HTTPS with Let's Encrypt certificates and hostnames from the DNS Manager</source>
+        <source>HTTPS with Let's Encrypt certificates and hostnames from the DNS add-on</source>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraStorePoint3" datatype="html">
         <source>Versioned templates with updates that restore the previous version when they fail</source>

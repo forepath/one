@@ -25,6 +25,7 @@ export function resolveServiceDetailTabLabel(
   tab: { id: string; label: string },
   detailsLabel: string,
   nodeAgentLabel = 'Node agent',
+  contributorLabels: Readonly<Record<string, string>> = {},
 ): string {
   if (tab.id === DETAILS_TAB_ID) {
     return detailsLabel;
@@ -34,7 +35,7 @@ export function resolveServiceDetailTabLabel(
     return nodeAgentLabel;
   }
 
-  return tab.label;
+  return contributorLabels[tab.id] ?? tab.label;
 }
 
 export function isDetailsTab(tabId: string | null | undefined): boolean {

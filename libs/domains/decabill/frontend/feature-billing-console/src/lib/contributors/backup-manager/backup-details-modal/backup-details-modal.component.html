@@ -1,0 +1,40 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title()">
+  <div class="d-flex flex-column gap-3" data-testid="backup-details">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (entry(); as row) {
+      @if (reason()) {
+        <fpc-alert flush variant="danger" [message]="reason()" data-testid="backup-details-reason" />
+      }
+      @if (progress() !== null) {
+        <fpc-progress [value]="progress() ?? 0" [showLabel]="true" [ariaLabel]="t.status" />
+      }
+      <fpc-item-card [title]="t.overview">
+        <fpc-key-value-list [items]="facts()" [columns]="2" />
+      </fpc-item-card>
+      @if (notes().length > 0) {
+        <fpc-item-card [title]="t.notes">
+          <ul class="mb-0 ps-3" data-testid="backup-details-notes">
+            @for (note of notes(); track note) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        </fpc-item-card>
+      }
+      @if (contents().length > 0) {
+        <fpc-item-card [title]="t.contents">
+          <fpc-key-value-list [items]="contents()" />
+        </fpc-item-card>
+      }
+      @if (row.log) {
+        <fpc-item-card [title]="t.log">
+          <framework-log-output [text]="row.log" [ariaLabel]="t.log" data-testid="backup-details-log" />
+        </fpc-item-card>
+      }
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="primary" (clicked)="open.set(false)">{{ t.close }}</fpc-button>
+  </ng-container>
+</fpc-modal>

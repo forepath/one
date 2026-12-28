@@ -634,7 +634,7 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
       'decabill.services.security_updates_pending': {
         icon: 'shield-exclamation',
         title: $localize`:@@featureBillingActionCenter-servicesSecurityUpdatesPendingTitle:Security updates pending`,
-        description: $localize`:@@featureBillingActionCenter-servicesSecurityUpdatesPendingDescription:Security updates are available for these servers. Install them in the Update Manager tab of the service.`,
+        description: $localize`:@@featureBillingActionCenter-servicesSecurityUpdatesPendingDescription:Security updates are available for these servers. Install them in the Updates tab of the service.`,
         ...serviceItem('update-manager'),
         itemMeta: (item) =>
           joinParts(
@@ -658,6 +658,40 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             paramText(item.params, 'number'),
             paramText(item.params, 'customer'),
           ),
+      },
+      'decabill.services.backups_failed': {
+        icon: 'cloud-slash',
+        title: $localize`:@@featureBillingActionCenter-servicesBackupsFailedTitle:Backups failed`,
+        description: $localize`:@@featureBillingActionCenter-servicesBackupsFailedDescription:The latest backup of these services failed. Check the Backups tab of the service for the reason.`,
+        ...serviceItem('backups'),
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'count')
+              ? $localize`:@@featureBillingActionCenter-servicesBackupsFailedCount:${paramText(item.params, 'count')}:count: plans failing`
+              : null,
+            paramText(item.params, 'number'),
+            paramText(item.params, 'customer'),
+          ),
+      },
+      'decabill.services.backups_overdue': {
+        icon: 'clock-history',
+        title: $localize`:@@featureBillingActionCenter-servicesBackupsOverdueTitle:Backups overdue`,
+        description: $localize`:@@featureBillingActionCenter-servicesBackupsOverdueDescription:These services have had no usable backup for longer than their schedule allows. Check the Backups tab of the service.`,
+        ...serviceItem('backups'),
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'count')
+              ? $localize`:@@featureBillingActionCenter-servicesBackupsOverdueCount:${paramText(item.params, 'count')}:count: plans overdue`
+              : null,
+            paramText(item.params, 'number'),
+            paramText(item.params, 'customer'),
+          ),
+      },
+      'decabill.services.backups_no_target': {
+        icon: 'cloud-minus',
+        title: $localize`:@@featureBillingActionCenter-servicesBackupsNoTargetTitle:No backup target`,
+        description: $localize`:@@featureBillingActionCenter-servicesBackupsNoTargetDescription:The customers of these services have not set up a backup target yet, so nothing is being backed up.`,
+        ...serviceItem('backups'),
       },
       'decabill.services.interconnect_link_down': {
         icon: 'diagram-3',

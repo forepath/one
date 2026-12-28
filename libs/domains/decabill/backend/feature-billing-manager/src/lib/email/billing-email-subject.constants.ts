@@ -283,6 +283,8 @@ export const BILLING_EMAIL_EVENTS = [
   'interconnect_peering.accepted',
   'interconnect_peering.revoked',
   'app_installation.failed',
+  'backup.failed',
+  'backup.overdue',
   'dunning_notice.issued',
   'collection_case.submitted',
   'customer_profile.notification_routing_changed',

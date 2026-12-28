@@ -18,7 +18,7 @@ Beim Zurücksetzen wird die Überschreibung entfernt, sodass wieder die nächste
 
 Zugriff: Abrechnungsadministratoren verwalten die Mandanteneinstellungen ihres eigenen Mandanten. Administratoren von Mandanten, die in `TENANTS_ALLOW_GLOBAL_VIEWS` aufgeführt sind, verwalten zusätzlich die Überschreibungen für alle Mandanten und die Einstellungen jedes konfigurierten Mandanten (Mandantenwechsel im Seitenkopf). API: `GET/PUT/DELETE /api/admin/billing/settings[/:settingKey]?level=global|tenant&viewTenantId=…` (Scope `settings:admin`).
 
-Der Seitenleisten-Bereich **Anbieter** enthält Zugangsdaten und Optionen der Provider, eine Kategorie pro Provider-Art: **Bereitstellung** (`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`, `VULTR_API_KEY`, `LINODE_API_TOKEN`, `AWS_PROVISIONING_*`, `AZURE_PROVISIONING_*`, `DATAFOREST_*`), **DNS** (`BILLING_DEFAULT_DNS_PROVIDER`, Cloudflare-Einstellungen, bisherige Hostnamen-Zone), **Zahlung** (`STRIPE_*`), **Post** (`PINGEN_*`) und **Inkasso**. Innerhalb einer Kategorie sind die Einstellungen nach Provider gruppiert. Der Seitenleisten-Bereich **Add-ons** darunter hat je Add-on-Modul einen Tab mit dessen deklarierten Einstellungen, benannt nach dem Modul (z. B. **Container Manager** `BILLING_CONTAINER_MANAGER_*`, **Antivirus** `BILLING_ANTIVIRUS_*`, **Update Manager** `BILLING_UPDATE_MANAGER_*`, **Network Manager** `BILLING_NETWORK_MANAGER_*`, **Application Store** `BILLING_APP_STORE_*`). Der SSH-Schlüssel der Vorlagen-Repositories wird nur über die Umgebung gesetzt: `BILLING_APP_STORE_SSH_PRIVATE_KEY` (mit `BILLING_APP_STORE_SSH_KNOWN_HOSTS` für andere SSH-Hosts als github.com), siehe [Application Store](../features/application-store.md#vorlagen-repositories). Provider-Plugins und Add-on-Module können dort eigene Einstellungen ergänzen (siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md#provider-einstellungen)).
+Der Seitenleisten-Bereich **Anbieter** enthält Zugangsdaten und Optionen der Provider, eine Kategorie pro Provider-Art: **Bereitstellung** (`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`, `VULTR_API_KEY`, `LINODE_API_TOKEN`, `AWS_PROVISIONING_*`, `AZURE_PROVISIONING_*`, `DATAFOREST_*`), **DNS** (`BILLING_DEFAULT_DNS_PROVIDER`, Cloudflare-Einstellungen, bisherige Hostnamen-Zone), **Zahlung** (`STRIPE_*`), **Post** (`PINGEN_*`) und **Inkasso**. Innerhalb einer Kategorie sind die Einstellungen nach Provider gruppiert. Der Seitenleisten-Bereich **Add-ons** darunter hat je Add-on-Modul einen Tab mit dessen deklarierten Einstellungen, benannt nach dem Modul (z. B. **Container** `BILLING_CONTAINER_MANAGER_*`, **Antivirus** `BILLING_ANTIVIRUS_*`, **Updates** `BILLING_UPDATE_MANAGER_*`, **Netzwerk** `BILLING_NETWORK_MANAGER_*`, **Application Store** `BILLING_APP_STORE_*`). Der SSH-Schlüssel der Vorlagen-Repositories wird nur über die Umgebung gesetzt: `BILLING_APP_STORE_SSH_PRIVATE_KEY` (mit `BILLING_APP_STORE_SSH_KNOWN_HOSTS` für andere SSH-Hosts als github.com), siehe [Application Store](../features/application-store.md#vorlagen-repositories). Provider-Plugins und Add-on-Module können dort eigene Einstellungen ergänzen (siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md#provider-einstellungen)).
 
 Die Werte werden in `billing_settings_overrides` gespeichert und mit `ENCRYPTION_KEY` verschlüsselt (AES-256-GCM). Geheime Einstellungen sind nur schreibbar: Die API gibt ihre Werte nie zurück, und Mandanten-Administratoren ohne globalen Zugriff sehen die geerbten Werte nicht (nur, dass einer konfiguriert ist und auf welcher Ebene).
 
@@ -395,7 +395,7 @@ Mahnungen, Verzugszinsen, Bestellsperre und Leistungssperre bei überfälligen R
 
 ### Bereitstellung und DNS
 
-Console-Bereich **Anbieter** (Kategorien **Bereitstellung** und **DNS**). Siehe [DNS Manager](../features/dns-manager.md).
+Console-Bereich **Anbieter** (Kategorien **Bereitstellung** und **DNS**). Siehe [DNS](../features/dns-manager.md).
 
 | Variable                             | Beschreibung                                                                                                                                                                                                 |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -461,54 +461,60 @@ Siehe [Node-Agent](../features/node-agent.md).
 
 Diese Variablen steuern die Wiederholungsintervalle der **Koordinatoren** in Millisekunden:
 
-| Variable                                         | Standard   | Zweck                                                                                                            |
-| ------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `BILLING_SCHEDULER_INTERVAL`                     | `60000`    | Koordinator für die Abonnementabrechnung                                                                         |
-| `BILLING_SCHEDULER_BATCH_SIZE`                   | `100`      | Batch-Größe für Abrechnungsläufe                                                                                 |
-| `EXPIRATION_SCHEDULER_INTERVAL`                  | `60000`    | Ablauf von Abonnements                                                                                           |
-| `EXPIRATION_SCHEDULER_BATCH_SIZE`                | `100`      | Batch-Größe für den Ablauf                                                                                       |
-| `WITHDRAWAL_SCHEDULER_INTERVAL`                  | `60000`    | Rückbau nach Widerruf eines Abonnements                                                                          |
-| `WITHDRAWAL_SCHEDULER_BATCH_SIZE`                | `100`      | Batch-Größe für Widerrufe                                                                                        |
-| `INSTANT_CANCEL_SCHEDULER_INTERVAL`              | `60000`    | Rückbau nach sofortiger Kündigung durch Administratoren                                                          |
-| `INSTANT_CANCEL_SCHEDULER_BATCH_SIZE`            | `100`      | Batch-Größe für sofortige Kündigungen                                                                            |
-| `PROVISIONING_SCHEDULER_INTERVAL`                | `30000`    | Bereitstellung von Servern für Abonnements                                                                       |
-| `PROVISIONING_SCHEDULER_BATCH_SIZE`              | `100`      | Batch-Größe für die Bereitstellung                                                                               |
-| `CONFIG_CHANGE_SCHEDULER_INTERVAL`               | `30000`    | Konfigurationsänderung während der Laufzeit eines Abonnements                                                    |
-| `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`             | `100`      | Batch-Größe des Koordinators für Konfigurationsänderungen                                                        |
-| `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS`            | `900000`   | Rückforderung hängender Konfigurationsänderungen (15 min)                                                        |
-| `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`           | `120000`   | Timeout für SSH-Skripte von Add-ons während der Laufzeit bzw. beim Rückbau                                       |
-| `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`   | Add-on-Metrikskripte per SSH                                                                                     |
-| `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`       | Aufbewahrung der Add-on-Messwerte (Tage)                                                                         |
-| `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`       | Aufbewahrung der Container-Manager-Nutzungswerte (Tage)                                                          |
-| `BILLING_ANTIVIRUS_COLLECT_INTERVAL`             | `300000`   | Abruf des Antivirus-Status (ms)                                                                                  |
-| `BILLING_ANTIVIRUS_COLLECT_CONCURRENCY`          | `3`        | Parallele Abrufe des Antivirus-Status                                                                            |
-| `BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS`          | `90`       | Aufbewahrung der Scan-Historie (Tage)                                                                            |
-| `BILLING_ANTIVIRUS_DATABASE_MIRROR`              | (leer)     | Optionaler eigener Mirror der ClamAV-Datenbank (`https://`-URL)                                                  |
-| `BILLING_UPDATE_MANAGER_CHECK_INTERVAL`          | `21600000` | Prüfung auf ausstehende Updates durch den Update Manager (ms)                                                    |
-| `BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY`       | `3`        | Parallele Update-Prüfungen                                                                                       |
-| `BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS`      | `90`       | Aufbewahrung der Vorgangshistorie des Update Managers (Tage)                                                     |
-| `BILLING_NETWORK_MANAGER_COLLECT_INTERVAL`       | `900000`   | Abruf des Netzwerkstatus (ms)                                                                                    |
-| `BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY`    | `3`        | Parallele Abrufe des Netzwerkstatus                                                                              |
-| `BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS`  | `90`       | Aufbewahrung der Änderungshistorie des Network Managers (Tage)                                                   |
-| `BILLING_APP_STORE_RECONCILE_INTERVAL`           | `30000`    | Warteschlange des Application Stores (Installationen, Updates, Entfernungen, ms)                                 |
-| `BILLING_APP_STORE_COLLECT_INTERVAL`             | `300000`   | Status der Installationen des Application Stores (ms)                                                            |
-| `BILLING_APP_STORE_REFRESH_MINUTES`              | `360`      | Aktualisierung der Vorlagen-Repositories des Application Stores (Minuten)                                        |
-| `REMINDER_SCHEDULER_INTERVAL`                    | `3600000`  | Verlängerungserinnerungen                                                                                        |
-| `REMINDER_SCHEDULER_BATCH_SIZE`                  | `100`      | Batch-Größe für Erinnerungen                                                                                     |
-| `REMINDER_DAYS`                                  | `3`        | Tage vor der Verlängerung, an denen erinnert wird                                                                |
-| `BACKORDER_RETRY_INTERVAL_MS`                    | `60000`    | Koordinator für erneute Versuche bei Nachbestellungen                                                            |
-| `BACKORDER_RETRY_BATCH_SIZE`                     | `100`      | Batch-Größe für Nachbestellungen                                                                                 |
-| `INVOICE_OVERDUE_SCHEDULER_INTERVAL`             | `86400000` | Koordinator für überfällige Rechnungen                                                                           |
-| `INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE`           | `100`      | Batch-Größe für überfällige Rechnungen                                                                           |
-| `DUNNING_SCHEDULER_INTERVAL`                     | `3600000`  | Koordinator für das Mahnwesen (Mahnfälle, Mahnungen, Zinsen, Übergabe, Sperren)                                  |
-| `DUNNING_SCHEDULER_BATCH_SIZE`                   | `100`      | Seitengröße des Mahnwesen-Koordinators (Rechnungen je Abfrage)                                                   |
-| `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL`       | `86400000` | Rechnungsstellung für offene Posten                                                                              |
-| `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`         | `86400000` | Aktualisierung von Abonnementpositionen                                                                          |
-| `SPOOLER_COORDINATOR_INTERVAL`                   | `60000`    | Spooler: verlorene bzw. hängende Jobs erneut einreihen, abgeschlossene Jobs nach Ablauf der Aufbewahrung löschen |
-| `DOCUMENT_REMINDERS_SCHEDULER_INTERVAL`          | `3600000`  | Signaturerinnerungen laufender Dokumente                                                                         |
-| `DOCUMENT_EXPIRATION_SCHEDULER_INTERVAL`         | `900000`   | Ablauf nicht rechtzeitig abgeschlossener Dokumente                                                               |
-| `DOCUMENT_COMPLETION_RETRY_INTERVAL`             | `300000`   | Wiederholung von Dokumentabschlüssen, die in `completing` hängen (Beanspruchung älter als 10 Minuten)            |
-| `STATUS_POLL_INTERVAL`                           | `15000`    | Regelmäßige Abfrage des Dashboard-Status                                                                         |
+| Variable                                         | Standard        | Zweck                                                                                                            |
+| ------------------------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `BILLING_SCHEDULER_INTERVAL`                     | `60000`         | Koordinator für die Abonnementabrechnung                                                                         |
+| `BILLING_SCHEDULER_BATCH_SIZE`                   | `100`           | Batch-Größe für Abrechnungsläufe                                                                                 |
+| `EXPIRATION_SCHEDULER_INTERVAL`                  | `60000`         | Ablauf von Abonnements                                                                                           |
+| `EXPIRATION_SCHEDULER_BATCH_SIZE`                | `100`           | Batch-Größe für den Ablauf                                                                                       |
+| `WITHDRAWAL_SCHEDULER_INTERVAL`                  | `60000`         | Rückbau nach Widerruf eines Abonnements                                                                          |
+| `WITHDRAWAL_SCHEDULER_BATCH_SIZE`                | `100`           | Batch-Größe für Widerrufe                                                                                        |
+| `INSTANT_CANCEL_SCHEDULER_INTERVAL`              | `60000`         | Rückbau nach sofortiger Kündigung durch Administratoren                                                          |
+| `INSTANT_CANCEL_SCHEDULER_BATCH_SIZE`            | `100`           | Batch-Größe für sofortige Kündigungen                                                                            |
+| `PROVISIONING_SCHEDULER_INTERVAL`                | `30000`         | Bereitstellung von Servern für Abonnements                                                                       |
+| `PROVISIONING_SCHEDULER_BATCH_SIZE`              | `100`           | Batch-Größe für die Bereitstellung                                                                               |
+| `CONFIG_CHANGE_SCHEDULER_INTERVAL`               | `30000`         | Konfigurationsänderung während der Laufzeit eines Abonnements                                                    |
+| `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`             | `100`           | Batch-Größe des Koordinators für Konfigurationsänderungen                                                        |
+| `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS`            | `900000`        | Rückforderung hängender Konfigurationsänderungen (15 min)                                                        |
+| `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`           | `120000`        | Timeout für SSH-Skripte von Add-ons während der Laufzeit bzw. beim Rückbau                                       |
+| `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`        | Add-on-Metrikskripte per SSH                                                                                     |
+| `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`            | Aufbewahrung der Add-on-Messwerte (Tage)                                                                         |
+| `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`            | Aufbewahrung der Container-Nutzungswerte (Tage)                                                                  |
+| `BILLING_ANTIVIRUS_COLLECT_INTERVAL`             | `300000`        | Abruf des Antivirus-Status (ms)                                                                                  |
+| `BILLING_ANTIVIRUS_COLLECT_CONCURRENCY`          | `3`             | Parallele Abrufe des Antivirus-Status                                                                            |
+| `BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS`          | `90`            | Aufbewahrung der Scan-Historie (Tage)                                                                            |
+| `BILLING_ANTIVIRUS_DATABASE_MIRROR`              | (leer)          | Optionaler eigener Mirror der ClamAV-Datenbank (`https://`-URL)                                                  |
+| `BILLING_UPDATE_MANAGER_CHECK_INTERVAL`          | `21600000`      | Prüfung auf ausstehende Updates durch das Add-on Updates (ms)                                                    |
+| `BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY`       | `3`             | Parallele Update-Prüfungen                                                                                       |
+| `BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS`      | `90`            | Aufbewahrung der Vorgangshistorie des Add-ons Updates (Tage)                                                     |
+| `BILLING_NETWORK_MANAGER_COLLECT_INTERVAL`       | `900000`        | Abruf des Netzwerkstatus (ms)                                                                                    |
+| `BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY`    | `3`             | Parallele Abrufe des Netzwerkstatus                                                                              |
+| `BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS`  | `90`            | Aufbewahrung der Änderungshistorie des Add-ons Netzwerk (Tage)                                                   |
+| `BILLING_APP_STORE_RECONCILE_INTERVAL`           | `30000`         | Warteschlange des Application Stores (Installationen, Updates, Entfernungen, ms)                                 |
+| `BILLING_APP_STORE_COLLECT_INTERVAL`             | `300000`        | Status der Installationen des Application Stores (ms)                                                            |
+| `BILLING_APP_STORE_REFRESH_MINUTES`              | `360`           | Aktualisierung der Vorlagen-Repositories des Application Stores (Minuten)                                        |
+| `BILLING_BACKUPS_INTERVAL`                       | `30000`         | Backup-Worker: startet und verfolgt Backups und Wiederherstellungen (ms)                                         |
+| `BILLING_BACKUPS_CONCURRENCY`                    | `5`             | Vom Backup-Worker gleichzeitig kontaktierte Server                                                               |
+| `BILLING_BACKUPS_TIMEZONE`                       | `Europe/Berlin` | Zeitzone des beim Aktivieren angelegten nächtlichen Plans                                                        |
+| `BILLING_BACKUPS_MAX_HOURS`                      | `24`            | Längste Laufzeit eines Backups oder einer Wiederherstellung (Stunden)                                            |
+| `BILLING_BACKUPS_HISTORY_DAYS`                   | `90`            | Aufbewahrung fehlgeschlagener und abgebrochener Backups im Verlauf (Tage)                                        |
+| `BILLING_BACKUPS_SAFETY_DAYS`                    | `14`            | Aufbewahrung der Sicherheits-Backups vor einer Wiederherstellung (Tage)                                          |
+| `REMINDER_SCHEDULER_INTERVAL`                    | `3600000`       | Verlängerungserinnerungen                                                                                        |
+| `REMINDER_SCHEDULER_BATCH_SIZE`                  | `100`           | Batch-Größe für Erinnerungen                                                                                     |
+| `REMINDER_DAYS`                                  | `3`             | Tage vor der Verlängerung, an denen erinnert wird                                                                |
+| `BACKORDER_RETRY_INTERVAL_MS`                    | `60000`         | Koordinator für erneute Versuche bei Nachbestellungen                                                            |
+| `BACKORDER_RETRY_BATCH_SIZE`                     | `100`           | Batch-Größe für Nachbestellungen                                                                                 |
+| `INVOICE_OVERDUE_SCHEDULER_INTERVAL`             | `86400000`      | Koordinator für überfällige Rechnungen                                                                           |
+| `INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE`           | `100`           | Batch-Größe für überfällige Rechnungen                                                                           |
+| `DUNNING_SCHEDULER_INTERVAL`                     | `3600000`       | Koordinator für das Mahnwesen (Mahnfälle, Mahnungen, Zinsen, Übergabe, Sperren)                                  |
+| `DUNNING_SCHEDULER_BATCH_SIZE`                   | `100`           | Seitengröße des Mahnwesen-Koordinators (Rechnungen je Abfrage)                                                   |
+| `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL`       | `86400000`      | Rechnungsstellung für offene Posten                                                                              |
+| `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`         | `86400000`      | Aktualisierung von Abonnementpositionen                                                                          |
+| `SPOOLER_COORDINATOR_INTERVAL`                   | `60000`         | Spooler: verlorene bzw. hängende Jobs erneut einreihen, abgeschlossene Jobs nach Ablauf der Aufbewahrung löschen |
+| `DOCUMENT_REMINDERS_SCHEDULER_INTERVAL`          | `3600000`       | Signaturerinnerungen laufender Dokumente                                                                         |
+| `DOCUMENT_EXPIRATION_SCHEDULER_INTERVAL`         | `900000`        | Ablauf nicht rechtzeitig abgeschlossener Dokumente                                                               |
+| `DOCUMENT_COMPLETION_RETRY_INTERVAL`             | `300000`        | Wiederholung von Dokumentabschlüssen, die in `completing` hängen (Beanspruchung älter als 10 Minuten)            |
+| `STATUS_POLL_INTERVAL`                           | `15000`         | Regelmäßige Abfrage des Dashboard-Status                                                                         |
 
 Der DATEV-Export nutzt einen **Cron**-Koordinator (nicht `everyMs`):
 

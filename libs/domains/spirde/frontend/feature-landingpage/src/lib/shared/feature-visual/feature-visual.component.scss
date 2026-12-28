@@ -110,6 +110,56 @@
     animation: spirde-visual-scan 4s ease-in-out infinite alternate;
   }
 
+  &__transfer {
+    display: grid;
+    grid-template-columns: 4rem minmax(3rem, 10rem) 4rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.25rem;
+  }
+
+  &__place {
+    display: grid;
+    place-items: center;
+    height: 4rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-body-bg);
+    font-size: 1.5rem;
+
+    &:last-child {
+      border-color: transparent;
+      background: var(--bs-emphasis-color);
+      color: var(--bs-body-bg);
+    }
+  }
+
+  // The locked parcel travels from the server to the storage.
+  &__way {
+    position: relative;
+    height: 2rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 50% 0 auto;
+      border-top: 1px dashed var(--bs-secondary-color);
+    }
+
+    i {
+      position: absolute;
+      left: calc(50% - 1rem);
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid var(--bs-border-color);
+      border-radius: 50%;
+      background: var(--bs-body-bg);
+      animation: spirde-visual-travel 5s ease-in-out infinite both;
+    }
+  }
+
   &__closed {
     opacity: 0.5;
   }
@@ -266,6 +316,23 @@
 
   to {
     transform: translateY(120%);
+  }
+}
+
+@keyframes spirde-visual-travel {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+
+  15%,
+  80% {
+    opacity: 1;
+  }
+
+  to {
+    left: calc(100% - 2rem);
+    opacity: 0;
   }
 }
 

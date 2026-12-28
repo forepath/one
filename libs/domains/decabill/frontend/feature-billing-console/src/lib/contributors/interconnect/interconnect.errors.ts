@@ -16,7 +16,7 @@ export function interconnectErrorMessages(): Record<InterconnectErrorCode, strin
     INTERCONNECT_PEERING_LINK_READ_ONLY: $localize`:@@featureInterconnect-errorPeeringLinkReadOnly:This peering link is managed by the network that created the invitation.`,
     INTERCONNECT_PEERING_NO_PROPOSAL: $localize`:@@featureInterconnect-errorPeeringNoProposal:The other side has no open prefix proposal (it may have been withdrawn or answered already).`,
     INTERCONNECT_TOOLING_MISSING: $localize`:@@featureInterconnect-errorToolingMissing:The Interconnect tooling is not installed on this server yet.`,
-    INTERCONNECT_WAITING_FOR_NETWORK_MANAGER: $localize`:@@featureInterconnect-errorWaitingForNetworkManager:The server is waiting for the Network Manager to be ready.`,
+    INTERCONNECT_WAITING_FOR_NETWORK_MANAGER: $localize`:@@featureInterconnect-errorWaitingForNetworkManager:The server is waiting for the Network add-on to be ready.`,
     INTERCONNECT_WIREGUARD_UNAVAILABLE: $localize`:@@featureInterconnect-errorWireguardUnavailable:WireGuard is not available on this server. Use GRE or VXLAN links instead.`,
     INTERCONNECT_ENDPOINT_INVALID: $localize`:@@featureInterconnect-errorEndpointInvalid:The selected endpoint is not an address of this server. Reload the link and choose again.`,
     INTERCONNECT_ENDPOINT_UNREACHABLE: $localize`:@@featureInterconnect-errorEndpointUnreachable:The two ends cannot reach each other over the selected endpoints. Choose addresses of the same family (and in the same private network for private addresses).`,

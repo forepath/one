@@ -38,13 +38,14 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Dynamic Provider Plugins** Extend payment processors and billing UI metadata at runtime
 - **Server Provisioning** Cloud-init deployment of bundled product stacks for eligible plans
 - **[Customer OS image selection](./customer-os-image-selection.md)** Operating system image per order: plan defaults, customer choice from allowed images, OS compatibility of scripts, addons and stacks
-- **[DNS Manager](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS Manager add-on for customer records
-- **[Container Manager](./container-manager.md)** Docker resources, compose projects, logs and actions of a service
+- **[DNS](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS add-on for customer records
+- **[Containers](./container-manager.md)** Docker resources, compose projects, logs and actions of a service
 - **[Antivirus](./antivirus.md)** ClamAV on the server: signature database, on-demand and scheduled scans, quarantine
-- **[Update Manager](./update-manager.md)** Package managers of the server: pending updates, upgrades, holds, automatic updates and reboots
-- **[Network Manager](./network-manager.md)** Firewall rules, interfaces, addresses, routes and NAT of the server with automatic rollback
+- **[Updates](./update-manager.md)** Package managers of the server: pending updates, upgrades, holds, automatic updates and reboots
+- **[Network](./network-manager.md)** Firewall rules, interfaces, addresses, routes and NAT of the server with automatic rollback
 - **[Interconnect](./interconnect.md)** Private networks across a customer's servers and devices: WireGuard mesh or hub and spoke, dynamic routing, peering between customers
 - **[Application Store](./application-store.md)** Ready-made applications from signed template repositories: generated secrets, hostnames, ports, dependencies, updates with rollback
+- **[Backups](./backups.md)** Encrypted nightly backups to the customer's own storage (S3, SFTP, FTPS, FTP, WebDAV) with restore
 - **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
 - **[Node agent](./node-agent.md)** Agent on provisioned servers: scripts and later operations over an outbound, end-to-end encrypted connection instead of cloud-init and SSH
 - **Scripts** Admin-managed Docker templates for the custom service kind
@@ -432,7 +433,7 @@ Operating system image per provisioned server, resolved at order time.
 - `compatibleOsImages` on scripts, addons and integrated stacks (ids, globs, version comparisons); incompatible orders are rejected
 - Image fixed after the order; config-change addons respect it; `service_plan.allowed_os_images_changed` webhook
 
-### [DNS Manager](./dns-manager.md)
+### [DNS](./dns-manager.md)
 
 DNS zones of the operator and of customers, managed through a DNS provider (built-in: Cloudflare).
 
@@ -440,10 +441,10 @@ DNS zones of the operator and of customers, managed through a DNS provider (buil
 
 - Zones adopted by reference, looked up by name or created at the provider; one service hostname zone per tenant
 - Plans offer subdomains of platform zones (generated or chosen by the customer)
-- DNS Manager add-on: service tab for records of subdomains and own domains, with per-grant read / write access
+- DNS add-on: service tab for records of subdomains and own domains, with per-grant read / write access
 - PAT scopes `dns:read`, `dns:write`, `dns:admin`; `dns_zone.*` webhooks without record content
 
-### [Container Manager](./container-manager.md)
+### [Containers](./container-manager.md)
 
 Docker host insights of a service.
 
@@ -463,7 +464,7 @@ ClamAV on the service's server.
 - On-demand and scheduled scans with findings; quarantine, restore and delete
 - `antivirus_scan.*` and `antivirus_threat.detected` webhooks plus a threat email; scopes `antivirus:*`
 
-### [Update Manager](./update-manager.md)
+### [Updates](./update-manager.md)
 
 Package management of the service's server.
 
@@ -473,7 +474,7 @@ Package management of the service's server.
 - Upgrade all, security only or selected packages; install, remove (protected packages), hold; automatic updates
 - `system_update.*` webhooks; scopes `system_updates:*`
 
-### [Network Manager](./network-manager.md)
+### [Network](./network-manager.md)
 
 Firewall and network administration of the service's server.
 
@@ -493,7 +494,7 @@ Private networks across several services of a customer, in their own **Networks*
 - WireGuard full mesh or hub and spoke, optional GRE, gretap or VXLAN links (flagged unencrypted); private provider networks used automatically
 - External devices with keys generated in the browser (configuration download and QR code), transit-only pre-shared keys
 - Ordered mesh policy, announced subnets, dynamic routing with FRR (OSPF, BGP, BFD) and peering between customers by single-use invitation
-- Requires the Network Manager (`requiredModules`, non-blocking join); `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` and `interconnect_peering.*` webhooks; scopes `interconnect:*`
+- Requires the Network add-on (`requiredModules`, non-blocking join); `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` and `interconnect_peering.*` webhooks; scopes `interconnect:*`
 
 ### [Application Store](./application-store.md)
 
@@ -501,10 +502,21 @@ Ready-made applications from signed template repositories, installed as Docker C
 
 **Key Capabilities**:
 
-- Store and install wizard: settings with generated secrets, hostnames (service hostname, random address, DNS Manager or own), ports (private, this server, one of the server's addresses, public), dependencies between applications and the server's Docker networks
+- Store and install wizard: settings with generated secrets, hostnames (service hostname, random address, DNS or own), ports (private, this server, one of the server's addresses, public), dependencies between applications and the server's Docker networks
 - Shared Traefik ingress per service with Let's Encrypt certificates; updates with update steps and automatic rollback
-- Templates versioned per folder, verified by an Ed25519-signed index and a policy check; advanced mode opens the Container Manager editor prefilled
-- Requires the Container Manager; projects, DNS records and firewall openings it creates are read-only there; `app_installation.*` and `app_repository.*` webhooks; scopes `applications:*`
+- Templates versioned per folder, verified by an Ed25519-signed index and a policy check; advanced mode opens the Containers editor prefilled
+- Requires the Containers add-on; projects, DNS records and firewall openings it creates are read-only there; `app_installation.*` and `app_repository.*` webhooks; scopes `applications:*`
+
+### [Backups](./backups.md)
+
+Encrypted backups of servers, folders, Compose projects, volumes and applications to storage the customer brings along.
+
+**Key Capabilities**:
+
+- Backup targets per customer (S3, SFTP, FTPS, FTP, WebDAV) with a default target; nightly plan created on activation
+- Several plans per service: incremental or full, schedule, retention, live database exports
+- Restore of files, volumes, projects or the entire server to the same or another service, with a safety backup first
+- Works on every provider; recovery kit to open backups without Decabill; `backup.*`, `backup_restore.*` and `backup_target.*` webhooks; scopes `backups:*`
 
 ### [Service metrics](./service-metrics.md)
 
@@ -524,7 +536,7 @@ A small Decabill service on provisioned servers that receives scripts and node o
 
 - Third delivery mode next to inline and remote cloud-init, chosen automatically (`BILLING_NODE_AGENT_DELIVERY`, providers with `supportsNodeAgent`)
 - One-time enrollment, signed connects, end-to-end encrypted sessions, identity key rotation and revocation
-- Container Manager, add-on scripts, metrics scripts and stack updates use the agent when connected and SSH otherwise
+- Containers, add-on scripts, metrics scripts and stack updates use the agent when connected and SSH otherwise
 - Host metrics in the Monitoring section; `nodes:read` / `nodes:admin` scopes; `node_agent.*` and `node_action.failed` webhooks
 
 ### [Scripts](./scripts.md)

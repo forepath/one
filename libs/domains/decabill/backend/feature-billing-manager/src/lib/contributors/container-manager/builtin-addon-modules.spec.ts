@@ -25,7 +25,7 @@ describe('createBuiltinAddonModules', () => {
     const cm = createBuiltinAddonModules().find((module) => module.key === 'container-manager');
 
     expect(cm?.integratedCatalogAddon).toEqual(
-      expect.objectContaining({ key: 'container-manager', name: 'Container Manager' }),
+      expect.objectContaining({ key: 'container-manager', name: 'Containers' }),
     );
     expect(cm?.onPlanSaved).toBeUndefined();
   });

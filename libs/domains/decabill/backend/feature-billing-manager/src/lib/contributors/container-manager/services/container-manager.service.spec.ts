@@ -67,7 +67,7 @@ describe('ContainerManagerService', () => {
           key: 'container-manager',
           moduleKey: 'container-manager',
           implementationType: 'module',
-          name: 'Container Manager',
+          name: 'Containers',
         },
       },
     ]);

@@ -55,7 +55,7 @@ describe('buildProviderSettingDefinitions', () => {
 
   it('files each add-on module under its own category (one tab per module)', () => {
     const definitions = buildProviderSettingDefinitions([
-      { kind: 'addon', group: 'Network Manager', moduleKey: 'network-manager', settings: NETWORK_MANAGER_SETTINGS },
+      { kind: 'addon', group: 'Network', moduleKey: 'network-manager', settings: NETWORK_MANAGER_SETTINGS },
       { kind: 'addon', group: 'Antivirus', moduleKey: 'antivirus', settings: ANTIVIRUS_SETTINGS },
     ]);
     const categoryOf = (key: string) => definitions.find((definition) => definition.key === key)?.category;

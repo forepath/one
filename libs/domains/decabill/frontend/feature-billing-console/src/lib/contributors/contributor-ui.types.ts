@@ -49,6 +49,8 @@ export interface ContributorNgrxRegistration {
 
 export interface ContributorUiModule {
   tabComponents?: Record<string, ServiceDetailTabComponent>;
+  /** Localized service tab names, keyed by tab id (without one the backend's label is shown). */
+  tabLabels?: () => Record<string, string>;
   ngrx?: ContributorNgrxRegistration;
   /**
    * @deprecated Static routes, always registered. Use `pages` (keyed by a backend navigation entry id) for add-on

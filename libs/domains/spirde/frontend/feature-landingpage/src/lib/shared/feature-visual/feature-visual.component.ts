@@ -4,6 +4,7 @@ export type SpirdeVisualKind =
   | 'monitoring'
   | 'updates'
   | 'antivirus'
+  | 'backups'
   | 'network'
   | 'apps'
   | 'containers'

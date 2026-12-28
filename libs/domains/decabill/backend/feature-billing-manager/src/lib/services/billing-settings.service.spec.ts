@@ -73,7 +73,7 @@ describe('BillingSettingsService', () => {
           category: 'addons_update-manager',
           type: 'duration',
           scope: 'global',
-          group: 'Update Manager',
+          group: 'Updates',
         },
         {
           key: 'EXAMPLE_ANTIVIRUS_INTERVAL',

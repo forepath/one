@@ -9,7 +9,7 @@ Automatisierte Bereitstellung von Cloud-Servern über cloud-init, wenn Tarife In
 Enthält eine [Abonnement](./subscriptions.md)-Bestellung einen [Servicetyp](./service-types-and-plans.md) mit aktivierter Bereitstellung, geht der Billing Manager so vor:
 
 1. Er prüft die Verfügbarkeit beim Provider
-2. Er reserviert einen Hostnamen in der Hostnamen-Zone des Mandanten (siehe [DNS Manager](./dns-manager.md#hostnamen-von-services))
+2. Er reserviert einen Hostnamen in der Hostnamen-Zone des Mandanten (siehe [DNS](./dns-manager.md#hostnamen-von-services))
 3. Er legt einen Cloud-Server beim gewählten Provider aus dem bei der Bestellung ermittelten Betriebssystem-Image an
 4. Er führt cloud-init aus, um Docker zu installieren und den mitgelieferten Produkt-Stack bereitzustellen
 5. Er legt den DNS-A-Record über den DNS-Provider der Zone an, sofern eine Hostnamen-Zone (oder die bisherige Konfiguration) besteht
@@ -87,7 +87,7 @@ Unterschiede zu Hetzner und zu DigitalOcean:
 - **Regionale Servertypen:** Typen und Preise werden je Region gelesen (`GET /service-types/providers/{id}/server-types?region=`).
 - **Preise:** Die Preise von AWS und Azure enthalten den Server, die Systemfestplatte und die öffentliche IPv4-Adresse, aber keinen Traffic. Vultr, Akamai (Linode) und AWS nennen Preise in USD, die zum EZB-Kurs umgerechnet werden; Azure-Preise werden in EUR gelesen. Die Preise von dataforest sind Nettopreise in EUR und enthalten die öffentliche IPv4-Adresse, die dataforest gesondert berechnet.
 - **Systemfestplatte (AWS, Azure):** `diskSizeGb` am Tarif, Standard 32 GB.
-- **Firewall:** Wie bei Hetzner ist eingehender Traffic beim Provider vollständig offen, und der Host verwaltet seine Firewall selbst über den [Network Manager](./network-manager.md). AWS und Azure benötigen eine Sicherheitsgruppe: Decabill legt je Server eine an, die allen eingehenden Traffic erlaubt, sofern der Tarif keine nennt (`securityGroupId` bzw. `networkSecurityGroupId` als vollständige Ressourcen-ID). `subnetId` wählt bei AWS ein Subnetz; ohne Angabe gilt die Standard-VPC. Subnetze und Gruppen gehören zu einer Region und einem Konto, setzen Sie sie daher nur in Tarifen mit fester Region.
+- **Firewall:** Wie bei Hetzner ist eingehender Traffic beim Provider vollständig offen, und der Host verwaltet seine Firewall selbst über das Add-on [Netzwerk](./network-manager.md). AWS und Azure benötigen eine Sicherheitsgruppe: Decabill legt je Server eine an, die allen eingehenden Traffic erlaubt, sofern der Tarif keine nennt (`securityGroupId` bzw. `networkSecurityGroupId` als vollständige Ressourcen-ID). `subnetId` wählt bei AWS ein Subnetz; ohne Angabe gilt die Standard-VPC. Subnetze und Gruppen gehören zu einer Region und einem Konto, setzen Sie sie daher nur in Tarifen mit fester Region.
 - **Größenänderung:** Server bei Vultr und dataforest lassen sich nur vergrößern.
 - **Stoppen:** Server bei dataforest werden zuerst heruntergefahren; der Strom wird nur abgeschaltet, wenn das System nicht innerhalb von 45 Sekunden herunterfährt.
 - **Verlorene Antworten:** Eine Bestellung bei dataforest wird mit demselben Idempotenzschlüssel wiederholt, sodass eine Zeitüberschreitung nie zu einem zweiten Server führt.
@@ -211,7 +211,7 @@ TLS verwendet Let's Encrypt über Certbot, das cloud-init installiert (pip/venv 
 - Bei Erfolg wechselt Nginx auf die Zertifikatspfade von Let's Encrypt
 - Automatische Erneuerung per Crontab mit einem Deploy-Hook, der den Nginx-Container neu lädt
 
-Der A-Record entsteht in der **Hostnamen-Zone** des Mandanten (Administration → Anbieter → DNS) über den DNS-Provider dieser Zone. Die Position speichert Zone und Record-ID, sodass der Rückbau den Record aus der Zone löscht, in der er angelegt wurde. Ohne Hostnamen-Zone gelten weiterhin die bisherigen Einstellungen `CLOUDFLARE_ZONE_ID` und `DNS_BASE_DOMAIN`; beim Start werden sie für Mandanten ohne Zonen einmalig als Plattformzone mit Hostnamen-Markierung übernommen. Fehlt beides, wird kein Record angelegt (nur eine Warnung), und der Server wird trotzdem bereitgestellt. Siehe [DNS Manager](./dns-manager.md).
+Der A-Record entsteht in der **Hostnamen-Zone** des Mandanten (Administration → Anbieter → DNS) über den DNS-Provider dieser Zone. Die Position speichert Zone und Record-ID, sodass der Rückbau den Record aus der Zone löscht, in der er angelegt wurde. Ohne Hostnamen-Zone gelten weiterhin die bisherigen Einstellungen `CLOUDFLARE_ZONE_ID` und `DNS_BASE_DOMAIN`; beim Start werden sie für Mandanten ohne Zonen einmalig als Plattformzone mit Hostnamen-Markierung übernommen. Fehlt beides, wird kein Record angelegt (nur eine Warnung), und der Server wird trotzdem bereitgestellt. Siehe [DNS](./dns-manager.md).
 
 Umgebung:
 
@@ -239,7 +239,7 @@ Bei erfolgreicher Anzeige werden ein Webhook (`subscription.ssh_access_granted`)
 
 ### Pinning des SSH-Host-Schlüssels
 
-SSH-Verbindungen der Plattform (Anmeldeprobe bei der Bereitstellung, Updates von Positionen, Add-on-Skripte, Container Manager) prüfen den Host-Schlüssel des Servers. Die Provider-APIs geben keine Host-Schlüssel heraus, daher verwendet Decabill **Trust on First Use**: Die erste erfolgreiche Verbindung nach der Bereitstellung pinnt den SHA-256-Fingerabdruck (`SHA256:...`, verschlüsselt gespeichert in `ssh_host_key_fingerprint` der Abonnementposition), und jede spätere Verbindung muss denselben Schlüssel vorweisen. Bei einem abweichenden Schlüssel wird die Verbindung mit einer klaren Fehlermeldung und einem Fehlerprotokolleintrag abgelehnt (möglicher Man-in-the-Middle-Angriff oder wiederverwendete IP-Adresse). Wird für das Element ein neuer Server bereitgestellt, wird der Pin gelöscht. Nach einem legitimen Schlüsselwechsel (neu aufgebauter oder wiederhergestellter Server) setzt ein Admin oder Manager den Pin mit `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key` zurück (Scope `subscriptions:admin`, wird auditiert); die nächste Verbindung pinnt den neuen Schlüssel. Der Fallback zum Ausschalten über das Gastsystem bei DigitalOcean (ohne Kontext einer Abonnementposition) prüft keine Host-Schlüssel.
+SSH-Verbindungen der Plattform (Anmeldeprobe bei der Bereitstellung, Updates von Positionen, Add-on-Skripte, Container) prüfen den Host-Schlüssel des Servers. Die Provider-APIs geben keine Host-Schlüssel heraus, daher verwendet Decabill **Trust on First Use**: Die erste erfolgreiche Verbindung nach der Bereitstellung pinnt den SHA-256-Fingerabdruck (`SHA256:...`, verschlüsselt gespeichert in `ssh_host_key_fingerprint` der Abonnementposition), und jede spätere Verbindung muss denselben Schlüssel vorweisen. Bei einem abweichenden Schlüssel wird die Verbindung mit einer klaren Fehlermeldung und einem Fehlerprotokolleintrag abgelehnt (möglicher Man-in-the-Middle-Angriff oder wiederverwendete IP-Adresse). Wird für das Element ein neuer Server bereitgestellt, wird der Pin gelöscht. Nach einem legitimen Schlüsselwechsel (neu aufgebauter oder wiederhergestellter Server) setzt ein Admin oder Manager den Pin mit `POST /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/actions/reset-ssh-host-key` zurück (Scope `subscriptions:admin`, wird auditiert); die nächste Verbindung pinnt den neuen Schlüssel. Der Fallback zum Ausschalten über das Gastsystem bei DigitalOcean (ohne Kontext einer Abonnementposition) prüft keine Host-Schlüssel.
 
 **Akzeptiertes Risiko [DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-skript-vorlagen):** Cloud-init kann für die Automatisierung beim ersten Start Root-SSH-Zugang konfigurieren und `authorized_keys` für root installieren. Zu den ausgleichenden Maßnahmen gehören Netzwerkbeschränkungen, Schlüsselrotation und Zugang über einen Bastion-Host. Siehe [Sicherheit (Akzeptierte Risiken)](../security/accepted-risks.md).
 
@@ -319,7 +319,7 @@ Die Bereitstellung selbst wird intern durch die Abonnement- und Nachbestellungs-
 
 - **[Abonnements](./subscriptions.md)** Bestellablauf
 - **[Nachbestellungen](./backorders.md)** Erneuter Versuch, wenn keine Kapazität verfügbar ist
-- **[DNS Manager](./dns-manager.md)** DNS-Zonen, Hostnamen-Zone und DNS-Provider
+- **[DNS](./dns-manager.md)** DNS-Zonen, Hostnamen-Zone und DNS-Provider
 - **[Servicetypen und Tarife](./service-types-and-plans.md)** Provider-Schemas
 - **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Images je Bestellung
 - **[Dashboard und Serversteuerung](./dashboard-and-server-control.md)** Energieaktionen

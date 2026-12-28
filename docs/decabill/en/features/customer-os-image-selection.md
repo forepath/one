@@ -34,7 +34,7 @@ Scripts, addons and integrated stacks have `compatibleOsImages`. Each entry is o
 - An image is compatible when it matches at least one entry; an **empty list means every image**.
 - Versions are compared numerically per segment (`22.04` < `24.04` < `26.04`) and only within the named distribution.
 - At most 32 entries of 64 characters; entries are stored lower-case. Invalid entries are rejected with 400.
-- The built-in provisioning (bare server and the integrated stacks Agenstra Controller, Agenstra Manager and Decabill Billing) works on `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9` (Ubuntu, Debian, Rocky Linux, AlmaLinux, CentOS Stream; see [Server Provisioning](./server-provisioning.md)). This is declared in code and shown read-only. The integrated Container Manager add-on is created with the same list. DigitalOcean's images map to the same ids as Hetzner's (`rockylinux-9-x64` is `rocky-9`, `almalinux-9-x64` is `alma-9`, `centos-stream-9-x64` is `centos-stream-9`), so one pattern covers all providers.
+- The built-in provisioning (bare server and the integrated stacks Agenstra Controller, Agenstra Manager and Decabill Billing) works on `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9` (Ubuntu, Debian, Rocky Linux, AlmaLinux, CentOS Stream; see [Server Provisioning](./server-provisioning.md)). This is declared in code and shown read-only. The integrated Containers add-on is created with the same list. DigitalOcean's images map to the same ids as Hetzner's (`rockylinux-9-x64` is `rocky-9`, `almalinux-9-x64` is `alma-9`, `centos-stream-9-x64` is `centos-stream-9`), so one pattern covers all providers.
 
 ## Service plan fields
 

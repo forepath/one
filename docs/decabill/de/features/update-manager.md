@@ -1,28 +1,28 @@
-<!-- nav: Update Manager -->
+<!-- nav: Updates -->
 
-# Update Manager
+# Updates
 
 Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-details.md) die Systemupdates des Hosts eines Service verwaltet: ausstehende Updates und Sicherheitsupdates jedes gefundenen Paketmanagers (apt, dnf, snap, Flatpak, Homebrew), Upgrades, Installation und Entfernen von Paketen, zurückgehaltene Pakete, automatische Updates und Neustarts.
 
-Der Update Manager ist ein **in sich geschlossener eigener Contributor**:
+Das Add-on Updates ist ein **in sich geschlossener eigener Contributor**:
 
 - **Backend** (`contributors/update-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen, Sammel-Jobs und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Einstellungen, `getServiceSummary`).
 - **Konsole** (`contributors/update-manager`): das Modul `updateManagerContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
 
 ## Übersicht
 
-| Aspekt           | Detail                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| Katalogschlüssel | `update-manager`                                                                                              |
-| Modulschlüssel   | `update-manager`                                                                                              |
-| Typ              | `module` (eigener Contributor)                                                                                |
-| Service-Tab      | `id: update-manager`, Bezeichnung `Update Manager`, `order: 130`                                              |
-| Kompatibilität   | `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9` (wie die eingebaute Bereitstellung)  |
-| Aktivierung      | Installiert die Werkzeuge im Hintergrund (siehe [Werkzeuge](#werkzeuge))                                      |
-| Deaktivierung    | Lässt den Server unverändert, wie der Container Manager (optionales Entfernen, siehe [Werkzeuge](#werkzeuge)) |
-| Preis            | Mit Preis `0` angelegt; wie jedes Add-on durch die Administration konfigurierbar                              |
+| Aspekt           | Detail                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| Katalogschlüssel | `update-manager`                                                                                             |
+| Modulschlüssel   | `update-manager`                                                                                             |
+| Typ              | `module` (eigener Contributor)                                                                               |
+| Service-Tab      | `id: update-manager`, Bezeichnung `Updates`, `order: 130`                                                    |
+| Kompatibilität   | `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9` (wie die eingebaute Bereitstellung) |
+| Aktivierung      | Installiert die Werkzeuge im Hintergrund (siehe [Werkzeuge](#werkzeuge))                                     |
+| Deaktivierung    | Lässt den Server unverändert, wie das Add-on Container (optionales Entfernen, siehe [Werkzeuge](#werkzeuge)) |
+| Preis            | Mit Preis `0` angelegt; wie jedes Add-on durch die Administration konfigurierbar                             |
 
-Der Update Manager ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)). Es ist immer aktiv und nicht löschbar; Schlüssel, Implementierungstyp und Modulschlüssel stehen fest. Die Administration ordnet es wie jedes andere Add-on Tarifen zu.
+Das Add-on Updates ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)). Es ist immer aktiv und nicht löschbar; Schlüssel, Implementierungstyp und Modulschlüssel stehen fest. Die Administration ordnet es wie jedes andere Add-on Tarifen zu.
 
 ### Konfigurationsfelder (Katalog-Standardwerte)
 
@@ -67,11 +67,11 @@ Jede Änderung läuft als **Aufgabe**: eine temporäre systemd-Unit auf dem Host
 | Installieren/Entfernen | Pakete nach Namen (Dialog: Namen durch Leerzeichen, Kommas oder Zeilenumbrüche getrennt)                                                                                  |
 | Zurückhalten/Freigeben | Zurückgehaltene Pakete erhalten keine Updates (auch keine Sicherheitsupdates), bis sie freigegeben werden                                                                 |
 | Automatische Updates   | `off`, `security` oder `all` (siehe unten)                                                                                                                                |
-| Neustart               | Startet den Server nach 15 Sekunden neu; nicht möglich, solange eine Aufgabe läuft oder eine Änderung des [Network Managers](./network-manager.md) auf Bestätigung wartet |
+| Neustart               | Startet den Server nach 15 Sekunden neu; nicht möglich, solange eine Aufgabe läuft oder eine Änderung des Add-ons [Netzwerk](./network-manager.md) auf Bestätigung wartet |
 
 apt läuft ohne Rückfragen und behält geänderte Konfigurationsdateien (`--force-confold`); `needrestart` startet Dienste selbst neu. Jede apt-Aufgabe schließt zuerst einen unterbrochenen dpkg-Lauf ab (`dpkg --configure -a`), etwa nach einer abgebrochenen Aufgabe. Beim Aktualisieren von Sicherheitsupdates oder ausgewählten Paketen werden zurückgehaltene Pakete übersprungen (sie bleiben zurückgehalten). apt-Paketnamen werden nur verwendet, wenn es ein Paket mit genau diesem Namen gibt (keine Muster), und enden nie mit `-`. dnf-Installationen entfernen nie installierte Pakete (`allowerasing` aus).
 
-**Geschützte Pakete** werden nie entfernt, weder per Namen noch als Abhängigkeit einer Entfernung noch durch Konflikte eines installierten oder aktualisierten Pakets (der Probelauf von apt wird vorher geprüft, z. B. würde `sysvinit-core` `systemd-sysv` entfernen): SSH-Server, systemd, die C-Bibliothek, der Paketmanager, `cloud-init`, Kernel und Bootloader, die Basis-Snaps, die Werkzeuge des Update Managers sowie die Docker-Pakete oder ClamAV, solange der [Container Manager](./container-manager.md) oder das Add-on [Antivirus](./antivirus.md) auf dem Service aktiv ist.
+**Geschützte Pakete** werden nie entfernt, weder per Namen noch als Abhängigkeit einer Entfernung noch durch Konflikte eines installierten oder aktualisierten Pakets (der Probelauf von apt wird vorher geprüft, z. B. würde `sysvinit-core` `systemd-sysv` entfernen): SSH-Server, systemd, die C-Bibliothek, der Paketmanager, `cloud-init`, Kernel und Bootloader, die Basis-Snaps, die Werkzeuge des Add-ons Updates sowie die Docker-Pakete oder ClamAV, solange das Add-on [Container](./container-manager.md) oder das Add-on [Antivirus](./antivirus.md) auf dem Service aktiv ist.
 
 ### Automatische Updates
 
@@ -110,7 +110,7 @@ Setzt ein **aktives** Abonnement-Add-on mit `moduleKey: update-manager` und eine
 | Kundschaft | POST    | `tooling/install`                                                               | `system_updates:write` |
 | Admin      | gleich  | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/…` | `system_updates:admin` |
 
-Schreibende Aufrufe antworten mit `202` und der neuen Aufgabe (`id`, `action`, `manager`, `packages`, `option`, `status`, `exitCode`, `initiator`, `startedAt`, `finishedAt`); `reboot` erwartet den Body `{ "confirm": true }` (sonst 400) und antwortet mit `{ scheduledAt }`; solange eine Änderung des Network Managers auf Bestätigung wartet, antwortet er mit `409`. Eine zweite Aufgabe, während eine läuft, ergibt `409`. Höchstens 200 Pakete pro Anfrage; die Namen müssen zum Namensformat des Paketmanagers passen.
+Schreibende Aufrufe antworten mit `202` und der neuen Aufgabe (`id`, `action`, `manager`, `packages`, `option`, `status`, `exitCode`, `initiator`, `startedAt`, `finishedAt`); `reboot` erwartet den Body `{ "confirm": true }` (sonst 400) und antwortet mit `{ scheduledAt }`; solange eine Änderung des Add-ons Netzwerk auf Bestätigung wartet, antwortet er mit `409`. Eine zweite Aufgabe, während eine läuft, ergibt `409`. Höchstens 200 Pakete pro Anfrage; die Namen müssen zum Namensformat des Paketmanagers passen.
 
 Die Item-Details enthalten `addonSummaries['update-manager']` (`pendingCount`, `securityCount`, `rebootRequired`, `automaticUpdates`, `lastCheckedAt`) aus der letzten Prüfung.
 
@@ -127,11 +127,11 @@ Die Item-Details enthalten `addonSummaries['update-manager']` (`pendingCount`, `
 | `BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY`  | `3`        | Parallel geprüfte Server                                                             |
 | `BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS` | `90`       | So lange bleiben abgeschlossene Aufgaben (Zeilen und Ausgabedateien auf den Servern) |
 
-Die Einstellungen stehen unter **Administration → Einstellungen → Add-ons → Update Manager**. Die Prüfungen lesen nur die lokalen Paket-Caches; die Distributionen aktualisieren sie täglich selbst (`apt-daily.timer`, `dnf-makecache.timer`).
+Die Einstellungen stehen unter **Administration → Einstellungen → Add-ons → Updates**. Die Prüfungen lesen nur die lokalen Paket-Caches; die Distributionen aktualisieren sie täglich selbst (`apt-daily.timer`, `dnf-makecache.timer`).
 
 ## Node-Agent
 
-Mit verbundenem [Node-Agent](./node-agent.md) laufen alle Befehle des Update Managers über den Agent (Zwecke `update-manager` und `update-manager-setup` im Aktionsverlauf des Agents), sonst per SSH.
+Mit verbundenem [Node-Agent](./node-agent.md) laufen alle Befehle des Add-ons Updates über den Agent (Zwecke `update-manager` und `update-manager-setup` im Aktionsverlauf des Agents), sonst per SSH.
 
 ## Sicherheit
 
@@ -156,6 +156,6 @@ Mit verbundenem [Node-Agent](./node-agent.md) laufen alle Befehle des Update Man
 ## Verwandte Themen
 
 - [Add-ons](./addons.md)
-- [Container Manager](./container-manager.md)
+- [Container](./container-manager.md)
 - [Servicedetails](./service-details.md)
 - [Node-Agent](./node-agent.md)

@@ -1,4 +1,4 @@
-// Colours of highlighted log tokens (see log-highlight.ts), shared by the Container Manager logs and node agent output.
+// Colours of highlighted log tokens (see log-highlight.ts), shared by the Containers logs and node agent output.
 // `$prefix` is the class prefix the template renders: `<prefix>--<kind>`.
 @mixin log-token-colors($prefix) {
   #{$prefix}--timestamp,

@@ -31,6 +31,13 @@
     @case ('antivirus') {
       <span class="visual__shield"><i class="bi bi-shield-check"></i><span class="visual__scan"></span></span>
     }
+    @case ('backups') {
+      <div class="visual__transfer">
+        <span class="visual__place"><i class="bi bi-hdd-stack"></i></span>
+        <span class="visual__way"><i class="bi bi-lock-fill"></i></span>
+        <span class="visual__place"><i class="bi bi-archive"></i></span>
+      </div>
+    }
     @case ('network') {
       <ul>
         @for (rule of ports; track rule.port) {

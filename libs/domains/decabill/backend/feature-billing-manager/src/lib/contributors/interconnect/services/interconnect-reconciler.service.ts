@@ -392,7 +392,7 @@ export class InterconnectReconcilerService implements OnModuleDestroy {
 
     if (readiness !== 'ready') {
       await this.setStatuses(members, ['joining', 'failed', 'unreachable'], 'waiting', {
-        error: readiness === 'failed' ? 'The Network Manager tooling could not be installed' : null,
+        error: readiness === 'failed' ? 'The network tooling could not be installed' : null,
         syncStatus: 'pending',
       });
 

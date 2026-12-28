@@ -7,7 +7,7 @@ describe('mergeMandatoryOrderAddonIds', () => {
     {
       id: 'addon-mandatory',
       key: 'container-manager',
-      name: 'Container Manager',
+      name: 'Containers',
       implementationType: 'module',
       periodPrice: 0,
       orderFields: [],

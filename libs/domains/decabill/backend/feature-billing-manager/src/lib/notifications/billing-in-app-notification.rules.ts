@@ -77,6 +77,7 @@ export const BILLING_RESOLVE_KEYS = {
   nodeAgentOffline: keyed('node_agent.offline', 'nodeAgentId'),
   systemUpdateFailed: keyed('system_update.failed', 'itemId', 'action'),
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
+  backupProblem: keyed('backup.problem', 'planId'),
   appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
   customerCloudAccountInvalid: keyed('customer_cloud_account.verification_failed', 'customerCloudAccountId'),
 } as const;
@@ -92,6 +93,14 @@ const SERVER_DELETION: readonly BillingInAppParamSpec[] = [
   'subscriptionNumber',
   'providerId',
   'providerReference',
+];
+const BACKUP: readonly BillingInAppParamSpec[] = [...SERVICE_ITEM, 'backupId', 'serviceName', 'planId', 'planName'];
+const BACKUP_RESTORE: readonly BillingInAppParamSpec[] = [
+  ...SERVICE_ITEM,
+  'restoreId',
+  'backupId',
+  'serviceName',
+  'scope',
 ];
 const APP_INSTALLATION: readonly BillingInAppParamSpec[] = [
   ...SERVICE_ITEM,
@@ -237,6 +246,28 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     resolveKey: BILLING_RESOLVE_KEYS.appInstallationFailed,
   },
   'app_installation.taken_down': { audience: 'customer', severity: 'warning', params: APP_INSTALLATION },
+  // Backups: nightly successes stay quiet (they end an open problem); a completed manual one is seen in the console.
+  'backup.completed': {
+    audience: 'customer',
+    severity: () => null,
+    params: BACKUP,
+    resolves: BILLING_RESOLVE_KEYS.backupProblem,
+  },
+  'backup.failed': {
+    audience: 'customer',
+    severity: 'danger',
+    params: [...BACKUP, 'errorCode'],
+    resolveKey: BILLING_RESOLVE_KEYS.backupProblem,
+  },
+  'backup.overdue': {
+    audience: 'customer',
+    severity: 'warning',
+    params: [...SERVICE_ITEM, 'serviceName', 'planId', 'planName', 'lastSuccessAt'],
+    resolveKey: BILLING_RESOLVE_KEYS.backupProblem,
+  },
+  'backup_restore.completed': { audience: 'customer', severity: 'success', params: BACKUP_RESTORE },
+  'backup_restore.failed': { audience: 'customer', severity: 'danger', params: [...BACKUP_RESTORE, 'errorCode'] },
+  'backup_target.missing': { audience: 'customer', severity: 'warning', params: [...SERVICE_ITEM, 'serviceName'] },
   'app_repository.synced': {
     audience: 'staff',
     // Routine refreshes stay quiet; a sync after a failure ends the failure.

@@ -969,7 +969,7 @@ describe('SubscriptionConfigChangeService', () => {
     const NM = {
       id: 'addon-nm',
       key: 'network-manager',
-      name: 'Network Manager',
+      name: 'Network',
       implementationType: 'module',
       moduleKey: 'network-manager',
       isActive: true,
@@ -991,7 +991,7 @@ describe('SubscriptionConfigChangeService', () => {
       registry = new AddonModuleRegistryService();
       registry.register({
         key: 'network-manager',
-        displayName: 'Network Manager',
+        displayName: 'Network',
         provision: async () => undefined,
         teardown: async () => undefined,
       });
@@ -1077,7 +1077,7 @@ describe('SubscriptionConfigChangeService', () => {
       expect(error.getResponse()).toEqual(
         expect.objectContaining({
           code: CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED,
-          message: 'Network Manager is required by Interconnect and cannot be removed while it stays active',
+          message: 'Network is required by Interconnect and cannot be removed while it stays active',
         }),
       );
     });
@@ -1106,7 +1106,7 @@ describe('SubscriptionConfigChangeService', () => {
     it('surfaces module guard refusals and lists locked add-ons in the eligibility', async () => {
       registry.register({
         key: 'network-manager',
-        displayName: 'Network Manager',
+        displayName: 'Network',
         guards: { canDeactivate: async () => ({ allowed: false, code: 'nm.busy', message: 'A change is running' }) },
         provision: async () => undefined,
         teardown: async () => undefined,
@@ -1119,7 +1119,7 @@ describe('SubscriptionConfigChangeService', () => {
         {
           addonId: NM.id,
           code: CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED,
-          reason: 'Network Manager is required by Interconnect and cannot be removed while it stays active',
+          reason: 'Network is required by Interconnect and cannot be removed while it stays active',
         },
       ]);
 

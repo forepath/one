@@ -16,7 +16,7 @@ info:
     `vehicle_telematics:admin`).
 
     Operator plugin `nestModule` routes are **not** merged into this first-party OpenAPI document.
-    Container Manager paths and operationIds stay first-party and unchanged.
+    Containers paths and operationIds stay first-party and unchanged.
 
     **Open positions and user billing day:** Recurring and final subscription charges are recorded as "open positions"
     instead of creating invoices immediately. A scheduler runs on each user's billing day (stored on the user;
@@ -5083,12 +5083,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers:
     get:
-      summary: List Docker containers for Container Manager
+      summary: List Docker containers for Containers
       operationId: listContainerManagerContainers
       security:
         - bearerAuth: [subscriptions:read]
       description: |
-        Returns containers and live resource stats collected over SSH when the Container Manager
+        Returns containers and live resource stats collected over SSH when the Containers add-on
         addon is active on the subscription. User must own the subscription.
         Requires `subscriptions:read`.
       parameters:
@@ -5124,14 +5124,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/stats-history:
     get:
-      summary: Get Container Manager stats history for a container
+      summary: Get Containers stats history for a container
       operationId: getContainerManagerStatsHistory
       security:
         - bearerAuth: [subscriptions:read]
@@ -5185,14 +5185,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/logs:
     get:
-      summary: Get Container Manager logs for a container
+      summary: Get Containers logs for a container
       operationId: getContainerManagerLogs
       security:
         - bearerAuth: [subscriptions:read]
@@ -5247,7 +5247,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -5296,7 +5296,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -5347,7 +5347,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -5394,7 +5394,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -5444,7 +5444,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -5561,7 +5561,7 @@ paths:
         - bearerAuth: [subscriptions:write]
       description: |
         `docker compose down --remove-orphans`; `volumes=true` also deletes the project's volumes. Projects created by the
-        Container Manager also lose their directory. User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+        Containers also lose their directory. User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -5710,7 +5710,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -7631,12 +7631,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /subscriptions/{subscriptionId}/items/{itemId}/dns-manager:
     get:
-      summary: DNS Manager overview (grants, plan zone offers, limits)
+      summary: DNS overview (grants, plan zone offers, limits)
       operationId: getDnsManagerOverview
       security:
         - bearerAuth: [dns:read]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:read`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:read`.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -7666,7 +7666,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -7684,7 +7684,7 @@ paths:
       security:
         - bearerAuth: [dns:write]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
         The plan's label mode applies (custom, generated or either); the subdomain limit of the add-on applies.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -7721,7 +7721,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -7745,7 +7745,7 @@ paths:
       security:
         - bearerAuth: [dns:write]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
         Picks a free label of a plan-offered zone (label mode `generated` or `custom_or_generated`) and holds it for this
         service for 15 minutes, replacing an earlier hold of the service in that zone. Nothing is created: claim the
         label with `POST .../dns-manager/subdomains` (`label`) to add the subdomain. Labels held by other services count
@@ -7785,7 +7785,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or offered zone not found
+          description: Subscription, item, DNS or offered zone not found
           content:
             application/json:
               schema:
@@ -7803,8 +7803,8 @@ paths:
       security:
         - bearerAuth: [dns:write]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
-        Subdomains: every record under the subdomain is deleted. Own domains created through the DNS Manager are removed at the provider.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+        Subdomains: every record under the subdomain is deleted. Own domains created through the DNS add-on are removed at the provider.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -7831,7 +7831,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -7849,7 +7849,7 @@ paths:
       security:
         - bearerAuth: [dns:write]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
         Creates the zone at the DNS provider; delegate the domain to the returned nameservers. Customers need the add-on option for own domains.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -7886,7 +7886,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -7910,7 +7910,7 @@ paths:
       security:
         - bearerAuth: [dns:read]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:read`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:read`.
         Only records within the grant root are returned.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -7944,7 +7944,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -7961,7 +7961,7 @@ paths:
       security:
         - bearerAuth: [dns:write]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
         The name must lie within the grant root; NS records are not allowed in subdomains; the record limit applies to customers.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -7999,7 +7999,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -8017,7 +8017,7 @@ paths:
       security:
         - bearerAuth: [dns:write]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
         The record is re-read from the provider and must lie within the grant root.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -8056,7 +8056,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -8073,7 +8073,7 @@ paths:
       security:
         - bearerAuth: [dns:write]
       description: |
-        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -8101,7 +8101,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, DNS Manager or grant not found
+          description: Subscription, item, DNS or grant not found
           content:
             application/json:
               schema:
@@ -8115,7 +8115,7 @@ paths:
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager:
     get:
       tags: [Admin Billing]
-      summary: DNS Manager overview (grants, plan zone offers, limits) (admin)
+      summary: DNS overview (grants, plan zone offers, limits) (admin)
       operationId: adminGetDnsManagerOverview
       security:
         - bearerAuth: [dns:admin]
@@ -9156,12 +9156,12 @@ paths:
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers:
     get:
       tags: [Admin Billing]
-      summary: List Docker containers for Container Manager (admin)
+      summary: List Docker containers for Containers (admin)
       operationId: adminListContainerManagerContainers
       security:
         - bearerAuth: [subscriptions:admin]
       description: |
-        Returns containers and live resource stats collected over SSH when Container Manager
+        Returns containers and live resource stats collected over SSH when Containers
         is active. Requires ADMIN role. PAT callers need `subscriptions:admin`. Ownership is not required.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -9197,7 +9197,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -9205,7 +9205,7 @@ paths:
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/stats-history:
     get:
       tags: [Admin Billing]
-      summary: Get Container Manager stats history for a container (admin)
+      summary: Get Containers stats history for a container (admin)
       operationId: adminGetContainerManagerStatsHistory
       security:
         - bearerAuth: [subscriptions:admin]
@@ -9261,7 +9261,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -9269,7 +9269,7 @@ paths:
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/logs:
     get:
       tags: [Admin Billing]
-      summary: Get Container Manager logs for a container (admin)
+      summary: Get Containers logs for a container (admin)
       operationId: adminGetContainerManagerLogs
       security:
         - bearerAuth: [subscriptions:admin]
@@ -9325,7 +9325,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -9375,7 +9375,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -9427,7 +9427,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -9475,7 +9475,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -9526,7 +9526,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -9646,7 +9646,7 @@ paths:
         - bearerAuth: [subscriptions:admin]
       description: |
         `docker compose down --remove-orphans`; `volumes=true` also deletes the project's volumes. Projects created by the
-        Container Manager also lose their directory. Requires ADMIN role. PAT callers need `subscriptions:admin`.
+        Containers also lose their directory. Requires ADMIN role. PAT callers need `subscriptions:admin`.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -9797,7 +9797,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Container Manager not found
+          description: Subscription, item, or Containers not found
           content:
             application/json:
               schema:
@@ -28580,7 +28580,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -28622,7 +28622,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -28664,7 +28664,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -28708,7 +28708,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -28758,13 +28758,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -28816,13 +28816,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -28872,13 +28872,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -28892,7 +28892,7 @@ paths:
             - system_updates:write
       description:
         Removes named packages. Protected packages (SSH server, systemd, C library, package manager, cloud-init,
-        kernels, boot loaders, base snaps, the Update Manager tooling, Docker and ClamAV while their add-ons are active) are
+        kernels, boot loaders, base snaps, the update tooling, Docker and ClamAV while their add-ons are active) are
         refused by name and, on the host, by a dry run of the removal. Audited (`update_manager.packages.remove`), publishes
         `addon.action_performed`.
       parameters:
@@ -28930,13 +28930,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -28986,13 +28986,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29042,13 +29042,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29061,7 +29061,7 @@ paths:
         - bearerAuth:
             - system_updates:write
       description:
-        Reboots the server in 15 seconds; needs `confirm` set to true (400 otherwise), refused while a task runs or a Network Manager change awaits confirmation (409). Audited (`update_manager.host.reboot`), publishes
+        Reboots the server in 15 seconds; needs `confirm` set to true (400 otherwise), refused while a task runs or a Network change awaits confirmation (409). Audited (`update_manager.host.reboot`), publishes
         `addon.action_performed`.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -29098,20 +29098,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /subscriptions/{subscriptionId}/items/{itemId}/update-manager/tooling/install:
     post:
-      summary: Install the Update Manager tooling
+      summary: Install the update tooling
       operationId: installUpdateManagerTooling
       security:
         - bearerAuth:
@@ -29149,13 +29149,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29190,7 +29190,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -29228,7 +29228,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -29264,7 +29264,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -29303,7 +29303,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
@@ -29348,13 +29348,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29400,13 +29400,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29450,13 +29450,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29470,7 +29470,7 @@ paths:
             - system_updates:admin
       description:
         'Removes named packages. Protected packages (SSH server, systemd, C library, package manager, cloud-init,
-        kernels, boot loaders, base snaps, the Update Manager tooling, Docker and ClamAV while their add-ons are active) are
+        kernels, boot loaders, base snaps, the update tooling, Docker and ClamAV while their add-ons are active) are
         refused by name and, on the host, by a dry run of the removal. Audited (`update_manager.packages.remove`), publishes
         `addon.action_performed`. Admin route: every service, also suspended ones (ADMIN or MANAGER).'
       parameters:
@@ -29502,13 +29502,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29552,13 +29552,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29603,13 +29603,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
@@ -29622,7 +29622,7 @@ paths:
         - bearerAuth:
             - system_updates:admin
       description:
-        'Reboots the server in 15 seconds; needs `confirm` set to true (400 otherwise), refused while a task runs or a Network Manager change awaits confirmation (409). Audited (`update_manager.host.reboot`),
+        'Reboots the server in 15 seconds; needs `confirm` set to true (400 otherwise), refused while a task runs or a Network change awaits confirmation (409). Audited (`update_manager.host.reboot`),
         publishes `addon.action_performed`. Admin route: every service, also suspended ones (ADMIN or MANAGER).'
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -29653,20 +29653,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/tooling/install:
     post:
-      summary: Install the Update Manager tooling (admin)
+      summary: Install the update tooling (admin)
       operationId: adminInstallUpdateManagerTooling
       security:
         - bearerAuth:
@@ -29699,20 +29699,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Subscription, item, or Update Manager not found
+          description: Subscription, item, or Updates not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Another Update Manager task runs, or the task could not be started on the server
+          description: Another update task runs, or the task could not be started on the server
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /subscriptions/{subscriptionId}/items/{itemId}/network-manager:
     get:
-      summary: Get the Network Manager overview
+      summary: Get the Network overview
       operationId: getNetworkManagerOverview
       security:
         - bearerAuth:
@@ -29745,13 +29745,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -29764,7 +29764,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /subscriptions/{subscriptionId}/items/{itemId}/network-manager/tooling/install:
     post:
-      summary: Install the Network Manager tooling
+      summary: Install the network tooling
       operationId: installNetworkManagerTooling
       security:
         - bearerAuth:
@@ -29799,13 +29799,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -29860,13 +29860,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -29912,13 +29912,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -29974,13 +29974,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30034,13 +30034,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30092,13 +30092,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30149,13 +30149,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30207,13 +30207,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30264,13 +30264,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30321,13 +30321,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30379,13 +30379,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30436,13 +30436,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30492,13 +30492,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -30554,13 +30554,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -30609,13 +30609,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -30665,13 +30665,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -30727,13 +30727,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -30782,13 +30782,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -30846,13 +30846,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          description: 'Service suspended, or customer access to the Network add-on is read-only'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30865,7 +30865,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager:
     get:
-      summary: Get the Network Manager overview (admin)
+      summary: Get the Network overview (admin)
       operationId: getNetworkManagerOverviewAdmin
       security:
         - bearerAuth:
@@ -30905,7 +30905,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -30918,7 +30918,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/tooling/install:
     post:
-      summary: Install the Network Manager tooling (admin)
+      summary: Install the network tooling (admin)
       operationId: installNetworkManagerToolingAdmin
       security:
         - bearerAuth:
@@ -30958,7 +30958,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31017,7 +31017,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31068,7 +31068,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31128,7 +31128,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31187,7 +31187,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31243,7 +31243,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31299,7 +31299,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31356,7 +31356,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31412,7 +31412,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31468,7 +31468,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31525,7 +31525,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31581,7 +31581,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -31637,7 +31637,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -31699,7 +31699,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -31754,7 +31754,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -31810,7 +31810,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -31872,7 +31872,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -31927,7 +31927,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, bond / VLAN entry or Network Manager not found (system bonds and VLANs have no entry)'
+          description: 'Subscription, item, bond / VLAN entry or Network not found (system bonds and VLANs have no entry)'
           content:
             application/json:
               schema:
@@ -31990,7 +31990,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: 'Subscription, item, entry or Network Manager not found'
+          description: 'Subscription, item, entry or Network not found'
           content:
             application/json:
               schema:
@@ -32459,12 +32459,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /contributor/addon/interconnect/networks/{networkId}/members/{memberId}/subnet-candidates:
     get:
-      summary: "Private subnets the Network Manager detected on the member's server"
+      summary: "Private subnets the Network add-on detected on the member's server"
       operationId: interconnectListSubnetCandidates
       security:
         - bearerAuth:
             - interconnect:read
-      description: "Private subnets the Network Manager detected on the member's server. Own networks only (other customers get 404)."
+      description: "Private subnets the Network add-on detected on the member's server. Own networks only (other customers get 404)."
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
         - $ref: '#/components/parameters/InterconnectMemberId'
@@ -34089,12 +34089,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/contributor/addon/interconnect/networks/{networkId}/members/{memberId}/subnet-candidates:
     get:
-      summary: "Private subnets the Network Manager detected on the member's server"
+      summary: "Private subnets the Network add-on detected on the member's server"
       operationId: adminInterconnectListSubnetCandidates
       security:
         - bearerAuth:
             - interconnect:admin
-      description: "Private subnets the Network Manager detected on the member's server. Admins and managers (`interconnect:admin`), every customer; always writable."
+      description: "Private subnets the Network add-on detected on the member's server. Admins and managers (`interconnect:admin`), every customer; always writable."
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
         - $ref: '#/components/parameters/InterconnectMemberId'
@@ -35235,7 +35235,7 @@ paths:
       security:
         - bearerAuth:
             - interconnect:read
-      description: 'Interconnect tab of a service: tooling, Network Manager readiness, memberships, links with health and sync status (cached). User must own the subscription; 403 while the service is suspended.'
+      description: 'Interconnect tab of a service: tooling, Network readiness, memberships, links with health and sync status (cached). User must own the subscription; 403 while the service is suspended.'
       responses:
         '200':
           description: 'OK'
@@ -35373,7 +35373,7 @@ paths:
       security:
         - bearerAuth:
             - interconnect:admin
-      description: 'Interconnect tab of a service: tooling, Network Manager readiness, memberships, links with health and sync status (cached). Admins and managers (`interconnect:admin`), every customer; always writable.'
+      description: 'Interconnect tab of a service: tooling, Network readiness, memberships, links with health and sync status (cached). Admins and managers (`interconnect:admin`), every customer; always writable.'
       responses:
         '200':
           description: 'OK'
@@ -35511,7 +35511,7 @@ paths:
       security:
         - bearerAuth:
             - applications:read
-      description: 'Installations of the service (the shared ingress included), active optional add-ons (DNS Manager, Network Manager, Interconnect), the service hostname and the DNS Manager domains the caller can use. User must own the subscription; 403 while the service is suspended.'
+      description: 'Installations of the service (the shared ingress included), active optional add-ons (DNS, Network, Interconnect), the service hostname and the DNS domains the caller can use. User must own the subscription; 403 while the service is suspended.'
       responses:
         '200':
           description: 'OK'
@@ -35553,7 +35553,7 @@ paths:
       security:
         - bearerAuth:
             - applications:read
-      description: "The server's addresses (Network Manager) and joinable Docker networks (Container Manager), read live, plus a suggested installation name. The install and change requests accept only these addresses and networks (values already used by an installation are kept). User must own the subscription."
+      description: "The server's addresses (Network) and joinable Docker networks (Containers), read live, plus a suggested installation name. The install and change requests accept only these addresses and networks (values already used by an installation are kept). User must own the subscription."
       responses:
         '200':
           description: 'OK'
@@ -35589,7 +35589,7 @@ paths:
       security:
         - bearerAuth:
             - applications:write
-      description: 'Validates the values and access choices against the template, generates the secrets and queues the install (202). The project is a Container Manager compose project owned by the store (read-only there). User must own the subscription; 403 while the service is suspended.'
+      description: 'Validates the values and access choices against the template, generates the secrets and queues the install (202). The project is a Containers compose project owned by the store (read-only there). User must own the subscription; 403 while the service is suspended.'
       requestBody:
         required: true
         content:
@@ -35643,7 +35643,7 @@ paths:
       security:
         - bearerAuth:
             - applications:write
-      description: 'Renders the compose file and .env of the choices as a detached project (no owner labels) for the Container Manager editor. Nothing is stored or deployed. Returns generated secrets: write scope.'
+      description: 'Renders the compose file and .env of the choices as a detached project (no owner labels) for the Containers editor. Nothing is stored or deployed. Returns generated secrets: write scope.'
       requestBody:
         required: true
         content:
@@ -36062,7 +36062,7 @@ paths:
       security:
         - bearerAuth:
             - applications:admin
-      description: 'Installations of the service (the shared ingress included), active optional add-ons (DNS Manager, Network Manager, Interconnect), the service hostname and the DNS Manager domains the caller can use. Admins and managers, any service.'
+      description: 'Installations of the service (the shared ingress included), active optional add-ons (DNS, Network, Interconnect), the service hostname and the DNS domains the caller can use. Admins and managers, any service.'
       responses:
         '200':
           description: 'OK'
@@ -36104,7 +36104,7 @@ paths:
       security:
         - bearerAuth:
             - applications:admin
-      description: "The server's addresses (Network Manager) and joinable Docker networks (Container Manager), read live, plus a suggested installation name. The install and change requests accept only these addresses and networks (values already used by an installation are kept). Admins and managers only."
+      description: "The server's addresses (Network) and joinable Docker networks (Containers), read live, plus a suggested installation name. The install and change requests accept only these addresses and networks (values already used by an installation are kept). Admins and managers only."
       responses:
         '200':
           description: 'OK'
@@ -36140,7 +36140,7 @@ paths:
       security:
         - bearerAuth:
             - applications:admin
-      description: 'Validates the values and access choices against the template, generates the secrets and queues the install (202). The project is a Container Manager compose project owned by the store (read-only there). Admins and managers, any service.'
+      description: 'Validates the values and access choices against the template, generates the secrets and queues the install (202). The project is a Containers compose project owned by the store (read-only there). Admins and managers, any service.'
       requestBody:
         required: true
         content:
@@ -36194,7 +36194,7 @@ paths:
       security:
         - bearerAuth:
             - applications:admin
-      description: 'Renders the compose file and .env of the choices as a detached project (no owner labels) for the Container Manager editor. Nothing is stored or deployed. Returns generated secrets: write scope.'
+      description: 'Renders the compose file and .env of the choices as a detached project (no owner labels) for the Containers editor. Nothing is stored or deployed. Returns generated secrets: write scope.'
       requestBody:
         required: true
         content:
@@ -37030,6 +37030,2426 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager:
+    get:
+      summary: 'Backups of a service'
+      operationId: backupsServiceOverview
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Plans with their state, next and last backup, and the state of the tools on the server.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupServiceOverview'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/content-options:
+    get:
+      summary: 'What a plan can select'
+      operationId: backupsContentOptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Compose projects, volumes and applications, read live from the server (null: not available right now).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupContentOptions'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/setup:
+    post:
+      summary: 'Install the backup tools again'
+      operationId: backupsRetrySetup
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Runs in the background; the overview shows the result.'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans:
+    post:
+      summary: 'Create a plan'
+      operationId: backupsCreatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'At most 20 plans per service. Without `targetId` the backups follow the default target.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}:
+    put:
+      summary: 'Change a plan'
+      operationId: backupsUpdatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Replaces the plan. A new schedule counts from now.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a plan'
+      operationId: backupsDeletePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Its backups stay listed and restorable.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}/run:
+    post:
+      summary: 'Back up now'
+      operationId: backupsRunPlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Queues a backup of the plan.'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/recovery-kit:
+    post:
+      summary: 'Recovery kit'
+      operationId: backupsRecoveryKit
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Folders and encryption passwords of the backup sets, to open them with restic without Decabill. Needs the account password and the second factor (accounts with a local password). Login data of the targets is never part of it. Only for the customer, never for admins.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupRecoveryKitRequest'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRecoveryKit'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/services:
+    get:
+      summary: 'Services with backups'
+      operationId: backupsListServices
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'For filters, connection tests and restore destinations.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupServiceRow'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets:
+    get:
+      summary: 'Backup targets'
+      operationId: backupsListTargets
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Credentials are never returned; `storedCredentials` names what is stored.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Add a target'
+      operationId: backupsCreateTarget
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'The first target of a customer becomes the default.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupTarget'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets/{id}:
+    get:
+      summary: 'One target'
+      operationId: backupsGetTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'One backup target.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: 'Change a target'
+      operationId: backupsUpdateTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Omitted credentials stay. A changed address needs the login data again (`credentials_required`).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Remove a target'
+      operationId: backupsDeleteTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Forgets the target and the backups listed on it; the data on the target stays. Refused while a plan names it (`target_in_use`) or a backup or restore runs (`target_busy`).'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets/{id}/default:
+    post:
+      summary: 'Make a target the default'
+      operationId: backupsSetDefaultTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Plans without an own target follow with their next backup.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets/{id}/test:
+    post:
+      summary: 'Test the connection'
+      operationId: backupsTestTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Writes, reads and deletes a small file from the server of the named service. The result is in `status` and `lastError`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups:
+    get:
+      summary: 'Backups'
+      operationId: backupsList
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+          description: 'Part of the service or plan name.'
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: planId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this plan.'
+        - name: status
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum: [queued, running, succeeded, warning, failed, canceled],
+            }
+          description: 'Only this status.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Newest first, including failed attempts and backups of ended services.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}:
+    get:
+      summary: 'One backup'
+      operationId: backupsGet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'With log, contents and database exports.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupDetail'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a backup'
+      operationId: backupsDelete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: keepData
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+          description: 'Only remove the entry.'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'The data is removed in the background through a server of the customer. With `keepData=true` only the entry goes (needed when no server can reach the target).'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}/cancel:
+    post:
+      summary: 'Cancel a backup'
+      operationId: backupsCancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Stops a queued or running backup.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}/browse:
+    get:
+      summary: 'Content of a backup'
+      operationId: backupsBrowse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: path
+          in: query
+          required: false
+          schema: { type: string, maxLength: 4096, default: / }
+          description: 'Absolute folder.'
+        - name: viaItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Service whose server reads the backup (default: the backed-up one).'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'One folder, read live through a server of the customer (at most 1000 entries).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupBrowse'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}/restore:
+    post:
+      summary: 'Restore a backup'
+      operationId: backupsRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'To the same or another service of the same customer. What gets overwritten is backed up first unless `safetyBackup` is false. Restoring the entire server needs the same operating system version, keeps network, boot and SSH settings and restarts the server.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupRestore'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/restores:
+    get:
+      summary: 'Restores'
+      operationId: backupsListRestores
+      parameters:
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Newest first.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestoreList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/restores/{id}:
+    get:
+      summary: 'One restore'
+      operationId: backupsGetRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'With log.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/restores/{id}/cancel:
+    post:
+      summary: 'Cancel a restore'
+      operationId: backupsCancelRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Only before it started to change the server.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager:
+    get:
+      summary: 'Backups of a service (any customer)'
+      operationId: backupsAdminServiceOverview
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Plans with their state, next and last backup, and the state of the tools on the server.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupServiceOverview'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/content-options:
+    get:
+      summary: 'What a plan can select (any customer)'
+      operationId: backupsAdminContentOptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Compose projects, volumes and applications, read live from the server (null: not available right now).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupContentOptions'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/setup:
+    post:
+      summary: 'Install the backup tools again (any customer)'
+      operationId: backupsAdminRetrySetup
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Runs in the background; the overview shows the result.'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans:
+    post:
+      summary: 'Create a plan (any customer)'
+      operationId: backupsAdminCreatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'At most 20 plans per service. Without `targetId` the backups follow the default target.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}:
+    put:
+      summary: 'Change a plan (any customer)'
+      operationId: backupsAdminUpdatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Replaces the plan. A new schedule counts from now.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a plan (any customer)'
+      operationId: backupsAdminDeletePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Its backups stay listed and restorable.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}/run:
+    post:
+      summary: 'Back up now (any customer)'
+      operationId: backupsAdminRunPlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Queues a backup of the plan.'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/services:
+    get:
+      summary: 'Services with backups (any customer)'
+      operationId: backupsAdminListServices
+      parameters:
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'For filters, connection tests and restore destinations. `userId` is required.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupServiceRow'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets:
+    get:
+      summary: 'Backup targets (any customer)'
+      operationId: backupsAdminListTargets
+      parameters:
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Credentials are never returned; `storedCredentials` names what is stored.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Add a target (any customer)'
+      operationId: backupsAdminCreateTarget
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'The first target of a customer becomes the default. `userId` names the customer.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupTarget'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets/{id}:
+    get:
+      summary: 'One target (any customer)'
+      operationId: backupsAdminGetTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'One backup target.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: 'Change a target (any customer)'
+      operationId: backupsAdminUpdateTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Omitted credentials stay. A changed address needs the login data again (`credentials_required`).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Remove a target (any customer)'
+      operationId: backupsAdminDeleteTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Forgets the target and the backups listed on it; the data on the target stays. Refused while a plan names it (`target_in_use`) or a backup or restore runs (`target_busy`).'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets/{id}/default:
+    post:
+      summary: 'Make a target the default (any customer)'
+      operationId: backupsAdminSetDefaultTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Plans without an own target follow with their next backup.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets/{id}/test:
+    post:
+      summary: 'Test the connection (any customer)'
+      operationId: backupsAdminTestTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Writes, reads and deletes a small file from the server of the named service. The result is in `status` and `lastError`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups:
+    get:
+      summary: 'Backups (any customer)'
+      operationId: backupsAdminList
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+          description: 'Part of the service or plan name.'
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: planId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this plan.'
+        - name: status
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum: [queued, running, succeeded, warning, failed, canceled],
+            }
+          description: 'Only this status.'
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Newest first, including failed attempts and backups of ended services.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}:
+    get:
+      summary: 'One backup (any customer)'
+      operationId: backupsAdminGet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'With log, contents and database exports.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupDetail'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a backup (any customer)'
+      operationId: backupsAdminDelete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: keepData
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+          description: 'Only remove the entry.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'The data is removed in the background through a server of the customer. With `keepData=true` only the entry goes (needed when no server can reach the target).'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}/cancel:
+    post:
+      summary: 'Cancel a backup (any customer)'
+      operationId: backupsAdminCancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Stops a queued or running backup.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}/browse:
+    get:
+      summary: 'Content of a backup (any customer)'
+      operationId: backupsAdminBrowse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: path
+          in: query
+          required: false
+          schema: { type: string, maxLength: 4096, default: / }
+          description: 'Absolute folder.'
+        - name: viaItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Service whose server reads the backup (default: the backed-up one).'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'One folder, read live through a server of the customer (at most 1000 entries).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupBrowse'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}/restore:
+    post:
+      summary: 'Restore a backup (any customer)'
+      operationId: backupsAdminRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'To the same or another service of the same customer. What gets overwritten is backed up first unless `safetyBackup` is false. Restoring the entire server needs the same operating system version, keeps network, boot and SSH settings and restarts the server.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupRestore'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/restores:
+    get:
+      summary: 'Restores (any customer)'
+      operationId: backupsAdminListRestores
+      parameters:
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Newest first.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestoreList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/restores/{id}:
+    get:
+      summary: 'One restore (any customer)'
+      operationId: backupsAdminGetRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'With log.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/restores/{id}/cancel:
+    post:
+      summary: 'Cancel a restore (any customer)'
+      operationId: backupsAdminCancelRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Only before it started to change the server.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/contributor/addon/application-store/repositories:
     get:
       summary: 'Template repositories'
@@ -37702,6 +40122,731 @@ components:
       properties:
         en: { type: string }
         de: { type: string }
+    BackupErrorCode:
+      type: string
+      enum:
+        [
+          target_missing,
+          target_unreachable,
+          target_login_failed,
+          target_host_key_mismatch,
+          target_not_writable,
+          target_certificate_invalid,
+          set_missing,
+          wrong_password,
+          tools_missing,
+          server_unreachable,
+          server_busy,
+          nothing_to_back_up,
+          backup_failed,
+          check_failed,
+          no_space,
+          os_mismatch,
+          project_exists,
+          docker_missing,
+          restore_failed,
+          safety_backup_failed,
+          interrupted,
+          timeout,
+        ]
+    BackupTargetConfig:
+      type: object
+      description: 'Settings of a target; only the fields of its type are kept.'
+      properties:
+        host: { type: string, maxLength: 253, description: 'SFTP, FTPS, FTP.' }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        username: { type: string, maxLength: 255 }
+        path:
+          { type: string, maxLength: 512, description: 'Folder on the target.' }
+        endpoint:
+          {
+            type: string,
+            maxLength: 512,
+            description: 'S3: URL of the storage service (empty: AWS).',
+          }
+        region: { type: string, maxLength: 64 }
+        bucket: { type: string, maxLength: 255 }
+        accessKeyId: { type: string, maxLength: 255 }
+        pathStyle: { type: boolean }
+        url: { type: string, maxLength: 1024, description: 'WebDAV.' }
+        hostKeys:
+          {
+            type: array,
+            maxItems: 10,
+            items: { type: string },
+            description: 'SFTP: pinned host keys (taken over on the first connection when empty).',
+          }
+        implicitTls:
+          { type: boolean, description: 'FTPS: TLS from the first byte.' }
+    BackupTargetCredentials:
+      type: object
+      description: 'Login data (write-only, stored encrypted).'
+      properties:
+        password: { type: string, writeOnly: true, maxLength: 1024 }
+        privateKey:
+          {
+            type: string,
+            writeOnly: true,
+            maxLength: 16384,
+            description: 'SFTP: PEM or OpenSSH format.',
+          }
+        passphrase: { type: string, writeOnly: true, maxLength: 1024 }
+        secretAccessKey:
+          { type: string, writeOnly: true, maxLength: 1024, description: 'S3.' }
+    CreateBackupTarget:
+      type: object
+      description: 'New backup target.'
+      required: [name, type, config, credentials]
+      properties:
+        name: { type: string, maxLength: 100 }
+        type: { type: string, enum: [s3, sftp, ftps, ftp, webdav] }
+        config: { $ref: '#/components/schemas/BackupTargetConfig' }
+        credentials: { $ref: '#/components/schemas/BackupTargetCredentials' }
+        isDefault: { type: boolean }
+        userId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Admins only: the customer.',
+          }
+    UpdateBackupTarget:
+      type: object
+      description: 'Changes of a target; omitted parts stay.'
+      properties:
+        name: { type: string, maxLength: 100 }
+        config: { $ref: '#/components/schemas/BackupTargetConfig' }
+        credentials: { $ref: '#/components/schemas/BackupTargetCredentials' }
+    TestBackupTarget:
+      type: object
+      description: 'The service whose server tests the connection.'
+      required: [subscriptionItemId]
+      properties:
+        subscriptionItemId: { type: string, format: uuid }
+    BackupTarget:
+      type: object
+      description: 'Backup target (never with credentials).'
+      required:
+        [
+          id,
+          userId,
+          name,
+          type,
+          config,
+          storedCredentials,
+          unencrypted,
+          hostKeyFingerprints,
+          isDefault,
+          status,
+          lastVerifiedAt,
+          lastError,
+          planCount,
+          backupCount,
+          createdAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [s3, sftp, ftps, ftp, webdav] }
+        config: { $ref: '#/components/schemas/BackupTargetConfig' }
+        storedCredentials: { type: array, items: { type: string } }
+        unencrypted:
+          {
+            type: boolean,
+            description: 'Login data or contents travel unencrypted.',
+          }
+        hostKeyFingerprints: { type: array, items: { type: string } }
+        isDefault: { type: boolean }
+        status: { type: string, enum: [unverified, verified, failed] }
+        lastVerifiedAt: { type: string, format: date-time, nullable: true }
+        lastError:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+        planCount: { type: integer }
+        backupCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    BackupSchedule:
+      type: object
+      description: 'When backups start.'
+      required: [frequency, time, timezone]
+      properties:
+        frequency: { type: string, enum: [hourly, daily, weekly, monthly] }
+        everyHours: { type: integer, enum: [1, 2, 3, 4, 6, 8, 12] }
+        time:
+          {
+            type: string,
+            pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$',
+            description: 'In `timezone`; hourly: only the minute counts.',
+          }
+        weekday:
+          { type: integer, minimum: 1, maximum: 7, description: '1 = Monday.' }
+        dayOfMonth: { type: integer, minimum: 1, maximum: 28 }
+        timezone: { type: string, maxLength: 64, example: Europe/Berlin }
+    BackupContents:
+      type: object
+      description: 'What is backed up. `entireServer` includes everything else.'
+      required: [entireServer, paths, excludes, projects, volumes, applications]
+      properties:
+        entireServer: { type: boolean }
+        paths:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Absolute folders or files.',
+          }
+        excludes:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Patterns to leave out.',
+          }
+        projects:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Compose projects (Containers add-on).',
+          }
+        volumes:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Docker volumes (Containers add-on).',
+          }
+        applications:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Installation ids of the Application Store.',
+          }
+    BackupRetention:
+      type: object
+      description: 'How many daily, weekly and monthly backups stay.'
+      required: [daily, weekly, monthly]
+      properties:
+        daily: { type: integer, minimum: 0, maximum: 365 }
+        weekly: { type: integer, minimum: 0, maximum: 260 }
+        monthly: { type: integer, minimum: 0, maximum: 120 }
+    BackupPlanInput:
+      type: object
+      description: 'Backup plan.'
+      required:
+        [
+          name,
+          enabled,
+          mode,
+          fullInterval,
+          schedule,
+          contents,
+          retention,
+          stopContainers,
+        ]
+      properties:
+        name: { type: string, maxLength: 100 }
+        enabled: { type: boolean }
+        targetId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Null: the default target.',
+          }
+        mode:
+          {
+            type: string,
+            enum: [incremental, full],
+            description: 'full: every backup is an independent, complete copy.',
+          }
+        fullInterval:
+          {
+            type: string,
+            enum: [never, weekly, monthly, quarterly],
+            description: 'How often an incremental plan starts a new, independent copy.',
+          }
+        schedule: { $ref: '#/components/schemas/BackupSchedule' }
+        contents: { $ref: '#/components/schemas/BackupContents' }
+        retention: { $ref: '#/components/schemas/BackupRetention' }
+        stopContainers:
+          {
+            type: boolean,
+            description: 'Stop containers while their files are copied.',
+          }
+    BackupPlan:
+      type: object
+      description: 'Backup plan with its state.'
+      required:
+        [
+          id,
+          subscriptionId,
+          subscriptionItemId,
+          name,
+          enabled,
+          targetId,
+          mode,
+          fullInterval,
+          schedule,
+          contents,
+          retention,
+          stopContainers,
+          effectiveTargetId,
+          effectiveTargetName,
+          state,
+          nextRunAt,
+          lastRunAt,
+          lastSuccessAt,
+          lastError,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        enabled: { type: boolean }
+        targetId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Null: the default target.',
+          }
+        mode:
+          {
+            type: string,
+            enum: [incremental, full],
+            description: 'full: every backup is an independent, complete copy.',
+          }
+        fullInterval:
+          {
+            type: string,
+            enum: [never, weekly, monthly, quarterly],
+            description: 'How often an incremental plan starts a new, independent copy.',
+          }
+        schedule: { $ref: '#/components/schemas/BackupSchedule' }
+        contents: { $ref: '#/components/schemas/BackupContents' }
+        retention: { $ref: '#/components/schemas/BackupRetention' }
+        stopContainers:
+          {
+            type: boolean,
+            description: 'Stop containers while their files are copied.',
+          }
+        effectiveTargetId: { type: string, format: uuid, nullable: true }
+        effectiveTargetName: { type: string, nullable: true }
+        state:
+          {
+            type: string,
+            enum:
+              [
+                ok,
+                waiting_target,
+                disabled,
+                never_run,
+                failed,
+                overdue,
+                running,
+              ],
+          }
+        nextRunAt: { type: string, format: date-time, nullable: true }
+        lastRunAt: { type: string, format: date-time, nullable: true }
+        lastSuccessAt: { type: string, format: date-time, nullable: true }
+        lastError:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+    BackupServiceOverview:
+      type: object
+      description: 'Backups of one service.'
+      required:
+        [
+          userId,
+          subscriptionId,
+          subscriptionItemId,
+          serviceName,
+          hasTarget,
+          toolsStatus,
+          containerManager,
+          applicationStore,
+          suspended,
+          plans,
+        ]
+      properties:
+        userId:
+          { type: string, format: uuid, description: Customer of the service. }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+        hasTarget: { type: boolean }
+        toolsStatus:
+          { type: string, enum: [installing, ready, failed, unknown] }
+        containerManager: { type: boolean }
+        applicationStore: { type: boolean }
+        suspended: { type: boolean }
+        plans:
+          { type: array, items: { $ref: '#/components/schemas/BackupPlan' } }
+    BackupContentOptions:
+      type: object
+      description: 'Selectable contents (null: not available).'
+      required: [projects, volumes, applications]
+      properties:
+        projects:
+          {
+            type: array,
+            nullable: true,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    name: { type: string },
+                    owner: { type: string, nullable: true },
+                    running: { type: boolean },
+                  },
+              },
+          }
+        volumes:
+          {
+            type: array,
+            nullable: true,
+            items:
+              {
+                type: object,
+                properties:
+                  { name: { type: string }, inUse: { type: boolean } },
+              },
+          }
+        applications:
+          {
+            type: array,
+            nullable: true,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    id: { type: string, format: uuid },
+                    name: { type: string },
+                    project: { type: string },
+                  },
+              },
+          }
+    BackupServiceRow:
+      type: object
+      description: 'Service with backups.'
+      required: [subscriptionId, subscriptionItemId, serviceName]
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+    Backup:
+      type: object
+      description: 'One backup.'
+      required:
+        [
+          id,
+          userId,
+          subscriptionId,
+          subscriptionItemId,
+          serviceName,
+          serviceAvailable,
+          planId,
+          planName,
+          targetId,
+          targetName,
+          kind,
+          trigger,
+          mode,
+          status,
+          contents,
+          filesTotal,
+          bytesTotal,
+          bytesAdded,
+          progress,
+          warnings,
+          error,
+          deleting,
+          queuedAt,
+          startedAt,
+          finishedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+        serviceAvailable:
+          {
+            type: boolean,
+            description: 'False: the service ended; the backup can be restored to another service.',
+          }
+        planId: { type: string, format: uuid, nullable: true }
+        planName: { type: string, nullable: true }
+        targetId: { type: string, format: uuid, nullable: true }
+        targetName: { type: string, nullable: true }
+        kind:
+          {
+            type: string,
+            enum: [backup, safety],
+            description: 'safety: made before a restore.',
+          }
+        trigger: { type: string, enum: [schedule, manual, restore] }
+        mode:
+          {
+            type: string,
+            enum: [incremental, full],
+            description: 'full: every backup is an independent, complete copy.',
+          }
+        status:
+          {
+            type: string,
+            enum: [queued, running, succeeded, warning, failed, canceled],
+            description: 'warning: usable, but parts are missing (see `warnings`).',
+          }
+        contents: { $ref: '#/components/schemas/BackupContents' }
+        filesTotal: { type: integer, nullable: true }
+        bytesTotal: { type: integer, nullable: true }
+        bytesAdded: { type: integer, nullable: true }
+        progress: { type: integer, nullable: true, minimum: 0, maximum: 100 }
+        warnings: { type: array, items: { type: string } }
+        error:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+        deleting: { type: boolean }
+        queuedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+    BackupDetail:
+      allOf:
+        - $ref: '#/components/schemas/Backup'
+        - type: object
+          properties:
+            log: { type: string, nullable: true }
+            system:
+              type: object
+              nullable: true
+              properties:
+                id: { type: string, nullable: true }
+                version: { type: string, nullable: true }
+                arch: { type: string, nullable: true }
+            containersStopped: { type: boolean }
+            projects:
+              {
+                type: array,
+                items:
+                  {
+                    type: object,
+                    properties:
+                      {
+                        name: { type: string },
+                        volumes: { type: array, items: { type: string } },
+                      },
+                  },
+              }
+            volumes: { type: array, items: { type: string } }
+            looseContainers: { type: array, items: { type: string } }
+            dumps:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  engine: { type: string, enum: [postgres, mysql, mongodb] }
+                  container: { type: string, nullable: true }
+                  project: { type: string, nullable: true }
+                  file: { type: string }
+    BackupList:
+      type: object
+      description: 'Page of backups.'
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Backup' } }
+        total: { type: integer }
+    BackupBrowse:
+      type: object
+      description: 'One folder of a backup.'
+      required: [path, entries, truncated]
+      properties:
+        path: { type: string }
+        entries:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    name: { type: string },
+                    path: { type: string },
+                    type: { type: string, enum: [dir, file, symlink, other] },
+                    size: { type: integer, nullable: true },
+                    modifiedAt:
+                      { type: string, format: date-time, nullable: true },
+                  },
+              },
+          }
+        truncated: { type: boolean }
+    CreateBackupRestore:
+      type: object
+      description: 'What to restore and where.'
+      required: [subscriptionItemId, scope, entries]
+      properties:
+        subscriptionItemId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Destination service of the same customer.',
+          }
+        scope: { type: string, enum: [server, files, volumes, projects, dump] }
+        entries:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Paths, volume or project names, or export ids; empty for the server.',
+          }
+        folder:
+          {
+            type: string,
+            nullable: true,
+            maxLength: 1024,
+            description: 'Files and exports: restore below this folder.',
+          }
+        importDatabases:
+          {
+            type: boolean,
+            description: 'Import the database exports instead of keeping the copied files (default: true unless containers were stopped for the backup).',
+          }
+        overwrite:
+          {
+            type: boolean,
+            default: false,
+            description: 'Replace projects and volumes that exist on the destination.',
+          }
+        safetyBackup: { type: boolean, default: true }
+    BackupRestore:
+      type: object
+      description: 'One restore.'
+      required:
+        [
+          id,
+          userId,
+          runId,
+          subscriptionId,
+          subscriptionItemId,
+          serviceName,
+          sourceServiceName,
+          selection,
+          safetyRunId,
+          status,
+          warnings,
+          error,
+          log,
+          queuedAt,
+          startedAt,
+          finishedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        runId: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+        sourceServiceName: { type: string, nullable: true }
+        selection:
+          {
+            type: object,
+            properties:
+              {
+                scope: { type: string },
+                entries: { type: array, items: { type: string } },
+                folder: { type: string, nullable: true },
+                importDatabases: { type: boolean },
+                overwrite: { type: boolean },
+              },
+          }
+        safetyRunId: { type: string, format: uuid, nullable: true }
+        status:
+          {
+            type: string,
+            enum:
+              [
+                waiting,
+                queued,
+                running,
+                finishing,
+                succeeded,
+                warning,
+                failed,
+                canceled,
+              ],
+            description: 'waiting: the safety backup runs; finishing: the server restarts.',
+          }
+        warnings: { type: array, items: { type: string } }
+        error:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+        log: { type: string, nullable: true }
+        queuedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+    BackupRestoreList:
+      type: object
+      description: 'Page of restores.'
+      required: [items, total]
+      properties:
+        items:
+          { type: array, items: { $ref: '#/components/schemas/BackupRestore' } }
+        total: { type: integer }
+    BackupRecoveryKitRequest:
+      type: object
+      description: 'Account confirmation.'
+      properties:
+        currentPassword: { type: string, writeOnly: true, maxLength: 512 }
+        code: { type: string, maxLength: 32, description: 'Second factor.' }
+        method: { type: string }
+        webauthn: { type: object, additionalProperties: true }
+    BackupRecoveryKit:
+      type: object
+      description: 'Everything needed to open the backups without Decabill, except the login of the target.'
+      required:
+        [serviceName, subscriptionItemId, createdAt, resticVersion, sets]
+      properties:
+        serviceName: { type: string }
+        subscriptionItemId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        resticVersion: { type: string }
+        sets:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    targetName: { type: string },
+                    targetType: { type: string },
+                    config: { $ref: '#/components/schemas/BackupTargetConfig' },
+                    folder: { type: string },
+                    password: { type: string },
+                    createdAt: { type: string, format: date-time },
+                  },
+              },
+          }
     AppStoreVersionSummary:
       type: object
       required: [version, appVersion, channel, installable, deprecated]
@@ -38031,7 +41176,7 @@ components:
         serviceHostnameUsedBy: { type: string, nullable: true }
         dnsGrants:
           type: array
-          description: "Writable DNS Manager domains: subdomains of platform zones and the customer's own zones"
+          description: "Writable DNS domains: subdomains of platform zones and the customer's own zones"
           items:
             type: object
             properties:
@@ -38053,7 +41198,7 @@ components:
         addresses:
           type: array
           nullable: true
-          description: 'Addresses of the server (Network Manager); null when they could not be read. Public ones are accepted only for ports the template offers publicly'
+          description: 'Addresses of the server (Network); null when they could not be read. Public ones are accepted only for ports the template offers publicly'
           items:
             type: object
             properties:
@@ -41544,7 +44689,7 @@ components:
               type: object
               description: |
                 Summaries of active module add-ons (`getServiceSummary` hook), keyed by module key; omitted when there are
-                none. Container Manager: `{ containerCount, healthyCount, lastCollectedAt }`.
+                none. Containers: `{ containerCount, healthyCount, lastCollectedAt }`.
               additionalProperties:
                 type: object
                 additionalProperties: true
@@ -42165,6 +45310,7 @@ components:
                 packets_per_second,
                 count,
                 load,
+                seconds,
               ],
           }
         series:
@@ -42371,7 +45517,7 @@ components:
               type: string
               maxLength: 192
               pattern: '^[a-z][a-z0-9-]{0,63}:[a-z0-9][a-z0-9._-]{0,62}@[0-9A-Za-z.+-]{1,64}$'
-              description: 'Template the project was prefilled from (Application Store advanced mode). Informational only: the project stays a normal Container Manager project. Composes may not set io.decabill.owner labels.'
+              description: 'Template the project was prefilled from (Application Store advanced mode). Informational only: the project stays a normal Containers project. Composes may not set io.decabill.owner labels.'
     ContainerManagerComposeFiles:
       type: object
       required:
@@ -42394,7 +45540,7 @@ components:
         managed:
           {
             type: boolean,
-            description: 'Created by the Container Manager (/opt/compose/<name>)',
+            description: 'Created by the Containers add-on (/opt/compose/<name>)',
           }
         composeYaml: { type: string }
         env: { type: string }
@@ -50861,6 +54007,12 @@ components:
         - app_installation.uninstalled
         - app_installation.failed
         - app_installation.taken_down
+        - backup.completed
+        - backup.failed
+        - backup.overdue
+        - backup_restore.completed
+        - backup_restore.failed
+        - backup_target.missing
         - app_repository.synced
         - app_repository.sync_failed
         - meter.created
@@ -57387,7 +60539,7 @@ components:
       type: object
       description:
         Add-on module that created and manages the row through the internal module API (e.g. Interconnect). Owned rows
-        cannot be removed through the Network Manager API (400 `Managed by <label>`).
+        cannot be removed through the Network API (400 `Managed by <label>`).
       properties:
         module:
           type: string
@@ -57809,7 +60961,7 @@ components:
         origin:
           type: string
           enum: [system, decabill]
-          description: '`decabill` for bonds and VLANs created by the Network Manager'
+          description: '`decabill` for bonds and VLANs created by the Network add-on'
         master:
           type: string
           nullable: true
@@ -58020,12 +61172,12 @@ components:
             $ref: '#/components/schemas/NetworkInterface'
         bonds:
           type: array
-          description: Bonds of the server (system, read-only) and the ones created by the Network Manager
+          description: Bonds of the server (system, read-only) and the ones created by the Network add-on
           items:
             $ref: '#/components/schemas/NetworkBond'
         vlans:
           type: array
-          description: VLANs of the server (system, read-only) and the ones created by the Network Manager
+          description: VLANs of the server (system, read-only) and the ones created by the Network add-on
           items:
             $ref: '#/components/schemas/NetworkVlan'
         routes:

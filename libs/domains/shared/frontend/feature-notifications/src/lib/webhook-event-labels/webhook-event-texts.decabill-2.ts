@@ -135,6 +135,30 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-app_repository-sync_failed-label:Template repository fetch failed`,
       description: $localize`:@@webhookEvent-app_repository-sync_failed-description:Sent when a template repository could not be fetched or its signature did not verify.`,
     },
+    'backup.completed': {
+      label: $localize`:@@webhookEvent-backup-completed-label:Backup completed`,
+      description: $localize`:@@webhookEvent-backup-completed-description:Sent when a backup of a service was completed.`,
+    },
+    'backup.failed': {
+      label: $localize`:@@webhookEvent-backup-failed-label:Backup failed`,
+      description: $localize`:@@webhookEvent-backup-failed-description:Sent when a backup of a service failed.`,
+    },
+    'backup.overdue': {
+      label: $localize`:@@webhookEvent-backup-overdue-label:Backup overdue`,
+      description: $localize`:@@webhookEvent-backup-overdue-description:Sent when a backup plan has had no usable backup for longer than its schedule allows.`,
+    },
+    'backup_restore.completed': {
+      label: $localize`:@@webhookEvent-backup_restore-completed-label:Restore completed`,
+      description: $localize`:@@webhookEvent-backup_restore-completed-description:Sent when a backup was restored to a service.`,
+    },
+    'backup_restore.failed': {
+      label: $localize`:@@webhookEvent-backup_restore-failed-label:Restore failed`,
+      description: $localize`:@@webhookEvent-backup_restore-failed-description:Sent when restoring a backup to a service failed.`,
+    },
+    'backup_target.missing': {
+      label: $localize`:@@webhookEvent-backup_target-missing-label:Backup target missing`,
+      description: $localize`:@@webhookEvent-backup_target-missing-description:Sent when a service has backups enabled but its customer has no backup target.`,
+    },
     'oss.threshold_exceeded': {
       label: $localize`:@@webhookEvent-oss-threshold_exceeded-label:OSS threshold exceeded`,
       description: $localize`:@@webhookEvent-oss-threshold_exceeded-description:Sent when cross-border B2C sales in the EU exceed the OSS delivery threshold for the calendar year.`,

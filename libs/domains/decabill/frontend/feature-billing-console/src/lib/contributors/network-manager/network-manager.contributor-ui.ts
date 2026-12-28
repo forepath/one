@@ -40,6 +40,7 @@ export const networkManagerContributorUi: ContributorUiModule = {
       pollNetworkOverview$,
     },
   },
+  tabLabels: networkManagerNotificationSources,
   settingLabels: NETWORK_MANAGER_SETTING_LABELS,
   notificationPresenters: networkManagerNotificationPresenters,
   notificationSources: networkManagerNotificationSources,

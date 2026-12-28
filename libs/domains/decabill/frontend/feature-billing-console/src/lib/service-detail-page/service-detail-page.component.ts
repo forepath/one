@@ -95,6 +95,8 @@ import {
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
+import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
+import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import { canSuspendManually } from '../plan-order-configurator/customer-cloud-order.util';
 import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '../shared/data-list';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
@@ -568,11 +570,14 @@ export class ServiceDetailPageComponent implements OnInit {
     }
   }
 
+  private readonly contributorTabLabels = collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+
   tabLabel(tab: ServiceDetailTabDto): string {
     return resolveServiceDetailTabLabel(
       tab,
       $localize`:@@featureServiceDetail-tabDetails:Details`,
       $localize`:@@featureServiceDetail-tabNodeAgent:Node agent`,
+      this.contributorTabLabels,
     );
   }
 

@@ -67,8 +67,8 @@ export function operationLabels(): Record<AppOperationKind, string> {
 
 export function moduleLabels(): Record<string, string> {
   return {
-    'dns-manager': $localize`:@@featureAppStore-moduleDnsManager:DNS Manager`,
-    'network-manager': $localize`:@@featureAppStore-moduleNetworkManager:Network Manager`,
+    'dns-manager': $localize`:@@featureAppStore-moduleDnsManager:DNS`,
+    'network-manager': $localize`:@@featureAppStore-moduleNetworkManager:Network`,
     interconnect: $localize`:@@featureAppStore-moduleInterconnect:Interconnect`,
   };
 }
