@@ -24,7 +24,7 @@ describe('DNS Manager contributor', () => {
     const modules = createBuiltinAddonModules({ dnsManager: dnsManager as never });
 
     expect(modules.map((module) => module.key)).toEqual([DNS_MANAGER_MODULE_KEY]);
-    expect(modules[0].serviceTabs).toEqual([{ id: DNS_MANAGER_TAB_ID, label: 'DNS Manager', order: 110 }]);
+    expect(modules[0].serviceTabs).toEqual([{ id: DNS_MANAGER_TAB_ID, label: 'DNS', order: 110 }]);
     expect(modules[0].configFields?.map((field) => [field.key, field.showInOrderForm])).toEqual([
       [DNS_MANAGER_CONFIG_DEFAULT_ACCESS, false],
       [DNS_MANAGER_CONFIG_RECORD_QUOTA, false],
@@ -37,7 +37,7 @@ describe('DNS Manager contributor', () => {
     const [module] = createBuiltinAddonModules({ dnsManager: dnsManager as never });
 
     expect(module.integratedCatalogAddon).toEqual(
-      expect.objectContaining({ key: DNS_MANAGER_MODULE_KEY, name: 'DNS Manager' }),
+      expect.objectContaining({ key: DNS_MANAGER_MODULE_KEY, name: 'DNS' }),
     );
     expect(module.onPlanSaved).toBeUndefined();
   });
@@ -57,7 +57,7 @@ describe('DNS Manager contributor', () => {
 
     new DnsManagerContributorModule(registry, dnsManager as never).onModuleInit();
 
-    expect(registry.get(DNS_MANAGER_MODULE_KEY)?.displayName).toBe('DNS Manager');
+    expect(registry.get(DNS_MANAGER_MODULE_KEY)?.displayName).toBe('DNS');
   });
 
   it('is a first-party contributor registration like the Container Manager', () => {

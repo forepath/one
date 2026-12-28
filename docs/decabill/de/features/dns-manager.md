@@ -1,15 +1,15 @@
-<!-- nav: DNS Manager -->
+<!-- nav: DNS -->
 
-# DNS Manager
+# DNS
 
-DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider. Decabill nutzt sie für die Hostnamen bereitgestellter Services und lässt Kunden mit dem Add-on **DNS Manager** die Einträge ihres Service in einem Tab **DNS Manager** verwalten.
+DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider. Decabill nutzt sie für die Hostnamen bereitgestellter Services und lässt Kunden mit dem Add-on **DNS** die Einträge ihres Service in einem Tab **DNS** verwalten.
 
 ## Übersicht
 
 - **DNS-Provider** sind austauschbar. Eingebaut ist der Provider `cloudflare`; weitere Provider werden über `DYNAMIC_DNS_PROVIDERS` geladen (siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#dns-provider)). `BILLING_DEFAULT_DNS_PROVIDER` wählt den Provider pro Mandant (Standard `cloudflare`).
 - **DNS-Zonen** werden unter **Administration → Anbieter → DNS** verwaltet (Route `/administration/dns-zones`). Die Seite **Anbieter** hat zwei Tabs: **Tarife** (Servicetypen) und **DNS**.
 - Eine Plattformzone pro Mandant kann die **Hostnamen-Zone** sein: Dort entstehen die generierten Hostnamen bereitgestellter Services (`<hostname>.<zone>`). Siehe [Server-Bereitstellung](./server-provisioning.md#tls-und-dns).
-- Das Add-on **DNS Manager** (Modulschlüssel `dns-manager`) ergänzt die [Servicedetails](./service-details.md) um den Tab **DNS Manager**. Kunden verwalten dort Einträge von Subdomains unter Plattformzonen und von eigenen Domains.
+- Das Add-on **DNS** (Modulschlüssel `dns-manager`) ergänzt die [Servicedetails](./service-details.md) um den Tab **DNS**. Kunden verwalten dort Einträge von Subdomains unter Plattformzonen und von eigenen Domains.
 - Die Zugangsdaten des Providers werden bei jedem Aufruf im Mandantenkontext gelesen. Mandanten-Overrides wirken daher ohne Neustart, und jeder Mandant kann ein eigenes Konto beim Provider nutzen.
 
 ## DNS-Provider
@@ -36,7 +36,7 @@ Beide sind Mandanten-Einstellungen unter **Administration → Einstellungen → 
 | `status`                  | `pending` (Nameserver noch nicht delegiert), `active` oder `error`                                                                 |
 | `nameservers`             | Nameserver, an die die Domain delegiert werden muss (vom Provider gemeldet)                                                        |
 | `isServiceHostnameZone`   | Hostnamen von Services entstehen in dieser Zone. Höchstens eine Zone pro Mandant; das Setzen entfernt die Markierung anderer Zonen |
-| `allowCustomerSubdomains` | Tarife dürfen Subdomains dieser Zone für das Add-on DNS Manager anbieten                                                           |
+| `allowCustomerSubdomains` | Tarife dürfen Subdomains dieser Zone für das Add-on DNS anbieten                                                                   |
 | `ownerUserId`             | Kundenzonen: der Kunde, dem die Domain gehört (optional)                                                                           |
 | `createdAtProvider`       | Decabill hat die Zone beim Provider angelegt (nur solche Zonen lassen sich beim Provider löschen)                                  |
 | `description`             | Freitext für Admins                                                                                                                |
@@ -61,13 +61,13 @@ Der Provider muss für den Mandanten konfiguriert sein. **Beim Anbieter prüfen*
 
 Eine Plattformzone mit `allowCustomerSubdomains` kann in Tarifen angeboten werden (`GET` / `PUT /admin/billing/dns/zones/{id}/plans`, Body `{ offers: [{ planId, labelMode }] }`). Jeder Tarif steht einmal in der Liste, mit einem Label-Modus:
 
-| Label-Modus           | In der Konsole         | Verhalten                                                                 |
-| --------------------- | ---------------------- | ------------------------------------------------------------------------- |
-| `generated`           | Generiert              | Beim Aktivieren des Add-ons DNS Manager wird ein zufälliges Label erzeugt |
-| `custom`              | Vom Kunden gewählt     | Der Kunde wählt im Tab DNS ein Label nach Wunsch                          |
-| `custom_or_generated` | Gewählt oder generiert | Der Kunde wählt ein Label oder lässt Decabill eines erzeugen              |
+| Label-Modus           | In der Konsole         | Verhalten                                                         |
+| --------------------- | ---------------------- | ----------------------------------------------------------------- |
+| `generated`           | Generiert              | Beim Aktivieren des Add-ons DNS wird ein zufälliges Label erzeugt |
+| `custom`              | Vom Kunden gewählt     | Der Kunde wählt im Tab DNS ein Label nach Wunsch                  |
+| `custom_or_generated` | Gewählt oder generiert | Der Kunde wählt ein Label oder lässt Decabill eines erzeugen      |
 
-Nur Services eines anbietenden Tarifs mit aktivem Add-on DNS Manager erhalten Subdomains der Zone.
+Nur Services eines anbietenden Tarifs mit aktivem Add-on DNS erhalten Subdomains der Zone.
 
 ## Hostnamen von Services
 
@@ -75,21 +75,21 @@ Die Bereitstellung (Sofortbestellungen und [Nachbestellungen](./backorders.md)) 
 
 **Bisherige Konfiguration:** Ohne Hostnamen-Zone funktionieren `CLOUDFLARE_ZONE_ID` und `DNS_BASE_DOMAIN` weiter wie bisher. Beim Start übernimmt ein Mandant ohne DNS-Zonen diese Werte einmalig als Plattformzone mit Hostnamen-Markierung (idempotent; Provider `cloudflare`). Danach verwalten Sie die Zone auf der DNS-Seite; die beiden Einstellungen werden nicht mehr benötigt.
 
-## Add-on DNS Manager
+## Add-on DNS
 
 | Aspekt         | Details                                                                                                  |
 | -------------- | -------------------------------------------------------------------------------------------------------- |
 | Modulschlüssel | `dns-manager`                                                                                            |
 | Typ            | `module` (hauseigener Contributor; auch über `DYNAMIC_ADDON_MODULES` ladbar)                             |
-| Service-Tab    | `id: dns-manager`, Bezeichnung `DNS Manager`, `order: 110`                                               |
+| Service-Tab    | `id: dns-manager`, Bezeichnung `DNS`, `order: 110`                                                       |
 | Aktivierung    | Legt pro Tarifangebot im Modus `generated` eine generierte Subdomain an (im Rahmen des Subdomain-Limits) |
 | Deaktivierung  | Gibt Subdomains frei (alle Einträge darunter werden gelöscht) und löst Kundenzonen vom Service           |
 
-Der DNS Manager ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (beim Start mit Preis `0` angelegt; ein vorhandenes Katalog-Add-on des Moduls wird samt Konfiguration übernommen). Integrierte Add-ons sind immer aktiv und können nicht gelöscht werden; Schlüssel, Implementierungstyp und Modulschlüssel sind fest. Name, Beschreibung, Preise, Standardwerte, Kompatibilität, Unter-Add-ons und Zähler bleiben konfigurierbar. Im Katalog zu stehen bietet es noch nirgends an: Hängen Sie es wie jedes andere Add-on an (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)), genau wie der [Container Manager](./container-manager.md).
+Das Add-on DNS ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (beim Start mit Preis `0` angelegt; ein vorhandenes Katalog-Add-on des Moduls wird samt Konfiguration übernommen). Integrierte Add-ons sind immer aktiv und können nicht gelöscht werden; Schlüssel, Implementierungstyp und Modulschlüssel sind fest. Name, Beschreibung, Preise, Standardwerte, Kompatibilität, Unter-Add-ons und Zähler bleiben konfigurierbar. Im Katalog zu stehen bietet es noch nirgends an: Hängen Sie es wie jedes andere Add-on an (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)), genau wie das Add-on [Container](./container-manager.md).
 
-Das Add-on ist ein **eigenständiger hauseigener Contributor**, aufgebaut wie der Container Manager:
+Das Add-on ist ein **eigenständiger hauseigener Contributor**, aufgebaut wie das Add-on Container:
 
-- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` mit den DNS-Manager-Controllern für Kunden und Admins, dem DNS-Manager-Service, den Label-Reservierungen und der Definition des Add-on-Moduls. Plattform-DNS bleibt im Kern (`dns/`): Provider, Zonen, Zonenangebote der Tarife, Zonenfreigaben und Service-Hostnamen. Die DNS-Provider-Registry ist ein gemeinsamer Host-Singleton.
+- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` mit den DNS-Controllern für Kunden und Admins, dem DNS-Service, den Label-Reservierungen und der Definition des Add-on-Moduls. Plattform-DNS bleibt im Kern (`dns/`): Provider, Zonen, Zonenangebote der Tarife, Zonenfreigaben und Service-Hostnamen. Die DNS-Provider-Registry ist ein gemeinsamer Host-Singleton.
 - **Konsole** (`contributors/dns-manager`): das Modul `dnsManagerContributorUi` mit Service-Tab, HTTP-Service, Typen und Konstanten.
 
 ### Konfiguration
@@ -137,11 +137,11 @@ Eintragsnamen werden relativ zur Freigabe angegeben (`@` für ihre Wurzel). Vor 
 
 ### Verwaltete Einträge
 
-Einträge, die ein anderes Add-on über die interne Modul-API des DNS Managers anlegt (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), z. B. die Hostnamen von Installationen des [Application Stores](./application-store.md), sind in `billing_dns_owned_records` gekennzeichnet (Freigabe, Eintrags-ID beim Provider, Eigentümer-Modul und Referenz; keine Inhalte). Der Tab zeigt sie mit Schloss und dem Namen des Eigentümers und ohne Bearbeiten oder Löschen; die API lehnt Änderungen mit `403` und `code: DNS_RECORD_OWNED_BY_MODULE` ab, über jede Freigabe, die die Zone abdeckt. Der Eigentümer handelt für den Kunden: Einträge kommen nur in Freigaben, die der Kunde beschreiben darf, das Kontingent gilt, und ein bestehender Eintrag gleichen Namens wird nie übernommen. Wird eine Freigabe zurückgegeben, verschwinden ihre Zeilen mit ihren Einträgen.
+Einträge, die ein anderes Add-on über die interne Modul-API des Add-ons DNS anlegt (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), z. B. die Hostnamen von Installationen des [Application Stores](./application-store.md), sind in `billing_dns_owned_records` gekennzeichnet (Freigabe, Eintrags-ID beim Provider, Eigentümer-Modul und Referenz; keine Inhalte). Der Tab zeigt sie mit Schloss und dem Namen des Eigentümers und ohne Bearbeiten oder Löschen; die API lehnt Änderungen mit `403` und `code: DNS_RECORD_OWNED_BY_MODULE` ab, über jede Freigabe, die die Zone abdeckt. Der Eigentümer handelt für den Kunden: Einträge kommen nur in Freigaben, die der Kunde beschreiben darf, das Kontingent gilt, und ein bestehender Eintrag gleichen Namens wird nie übernommen. Wird eine Freigabe zurückgegeben, verschwinden ihre Zeilen mit ihren Einträgen.
 
 ### Sicherheit
 
-- Kunden-Routen setzen voraus, dass das Abonnement dem Aufrufer gehört (sonst 404) und einen aktiven Status hat. Ohne aktives Add-on DNS Manager antworten sie mit 404.
+- Kunden-Routen setzen voraus, dass das Abonnement dem Aufrufer gehört (sonst 404) und einen aktiven Status hat. Ohne aktives Add-on DNS antworten sie mit 404.
 - Gesperrte Services: Kunden-Routen antworten mit 403; Admins behalten den Zugriff (siehe [Servicedetails: Sperrung](./service-details.md#sperrung)).
 - Anlegen, Ändern und Löschen von Einträgen, Beanspruchen von Subdomains, Hinzufügen von Domains und Entfernen von Freigaben sind auf 30 Anfragen pro Minute und Client begrenzt.
 - Beim Freigeben einer Subdomain werden zuerst ihre Einträge gelöscht, sodass ein späterer Inhaber sie nie übernimmt.
@@ -178,7 +178,7 @@ Admin-Routen erfordern die Rolle Admin oder Manager. Body von Einträgen: `{ typ
 
 | Scope       | Erlaubt                                                                                              |
 | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `dns:read`  | Zonen und Einträge der eigenen Services (Tab DNS Manager)                                            |
+| `dns:read`  | Zonen und Einträge der eigenen Services (Tab DNS)                                                    |
 | `dns:write` | Einträge der eigenen Services, Beanspruchen von Subdomains, Hinzufügen und Entfernen eigener Domains |
 | `dns:admin` | Zonenverwaltung, Angebote in Tarifen und DNS aller Services (nur Admins und Manager)                 |
 

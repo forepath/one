@@ -12703,7 +12703,7 @@
         <source>DNS</source>
         </trans-unit>
       <trans-unit id="identityPatScope-dns-description" datatype="html">
-        <source>DNS zones and records (DNS Manager add-on, zone administration)</source>
+        <source>DNS zones and records (DNS add-on, zone administration)</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-created-label" datatype="html">
         <source>DNS zone created</source>
@@ -12721,7 +12721,7 @@
         <source>DNS zone granted</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-grant-created-description" datatype="html">
-        <source>A zone or subdomain was granted to a service (DNS Manager).</source>
+        <source>A zone or subdomain was granted to a service (DNS add-on).</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-grant-deleted-label" datatype="html">
         <source>DNS zone grant removed</source>
@@ -12739,19 +12739,19 @@
         <source>DNS record created</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-created-description" datatype="html">
-        <source>A DNS record was created through the DNS Manager.</source>
+        <source>A DNS record was created through the DNS add-on.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-deleted-label" datatype="html">
         <source>DNS record deleted</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-deleted-description" datatype="html">
-        <source>A DNS record was deleted through the DNS Manager.</source>
+        <source>A DNS record was deleted through the DNS add-on.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-updated-label" datatype="html">
         <source>DNS record updated</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-updated-description" datatype="html">
-        <source>A DNS record was changed through the DNS Manager.</source>
+        <source>A DNS record was changed through the DNS add-on.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-updated-label" datatype="html">
         <source>DNS zone updated</source>
@@ -13219,13 +13219,13 @@
         <source>Firewall rule created</source>
       </trans-unit>
       <trans-unit id="webhookEvent-firewall_rule-created-description" datatype="html">
-        <source>A firewall rule was added through the Network Manager.</source>
+        <source>A firewall rule was added through the Network add-on.</source>
       </trans-unit>
       <trans-unit id="webhookEvent-firewall_rule-deleted-label" datatype="html">
         <source>Firewall rule deleted</source>
       </trans-unit>
       <trans-unit id="webhookEvent-firewall_rule-deleted-description" datatype="html">
-        <source>A firewall rule was removed through the Network Manager.</source>
+        <source>A firewall rule was removed through the Network add-on.</source>
       </trans-unit>
       <trans-unit id="webhookEvent-network_change-applied-label" datatype="html">
         <source>Network change applied</source>
@@ -13261,13 +13261,13 @@
         <source>System updates</source>
       </trans-unit>
       <trans-unit id="identityPatScope-system_updates-description" datatype="html">
-        <source>Pending updates, package upgrades, holds and automatic updates of services (Update Manager add-on)</source>
+        <source>Pending updates, package upgrades, holds and automatic updates of services (Updates add-on)</source>
       </trans-unit>
       <trans-unit id="identityPatScope-network-label" datatype="html">
         <source>Network</source>
       </trans-unit>
       <trans-unit id="identityPatScope-network-description" datatype="html">
-        <source>Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)</source>
+        <source>Firewall rules, interfaces, addresses and routes of services (Network add-on)</source>
       </trans-unit>
       <trans-unit id="agenstraNotifications-aWorkspace" datatype="html">
         <source>a workspace</source>
@@ -13814,6 +13814,48 @@
       </trans-unit>
       <trans-unit id="webhookEvent-app_repository-sync_failed-description" datatype="html">
         <source>Sent when a template repository could not be fetched or its signature did not verify.</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-backups-description" datatype="html">
+        <source>Backup targets, plans, backups and restores of services (Backups add-on)</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-backups-label" datatype="html">
+        <source>Backups</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-completed-description" datatype="html">
+        <source>Sent when a backup of a service was completed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-completed-label" datatype="html">
+        <source>Backup completed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-failed-description" datatype="html">
+        <source>Sent when a backup of a service failed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-failed-label" datatype="html">
+        <source>Backup failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-overdue-description" datatype="html">
+        <source>Sent when a backup plan has had no usable backup for longer than its schedule allows.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-overdue-label" datatype="html">
+        <source>Backup overdue</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-completed-description" datatype="html">
+        <source>Sent when a backup was restored to a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-completed-label" datatype="html">
+        <source>Restore completed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-failed-description" datatype="html">
+        <source>Sent when restoring a backup to a service failed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-failed-label" datatype="html">
+        <source>Restore failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_target-missing-description" datatype="html">
+        <source>Sent when a service has backups enabled but its customer has no backup target.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_target-missing-label" datatype="html">
+        <source>Backup target missing</source>
       </trans-unit>
     </body>
   </file>

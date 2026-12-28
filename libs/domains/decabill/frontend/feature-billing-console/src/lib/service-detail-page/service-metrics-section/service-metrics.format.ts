@@ -24,6 +24,12 @@ function compact(value: number): string {
   return abs >= 10 || abs === 0 ? value.toFixed(0) : value.toFixed(2);
 }
 
+function formatMetricSeconds(value: number): string {
+  if (value < 60) return `${value.toFixed(0)} s`;
+
+  return value < 3600 ? `${(value / 60).toFixed(1)} min` : `${(value / 3600).toFixed(1)} h`;
+}
+
 /** Axis / tooltip label of a value in the chart's unit. */
 export function formatMetricValue(unit: MetricUnit, value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return '-';
@@ -40,6 +46,8 @@ export function formatMetricValue(unit: MetricUnit, value: number | null | undef
       return `${compact(value)}/s`;
     case 'load':
       return value.toFixed(2);
+    case 'seconds':
+      return formatMetricSeconds(value);
     default:
       return compact(value);
   }

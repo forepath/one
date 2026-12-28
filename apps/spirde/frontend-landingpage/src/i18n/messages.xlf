@@ -1191,16 +1191,16 @@
         <source>What stays with you</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-scope-yours-text" datatype="html">
-        <source>Backups of your data are not part of the platform today, and we do not look after software you develop or install outside the platform. If you need either, talk to us first.</source>
+        <source>We do not look after software you develop or install outside the platform. Backups go to storage you bring along, so its contract and its costs are yours. If you need more, talk to us first.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-meta-title" datatype="html">
         <source>Managed features</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-meta-description" datatype="html">
-        <source>Monitoring, updates, antivirus, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.</source>
+        <source>Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-meta-keywords" datatype="html">
-        <source>managed server features, patch management, server monitoring, managed firewall, private network</source>
+        <source>managed server features, patch management, server backup, server monitoring, managed firewall, private network</source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-hero-title" datatype="html">
         <source> Get more out of your hosting. </source>
@@ -1815,7 +1815,7 @@
         <source> Terms for Spirde managed hosting and related services under German and European Union law. </source>
         </trans-unit>
       <trans-unit id="featureSpirdeLegalTerms-lastUpdated" datatype="html">
-        <source> Last updated: December 27, 2026 </source>
+        <source> Last updated: December 28, 2026 </source>
         </trans-unit>
       <trans-unit id="featurePortalPrivacy-generalInfo" datatype="html">
         <source>General Information</source>
@@ -1872,7 +1872,7 @@
         <source> We offer (a) managed servers on infrastructure that we procure from cloud providers, (b) the management of servers in your own cloud provider account, (c) optional functions such as system updates, virus scanning, network and DNS management, private networks, and the installation of applications, and (d) ancillary services such as advice and support agreed separately. </source>
         </trans-unit>
       <trans-unit id="featureSpirdeLegalTerms-offeringsDesc2" datatype="html">
-        <source> The scope of a service follows from the description of the plan and the selected functions at the time of order. Backups of your data are only part of the service if this is expressly agreed. </source>
+        <source> The scope of a service follows from the description of the plan and the selected functions at the time of order. Backups of your data are only part of the service if you have selected the Backups function or this is expressly agreed. With the Backups function, we set up encrypted backups to storage that you provide and run them on the schedule you choose. Without such storage, no backups are made. You are responsible for the storage, its availability and its costs, and for keeping the recovery kit safe. </source>
         </trans-unit>
       <trans-unit id="featureSpirdeLegalTerms-offeringsDesc3" datatype="html">
         <source> Applications from the catalog are third-party software under their respective licenses. We provide the installation; we do not become the manufacturer of the software. </source>
@@ -2454,7 +2454,7 @@
         <source>Managed features</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-i-managed-text" datatype="html">
-        <source>Updates, antivirus, firewall, monitoring and applications: the same functions Spirde offers.</source>
+        <source>Updates, antivirus, backups, firewall, monitoring and applications: the same functions Spirde offers.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-i-billing" datatype="html">
         <source>Billing and accounting</source>
@@ -2575,6 +2575,36 @@
         </trans-unit>
       <trans-unit id="featureSpirde-field-updates-off" datatype="html">
         <source>Off</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-containers" datatype="html">
+        <source>Containers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-network" datatype="html">
+        <source>Network</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-antivirus" datatype="html">
+        <source>ClamAV virus scanner: signature updates, on-demand and scheduled scans, quarantine.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-apps" datatype="html">
+        <source>Ready-made open source applications in a few clicks (Docker Compose, hostnames, generated secrets).</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-backups" datatype="html">
+        <source>Encrypted nightly backups to your own storage (S3, SFTP, FTPS, FTP, WebDAV) with restore.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-containers-text" datatype="html">
+        <source>Docker host insights: compose projects, containers, images, volumes and networks with usage, logs and actions.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-dns" datatype="html">
+        <source>Subdomains of offered zones and own domains with DNS record management.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-interconnect" datatype="html">
+        <source>Private networks between your servers and devices (mesh, hub and spoke, peering), encrypted by default.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-network-text" datatype="html">
+        <source>Firewall rules, interfaces, addresses, routes, forwarding and NAT with automatic rollback.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-addon-updates" datatype="html">
+        <source>System updates: pending and security updates of apt, dnf, snap, flatpak and Homebrew, upgrades, packages, holds, automatic updates and reboots.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-interval-hour" datatype="html">
         <source>/ hour</source>
@@ -2762,6 +2792,21 @@
       <trans-unit id="featureSpirde-provider-url-azure-privacy" datatype="html">
         <source>https://www.microsoft.com/en-us/privacy/privacystatement</source>
         </trans-unit>
+      <trans-unit id="featureSpirde-feature-backups" datatype="html">
+        <source>Backups</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-feature-backups-text" datatype="html">
+        <source>Encrypted every night to storage of your choice, such as S3 or SFTP. Bring back single files, applications or the entire server yourself.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-backups" datatype="html">
+        <source>Encrypted backups</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-home-night-backup" datatype="html">
+        <source>Backup</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-home-night-backup-text" datatype="html">
+        <source>With backups switched on, an encrypted copy goes to your storage.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -11,7 +11,7 @@ export const UPDATE_MANAGER_RUNNING_INDEX = 'uq_billing_update_manager_runs_item
 /** Thrown when another task of the service is already running (unique violation of the running index). */
 export class UpdateManagerTaskRunningError extends Error {
   constructor() {
-    super('Another Update Manager task is running on this service');
+    super('Another update task is running on this service');
     this.name = 'UpdateManagerTaskRunningError';
   }
 }

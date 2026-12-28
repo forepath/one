@@ -31,7 +31,7 @@ import { datacenterCityOf } from '@forepath/shared/frontend/util-provisioning-ge
 import { catchError, delay, filter, map, of, startWith, switchMap } from 'rxjs';
 
 import { cityLabel } from '../../locations/city-label';
-import { localizeAddonField } from '../../shared/addon-fields';
+import { localizeAddonDescription, localizeAddonField, localizeAddonName } from '../../shared/addon-fields';
 import { billingIntervalSuffix } from '../../shared/billing-interval';
 import { OPERATING_SYSTEMS } from '../../shared/operating-systems/operating-systems.data';
 import { injectPlans } from '../../shared/plans';
@@ -167,6 +167,9 @@ export class SpirdeCloudBuilderComponent {
     { equal: sameIds },
   );
 
+  readonly addonName = localizeAddonName;
+  readonly addonDescription = localizeAddonDescription;
+
   /** Order fields of the active add-ons in the page language, with the current choice. */
   readonly addonFields = computed(() => {
     const choices = this.fieldChoices();
@@ -178,7 +181,7 @@ export class SpirdeCloudBuilderComponent {
           ...localizeAddonField(field),
           id: `builder-${addon.id}-${field.key}`,
           addonId: addon.id,
-          addonName: addon.name,
+          addonName: localizeAddonName(addon.name),
           value: choices[addon.id]?.[field.key] ?? field.defaultValue ?? '',
         })),
       );

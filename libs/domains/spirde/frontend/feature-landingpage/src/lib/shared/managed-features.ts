@@ -23,6 +23,13 @@ export const MANAGED_FEATURES = {
     title: $localize`:@@featureSpirde-feature-antivirus:Antivirus`,
     text: $localize`:@@featureSpirde-feature-antivirus-text:ClamAV with automatic signature updates, scheduled scans, findings and quarantine.`,
   },
+  backups: {
+    visual: 'backups',
+    addon: 'backup-manager',
+    icon: 'cloud-arrow-up',
+    title: $localize`:@@featureSpirde-feature-backups:Backups`,
+    text: $localize`:@@featureSpirde-feature-backups-text:Encrypted every night to storage of your choice, such as S3 or SFTP. Bring back single files, applications or the entire server yourself.`,
+  },
   network: {
     visual: 'network',
     addon: 'network-manager',

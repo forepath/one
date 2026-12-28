@@ -30,7 +30,7 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   });
 
   it('includes empty first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(17);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(18);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);
@@ -40,16 +40,35 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   it('registers the Interconnect "networks" pages in both areas', () => {
     const pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
-    expect(Object.keys(pages.customer)).toEqual(['networks', 'application-store', 'applications']);
+    expect(Object.keys(pages.customer)).toEqual([
+      'networks',
+      'application-store',
+      'applications',
+      'backups',
+      'backup-targets',
+    ]);
     expect(Object.keys(pages.admin)).toEqual([
       'networks',
       'application-store',
       'applications',
       'template-repositories',
+      'backups',
+      'backup-targets',
     ]);
     expect(pages.customer['networks'].routes.map((route) => route.path)).toEqual(['', ':networkId']);
     expect(pages.admin['networks'].routes.every((route) => route.data?.['interconnectAdmin'] === true)).toBe(true);
     expect(tabsOf()[INTERCONNECT_TAB_ID]).toBeDefined();
+  });
+
+  it('registers the Backups tab and pages (admin pages flagged by route data)', () => {
+    const pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+
+    expect(tabsOf()['backups']).toBeDefined();
+
+    for (const id of ['backups', 'backup-targets']) {
+      expect(pages.admin[id].routes.every((route) => route.data?.['backupsAdmin'] === true)).toBe(true);
+      expect(pages.customer[id].routes.every((route) => route.data?.['backupsAdmin'] !== true)).toBe(true);
+    }
   });
 
   it('registers the Application Store tab and pages (admin pages flagged by route data)', () => {

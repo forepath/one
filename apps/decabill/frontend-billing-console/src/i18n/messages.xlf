@@ -21621,7 +21621,7 @@
         <source>Host names of new services live in this zone</source>
         </trans-unit>
       <trans-unit id="featureDnsZones-subdomainsSwitch" datatype="html">
-        <source>Plans may offer subdomains of this zone (DNS Manager)</source>
+        <source>Plans may offer subdomains of this zone (DNS add-on)</source>
         </trans-unit>
       <trans-unit id="featureDnsZones-description" datatype="html">
         <source>Description</source>
@@ -21936,7 +21936,7 @@
         <source>DNS</source>
         </trans-unit>
       <trans-unit id="identityPatScope-dns-description" datatype="html">
-        <source>DNS zones and records (DNS Manager add-on, zone administration)</source>
+        <source>DNS zones and records (DNS add-on, zone administration)</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-created-label" datatype="html">
         <source>DNS zone created</source>
@@ -21954,7 +21954,7 @@
         <source>DNS zone granted</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-grant-created-description" datatype="html">
-        <source>A zone or subdomain was granted to a service (DNS Manager).</source>
+        <source>A zone or subdomain was granted to a service (DNS add-on).</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-grant-deleted-label" datatype="html">
         <source>DNS zone grant removed</source>
@@ -21972,19 +21972,19 @@
         <source>DNS record created</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-created-description" datatype="html">
-        <source>A DNS record was created through the DNS Manager.</source>
+        <source>A DNS record was created through the DNS add-on.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-deleted-label" datatype="html">
         <source>DNS record deleted</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-deleted-description" datatype="html">
-        <source>A DNS record was deleted through the DNS Manager.</source>
+        <source>A DNS record was deleted through the DNS add-on.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-updated-label" datatype="html">
         <source>DNS record updated</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-record-updated-description" datatype="html">
-        <source>A DNS record was changed through the DNS Manager.</source>
+        <source>A DNS record was changed through the DNS add-on.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-updated-label" datatype="html">
         <source>DNS zone updated</source>
@@ -23174,7 +23174,7 @@
         <source>Configuration change</source>
         </trans-unit>
       <trans-unit id="featureNodeAgent-purposeContainerManager" datatype="html">
-        <source>Container Manager</source>
+        <source>Containers</source>
         </trans-unit>
       <trans-unit id="featureNodeAgent-purposeDockerSetup" datatype="html">
         <source>Docker setup</source>
@@ -27554,13 +27554,13 @@
         <source>Firewall rule created</source>
       </trans-unit>
       <trans-unit id="webhookEvent-firewall_rule-created-description" datatype="html">
-        <source>A firewall rule was added through the Network Manager.</source>
+        <source>A firewall rule was added through the Network add-on.</source>
       </trans-unit>
       <trans-unit id="webhookEvent-firewall_rule-deleted-label" datatype="html">
         <source>Firewall rule deleted</source>
       </trans-unit>
       <trans-unit id="webhookEvent-firewall_rule-deleted-description" datatype="html">
-        <source>A firewall rule was removed through the Network Manager.</source>
+        <source>A firewall rule was removed through the Network add-on.</source>
       </trans-unit>
       <trans-unit id="webhookEvent-network_change-applied-label" datatype="html">
         <source>Network change applied</source>
@@ -27596,13 +27596,13 @@
         <source>System updates</source>
       </trans-unit>
       <trans-unit id="identityPatScope-system_updates-description" datatype="html">
-        <source>Pending updates, package upgrades, holds and automatic updates of services (Update Manager add-on)</source>
+        <source>Pending updates, package upgrades, holds and automatic updates of services (Updates add-on)</source>
       </trans-unit>
       <trans-unit id="identityPatScope-network-label" datatype="html">
         <source>Network</source>
       </trans-unit>
       <trans-unit id="identityPatScope-network-description" datatype="html">
-        <source>Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)</source>
+        <source>Firewall rules, interfaces, addresses and routes of services (Network add-on)</source>
       </trans-unit>
       <trans-unit id="featureAntivirus-cancelScan" datatype="html">
         <source>Stop scan</source>
@@ -28043,7 +28043,7 @@
         <source>Automatic updates</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-automaticUnavailable" datatype="html">
-        <source>Install the Update Manager tooling to configure automatic updates.</source>
+        <source>Install the update tooling to configure automatic updates.</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-changesInstalled" datatype="html">
         <source><x id="count" equiv-text="count"/> installed</source>
@@ -28145,7 +28145,7 @@
         <source>Status</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-factTooling" datatype="html">
-        <source>Update Manager tooling</source>
+        <source>Update tooling</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-fieldManager" datatype="html">
         <source>Package manager</source>
@@ -28331,7 +28331,7 @@
         <source>Installed</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-toolingInstalling" datatype="html">
-        <source>Installing the Update Manager tooling. This can take a few minutes.</source>
+        <source>Installing the update tooling. This can take a few minutes.</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-toolingMissing" datatype="html">
         <source>Not installed</source>
@@ -28346,7 +28346,7 @@
         <source>An unexpected error occurred</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-unsupportedText" datatype="html">
-        <source>This package manager was found on the server. The Update Manager lists it but does not manage it.</source>
+        <source>This package manager was found on the server. The Updates add-on lists it but does not manage it.</source>
       </trans-unit>
       <trans-unit id="featureUpdateManager-upToDate" datatype="html">
         <source>Up to date</source>
@@ -28451,7 +28451,7 @@
         <source>Network</source>
       </trans-unit>
       <trans-unit id="featureNetworkManager-toolingMissing" datatype="html">
-        <source>The Network Manager tooling is not installed on this server.</source>
+        <source>The network tooling is not installed on this server.</source>
       </trans-unit>
       <trans-unit id="featureNetworkManager-toolingBusy" datatype="html">
         <source>Installing the tooling. This can take a few minutes; the view refreshes on its own.</source>
@@ -28835,16 +28835,16 @@
         <source>Hosts of the source network reach other networks with this server&apos;s address. Turn on forwarding as well.</source>
       </trans-unit>
       <trans-unit id="featureNodeAgent-purposeUpdateManager" datatype="html">
-        <source>Update Manager</source>
+        <source>Updates</source>
       </trans-unit>
       <trans-unit id="featureNodeAgent-purposeUpdateManagerSetup" datatype="html">
-        <source>Update Manager setup</source>
+        <source>Update setup</source>
       </trans-unit>
       <trans-unit id="featureNodeAgent-purposeNetworkManager" datatype="html">
-        <source>Network Manager</source>
+        <source>Network</source>
       </trans-unit>
       <trans-unit id="featureNodeAgent-purposeNetworkManagerSetup" datatype="html">
-        <source>Network Manager setup</source>
+        <source>Network setup</source>
       </trans-unit>
       <trans-unit id="featureAntivirus-rejectedRecords" datatype="html">
         <source><x id="count" equiv-text="${count}"/> scanner record(s) could not be read safely (for example a file name with a line break) and are not listed. Check those files on the server directly.</source>
@@ -29114,16 +29114,16 @@
         <source>Antivirus</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-sourceContainerManager" datatype="html">
-        <source>Container Manager</source>
+        <source>Containers</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-sourceDnsManager" datatype="html">
-        <source>DNS Manager</source>
+        <source>DNS</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-sourceNetworkManager" datatype="html">
-        <source>Network Manager</source>
+        <source>Network</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-sourceUpdateManager" datatype="html">
-        <source>Update Manager</source>
+        <source>Updates</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-spoolJobFailedMessage" datatype="html">
         <source>A spooler job (<x id="kind" equiv-text="notificationParam(event, &#x27;kind&#x27;)"/>) failed after <x id="attempts" equiv-text="notificationNumberParam(event, &#x27;attempts&#x27;)"/> attempts.</source>
@@ -29822,7 +29822,7 @@
         <source><x id="count" equiv-text="paramText(item.params, &#x27;count&#x27;)"/> security updates</source>
         </trans-unit>
       <trans-unit id="featureBillingActionCenter-servicesSecurityUpdatesPendingDescription" datatype="html">
-        <source>Security updates are available for these servers. Install them in the Update Manager tab of the service.</source>
+        <source>Security updates are available for these servers. Install them in the Updates tab of the service.</source>
         </trans-unit>
       <trans-unit id="featureBillingActionCenter-servicesSecurityUpdatesPendingTitle" datatype="html">
         <source>Security updates pending</source>
@@ -30194,7 +30194,7 @@
         <source>The Interconnect tooling is not installed on this server yet.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-errorWaitingForNetworkManager" datatype="html">
-        <source>The server is waiting for the Network Manager to be ready.</source>
+        <source>The server is waiting for the Network add-on to be ready.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-errorWireguardUnavailable" datatype="html">
         <source>WireGuard is not available on this server. Use GRE or VXLAN links instead.</source>
@@ -30251,7 +30251,7 @@
         <source>Address range</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-memberWaiting" datatype="html">
-        <source>Waiting for Network Manager</source>
+        <source>Waiting for the Network add-on</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-memberJoining" datatype="html">
         <source>Joining</source>
@@ -30386,10 +30386,10 @@
         <source>Private networks are read-only for this service.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-nmPending" datatype="html">
-        <source>Waiting for the Network Manager: its tooling is being installed (this can take up to 20 minutes). The server joins its networks afterwards on its own.</source>
+        <source>Waiting for the Network add-on: its tooling is being installed (this can take up to 20 minutes). The server joins its networks afterwards on its own.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-nmFailed" datatype="html">
-        <source>The Network Manager could not be installed on this server. Retry the installation in the Network Manager tab.</source>
+        <source>The Network add-on could not be installed on this server. Retry the installation in the Network tab.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-toolingBusy" datatype="html">
         <source>Installing the Interconnect tooling. The view refreshes on its own.</source>
@@ -30416,7 +30416,7 @@
         <source>No links.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-factReadiness" datatype="html">
-        <source>Network Manager</source>
+        <source>Network</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-factTooling" datatype="html">
         <source>Interconnect tooling</source>
@@ -31499,7 +31499,7 @@
         <source>The service's hostname</source>
       </trans-unit>
       <trans-unit id="featureAppStore-kindDns" datatype="html">
-        <source>A domain of the DNS Manager</source>
+        <source>A domain of the DNS add-on</source>
       </trans-unit>
       <trans-unit id="featureAppStore-kindCustom" datatype="html">
         <source>My own hostname</source>
@@ -31568,10 +31568,10 @@
         <source>Install</source>
       </trans-unit>
       <trans-unit id="featureAppStore-advanced" datatype="html">
-        <source>Customize in Container Manager</source>
+        <source>Customize in Containers</source>
       </trans-unit>
       <trans-unit id="featureAppStore-advancedHint" datatype="html">
-        <source>Opens the Container Manager's editor with the compose file and .env of these choices. The project is then yours to edit; the store does not manage or update it.</source>
+        <source>Opens the Containers add-on's editor with the compose file and .env of these choices. The project is then yours to edit; the store does not manage or update it.</source>
       </trans-unit>
       <trans-unit id="featureAppStore-application" datatype="html">
         <source>Application</source>
@@ -31664,7 +31664,7 @@
         <source>Repository</source>
       </trans-unit>
       <trans-unit id="featureAppStore-managedHint" datatype="html">
-        <source>The store manages this project: it is read-only in the Container Manager and its DNS records and firewall openings are read-only in the DNS and Network Manager.</source>
+        <source>The store manages this project: it is read-only in the Containers add-on and its DNS records and firewall openings are read-only in the DNS and Network add-ons.</source>
       </trans-unit>
       <trans-unit id="featureAppStore-opSucceeded" datatype="html">
         <source>Done</source>
@@ -32060,10 +32060,10 @@
         <source>Removal</source>
       </trans-unit>
       <trans-unit id="featureAppStore-moduleDnsManager" datatype="html">
-        <source>DNS Manager</source>
+        <source>DNS</source>
       </trans-unit>
       <trans-unit id="featureAppStore-moduleNetworkManager" datatype="html">
-        <source>Network Manager</source>
+        <source>Network</source>
       </trans-unit>
       <trans-unit id="featureAppStore-moduleInterconnect" datatype="html">
         <source>Interconnect</source>
@@ -32114,7 +32114,7 @@
         <source>Managed by <x id="module" equiv-text="owner.label"/>. Change it there.</source>
       </trans-unit>
       <trans-unit id="featureContainerManager-originTitle" datatype="html">
-        <source>Prefilled from the template <x id="template" equiv-text="template"/>. Once saved, this is a normal compose project of the Container Manager: the store does not update or manage it.</source>
+        <source>Prefilled from the template <x id="template" equiv-text="template"/>. Once saved, this is a normal compose project of the Containers add-on: the store does not update or manage it.</source>
       </trans-unit>
       <trans-unit id="featureDnsManager-ownedTitle" datatype="html">
         <source>Managed by <x id="module" equiv-text="owner.label"/></source>
@@ -32198,7 +32198,7 @@
         <source>Reading the addresses of the server...</source>
       </trans-unit>
       <trans-unit id="featureAppStore-addressesUnavailable" datatype="html">
-        <source>The addresses of the server could not be read (Network Manager). Try again later.</source>
+        <source>The addresses of the server could not be read (Network add-on). Try again later.</source>
       </trans-unit>
       <trans-unit id="featureAppStore-noAddresses" datatype="html">
         <source>The server has no address this port can be published on. Public addresses are only offered for ports the application allows publicly.</source>
@@ -32234,7 +32234,7 @@
         <source>Reading the networks of the server...</source>
       </trans-unit>
       <trans-unit id="featureAppStore-networksUnavailable" datatype="html">
-        <source>The networks of the server could not be read (Container Manager). Try again later.</source>
+        <source>The networks of the server could not be read (Containers add-on). Try again later.</source>
       </trans-unit>
       <trans-unit id="featureAppStore-noNetworks" datatype="html">
         <source>The server has no networks applications can join.</source>
@@ -32631,6 +32631,975 @@
       </trans-unit>
       <trans-unit id="featureAppStore-filterCustomer" datatype="html">
         <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupCompletedMessage" datatype="html">
+        <source>A backup of a service finished.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupCompletedTitle" datatype="html">
+        <source>Backup completed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupFailedMessage" datatype="html">
+        <source>A backup did not complete. The Backups tab of the service shows why.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupFailedTitle" datatype="html">
+        <source>Backup failed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupOverdueMessage" datatype="html">
+        <source>A backup plan has not completed a backup for longer than planned.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupOverdueTitle" datatype="html">
+        <source>Backup overdue</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupRestoreFailedMessage" datatype="html">
+        <source>A restore did not complete. The Backups tab of the service shows why.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupRestoreFailedTitle" datatype="html">
+        <source>Restore failed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupRestoredMessage" datatype="html">
+        <source>A backup was restored to a service.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupRestoredTitle" datatype="html">
+        <source>Restore completed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupTargetMissingMessage" datatype="html">
+        <source>Backups of a service wait for a target. Add one to start them.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-backupTargetMissingTitle" datatype="html">
+        <source>Backup target missing</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-sourceBackups" datatype="html">
+        <source>Backups</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-accessKeyId" datatype="html">
+        <source>Access key</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-addExclude" datatype="html">
+        <source>Add entry</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-addFolder" datatype="html">
+        <source>Add folder</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-added" datatype="html">
+        <source>New data stored</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-address" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiBackupInUse" datatype="html">
+        <source>A restore is using this backup.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiBackupRunning" datatype="html">
+        <source>A backup is running. Wait for it or cancel it first.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiCredentialsRequired" datatype="html">
+        <source>Enter the login data again when the address of the target changes.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiFolderNotAllowed" datatype="html">
+        <source>This folder is not allowed. Choose another one.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiNoServer" datatype="html">
+        <source>None of your services with backups can reach the target. You can remove the entry only and delete the data on the target yourself.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiRestoreRunning" datatype="html">
+        <source>A restore to this service is already running.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiRestoreStarted" datatype="html">
+        <source>The restore has already started and cannot be canceled.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiSystemFolder" datatype="html">
+        <source>System folders cannot be restored to their original place. Choose another folder.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiTargetBusy" datatype="html">
+        <source>A backup or restore is using this target.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-apiTargetInUse" datatype="html">
+        <source>Backup plans use this target. Choose another target for them first.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-applications" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-backupCanceled" datatype="html">
+        <source>The backup was canceled.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-backupDeleted" datatype="html">
+        <source>The backup is being deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-backupDetails" datatype="html">
+        <source>Backup</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-backupStarted" datatype="html">
+        <source>The backup has started. The Backups list shows its progress.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-bucket" datatype="html">
+        <source>Bucket</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-cancel" datatype="html">
+        <source>Cancel</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-cancelBackup" datatype="html">
+        <source>Cancel backup</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-cancelRestore" datatype="html">
+        <source>Cancel restore</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-close" datatype="html">
+        <source>Close</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-confirmAccount" datatype="html">
+        <source>Confirm it is you</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-confirmServer" datatype="html">
+        <source>Yes, replace everything on this server</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-connection" datatype="html">
+        <source>Connection</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-contents" datatype="html">
+        <source>Contents</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countApps" datatype="html">
+        <source><x id="count" equiv-text="applications.length"/> applications</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countFolders" datatype="html">
+        <source><x id="count" equiv-text="paths.length"/> folders</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countProjects" datatype="html">
+        <source><x id="count" equiv-text="projects.length"/> projects</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countVolumes" datatype="html">
+        <source><x id="count" equiv-text="volumes.length"/> volumes</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-createPlan" datatype="html">
+        <source>Add backup plan</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-createTarget" datatype="html">
+        <source>Add backup target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-currentPassword" datatype="html">
+        <source>Current password</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-customer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-daily" datatype="html">
+        <source>Daily</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-databases" datatype="html">
+        <source>Database exports</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-date" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-dayOfMonth" datatype="html">
+        <source>Day of the month</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-default" datatype="html">
+        <source>Default</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-defaultSet" datatype="html">
+        <source>The default target was changed.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-defaultTarget" datatype="html">
+        <source>Default target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-deleteBackup" datatype="html">
+        <source>Delete backup</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-deleteBackupText" datatype="html">
+        <source>The backup and its data on the target are deleted. This cannot be undone.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-deletePlan" datatype="html">
+        <source>Delete plan</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-deletePlanText" datatype="html">
+        <source>Backups made with this plan are kept and can still be restored. No new ones are made.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-deleteTarget" datatype="html">
+        <source>Delete target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-deleteTargetText" datatype="html">
+        <source>The target and the list of its backups are removed here, so they can no longer be restored from the console. The data on the target itself stays.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-deleting" datatype="html">
+        <source>Being deleted</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-destination" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-details" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-download" datatype="html">
+        <source>Download</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-edit" datatype="html">
+        <source>Edit</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-editPlan" datatype="html">
+        <source>Edit backup plan</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-editTarget" datatype="html">
+        <source>Edit backup target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-emptyFolder" datatype="html">
+        <source>This folder is empty.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-endpoint" datatype="html">
+        <source>Endpoint (empty for AWS)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errBackupFailed" datatype="html">
+        <source>The backup did not complete. The log shows the details.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errCheck" datatype="html">
+        <source>The check of the backup data on the target found errors. The next backup starts a new complete copy.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errDockerMissing" datatype="html">
+        <source>Docker does not run on the server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errInterrupted" datatype="html">
+        <source>The task was interrupted, for example by a restart of the server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errNoSpace" datatype="html">
+        <source>There is not enough free space.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errNothing" datatype="html">
+        <source>Nothing of the selection exists on the server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errOsMismatch" datatype="html">
+        <source>The destination runs another operating system version than the backup.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errProjectExists" datatype="html">
+        <source>A project or volume with this name already exists on the destination. Allow replacing it to continue.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errRestoreFailed" datatype="html">
+        <source>The restore did not complete. The log shows the details.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errSafetyBackup" datatype="html">
+        <source>The backup before the restore failed. Nothing was changed.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errServerBusy" datatype="html">
+        <source>Another backup or restore is running on the server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errServerUnreachable" datatype="html">
+        <source>The server cannot be reached.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errSetMissing" datatype="html">
+        <source>The backup data was not found on the target.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errTargetCertificate" datatype="html">
+        <source>The certificate of the target is not valid.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errTargetHostKey" datatype="html">
+        <source>The target identified itself with another host key than the stored one.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errTargetLogin" datatype="html">
+        <source>The target did not accept the login data.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errTargetMissing" datatype="html">
+        <source>There is no backup target.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errTargetNotWritable" datatype="html">
+        <source>The target cannot be written to.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errTargetUnreachable" datatype="html">
+        <source>The target cannot be reached.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errTimeout" datatype="html">
+        <source>The task took too long and was stopped.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errToolsMissing" datatype="html">
+        <source>The backup tools are not installed on the server yet.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errWrongPassword" datatype="html">
+        <source>The backup data on the target cannot be decrypted.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-everyHours" datatype="html">
+        <source>Hours between backups</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-excludes" datatype="html">
+        <source>Leave out</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-files" datatype="html">
+        <source>Files</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-fingerprints" datatype="html">
+        <source>Stored host keys</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-finished" datatype="html">
+        <source>Finished</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-folderUp" datatype="html">
+        <source>Parent folder</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-folders" datatype="html">
+        <source>Folders</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-frequency" datatype="html">
+        <source>Frequency</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-ftpWarning" datatype="html">
+        <source>FTP sends the login data unencrypted. The backups themselves are always encrypted. Use SFTP or FTPS if the provider offers it.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-full" datatype="html">
+        <source>Full (every backup is a complete, independent copy)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-fullInterval" datatype="html">
+        <source>New complete copy</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-fullMonthly" datatype="html">
+        <source>Every month</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-fullNever" datatype="html">
+        <source>Never</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-fullQuarterly" datatype="html">
+        <source>Every three months</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-fullWeekly" datatype="html">
+        <source>Every week</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-general" datatype="html">
+        <source>General</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-host" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-hostKeys" datatype="html">
+        <source>Host keys</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-hostKeysHint" datatype="html">
+        <source>Leave empty to store the key of the server at the first connection. From then on only this key is accepted.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-hourly" datatype="html">
+        <source>Every few hours</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-httpWarning" datatype="html">
+        <source>This address is not encrypted (http). The login data can be read on the way. The backups themselves are always encrypted.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-implicitTls" datatype="html">
+        <source>Encrypted from the start (implicit TLS, usually port 990)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-importDatabases" datatype="html">
+        <source>Import the database exports</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-importDatabasesHint" datatype="html">
+        <source>Recommended. Otherwise the copied database files are used as they are.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-incremental" datatype="html">
+        <source>Incremental (only changes, less storage)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-keepDaily" datatype="html">
+        <source>Daily backups to keep</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-keepData" datatype="html">
+        <source>Only remove the entry here and leave the data on the target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-keepMonthly" datatype="html">
+        <source>Monthly backups to keep</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-keepSecret" datatype="html">
+        <source>Stored, leave empty to keep it</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-keepWeekly" datatype="html">
+        <source>Weekly backups to keep</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitAddress" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitEmpty" datatype="html">
+        <source>There are no backups yet. Download the kit after the first one.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitIntro" datatype="html">
+        <source>With this file and the login data of the target you can open the backups without this console. Keep it in a safe place: whoever has both can read your data.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitList" datatype="html">
+        <source>2. List the backups: restic -r "rclone:backup:&lt;folder&gt;" snapshots</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitPassword" datatype="html">
+        <source>Encryption password</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitRclone" datatype="html">
+        <source>1. Create a remote named "backup" for the target with: rclone config</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitRestore" datatype="html">
+        <source>3. Restore one: restic -r "rclone:backup:&lt;folder&gt;" restore &lt;snapshot&gt; --target &lt;directory&gt;</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitSince" datatype="html">
+        <source>Backups since</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitTitle" datatype="html">
+        <source>Recovery kit for the backups of <x id="name" equiv-text="kit.serviceName"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-kitTools" datatype="html">
+        <source>The backups are encrypted restic repositories (made with restic <x id="version" equiv-text="kit.resticVersion"/>). SFTP, FTPS, FTP and WebDAV targets are reached through rclone.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-lastSuccess" datatype="html">
+        <source>Last backup</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-log" datatype="html">
+        <source>Log</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-login" datatype="html">
+        <source>Login</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-loginMethod" datatype="html">
+        <source>Sign in with</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-makeDefault" datatype="html">
+        <source>Use as default</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-method" datatype="html">
+        <source>Method and retention</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-mode" datatype="html">
+        <source>Method</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-modeFull" datatype="html">
+        <source>Full</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-modeIncremental" datatype="html">
+        <source>Incremental</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-monthly" datatype="html">
+        <source>Monthly</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-navAdminBackupsTitle" datatype="html">
+        <source>Backups and restores of all customers</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-navAdminTargetsTitle" datatype="html">
+        <source>Backup targets of all customers</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-navBackups" datatype="html">
+        <source>Backups</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-navBackupsTitle" datatype="html">
+        <source>Backups and restores of your services</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-navTargets" datatype="html">
+        <source>Backup targets</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-navTargetsTitle" datatype="html">
+        <source>Where your backups are stored</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-nextRun" datatype="html">
+        <source>Next backup</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noApplications" datatype="html">
+        <source>No applications installed.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noBackups" datatype="html">
+        <source>No backups yet.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noDestination" datatype="html">
+        <source>No service with active backups is available. Enable Backups on a service first.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noExcludes" datatype="html">
+        <source>Nothing is left out.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noFolders" datatype="html">
+        <source>No folders selected.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noPlans" datatype="html">
+        <source>No backup plans. This service is not being backed up.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noProjects" datatype="html">
+        <source>No Compose projects on this server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noRestores" datatype="html">
+        <source>No restores yet.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noServices" datatype="html">
+        <source>There is no service with Backups to test from yet.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noTargetWarning" datatype="html">
+        <source>There is no backup target yet, so nothing is being backed up. Backups start on their own once a target exists.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noTargets" datatype="html">
+        <source>No backup targets yet. Backups start once there is one.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-noVolumes" datatype="html">
+        <source>No Docker volumes on this server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-notes" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-openFolder" datatype="html">
+        <source>Open folder</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-openTargets" datatype="html">
+        <source>Set up a backup target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-options" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-optionsUnavailable" datatype="html">
+        <source>Projects and volumes cannot be read from the server right now.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-overview" datatype="html">
+        <source>Overview</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-overwrite" datatype="html">
+        <source>Replace projects and volumes that already exist</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-passphrase" datatype="html">
+        <source>Passphrase of the key</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-password" datatype="html">
+        <source>Password</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-pathStyle" datatype="html">
+        <source>Bucket name in the path instead of the host name</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-place" datatype="html">
+        <source>Place</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-placeFolder" datatype="html">
+        <source>Another folder</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-placeOriginal" datatype="html">
+        <source>Original place (existing files are replaced)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-plan" datatype="html">
+        <source>Plan</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-planDeleted" datatype="html">
+        <source>The backup plan was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-planEnabled" datatype="html">
+        <source>Back up automatically</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-planSaved" datatype="html">
+        <source>The backup plan was saved.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-plans" datatype="html">
+        <source>Plans</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-port" datatype="html">
+        <source>Port</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-privateKey" datatype="html">
+        <source>Private key</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-projects" datatype="html">
+        <source>Compose projects</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-recoveryKit" datatype="html">
+        <source>Recovery kit</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-recoveryKitIntro" datatype="html">
+        <source>The file contains the folders and encryption passwords of this service's backups. Together with the login data of the target it opens them without this console. Keep it in a safe place.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-region" datatype="html">
+        <source>Region</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreAction" datatype="html">
+        <source>Restore</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreCanceled" datatype="html">
+        <source>The restore was canceled.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreDetails" datatype="html">
+        <source>Restore</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreFolder" datatype="html">
+        <source>Folder</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreStarted" datatype="html">
+        <source>The restore has started. The Restores list shows its progress.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreTitle" datatype="html">
+        <source>Restore backup</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreWhat" datatype="html">
+        <source>What to restore</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoreWhere" datatype="html">
+        <source>Where to restore it</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restoredTo" datatype="html">
+        <source>Restored to</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-restores" datatype="html">
+        <source>Restores</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-retry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-runNow" datatype="html">
+        <source>Back up now</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-safety" datatype="html">
+        <source>Before a restore</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-safetyBackup" datatype="html">
+        <source>Back up what gets replaced first</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-sameService" datatype="html">
+        <source>backed-up service</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-schedule" datatype="html">
+        <source>Schedule</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scheduleDaily" datatype="html">
+        <source>Daily, <x id="time" equiv-text="time"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scheduleHourly" datatype="html">
+        <source>Every <x id="hours" equiv-text="hours"/> hours</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scheduleMonthly" datatype="html">
+        <source>Monthly on day <x id="day" equiv-text="day"/>, <x id="time" equiv-text="time"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scheduleWeekly" datatype="html">
+        <source><x id="day" equiv-text="day"/>, <x id="time" equiv-text="time"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scopeDump" datatype="html">
+        <source>Database exports as files</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scopeFiles" datatype="html">
+        <source>Files and folders</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scopeProjects" datatype="html">
+        <source>Compose projects and applications</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scopeServer" datatype="html">
+        <source>Entire server</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-scopeVolumes" datatype="html">
+        <source>Docker volumes</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-secretAccessKey" datatype="html">
+        <source>Secret key</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-selectedPaths" datatype="html">
+        <source>Selected</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-selection" datatype="html">
+        <source>Selected contents</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-serverWarning" datatype="html">
+        <source>The entire server is replaced with the state of this backup and restarts at the end. Applications are not available meanwhile. Network, boot and SSH settings of the server stay as they are. The destination needs the same operating system version.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-service" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-size" datatype="html">
+        <source>Size</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-sourceService" datatype="html">
+        <source>Backup of</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-startRestore" datatype="html">
+        <source>Start restore</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-started" datatype="html">
+        <source>Started</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stateDisabled" datatype="html">
+        <source>Paused</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stateFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stateNeverRun" datatype="html">
+        <source>First backup pending</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stateOk" datatype="html">
+        <source>Up to date</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stateOverdue" datatype="html">
+        <source>Overdue</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stateRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stateWaitingTarget" datatype="html">
+        <source>Waiting for a target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-status" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusCanceled" datatype="html">
+        <source>Canceled</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusFinishing" datatype="html">
+        <source>Server restarting</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusQueued" datatype="html">
+        <source>Queued</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusSucceeded" datatype="html">
+        <source>Completed</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusWaiting" datatype="html">
+        <source>Safety backup running</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-statusWarning" datatype="html">
+        <source>Completed with notes</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stopContainers" datatype="html">
+        <source>Stop containers while their files are copied</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-stopContainersHint" datatype="html">
+        <source>Databases are exported live either way. Stopping is only needed for applications that keep other files open.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-suspended" datatype="html">
+        <source>The service is suspended. Backups are paused until it is active again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-system" datatype="html">
+        <source>Operating system</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-target" datatype="html">
+        <source>Target</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-targetDeleted" datatype="html">
+        <source>The backup target was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-targetSaved" datatype="html">
+        <source>The backup target was saved.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-targetUnverified" datatype="html">
+        <source>Not tested yet</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-targetVerified" datatype="html">
+        <source>Works</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-testIntro" datatype="html">
+        <source>The server of the service writes a small file to the target, reads it back and deletes it.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-testOk" datatype="html">
+        <source>The connection works.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-testTarget" datatype="html">
+        <source>Test connection</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-testVia" datatype="html">
+        <source>Test from this service</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-time" datatype="html">
+        <source>Time</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-timezone" datatype="html">
+        <source>Time zone</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-toolsFailed" datatype="html">
+        <source>The backup tools could not be installed on the server. Backups cannot run until this succeeds.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-toolsInstalling" datatype="html">
+        <source>The backup tools are being installed on the server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-toolsRetried" datatype="html">
+        <source>The installation has started again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-truncated" datatype="html">
+        <source>Only the first 1000 entries are shown.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-type" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countOneFolder" datatype="html">
+        <source>1 folder</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countOneApp" datatype="html">
+        <source>1 application</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countOneProject" datatype="html">
+        <source>1 project</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-countOneVolume" datatype="html">
+        <source>1 volume</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-typeUnencrypted" datatype="html">
+        <source><x id="type" equiv-text="label"/> (unencrypted)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-typeFtp" datatype="html">
+        <source>FTP (unencrypted)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-typeS3" datatype="html">
+        <source>S3 storage</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-useAsDefault" datatype="html">
+        <source>Default for new and unassigned plans</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-username" datatype="html">
+        <source>User name</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-volumes" datatype="html">
+        <source>Docker volumes</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnMountsNotRestored" datatype="html">
+        <source>Files of attached disks were left out. Restore this folder separately: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnContainerNotStarted" datatype="html">
+        <source>Container did not start again: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnContainerNotStopped" datatype="html">
+        <source>Container could not be stopped: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnDockerNotRunning" datatype="html">
+        <source>Docker did not start after the restart.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnDumpFailed" datatype="html">
+        <source>The databases of <x id="name" equiv-text="detail"/> could not be exported. Their files are part of the backup.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnFilesNotRestored" datatype="html">
+        <source>Files that could not be restored: <x id="count" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnFilesUnreadable" datatype="html">
+        <source>Files that could not be read: <x id="count" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnImportFailed" datatype="html">
+        <source>The database export of <x id="name" equiv-text="detail"/> could not be imported. The copied database files were kept.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPathMissing" datatype="html">
+        <source>Folder not found: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnProjectMissing" datatype="html">
+        <source>Project not found: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnProjectNotStarted" datatype="html">
+        <source>Project did not start: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnVolumeMissing" datatype="html">
+        <source>Volume not found: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-weekday" datatype="html">
+        <source>Weekday</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-weekly" datatype="html">
+        <source>Weekly</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-what" datatype="html">
+        <source>What to back up</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsFailedCount" datatype="html">
+        <source><x id="count" equiv-text="paramText(item.params, &#x27;count&#x27;)"/> plans failing</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsFailedDescription" datatype="html">
+        <source>The latest backup of these services failed. Check the Backups tab of the service for the reason.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsFailedTitle" datatype="html">
+        <source>Backups failed</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsNoTargetDescription" datatype="html">
+        <source>The customers of these services have not set up a backup target yet, so nothing is being backed up.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsNoTargetTitle" datatype="html">
+        <source>No backup target</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsOverdueCount" datatype="html">
+        <source><x id="count" equiv-text="paramText(item.params, &#x27;count&#x27;)"/> plans overdue</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsOverdueDescription" datatype="html">
+        <source>These services have had no usable backup for longer than their schedule allows. Check the Backups tab of the service.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesBackupsOverdueTitle" datatype="html">
+        <source>Backups overdue</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_BACKUPS_CONCURRENCY" datatype="html">
+        <source>Servers contacted in parallel.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_BACKUPS_HISTORY_DAYS" datatype="html">
+        <source>Failed and canceled runs older than this leave the history.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_BACKUPS_INTERVAL" datatype="html">
+        <source>How often due backups are started and running ones are checked.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_BACKUPS_MAX_HOURS" datatype="html">
+        <source>Backups and restores that take longer are stopped.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_BACKUPS_SAFETY_DAYS" datatype="html">
+        <source>How long the backup made before a restore stays on the target.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_BACKUPS_TIMEZONE" datatype="html">
+        <source>IANA time zone of the nightly plan every service starts with.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_BACKUPS_CONCURRENCY" datatype="html">
+        <source>Backup worker concurrency</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_BACKUPS_HISTORY_DAYS" datatype="html">
+        <source>Failed runs: retention (days)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_BACKUPS_INTERVAL" datatype="html">
+        <source>Backup worker interval (ms)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_BACKUPS_MAX_HOURS" datatype="html">
+        <source>Longest run (hours)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_BACKUPS_SAFETY_DAYS" datatype="html">
+        <source>Safety backups: retention (days)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_BACKUPS_TIMEZONE" datatype="html">
+        <source>Time zone of automatic plans</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeBackups" datatype="html">
+        <source>Backups</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeBackupsSetup" datatype="html">
+        <source>Backup setup</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-backups-description" datatype="html">
+        <source>Backup targets, plans, backups and restores of services (Backups add-on)</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-backups-label" datatype="html">
+        <source>Backups</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-completed-description" datatype="html">
+        <source>Sent when a backup of a service was completed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-completed-label" datatype="html">
+        <source>Backup completed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-failed-description" datatype="html">
+        <source>Sent when a backup of a service failed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-failed-label" datatype="html">
+        <source>Backup failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-overdue-description" datatype="html">
+        <source>Sent when a backup plan has had no usable backup for longer than its schedule allows.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup-overdue-label" datatype="html">
+        <source>Backup overdue</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-completed-description" datatype="html">
+        <source>Sent when a backup was restored to a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-completed-label" datatype="html">
+        <source>Restore completed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-failed-description" datatype="html">
+        <source>Sent when restoring a backup to a service failed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_restore-failed-label" datatype="html">
+        <source>Restore failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_target-missing-description" datatype="html">
+        <source>Sent when a service has backups enabled but its customer has no backup target.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-backup_target-missing-label" datatype="html">
+        <source>Backup target missing</source>
       </trans-unit>
     </body>
   </file>

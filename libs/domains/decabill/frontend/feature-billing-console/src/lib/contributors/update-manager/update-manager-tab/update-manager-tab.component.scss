@@ -1,6 +1,6 @@
 @use '../../../shared/log-output/log-tokens' as tokens;
 
-// Same layout as the Container Manager tab: list on the left (off-canvas below lg), details on the right; nothing
+// Same layout as the Containers tab: list on the left (off-canvas below lg), details on the right; nothing
 // selected: the list is the whole tab.
 :host {
   display: flex;

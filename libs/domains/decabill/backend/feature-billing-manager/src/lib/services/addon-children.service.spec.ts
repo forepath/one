@@ -259,7 +259,7 @@ describe('AddonChildrenService', () => {
     it('merges declared children of an addon module (resolved by key) with stored ones', async () => {
       addonModules.register({
         key: 'container-manager',
-        displayName: 'Container Manager',
+        displayName: 'Containers',
         childAddons: [{ addonKey: 'key-0c', mandatory: true }, { addonKey: 'unknown' }],
         provision: async () => undefined,
         teardown: async () => undefined,

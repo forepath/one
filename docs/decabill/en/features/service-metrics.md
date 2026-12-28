@@ -14,7 +14,7 @@ Standard charts of a service (CPU, network, disk, add-on values), shown in the *
 
 Each source shows up as its own group with a title. A source that fails or times out is reported as unavailable; the other sources still render. Customers see a generic message, admins see the error. A source that has no samples yet shows its charts empty over the selected range, so it is visible which values will be reported.
 
-The range selector offers **1 hour**, **24 hours**, **7 days** and **30 days** (default 24 hours). The same selector heads the **Monitoring** panel of a container in the Container Manager.
+The range selector offers **1 hour**, **24 hours**, **7 days** and **30 days** (default 24 hours). The same selector heads the **Monitoring** panel of a container in the Containers add-on.
 
 ## API
 
@@ -38,7 +38,7 @@ The response lists `sources`, each with `sourceType` (`provider` | `addon`), `so
 }
 ```
 
-- `unit`: `percent`, `bytes`, `bytes_per_second`, `ops_per_second`, `packets_per_second`, `count` or `load`
+- `unit`: `percent`, `bytes`, `bytes_per_second`, `ops_per_second`, `packets_per_second`, `count`, `load` or `seconds`
 - `points`: `[epoch milliseconds, value]`
 - Decabill sanitises every source: at most 12 charts per source and 8 series per chart, keys `[a-z0-9._-]`, finite values only, points clamped to the requested window and thinned to at most 360
 
@@ -77,7 +77,7 @@ getServerMetrics?(serverId: string, query: MetricQuery, credentials?: ProviderCr
 
 ### Module add-ons
 
-A `BillingAddonModule` may implement `getMetrics(ctx, query)`, where `ctx` is the lifecycle context plus `subscriptionItemId`. Container Manager does not use it: its per-container charts stay in the Container Manager tab.
+A `BillingAddonModule` may implement `getMetrics(ctx, query)`, where `ctx` is the lifecycle context plus `subscriptionItemId`. The Containers add-on does not use it: its per-container charts stay in the Containers tab.
 
 ### Script add-ons
 
@@ -117,5 +117,5 @@ Both are under **Administration → Settings → Background jobs**.
 
 - **[Service details](./service-details.md)** Details tab and other tabs
 - **[Addons](./addons.md)** Implementation types and scripts
-- **[Container Manager](./container-manager.md)** Container usage history
+- **[Containers](./container-manager.md)** Container usage history
 - **[Dynamic provider plugins](./dynamic-provider-plugins.md)** Provider and add-on modules

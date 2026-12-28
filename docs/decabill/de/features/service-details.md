@@ -2,7 +2,7 @@
 
 # Servicedetails
 
-Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (Cloud-Service-Instanz), mit Live-Status, anzeigbaren Server-Metadaten, optionaler Umbenennung, Sperrung, Verlaufsdiagrammen der Nutzungszähler und von Contributors registrierten Tabs aus Add-ons, integrierten Stacks und Skripte (zum Beispiel Container Manager).
+Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (Cloud-Service-Instanz), mit Live-Status, anzeigbaren Server-Metadaten, optionaler Umbenennung, Sperrung, Verlaufsdiagrammen der Nutzungszähler und von Contributors registrierten Tabs aus Add-ons, integrierten Stacks und Skripte (zum Beispiel Container).
 
 ## Routen
 
@@ -13,7 +13,7 @@ Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (C
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect` oder `application-store`). Unbekannte Tabs fallen auf `details` zurück.
+Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` oder `backups`). Unbekannte Tabs fallen auf `details` zurück.
 
 Deep Links für Kunden kommen auch aus der Spalte mit den Cloud-Instanzen im Dashboard. Admins gelangen über den Unterabschnitt mit den verschachtelten Services in der Abonnementliste (`/administration/subscriptions`) hierher; das Admin-Dashboard verlinkt keine einzelnen Services. Live bereitgestellte Elemente bleiben geöffnet, solange die Entfernung nur geplant ist (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel` und andere nicht endgültige Live-Status). Elemente **gekündigter** Abonnements, fehlgeschlagene Elemente und aktive Elemente ohne Live-Provider werden als **Entfernt** angezeigt (bzw. **Wird entfernt**, solange der Rückbau in der Queue steht, die Provider-Referenz aber noch existiert) und können diese Seite **nicht** mehr öffnen, sobald die Instanz weg ist (die Oberfläche blendet die Aktion aus; die API liefert 404). Das Kunden-Dashboard listet dieselben Live-Instanzen weiterhin auf, bis sie abgebaut sind.
 
@@ -49,7 +49,7 @@ Kunde: `GET /subscriptions/{subscriptionId}/items/{itemId}` liefert das Element 
 - `service`, `serviceLabel`, `serviceCapabilities`: der Bereitstellungsdienst der Position (Stack-Schlüssel, `custom` oder `none`), der Anzeigename ihres integrierten Stacks (Name des integrierten Skripts im Mandanten) und die Funktionen des Stacks auf der Serviceseite (`consoleLink`); Name und Funktionen fehlen bei eigenen Skripten, Servern ohne Bereitstellung und Stacks, die nicht mehr geladen werden
 - `tabs` — enthält immer den eingebauten Tab „Details“ (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); weitere Tabs stammen aus aktiven Modul-Add-ons, dem integrierten Stack des Elements und/oder der aktiven Skript
 - `activeAddons` — Zusammenfassungen aktiver bzw. ausstehender Abonnement-Add-ons für die Oberfläche
-- optional eine Zusammenfassung `containerManager` (`containerCount`, `healthyCount`, `lastCollectedAt`), wenn Container Manager aktiv ist
+- optional eine Zusammenfassung `containerManager` (`containerCount`, `healthyCount`, `lastCollectedAt`), wenn Container aktiv ist
 
 Die Detailansicht steht nur zur Verfügung, wenn das übergeordnete Abonnement noch live ist (`active`, `pending_cancel`, `pending_config_change` oder `pending_backorder`), `provisioningStatus === active` gilt und eine Live-Provider-Referenz existiert (`hasProviderReference` in Listen-Payloads; der Wert der Referenz wird nie zurückgegeben). Endet ein Abonnement, entfernt der Abbau den Server und löscht die Referenz (`hasProviderReference: false`); `provisioningStatus` bleibt `active`, weil Abrechnung und Widerrufserstattung ihn als „wurde bereitgestellt“ nutzen.
 
@@ -77,9 +77,9 @@ Die optionalen Hooks `suspendServer` / `unsuspendServer` des Providers erledigen
 ### Was eine Sperrung blockiert
 
 - Kunden sehen den Service als gesperrt mit seiner Ursache: `suspensionCause` ist `payment` (Mahnwesen) oder `administrative` (Admin); den Begründungstext des Admins sehen sie nie.
-- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager, Interconnect und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
-- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager, Interconnect, Application Store, Kündigen).
-- Hintergrund-Jobs, die den Server per SSH erreichen (Updates integrierter Stacks, Datenerfassung von Container Manager, Antivirus, Update Manager und Network Manager), überspringen gesperrte Services. Interconnect lässt die Mesh-Verbindungen eines gesperrten Service bestehen und markiert seine Mitglieder als `unreachable`, bis die Sperrung aufgehoben ist.
+- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container, DNS, Antivirus, Updates, Netzwerk, Interconnect und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
+- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container, DNS, Antivirus, Updates, Netzwerk, Interconnect, Application Store, Backups, Kündigen).
+- Hintergrund-Jobs, die den Server per SSH erreichen (Updates integrierter Stacks, Datenerfassung von Container, Antivirus, Updates und Netzwerk), überspringen gesperrte Services. Interconnect lässt die Mesh-Verbindungen eines gesperrten Service bestehen und markiert seine Mitglieder als `unreachable`, bis die Sperrung aufgehoben ist.
 
 ### Quellen und Aufhebung
 
@@ -108,24 +108,24 @@ Zuordnung im Frontend:
 - Der eingebaute Inhalt „Details“ ist immer verfügbar
 - Erweiterungs-Tabs werden über `SERVICE_DETAIL_TAB_REGISTRY` aufgelöst, das aus den zur Kompilierzeit festgelegten `FIRST_PARTY_CONTRIBUTOR_UI_MODULES` (`tabComponents`) zusammengeführt wird; für registrierte Tabs ohne UI-Komponente erscheint ein Hinweis, dass sie nicht verfügbar sind
 - Die Tab-Bezeichnungen der Contributors verwenden `tab.label` aus der API (nur der eingebaute Tab `details` ist im Host internationalisiert)
-- Zusätzliche Angular-Routen `routes.customer` / `routes.admin` und `navItems` aus diesen Modulen werden in die Konsolen-Shell übernommen (Container Manager und die eigenen Stacks liefern keine; `/:tab` der Servicedetails existiert bereits)
+- Zusätzliche Angular-Routen `routes.customer` / `routes.admin` und `navItems` aus diesen Modulen werden in die Konsolen-Shell übernommen (Container und die eigenen Stacks liefern keine; `/:tab` der Servicedetails existiert bereits)
 - Es gibt kein `DYNAMIC_FRONTEND_*` zur Laufzeit (dieses Repository verwendet keine Module Federation)
 
 ### Monitoring
 
 Der Tab Details endet mit dem Abschnitt **Monitoring**: Standarddiagramme des Provisioning-Providers und aktiver Add-ons mit einer Zeitraumauswahl 1 Stunde / 24 Stunden / 7 Tage / 30 Tage. Siehe [Service-Metriken](./service-metrics.md).
 
-### Tab „Container Manager“
+### Tab „Container“
 
-Ist das Modul-Add-on `container-manager` aktiv, zeigt die Detailseite den Tab `container-manager` (Reihenfolge `100`, `source: addon`). Dieser Tab lädt Docker-Container und -Netzwerke bei Bedarf über SSH-REST und den Statistikverlauf aus gespeicherten Worker-Messwerten (siehe [Container Manager](./container-manager.md)).
+Ist das Modul-Add-on `container-manager` aktiv, zeigt die Detailseite den Tab `container-manager` (Reihenfolge `100`, `source: addon`). Dieser Tab lädt Docker-Container und -Netzwerke bei Bedarf über SSH-REST und den Statistikverlauf aus gespeicherten Worker-Messwerten (siehe [Container](./container-manager.md)).
 
-### Tab „DNS Manager“
+### Tab „DNS“
 
-Ist das Modul-Add-on `dns-manager` aktiv, zeigt die Detailseite den Tab `dns-manager` (Bezeichnung `DNS Manager`, Reihenfolge `110`, `source: addon`). Er listet die dem Service freigegebenen Zonen und Subdomains; Kunden beanspruchen dort Subdomains, fügen eigene Domains hinzu (sofern erlaubt) und verwalten Einträge. Admins geben zusätzlich Zonen frei, schalten den Zugriff um und entfernen Freigaben. Bei gesperrten Services ist der Tab für Kunden gesperrt (403); Admins behalten den Zugriff. Siehe [DNS Manager](./dns-manager.md).
+Ist das Modul-Add-on `dns-manager` aktiv, zeigt die Detailseite den Tab `dns-manager` (Bezeichnung `DNS`, Reihenfolge `110`, `source: addon`). Er listet die dem Service freigegebenen Zonen und Subdomains; Kunden beanspruchen dort Subdomains, fügen eigene Domains hinzu (sofern erlaubt) und verwalten Einträge. Admins geben zusätzlich Zonen frei, schalten den Zugriff um und entfernen Freigaben. Bei gesperrten Services ist der Tab für Kunden gesperrt (403); Admins behalten den Zugriff. Siehe [DNS](./dns-manager.md).
 
 ### Tab „Interconnect“
 
-Ist das Modul-Add-on `interconnect` aktiv, zeigt die Detailseite den Tab `interconnect` (Bezeichnung `Interconnect`, Reihenfolge `150`, `source: addon`). Er zeigt die Interconnect-Werkzeuge, die Bereitschaft des benötigten Network Managers (**Wartet auf Network Manager**, solange er installiert wird), den öffentlichen Schlüssel des Servers, die Verfügbarkeit von WireGuard und FRR, die Netze, in denen der Service Mitglied ist, seine Verbindungen mit Zustand und den Synchronisationsstatus, mit Aktualisieren und erneut versuchen. Die Netze selbst werden im Bereich **Netzwerke** der Seitenleiste verwaltet. Kundenänderungen werden abgelehnt (403), solange der Service gesperrt ist; Admins behalten den Zugriff. Siehe [Interconnect](./interconnect.md).
+Ist das Modul-Add-on `interconnect` aktiv, zeigt die Detailseite den Tab `interconnect` (Bezeichnung `Interconnect`, Reihenfolge `150`, `source: addon`). Er zeigt die Interconnect-Werkzeuge, die Bereitschaft des benötigten Add-ons Netzwerk (**Wartet auf das Add-on Netzwerk**, solange es installiert wird), den öffentlichen Schlüssel des Servers, die Verfügbarkeit von WireGuard und FRR, die Netze, in denen der Service Mitglied ist, seine Verbindungen mit Zustand und den Synchronisationsstatus, mit Aktualisieren und erneut versuchen. Die Netze selbst werden im Bereich **Netzwerke** der Seitenleiste verwaltet. Kundenänderungen werden abgelehnt (403), solange der Service gesperrt ist; Admins behalten den Zugriff. Siehe [Interconnect](./interconnect.md).
 
 ## Contributor-Jobs
 
@@ -154,7 +154,7 @@ Billing-Namespace (`/billing`):
 
 Kunden müssen Inhaber des Abonnements sein, um dem Zählerraum beizutreten. **ADMIN**-Sockets können nach einer Existenzprüfung jedem Abonnement des Mandanten beitreten (ohne Besitzvoraussetzung).
 
-Container Manager verwendet derzeit REST-Polling; ein optionaler künftiger Push im Raum `subscription:{id}:container-manager` ist in der AsyncAPI beschrieben.
+Container verwendet derzeit REST-Polling; ein optionaler künftiger Push im Raum `subscription:{id}:container-manager` ist in der AsyncAPI beschrieben.
 
 ## Benachrichtigungen
 
@@ -170,8 +170,8 @@ Container Manager verwendet derzeit REST-Polling; ein optionaler künftiger Push
 - [Abonnements](./subscriptions.md)
 - [Mahnwesen und Inkasso](./dunning.md)
 - [Add-ons](./addons.md)
-- [Container Manager](./container-manager.md)
-- [DNS Manager](./dns-manager.md)
+- [Container](./container-manager.md)
+- [DNS](./dns-manager.md)
 - [Interconnect](./interconnect.md)
 - [Nutzungszähler](./usage-meters.md)
 - [Abrechnungsverwaltung](./billing-administration.md)

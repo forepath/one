@@ -80,5 +80,5 @@ export function updateManagerNoticePresenters(context: DecabillNotificationConte
 }
 
 export function updateManagerNotificationSources(): Record<string, string> {
-  return { 'update-manager': $localize`:@@decabillNotifications-sourceUpdateManager:Update Manager` };
+  return { 'update-manager': $localize`:@@decabillNotifications-sourceUpdateManager:Updates` };
 }

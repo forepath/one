@@ -460,7 +460,7 @@ export class ContainerManagerService {
     await this.auditLog.log({
       process: `container_manager.${target.resourceType}.${target.action}`,
       level: 'info',
-      message: `Container Manager: ${target.action} ${target.resourceType} ${target.resourceId}`,
+      message: `Containers: ${target.action} ${target.resourceType} ${target.resourceId}`,
       userId: ownerUserId,
       correlationId: `container-manager:${itemId}`,
       context: { ...event, actorUserId: options.actorUserId ?? options.userId ?? null, asAdmin: !!options.asAdmin },
@@ -528,7 +528,7 @@ export class ContainerManagerService {
     }
 
     if (!this.addonModuleRegistry.has(CONTAINER_MANAGER_MODULE_KEY)) {
-      throw new BadRequestException('Container Manager module is not registered');
+      throw new BadRequestException('Containers module is not registered');
     }
 
     const activeAddons = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscriptionId);
@@ -540,7 +540,7 @@ export class ContainerManagerService {
     );
 
     if (!hasModule) {
-      throw new NotFoundException('Container Manager is not enabled for this service');
+      throw new NotFoundException('The Containers add-on is not enabled for this service');
     }
 
     const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);

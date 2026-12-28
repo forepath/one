@@ -7,7 +7,8 @@ export type MetricUnit =
   | 'ops_per_second'
   | 'packets_per_second'
   | 'count'
-  | 'load';
+  | 'load'
+  | 'seconds';
 export type MetricRange = '1h' | '24h' | '7d' | '30d';
 export const METRIC_RANGES: readonly MetricRange[] = ['1h', '24h', '7d', '30d'];
 

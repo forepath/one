@@ -33,7 +33,7 @@ describe('Update Manager add-on module', () => {
     expect(module.integratedCatalogAddon).toEqual(
       expect.objectContaining({ key: 'update-manager', compatibleOsImages: expect.arrayContaining(['ubuntu>=22.04']) }),
     );
-    expect(module.serviceTabs).toEqual([{ id: 'update-manager', label: 'Update Manager', order: 130 }]);
+    expect(module.serviceTabs).toEqual([{ id: 'update-manager', label: 'Updates', order: 130 }]);
     expect(module.configFields?.map((field) => field.key)).toEqual([
       'UPDATES_DEFAULT_AUTOMATIC',
       'UPDATES_UNINSTALL_ON_DEACTIVATION',

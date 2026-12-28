@@ -38,13 +38,14 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **Dynamische Provider-Plugins** Zahlungsanbieter und Provider-Metadaten der Abrechnungsoberfläche zur Laufzeit erweitern
 - **Server-Bereitstellung** Bereitstellung gebündelter Produkt-Stacks per Cloud-init für geeignete Tarife
 - **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Image je Bestellung: Standard im Tarif, Kundenwahl aus erlaubten Images, Kompatibilität von Skripten, Add-ons und Stacks
-- **[DNS Manager](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS Manager für Einträge der Kunden
-- **[Container Manager](./container-manager.md)** Docker-Ressourcen, Compose-Projekte, Logs und Aktionen eines Services
+- **[DNS](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS für Einträge der Kunden
+- **[Container](./container-manager.md)** Docker-Ressourcen, Compose-Projekte, Logs und Aktionen eines Services
 - **[Antivirus](./antivirus.md)** ClamAV auf dem Server: Signaturdatenbank, Scans auf Abruf und nach Zeitplan, Quarantäne
-- **[Update Manager](./update-manager.md)** Paketverwaltungen des Servers: ausstehende Updates, Upgrades, Sperren, automatische Updates und Neustarts
-- **[Network Manager](./network-manager.md)** Firewall-Regeln, Schnittstellen, Adressen, Routen und NAT des Servers mit automatischem Zurücksetzen
+- **[Updates](./update-manager.md)** Paketverwaltungen des Servers: ausstehende Updates, Upgrades, Sperren, automatische Updates und Neustarts
+- **[Netzwerk](./network-manager.md)** Firewall-Regeln, Schnittstellen, Adressen, Routen und NAT des Servers mit automatischem Zurücksetzen
 - **[Interconnect](./interconnect.md)** Private Netze über die Server und Geräte eines Kunden: WireGuard-Mesh oder Hub and Spoke, dynamisches Routing, Peering zwischen Kunden
 - **[Application Store](./application-store.md)** Fertige Anwendungen aus signierten Vorlagen-Repositories: erzeugte Geheimnisse, Hostnamen, Ports, Abhängigkeiten, Updates mit Wiederherstellung
+- **[Backups](./backups.md)** Verschlüsselte nächtliche Backups auf eigenen Speicher des Kunden (S3, SFTP, FTPS, FTP, WebDAV) mit Wiederherstellung
 - **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
 - **[Node-Agent](./node-agent.md)** Agent auf bereitgestellten Servern: Skripte und spätere Vorgänge über eine ausgehende, Ende-zu-Ende verschlüsselte Verbindung statt cloud-init und SSH
 - **Skripte** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
@@ -432,7 +433,7 @@ Betriebssystem-Image je bereitgestelltem Server, ermittelt bei der Bestellung.
 - `compatibleOsImages` an Skripten, Add-ons und integrierten Stacks (IDs, Globs, Versionsvergleiche); inkompatible Bestellungen werden abgelehnt
 - Image nach der Bestellung fest; Add-ons bei Konfigurationsänderungen berücksichtigen es; Webhook `service_plan.allowed_os_images_changed`
 
-### [DNS Manager](./dns-manager.md)
+### [DNS](./dns-manager.md)
 
 DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider (eingebaut: Cloudflare).
 
@@ -440,10 +441,10 @@ DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider (ein
 
 - Zonen per Referenz übernehmen, per Name suchen oder beim Provider anlegen; eine Hostnamen-Zone pro Mandant
 - Tarife bieten Subdomains von Plattformzonen an (generiert oder vom Kunden gewählt)
-- Add-on DNS Manager: Service-Tab für Einträge von Subdomains und eigenen Domains, mit Lese- / Schreibzugriff pro Freigabe
+- Add-on DNS: Service-Tab für Einträge von Subdomains und eigenen Domains, mit Lese- / Schreibzugriff pro Freigabe
 - PAT-Scopes `dns:read`, `dns:write`, `dns:admin`; `dns_zone.*`-Webhooks ohne Inhalt der Einträge
 
-### [Container Manager](./container-manager.md)
+### [Container](./container-manager.md)
 
 Einblick in den Docker-Host eines Services.
 
@@ -463,7 +464,7 @@ ClamAV auf dem Server des Services.
 - Scans auf Abruf und nach Zeitplan mit Funden; Quarantäne, Wiederherstellen und Löschen
 - Webhooks `antivirus_scan.*` und `antivirus_threat.detected` sowie eine E-Mail bei Funden; Scopes `antivirus:*`
 
-### [Update Manager](./update-manager.md)
+### [Updates](./update-manager.md)
 
 Paketverwaltung des Servers eines Services.
 
@@ -473,7 +474,7 @@ Paketverwaltung des Servers eines Services.
 - Alles, nur Sicherheitsupdates oder ausgewählte Pakete aktualisieren; installieren, entfernen (geschützte Pakete), sperren; automatische Updates
 - Webhooks `system_update.*`; Scopes `system_updates:*`
 
-### [Network Manager](./network-manager.md)
+### [Netzwerk](./network-manager.md)
 
 Firewall- und Netzwerkverwaltung des Servers eines Services.
 
@@ -493,7 +494,7 @@ Private Netze über mehrere Services eines Kunden, in einem eigenen Bereich **Ne
 - WireGuard als volles Mesh oder Hub and Spoke, optional GRE-, gretap- oder VXLAN-Verbindungen (als unverschlüsselt markiert); private Netze des Providers werden automatisch genutzt
 - Externe Geräte mit im Browser erzeugten Schlüsseln (Konfiguration als Download und QR-Code), Pre-Shared Keys nur auf der Durchreise
 - Geordnete Mesh-Richtlinie, angekündigte Subnetze, dynamisches Routing mit FRR (OSPF, BGP, BFD) und Peering zwischen Kunden per Einmal-Einladung
-- Setzt den Network Manager voraus (`requiredModules`, nicht blockierender Beitritt); Webhooks `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` und `interconnect_peering.*`; Scopes `interconnect:*`
+- Setzt das Add-on Netzwerk voraus (`requiredModules`, nicht blockierender Beitritt); Webhooks `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` und `interconnect_peering.*`; Scopes `interconnect:*`
 
 ### [Application Store](./application-store.md)
 
@@ -501,10 +502,21 @@ Fertige Anwendungen aus signierten Vorlagen-Repositories, als Docker-Compose-Pro
 
 **Wichtigste Funktionen**:
 
-- Store und Installationsassistent: Einstellungen mit erzeugten Geheimnissen, Hostnamen (Hostname des Dienstes, zufällige Adresse, DNS Manager oder eigener), Ports (privat, dieser Server, eine der Adressen des Servers, öffentlich), Abhängigkeiten zwischen Anwendungen und die Docker-Netzwerke des Servers
+- Store und Installationsassistent: Einstellungen mit erzeugten Geheimnissen, Hostnamen (Hostname des Dienstes, zufällige Adresse, DNS oder eigener), Ports (privat, dieser Server, eine der Adressen des Servers, öffentlich), Abhängigkeiten zwischen Anwendungen und die Docker-Netzwerke des Servers
 - Gemeinsamer Traefik-Ingress pro Dienst mit Let's-Encrypt-Zertifikaten; Updates mit Update-Schritten und automatischer Wiederherstellung
-- Vorlagen pro Ordner versioniert, geprüft über einen mit Ed25519 signierten Index und eine Richtlinienprüfung; der erweiterte Modus öffnet den Editor des Container Managers vorausgefüllt
-- Benötigt den Container Manager; die angelegten Projekte, DNS-Einträge und Firewall-Freigaben sind dort schreibgeschützt; Webhooks `app_installation.*` und `app_repository.*`; Scopes `applications:*`
+- Vorlagen pro Ordner versioniert, geprüft über einen mit Ed25519 signierten Index und eine Richtlinienprüfung; der erweiterte Modus öffnet den Editor des Add-ons Container vorausgefüllt
+- Benötigt das Add-on Container; die angelegten Projekte, DNS-Einträge und Firewall-Freigaben sind dort schreibgeschützt; Webhooks `app_installation.*` und `app_repository.*`; Scopes `applications:*`
+
+### [Backups](./backups.md)
+
+Verschlüsselte Backups von Servern, Ordnern, Compose-Projekten, Volumes und Anwendungen auf Speicher, den der Kunde mitbringt.
+
+**Wichtige Funktionen**:
+
+- Backup-Ziele je Kunde (S3, SFTP, FTPS, FTP, WebDAV) mit Standardziel; nächtlicher Plan beim Aktivieren
+- Mehrere Pläne je Service: inkrementell oder vollständig, Zeitplan, Aufbewahrung, Datenbankexporte im laufenden Betrieb
+- Wiederherstellung von Dateien, Volumes, Projekten oder des gesamten Servers auf denselben oder einen anderen Service, vorher mit Sicherheits-Backup
+- Funktioniert bei jedem Provider; Wiederherstellungspaket, um Backups ohne Decabill zu öffnen; Webhooks `backup.*`, `backup_restore.*` und `backup_target.*`; Scopes `backups:*`
 
 ### [Service-Metriken](./service-metrics.md)
 
@@ -524,7 +536,7 @@ Ein kleiner Decabill-Dienst auf bereitgestellten Servern, der Skripte und Node-V
 
 - Dritter Auslieferungsweg neben Inline- und Remote-cloud-init, automatisch gewählt (`BILLING_NODE_AGENT_DELIVERY`, Anbieter mit `supportsNodeAgent`)
 - Einmalige Registrierung, signierte Verbindungen, Ende-zu-Ende verschlüsselte Sitzungen, Schlüsselrotation und Widerruf
-- Container Manager, Add-on-Skripte, Metrik-Skripte und Stack-Updates nutzen den Agent, wenn er verbunden ist, sonst SSH
+- Container, Add-on-Skripte, Metrik-Skripte und Stack-Updates nutzen den Agent, wenn er verbunden ist, sonst SSH
 - Host-Metriken im Monitoring; Scopes `nodes:read` / `nodes:admin`; Webhooks `node_agent.*` und `node_action.failed`
 
 ### [Skripte](./scripts.md)

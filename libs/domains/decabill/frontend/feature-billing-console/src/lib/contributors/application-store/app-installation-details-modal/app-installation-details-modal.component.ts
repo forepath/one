@@ -75,7 +75,7 @@ export class AppInstallationDetailsModalComponent {
     status: $localize`:@@featureAppStore-colStatus:Status`,
     containers: $localize`:@@featureAppStore-containers:Containers running`,
     repository: $localize`:@@featureAppStore-repository:Repository`,
-    managedHint: $localize`:@@featureAppStore-managedHint:The store manages this project: it is read-only in the Container Manager and its DNS records and firewall openings are read-only in the DNS and Network Manager.`,
+    managedHint: $localize`:@@featureAppStore-managedHint:The store manages this project: it is read-only in the Containers add-on and its DNS records and firewall openings are read-only in the DNS and Network add-ons.`,
     succeeded: $localize`:@@featureAppStore-opSucceeded:Done`,
     failed: $localize`:@@featureAppStore-opFailed:Failed`,
     running: $localize`:@@featureAppStore-opRunning:Running`,

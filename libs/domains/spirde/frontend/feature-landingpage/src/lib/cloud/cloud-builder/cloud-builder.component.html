@@ -263,9 +263,9 @@
                     (change)="toggleAddon(item.id)"
                   />
                   <span class="spirde-choice__body">
-                    <span class="fw-semibold">{{ item.name }}</span>
+                    <span class="fw-semibold">{{ addonName(item.name) }}</span>
                     @if (item.description) {
-                      <span class="small text-muted">{{ item.description }}</span>
+                      <span class="small text-muted">{{ addonDescription(item.description) }}</span>
                     }
                     @if (!item.mandatory && !fitsOsImage(item)) {
                       <span class="small text-muted" i18n="@@featureSpirde-builder-system-unfit"
@@ -338,7 +338,7 @@
                 </div>
                 @for (line of result.addons; track line.id) {
                   <div>
-                    <dt>{{ line.name }}</dt>
+                    <dt>{{ addonName(line.name) }}</dt>
                     <dd>{{ price(line.priceNet ?? 0, result.currency) }}</dd>
                   </div>
                 }

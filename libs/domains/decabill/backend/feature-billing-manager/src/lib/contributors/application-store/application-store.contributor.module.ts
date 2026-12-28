@@ -48,6 +48,7 @@ import { AppStoreGitService } from './services/app-store-git.service';
 import { AppStoreHostOptionsService } from './services/app-store-host-options.service';
 import { AppStoreInstallationsService } from './services/app-store-installations.service';
 import { AppStoreLifecycleService } from './services/app-store-lifecycle.service';
+import { AppStoreModuleApi } from './services/app-store-module-api.service';
 import { AppStoreOperationsService } from './services/app-store-operations.service';
 import { AppStorePlannerService } from './services/app-store-planner.service';
 import { AppStoreSyncService } from './services/app-store-sync.service';
@@ -113,8 +114,9 @@ export const APP_STORE_CONTRIBUTOR_KEY = APP_STORE_MODULE_KEY;
     AppStoreOperationsService,
     AppStoreInstallationsService,
     AppStoreLifecycleService,
+    AppStoreModuleApi,
   ],
-  exports: [AppStoreInstallationsService],
+  exports: [AppStoreInstallationsService, AppStoreModuleApi],
 })
 export class ApplicationStoreContributorModule implements OnModuleInit {
   constructor(

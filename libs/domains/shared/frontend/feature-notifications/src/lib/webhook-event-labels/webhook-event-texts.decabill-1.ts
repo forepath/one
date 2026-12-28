@@ -385,7 +385,7 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
     },
     'dns_zone.grant.created': {
       label: $localize`:@@webhookEvent-dns_zone-grant-created-label:DNS zone granted`,
-      description: $localize`:@@webhookEvent-dns_zone-grant-created-description:A zone or subdomain was granted to a service (DNS Manager).`,
+      description: $localize`:@@webhookEvent-dns_zone-grant-created-description:A zone or subdomain was granted to a service (DNS add-on).`,
     },
     'dns_zone.grant.deleted': {
       label: $localize`:@@webhookEvent-dns_zone-grant-deleted-label:DNS zone grant removed`,
@@ -397,15 +397,15 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
     },
     'dns_zone.record.created': {
       label: $localize`:@@webhookEvent-dns_zone-record-created-label:DNS record created`,
-      description: $localize`:@@webhookEvent-dns_zone-record-created-description:A DNS record was created through the DNS Manager.`,
+      description: $localize`:@@webhookEvent-dns_zone-record-created-description:A DNS record was created through the DNS add-on.`,
     },
     'dns_zone.record.deleted': {
       label: $localize`:@@webhookEvent-dns_zone-record-deleted-label:DNS record deleted`,
-      description: $localize`:@@webhookEvent-dns_zone-record-deleted-description:A DNS record was deleted through the DNS Manager.`,
+      description: $localize`:@@webhookEvent-dns_zone-record-deleted-description:A DNS record was deleted through the DNS add-on.`,
     },
     'dns_zone.record.updated': {
       label: $localize`:@@webhookEvent-dns_zone-record-updated-label:DNS record updated`,
-      description: $localize`:@@webhookEvent-dns_zone-record-updated-description:A DNS record was changed through the DNS Manager.`,
+      description: $localize`:@@webhookEvent-dns_zone-record-updated-description:A DNS record was changed through the DNS add-on.`,
     },
     'node_agent.enrolled': {
       label: $localize`:@@webhookEvent-node_agent-enrolled-label:Node agent enrolled`,
@@ -433,11 +433,11 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
     },
     'firewall_rule.created': {
       label: $localize`:@@webhookEvent-firewall_rule-created-label:Firewall rule created`,
-      description: $localize`:@@webhookEvent-firewall_rule-created-description:A firewall rule was added through the Network Manager.`,
+      description: $localize`:@@webhookEvent-firewall_rule-created-description:A firewall rule was added through the Network add-on.`,
     },
     'firewall_rule.deleted': {
       label: $localize`:@@webhookEvent-firewall_rule-deleted-label:Firewall rule deleted`,
-      description: $localize`:@@webhookEvent-firewall_rule-deleted-description:A firewall rule was removed through the Network Manager.`,
+      description: $localize`:@@webhookEvent-firewall_rule-deleted-description:A firewall rule was removed through the Network add-on.`,
     },
     'network_change.applied': {
       label: $localize`:@@webhookEvent-network_change-applied-label:Network change applied`,

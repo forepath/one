@@ -407,6 +407,11 @@ export * from './lib/contributors/application-store/entities/app-store-repositor
 export * from './lib/contributors/application-store/entities/app-store-template-version.entity';
 export * from './lib/contributors/application-store/entities/app-store-installation.entity';
 export * from './lib/contributors/application-store/entities/app-store-operation.entity';
+export * from './lib/contributors/backup-manager/entities/backup-target.entity';
+export * from './lib/contributors/backup-manager/entities/backup-plan.entity';
+export * from './lib/contributors/backup-manager/entities/backup-set.entity';
+export * from './lib/contributors/backup-manager/entities/backup-run.entity';
+export * from './lib/contributors/backup-manager/entities/backup-restore.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-network.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-member.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-link.entity';

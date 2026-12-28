@@ -1,5 +1,5 @@
 import { CONTAINER_MANAGER_TAB_ID } from '../contributors/container-manager/container-manager.constants';
-import { collectContributorTabComponents } from '../contributors/contributor-ui.registry';
+import { collectContributorTabComponents, collectContributorTabLabels } from '../contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
 import { SERVICE_DETAIL_TAB_REGISTRY } from './service-detail-addon-tab.registry';
@@ -13,11 +13,22 @@ describe('service detail contributor UI host merge', () => {
     );
   });
 
-  it('uses i18n only for the details tab and API labels for contributors', () => {
+  it('uses localized contributor names and falls back to the API label', () => {
     expect(resolveServiceDetailTabLabel({ id: DETAILS_TAB_ID, label: 'Details from API' }, 'Details')).toBe('Details');
-    expect(resolveServiceDetailTabLabel({ id: CONTAINER_MANAGER_TAB_ID, label: 'Container Manager' }, 'Details')).toBe(
-      'Container Manager',
+    expect(resolveServiceDetailTabLabel({ id: CONTAINER_MANAGER_TAB_ID, label: 'Containers' }, 'Details')).toBe(
+      'Containers',
     );
+    expect(
+      resolveServiceDetailTabLabel({ id: 'network-manager', label: 'Network' }, 'Details', 'Node agent', {
+        'network-manager': 'Netzwerk',
+      }),
+    ).toBe('Netzwerk');
+    expect(collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)).toMatchObject({
+      'dns-manager': 'DNS',
+      'container-manager': 'Containers',
+      'update-manager': 'Updates',
+      'network-manager': 'Network',
+    });
     expect(resolveServiceDetailTabLabel({ id: 'acme-ops', label: 'Acme Ops' }, 'Details')).toBe('Acme Ops');
   });
 });
@@ -31,7 +42,7 @@ describe('withBuiltInServiceTabs', () => {
       { id: 'details', label: 'Details', order: 0, moduleKey: null, source: 'details' as const },
       {
         id: 'container-manager',
-        label: 'Container Manager',
+        label: 'Containers',
         order: 100,
         moduleKey: 'container-manager',
         source: 'addon' as const,

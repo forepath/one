@@ -364,7 +364,7 @@ export class AppStoreOperationsService {
     const result = await this.containerManager.exec(target, COMPOSE_AVAILABLE_SCRIPT);
 
     if (result.code !== 0) {
-      throw new OperationError('Docker Compose is not available on the server yet (the Container Manager installs it)');
+      throw new OperationError('Docker Compose is not available on the server yet (the Containers add-on installs it)');
     }
   }
 
@@ -584,7 +584,7 @@ export class AppStoreOperationsService {
     }
 
     if (!this.dnsApi || !service.modules.dnsManager) {
-      if (wanted.length > 0) throw new OperationError('DNS names need the DNS Manager on this service');
+      if (wanted.length > 0) throw new OperationError('DNS names need the DNS add-on on this service');
 
       return;
     }
@@ -627,7 +627,7 @@ export class AppStoreOperationsService {
     const target = { subscriptionId: service.subscription.id, itemId: service.item.id };
 
     if ((await this.networkApi.peekReadiness(target.subscriptionId, target.itemId)) !== 'ready') {
-      log.push('Network Manager not ready: firewall openings skipped');
+      log.push('Network add-on not ready: firewall openings skipped');
 
       return;
     }

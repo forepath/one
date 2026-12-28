@@ -160,7 +160,7 @@ describe('UpdateManagerService', () => {
     it('requires the active add-on', async () => {
       const { service } = setup({ moduleKeys: ['container-manager'] });
 
-      await expect(service.listRuns(SUB, ITEM, { userId: OWNER })).rejects.toThrow('Update Manager is not enabled');
+      await expect(service.listRuns(SUB, ITEM, { userId: OWNER })).rejects.toThrow('The Updates add-on is not enabled');
     });
 
     it('blocks customers on suspended services but not admins', async () => {
@@ -407,7 +407,7 @@ describe('UpdateManagerService', () => {
     );
   });
 
-  it('refuses the reboot while a Network Manager change is pending', async () => {
+  it('refuses the reboot while a network change is pending', async () => {
     const { service, nodeExecution, runsRepository } = setup();
 
     nodeExecution.exec.mockResolvedValueOnce({
@@ -417,7 +417,7 @@ describe('UpdateManagerService', () => {
       transport: 'ssh',
     });
 
-    await expect(service.reboot(SUB, ITEM, { userId: OWNER })).rejects.toThrow('Network Manager change');
+    await expect(service.reboot(SUB, ITEM, { userId: OWNER })).rejects.toThrow('network change');
     expect(runsRepository.finishIfRunning).toHaveBeenCalledWith(RUN, expect.objectContaining({ status: 'failed' }));
     expect(nodeExecution.exec.mock.calls[0][1]).toContain('/etc/decabill/network/pending/*.pending');
   });
@@ -428,7 +428,7 @@ describe('UpdateManagerService', () => {
     runsRepository.create.mockRejectedValueOnce(new UpdateManagerTaskRunningError());
 
     await expect(service.refresh(SUB, ITEM, undefined, { userId: OWNER })).rejects.toThrow(
-      'Another Update Manager task is running on this service',
+      'Another update task is running on this service',
     );
     expect(nodeExecution.exec).not.toHaveBeenCalled();
   });

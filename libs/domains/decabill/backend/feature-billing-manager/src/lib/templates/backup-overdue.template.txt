@@ -1,0 +1,7 @@
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
+
+{{{t "email.backupOverdue.body" planName=planName serviceName=serviceName}}}
+
+{{#if lastSuccessAt}}{{{t "email.backupOverdue.last" lastSuccessAt=lastSuccessAt}}}{{else}}{{{t "email.backupOverdue.never"}}}{{/if}}
+
+{{{t "email.backupOverdue.action"}}}

@@ -106,7 +106,7 @@ describe('NetworkManagerService', () => {
       addon: {
         id: 'addon-1',
         key: 'network-manager',
-        name: 'Network Manager',
+        name: 'Network',
         moduleKey: 'network-manager',
         implementationType: 'module',
         configDefaultValues: defaults,

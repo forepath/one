@@ -1,10 +1,10 @@
-<!-- nav: Network Manager -->
+<!-- nav: Network -->
 
-# Network Manager
+# Network
 
 First-party Decabill add-on module that manages the firewall, interfaces, addresses, routes, forwarding and NAT of a service's server on the [service details](./service-details.md) page. Every change is applied with an **automatic rollback**: if Decabill cannot reach the server again afterwards, the server restores the previous state by itself.
 
-Network Manager is a **self-contained first-party contributor**:
+The Network add-on is a **self-contained first-party contributor**:
 
 - **Backend** (`contributors/network-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, settings, `getServiceSummary`).
 - **Console** (`contributors/network-manager`): the `networkManagerContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
@@ -16,12 +16,12 @@ Network Manager is a **self-contained first-party contributor**:
 | Catalog key      | `network-manager`                                                                                       |
 | Module key       | `network-manager`                                                                                       |
 | Type             | `module` (first-party contributor)                                                                      |
-| Service tab      | `id: network-manager`, label `Network Manager`, `order: 140`                                            |
+| Service tab      | `id: network-manager`, label `Network`, `order: 140`                                                    |
 | Provisioning     | Activation installs the tooling in the background; deactivation leaves firewall, rules and routes as is |
 | Operating system | Ubuntu 22.04 and later, Debian 12 and later, Rocky Linux, AlmaLinux and CentOS Stream 9 and later       |
 | Pricing          | Registered with price `0`; configurable by the admin like any other add-on                              |
 
-Network Manager is an **integrated add-on**, like the [Container Manager](./container-manager.md) and the [DNS Manager](./dns-manager.md): Decabill keeps its catalog add-on in every tenant (always active, not deletable; key, implementation type and module key are fixed). Admins attach it to plans like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)).
+The Network add-on is an **integrated add-on**, like the [Containers add-on](./container-manager.md) and the [DNS add-on](./dns-manager.md): Decabill keeps its catalog add-on in every tenant (always active, not deletable; key, implementation type and module key are fixed). Admins attach it to plans like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)).
 
 ### Configuration of the catalog add-on
 
@@ -81,7 +81,7 @@ These changes do not touch connectivity, so they run without rollback timer and 
 
 ### Rows managed by other add-ons
 
-Other add-ons (for example [Interconnect](./interconnect.md)) change the firewall and the network configuration through the Network Manager. Their rules and entries are owned by the add-on: they are listed with a lock and the add-on's name (**Managed by Interconnect**), have no actions and cannot be removed through the tab or the API (`400 Managed by <add-on>`). The add-on removes them itself when they are no longer needed. Forwarding that an add-on needs cannot be switched off, and interfaces it created (Interconnect links `dic-*`) are marked with its name and offer no actions (bring up or down, add addresses).
+Other add-ons (for example [Interconnect](./interconnect.md)) change the firewall and the network configuration through the Network add-on. Their rules and entries are owned by the add-on: they are listed with a lock and the add-on's name (**Managed by Interconnect**), have no actions and cannot be removed through the tab or the API (`400 Managed by <add-on>`). The add-on removes them itself when they are no longer needed. Forwarding that an add-on needs cannot be switched off, and interfaces it created (Interconnect links `dic-*`) are marked with its name and offer no actions (bring up or down, add addresses).
 
 Owned rules can use more than customer rules: the forward chain (traffic routed through the server), an outgoing interface and interface wildcards (`dic-*`). Per firewall:
 
@@ -98,7 +98,7 @@ The **Interfaces** group starts with **Bonds and VLANs**: every bond and VLAN of
 | Origin   | Meaning                                                                                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | System   | Configured by the provider, the operating system or another tool (e.g. a pre-configured bond carrying the primary interface). Listed read-only: it cannot be changed or removed |
-| Decabill | Created through the Network Manager (an entry in `network.conf`): edit and remove through the row menu                                                                          |
+| Decabill | Created through the Network add-on (an entry in `network.conf`): edit and remove through the row menu                                                                           |
 
 Interfaces of other add-ons (e.g. Interconnect links `dic-*`) keep their owner. The interface view shows the type (physical, bond, VLAN, bridge, dummy, WireGuard, VXLAN, GRETAP, ...), the origin and the bond an interface belongs to. Addresses are added to bonds and VLANs like to any other interface (not to bond members).
 
@@ -201,19 +201,19 @@ The apply program is idempotent: it removes the bonds and VLANs it created (list
 
 Other add-on modules never touch the firewall or `network.conf` themselves. They import `NetworkManagerContributorModule` and inject `NetworkManagerModuleApi`:
 
-| Method                                  | Purpose                                                                                                                                                                                                                                                   |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `readiness(subscriptionId, itemId)`     | `ready` once the tooling is installed, `pending` while it installs (a lost install is restarted), `failed` after a failed install. Also the module's generic `readiness` hook, so dependents (`requiredModules`) wait for it without blocking             |
-| `peekReadiness(subscriptionId, itemId)` | Like `readiness` but free of side effects for read paths (GET endpoints): no live detection and never an install start; unknown state is `pending`                                                                                                        |
-| `ensureTooling(target)`                 | Starts the install when it is missing and none runs (retry after `failed`)                                                                                                                                                                                |
-| `applyOwnedChange(target, owner, plan)` | Adds rules and entries owned by `owner.module` (reference per row, default `owner.ref`), removes the module's rows of given references, writes the owner's files (below `/etc/decabill` or `/etc/frr`, never Network Manager files) and runs its commands |
-| `removeOwned(target, module, ref?)`     | Removes the module's rows (all or one reference) through the same pipeline (deactivation)                                                                                                                                                                 |
-| `deleteOwnedRows(target, module)`       | Removes the rows from the database only (subscription end: the server is deleted right after)                                                                                                                                                             |
-| `listOwned(target, module)`             | The module's rows of one service                                                                                                                                                                                                                          |
-| `detect(target)`                        | Read-only host state: interfaces, addresses, routes, firewall, forwarding, plus `privateNetworks`                                                                                                                                                         |
-| `bindableAddresses(target)`             | Addresses services can bind to: global addresses of the server's own interfaces (no loopback, link-local or container bridges) with interface, kind, `private` and `primary`                                                                              |
+| Method                                  | Purpose                                                                                                                                                                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `readiness(subscriptionId, itemId)`     | `ready` once the tooling is installed, `pending` while it installs (a lost install is restarted), `failed` after a failed install. Also the module's generic `readiness` hook, so dependents (`requiredModules`) wait for it without blocking     |
+| `peekReadiness(subscriptionId, itemId)` | Like `readiness` but free of side effects for read paths (GET endpoints): no live detection and never an install start; unknown state is `pending`                                                                                                |
+| `ensureTooling(target)`                 | Starts the install when it is missing and none runs (retry after `failed`)                                                                                                                                                                        |
+| `applyOwnedChange(target, owner, plan)` | Adds rules and entries owned by `owner.module` (reference per row, default `owner.ref`), removes the module's rows of given references, writes the owner's files (below `/etc/decabill` or `/etc/frr`, never Network files) and runs its commands |
+| `removeOwned(target, module, ref?)`     | Removes the module's rows (all or one reference) through the same pipeline (deactivation)                                                                                                                                                         |
+| `deleteOwnedRows(target, module)`       | Removes the rows from the database only (subscription end: the server is deleted right after)                                                                                                                                                     |
+| `listOwned(target, module)`             | The module's rows of one service                                                                                                                                                                                                                  |
+| `detect(target)`                        | Read-only host state: interfaces, addresses, routes, firewall, forwarding, plus `privateNetworks`                                                                                                                                                 |
+| `bindableAddresses(target)`             | Addresses services can bind to: global addresses of the server's own interfaces (no loopback, link-local or container bridges) with interface, kind, `private` and `primary`                                                                      |
 
-An owned change uses the same pipeline as a customer change: the per-service lock, the host lock, commit-confirm with the automatic rollback (the owner's `apply` runs after the Network Manager commands, its `rollback` before them), the change history (with the module's kind, e.g. `interconnect.member.join`), the audit entry `network_manager.owned_change.apply` / `.remove` and the usual webhooks. It skips the ownership, customer access and suspension checks (the calling module authorizes its users), but the service must be live, Network Manager active and its tooling installed; rules that would block SSH or the node agent are refused, and rows that exist already make the change a no-op. Interfaces created by a module are marked by name prefix (`registerNetworkInterfaceOwner('dic-', 'interconnect', 'Interconnect')`) and excluded from the private network detection.
+An owned change uses the same pipeline as a customer change: the per-service lock, the host lock, commit-confirm with the automatic rollback (the owner's `apply` runs after the Network commands, its `rollback` before them), the change history (with the module's kind, e.g. `interconnect.member.join`), the audit entry `network_manager.owned_change.apply` / `.remove` and the usual webhooks. It skips the ownership, customer access and suspension checks (the calling module authorizes its users), but the service must be live, the Network add-on active and its tooling installed; rules that would block SSH or the node agent are refused, and rows that exist already make the change a no-op. Interfaces created by a module are marked by name prefix (`registerNetworkInterfaceOwner('dic-', 'interconnect', 'Interconnect')`) and excluded from the private network detection.
 
 `privateNetworks` lists the private subnets the server is attached to (RFC 1918, 100.64.0.0/10 and IPv6 ULA addresses on interfaces other than the primary one, without container, bridge, tunnel and module interfaces): the subnet comes from the interface route that covers the address (Hetzner puts a /32 on the interface and routes the network via a gateway), further private routes of the interface are listed with `source: route`, and the provider's private IP (`serverInfoSnapshot.privateIp`) is marked `providerMatch`. No provider API is called.
 
@@ -227,7 +227,7 @@ The contributor job `collect-network` refreshes the summary, records changes the
 | `BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY`   | `3`      | Servers collected in parallel                                                                                |
 | `BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS` | `90`     | Change history retention in days (the whole tenant, also services without the add-on; open changes are kept) |
 
-The settings appear under **Administration → Settings → Add-ons → Network Manager**.
+The settings appear under **Administration → Settings → Add-ons → Network**.
 
 ## Node agent
 
@@ -258,5 +258,5 @@ All carry `subscriptionId` and `itemId`. See [Webhooks](./webhooks.md).
 
 - [Addons](./addons.md)
 - [Service details](./service-details.md)
-- [Container Manager](./container-manager.md)
+- [Containers](./container-manager.md)
 - [Node agent](./node-agent.md)

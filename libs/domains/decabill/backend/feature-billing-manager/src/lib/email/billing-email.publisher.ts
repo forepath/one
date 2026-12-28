@@ -21,6 +21,8 @@ import {
   REFERENCE_ROUTED_EMAIL_EVENTS,
   type RoutableEmailEventType,
 } from '../constants/notification-routing.constants';
+import { BACKUP_ERROR_LABELS } from '../contributors/backup-manager/constants/backup-error-labels.constants';
+import type { BackupErrorCode } from '../contributors/backup-manager/constants/backup-manager.constants';
 import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
@@ -862,6 +864,43 @@ export class BillingEmailPublisher {
     });
   }
 
+  /**
+   * Backups add-on: a backup failed or none was made for too long (SERVICE routing group). Names, a reason and the time
+   * of the last backup only; never credentials, addresses of targets or server output.
+   */
+  async publishBackupProblem(
+    eventType: 'backup.failed' | 'backup.overdue',
+    userId: string,
+    details: { serviceName: string; planName: string; errorCode: BackupErrorCode | null; lastSuccessAt?: Date | null },
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipient(eventType, userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+    const lastSuccessAt = this.formatDate(details.lastSuccessAt, language);
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey: eventType === 'backup.failed' ? 'backup-failed' : 'backup-overdue',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        serviceName: details.serviceName,
+        planName: details.planName,
+        ...(details.errorCode ? { reason: backupErrorLabel(details.errorCode, language) } : {}),
+        ...(lastSuccessAt ? { lastSuccessAt } : {}),
+      },
+    });
+  }
+
   async publishSubscriptionWithdrawn(subscription: SubscriptionEntity, planName: string): Promise<void> {
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
     const recipient = await this.resolveRecipient('subscription.withdrawn', subscription.userId, profile);
@@ -1579,6 +1618,12 @@ const APP_OPERATION_LABELS: Record<string, { en: string; de: string }> = {
 /** Localized name of an Application Store operation for emails. */
 function appOperationLabel(operation: string, language: string): string {
   const label = APP_OPERATION_LABELS[operation] ?? APP_OPERATION_LABELS['install']!;
+
+  return language.toLowerCase().startsWith('de') ? label.de : label.en;
+}
+
+function backupErrorLabel(code: BackupErrorCode, language: string): string {
+  const label = BACKUP_ERROR_LABELS[code] ?? BACKUP_ERROR_LABELS.backup_failed;
 
   return language.toLowerCase().startsWith('de') ? label.de : label.en;
 }

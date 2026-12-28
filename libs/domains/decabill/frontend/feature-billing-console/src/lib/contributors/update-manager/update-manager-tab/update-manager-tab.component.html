@@ -57,7 +57,7 @@
             <fpc-alert [flush]="true" variant="info" data-testid="update-manager-no-tooling">
               @if (overview.tooling.installing) {
                 <span i18n="@@featureUpdateManager-toolingInstalling"
-                  >Installing the Update Manager tooling. This can take a few minutes.</span
+                  >Installing the update tooling. This can take a few minutes.</span
                 >
               } @else {
                 <span i18n="@@featureUpdateManager-toolingMissingText"
@@ -295,7 +295,7 @@
                 >
                   @if (overview.automaticUpdates === null) {
                     <p class="small text-body-secondary mb-0" i18n="@@featureUpdateManager-automaticUnavailable">
-                      Install the Update Manager tooling to configure automatic updates.
+                      Install the update tooling to configure automatic updates.
                     </p>
                   } @else {
                     <fpc-form-field
@@ -362,7 +362,7 @@
             @if (selectedUnsupported(); as unsupported) {
               <fpc-panel [title]="managerLabels[unsupported]" [span]="2" data-testid="update-manager-unsupported">
                 <p class="mb-0" i18n="@@featureUpdateManager-unsupportedText">
-                  This package manager was found on the server. The Update Manager lists it but does not manage it.
+                  This package manager was found on the server. The Updates add-on lists it but does not manage it.
                 </p>
               </fpc-panel>
             }

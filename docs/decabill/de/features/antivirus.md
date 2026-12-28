@@ -4,7 +4,7 @@
 
 Eigenes Decabill-Add-on-Modul, das den quelloffenen Virenscanner [ClamAV](https://www.clamav.net/) auf dem Server eines Service betreibt: Signaturdatenbank und ihre Aktualisierung, Scans auf Abruf und nach Zeitplan, Funde und eine Quarantäne, alles in einem Tab **Antivirus** auf der Seite [Servicedetails](./service-details.md).
 
-Antivirus ist ein **in sich geschlossener eigener Contributor**, wie der [Container Manager](./container-manager.md):
+Antivirus ist ein **in sich geschlossener eigener Contributor**, wie das Add-on [Container](./container-manager.md):
 
 - **Backend** (`contributors/antivirus`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen, Sammel-Job und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Einstellungen, `getServiceSummary`).
 - **Konsole** (`contributors/antivirus`): das Modul `antivirusContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
@@ -123,7 +123,7 @@ Die Item-Details enthalten `addonSummaries.antivirus` (`installed`, `signatureVe
 
 ## Regelmäßige Erfassung
 
-Der Contributor-Job `collect-status` des Add-on-Moduls `antivirus` läuft wie der Job des Container Managers auf dem Billing-Worker:
+Der Contributor-Job `collect-status` des Add-on-Moduls `antivirus` läuft wie der Job des Add-ons Container auf dem Billing-Worker:
 
 | Einstellung                             | Standard | Bedeutung                                                                                        |
 | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
@@ -158,6 +158,6 @@ Scan-Ereignisse enthalten `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `
 ## Verwandte Themen
 
 - [Add-ons](./addons.md)
-- [Container Manager](./container-manager.md)
+- [Container](./container-manager.md)
 - [Servicedetails](./service-details.md)
 - [Node-Agent](./node-agent.md)

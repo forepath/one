@@ -67,6 +67,11 @@ export const BILLING_PAT_SCOPES = [
   'applications:read',
   'applications:write',
   'applications:admin',
+  // Backups: read = targets (never their credentials), plans, backups and restores, write = change them, back up now,
+  // restore and download the recovery kit (with account confirmation), admin = every customer's backups
+  'backups:read',
+  'backups:write',
+  'backups:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions

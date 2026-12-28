@@ -54,10 +54,13 @@ export const containerManagerContributorUi: ContributorUiModule = {
       pollWhileDockerInstalls$,
     },
   },
+  tabLabels: () => ({
+    [CONTAINER_MANAGER_TAB_ID]: $localize`:@@decabillNotifications-sourceContainerManager:Containers`,
+  }),
   settingLabels: CONTAINER_MANAGER_SETTING_LABELS,
   // Display name of the module's live notifications (`addon.notice`, `addon.action_performed`).
   notificationSources: () => ({
-    'container-manager': $localize`:@@decabillNotifications-sourceContainerManager:Container Manager`,
+    'container-manager': $localize`:@@decabillNotifications-sourceContainerManager:Containers`,
   }),
   routes: {
     customer: [],

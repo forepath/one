@@ -649,7 +649,7 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
         },
         {
           key: 'tooling',
-          label: $localize`:@@featureUpdateManager-factTooling:Update Manager tooling`,
+          label: $localize`:@@featureUpdateManager-factTooling:Update tooling`,
           value: overview.tooling.installed
             ? $localize`:@@featureUpdateManager-toolingInstalled:Installed`
             : $localize`:@@featureUpdateManager-toolingMissing:Not installed`,

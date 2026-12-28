@@ -171,7 +171,7 @@ export class AppStorePlannerService {
           if (!addresses) {
             issues.push({
               key: `ports.${port.name}`,
-              message: 'the addresses of the server could not be read (Network Manager); try again later',
+              message: 'the addresses of the server could not be read (Network add-on); try again later',
             });
             continue;
           }
@@ -294,7 +294,7 @@ export class AppStorePlannerService {
         }
       } else if (kind === 'dns') {
         if (!service.modules.dnsManager || !this.dnsApi) {
-          issues.push({ key: `http.${endpoint.name}`, message: 'DNS names need the DNS Manager on this service' });
+          issues.push({ key: `http.${endpoint.name}`, message: 'DNS names need the DNS add-on on this service' });
           continue;
         }
 
@@ -314,7 +314,7 @@ export class AppStorePlannerService {
             .toLowerCase() || '@';
 
         if (!grant || !grant.writable) {
-          issues.push({ key: `http.${endpoint.name}`, message: 'choose a writable domain of the DNS Manager' });
+          issues.push({ key: `http.${endpoint.name}`, message: 'choose a writable domain of the DNS add-on' });
           continue;
         }
 
@@ -404,7 +404,7 @@ export class AppStorePlannerService {
       if (!joinable) {
         issues.push({
           key: 'networks',
-          message: 'the networks of the server could not be read (Container Manager); try again later',
+          message: 'the networks of the server could not be read (Containers add-on); try again later',
         });
       } else {
         const unknown = added.filter((name) => !joinable.some((network) => network.name === name));
@@ -421,11 +421,11 @@ export class AppStorePlannerService {
     }
 
     if (manifest.requires.modules.includes('dns-manager') && !service.modules.dnsManager) {
-      issues.push({ key: 'modules', message: 'this application needs the DNS Manager on the service' });
+      issues.push({ key: 'modules', message: 'this application needs the DNS add-on on the service' });
     }
 
     if (manifest.requires.modules.includes('network-manager') && !service.modules.networkManager) {
-      issues.push({ key: 'modules', message: 'this application needs the Network Manager on the service' });
+      issues.push({ key: 'modules', message: 'this application needs the Network add-on on the service' });
     }
 
     if (manifest.requires.modules.includes('interconnect') && !service.modules.interconnect) {

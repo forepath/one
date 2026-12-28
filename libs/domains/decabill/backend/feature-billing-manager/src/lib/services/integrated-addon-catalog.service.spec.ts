@@ -7,8 +7,8 @@ import { IntegratedAddonCatalogService } from './integrated-addon-catalog.servic
 
 const integratedModule = {
   key: 'dns-manager',
-  displayName: 'DNS Manager',
-  integratedCatalogAddon: { key: 'dns-manager', name: 'DNS Manager', description: 'DNS' },
+  displayName: 'DNS',
+  integratedCatalogAddon: { key: 'dns-manager', name: 'DNS', description: 'DNS' },
   provision: jest.fn(),
   teardown: jest.fn(),
   collectMeters: jest.fn(),
@@ -71,7 +71,7 @@ describe('IntegratedAddonCatalogService', () => {
     expect(addonsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         key: 'dns-manager',
-        name: 'DNS Manager',
+        name: 'DNS',
         implementationType: 'module',
         moduleKey: 'dns-manager',
         isActive: true,

@@ -33,6 +33,7 @@ export class SpirdeFeaturesComponent {
     MANAGED_FEATURES.monitoring,
     MANAGED_FEATURES.updates,
     MANAGED_FEATURES.antivirus,
+    MANAGED_FEATURES.backups,
   ];
   readonly software: readonly SpirdeModule[] = [
     {
@@ -82,7 +83,7 @@ export class SpirdeFeaturesComponent {
     {
       icon: 'person',
       title: $localize`:@@featureSpirde-features-scope-yours:What stays with you`,
-      text: $localize`:@@featureSpirde-features-scope-yours-text:Backups of your data are not part of the platform today, and we do not look after software you develop or install outside the platform. If you need either, talk to us first.`,
+      text: $localize`:@@featureSpirde-features-scope-yours-text:We do not look after software you develop or install outside the platform. Backups go to storage you bring along, so its contract and its costs are yours. If you need more, talk to us first.`,
       link: { label: $localize`:@@featureSpirde-cta-contact:Talk to us`, routerLink: '/contact' },
     },
   ];
@@ -90,8 +91,8 @@ export class SpirdeFeaturesComponent {
   constructor() {
     useSpirdePageMeta({
       title: $localize`:@@featureSpirde-features-meta-title:Managed features`,
-      description: $localize`:@@featureSpirde-features-meta-description:Monitoring, updates, antivirus, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.`,
-      keywords: $localize`:@@featureSpirde-features-meta-keywords:managed server features, patch management, server monitoring, managed firewall, private network`,
+      description: $localize`:@@featureSpirde-features-meta-description:Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.`,
+      keywords: $localize`:@@featureSpirde-features-meta-keywords:managed server features, patch management, server backup, server monitoring, managed firewall, private network`,
     });
   }
 }

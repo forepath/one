@@ -4,6 +4,7 @@ import { antivirusContributorUi } from './antivirus/antivirus.contributor-ui';
 import { applicationStoreContributorUi } from './application-store/application-store.contributor-ui';
 import { awsContributorUi } from './aws.contributor-ui';
 import { azureContributorUi } from './azure.contributor-ui';
+import { backupManagerContributorUi } from './backup-manager/backup-manager.contributor-ui';
 import { containerManagerContributorUi } from './container-manager/container-manager.contributor-ui';
 import type { ContributorUiModule } from './contributor-ui.types';
 import { dataforestContributorUi } from './dataforest.contributor-ui';
@@ -33,6 +34,7 @@ export const FIRST_PARTY_CONTRIBUTOR_UI_MODULES: readonly ContributorUiModule[] 
   networkManagerContributorUi,
   interconnectContributorUi,
   applicationStoreContributorUi,
+  backupManagerContributorUi,
   agenstraControllerContributorUi,
   agenstraManagerContributorUi,
   decabillBillingContributorUi,

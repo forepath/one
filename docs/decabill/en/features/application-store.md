@@ -8,9 +8,9 @@ Customers open the **Application Store** and **Applications** areas from the das
 
 The Application Store is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/application-store`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. Deployments go through the internal module API of the [Container Manager](./container-manager.md#owned-projects), hostnames through the [DNS Manager](./dns-manager.md#owned-records) and firewall openings through the [Network Manager](./network-manager.md#internal-module-api).
+- **Backend** (`contributors/application-store`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. Deployments go through the internal module API of the [Containers add-on](./container-manager.md#owned-projects), hostnames through the [DNS add-on](./dns-manager.md#owned-records) and firewall openings through the [Network add-on](./network-manager.md#internal-module-api).
 - **Shared format library** (`libs/domains/decabill/shared/util-app-store`): manifest schema, value expressions, `.env` rendering, the policy lint and the compose renderer (browser safe, used by the billing manager and the console).
-- **Console** (`contributors/application-store`): the service tab, the store, the installations and repositories pages, the install wizard, setting labels and notifications. The advanced mode hands drafts to the Container Manager through a neutral compose draft handoff; nothing outside the folder knows the store.
+- **Console** (`contributors/application-store`): the service tab, the store, the installations and repositories pages, the install wizard, setting labels and notifications. The advanced mode hands drafts to the Containers add-on through a neutral compose draft handoff; nothing outside the folder knows the store.
 
 ## Overview
 
@@ -19,8 +19,8 @@ The Application Store is a **self-contained first-party contributor**:
 | Catalog key      | `application-store`                                                                                                                                                                               |
 | Module key       | `application-store`                                                                                                                                                                               |
 | Type             | `module` (first-party contributor), integrated add-on (always in the catalog, not deletable)                                                                                                      |
-| Required modules | `container-manager` (installations are Container Manager compose projects) and `network-manager` (addresses of the server, firewall openings of public ports) (`requiredModules`)                 |
-| Optional modules | `dns-manager` (hostnames of the DNS Manager) (`optionalModules`: never selected automatically, the store uses it when it is active)                                                               |
+| Required modules | `container-manager` (installations are Containers compose projects) and `network-manager` (addresses of the server, firewall openings of public ports) (`requiredModules`)                        |
+| Optional modules | `dns-manager` (hostnames of the DNS add-on) (`optionalModules`: never selected automatically, the store uses it when it is active)                                                                |
 | Service tab      | `id: application-store`, label `Applications`, `order: 105`                                                                                                                                       |
 | Navigation       | Customer: `application-store` (store), `applications` (own installations). Admin: `application-store` (catalog with policy findings), `applications` (all installations), `template-repositories` |
 | Operating system | Ubuntu 22.04 and later, Debian 12 and later, Rocky Linux, AlmaLinux and CentOS Stream 9 and later (a template may narrow this with `compatibleOsImages`)                                          |
@@ -30,7 +30,7 @@ The Application Store is a **self-contained first-party contributor**:
 
 1. **Repositories.** The `sync-application-store` job fetches every enabled repository (shallow Git clone over SSH or https), verifies the signature of `index.yaml` with the configured public keys, checks every file against its sha256 in the index, parses each manifest and runs the policy lint. Versions that fail the lint are listed but cannot be installed. A failed fetch keeps serving the last verified index; an index older than the cached one is refused (rollback protection, takedowns stick). When the key that signed the cached index is removed from the trusted keys, the cached templates are dropped (installed applications keep running). A repository that keeps failing raises `app_repository.sync_failed` once, not on every refresh.
 2. **Install.** The wizard asks for the application (cards with the applications' icons, searchable) and version, the service and a name (a free `adjective-noun` name is suggested; left out, the server generates one), the settings (the template's `.env` entries; generated secrets and advanced fields are folded away) and the access (hostnames, ports, dependencies, networks). The request is validated completely (values, ports, hostnames, dependencies, OS image) and the generated secrets are fixed; then the install is queued.
-3. **Operation.** The `reconcile-application-store` job (and the request itself, right away) works through the queue, one operation per service at a time: host preparations, the shared ingress when HTTP is needed, host checks (port conflicts, addresses, networks), DNS records, the deployment as an owned Container Manager project (`/opt/compose/as-<name>`), firewall openings, and a wait for the containers. Updates run the template's update steps and restore the previous version when the deployment fails.
+3. **Operation.** The `reconcile-application-store` job (and the request itself, right away) works through the queue, one operation per service at a time: host preparations, the shared ingress when HTTP is needed, host checks (port conflicts, addresses, networks), DNS records, the deployment as an owned Containers project (`/opt/compose/as-<name>`), firewall openings, and a wait for the containers. Updates run the template's update steps and restore the previous version when the deployment fails.
 4. **Status.** The `collect-application-store` job checks the containers of every installation (`running`, `degraded`, `stopped`).
 
 ### Shared ingress
@@ -42,17 +42,17 @@ Applications with HTTP endpoints are published over HTTPS through one **Traefik*
 Each HTTP endpoint uses one of:
 
 - **The service's hostname** (`<hostname>.<zone>`): one application per service.
-- **A random address**: a generated label like `calm-otter-7jrxg.<zone>` in the hostname zone of the platform, leased like service host names (`billing_reserved_hostnames`, owner `application-store`, so no service, other application or DNS Manager subdomain gets it) with an A record to the server. The address is assigned when the application is installed, kept on changes and updates, and released with its record when the endpoint changes or the application is removed (also at subscription teardown). Needs a usable hostname zone and a public IPv4 address of the server; not available in advanced mode.
-- **A domain of the DNS Manager**: a record name in a writable domain of the service: subdomains of platform zones and the customer's own zones alike (the wizard shows which, and whether an own zone is delegated yet). The store creates an owned A record (read-only in the DNS Manager) and removes it with the installation.
+- **A random address**: a generated label like `calm-otter-7jrxg.<zone>` in the hostname zone of the platform, leased like service host names (`billing_reserved_hostnames`, owner `application-store`, so no service, other application or DNS subdomain gets it) with an A record to the server. The address is assigned when the application is installed, kept on changes and updates, and released with its record when the endpoint changes or the application is removed (also at subscription teardown). Needs a usable hostname zone and a public IPv4 address of the server; not available in advanced mode.
+- **A domain of the DNS add-on**: a record name in a writable domain of the service: subdomains of platform zones and the customer's own zones alike (the wizard shows which, and whether an own zone is delegated yet). The store creates an owned A record (read-only in the DNS add-on) and removes it with the installation.
 - **An own hostname**: the customer points its A record to the server; the certificate is issued once it resolves.
 
 ### Ports
 
-Every port of a template is published as chosen: **private** (only the project network), **this server only** (`127.0.0.1`), **one address** of the server or **public**. The addresses come from the Network Manager (global addresses of the server's interfaces, Interconnect, private and public; container bridges excluded); a public address is only offered, and accepted, when the template also offers the port publicly. Addresses that are not on the server are refused: Docker cannot bind them. Host ports are checked against other installations and the server's listening sockets; 22, 80 and 443 are reserved. Public ports get an owned firewall allow rule of the Network Manager. Docker publishes ports itself (see [Security](#security)).
+Every port of a template is published as chosen: **private** (only the project network), **this server only** (`127.0.0.1`), **one address** of the server or **public**. The addresses come from the Network add-on (global addresses of the server's interfaces, Interconnect, private and public; container bridges excluded); a public address is only offered, and accepted, when the template also offers the port publicly. Addresses that are not on the server are refused: Docker cannot bind them. Host ports are checked against other installations and the server's listening sockets; 22, 80 and 443 are reserved. Public ports get an owned firewall allow rule of the Network add-on. Docker publishes ports itself (see [Security](#security)).
 
 ### Networks
 
-Templates that allow it can also join existing Docker networks of the server (for example a network of the customer's own Container Manager project). The wizard lists the networks the Container Manager reports; Docker's own networks (`bridge`, `host`, `none`), the shared ingress network and networks an add-on manages (for example other installations; dependencies have their own binding) are not offered, and the server refuses them. A network that does not exist cannot be joined: Docker Compose refuses external networks it cannot find. Addresses and networks an installation already uses are kept on changes even when they cannot be read at that moment (`GET .../application-store/host-options`).
+Templates that allow it can also join existing Docker networks of the server (for example a network of the customer's own Containers project). The wizard lists the networks the Containers add-on reports; Docker's own networks (`bridge`, `host`, `none`), the shared ingress network and networks an add-on manages (for example other installations; dependencies have their own binding) are not offered, and the server refuses them. A network that does not exist cannot be joined: Docker Compose refuses external networks it cannot find. Addresses and networks an installation already uses are kept on changes even when they cannot be read at that moment (`GET .../application-store/host-options`).
 
 ### Dependencies
 
@@ -60,20 +60,20 @@ A template can use another application: bundled in its own compose file (for exa
 
 ### Advanced mode
 
-**Customize in Container Manager** renders the same choices as a **detached** compose project and opens the Container Manager's new-project editor prefilled with the compose file and `.env` (generated secrets included). Once saved, it is a normal Container Manager project: the store does not manage or update it; the template it came from is shown for information (`origin`). DNS records are not created for detached projects.
+**Customize in Containers** renders the same choices as a **detached** compose project and opens the Containers add-on's new-project editor prefilled with the compose file and `.env` (generated secrets included). Once saved, it is a normal Containers project: the store does not manage or update it; the template it came from is shown for information (`origin`). DNS records are not created for detached projects.
 
 ### Read-only elsewhere
 
 The store owns what it creates:
 
-| Resource                                        | Where             | Marking                                                                                   |
-| ----------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
-| Compose project                                 | Container Manager | `owner_module` / `owner_ref` and the labels `io.decabill.owner` / `io.decabill.owner-ref` |
-| Containers, volumes and networks of the project | Container Manager | Owner labels, checked on the host before any change (`CONTAINER_MANAGER_OWNED_BY_MODULE`) |
-| DNS records                                     | DNS Manager       | `billing_dns_owned_records` (`DNS_RECORD_OWNED_BY_MODULE`)                                |
-| Firewall rules                                  | Network Manager   | Owned rules (`owner_module = application-store`)                                          |
+| Resource                                        | Where      | Marking                                                                                   |
+| ----------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| Compose project                                 | Containers | `owner_module` / `owner_ref` and the labels `io.decabill.owner` / `io.decabill.owner-ref` |
+| Containers, volumes and networks of the project | Containers | Owner labels, checked on the host before any change (`CONTAINER_MANAGER_OWNED_BY_MODULE`) |
+| DNS records                                     | DNS        | `billing_dns_owned_records` (`DNS_RECORD_OWNED_BY_MODULE`)                                |
+| Firewall rules                                  | Network    | Owned rules (`owner_module = application-store`)                                          |
 
-Composes saved in the Container Manager may not set the `io.decabill.owner` labels.
+Composes saved in the Containers add-on may not set the `io.decabill.owner` labels.
 
 ## Template repositories
 
@@ -143,7 +143,7 @@ Customer values, generated secrets, outputs and the rendered files are stored AE
 
 - **Trust:** only repositories with configured Ed25519 keys are fetched; the index signature is verified before parsing and every file against its sha256; older indexes are refused. Keys inside a repository are never trusted by themselves. A compromised signing key of a trusted repository, or a malicious template of it, could still deploy containers with the rules that repository may waive (the shared ingress and the Agenstra worker mount the Docker socket).
 - **Templates:** the policy lint refuses privileged containers, host namespaces, devices, extra capabilities, host paths, the Docker socket, unpinned images, file-based configs, reserved labels, undeclared variables, variables in keys the check must read literally and source-available licences; only trusted repositories may waive a few rules, each with a reason. Values are written single-quoted into `.env`; structure is only added to the parsed compose tree. Template `pattern` checks run with a time limit on the server, so a pattern with catastrophic backtracking only fails the value.
-- **Ports:** ports are private by default; 22, 80 and 443 are reserved for SSH and the ingress. Docker publishes **public** ports itself (iptables), independent of the host firewall rules of the Network Manager: prefer "this server only" or one private address for databases and keep provider firewalls as an outer layer.
+- **Ports:** ports are private by default; 22, 80 and 443 are reserved for SSH and the ingress. Docker publishes **public** ports itself (iptables), independent of the host firewall rules of the Network add-on: prefer "this server only" or one private address for databases and keep provider firewalls as an outer layer.
 - **Fetching:** shallow clones without submodules, hooks, symlinks or local transports, pinned SSH host keys, size limits, https or SSH only (http and private addresses only with `BILLING_APP_STORE_ALLOW_INSECURE_SOURCES` in development). Repository hostnames are checked for public addresses before `git` runs; `git` resolves them again.
 - **Secrets:** encrypted at rest, masked in the console until revealed (write scope), never in webhooks, logs or the audit trail.
 - **Recommendations:** keep the signing key in CI secrets only and rotate it on suspicion; add third-party repositories only after review (they are never trusted); monitor `app_installation.failed` and `app_repository.sync_failed`.

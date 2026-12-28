@@ -138,6 +138,13 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'app_installation.taken_down',
   'app_repository.synced',
   'app_repository.sync_failed',
+  // Backups (ids, names, sizes, statuses and error codes only, never credentials, paths or server output).
+  'backup.completed',
+  'backup.failed',
+  'backup.overdue',
+  'backup_restore.completed',
+  'backup_restore.failed',
+  'backup_target.missing',
   // Node agents (ids and hostname only, never keys, tokens or script content). node_action.failed: durable actions only.
   'node_agent.enrolled',
   'node_agent.online',

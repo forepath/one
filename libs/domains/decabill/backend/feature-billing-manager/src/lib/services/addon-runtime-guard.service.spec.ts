@@ -10,7 +10,7 @@ import { ADDON_GUARD_TIMEOUT_MS, AddonRuntimeGuardService } from './addon-runtim
 function module(key: string, overrides: Partial<BillingAddonModule> = {}): BillingAddonModule {
   return {
     key,
-    displayName: key === 'network-manager' ? 'Network Manager' : key === 'interconnect' ? 'Interconnect' : key,
+    displayName: key === 'network-manager' ? 'Network' : key === 'interconnect' ? 'Interconnect' : key,
     provision: async () => undefined,
     teardown: async () => undefined,
     ...overrides,
@@ -62,7 +62,7 @@ describe('AddonRuntimeGuardService', () => {
       expect(body).toEqual({
         statusCode: 400,
         code: 'ADDON_GUARD_REFUSED',
-        message: 'Interconnect requires Network Manager on the same service',
+        message: 'Interconnect requires Network on the same service',
       });
     });
 
@@ -165,7 +165,7 @@ describe('AddonRuntimeGuardService', () => {
       expect(body).toEqual({
         statusCode: 400,
         code: 'CONFIG_CHANGE_ADDON_REQUIRED',
-        message: 'Network Manager is required by Interconnect and cannot be removed while it stays active',
+        message: 'Network is required by Interconnect and cannot be removed while it stays active',
       });
     });
 

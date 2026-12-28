@@ -28,11 +28,11 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
   return [
     {
       key: DNS_MANAGER_MODULE_KEY,
-      displayName: 'DNS Manager',
+      displayName: 'DNS',
       // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
       integratedCatalogAddon: {
         key: DNS_MANAGER_MODULE_KEY,
-        name: 'DNS Manager',
+        name: 'DNS',
         description: 'Subdomains of offered zones and own domains with DNS record management.',
       },
       configFields: [
@@ -61,7 +61,7 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
           defaultValue: 'false',
         },
       ],
-      serviceTabs: [{ id: DNS_MANAGER_TAB_ID, label: 'DNS Manager', order: 110 }],
+      serviceTabs: [{ id: DNS_MANAGER_TAB_ID, label: 'DNS', order: 110 }],
       async provision(ctx): Promise<void> {
         await dnsManager.provisionForSubscription(ctx.subscriptionId);
       },

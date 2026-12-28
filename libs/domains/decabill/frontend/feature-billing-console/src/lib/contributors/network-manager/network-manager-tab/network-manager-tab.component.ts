@@ -187,7 +187,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   readonly refreshLabel = $localize`:@@featureNetworkManager-refresh:Refresh`;
   readonly listTitle = $localize`:@@featureNetworkManager-listTitle:Network`;
   readonly showListLabel = $localize`:@@featureNetworkManager-showList:Network`;
-  readonly toolingMissingText = $localize`:@@featureNetworkManager-toolingMissing:The Network Manager tooling is not installed on this server.`;
+  readonly toolingMissingText = $localize`:@@featureNetworkManager-toolingMissing:The network tooling is not installed on this server.`;
   readonly toolingBusyText = $localize`:@@featureNetworkManager-toolingBusy:Installing the tooling. This can take a few minutes; the view refreshes on its own.`;
   readonly addRuleLabel = $localize`:@@featureNetworkManager-addRule:Add rule`;
   readonly enableFirewallLabel = $localize`:@@featureNetworkManager-enableFirewall:Enable firewall`;

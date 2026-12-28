@@ -4,7 +4,7 @@
 
 Der Decabill Node-Agent ist ein kleiner Dienst auf bereitgestellten Servern. Er verbindet sich ausgehend mit der
 Billing-API, empfängt die für seinen Server eingeplanten Vorgänge (Bereitstellungsskripte, Add-on-Skripte,
-Stack-Updates, Container-Manager-Abfragen, Metrik-Skripte), führt sie aus und meldet die Ergebnisse. Er ist der dritte
+Stack-Updates, Container-Abfragen, Metrik-Skripte), führt sie aus und meldet die Ergebnisse. Er ist der dritte
 Weg, auf dem Skripte einen Server erreichen, neben den beiden cloud-init-Varianten:
 
 | Auslieferung | Was der Anbieter erhält                         | Wer das Skript ausführt             | Spätere Vorgänge            |
@@ -89,10 +89,10 @@ Vorgänge sind Zeilen in `billing_node_actions` (Skript und Ausgabe verschlüsse
 Verbindung des Agents stellt sie sofort zu (Valkey/Redis Pub/Sub zwischen API, Worker und Scheduler; Datenbankabfrage
 als Rückfall).
 
-| Modus         | Verwendet für                                                            | Aufbewahrung                                  |
-| ------------- | ------------------------------------------------------------------------ | --------------------------------------------- |
-| `durable`     | Bereitstellungsskript, Add-on-Bereitstellung / -Abbau, Stack-Updates     | Nach Neuverbindung erneut zugestellt; Verlauf |
-| `interactive` | Container-Manager-Listen und -Aktionen, Metrik-Skripte, Docker-Prüfungen | Eine Stunde nach Abschluss gelöscht           |
+| Modus         | Verwendet für                                                        | Aufbewahrung                                  |
+| ------------- | -------------------------------------------------------------------- | --------------------------------------------- |
+| `durable`     | Bereitstellungsskript, Add-on-Bereitstellung / -Abbau, Stack-Updates | Nach Neuverbindung erneut zugestellt; Verlauf |
+| `interactive` | Container-Listen und -Aktionen, Metrik-Skripte, Docker-Prüfungen     | Eine Stunde nach Abschluss gelöscht           |
 
 Eine Vorgangs-ID läuft auf dem Server höchstens einmal. Eingeplante Vorgänge verfallen nach
 `BILLING_NODE_AGENT_ACTION_TTL_HOURS` (Standard 24); laufende Vorgänge enden nach ihrem eigenen Timeout. Jeder Vorgang,

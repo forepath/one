@@ -96,9 +96,9 @@ const ACTIVATION_SSH_WAIT_MS = 10 * 60_000;
 /** Deactivation removal: how often and how long to wait for a task that still runs. */
 export const UNINSTALL_WAIT_POLL_MS = 15_000;
 export const UNINSTALL_WAIT_MAX_MS = 45 * 60_000;
-const TASK_RUNNING_MESSAGE = 'Another Update Manager task is running on this service';
+const TASK_RUNNING_MESSAGE = 'Another update task is running on this service';
 const NETWORK_PENDING_MESSAGE =
-  'A Network Manager change on this server is waiting for confirmation. Reboot once it is confirmed or rolled back.';
+  'A network change on this server is waiting for confirmation. Reboot once it is confirmed or rolled back.';
 
 export interface UpdateManagerAccessOptions {
   userId?: string;
@@ -1016,7 +1016,7 @@ export class UpdateManagerService {
     await this.auditLog.log({
       process: `update_manager.${target.resourceType}.${target.action}`,
       level: 'info',
-      message: `Update Manager: ${target.action} ${target.resourceType}${target.manager ? ` (${target.manager})` : ''}`,
+      message: `Updates: ${target.action} ${target.resourceType}${target.manager ? ` (${target.manager})` : ''}`,
       userId: ownerUserId,
       correlationId: `update-manager:${itemId}`,
       context: {
@@ -1090,7 +1090,7 @@ export class UpdateManagerService {
     }
 
     if (!this.addonModuleRegistry.has(UPDATE_MANAGER_MODULE_KEY)) {
-      throw new BadRequestException('Update Manager module is not registered');
+      throw new BadRequestException('Updates module is not registered');
     }
 
     const activeAddons = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscriptionId);
@@ -1102,7 +1102,7 @@ export class UpdateManagerService {
     );
 
     if (!hasModule) {
-      throw new NotFoundException('Update Manager is not enabled for this service');
+      throw new NotFoundException('The Updates add-on is not enabled for this service');
     }
 
     const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);

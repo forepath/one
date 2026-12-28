@@ -6,6 +6,7 @@ import { ANTIVIRUS_NEST_REGISTRATION } from '../contributors/antivirus/antivirus
 import { APPLICATION_STORE_NEST_REGISTRATION } from '../contributors/application-store/application-store.contributor.module';
 import { AWS_NEST_REGISTRATION } from '../contributors/aws/aws.contributor.module';
 import { AZURE_NEST_REGISTRATION } from '../contributors/azure/azure.contributor.module';
+import { BACKUP_MANAGER_NEST_REGISTRATION } from '../contributors/backup-manager/backup-manager.contributor.module';
 import { CONTAINER_MANAGER_NEST_REGISTRATION } from '../contributors/container-manager/container-manager.contributor.module';
 import { DATAFOREST_NEST_REGISTRATION } from '../contributors/dataforest/dataforest.contributor.module';
 import { DECABILL_BILLING_NEST_REGISTRATION } from '../contributors/decabill-billing/decabill-billing.contributor.module';
@@ -35,6 +36,7 @@ const FIRST_PARTY_CONTRIBUTOR_NEST_REGISTRATIONS: RegisteredContributorNestModul
   NETWORK_MANAGER_NEST_REGISTRATION,
   INTERCONNECT_NEST_REGISTRATION,
   APPLICATION_STORE_NEST_REGISTRATION,
+  BACKUP_MANAGER_NEST_REGISTRATION,
   AGENSTRA_CONTROLLER_NEST_REGISTRATION,
   AGENSTRA_MANAGER_NEST_REGISTRATION,
   DECABILL_BILLING_NEST_REGISTRATION,

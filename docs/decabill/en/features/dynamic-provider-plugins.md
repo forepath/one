@@ -98,7 +98,7 @@ Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at re
 
 Angular UI cannot load unknown bundles at runtime (no Module Federation). Contributor tabs, pages (`pages`), extra routes, NgRx, and nav entries are **compile-time** (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in the billing console). There is no `DYNAMIC_FRONTEND_*`.
 
-See [Service details](./service-details.md) and [Container Manager](./container-manager.md).
+See [Service details](./service-details.md) and [Containers](./container-manager.md).
 
 Dispatcher (not one BullMQ job name per plugin):
 
@@ -107,7 +107,7 @@ Dispatcher (not one BullMQ job name per plugin):
 | `BILLING_CONTRIBUTOR_COLLECT_ENABLED`  | Default `true`; set `false` to disable the coordinator                          |
 | `BILLING_CONTRIBUTOR_COLLECT_INTERVAL` | Coordinator tick ms (default `30000`); each job still uses its own `intervalMs` |
 
-See [Service details](./service-details.md) and [Container Manager](./container-manager.md).
+See [Service details](./service-details.md) and [Containers](./container-manager.md).
 
 Shared tuning:
 
@@ -229,7 +229,7 @@ DNS providers implement the `DnsProvider` interface (exported from `@forepath/de
 - Records: `listRecords(ref, filter?)`, `getRecord(ref, id)`, `createRecord(ref, input)`, `updateRecord(ref, id, input)`, `deleteRecord(ref, id)`; names are absolute, lower case and without trailing dot, TTL `1` means automatic
 - Throw `DnsProviderError` with `retryable` (and the provider's HTTP `status` when known); messages must not contain credentials
 
-Decabill validates and confines names to the zone or subdomain before calling the provider, but a provider must still never act outside the given zone reference. Built-in: `cloudflare` via `CloudflareDnsProvider`. See [DNS Manager](./dns-manager.md).
+Decabill validates and confines names to the zone or subdomain before calling the provider, but a provider must still never act outside the given zone reference. Built-in: `cloudflare` via `CloudflareDnsProvider`. See [DNS](./dns-manager.md).
 
 ## Provider settings
 
@@ -266,7 +266,7 @@ Besides `provision` / `teardown`, an add-on module (`BillingAddonModule`, `DYNAM
 | `readiness(ctx)`         | `ready`, `pending` or `failed` for one service; dependents wait for it in the background (`AddonRuntimeGuardService.whenReady`). See [Module dependencies and runtime guards](./addons.md#module-dependencies-and-runtime-guards)                                                                               |
 | `navigationEntries`      | Own sidebar areas (`customer` or `admin`) with `id`, `area`, `label`, `icon`, `order` and optional `isVisible(ctx)`, resolved per user by `GET /contributor/navigation`. See [Navigation entries](./addons.md#navigation-entries)                                                                               |
 
-Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). For `navigationEntries` they register `pages` keyed by entry id (`{ area, routes, label?, title? }`), mounted under `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin); see [Navigation entries](./addons.md#navigation-entries). The first-party Container Manager is built this way (see [Container Manager](./container-manager.md)).
+Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). For `navigationEntries` they register `pages` keyed by entry id (`{ area, routes, label?, title? }`), mounted under `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin); see [Navigation entries](./addons.md#navigation-entries). The first-party Containers add-on is built this way (see [Containers](./container-manager.md)).
 
 ## Integrated stack modules
 
@@ -362,7 +362,7 @@ See [Docker Deployment](../deployment/docker-deployment.md).
 
 - **[Payment Processing](./payment-processing.md)** Stripe built-in processor
 - **[Postal delivery](./postal-delivery.md)** and **[Dunning and collection](./dunning.md)** Postal and collection providers
-- **[DNS Manager](./dns-manager.md)** DNS zones and the built-in Cloudflare provider
+- **[DNS](./dns-manager.md)** DNS zones and the built-in Cloudflare provider
 - **[Service Types and Plans](./service-types-and-plans.md)** Provider registry consumption
 - **[Environment Configuration](../deployment/environment-configuration.md)** `DYNAMIC_*` reference
 - **[Backend Billing Manager](../applications/backend-billing-manager.md)** Compose and env

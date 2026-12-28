@@ -58,6 +58,9 @@ export const DECABILL_ACTION_TYPES = {
   servicesSecurityUpdatesPending: 'decabill.services.security_updates_pending',
   servicesInterconnectLinkDown: 'decabill.services.interconnect_link_down',
   servicesAppInstallationsFailing: 'decabill.services.app_installations_failing',
+  servicesBackupsFailed: 'decabill.services.backups_failed',
+  servicesBackupsOverdue: 'decabill.services.backups_overdue',
+  servicesBackupsNoTarget: 'decabill.services.backups_no_target',
   // shop
   articleOrdersConfirmationPending: 'decabill.orders.confirmation_pending',
   // inventory

@@ -225,7 +225,7 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
     },
     dns: {
       label: $localize`:@@identityPatScope-dns-label:DNS`,
-      description: $localize`:@@identityPatScope-dns-description:DNS zones and records (DNS Manager add-on, zone administration)`,
+      description: $localize`:@@identityPatScope-dns-description:DNS zones and records (DNS add-on, zone administration)`,
     },
     nodes: {
       label: $localize`:@@identityPatScope-nodes-label:Node agents`,
@@ -237,11 +237,11 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
     },
     system_updates: {
       label: $localize`:@@identityPatScope-system_updates-label:System updates`,
-      description: $localize`:@@identityPatScope-system_updates-description:Pending updates, package upgrades, holds and automatic updates of services (Update Manager add-on)`,
+      description: $localize`:@@identityPatScope-system_updates-description:Pending updates, package upgrades, holds and automatic updates of services (Updates add-on)`,
     },
     network: {
       label: $localize`:@@identityPatScope-network-label:Network`,
-      description: $localize`:@@identityPatScope-network-description:Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)`,
+      description: $localize`:@@identityPatScope-network-description:Firewall rules, interfaces, addresses and routes of services (Network add-on)`,
     },
     interconnect: {
       label: $localize`:@@identityPatScope-interconnect-label:Interconnect`,
@@ -250,6 +250,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
     applications: {
       label: $localize`:@@identityPatScope-applications-label:Applications`,
       description: $localize`:@@identityPatScope-applications-description:Applications of services installed from the Application Store, the catalog and template repositories (Application Store add-on)`,
+    },
+    backups: {
+      label: $localize`:@@identityPatScope-backups-label:Backups`,
+      description: $localize`:@@identityPatScope-backups-description:Backup targets, plans, backups and restores of services (Backups add-on)`,
     },
     cost_centers: {
       label: $localize`:@@identityPatScope-cost_centers-label:Cost centers`,

@@ -36,6 +36,11 @@ export function collectContributorTabComponents(
   return registry;
 }
 
+/** Localized service tab names by tab id (first module wins). Call after the locale is loaded. */
+export function collectContributorTabLabels(modules: readonly ContributorUiModule[]): Record<string, string> {
+  return Object.assign({}, ...[...modules].reverse().map((module) => module.tabLabels?.() ?? {}));
+}
+
 export function collectContributorNgrx(modules: readonly ContributorUiModule[]): ContributorNgrxRegistration {
   return {
     facades: modules.flatMap((module) => module.ngrx?.facades ?? []),
@@ -202,6 +207,19 @@ export function withContributorSettingLabels(
 ): SettingsAdminLabels {
   return {
     ...labels,
+    ...(labels.categoryFallback
+      ? {
+          categoryFallback: (id, settings) => {
+            const fallback = labels.categoryFallback?.(id, settings);
+            // `addons_<moduleKey>`: the module's localized name instead of the backend's display name.
+            const name = id.startsWith('addons_')
+              ? modules.map((module) => module.notificationSources?.()[id.slice('addons_'.length)]).find(Boolean)
+              : undefined;
+
+            return fallback && name ? { ...fallback, label: name } : fallback;
+          },
+        }
+      : {}),
     settings: Object.assign({}, ...modules.map((module) => module.settingLabels ?? {}), labels.settings),
   };
 }

@@ -81,7 +81,7 @@ export function memberStatusBadge(status: InterconnectMemberStatus): Interconnec
   switch (status) {
     case 'waiting':
       return {
-        label: $localize`:@@featureInterconnect-memberWaiting:Waiting for Network Manager`,
+        label: $localize`:@@featureInterconnect-memberWaiting:Waiting for the Network add-on`,
         tone: 'neutral',
         icon: 'hourglass-split',
       };

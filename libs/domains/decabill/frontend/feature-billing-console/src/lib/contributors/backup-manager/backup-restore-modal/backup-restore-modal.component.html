@@ -1,0 +1,222 @@
+<fpc-modal size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="backup-restore-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (loaded() && services().length === 0) {
+      <fpc-alert flush variant="warning" [message]="t.noDestination" />
+    }
+    <fpc-item-card [title]="t.what">
+      <div class="d-flex flex-column gap-3">
+        <fpc-form-field forId="backupRestoreScope" [label]="t.what">
+          <fpc-form-control
+            controlType="select"
+            controlId="backupRestoreScope"
+            name="backupRestoreScope"
+            [ngModel]="scope()"
+            (ngModelChange)="setScope($event)"
+            data-testid="backup-restore-scope"
+          >
+            @for (option of scopes(); track option) {
+              <option [value]="option" [selected]="option === scope()">{{ labels[option] }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        @switch (scope()) {
+          @case ('server') {
+            <fpc-alert flush variant="warning" [message]="t.serverWarning" />
+          }
+          @case ('files') {
+            <div data-testid="backup-restore-browser">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <fpc-button
+                  variant="secondary"
+                  size="sm"
+                  iconOnly
+                  [title]="t.up"
+                  [ariaLabel]="t.up"
+                  [disabled]="folder() === '/' || browsing()"
+                  (clicked)="browseUp()"
+                >
+                  <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                </fpc-button>
+                <span class="font-monospace small text-break">{{ folder() }}</span>
+                @if (browsing()) {
+                  <fpc-spinner size="sm" />
+                }
+              </div>
+              @if (browseError(); as message) {
+                <fpc-alert flush variant="danger" [message]="message" />
+              } @else if (!browsing()) {
+                <fpc-check-picker
+                  idPrefix="backupRestoreFile"
+                  maxHeight="18rem"
+                  [items]="browseItems()"
+                  [selected]="selected()"
+                  (selectedChange)="selected.set($event)"
+                  [emptyText]="t.emptyFolder"
+                  emptyIcon="folder"
+                >
+                  <ng-template fpcCheckPickerRow let-item let-checked="checked" let-checkId="checkId">
+                    <div class="d-flex align-items-center gap-2 w-100">
+                      <fpc-form-check
+                        class="flex-grow-1 min-w-0"
+                        [checkId]="checkId"
+                        [label]="item.label"
+                        [hint]="item.hint ?? null"
+                        [checked]="checked"
+                        (checkedChange)="toggle(item.id, $event)"
+                      />
+                      @if (isFolder(item.id)) {
+                        <fpc-button
+                          variant="secondary"
+                          size="sm"
+                          iconOnly
+                          [title]="t.openFolder"
+                          [ariaLabel]="t.openFolder + ': ' + item.label"
+                          (clicked)="browse(item.id)"
+                        >
+                          <i class="bi bi-folder2-open" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                    </div>
+                  </ng-template>
+                </fpc-check-picker>
+                @if (truncated()) {
+                  <p class="small text-body-secondary mb-0 mt-2">{{ t.truncated }}</p>
+                }
+              }
+              @if (selected().length > 0) {
+                <div class="mt-3">
+                  <fpc-label>{{ t.selected }}</fpc-label>
+                  <ul class="list-unstyled font-monospace small mb-0" data-testid="backup-restore-selected">
+                    @for (path of selected(); track path) {
+                      <li class="text-break">{{ path }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          }
+          @default {
+            <div>
+              <fpc-label forId="backupRestoreEntries">{{ pickerLabel() }}</fpc-label>
+              <fpc-check-picker
+                idPrefix="backupRestoreEntries"
+                maxHeight="18rem"
+                [items]="pickerItems()"
+                [selected]="selected()"
+                (selectedChange)="selected.set($event)"
+                data-testid="backup-restore-entries"
+              />
+            </div>
+          }
+        }
+      </div>
+    </fpc-item-card>
+
+    <fpc-item-card [title]="t.where">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <fpc-form-field forId="backupRestoreService" [label]="t.destination" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="backupRestoreService"
+              name="backupRestoreService"
+              [ngModel]="destination()"
+              (ngModelChange)="destination.set($event); confirmed.set(false)"
+              data-testid="backup-restore-service"
+            >
+              @for (entry of services(); track entry.subscriptionItemId) {
+                <option [value]="entry.subscriptionItemId" [selected]="entry.subscriptionItemId === destination()">
+                  {{ entry.serviceName
+                  }}{{ entry.subscriptionItemId === backup().subscriptionItemId ? ' (' + t.sameService + ')' : '' }}
+                </option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        @if (scope() === 'files') {
+          <div class="col-md-6">
+            <fpc-form-field forId="backupRestorePlace" [label]="t.place">
+              <fpc-form-control
+                controlType="select"
+                controlId="backupRestorePlace"
+                name="backupRestorePlace"
+                [(ngModel)]="place"
+                data-testid="backup-restore-place"
+              >
+                <option value="original">{{ t.original }}</option>
+                <option value="folder">{{ t.otherFolder }}</option>
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+        }
+        @if (scope() === 'dump' || (scope() === 'files' && place === 'folder')) {
+          <div [class]="scope() === 'dump' ? 'col-md-6' : 'col-12'">
+            <fpc-form-field forId="backupRestoreFolder" [label]="t.folder" required>
+              <fpc-form-control
+                controlId="backupRestoreFolder"
+                name="backupRestoreFolder"
+                [(ngModel)]="targetFolder"
+                data-testid="backup-restore-folder"
+              />
+            </fpc-form-field>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
+
+    @if (scope() !== 'dump' && !(scope() === 'files' && place === 'folder')) {
+      <fpc-item-card [title]="t.options">
+        <div class="d-flex flex-column gap-3">
+          @if ((scope() === 'server' || scope() === 'projects') && (detail()?.dumps?.length ?? 0) > 0) {
+            <fpc-form-switch
+              switchId="backupRestoreImport"
+              [label]="t.importDatabases"
+              [hint]="t.importHint"
+              [checked]="importDatabases"
+              (checkedChange)="importDatabases = $event"
+            />
+          }
+          @if (scope() === 'projects' || scope() === 'volumes') {
+            <fpc-form-switch
+              switchId="backupRestoreOverwrite"
+              [label]="t.overwrite"
+              [checked]="overwrite"
+              (checkedChange)="overwrite = $event"
+              data-testid="backup-restore-overwrite"
+            />
+          }
+          <fpc-form-switch
+            switchId="backupRestoreSafety"
+            [label]="t.safety"
+            [checked]="safetyBackup"
+            (checkedChange)="safetyBackup = $event"
+            data-testid="backup-restore-safety"
+          />
+          @if (scope() === 'server') {
+            <fpc-form-check
+              checkId="backupRestoreConfirm"
+              [label]="t.confirmServer"
+              [checked]="confirmed()"
+              (checkedChange)="confirmed.set($event)"
+              data-testid="backup-restore-confirm"
+            />
+          }
+        </div>
+      </fpc-item-card>
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="open.set(false)">{{ t.cancel }}</fpc-button>
+    <fpc-button
+      [variant]="scope() === 'server' ? 'danger' : 'primary'"
+      [loading]="busy()"
+      [disabled]="!canStart()"
+      (clicked)="start()"
+      data-testid="backup-restore-start"
+      >{{ t.start }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>
