@@ -293,7 +293,7 @@ The sandboxed level needs the gVisor runtimes registered with Docker on the agen
 
 ### Provisioned servers
 
-Servers provisioned by Agenstra (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) and Decabill-provisioned hosts prepare container isolation in their cloud-init script after Docker is installed:
+Servers provisioned by Agenstra (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) and Decabill-provisioned hosts prepare container isolation in their cloud-init script after Docker is installed:
 
 1. Prepare **KVM** (`/dev/kvm`, see below) first and independently of gVisor: the microvm level needs only `/dev/kvm`, so neither a failed gVisor installation nor `GVISOR_KVM=0` withholds it
 2. Download a **pinned** gVisor release (`GVISOR_RELEASE`) and verify its **checksums**
@@ -306,7 +306,7 @@ Host preparation never fails provisioning: the `runc` floor is always preserved,
 
 **Updates:** Decabill-provisioned agent manager hosts also refresh this preparation with every scheduled update. The refresh only reloads Docker and never fails the update. Hosts provisioned before a level existed therefore receive it without being re-provisioned. The manager picks up new runtimes when it starts, so right after an update that recreated it. If the update did not change any image, it picks them up at its next scheduled probe. To see them immediately, use **Re-check isolation** (or `POST /api/isolation/probe`).
 
-**User data size:** the preparation adds to the cloud-init user data, which providers limit. Hetzner accepts a submitted `user_data` string of up to 32768 characters, DigitalOcean 64 KiB, AWS 16 KiB, Akamai (Linode) and Azure 65535 base64 encoded bytes. User data above the limit is sent compressed; if it is still too large, the server is not created.
+**User data size:** the preparation adds to the cloud-init user data, which providers limit. Hetzner accepts a submitted `user_data` string of up to 32768 characters, DigitalOcean 64 KiB, AWS 16 KiB, Akamai (Linode) and Azure 65535 base64 encoded bytes, dataforest 32 KiB. User data above the limit is sent compressed, if needed as a self-extracting script (always at dataforest); if it is still too large, the server is not created.
 
 ### KVM platform
 

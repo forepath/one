@@ -178,6 +178,7 @@ Outbound requests to admin-configured integrations (CI/CD deployment connections
 - `LINODE_API_TOKEN` - Akamai (Linode) API token (for server provisioning)
 - `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS access key (for server provisioning)
 - `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - Azure app registration and subscription (for server provisioning)
+- `DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID` - API token and project of the dataforest team (for server provisioning)
 
 A provider is only offered while all of its values are set. Required permissions: see [Server provisioning](../features/server-provisioning.md#supported-providers).
 

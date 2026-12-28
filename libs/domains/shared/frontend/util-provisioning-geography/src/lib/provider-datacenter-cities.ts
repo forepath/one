@@ -246,6 +246,9 @@ export const PROVIDER_REGION_CITIES: Record<string, Record<string, DatacenterCit
     westus2: 'quincy',
     westus3: 'phoenix',
   },
+  dataforest: {
+    fra01: 'frankfurt',
+  },
 };
 
 /** City of a provider region; null for regions without a known place. */

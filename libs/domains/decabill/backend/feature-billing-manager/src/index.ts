@@ -436,6 +436,7 @@ export * from './lib/contributors/vultr/vultr.contributor.module';
 export * from './lib/contributors/linode/linode.contributor.module';
 export * from './lib/contributors/aws/aws.contributor.module';
 export * from './lib/contributors/azure/azure.contributor.module';
+export * from './lib/contributors/dataforest/dataforest.contributor.module';
 export * from './lib/contributors/hetzner/hetzner.contributor.module';
 export * from './lib/services/provisioning-dispatch.service';
 export * from './lib/services/provider-catalog-dispatch.service';

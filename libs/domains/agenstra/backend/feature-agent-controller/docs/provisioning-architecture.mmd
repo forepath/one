@@ -17,7 +17,7 @@ graph TB
     subgraph "Provider Factory"
         PPF --> |Manages| HP[HetznerProvider]
         PPF --> |Manages| DOP[DigitalOceanProvider]
-        PPF --> |Manages| CSP["CloudServerProvider<br/>(Vultr, Akamai (Linode), AWS, Azure)"]
+        PPF --> |Manages| CSP["CloudServerProvider<br/>(Vultr, Akamai (Linode), AWS, Azure, dataforest)"]
         PPF --> |Manages| FP[Provider plugins]
     end
 
@@ -32,7 +32,7 @@ graph TB
     end
 
     subgraph "Shared cloud provider clients"
-        CSP --> |Calls| CPA["Vultr, Linode, AWS and Azure APIs"]
+        CSP --> |Calls| CPA["Vultr, Linode, AWS, Azure and dataforest APIs"]
         CPA --> |Returns| SI
     end
 

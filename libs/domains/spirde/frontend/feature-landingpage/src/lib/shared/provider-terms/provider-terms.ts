@@ -18,6 +18,7 @@ const TERMS = $localize`:@@featureSpirde-provider-doc-terms:Terms of service`;
 const ACCEPTABLE_USE = $localize`:@@featureSpirde-provider-doc-use:Acceptable use policy`;
 const PRIVACY = $localize`:@@featureSpirde-provider-doc-privacy:Privacy policy`;
 const PROCESSING = $localize`:@@featureSpirde-provider-doc-dpa:Data processing agreement`;
+const GERMANY = $localize`:@@featureSpirde-provider-country-de:Germany`;
 const USA = $localize`:@@featureSpirde-provider-country-us:USA`;
 
 /** Cloud providers Spirde servers can run on, with their own legal documents (German versions where they exist). */
@@ -26,7 +27,7 @@ export const CLOUD_PROVIDER_LEGAL: readonly CloudProviderLegal[] = [
     id: 'hetzner',
     name: 'Hetzner',
     company: 'Hetzner Online GmbH',
-    country: $localize`:@@featureSpirde-provider-country-de:Germany`,
+    country: GERMANY,
     terms: [
       {
         label: TERMS,
@@ -145,5 +146,13 @@ export const CLOUD_PROVIDER_LEGAL: readonly CloudProviderLegal[] = [
         url: 'https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA',
       },
     ],
+  },
+  {
+    id: 'dataforest',
+    name: 'dataforest',
+    company: 'dataforest GmbH',
+    country: GERMANY,
+    terms: [{ label: TERMS, url: 'https://cloud.dataforest.net/en/terms-and-conditions' }],
+    privacy: [{ label: PRIVACY, url: 'https://cloud.dataforest.net/en/privacy-policy' }],
   },
 ];

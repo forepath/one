@@ -38,7 +38,7 @@ Plans that let customers choose the provider, the region or the server type need
 - Prices only change when the run executes. Before the first run, and for combinations allowed since the last run, the current provider price applies.
 - The "from" price of a plan is its cheapest orderable combination.
 - When a provider catalog cannot be read, its last prices stay. A combination without any price cannot be ordered; a catalog price of 0 counts as no price.
-- AWS and Azure prices contain the system disk (`diskSizeGb`) and the public IPv4 address, but no traffic.
+- AWS and Azure prices contain the system disk (`diskSizeGb`) and the public IPv4 address, but no traffic. dataforest prices contain the public IPv4 address.
 - Services in a customer's own cloud account use the [customer cloud prices](./customer-cloud-accounts.md#pricing) of the plan instead.
 
 **Plans without recalculation are unchanged:** a price per provider or region does not exist there. The chosen provider or region does not change the price, and the plan editor says so.

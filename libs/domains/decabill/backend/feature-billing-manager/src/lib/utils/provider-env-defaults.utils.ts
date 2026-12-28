@@ -51,6 +51,11 @@ export const AZURE_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
   },
 ];
 
+export const DATAFOREST_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'DATAFOREST_API_TOKEN', label: 'API token', sensitive: true, type: 'string', required: true },
+  { envKey: 'DATAFOREST_PROJECT_ID', label: 'Project ID', sensitive: false, type: 'string', required: true },
+];
+
 const BUILT_IN_PROVIDER_ENV_FIELDS: ReadonlyMap<string, ProviderEnvDefaultField[]> = new Map([
   ['hetzner', HETZNER_ENV_DEFAULT_FIELDS],
   ['digital-ocean', DIGITALOCEAN_ENV_DEFAULT_FIELDS],
@@ -58,6 +63,7 @@ const BUILT_IN_PROVIDER_ENV_FIELDS: ReadonlyMap<string, ProviderEnvDefaultField[
   ['linode', LINODE_ENV_DEFAULT_FIELDS],
   ['aws', AWS_ENV_DEFAULT_FIELDS],
   ['azure', AZURE_ENV_DEFAULT_FIELDS],
+  ['dataforest', DATAFOREST_ENV_DEFAULT_FIELDS],
 ]);
 /** Credential fields declared by plugin providers (filled by the provider registry). */
 const pluginProviderEnvFields = new Map<string, ProviderEnvDefaultField[]>();

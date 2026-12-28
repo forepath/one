@@ -31,7 +31,7 @@ Ein Servicetyp verknüpft einen Produktnamen mit einer oder mehreren austauschba
 - optionalem `configSchema` für die Admin-Oberfläche und die Validierung von Abonnements
 - dynamischen Metadaten aus Plugins von `DYNAMIC_BILLING_PROVIDER_METADATA`
 
-Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure registrieren sich beim Start als **Contributor-Nest-Module** (Metadaten + Bereitstellungs-Hooks) mit `compatibilityGroup: host-cloud-init`. Weitere Provider lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) registrieren (`DYNAMIC_BILLING_PROVIDER_METADATA` oder vollständige `DYNAMIC_BILLING_PROVIDER_MODULES` mit optionalem `nestModule`).
+Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest registrieren sich beim Start als **Contributor-Nest-Module** (Metadaten + Bereitstellungs-Hooks) mit `compatibilityGroup: host-cloud-init`. Weitere Provider lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) registrieren (`DYNAMIC_BILLING_PROVIDER_METADATA` oder vollständige `DYNAMIC_BILLING_PROVIDER_MODULES` mit optionalem `nestModule`).
 
 ### Konfigurationsschema
 
@@ -66,17 +66,17 @@ Verhalten der API:
 - `GET /service-types/providers` enthält `envDefaultFields` pro Provider (Feld-Metadaten für die Admin-Oberfläche).
 - `providerDefaults` ist beim Anlegen und Aktualisieren nur beschreibbar; Antworten enthalten nur die Flags `providerDefaultsConfigured` (nie die geheimen Rohwerte).
 - Die überschreibenden Werte werden verschlüsselt gespeichert (AES-256-GCM über `ENCRYPTION_KEY`, wie andere Geheimnisse der Abrechnung).
-- Auflösung: Ein vollständiger gespeicherter Satz hat Vorrang, sonst gelten die Mandanten-Einstellungen und Umgebungsvariablen. Werte beider Ebenen werden nie gemischt (wichtig bei AWS und Azure, die mehrere Werte benötigen). Ein Provider ohne vollständigen Satz ist nicht nutzbar, siehe [Nutzbare Provider](./customer-provider-selection.md#nutzbare-provider).
+- Auflösung: Ein vollständiger gespeicherter Satz hat Vorrang, sonst gelten die Mandanten-Einstellungen und Umgebungsvariablen. Werte beider Ebenen werden nie gemischt (wichtig bei AWS, Azure und dataforest, die mehrere Werte benötigen). Ein Provider ohne vollständigen Satz ist nicht nutzbar, siehe [Nutzbare Provider](./customer-provider-selection.md#nutzbare-provider).
 
 `GET /service-types/providers/{providerId}/server-types?serviceTypeId={uuid}` verwendet die Zugangsdaten dieses Servicetyps, wenn Servertypen gegen ein eigenes Token geprüft werden.
 
 ### Servertypen
 
-`GET /service-types/providers/{providerId}/server-types` liefert Servertypen mit ID, Name, Spezifikation (Kerne, Arbeitsspeicher, Festplatte), `priceMonthly` und `priceHourly`. Dafür müssen Zugangsdaten des Providers hinterlegt sein. Vultr, Akamai (Linode), AWS und Azure bieten je Region andere Typen und Preise: Übergeben Sie `region` (auch bei `os-images`).
+`GET /service-types/providers/{providerId}/server-types` liefert Servertypen mit ID, Name, Spezifikation (Kerne, Arbeitsspeicher, Festplatte), `priceMonthly` und `priceHourly`. Dafür müssen Zugangsdaten des Providers hinterlegt sein. Vultr, Akamai (Linode), AWS, Azure und dataforest bieten je Region andere Typen und Preise: Übergeben Sie `region` (auch bei `os-images`).
 
 ### Katalogwährung des Providers
 
-Jedes Provider-Modul gibt die Währung seiner Katalogpreise an (`catalogCurrency`; Hetzner und Azure `EUR`; DigitalOcean, Vultr, Akamai (Linode) und AWS `USD`; fehlend bedeutet EUR). Tarife, Abonnements und alle aus einem Katalog abgeleiteten Preise sind in EUR. Katalogpreise in einer anderen Währung werden daher zum **heutigen** Wechselkurs in EUR umgerechnet (neuester EZB-Kurs oder manueller Kurs von höchstens 14 Tagen, siehe [Buchhaltung](./accounting.md)), bevor sie verwendet werden: für Basispreise von Tarifen, Kundenpreise pro Servertyp, Bestellungen, Konfigurationsänderungen, Rechnungen von Abonnements ohne gespeicherten Basispreis und die [nächtliche Neuberechnung](./automatic-price-recalculation.md). Die Servertyp-Antwort enthält dann `currency: EUR`, und Admins sehen zusätzlich `providerCurrency`, `providerPriceMonthly` und `providerPriceHourly` (die ursprünglichen Katalogpreise).
+Jedes Provider-Modul gibt die Währung seiner Katalogpreise an (`catalogCurrency`; Hetzner, Azure und dataforest `EUR`; DigitalOcean, Vultr, Akamai (Linode) und AWS `USD`; fehlend bedeutet EUR). Tarife, Abonnements und alle aus einem Katalog abgeleiteten Preise sind in EUR. Katalogpreise in einer anderen Währung werden daher zum **heutigen** Wechselkurs in EUR umgerechnet (neuester EZB-Kurs oder manueller Kurs von höchstens 14 Tagen, siehe [Buchhaltung](./accounting.md)), bevor sie verwendet werden: für Basispreise von Tarifen, Kundenpreise pro Servertyp, Bestellungen, Konfigurationsänderungen, Rechnungen von Abonnements ohne gespeicherten Basispreis und die [nächtliche Neuberechnung](./automatic-price-recalculation.md). Die Servertyp-Antwort enthält dann `currency: EUR`, und Admins sehen zusätzlich `providerCurrency`, `providerPriceMonthly` und `providerPriceHourly` (die ursprünglichen Katalogpreise).
 
 Ohne Kurs wird ein Katalogpreis in Fremdwährung nie als EUR verwendet:
 
@@ -271,7 +271,7 @@ flowchart LR
     API --> Registry[ProviderRegistryService]
     Registry --> Hetzner[Hetzner API]
     Registry --> DO[DigitalOcean API]
-    Registry --> Clouds["APIs von Vultr, Linode, AWS und Azure"]
+    Registry --> Clouds["APIs von Vultr, Linode, AWS, Azure und dataforest"]
     Registry --> Plugins[Dynamische Metadaten-Plugins]
     API --> DB[(PostgreSQL)]
     DB --> ST[Servicetypen]

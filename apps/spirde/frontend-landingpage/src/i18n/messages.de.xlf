@@ -1343,8 +1343,8 @@
         <target state="translated">Was die Provider veröffentlichen</target>
       </trans-unit>
       <trans-unit id="featureSpirde-dc-proof-lead" datatype="html">
-        <source> All of them publish certificates for ISO/IEC 27001. The links lead to their own pages. </source>
-        <target state="translated">Alle veröffentlichen Zertifikate nach ISO/IEC 27001. Die Links führen auf ihre eigenen Seiten.</target>
+        <source> The providers or their data centers publish certificates for ISO/IEC 27001. The links lead to their own pages. </source>
+        <target state="translated">Die Provider oder ihre Rechenzentren veröffentlichen Zertifikate nach ISO/IEC 27001. Die Links führen auf ihre eigenen Seiten.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-dc-proof-link" datatype="html">
         <source>View proof</source>
@@ -1481,6 +1481,10 @@
       <trans-unit id="featureSpirde-dc-proof-azure" datatype="html">
         <source>ISO/IEC 27001 and SOC 2</source>
         <target state="translated">ISO/IEC 27001 und SOC 2</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-dataforest" datatype="html">
+        <source>ISO/IEC 27001 for the data center maincubes FRA01</source>
+        <target state="translated">ISO/IEC 27001 für das Rechenzentrum maincubes FRA01</target>
       </trans-unit>
       <trans-unit id="featureSpirde-features-title" datatype="html">
         <source>What we take care of</source>
@@ -1679,8 +1683,8 @@
         <target state="translated">Die Cloud ist ein Gebäude</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-dc-text" datatype="html">
-        <source> With locked racks, protected power and people who check it. All the providers you can choose from publish certificates for ISO/IEC 27001. </source>
-        <target state="translated">Mit verschlossenen Racks, abgesicherter Stromversorgung und Menschen, die es prüfen. Alle Provider, die Sie auswählen können, veröffentlichen Zertifikate nach ISO/IEC 27001.</target>
+        <source> With locked racks, protected power and people who check it. The providers you can choose from, or their data centers, publish certificates for ISO/IEC 27001. </source>
+        <target state="translated">Mit verschlossenen Racks, abgesicherter Stromversorgung und Menschen, die es prüfen. Die Provider, die Sie auswählen können, oder ihre Rechenzentren veröffentlichen Zertifikate nach ISO/IEC 27001.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-dc-text-2" datatype="html">
         <source> We show you what the standards mean and where to find the proof. </source>
@@ -2767,8 +2771,8 @@
         <target state="translated">Wählen Sie Provider und Standort, die zu Ihnen passen. Die Plattform verwaltet alle gleich und verbindet Ihre Server über verschlüsselte private Netzwerke.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-locations-map-title" datatype="html">
-        <source> Six providers, one network </source>
-        <target state="translated">Sechs Provider, ein Netzwerk</target>
+        <source> Seven providers, one network </source>
+        <target state="translated">Sieben Provider, ein Netzwerk</target>
       </trans-unit>
       <trans-unit id="featureSpirde-locations-map-note" datatype="html">
         <source>Lines: possible Interconnect links between your servers, encrypted over the internet.</source>
@@ -2871,8 +2875,8 @@
         <target state="translated">Technologie und Rechenzentrumsstandorte</target>
       </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-description" datatype="html">
-        <source>Managed servers with six cloud providers around the world, connected through encrypted private networks. See every location on the map.</source>
-        <target state="translated">Managed Server bei sechs Cloud-Providern weltweit, verbunden über verschlüsselte private Netzwerke. Alle Standorte auf der Karte.</target>
+        <source>Managed servers with seven cloud providers around the world, connected through encrypted private networks. See every location on the map.</source>
+        <target state="translated">Managed Server bei sieben Cloud-Providern weltweit, verbunden über verschlüsselte private Netzwerke. Alle Standorte auf der Karte.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-keywords" datatype="html">
         <source>data center locations, multi cloud, encrypted private network, managed server Germany</source>
@@ -3251,8 +3255,8 @@
         <target state="translated">Ihre Kunden bestellen online und verwalten Server, Rechnungen und Verträge selbst.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-res-i-setup" datatype="html">
-        <source>Servers at six providers</source>
-        <target state="translated">Server bei sechs Providern</target>
+        <source>Servers at seven providers</source>
+        <target state="translated">Server bei sieben Providern</target>
       </trans-unit>
       <trans-unit id="featureSpirde-res-i-setup-text" datatype="html">
         <source>New servers are set up automatically, in your accounts or in the account of your customer.</source>

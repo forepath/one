@@ -760,6 +760,7 @@ export class ServiceDetailPageComponent implements OnInit {
       linode: 'Akamai (Linode)',
       aws: 'AWS',
       azure: 'Azure',
+      dataforest: 'dataforest',
     };
 
     return fallbackNames[providerId];

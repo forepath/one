@@ -178,6 +178,7 @@ Ausgehende Requests an von Admins konfigurierte Integrationen (CI/CD-Deployment-
 - `LINODE_API_TOKEN` - API-Token für Akamai (Linode) (für die Server-Bereitstellung)
 - `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS-Zugriffsschlüssel (für die Server-Bereitstellung)
 - `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - App-Registrierung und Abonnement in Azure (für die Server-Bereitstellung)
+- `DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID` - API-Token und Projekt des dataforest-Teams (für die Server-Bereitstellung)
 
 Ein Provider wird nur angeboten, solange alle seine Werte gesetzt sind. Nötige Berechtigungen: siehe [Server-Bereitstellung](../features/server-provisioning.md#unterstützte-provider).
 

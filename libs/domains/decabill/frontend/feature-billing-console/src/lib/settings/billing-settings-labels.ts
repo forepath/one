@@ -821,6 +821,14 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-AZURE_PROVISIONING_SUBSCRIPTION_ID:Azure subscription ID`,
       description: $localize`:@@featureBillingSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID:Subscription the servers are created in.`,
     },
+    DATAFOREST_API_TOKEN: {
+      title: $localize`:@@featureBillingSettings-title-DATAFOREST_API_TOKEN:dataforest API token`,
+      description: $localize`:@@featureBillingSettings-description-DATAFOREST_API_TOKEN:Default dataforest token for server provisioning.`,
+    },
+    DATAFOREST_PROJECT_ID: {
+      title: $localize`:@@featureBillingSettings-title-DATAFOREST_PROJECT_ID:dataforest project ID`,
+      description: $localize`:@@featureBillingSettings-description-DATAFOREST_PROJECT_ID:Project of the dataforest team the servers are created in.`,
+    },
     BILLING_DEFAULT_DNS_PROVIDER: {
       title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_DNS_PROVIDER:Default DNS provider`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_DNS_PROVIDER:Provider of new zones and own domains of customers (e.g. cloudflare).`,

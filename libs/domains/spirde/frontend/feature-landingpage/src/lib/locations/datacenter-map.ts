@@ -20,6 +20,7 @@ export const MAP_PROVIDERS: readonly MapProvider[] = [
   { id: 'linode', name: 'Akamai', color: '#0096d6' },
   { id: 'aws', name: 'AWS', color: '#ff9900' },
   { id: 'azure', name: 'Azure', color: '#0078d4' },
+  { id: 'dataforest', name: 'dataforest', color: '#02c382' },
 ];
 
 export interface MapPoint {

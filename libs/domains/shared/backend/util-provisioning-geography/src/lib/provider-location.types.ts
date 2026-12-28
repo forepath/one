@@ -9,4 +9,11 @@ export interface ProviderLocationDto {
   country?: string;
 }
 
-export type ProvisioningGeographyProviderId = 'hetzner' | 'digital-ocean' | 'vultr' | 'linode' | 'aws' | 'azure';
+export type ProvisioningGeographyProviderId =
+  | 'hetzner'
+  | 'digital-ocean'
+  | 'vultr'
+  | 'linode'
+  | 'aws'
+  | 'azure'
+  | 'dataforest';

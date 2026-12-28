@@ -414,7 +414,7 @@ Automated cloud server provisioning via cloud-init when service plans include in
 
 **Key Capabilities**:
 
-- Built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure
+- Built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest
 - Only providers with complete credentials are offered
 - Regional prices per provider, region and server type on plans with daily recalculation
 - Docker stack with PostgreSQL, backend API, and frontend console behind Nginx
@@ -427,7 +427,7 @@ Operating system image per provisioned server, resolved at order time.
 
 **Key Capabilities**:
 
-- Provider-neutral image ids (`ubuntu-26.04`) with live provider catalogs (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure; `getOsImages` for plugins)
+- Provider-neutral image ids (`ubuntu-26.04`) with live provider catalogs (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest; `getOsImages` for plugins)
 - Plan default image, optional customer choice from allowed images (`allowCustomerOsImageSelection`, `allowedOsImages`)
 - `compatibleOsImages` on scripts, addons and integrated stacks (ids, globs, version comparisons); incompatible orders are rejected
 - Image fixed after the order; config-change addons respect it; `service_plan.allowed_os_images_changed` webhook

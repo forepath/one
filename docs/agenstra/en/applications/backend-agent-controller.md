@@ -14,7 +14,7 @@ This application provides:
 
 - **HTTP REST API** Full CRUD operations for client management and proxied agent operations
 - **WebSocket Gateway** Real-time bidirectional event forwarding to remote agent-manager services
-- **Server Provisioning** Automated cloud server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) with Docker and agent-manager deployment
+- **Server Provisioning** Automated cloud server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) with Docker and agent-manager deployment
 - **Tickets and Automation** Workspace tickets, migration, and automation APIs with optional ticket board WebSocket namespace
 - **Usage Statistics** Aggregated chat, filter, and entity metrics for operators and admins
 - **Message filters and egress policy** Layered `message_filters` and `egress` (web traffic) policy in the agent configuration, resolved and synced to managers; egress events ingested for the audit page
@@ -455,6 +455,7 @@ See the application docs and environment configuration for complete environment 
 - `LINODE_API_TOKEN` - Akamai (Linode) API token
 - `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS access key
 - `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - Azure app registration and subscription
+- `DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID` - API token and project of the dataforest team
 - `ENCRYPTION_KEY` - Encryption key for sensitive data
 
 **Dynamic provider plugins (optional):** `DYNAMIC_PROVISIONING_PROVIDERS` - Extra provisioning packages (critical registry)

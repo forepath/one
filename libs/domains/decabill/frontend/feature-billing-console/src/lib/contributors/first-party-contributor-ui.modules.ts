@@ -6,6 +6,7 @@ import { awsContributorUi } from './aws.contributor-ui';
 import { azureContributorUi } from './azure.contributor-ui';
 import { containerManagerContributorUi } from './container-manager/container-manager.contributor-ui';
 import type { ContributorUiModule } from './contributor-ui.types';
+import { dataforestContributorUi } from './dataforest.contributor-ui';
 import { decabillBillingContributorUi } from './decabill-billing/decabill-billing.contributor-ui';
 import { digitalOceanContributorUi } from './digital-ocean.contributor-ui';
 import { dnsManagerContributorUi } from './dns-manager/dns-manager.contributor-ui';
@@ -24,6 +25,7 @@ export const FIRST_PARTY_CONTRIBUTOR_UI_MODULES: readonly ContributorUiModule[] 
   linodeContributorUi,
   awsContributorUi,
   azureContributorUi,
+  dataforestContributorUi,
   containerManagerContributorUi,
   dnsManagerContributorUi,
   antivirusContributorUi,

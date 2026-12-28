@@ -48,16 +48,16 @@ The step of a query is `max(60 s, window / 180)`.
 
 Provider results are cached for 60 seconds per server and range; a call times out after 20 seconds.
 
-| Chart                         | Hetzner            | DigitalOcean             | Vultr                             | Akamai (Linode)    | AWS, Azure         |
-| ----------------------------- | ------------------ | ------------------------ | --------------------------------- | ------------------ | ------------------ |
-| CPU                           | yes                | yes                      | no                                | yes                | yes                |
-| Network traffic               | inbound / outbound | inbound / outbound       | inbound / outbound (daily totals) | inbound / outbound | inbound / outbound |
-| Network packets               | inbound / outbound | no                       | no                                | no                 | no                 |
-| Disk throughput               | read / write       | read / write             | no                                | no                 | read / write       |
-| Disk operations               | read / write       | no                       | no                                | total              | no                 |
-| Memory (%)                    | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 |
-| Disk usage (% of `/`)         | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 |
-| Load average (1 / 5 / 15 min) | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 |
+| Chart                         | Hetzner            | DigitalOcean             | Vultr                             | Akamai (Linode)    | AWS, Azure         | dataforest         |
+| ----------------------------- | ------------------ | ------------------------ | --------------------------------- | ------------------ | ------------------ | ------------------ |
+| CPU                           | yes                | yes                      | no                                | yes                | yes                | yes                |
+| Network traffic               | inbound / outbound | inbound / outbound       | inbound / outbound (daily totals) | inbound / outbound | inbound / outbound | inbound / outbound |
+| Network packets               | inbound / outbound | no                       | no                                | no                 | no                 | no                 |
+| Disk throughput               | read / write       | read / write             | no                                | no                 | read / write       | read / write       |
+| Disk operations               | read / write       | no                       | no                                | total              | no                 | no                 |
+| Memory (%)                    | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 | yes                |
+| Disk usage (% of `/`)         | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 | no                 |
+| Load average (1 / 5 / 15 min) | no                 | yes (DigitalOcean agent) | no                                | no                 | no                 | no                 |
 
 Vultr only reports the transfer volume per day through its API. The charts of Akamai (Linode) reach back 24 hours.
 

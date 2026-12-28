@@ -23,7 +23,7 @@ This document describes the major runtime components in Decabill, their responsi
 - TypeORM entities and migrations (billing tables plus identity migrations bundled at startup)
 - BullMQ queue **`billing`** with coordinator and unit jobs (see job registry in the app)
 - Stripe checkout session creation and webhook endpoint processing
-- Provider integrations (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) for availability checks and provisioning
+- Provider integrations (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) for availability checks and provisioning
 - Invoice PDF generation (ZUGFeRD-style HTML template) and filesystem storage
 - Optional dynamic payment processor and billing UI metadata plugins
 
@@ -169,6 +169,7 @@ Built-in provisioning providers:
 - **Akamai (Linode)** (`LINODE_API_TOKEN`)
 - **AWS** (`AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY`)
 - **Azure** (`AZURE_PROVISIONING_*`)
+- **dataforest** (`DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID`)
 
 Used for availability checks, server creation and subscription item server info snapshots. Service host names are created through the DNS provider layer (`DnsProvider` / `DnsProviderFactory`, built-in Cloudflare, more via `DYNAMIC_DNS_PROVIDERS`) in the tenant's hostname zone; see **[DNS Manager](../features/dns-manager.md)**. Provisioned stacks may include Docker Compose bundles deployed via cloud-init. See **[Server Provisioning](../features/server-provisioning.md)**.
 

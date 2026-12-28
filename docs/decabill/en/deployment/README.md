@@ -98,7 +98,7 @@ graph TB
 
     subgraph "External"
         STRIPE[Stripe]
-        CLOUD[Cloud Providers<br/>Hetzner, DigitalOcean, Vultr,<br/>Linode, AWS, Azure]
+        CLOUD[Cloud Providers<br/>Hetzner, DigitalOcean, Vultr,<br/>Linode, AWS, Azure, dataforest]
     end
 
     BC -->|HTTP REST + WebSocket| BM

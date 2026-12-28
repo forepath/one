@@ -17,7 +17,7 @@ Enthält eine [Abonnement](./subscriptions.md)-Bestellung einen [Servicetyp](./s
 
 ## Unterstützte Provider
 
-Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure sind **Contributor-Nest-Module** unter `contributors/<provider>`. Jedes registriert in `onModuleInit` Provider-Metadaten und Laufzeit-Hooks (`provision`, Lebenszyklus, Katalog). Alle teilen sich `compatibilityGroup: host-cloud-init`, sodass ein Servicetyp sie als austauschbare Optionen anbieten kann (siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md)). Der Host-Code verteilt die Aufrufe über `ProvisioningDispatchService` und `ProviderCatalogDispatchService` (unbekannte Provider-IDs oder fehlende Hooks führen zu einem **sicheren Abbruch**).
+Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest sind **Contributor-Nest-Module** unter `contributors/<provider>`. Jedes registriert in `onModuleInit` Provider-Metadaten und Laufzeit-Hooks (`provision`, Lebenszyklus, Katalog). Alle teilen sich `compatibilityGroup: host-cloud-init`, sodass ein Servicetyp sie als austauschbare Optionen anbieten kann (siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md)). Der Host-Code verteilt die Aufrufe über `ProvisioningDispatchService` und `ProviderCatalogDispatchService` (unbekannte Provider-IDs oder fehlende Hooks führen zu einem **sicheren Abbruch**).
 
 Ein Provider ist nur mit einem vollständigen Satz Zugangsdaten nutzbar, siehe [Nutzbare Provider](./customer-provider-selection.md#nutzbare-provider).
 
@@ -65,7 +65,14 @@ Ein Provider ist nur mit einem vollständigen Satz Zugangsdaten nutzbar, siehe [
 - **Konfigurationsschlüssel:** `region`, `serverType` (beide erforderlich), optional `diskSizeGb`, `networkSecurityGroupId`
 - **Betriebssystem-Images:** Ubuntu 22.04, 24.04, 26.04, Debian 13
 
-#### Hinweise zu Vultr, Akamai (Linode), AWS und Azure
+#### dataforest
+
+- **Provider-ID:** `dataforest`
+- **Erfordert:** `DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID`
+- **Konfigurationsschlüssel:** `region`, `serverType` (beide erforderlich)
+- **Betriebssystem-Images:** die Linux-Images aus dem Katalog von dataforest, die SSH-Schlüssel und User-Data annehmen (dataforest nennt Ubuntu, Debian, AlmaLinux und Rocky Linux; die Versionen stammen aus dem Live-Katalog)
+
+#### Hinweise zu Vultr, Akamai (Linode), AWS, Azure und dataforest
 
 Berechtigungen und Kontingente:
 
@@ -73,16 +80,19 @@ Berechtigungen und Kontingente:
 - **Azure:** App-Registrierung mit Clientgeheimnis und der Rolle **Mitwirkender** (Contributor) auf dem Abonnement. Registrieren Sie im Abonnement die Ressourcenanbieter `Microsoft.Compute`, `Microsoft.Network` und `Microsoft.Insights`. Jeder Server erhält eine eigene Ressourcengruppe.
 - **Vultr:** API-Schlüssel. Geben Sie in der Zugriffskontrolle des Schlüssels die ausgehende IP-Adresse des Backends frei.
 - **Akamai (Linode):** Persönliches Zugriffstoken mit Lese- und Schreibzugriff auf Linodes.
+- **dataforest:** Persönliches Zugriffstoken des Teams, das das Team lesen sowie Server („Seeds“) anlegen, ändern und löschen darf, und die ID des Projekts, zu dem sie gehören (`GET /team` der dataforest-API listet sie auf). Das Team muss vollständig eingerichtet sein (Status `ready`). dataforest begrenzt die Anzahl der Server je Team und erhöht die Grenze auf Anfrage.
 
 Unterschiede zu Hetzner und zu DigitalOcean:
 
 - **Regionale Servertypen:** Typen und Preise werden je Region gelesen (`GET /service-types/providers/{id}/server-types?region=`).
-- **Preise:** Die Preise von AWS und Azure enthalten den Server, die Systemfestplatte und die öffentliche IPv4-Adresse, aber keinen Traffic. Vultr, Akamai (Linode) und AWS nennen Preise in USD, die zum EZB-Kurs umgerechnet werden; Azure-Preise werden in EUR gelesen.
+- **Preise:** Die Preise von AWS und Azure enthalten den Server, die Systemfestplatte und die öffentliche IPv4-Adresse, aber keinen Traffic. Vultr, Akamai (Linode) und AWS nennen Preise in USD, die zum EZB-Kurs umgerechnet werden; Azure-Preise werden in EUR gelesen. Die Preise von dataforest sind Nettopreise in EUR und enthalten die öffentliche IPv4-Adresse, die dataforest gesondert berechnet.
 - **Systemfestplatte (AWS, Azure):** `diskSizeGb` am Tarif, Standard 32 GB.
 - **Firewall:** Wie bei Hetzner ist eingehender Traffic beim Provider vollständig offen, und der Host verwaltet seine Firewall selbst über den [Network Manager](./network-manager.md). AWS und Azure benötigen eine Sicherheitsgruppe: Decabill legt je Server eine an, die allen eingehenden Traffic erlaubt, sofern der Tarif keine nennt (`securityGroupId` bzw. `networkSecurityGroupId` als vollständige Ressourcen-ID). `subnetId` wählt bei AWS ein Subnetz; ohne Angabe gilt die Standard-VPC. Subnetze und Gruppen gehören zu einer Region und einem Konto, setzen Sie sie daher nur in Tarifen mit fester Region.
-- **Größenänderung:** Vultr-Server lassen sich nur vergrößern.
+- **Größenänderung:** Server bei Vultr und dataforest lassen sich nur vergrößern.
+- **Stoppen:** Server bei dataforest werden zuerst heruntergefahren; der Strom wird nur abgeschaltet, wenn das System nicht innerhalb von 45 Sekunden herunterfährt.
+- **Verlorene Antworten:** Eine Bestellung bei dataforest wird mit demselben Idempotenzschlüssel wiederholt, sodass eine Zeitüberschreitung nie zu einem zweiten Server führt.
 
-> Vultr, Akamai (Linode), AWS und Azure wurden gegen einen Simulator ihrer dokumentierten APIs getestet, nicht gegen echte Konten. Führen Sie eine Testbestellung im eigenen Konto durch, bevor Sie sie anbieten.
+> Vultr, Akamai (Linode), AWS, Azure und dataforest wurden gegen einen Simulator ihrer dokumentierten APIs getestet, nicht gegen echte Konten. Führen Sie eine Testbestellung im eigenen Konto durch, bevor Sie sie anbieten.
 
 Weitere Cloud-Backends lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) hinzufügen (`DYNAMIC_BILLING_PROVIDER_METADATA` für reine Admin-Metadaten oder `DYNAMIC_BILLING_PROVIDER_MODULES` mit vollständigen `provision`-Hooks und optionalem `nestModule`).
 
@@ -139,7 +149,7 @@ Beide Schritte sind optional und lassen die Bereitstellung nie fehlschlagen. Bei
 
 **SSH-Zugang:** Jedes bereitgestellte Element erhält ein neu generiertes ed25519-Schlüsselpaar. Der private Schlüssel wird verschlüsselt am Element gespeichert, und der Kunde kann ihn einmalig anzeigen. Der öffentliche Schlüssel gelangt auf diesen Wegen auf den Server:
 
-- **Beim Anlegen über die Provider-API (Hetzner, DigitalOcean, Akamai (Linode)):** Akamai (Linode) nimmt den Schlüssel direkt entgegen. Bei Hetzner oder DigitalOcean wird er als temporäre SSH-Key-Ressource registriert und beim Anlegen des Servers übergeben. Direkt danach wird er gelöscht, auch wenn das Anlegen fehlschlägt. Der Server behält den Schlüssel, und im Konto sammeln sich keine Schlüssel an. Mit einem SSH-Schlüssel vergibt der Provider kein Root-Passwort. Lässt sich der Schlüssel nicht registrieren, wird die Bereitstellung nur mit User-Data fortgesetzt und eine Warnung protokolliert.
+- **Beim Anlegen über die Provider-API (Hetzner, DigitalOcean, Akamai (Linode), dataforest):** Akamai (Linode) und dataforest nehmen den Schlüssel direkt entgegen. Bei Hetzner oder DigitalOcean wird er als temporäre SSH-Key-Ressource registriert und beim Anlegen des Servers übergeben. Direkt danach wird er gelöscht, auch wenn das Anlegen fehlschlägt. Der Server behält den Schlüssel, und im Konto sammeln sich keine Schlüssel an. Mit einem SSH-Schlüssel vergibt der Provider kein Root-Passwort. Lässt sich der Schlüssel nicht registrieren, wird die Bereitstellung nur mit User-Data fortgesetzt und eine Warnung protokolliert.
 - **Als zusätzlicher cloud-config-Teil der User-Data (Vultr, AWS, Azure):** Er richtet den Schlüssel für root ein, bevor das Skript läuft.
 - **In den User-Data:** Jedes generierte Skript schreibt den Schlüssel in die `authorized_keys` von root und installiert das sshd-Drop-in `00-decabill-hardening.conf` (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`). Vor dem Neustart von sshd prüft es die Konfiguration mit `sshd -t`. Das Drop-in wird vor Drop-ins des Images wie `50-cloud-init.conf` einsortiert, daher gelten seine Werte. Eigene Vorlagen im Modus `user-data-template` sind das eigene Skript des Admins; für sie gilt nur der Schlüssel aus der Provider-API oder dem zusätzlichen Teil.
 
@@ -169,8 +179,14 @@ Das vollständige Skript bleibt wie bisher in den User-Data des Anbieters, wenn 
 | Akamai (Linode) | 65535 Byte, base64-kodiert                           |
 | AWS             | 16 KiB                                               |
 | Azure           | 65535 Byte, base64-kodiert                           |
+| dataforest      | 32 KiB                                               |
 
-User-Data über der Grenze werden komprimiert (gzip) übermittelt; cloud-init entpackt sie auf dem Server. Nur wenn sie auch dann zu groß sind, wird die Bestellung abgelehnt, bevor ein Server entsteht. Bei Abruf gelten diese Grenzen nur für das Startskript (etwa 1,5 KiB).
+User-Data über der Grenze werden in der ersten dieser Formen übermittelt, die hineinpasst:
+
+1. Komprimiert (gzip); cloud-init entpackt sie auf dem Server. dataforest unterstützt diese Form nicht.
+2. Als selbstentpackendes Skript: ein kleines Shell-Skript, das das ursprüngliche Skript komprimiert enthält, es nach `/run` entpackt, ausführt und wieder entfernt. Das geht nur mit Skripten, nicht mit `#cloud-config`-Templates.
+
+Nur wenn sie auch dann zu groß sind, wird die Bestellung abgelehnt, bevor ein Server entsteht. Bei Abruf gelten diese Grenzen nur für das Startskript (etwa 1,5 KiB).
 
 Früher bereitgestellte Hosts erhalten neue Isolations-Runtimes mit dem nächsten geplanten Update (siehe [Update-Scheduler für Abonnementpositionen](#update-scheduler-für-abonnementpositionen)). Siehe [Agenstra-Container-Isolationsstufen](../../../agenstra/en/features/container-isolation.md).
 

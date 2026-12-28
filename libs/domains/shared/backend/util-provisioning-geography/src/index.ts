@@ -6,6 +6,7 @@ export {
   LINODE_REGION_FALLBACK_LABELS,
   AWS_REGION_FALLBACK_LABELS,
   AZURE_REGION_FALLBACK_LABELS,
+  DATAFOREST_REGION_FALLBACK_LABELS,
   getProviderLocationFallbackLabels,
 } from './lib/provider-location-fallbacks';
 export { fetchDigitalOceanRegions, fetchHetznerLocations } from './lib/provider-location-fetch';

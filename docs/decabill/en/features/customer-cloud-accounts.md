@@ -47,7 +47,7 @@ Plan responses carry `customerCloudCustomerPrice` (the price in the customer's c
 | `GET /customer-cloud-accounts/choices`        | `cloud_accounts:read`  | Valid, active accounts for an order (`serviceTypeId`, names only)     |
 | `/admin/billing/customer-cloud-accounts(...)` | `cloud_accounts:admin` | Admins and managers: list per customer, verify, deactivate, choices   |
 
-- **Fields per provider**: Hetzner, DigitalOcean, Vultr and Akamai (Linode) need one token or key; AWS needs an access key ID and secret; Azure needs tenant, client and subscription ID and a client secret. Required permissions: see [Server provisioning](./server-provisioning.md#supported-providers).
+- **Fields per provider**: Hetzner, DigitalOcean, Vultr and Akamai (Linode) need one token or key; AWS needs an access key ID and secret; Azure needs tenant, client and subscription ID and a client secret; dataforest needs an API token and a project ID. Required permissions: see [Server provisioning](./server-provisioning.md#supported-providers).
 - **Credentials are write-only**: stored encrypted (AES-256-GCM), never returned; responses only say which fields are configured (`credentialsConfigured`). Admins never see or change them.
 - **Verification** on create, on rotation and on demand: the credentials must be accepted and allowed to create servers. Rejected, read-only or incomplete credentials are refused (400 with `code`); an unreachable provider stores the account as `unverified`. Only `valid` and active accounts can be chosen for orders.
 - **Rotation** keeps running services working: the new credentials must see every running server of the account (same project), otherwise the change is refused (`project_mismatch`).

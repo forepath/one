@@ -341,8 +341,11 @@ export class HetznerProvider implements ProvisioningProvider {
     // Check size limit: Hetzner Cloud rejects user_data longer than 32KiB ("Length must be between 0 and
     // 32768"). The limit applies to the submitted (base64-encoded) string, not to the raw script.
     const MAX_USER_DATA_SIZE = 32 * 1024; // 32KiB
-    // Larger scripts go out compressed, as a plain text cloud-init message.
-    const userData = encoded.length > MAX_USER_DATA_SIZE ? compactUserData(script, 0) : encoded;
+    // Larger scripts go out compressed, as a plain text cloud-init message or else as a self-extracting script.
+    const userData =
+      encoded.length > MAX_USER_DATA_SIZE
+        ? compactUserData(script, MAX_USER_DATA_SIZE, ['message', 'self-extracting'])
+        : encoded;
 
     if (userData.length > MAX_USER_DATA_SIZE) {
       const sizeKB = (userData.length / 1024).toFixed(2);

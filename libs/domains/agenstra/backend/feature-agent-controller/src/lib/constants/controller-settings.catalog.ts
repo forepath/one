@@ -132,6 +132,8 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('provisioning', 'AZURE_PROVISIONING_CLIENT_ID', 'string', { maxLength: 64 }),
   g('provisioning', 'AZURE_PROVISIONING_CLIENT_SECRET', 'secret'),
   g('provisioning', 'AZURE_PROVISIONING_SUBSCRIPTION_ID', 'string', { maxLength: 64 }),
+  g('provisioning', 'DATAFOREST_API_TOKEN', 'secret'),
+  g('provisioning', 'DATAFOREST_PROJECT_ID', 'string', { maxLength: 64 }),
 
   // Background jobs
   g('background_jobs', 'EGRESS_EVENTS_INGEST_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),

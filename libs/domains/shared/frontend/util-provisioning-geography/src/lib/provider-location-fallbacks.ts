@@ -171,6 +171,11 @@ export const AZURE_REGION_FALLBACK_LABELS: Record<string, string> = {
   westus3: 'West US 3',
 };
 
+/** Static dataforest region labels. */
+export const DATAFOREST_REGION_FALLBACK_LABELS: Record<string, string> = {
+  fra01: 'Frankfurt 1',
+};
+
 export function getProviderLocationFallbackLabels(providerId: string): Record<string, string> {
   if (providerId === 'hetzner') {
     return HETZNER_LOCATION_FALLBACK_LABELS;
@@ -189,6 +194,8 @@ export function getProviderLocationFallbackLabels(providerId: string): Record<st
       return AWS_REGION_FALLBACK_LABELS;
     case 'azure':
       return AZURE_REGION_FALLBACK_LABELS;
+    case 'dataforest':
+      return DATAFOREST_REGION_FALLBACK_LABELS;
     default:
       return {};
   }

@@ -107,7 +107,7 @@ The link MTU is the network MTU or the transport default (WireGuard `1420`, GRE 
 
 The transport is set per network and can be overridden per link (`transport`, `null` returns to the network default). GRE, gretap and VXLAN are allowed on every underlay, also across the internet, but they carry the traffic **unencrypted**: links show an **Unencrypted** warning in the console and carry `unencrypted: true` in the API.
 
-Servers on Vultr, Akamai (Linode), AWS and Azure are always connected over their public addresses: their private networks usually belong to one server, account or region only, even when the address ranges look the same. On AWS and Azure the public address is translated by the provider, so tunnels start from the private address of the server. Use WireGuard for Azure servers: Azure does not pass GRE between virtual machines over the internet.
+Servers on Vultr, Akamai (Linode), AWS, Azure and dataforest are always connected over their public addresses: their private networks usually belong to one server, account or region only, even when the address ranges look the same. On AWS and Azure the public address is translated by the provider, so tunnels start from the private address of the server. Use WireGuard for Azure servers: Azure does not pass GRE between virtual machines over the internet.
 
 ### Private underlay
 

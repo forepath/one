@@ -86,17 +86,104 @@ function compressToMessage(userData: string): string {
   ].join('\n');
 }
 
+function shellSingleQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
 /**
- * User data for providers that take plain text (Hetzner, DigitalOcean): unchanged while it fits `maxBytes`, otherwise as
- * a cloud-init message with a compressed part, which cloud-init unpacks on every datasource. The caller still checks the
- * limit on the result.
+ * The script as a small shell script that carries it compressed, unpacks it and runs it with the interpreter of its
+ * first line. Needs nothing but script support in the provider's user data; `undefined` for anything but a script. The
+ * unpacked file lives in `/run` (memory, readable by root only) and its exit code is passed on.
  */
-export function compactUserData(userData: string, maxBytes: number): string {
-  if (Buffer.byteLength(userData, 'utf8') <= maxBytes || /^(content-type|mime-version):/i.test(userData)) {
+export function toSelfExtractingScript(script: string, sshPublicKey?: string): string | undefined {
+  if (!script.startsWith('#!')) {
+    return undefined;
+  }
+
+  const key = sshPublicKey?.trim();
+  const lines = ['#!/bin/bash', '# Compressed user data: unpacks the script below and runs it.', 'set -u -o pipefail'];
+
+  if (key) {
+    const quoted = shellSingleQuote(requirePattern(key, SSH_PUBLIC_KEY, 'SSH public key'));
+
+    lines.push(
+      'mkdir -p -m 700 /root/.ssh',
+      `grep -qxF -- ${quoted} /root/.ssh/authorized_keys 2>/dev/null || printf '%s\\n' ${quoted} >> /root/.ssh/authorized_keys`,
+      'chmod 600 /root/.ssh/authorized_keys',
+      'if command -v restorecon >/dev/null 2>&1; then restorecon -R /root/.ssh || true; fi',
+    );
+  }
+
+  lines.push(
+    // mktemp creates the file for root only; the script itself keeps the usual umask.
+    'user_data=$(mktemp /run/user-data.XXXXXXXX) || exit 1',
+    `if ! base64 -d <<'USER_DATA' | gzip -dc > "$user_data"; then`,
+    gzipSync(script, { level: 9 }).toString('base64'),
+    'USER_DATA',
+    '  rm -f "$user_data"',
+    '  echo "The user data could not be unpacked" >&2',
+    '  exit 1',
+    'fi',
+    // /run can be mounted noexec: the interpreter reads the file. Word splitting keeps its arguments.
+    'IFS= read -r interpreter < "$user_data"',
+    '${interpreter#\\#!} "$user_data"',
+    'status=$?',
+    'rm -f "$user_data"',
+    'exit $status',
+    '',
+  );
+
+  return lines.join('\n');
+}
+
+/**
+ * Ways to send user data, tried in this order until one fits the provider's limit: unchanged, as a cloud-init message
+ * with a compressed part, as a self-extracting script.
+ */
+export type UserDataFormat = 'plain' | 'message' | 'self-extracting';
+
+export const USER_DATA_FORMATS: readonly UserDataFormat[] = ['plain', 'message', 'self-extracting'];
+
+/**
+ * User data for providers that take plain text: the first format that fits `maxBytes`. Without one, the smallest is
+ * returned and the caller's check of the limit fails. Providers that only know scripts and `#cloud-config` leave out
+ * the message.
+ */
+export function compactUserData(
+  userData: string,
+  maxBytes: number,
+  formats: readonly UserDataFormat[] = USER_DATA_FORMATS,
+): string {
+  const sizeOf = (content: string) => Buffer.byteLength(content, 'utf8');
+
+  if (/^(content-type|mime-version):/i.test(userData)) {
     return userData;
   }
 
-  return compressToMessage(userData);
+  let smallest: string | undefined;
+
+  for (const format of USER_DATA_FORMATS.filter((entry) => formats.includes(entry))) {
+    const content =
+      format === 'plain'
+        ? userData
+        : format === 'message'
+          ? compressToMessage(userData)
+          : toSelfExtractingScript(userData);
+
+    if (content === undefined) {
+      continue;
+    }
+
+    if (sizeOf(content) <= maxBytes) {
+      return content;
+    }
+
+    if (smallest === undefined || sizeOf(content) < sizeOf(smallest)) {
+      smallest = content;
+    }
+  }
+
+  return smallest ?? userData;
 }
 
 export interface UserDataLimits {
@@ -125,6 +212,13 @@ export function encodeUserData(
 
   if (!fits(content)) {
     content = limits.binary ? gzipSync(content, { level: 9 }) : Buffer.from(compressToMessage(plain), 'utf8');
+
+    // Last resort: also a plain script for the provider, and it adds the root key itself.
+    if (!fits(content)) {
+      const script = Buffer.from(toSelfExtractingScript(userData, sshPublicKey) ?? '', 'utf8');
+
+      content = script.length > 0 && fits(script) ? script : content;
+    }
   }
 
   if (limits.raw !== undefined && content.length > limits.raw) {

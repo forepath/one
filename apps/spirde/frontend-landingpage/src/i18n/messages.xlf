@@ -1008,7 +1008,7 @@
         <source>What the providers publish</source>
         </trans-unit>
       <trans-unit id="featureSpirde-dc-proof-lead" datatype="html">
-        <source> All of them publish certificates for ISO/IEC 27001. The links lead to their own pages. </source>
+        <source> The providers or their data centers publish certificates for ISO/IEC 27001. The links lead to their own pages. </source>
         </trans-unit>
       <trans-unit id="featureSpirde-dc-proof-link" datatype="html">
         <source>View proof</source>
@@ -1111,6 +1111,9 @@
         </trans-unit>
       <trans-unit id="featureSpirde-dc-proof-azure" datatype="html">
         <source>ISO/IEC 27001 and SOC 2</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-dataforest" datatype="html">
+        <source>ISO/IEC 27001 for the data center maincubes FRA01</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-title" datatype="html">
         <source>What we take care of</source>
@@ -1260,7 +1263,7 @@
         <source>The cloud is a building</source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-dc-text" datatype="html">
-        <source> With locked racks, protected power and people who check it. All the providers you can choose from publish certificates for ISO/IEC 27001. </source>
+        <source> With locked racks, protected power and people who check it. The providers you can choose from, or their data centers, publish certificates for ISO/IEC 27001. </source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-dc-text-2" datatype="html">
         <source> We show you what the standards mean and where to find the proof. </source>
@@ -2070,7 +2073,7 @@
         <source>Pick the provider and the place that suit you. The platform manages all of them the same way and links your servers through encrypted private networks.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-locations-map-title" datatype="html">
-        <source> Six providers, one network </source>
+        <source> Seven providers, one network </source>
         </trans-unit>
       <trans-unit id="featureSpirde-locations-map-note" datatype="html">
         <source>Lines: possible Interconnect links between your servers, encrypted over the internet.</source>
@@ -2148,7 +2151,7 @@
         <source>Technology and data center locations</source>
         </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-description" datatype="html">
-        <source>Managed servers with six cloud providers around the world, connected through encrypted private networks. See every location on the map.</source>
+        <source>Managed servers with seven cloud providers around the world, connected through encrypted private networks. See every location on the map.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-keywords" datatype="html">
         <source>data center locations, multi cloud, encrypted private network, managed server Germany</source>
@@ -2433,7 +2436,7 @@
         <source>Your customers order online and manage their servers, invoices and contracts themselves.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-i-setup" datatype="html">
-        <source>Servers at six providers</source>
+        <source>Servers at seven providers</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-i-setup-text" datatype="html">
         <source>New servers are set up automatically, in your accounts or in the account of your customer.</source>

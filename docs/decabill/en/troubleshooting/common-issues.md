@@ -181,7 +181,7 @@ Common problems and their solutions in Decabill.
 **Solutions**:
 
 - Verify that the credentials of the provider are valid (customer cloud account, service type or **Administration → Settings → Providers**)
-- A provider or plan is missing in the order form: no complete credential set exists for it (AWS and Azure need several values), see [Usable providers](../features/customer-provider-selection.md#usable-providers)
+- A provider or plan is missing in the order form: no complete credential set exists for it (AWS, Azure and dataforest need several values), see [Usable providers](../features/customer-provider-selection.md#usable-providers)
 - AWS `AddressLimitExceeded`: the account has no Elastic IP address left in the region (default quota 5), raise **EC2-VPC Elastic IPs**
 - AWS `OptInRequired`: enable the region in the AWS account
 - Azure: register the resource providers `Microsoft.Compute` and `Microsoft.Network` in the subscription and check the vCPU quota of the region

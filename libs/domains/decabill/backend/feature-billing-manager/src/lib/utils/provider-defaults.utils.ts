@@ -16,6 +16,7 @@ export const BUILT_IN_PROVIDER_DEFAULTS = {
   linode: { region: 'eu-central', serverType: 'g6-nanode-1' },
   aws: { region: 'eu-central-1', serverType: 't3.micro' },
   azure: { region: 'germanywestcentral', serverType: 'Standard_B2ats_v2' },
+  dataforest: { region: 'fra01', serverType: 'entry-c1-m2-s20' },
 } as const satisfies Record<string, ProviderProvisioningDefaults>;
 
 const providerDefaults = new Map<string, ProviderProvisioningDefaults>(Object.entries(BUILT_IN_PROVIDER_DEFAULTS));

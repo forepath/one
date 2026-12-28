@@ -112,6 +112,7 @@ import { AwsContributorModule } from './contributors/aws/aws.contributor.module'
 import { AzureContributorModule } from './contributors/azure/azure.contributor.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
 import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
+import { DataforestContributorModule } from './contributors/dataforest/dataforest.contributor.module';
 import { DecabillBillingContributorModule } from './contributors/decabill-billing/decabill-billing.contributor.module';
 import { DigitalOceanContributorModule } from './contributors/digital-ocean/digital-ocean.contributor.module';
 import { DnsManagerContributorModule } from './contributors/dns-manager/dns-manager.contributor.module';
@@ -774,6 +775,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     LinodeContributorModule,
     AwsContributorModule,
     AzureContributorModule,
+    DataforestContributorModule,
     ContainerManagerContributorModule,
     DnsManagerContributorModule,
     AntivirusContributorModule,
