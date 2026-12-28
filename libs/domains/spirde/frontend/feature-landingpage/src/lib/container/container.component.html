@@ -201,6 +201,18 @@
               >Contact</a
             >
           </li>
+          @if (statusUrl) {
+            <li class="mb-2">
+              <a
+                [href]="statusUrl"
+                class="text-decoration-none footer-link small"
+                target="_blank"
+                rel="noopener noreferrer"
+                i18n="@@sharedFeatureLandingpageStatus-footerLink"
+                >Status</a
+              >
+            </li>
+          }
         </ul>
         <h6 class="fw-bold mb-3 mt-4" i18n="@@featureSpirde-footer-legal">Legal</h6>
         <ul class="list-unstyled mb-0">

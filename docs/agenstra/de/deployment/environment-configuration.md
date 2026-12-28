@@ -382,6 +382,8 @@ Die Angular-Apps **agenstra-frontend-agent-console**, **agenstra-frontend-landin
   - Beispiel: `CONFIG=https://config.example.com/agenstra/billing.json` (Billing-Konsole) oder `…/agenstra/landingpage.json` (Landingpage). Overlays der Agent Console gelten pro Bereitstellung (verschachtelter Abschnitt `console`; keine gemeinsame Datei unter `configs/`).
   - Für die Users-Authentifizierung nehmen Sie `authentication: { type: "users", disableSignup: true }` auf, um den Registrierungslink auszublenden und die Registrierung zu deaktivieren, wenn das Backend DISABLE_SIGNUP=true gesetzt hat
 
+Die Links zu Impressum, Nutzungsbedingungen, Datenschutzerklärung und Statusseite (Anmeldeseiten, unterer Rand der Konsolenseiten, Ende der Dokumentationsseiten) kommen aus `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installationen mit eigenen Rechtstexten setzen dort ihre URLs; ein leerer Text blendet einen Link aus. Der Statuslink steht auch in der Fußzeile der Landingpage.
+
 #### Härtung des Runtime-Config-Proxys (`/config`)
 
 Ist `CONFIG` gesetzt, ruft der Frontend-Server das entfernte JSON mit zusätzlichen Schutzmaßnahmen ab und validiert es (Abwehr von SSRF/DNS-Rebinding, Größenlimits, Caching-Richtlinie). Das Parsen der Hostnamen-Erlaubnisliste und die Erkennung privater/Loopback-Adressen (einschließlich **IPv6**- und **IPv4-mapped-IPv6**-Adressen) sind in **`@forepath/shared/shared/util-network-address`** implementiert und werden mit der Backend-Validierung der **Client-Workspace-Endpoints** (`CLIENT_ENDPOINT_*`) geteilt.

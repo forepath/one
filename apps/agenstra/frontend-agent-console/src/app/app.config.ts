@@ -44,7 +44,7 @@ import {
   provideFpcCollapsibleCardLabels,
   provideFpcListEditorLabels,
   provideFpcListToolbarLabels,
-  provideFpcTabGroupLabels,
+  provideFpcScrollChevronsLabels,
   provideFpcControlSize,
   provideFpcDensity,
   provideFpcOverlayPortal,
@@ -101,7 +101,10 @@ export const appConfig: ApplicationConfig = {
       nextColumns: $localize`:@@fpcDataTable-nextColumns:Next columns`,
     }),
     // List toolbar strip (search + filter drawer, 3.38 R12): localized once for every list.
-    provideFpcTabGroupLabels({ more: $localize`:@@fpcTabGroup-more:More` }),
+    provideFpcScrollChevronsLabels({
+      previous: $localize`:@@fpcScrollChevrons-previous:Scroll left`,
+      next: $localize`:@@fpcScrollChevrons-next:Scroll right`,
+    }),
     provideFpcCheckPickerLabels({
       searchPlaceholder: $localize`:@@fpcCheckPicker-searchPlaceholder:Search`,
       noMatches: $localize`:@@fpcCheckPicker-noMatches:No entries match your search`,
@@ -142,6 +145,7 @@ export const appConfig: ApplicationConfig = {
         termsUrl: env.cookieConsent.urls.terms,
         privacyPolicyUrl: env.cookieConsent.urls.privacyPolicy,
         legalDisclosureUrl: env.cookieConsent.urls.legalDisclosure,
+        statusUrl: env.cookieConsent.urls.status,
       }),
       deps: [ENVIRONMENT],
     },

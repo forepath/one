@@ -22,6 +22,9 @@ import { DocsPageComponent } from './docs-page.component';
 const environment = {
   application: { production: true, productName: 'Agenstra' },
   socialPreview: { urls: { image: '/assets/images/og-preview.png' } },
+  cookieConsent: {
+    urls: { terms: 'https://agenstra.com/legal/terms', privacyPolicy: 'https://agenstra.com/legal/privacy' },
+  },
   docs: { contentRoot: 'agenstra' },
 } as never;
 

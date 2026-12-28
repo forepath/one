@@ -49,8 +49,10 @@ export interface AuthenticationEnvironment {
 export interface CookieConsentUrls {
   privacyPolicy: string;
   terms: string;
-  /** Optional legal disclosure (imprint) page; linked under the public auth pages' card when set. */
+  /** Optional legal disclosure (imprint) page; linked under the public auth pages' card, in the console sidebar and in the docs when set. */
   legalDisclosure?: string;
+  /** Optional status page; linked next to the legal pages (auth pages, console sidebar, docs) when set. */
+  status?: string;
 }
 
 export interface CookieConsentConfig {

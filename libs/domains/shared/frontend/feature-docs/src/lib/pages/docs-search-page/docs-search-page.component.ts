@@ -25,6 +25,7 @@ import { ENVIRONMENT, type EnvironmentWithDocs } from '@forepath/shared/frontend
 import { addPageMetaTags, buildPageMetaTags, formatProductMetaTitle } from '@forepath/shared/frontend/util-meta';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
+import { DocsLegalLinksComponent } from '../../components';
 import { DocsLocaleService, DocsSearchService, SearchResult } from '../../services';
 import { getDocsSearchMetaDescription } from '../../utils/docs-seo-metadata';
 
@@ -33,6 +34,7 @@ import { getDocsSearchMetaDescription } from '../../utils/docs-seo-metadata';
   imports: [
     CommonModule,
     RouterModule,
+    DocsLegalLinksComponent,
     FpcSearchFieldComponent,
     FpcSpinnerComponent,
     FpcEmptyStateComponent,

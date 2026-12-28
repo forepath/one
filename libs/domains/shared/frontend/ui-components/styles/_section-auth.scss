@@ -80,6 +80,12 @@ fpc-section-row:has(> .section__column--form) {
 
   > .section__column--form > identity-auth-legal-links {
     margin-bottom: auto;
+
+    // Never wider than the card: the same gutter on phones, the links wrap inside it.
+    @media (max-width: 767.98px) {
+      max-width: calc(100% - 2rem);
+      margin-inline: auto;
+    }
   }
 
   // The card's header (`.fpc-auth-card__header`: the title, then the page's icon in the brand colour):

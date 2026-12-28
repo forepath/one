@@ -10,6 +10,26 @@
         <source>Breadcrumb</source>
         <target>Brotkrümelnavigation</target>
       </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-label" datatype="html">
+        <source>Legal and status</source>
+        <target>Rechtliches und Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-disclosure" datatype="html">
+        <source>Legal Disclosure</source>
+        <target>Impressum</target>
+      </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-terms" datatype="html">
+        <source>Terms of Service</source>
+        <target>Nutzungsbedingungen</target>
+      </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-privacy" datatype="html">
+        <source>Privacy Policy</source>
+        <target>Datenschutzerklärung</target>
+      </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-status" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
       <trans-unit id="featureDocsLayout-documentation" datatype="html">
         <source>Documentation</source>
         <target>Dokumentation</target>

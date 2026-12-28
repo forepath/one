@@ -16,7 +16,7 @@ import {
   FPC_DATA_TABLE_DEFAULT_LABELS,
   FPC_LIST_TOOLBAR_LABELS,
   FPC_OVERLAY_PORTAL,
-  FPC_TAB_GROUP_LABELS,
+  FPC_SCROLL_CHEVRONS_LABELS,
 } from '@forepath/shared/frontend/ui-components';
 import { Store } from '@ngrx/store';
 import { StoreDevtools } from '@ngrx/store-devtools';
@@ -70,6 +70,7 @@ describe('appConfig (agent console)', () => {
         termsUrl: testEnvironment.cookieConsent.urls.terms,
         privacyPolicyUrl: testEnvironment.cookieConsent.urls.privacyPolicy,
         legalDisclosureUrl: testEnvironment.cookieConsent.urls.legalDisclosure,
+        statusUrl: testEnvironment.cookieConsent.urls.status,
       });
     });
 
@@ -134,7 +135,7 @@ describe('appConfig (agent console)', () => {
         activeFilters: 'Active filters',
         removeFilter: 'Remove filter',
       });
-      expect(TestBed.inject(FPC_TAB_GROUP_LABELS)).toEqual(expect.objectContaining({ more: 'More' }));
+      expect(TestBed.inject(FPC_SCROLL_CHEVRONS_LABELS)).toEqual({ previous: 'Scroll left', next: 'Scroll right' });
     });
   });
 

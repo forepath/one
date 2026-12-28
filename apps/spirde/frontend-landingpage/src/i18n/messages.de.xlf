@@ -1238,6 +1238,10 @@
         <source>Contact</source>
         <target state="translated">Kontakt</target>
       </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageStatus-footerLink" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
       <trans-unit id="featureSpirde-footer-legal" datatype="html">
         <source>Legal</source>
         <target state="translated">Rechtliches</target>

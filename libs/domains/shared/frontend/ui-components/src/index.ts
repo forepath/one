@@ -196,6 +196,12 @@ export { FpcFilterChipsComponent, fpcFilterChipText } from './lib/filter-chips/f
 export type { FpcFilterChip } from './lib/filter-chips/filter-chips.component';
 export { FpcStepperComponent, fpcStepReachable } from './lib/stepper/stepper.component';
 export type { FpcStep } from './lib/stepper/stepper.component';
+export {
+  FPC_SCROLL_CHEVRONS_LABELS,
+  FpcScrollChevronsComponent,
+  provideFpcScrollChevronsLabels,
+} from './lib/scroll-chevrons/scroll-chevrons.component';
+export type { FpcScrollChevronsLabels } from './lib/scroll-chevrons/scroll-chevrons.component';
 export { FpcStepStripDirective } from './lib/step-strip/step-strip.directive';
 export {
   FPC_STEP_STRIP_LABELS,
@@ -314,13 +320,7 @@ export {
   type FpcSidebarNavLink,
 } from './lib/sidebar-popover/sidebar-nav-groups';
 export { FpcTabComponent } from './lib/tab/tab.component';
-export {
-  FPC_TAB_GROUP_LABELS,
-  FpcTabGroupComponent,
-  fpcSplitTabOverflow,
-  provideFpcTabGroupLabels,
-} from './lib/tab-group/tab-group.component';
-export type { FpcTabGroupLabels, FpcTabOverflowItem } from './lib/tab-group/tab-group.component';
+export { FpcTabGroupComponent } from './lib/tab-group/tab-group.component';
 export { FpcThemeSwitcherComponent } from './lib/theme-switcher/theme-switcher.component';
 export type { FpcThemeSwitcherVariant } from './lib/theme-switcher/theme-switcher.component';
 export { FpcCommandPaletteComponent } from './lib/command-palette/command-palette.component';

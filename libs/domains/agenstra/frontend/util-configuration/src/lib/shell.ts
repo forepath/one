@@ -20,6 +20,7 @@ export function createAgenstraShell(options: { production: boolean; socialPrevie
         privacyPolicy: 'https://agenstra.com/legal/privacy',
         terms: 'https://agenstra.com/legal/terms',
         legalDisclosure: 'https://agenstra.com/legal/disclosure',
+        status: 'https://status.forepath.io',
       },
     },
     socialPreview: {

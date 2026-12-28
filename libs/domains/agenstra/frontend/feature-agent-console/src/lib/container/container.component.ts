@@ -21,6 +21,7 @@ import {
 import { LocaleService } from '@forepath/agenstra/frontend/util-configuration';
 import {
   IDENTITY_AUTH_ENVIRONMENT,
+  IdentityLegalBarComponent,
   IdentityLogoutConfirmModalComponent,
   usesStaticCredential,
 } from '@forepath/identity/frontend';
@@ -80,6 +81,7 @@ interface AdminNavItem {
   imports: [
     CommonModule,
     RouterModule,
+    IdentityLegalBarComponent,
     IdentityLogoutConfirmModalComponent,
     FpcButtonComponent,
     FpcTopBarComponent,

@@ -167,11 +167,16 @@ $icon-column: calc(var(--fpc-sidebar-collapsed-width, calc(2rem + 40.5px)) - var
   }
 
   :where(.fpc-sidebar__toggle#{$rail-item}) {
-    min-height: 2.5rem;
+    min-height: var(--fpc-sidebar-toggle-height, 2.5rem);
     color: var(--bs-secondary-color);
 
     > i.bi {
       font-size: 0.875rem;
+    }
+
+    // Quieter than the page items: small text, as in the bar at the bottom of the content next to it.
+    > span.small {
+      font-size: 0.875em;
     }
   }
 

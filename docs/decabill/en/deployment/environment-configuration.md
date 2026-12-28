@@ -544,6 +544,8 @@ See **[Background Jobs](./background-jobs.md)** for queue roles and job names.
 | `CONFIG_JSON_MAX_KEYS`       | Max JSON keys (default `512`)                                                                                                              |
 | `CONFIG_CACHE_TTL_MS`        | In-process CONFIG success-cache TTL in ms (default `60000`; `0` disables). Also used when injecting warm config into console `index.html`. |
 
+The links to the legal disclosure, terms of service, privacy policy and status page (sign-in pages, bottom of the console pages, end of the docs pages) come from `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installations with their own legal pages set their URLs there; an empty string hides a link. The status link also appears in the landing page footer.
+
 ### Content Security Policy (Express)
 
 | Variable                | Description                                                                                                                                                                              |

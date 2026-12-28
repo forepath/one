@@ -80,6 +80,8 @@ export class SpirdeContainerComponent {
     ? `${this.environment.landing.urls.portal}/${this.locale}/withdrawal`
     : `${this.environment.landing.urls.portal}/withdrawal`;
 
+  readonly statusUrl = this.environment.cookieConsent.urls.status;
+
   readonly cloudNavItems = CLOUD_NAV_ITEMS;
   readonly compareNavItems = COMPARE_NAV_ITEMS;
   readonly footerCloudItems: readonly SpirdeNavItem[] = [

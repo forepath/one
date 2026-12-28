@@ -62,7 +62,7 @@ export const FallsBackToFirstEnabledTab: Story = {
   args: { activeId: null },
 };
 
-/** More tabs than fit: the rest go into the trailing "More ▾" item; picking one brings it into the bar. */
+/** More tabs than fit: the bar scrolls sideways, chevrons at its ends show where there is more. */
 export const Overflow: Story = {
   args: { activeId: 'summary', ariaLabel: 'Project' },
   render: (args) => ({

@@ -1,5 +1,10 @@
-@if (disclosureUrl || termsUrl || privacyPolicyUrl) {
-  <nav class="identity-auth-legal-links" i18n-aria-label="@@identityAuthLegalLinks-label" aria-label="Legal">
+@if (disclosureUrl || termsUrl || privacyPolicyUrl || statusUrl) {
+  <nav
+    class="identity-auth-legal-links"
+    [class.identity-auth-legal-links--single-line]="singleLine()"
+    i18n-aria-label="@@identityAuthLegalLinks-label"
+    aria-label="Legal"
+  >
     @if (disclosureUrl) {
       <a [href]="disclosureUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-disclosure"
         >Legal Disclosure</a
@@ -12,6 +17,9 @@
       <a [href]="privacyPolicyUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-privacy"
         >Privacy Policy</a
       >
+    }
+    @if (statusUrl) {
+      <a [href]="statusUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-status">Status</a>
     }
   </nav>
 }

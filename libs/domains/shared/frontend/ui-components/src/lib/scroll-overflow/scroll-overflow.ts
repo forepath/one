@@ -1,6 +1,6 @@
 /**
- * Sideways overflow of a scroll container, shared by the step strip chevrons (`fpcStepStrip`) and the data table's
- * head indicators (`fpc-data-table`): where the container sits between its ends and how far one chevron click pages.
+ * Sideways overflow of a scroll container, shared by the step strip chevrons (`fpcStepStrip`), the data table's
+ * head indicators (`fpc-data-table`) and the chevrons of one-line rows (`fpc-scroll-chevrons`: tab bars, legal bar): where the container sits between its ends and how far one chevron click pages.
  */
 
 /** Rounding slack when deciding whether a container overflows / sits at one of its ends. */
@@ -8,6 +8,9 @@ export const FPC_SCROLL_EDGE_PX = 1;
 
 /** Share of the visible width one page step scrolls (the neighbouring content stays partly in view). */
 export const FPC_SCROLL_PAGE_SHARE = 0.75;
+
+/** Width of one `fpc-scroll-chevrons` chevron, covered at the row's ends (also `.fpc-scroll-row`'s scroll padding). */
+export const FPC_SCROLL_CHEVRON_PX = 32;
 
 export interface FpcScrollEdges {
   /** The content is wider than the container: it scrolls sideways. */
@@ -80,6 +83,31 @@ export function fpcScrollColumnTarget(
 
           return previous ? previous.left - lead : 0;
         })();
+
+  return Math.max(0, Math.min(max, target));
+}
+
+/** Where `item` sits in the scrolled content of `element`. */
+export function fpcScrollItemExtent(element: HTMLElement, item: HTMLElement): FpcScrollColumn {
+  const origin = element.getBoundingClientRect().left + element.clientLeft - element.scrollLeft;
+  const box = item.getBoundingClientRect();
+
+  return { left: box.left - origin, right: box.right - origin };
+}
+
+/**
+ * The `scrollLeft` that shows an item fully, `inset` px clear of the edges (the chevrons there); unchanged when it
+ * already is. An item wider than that room starts at the left edge.
+ */
+export function fpcScrollRevealTarget(
+  element: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'clientWidth'>,
+  item: FpcScrollColumn,
+  inset: number,
+): number {
+  const max = Math.max(0, element.scrollWidth - element.clientWidth);
+  const toStart = item.left - inset;
+  const toEnd = item.right - element.clientWidth + inset;
+  const target = element.scrollLeft > toStart || toEnd > toStart ? toStart : Math.max(element.scrollLeft, toEnd);
 
   return Math.max(0, Math.min(max, target));
 }

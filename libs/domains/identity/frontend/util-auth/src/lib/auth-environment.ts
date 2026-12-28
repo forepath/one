@@ -131,6 +131,11 @@ export interface IdentityAuthEnvironment {
    * Linked under the public auth pages' card, with the terms and privacy policy, when set.
    */
   legalDisclosureUrl?: string;
+  /**
+   * Optional: Status page URL (e.g. {@code environment.cookieConsent.urls.status}).
+   * Linked next to the legal pages when set.
+   */
+  statusUrl?: string;
 }
 
 /**
