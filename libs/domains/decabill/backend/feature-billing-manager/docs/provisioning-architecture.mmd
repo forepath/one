@@ -3,7 +3,7 @@ flowchart LR
     API --> Availability[AvailabilityService]
     Availability --> HetznerAPI[HetznerAPI]
     Availability --> DigitalOceanAPI[DigitalOceanAPI]
-    Availability --> CloudAPI["Vultr, Linode, AWS and Azure APIs"]
+    Availability --> CloudAPI["Vultr, Linode, AWS, Azure and dataforest APIs"]
 
     API --> OsImages[OsImageSelectionService]
     OsImages --> Catalog[ProviderCatalogDispatchService getOsImages]

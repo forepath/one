@@ -58,7 +58,7 @@ Sendungen (`/shipments`, `orders:read`; Administration `/admin/billing/shipments
 
 Nachbestellungen in der Administration (`/admin/billing/backorders`, `subscriptions:admin` + `orders:admin`; erneuter Versuch für Artikel per `POST /admin/billing/article-orders/{id}/retry`, `orders:admin`): offene Tarif-Nachbestellungen und zurückgestellte Artikelbestellungen aller Kunden. Siehe [Nachbestellungen](../features/backorders.md#admin-api).
 
-Anbieterpreise (`GET /service-plan-prices/{planId}`, `GET /service-plan-prices/changes?planId=`, Scope `catalog:admin`, Administratoren und Manager): gespeicherte Preise je Provider, Region und Servertyp sowie ein Probelauf der nächsten Neuberechnung. Siehe [Automatische Preisneuberechnung](../features/automatic-price-recalculation.md#preise-prüfen). Servertypen und Betriebssystem-Images nehmen optional `region` entgegen (`GET /service-types/providers/{providerId}/server-types`, `/os-images`), nötig bei Vultr, Akamai (Linode), AWS und Azure.
+Anbieterpreise (`GET /service-plan-prices/{planId}`, `GET /service-plan-prices/changes?planId=`, Scope `catalog:admin`, Administratoren und Manager): gespeicherte Preise je Provider, Region und Servertyp sowie ein Probelauf der nächsten Neuberechnung. Siehe [Automatische Preisneuberechnung](../features/automatic-price-recalculation.md#preise-prüfen). Servertypen und Betriebssystem-Images nehmen optional `region` entgegen (`GET /service-types/providers/{providerId}/server-types`, `/os-images`), nötig bei Vultr, Akamai (Linode), AWS, Azure und dataforest.
 
 ### REST-API für Projekte
 

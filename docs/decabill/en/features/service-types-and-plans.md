@@ -31,7 +31,7 @@ A service type links a product name to one or more interchangeable provider ids 
 - Optional `configSchema` for admin UI and subscription validation
 - Dynamic metadata from `DYNAMIC_BILLING_PROVIDER_METADATA` plugins
 
-The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure register as **contributor Nest modules** at startup (metadata + provisioning hooks) with `compatibilityGroup: host-cloud-init`. Additional providers can be registered via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` or full `DYNAMIC_BILLING_PROVIDER_MODULES` with optional `nestModule`).
+The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest register as **contributor Nest modules** at startup (metadata + provisioning hooks) with `compatibilityGroup: host-cloud-init`. Additional providers can be registered via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` or full `DYNAMIC_BILLING_PROVIDER_MODULES` with optional `nestModule`).
 
 ### Config Schema
 
@@ -66,17 +66,17 @@ API behavior:
 - `GET /service-types/providers` includes `envDefaultFields` per provider (field metadata for the admin UI).
 - Write-only `providerDefaults` on create/update; responses expose `providerDefaultsConfigured` flags only (never raw secrets).
 - Overrides are stored encrypted at rest (AES-256-GCM via `ENCRYPTION_KEY`, same as other billing secrets).
-- Resolution: a complete stored set wins, otherwise the tenant settings and environment variables apply. Values of both levels are never mixed (relevant for AWS and Azure, which need several values). A provider without a complete set is not usable, see [Usable providers](./customer-provider-selection.md#usable-providers).
+- Resolution: a complete stored set wins, otherwise the tenant settings and environment variables apply. Values of both levels are never mixed (relevant for AWS, Azure and dataforest, which need several values). A provider without a complete set is not usable, see [Usable providers](./customer-provider-selection.md#usable-providers).
 
 `GET /service-types/providers/{providerId}/server-types?serviceTypeId={uuid}` uses that service type's credentials when validating server types against a custom token.
 
 ### Server Types
 
-`GET /service-types/providers/{providerId}/server-types` returns server types with id, name, specs (cores, memory, disk), `priceMonthly`, and `priceHourly`. Requires the credentials of the provider. Vultr, Akamai (Linode), AWS and Azure offer different types and prices per region: pass `region` (also on `os-images`).
+`GET /service-types/providers/{providerId}/server-types` returns server types with id, name, specs (cores, memory, disk), `priceMonthly`, and `priceHourly`. Requires the credentials of the provider. Vultr, Akamai (Linode), AWS, Azure and dataforest offer different types and prices per region: pass `region` (also on `os-images`).
 
 ### Provider catalog currency
 
-Each provider module declares the currency of its catalog prices (`catalogCurrency`; Hetzner and Azure `EUR`; DigitalOcean, Vultr, Akamai (Linode) and AWS `USD`; missing means EUR). Plans, subscriptions and every price derived from a catalog are EUR, so catalog prices in another currency are converted into EUR at **today's** exchange rate (latest ECB or manual rate of at most 14 days, see [Accounting](./accounting.md)) before anything uses them: plan base prices, customer prices per server type, orders, configuration changes, invoices of subscriptions without a stored base price and the [nightly recalculation](./automatic-price-recalculation.md). The server-type response then carries `currency: EUR`, and admins also see `providerCurrency`, `providerPriceMonthly` and `providerPriceHourly` (the original catalog prices).
+Each provider module declares the currency of its catalog prices (`catalogCurrency`; Hetzner, Azure and dataforest `EUR`; DigitalOcean, Vultr, Akamai (Linode) and AWS `USD`; missing means EUR). Plans, subscriptions and every price derived from a catalog are EUR, so catalog prices in another currency are converted into EUR at **today's** exchange rate (latest ECB or manual rate of at most 14 days, see [Accounting](./accounting.md)) before anything uses them: plan base prices, customer prices per server type, orders, configuration changes, invoices of subscriptions without a stored base price and the [nightly recalculation](./automatic-price-recalculation.md). The server-type response then carries `currency: EUR`, and admins also see `providerCurrency`, `providerPriceMonthly` and `providerPriceHourly` (the original catalog prices).
 
 Without a rate a foreign catalog price is never used as EUR:
 
@@ -271,7 +271,7 @@ flowchart LR
     API --> Registry[ProviderRegistryService]
     Registry --> Hetzner[Hetzner API]
     Registry --> DO[DigitalOcean API]
-    Registry --> Clouds["Vultr, Linode, AWS and Azure APIs"]
+    Registry --> Clouds["Vultr, Linode, AWS, Azure and dataforest APIs"]
     Registry --> Plugins[Dynamic Metadata Plugins]
     API --> DB[(PostgreSQL)]
     DB --> ST[Service Types]

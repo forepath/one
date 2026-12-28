@@ -74,7 +74,7 @@ Create and manage AI agents with full lifecycle support. Agents run in Docker co
 
 ### [Server Provisioning](./server-provisioning.md)
 
-Automated cloud server provisioning with Docker and agent-manager deployment. Supports Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure.
+Automated cloud server provisioning with Docker and agent-manager deployment. Supports Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest.
 
 **Key Capabilities**:
 

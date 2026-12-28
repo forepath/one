@@ -23,6 +23,10 @@ describe('provider location utils', () => {
     it('should resolve DigitalOcean region from static map', () => {
       expect(resolveProviderLocationLabel('digital-ocean', 'fra1')).toBe('Frankfurt 1');
     });
+
+    it('should resolve the dataforest region from the static map', () => {
+      expect(resolveProviderLocationLabel('dataforest', 'fra01')).toBe('Frankfurt 1');
+    });
   });
 
   describe('buildProviderLocationCatalog', () => {

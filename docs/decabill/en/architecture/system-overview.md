@@ -19,7 +19,7 @@ graph TB
         PG[(PostgreSQL)]
         RD[(Valkey / BullMQ)]
         ST[Stripe]
-        CP[Cloud Providers<br/>Hetzner, DigitalOcean, Vultr,<br/>Linode, AWS, Azure]
+        CP[Cloud Providers<br/>Hetzner, DigitalOcean, Vultr,<br/>Linode, AWS, Azure, dataforest]
     end
 
     FE -->|HTTP REST /api| BM

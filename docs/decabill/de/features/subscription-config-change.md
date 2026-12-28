@@ -29,7 +29,7 @@ Bereitstellungs-Provider deklarieren zwei Flags, die im Zweifel sperren (fail cl
 | `supportsServerTypeUpgrade`   | Direkte Größenänderung auf einen teureren Typ    |
 | `supportsServerTypeDowngrade` | Direkte Größenänderung auf einen günstigeren Typ |
 
-Alle eingebauten Provider setzen beide auf `true`, außer Vultr, dessen Server sich nur vergrößern lassen. Angeboten werden die Servertypen der Region des Services (`region` in der Antwort zur Berechtigung). Dynamische Plugins müssen sich ausdrücklich dafür entscheiden. Servertyp-Wechsel zum gleichen Preis („lateral“) werden **abgelehnt**, da es keine Regel für laterale Wechsel gibt.
+Alle eingebauten Provider setzen beide auf `true`, außer Vultr und dataforest, deren Server sich nur vergrößern lassen. Angeboten werden die Servertypen der Region des Services (`region` in der Antwort zur Berechtigung). Dynamische Plugins müssen sich ausdrücklich dafür entscheiden. Servertyp-Wechsel zum gleichen Preis („lateral“) werden **abgelehnt**, da es keine Regel für laterale Wechsel gibt.
 
 Servertyp-Wechsel nutzen die Resize-APIs des Providers (die VM wird nie neu erstellt oder gelöscht). Ein Standort wird auf diesem Weg nie akzeptiert.
 
@@ -144,7 +144,7 @@ Betreiber, die eine echte Bereinigung auf dem Zielsystem benötigen, müssen ein
 
 ### Dynamische Provider und Resize-Flags
 
-Die eingebauten Provider setzen beide Resize-Flags (Vultr nur das für Upgrades). Die Metadaten **dynamischer** Billing-Provider müssen `supportsServerTypeUpgrade` und/oder `supportsServerTypeDowngrade` explizit setzen, wenn eine direkte Größenänderung unterstützt wird. Fehlende Flags gelten als `false` (fail closed). Ohne sie können Kunden bei diesem Provider den Servertyp nicht ändern, selbst wenn `changeServerType` im Code existiert. Siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md).
+Die eingebauten Provider setzen beide Resize-Flags (Vultr und dataforest nur das für Upgrades). Die Metadaten **dynamischer** Billing-Provider müssen `supportsServerTypeUpgrade` und/oder `supportsServerTypeDowngrade` explizit setzen, wenn eine direkte Größenänderung unterstützt wird. Fehlende Flags gelten als `false` (fail closed). Ohne sie können Kunden bei diesem Provider den Servertyp nicht ändern, selbst wenn `changeServerType` im Code existiert. Siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md).
 
 ### Was Betreiber nach einem Fehlschlag erwarten sollten
 

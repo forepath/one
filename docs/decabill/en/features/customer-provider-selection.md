@@ -10,7 +10,7 @@ Service types can expose one or more **interchangeable cloud providers** that sh
 
 `GET /service-types/providers` returns `compatibilityGroup` on each `ProviderDetail`:
 
-- All built-in providers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) use `host-cloud-init`, so one service type can offer them side by side.
+- All built-in providers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) use `host-cloud-init`, so one service type can offer them side by side.
 - Missing or empty group means the provider is only compatible with itself (fail closed).
 - Dynamic metadata plugins should set `compatibilityGroup` when they are interchangeable with another provider.
 
@@ -22,7 +22,7 @@ A provider can only be used while a **complete** credential set exists on one le
 2. the provider defaults of the service type
 3. the tenant settings or environment variables (see [Environment configuration](../deployment/environment-configuration.md#provisioning-and-dns))
 
-The first level with a complete set wins; values of different levels are never mixed. This applies to every built-in provider, including Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure:
+The first level with a complete set wins; values of different levels are never mixed. This applies to every built-in provider, including Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest:
 
 - On platform infrastructure, customers do not see providers without credentials, and orders for them are rejected. With their **own cloud account** customers can use every provider of the plan, whether or not the platform has credentials for it (see [Providers without platform credentials](./customer-cloud-accounts.md#providers-without-platform-credentials)). Plans without a usable provider are left out of the order catalog and the public offerings. Plans that require the customer's own cloud account stay visible.
 - Plan responses list `orderableProviders` and `isOrderable`.

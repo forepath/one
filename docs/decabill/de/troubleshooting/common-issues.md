@@ -181,7 +181,7 @@ Häufige Probleme in Decabill und ihre Lösungen.
 **Lösungen**:
 
 - Prüfen Sie, ob die Zugangsdaten des Providers gültig sind (Kunden-Cloud-Konto, Servicetyp oder **Administration → Einstellungen → Anbieter**)
-- Ein Provider oder Tarif fehlt im Bestellformular: Es gibt keinen vollständigen Satz Zugangsdaten (AWS und Azure benötigen mehrere Werte), siehe [Nutzbare Provider](../features/customer-provider-selection.md#nutzbare-provider)
+- Ein Provider oder Tarif fehlt im Bestellformular: Es gibt keinen vollständigen Satz Zugangsdaten (AWS, Azure und dataforest benötigen mehrere Werte), siehe [Nutzbare Provider](../features/customer-provider-selection.md#nutzbare-provider)
 - AWS `AddressLimitExceeded`: Das Konto hat in der Region keine Elastic-IP-Adresse mehr frei (Standardkontingent 5), erhöhen Sie **EC2-VPC Elastic IPs**
 - AWS `OptInRequired`: Aktivieren Sie die Region im AWS-Konto
 - Azure: Registrieren Sie die Ressourcenanbieter `Microsoft.Compute` und `Microsoft.Network` im Abonnement und prüfen Sie das vCPU-Kontingent der Region

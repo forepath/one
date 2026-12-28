@@ -156,6 +156,16 @@ describe('provider-env-defaults.utils', () => {
       });
     });
 
+    it('never uses the platform project with the dataforest token of a customer', () => {
+      process.env.DATAFOREST_API_TOKEN = 'platform-token';
+      process.env.DATAFOREST_PROJECT_ID = 'platform-project';
+
+      expect(hasCompleteProviderCredentials('dataforest', { DATAFOREST_API_TOKEN: 'own' })).toBe(false);
+      expect(() =>
+        getProvisioningCredentials('dataforest', buildStrictProviderDefaults({ DATAFOREST_API_TOKEN: 'own' })),
+      ).toThrow(CustomerCloudCredentialsMissingError);
+    });
+
     it('rejects incomplete strict credentials', () => {
       expect(() =>
         getProvisioningCredentials('aws', buildStrictProviderDefaults({ AWS_PROVISIONING_ACCESS_KEY_ID: 'c' })),

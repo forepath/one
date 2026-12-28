@@ -7103,7 +7103,8 @@ paths:
           required: true
           schema:
             type: string
-            enum: [hetzner, digital-ocean, vultr, linode, aws, azure]
+            enum:
+              [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
           description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
         - in: query
           name: location
@@ -7135,7 +7136,8 @@ paths:
           required: true
           schema:
             type: string
-            enum: [hetzner, digital-ocean, vultr, linode, aws, azure]
+            enum:
+              [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
           description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
       responses:
         '200':
@@ -12098,7 +12100,7 @@ components:
       properties:
         type:
           type: string
-          enum: [hetzner, digital-ocean, vultr, linode, aws, azure]
+          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
           description: The unique provider type identifier (e.g., 'hetzner', 'digital-ocean')
         displayName:
           type: string
@@ -12156,7 +12158,7 @@ components:
       properties:
         providerType:
           type: string
-          enum: [hetzner, digital-ocean, vultr, linode, aws, azure]
+          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
           description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
         serverType:
           type: string
@@ -12229,7 +12231,8 @@ components:
           properties:
             providerType:
               type: string
-              enum: [hetzner, digital-ocean, vultr, linode, aws, azure]
+              enum:
+                [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
               description: Provider type used for provisioning (e.g., 'hetzner', 'digital-ocean')
             serverId:
               type: string
@@ -12267,7 +12270,7 @@ components:
           description: Server status (e.g., 'running', 'starting')
         providerType:
           type: string
-          enum: [hetzner, digital-ocean, vultr, linode, aws, azure]
+          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
           description: Provider type used for provisioning (e.g., 'hetzner', 'digital-ocean')
     CreateEnvironmentVariableDto:
       type: object

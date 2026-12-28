@@ -976,7 +976,7 @@ paths:
       operationId: getProviderServerTypes
       security:
         - bearerAuth: [catalog:read]
-      description: Returns server types with specs and pricing for the given provider (e.g. hetzner, digital-ocean, vultr, linode, aws, azure). Used by the billing console for server type dropdown and to auto-set plan base price when configSchema.basePriceFromField is set.
+      description: Returns server types with specs and pricing for the given provider (e.g. hetzner, digital-ocean, vultr, linode, aws, azure, dataforest). Used by the billing console for server type dropdown and to auto-set plan base price when configSchema.basePriceFromField is set.
       parameters:
         - name: providerId
           in: path
@@ -39487,7 +39487,7 @@ components:
             still bring their own (`providerDefaults`). Customers can only order providers with complete credentials.
         id:
           type: string
-          description: Provider identifier (e.g. hetzner, digital-ocean, vultr, linode, aws, azure). Used as the value for service type provider field.
+          description: Provider identifier (e.g. hetzner, digital-ocean, vultr, linode, aws, azure, dataforest). Used as the value for service type provider field.
         displayName:
           type: string
           description: Human-readable display name (e.g. Hetzner).

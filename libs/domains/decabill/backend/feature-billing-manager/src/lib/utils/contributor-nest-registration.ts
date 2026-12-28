@@ -7,6 +7,7 @@ import { APPLICATION_STORE_NEST_REGISTRATION } from '../contributors/application
 import { AWS_NEST_REGISTRATION } from '../contributors/aws/aws.contributor.module';
 import { AZURE_NEST_REGISTRATION } from '../contributors/azure/azure.contributor.module';
 import { CONTAINER_MANAGER_NEST_REGISTRATION } from '../contributors/container-manager/container-manager.contributor.module';
+import { DATAFOREST_NEST_REGISTRATION } from '../contributors/dataforest/dataforest.contributor.module';
 import { DECABILL_BILLING_NEST_REGISTRATION } from '../contributors/decabill-billing/decabill-billing.contributor.module';
 import { DIGITAL_OCEAN_NEST_REGISTRATION } from '../contributors/digital-ocean/digital-ocean.contributor.module';
 import { DNS_MANAGER_NEST_REGISTRATION } from '../contributors/dns-manager/dns-manager.contributor.module';
@@ -26,6 +27,7 @@ const FIRST_PARTY_CONTRIBUTOR_NEST_REGISTRATIONS: RegisteredContributorNestModul
   LINODE_NEST_REGISTRATION,
   AWS_NEST_REGISTRATION,
   AZURE_NEST_REGISTRATION,
+  DATAFOREST_NEST_REGISTRATION,
   CONTAINER_MANAGER_NEST_REGISTRATION,
   DNS_MANAGER_NEST_REGISTRATION,
   ANTIVIRUS_NEST_REGISTRATION,

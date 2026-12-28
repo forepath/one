@@ -10,7 +10,7 @@ Servicetypen können einen oder mehrere **austauschbare Cloud-Provider** anbiete
 
 `GET /service-types/providers` liefert für jedes `ProviderDetail` die `compatibilityGroup`:
 
-- Alle eingebauten Provider (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) verwenden `host-cloud-init`, sodass ein Servicetyp sie nebeneinander anbieten kann.
+- Alle eingebauten Provider (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) verwenden `host-cloud-init`, sodass ein Servicetyp sie nebeneinander anbieten kann.
 - Fehlt die Gruppe oder ist sie leer, ist der Provider nur mit sich selbst kompatibel (im Zweifel abgelehnt).
 - Dynamische Metadaten-Plugins sollten `compatibilityGroup` setzen, wenn sie mit einem anderen Provider austauschbar sind.
 

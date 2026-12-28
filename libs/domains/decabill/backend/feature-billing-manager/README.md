@@ -74,6 +74,8 @@ When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_
 - AZURE_PROVISIONING_CLIENT_ID
 - AZURE_PROVISIONING_CLIENT_SECRET
 - AZURE_PROVISIONING_SUBSCRIPTION_ID
+- DATAFOREST_API_TOKEN
+- DATAFOREST_PROJECT_ID
 - OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL (optional; default 86400000 ms = daily)
 - SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL (optional; default 86400000 ms = 24 hours; SSH update scheduler)
 - DUNNING_SCHEDULER_INTERVAL (optional; default 3600000 ms = hourly), DUNNING_SCHEDULER_BATCH_SIZE (optional; default 100) – dunning coordinator
@@ -112,7 +114,7 @@ samples via provider/addon `collectMeters` into usage history with `usageSource:
 
 ## Provider details
 
-`GET /service-types/providers` returns all registered provisioning providers with id, display name, and optional config schema. This is used by the billing console to show a provider dropdown when creating service types and to render provider default config fields when creating/editing service plans. First-party Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure register via contributor Nest modules (`HetznerContributorModule`, `DigitalOceanContributorModule`); additional metadata-only plugins load from `DYNAMIC_BILLING_PROVIDER_METADATA`; full runtime modules from `DYNAMIC_BILLING_PROVIDER_MODULES` (optional `nestModule`, `contributor/provider/{key}` path allowlist).
+`GET /service-types/providers` returns all registered provisioning providers with id, display name, and optional config schema. This is used by the billing console to show a provider dropdown when creating service types and to render provider default config fields when creating/editing service plans. First-party Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest register via contributor Nest modules (`HetznerContributorModule`, `DigitalOceanContributorModule`); additional metadata-only plugins load from `DYNAMIC_BILLING_PROVIDER_METADATA`; full runtime modules from `DYNAMIC_BILLING_PROVIDER_MODULES` (optional `nestModule`, `contributor/provider/{key}` path allowlist).
 
 **Dynamic provider plugins:**
 
@@ -148,7 +150,7 @@ Plugins can be baked into the billing backend deploy graph or mounted after imag
 
 **Base price from field:** The schema may include a top-level `basePriceFromField` (e.g. `'serverType'`). When set, the billing console fetches options from `GET /service-types/providers/:providerId/server-types` for that field and uses the selected option’s `priceMonthly` as the plan base price when the user selects a server type.
 
-**Server types endpoint:** `GET /service-types/providers/:providerId/server-types` returns server types with specs and pricing for the given provider (e.g. `hetzner`, `aws`); `region` selects the region for providers whose types and prices depend on it (Vultr, Akamai (Linode), AWS, Azure). Used by the billing console to show a server type dropdown (name, cores, memory, disk, price) and to auto-set the plan base price when `configSchema.basePriceFromField` is `'serverType'`.
+**Server types endpoint:** `GET /service-types/providers/:providerId/server-types` returns server types with specs and pricing for the given provider (e.g. `hetzner`, `aws`); `region` selects the region for providers whose types and prices depend on it (Vultr, Akamai (Linode), AWS, Azure, dataforest). Used by the billing console to show a server type dropdown (name, cores, memory, disk, price) and to auto-set the plan base price when `configSchema.basePriceFromField` is `'serverType'`.
 
 **Locations endpoint:** `GET /service-types/providers/:providerId/locations` returns geography options (`id`, `name`, optional `city`/`country`) for the built-in providers. The billing console uses this to show human-readable labels for `location`/`region` schema enums while keeping technical slugs as stored values. Labels are resolved from the provider API (`/v1/locations`, `/v2/regions`) with static per-provider fallbacks when the API is unavailable; unknown slugs display as-is. Responses are cached in Valkey (default TTL 24h, override with `PROVIDER_LOCATIONS_CACHE_TTL_SECONDS`; disable with `VALKEY_CACHE_ENABLED=false`).
 

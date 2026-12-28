@@ -17,7 +17,7 @@ When a [Subscription](./subscriptions.md) order includes a provisioning-enabled 
 
 ## Supported Providers
 
-The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure are **contributor Nest modules** under `contributors/<provider>`. Each registers provider metadata and runtime hooks (`provision`, lifecycle, catalog) in `onModuleInit`. All share `compatibilityGroup: host-cloud-init` so a service type may offer them as interchangeable options (see [Customer provider selection](./customer-provider-selection.md)). Host code dispatches through `ProvisioningDispatchService` and `ProviderCatalogDispatchService` (unknown provider ids or missing hooks **fail closed**).
+The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest are **contributor Nest modules** under `contributors/<provider>`. Each registers provider metadata and runtime hooks (`provision`, lifecycle, catalog) in `onModuleInit`. All share `compatibilityGroup: host-cloud-init` so a service type may offer them as interchangeable options (see [Customer provider selection](./customer-provider-selection.md)). Host code dispatches through `ProvisioningDispatchService` and `ProviderCatalogDispatchService` (unknown provider ids or missing hooks **fail closed**).
 
 A provider is only usable with a complete credential set, see [Usable providers](./customer-provider-selection.md#usable-providers).
 
@@ -65,7 +65,14 @@ A provider is only usable with a complete credential set, see [Usable providers]
 - **Config keys:** `region`, `serverType` (both required), optional `diskSizeGb`, `networkSecurityGroupId`
 - **OS images:** Ubuntu 22.04, 24.04, 26.04, Debian 13
 
-#### Notes on Vultr, Akamai (Linode), AWS and Azure
+#### dataforest
+
+- **Provider id:** `dataforest`
+- **Requires:** `DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID`
+- **Config keys:** `region`, `serverType` (both required)
+- **OS images:** the Linux images of the dataforest catalog that accept SSH keys and user data (dataforest names Ubuntu, Debian, AlmaLinux and Rocky Linux; versions come from the live catalog)
+
+#### Notes on Vultr, Akamai (Linode), AWS, Azure and dataforest
 
 Permissions and quotas:
 
@@ -73,16 +80,19 @@ Permissions and quotas:
 - **Azure:** an app registration with a client secret and the role **Contributor** on the subscription. Register the resource providers `Microsoft.Compute`, `Microsoft.Network` and `Microsoft.Insights` in the subscription. Every server gets its own resource group.
 - **Vultr:** an API key. Allow the outgoing IP address of the backend in the access control of the key.
 - **Akamai (Linode):** a personal access token with read/write access to Linodes.
+- **dataforest:** a personal access token of the team that may read the team and create, change and delete servers ("Seeds"), and the ID of the project they belong to (`GET /team` of the dataforest API lists them). The team must be set up completely (status `ready`). dataforest limits the number of servers per team and raises the limit on request.
 
 Differences from Hetzner and from DigitalOcean:
 
 - **Regional server types:** types and prices are read per region (`GET /service-types/providers/{id}/server-types?region=`).
-- **Prices:** AWS and Azure prices contain the server, the system disk and the public IPv4 address, but no traffic. Vultr, Akamai (Linode) and AWS list prices in USD, which are converted at the ECB rate; Azure prices are read in EUR.
+- **Prices:** AWS and Azure prices contain the server, the system disk and the public IPv4 address, but no traffic. Vultr, Akamai (Linode) and AWS list prices in USD, which are converted at the ECB rate; Azure prices are read in EUR. dataforest prices are net prices in EUR and contain the public IPv4 address, which dataforest bills separately.
 - **System disk (AWS, Azure):** `diskSizeGb` on the plan, default 32 GB.
 - **Firewall:** as with Hetzner, all inbound traffic is open at the provider and the host manages its own firewall with the [Network Manager](./network-manager.md). AWS and Azure need a security group: Decabill creates one per server that allows all inbound traffic, unless the plan names one (`securityGroupId`, or `networkSecurityGroupId` as full resource ID). `subnetId` selects a subnet on AWS; without it the default VPC is used. Subnets and groups belong to one region and account, so set them only on plans with a fixed region.
-- **Resize:** Vultr servers can only be upgraded.
+- **Resize:** Vultr and dataforest servers can only be upgraded.
+- **Stop:** dataforest servers are shut down first; the power is only cut when the system does not shut down within 45 seconds.
+- **Lost answers:** an order at dataforest is repeated with the same idempotency key, so a time-out never leads to a second server.
 
-> Vultr, Akamai (Linode), AWS and Azure were tested against a simulator of their documented APIs, not against real accounts. Try an order in your own account before you offer them.
+> Vultr, Akamai (Linode), AWS, Azure and dataforest were tested against a simulator of their documented APIs, not against real accounts. Try an order in your own account before you offer them.
 
 Additional cloud backends can be added via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` for admin-only metadata, or `DYNAMIC_BILLING_PROVIDER_MODULES` with full `provision` hooks and optional `nestModule`).
 
@@ -139,7 +149,7 @@ Both steps are optional and never fail provisioning. On any failure they are rol
 
 **SSH access:** each provisioned item gets a newly generated ed25519 key pair. The private key is stored encrypted on the item, and the customer can reveal it once. The public key reaches the server in these ways:
 
-- **At creation through the provider API (Hetzner, DigitalOcean, Akamai (Linode)):** Akamai (Linode) takes the key directly. At Hetzner or DigitalOcean it is registered as a temporary SSH key resource and passed when the server is created. It is deleted right after creation, including when creation fails. The server keeps the key, and no keys pile up on the account. With an SSH key, the provider issues no root password. If the key can't be registered, provisioning continues with user data only and logs a warning.
+- **At creation through the provider API (Hetzner, DigitalOcean, Akamai (Linode), dataforest):** Akamai (Linode) and dataforest take the key directly. At Hetzner or DigitalOcean it is registered as a temporary SSH key resource and passed when the server is created. It is deleted right after creation, including when creation fails. The server keeps the key, and no keys pile up on the account. With an SSH key, the provider issues no root password. If the key can't be registered, provisioning continues with user data only and logs a warning.
 - **As an added cloud-config part of the user data (Vultr, AWS, Azure):** it installs the key for root before the script runs.
 - **In user data:** every generated script writes the key to root's `authorized_keys` and installs the `00-decabill-hardening.conf` sshd drop-in (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`). It checks the config with `sshd -t` before restarting sshd. The drop-in sorts before image drop-ins such as `50-cloud-init.conf`, so its values apply. Custom templates in `user-data-template` mode are the admin's own script, and only the key from the provider API or the added part applies to them.
 
@@ -169,8 +179,14 @@ The full script stays inline in the provider's user data, exactly as before, whe
 | Akamai (Linode) | 65535 bytes, base64 encoded                      |
 | AWS             | 16 KiB                                           |
 | Azure           | 65535 bytes, base64 encoded                      |
+| dataforest      | 32 KiB                                           |
 
-User data above the limit is sent compressed (gzip), which cloud-init unpacks on the server. Only if it is still too large is the order rejected before a server is created. With remote delivery, these limits apply to the stub only (about 1.5 KiB).
+User data above the limit is sent in the first of these forms that fits:
+
+1. Compressed (gzip), which cloud-init unpacks on the server. dataforest does not support this form.
+2. As a self-extracting script: a small shell script that carries the original script compressed, unpacks it to `/run`, runs it and removes it. This works for scripts only, not for `#cloud-config` templates.
+
+Only if it is still too large is the order rejected before a server is created. With remote delivery, these limits apply to the stub only (about 1.5 KiB).
 
 Hosts provisioned earlier receive new isolation runtimes with the next scheduled update (see [Subscription Item Update Scheduler](#subscription-item-update-scheduler)). See [Agenstra Container Isolation Levels](../../../agenstra/en/features/container-isolation.md).
 

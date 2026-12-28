@@ -4,7 +4,7 @@ Library-level notes for Decabill billing manager. Product docs: [customer-os-ima
 
 ## Purpose
 
-Provisioned servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) used to be created from a fixed Ubuntu image. Each order now resolves an **operating system image** server-side: plan defaults preselect it, admins may opt in to **customer-selectable** images, and scripts, addons and integrated stacks declare which images they work on. The image is chosen once at order time and cannot be changed afterwards.
+Provisioned servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) used to be created from a fixed Ubuntu image. Each order now resolves an **operating system image** server-side: plan defaults preselect it, admins may opt in to **customer-selectable** images, and scripts, addons and integrated stacks declare which images they work on. The image is chosen once at order time and cannot be changed afterwards.
 
 ## Canonical image ids
 

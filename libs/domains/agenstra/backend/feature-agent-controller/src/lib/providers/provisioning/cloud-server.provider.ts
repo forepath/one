@@ -31,6 +31,8 @@ export interface CloudServerProviderDefinition {
   type: CloudProviderId;
   displayName: string;
   defaultLocation: string;
+  /** Image of new servers; {@link SERVER_IMAGE} without one. */
+  image?: string;
 }
 
 export const CLOUD_SERVER_PROVIDERS: readonly CloudServerProviderDefinition[] = [
@@ -38,13 +40,15 @@ export const CLOUD_SERVER_PROVIDERS: readonly CloudServerProviderDefinition[] = 
   { type: 'linode', displayName: 'Akamai (Linode)', defaultLocation: 'eu-central' },
   { type: 'aws', displayName: 'AWS', defaultLocation: 'eu-central-1' },
   { type: 'azure', displayName: 'Azure', defaultLocation: 'germanywestcentral' },
+  // Debian 13 is the image dataforest names in its documentation.
+  { type: 'dataforest', displayName: 'dataforest', defaultLocation: 'fra01', image: 'debian-13' },
 ];
 
 const SERVER_IMAGE = 'ubuntu-24.04';
 const READY_TIMEOUT_MS = 10 * 60_000;
 const READY_POLL_MS = 5_000;
 
-/** Provisioning provider on top of the shared cloud provider clients (Vultr, Akamai (Linode), AWS, Azure). */
+/** Provisioning provider on top of the shared cloud provider clients (all but Hetzner and DigitalOcean). */
 export class CloudServerProvider implements ProvisioningProvider {
   private readonly logger: Logger;
 
@@ -114,7 +118,7 @@ export class CloudServerProvider implements ProvisioningProvider {
         name: options.name,
         region: options.location || this.definition.defaultLocation,
         serverType: options.serverType,
-        image: options.image || SERVER_IMAGE,
+        image: options.image || this.definition.image || SERVER_IMAGE,
         userData,
         sshPublicKey: options.sshKey,
       });

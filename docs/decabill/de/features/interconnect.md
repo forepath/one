@@ -107,7 +107,7 @@ Die MTU einer Verbindung ist die MTU des Netzes oder der Standard des Transports
 
 Der Transport wird je Netz festgelegt und lässt sich je Verbindung überschreiben (`transport`, `null` kehrt zum Standard des Netzes zurück). GRE, gretap und VXLAN sind auf jedem Underlay erlaubt, auch über das Internet, übertragen den Verkehr aber **unverschlüsselt**: Verbindungen zeigen in der Konsole die Warnung **Unverschlüsselt** und tragen in der API `unencrypted: true`.
 
-Server bei Vultr, Akamai (Linode), AWS und Azure werden immer über ihre öffentlichen Adressen verbunden: Ihre privaten Netze gehören meist nur zu einem Server, einem Konto oder einer Region, auch wenn die Adressbereiche gleich aussehen. Bei AWS und Azure übersetzt der Provider die öffentliche Adresse, Tunnel beginnen deshalb bei der privaten Adresse des Servers. Nutzen Sie für Azure-Server WireGuard: Azure leitet GRE zwischen virtuellen Maschinen nicht über das Internet weiter.
+Server bei Vultr, Akamai (Linode), AWS, Azure und dataforest werden immer über ihre öffentlichen Adressen verbunden: Ihre privaten Netze gehören meist nur zu einem Server, einem Konto oder einer Region, auch wenn die Adressbereiche gleich aussehen. Bei AWS und Azure übersetzt der Provider die öffentliche Adresse, Tunnel beginnen deshalb bei der privaten Adresse des Servers. Nutzen Sie für Azure-Server WireGuard: Azure leitet GRE zwischen virtuellen Maschinen nicht über das Internet weiter.
 
 ### Privates Underlay
 

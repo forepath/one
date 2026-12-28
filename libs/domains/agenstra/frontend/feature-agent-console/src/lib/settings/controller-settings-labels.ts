@@ -349,6 +349,14 @@ export const CONTROLLER_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureControllerSettings-title-AZURE_PROVISIONING_SUBSCRIPTION_ID:Azure subscription ID`,
       description: $localize`:@@featureControllerSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID:Subscription the servers are created in.`,
     },
+    DATAFOREST_API_TOKEN: {
+      title: $localize`:@@featureControllerSettings-title-DATAFOREST_API_TOKEN:dataforest API token`,
+      description: $localize`:@@featureControllerSettings-description-DATAFOREST_API_TOKEN:Default dataforest token for server provisioning.`,
+    },
+    DATAFOREST_PROJECT_ID: {
+      title: $localize`:@@featureControllerSettings-title-DATAFOREST_PROJECT_ID:dataforest project ID`,
+      description: $localize`:@@featureControllerSettings-description-DATAFOREST_PROJECT_ID:Project of the dataforest team the servers are created in.`,
+    },
     EGRESS_EVENTS_INGEST_INTERVAL_MS: {
       title: $localize`:@@featureControllerSettings-title-EGRESS_EVENTS_INGEST_INTERVAL_MS:Egress event ingest interval`,
       description: $localize`:@@featureControllerSettings-description-EGRESS_EVENTS_INGEST_INTERVAL_MS:How often egress guard events are pulled (0 disables).`,

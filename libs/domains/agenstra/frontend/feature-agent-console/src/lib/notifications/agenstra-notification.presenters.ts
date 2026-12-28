@@ -62,6 +62,7 @@ const PROVIDER_LABELS: Readonly<Record<string, string>> = {
   linode: 'Akamai (Linode)',
   aws: 'AWS',
   azure: 'Azure',
+  dataforest: 'dataforest',
   atlassian: 'Atlassian',
 };
 const isolationUnavailable: NotificationPresenter = {

@@ -414,7 +414,7 @@ Automatische Bereitstellung von Cloud-Servern per Cloud-init, wenn Tarife Infras
 
 **Wichtigste Funktionen**:
 
-- Eingebaute Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS und Azure
+- Eingebaute Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest
 - Nur Provider mit vollständigen Zugangsdaten werden angeboten
 - Preise je Provider, Region und Servertyp bei Tarifen mit täglicher Neuberechnung
 - Docker-Stack mit PostgreSQL, Backend-API und Frontend-Console hinter Nginx
@@ -427,7 +427,7 @@ Betriebssystem-Image je bereitgestelltem Server, ermittelt bei der Bestellung.
 
 **Wichtigste Funktionen**:
 
-- Providerneutrale Image-IDs (`ubuntu-26.04`) mit Live-Katalogen der Provider (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure; `getOsImages` für Plugins)
+- Providerneutrale Image-IDs (`ubuntu-26.04`) mit Live-Katalogen der Provider (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest; `getOsImages` für Plugins)
 - Standard-Image im Tarif, optionale Kundenwahl aus erlaubten Images (`allowCustomerOsImageSelection`, `allowedOsImages`)
 - `compatibleOsImages` an Skripten, Add-ons und integrierten Stacks (IDs, Globs, Versionsvergleiche); inkompatible Bestellungen werden abgelehnt
 - Image nach der Bestellung fest; Add-ons bei Konfigurationsänderungen berücksichtigen es; Webhook `service_plan.allowed_os_images_changed`

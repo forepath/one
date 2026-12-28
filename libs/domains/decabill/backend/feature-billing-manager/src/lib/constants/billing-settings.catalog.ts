@@ -375,6 +375,8 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   g('providers_provisioning', 'AZURE_PROVISIONING_CLIENT_ID', 'string', { group: 'Azure', maxLength: 64 }),
   g('providers_provisioning', 'AZURE_PROVISIONING_CLIENT_SECRET', 'secret', { group: 'Azure' }),
   g('providers_provisioning', 'AZURE_PROVISIONING_SUBSCRIPTION_ID', 'string', { group: 'Azure', maxLength: 64 }),
+  g('providers_provisioning', 'DATAFOREST_API_TOKEN', 'secret', { group: 'dataforest' }),
+  g('providers_provisioning', 'DATAFOREST_PROJECT_ID', 'string', { group: 'dataforest', maxLength: 64 }),
   t('providers_dns', 'BILLING_DEFAULT_DNS_PROVIDER', 'string', {
     maxLength: 64,
     pattern: '^[a-z0-9][a-z0-9-]{0,62}$',

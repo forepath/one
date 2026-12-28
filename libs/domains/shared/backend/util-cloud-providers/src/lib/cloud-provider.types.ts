@@ -1,4 +1,4 @@
-export type CloudProviderId = 'vultr' | 'linode' | 'aws' | 'azure';
+export type CloudProviderId = 'vultr' | 'linode' | 'aws' | 'azure' | 'dataforest';
 
 export type CloudArchitecture = 'x86' | 'arm';
 

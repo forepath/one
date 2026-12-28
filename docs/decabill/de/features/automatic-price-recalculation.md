@@ -38,7 +38,7 @@ Tarife, bei denen Kunden Provider, Region oder Servertyp wählen, brauchen mehr 
 - Preise ändern sich nur, wenn der Lauf ausgeführt wird. Vor dem ersten Lauf und für seit dem letzten Lauf neu erlaubte Kombinationen gilt der aktuelle Provider-Preis.
 - Der „ab“-Preis eines Tarifs ist seine günstigste bestellbare Kombination.
 - Lässt sich ein Provider-Katalog nicht lesen, bleiben die letzten Preise bestehen. Eine Kombination ohne Preis kann nicht bestellt werden; ein Katalogpreis von 0 zählt als kein Preis.
-- Die Preise von AWS und Azure enthalten die Systemfestplatte (`diskSizeGb`) und die öffentliche IPv4-Adresse, aber keinen Traffic.
+- Die Preise von AWS und Azure enthalten die Systemfestplatte (`diskSizeGb`) und die öffentliche IPv4-Adresse, aber keinen Traffic. Die Preise von dataforest enthalten die öffentliche IPv4-Adresse.
 - Services im eigenen Cloud-Konto des Kunden verwenden stattdessen die [Kunden-Cloud-Preise](./customer-cloud-accounts.md#preise) des Tarifs.
 
 **Tarife ohne Neuberechnung bleiben unverändert:** Dort gibt es keinen Preis je Provider oder Region. Der gewählte Provider oder die gewählte Region ändert den Preis nicht; der Tarifeditor weist darauf hin.

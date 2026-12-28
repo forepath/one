@@ -110,7 +110,7 @@ export class SpirdeLocationsComponent {
   constructor() {
     useSpirdePageMeta({
       title: $localize`:@@featureSpirde-locations-meta-title:Technology and data center locations`,
-      description: $localize`:@@featureSpirde-locations-meta-description:Managed servers with six cloud providers around the world, connected through encrypted private networks. See every location on the map.`,
+      description: $localize`:@@featureSpirde-locations-meta-description:Managed servers with seven cloud providers around the world, connected through encrypted private networks. See every location on the map.`,
       keywords: $localize`:@@featureSpirde-locations-meta-keywords:data center locations, multi cloud, encrypted private network, managed server Germany`,
     });
   }

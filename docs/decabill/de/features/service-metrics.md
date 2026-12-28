@@ -48,16 +48,16 @@ Die Schrittweite einer Abfrage ist `max(60 s, Zeitfenster / 180)`.
 
 Provider-Ergebnisse werden pro Server und Zeitraum 60 Sekunden zwischengespeichert; ein Aufruf bricht nach 20 Sekunden ab.
 
-| Diagramm                        | Hetzner               | DigitalOcean            | Vultr                              | Akamai (Linode)       | AWS, Azure            |
-| ------------------------------- | --------------------- | ----------------------- | ---------------------------------- | --------------------- | --------------------- |
-| CPU                             | ja                    | ja                      | nein                               | ja                    | ja                    |
-| Netzwerkverkehr                 | eingehend / ausgehend | eingehend / ausgehend   | eingehend / ausgehend (Tageswerte) | eingehend / ausgehend | eingehend / ausgehend |
-| Netzwerkpakete                  | eingehend / ausgehend | nein                    | nein                               | nein                  | nein                  |
-| Datenträgerdurchsatz            | lesen / schreiben     | lesen / schreiben       | nein                               | nein                  | lesen / schreiben     |
-| Datenträgeroperationen          | lesen / schreiben     | nein                    | nein                               | gesamt                | nein                  |
-| Arbeitsspeicher (%)             | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  |
-| Datenträgerbelegung (% von `/`) | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  |
-| Last (1 / 5 / 15 min)           | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  |
+| Diagramm                        | Hetzner               | DigitalOcean            | Vultr                              | Akamai (Linode)       | AWS, Azure            | dataforest            |
+| ------------------------------- | --------------------- | ----------------------- | ---------------------------------- | --------------------- | --------------------- | --------------------- |
+| CPU                             | ja                    | ja                      | nein                               | ja                    | ja                    | ja                    |
+| Netzwerkverkehr                 | eingehend / ausgehend | eingehend / ausgehend   | eingehend / ausgehend (Tageswerte) | eingehend / ausgehend | eingehend / ausgehend | eingehend / ausgehend |
+| Netzwerkpakete                  | eingehend / ausgehend | nein                    | nein                               | nein                  | nein                  | nein                  |
+| Datenträgerdurchsatz            | lesen / schreiben     | lesen / schreiben       | nein                               | nein                  | lesen / schreiben     | lesen / schreiben     |
+| Datenträgeroperationen          | lesen / schreiben     | nein                    | nein                               | gesamt                | nein                  | nein                  |
+| Arbeitsspeicher (%)             | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  | ja                    |
+| Datenträgerbelegung (% von `/`) | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  | nein                  |
+| Last (1 / 5 / 15 min)           | nein                  | ja (DigitalOcean-Agent) | nein                               | nein                  | nein                  | nein                  |
 
 Vultr meldet über seine API nur das Übertragungsvolumen pro Tag. Die Diagramme von Akamai (Linode) reichen 24 Stunden zurück.
 

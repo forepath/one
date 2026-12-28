@@ -8614,6 +8614,18 @@
       <trans-unit id="featureBillingSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID" datatype="html">
         <source>Subscription the servers are created in.</source>
         </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DATAFOREST_API_TOKEN" datatype="html">
+        <source>dataforest API token</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DATAFOREST_API_TOKEN" datatype="html">
+        <source>Default dataforest token for server provisioning.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DATAFOREST_PROJECT_ID" datatype="html">
+        <source>dataforest project ID</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DATAFOREST_PROJECT_ID" datatype="html">
+        <source>Project of the dataforest team the servers are created in.</source>
+        </trans-unit>
       <trans-unit id="featureServiceTypes-providerWithoutCredentials" datatype="html">
         <source><x id="provider" equiv-text="provider"/> (no credentials)</source>
         </trans-unit>

@@ -5176,6 +5176,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       linode: 'eu-central',
       aws: 'eu-central-1',
       azure: 'germanywestcentral',
+      dataforest: 'fra01',
     };
 
     return defaults[providerType] ?? '';

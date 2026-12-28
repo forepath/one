@@ -29,7 +29,7 @@ Provisioning providers declare two fail-closed flags:
 | `supportsServerTypeUpgrade`   | In-place resize to a more expensive type |
 | `supportsServerTypeDowngrade` | In-place resize to a cheaper type        |
 
-All built-in providers register both `true`, except Vultr, whose servers can only be upgraded. The server types offered are those of the region of the service (`region` in the eligibility response). Dynamic plugins must opt in. Equal-price (“lateral”) server-type changes are **rejected** there is no lateral-change rule.
+All built-in providers register both `true`, except Vultr and dataforest, whose servers can only be upgraded. The server types offered are those of the region of the service (`region` in the eligibility response). Dynamic plugins must opt in. Equal-price (“lateral”) server-type changes are **rejected** there is no lateral-change rule.
 
 Server type changes use the provider resize APIs (never recreate/destroy the VM). Location is never accepted on this path.
 
@@ -144,7 +144,7 @@ Operators who need real remote cleanup must set a reverse script (or module tear
 
 ### Dynamic providers and resize flags
 
-The built-in providers set both resize flags (Vultr only the upgrade flag). **Dynamic** billing provider metadata must set `supportsServerTypeUpgrade` and/or `supportsServerTypeDowngrade` explicitly when in-place resize is supported. Omitted flags are treated as `false` (fail closed). Without them, customers cannot change server type on that provider even if `changeServerType` exists in code. See [Dynamic provider plugins](./dynamic-provider-plugins.md).
+The built-in providers set both resize flags (Vultr and dataforest only the upgrade flag). **Dynamic** billing provider metadata must set `supportsServerTypeUpgrade` and/or `supportsServerTypeDowngrade` explicitly when in-place resize is supported. Omitted flags are treated as `false` (fail closed). Without them, customers cannot change server type on that provider even if `changeServerType` exists in code. See [Dynamic provider plugins](./dynamic-provider-plugins.md).
 
 ### Operator expectations after failure
 

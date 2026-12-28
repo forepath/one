@@ -4,7 +4,7 @@
 
 ## Zweck
 
-Bereitgestellte Server (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) werden aus einem **Betriebssystem-Image** erstellt, das je Bestellung ermittelt wird. Tarife wählen ein Image vor, Admins können Kunden beim Checkout aus einer Liste von Images wählen lassen, und Skripte, Add-ons und integrierte Stacks geben an, auf welchen Images sie funktionieren, sodass Kunden nur funktionierende Kombinationen bestellen können. Nach der Bestellung steht das Image fest (gleiches Muster wie bei der [Provider-Auswahl durch Kunden](./customer-provider-selection.md) und der [Auswahl des Servertyps durch Kunden](../../../../libs/domains/decabill/backend/feature-billing-manager/docs/customer-server-type-selection.md)).
+Bereitgestellte Server (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) werden aus einem **Betriebssystem-Image** erstellt, das je Bestellung ermittelt wird. Tarife wählen ein Image vor, Admins können Kunden beim Checkout aus einer Liste von Images wählen lassen, und Skripte, Add-ons und integrierte Stacks geben an, auf welchen Images sie funktionieren, sodass Kunden nur funktionierende Kombinationen bestellen können. Nach der Bestellung steht das Image fest (gleiches Muster wie bei der [Provider-Auswahl durch Kunden](./customer-provider-selection.md) und der [Auswahl des Servertyps durch Kunden](../../../../libs/domains/decabill/backend/feature-billing-manager/docs/customer-server-type-selection.md)).
 
 ## Image-IDs
 
@@ -17,7 +17,7 @@ Ist nichts anderes konfiguriert, erhalten Server **`ubuntu-26.04`**.
 `GET /service-types/providers/{providerId}/os-images?serviceTypeId=` (Scope `catalog:read`) listet die Images, die ein Provider anbietet: `id`, `providerImage`, `distribution`, `version`, `label` (z. B. „Ubuntu 26.04“), `architectures` (`x86`, `arm`) und optional `regions`.
 
 - `GET /service-types/providers` kennzeichnet Provider mit Image-Katalog mit `supportsOsImageSelection: true` (alle eingebauten Provider). Andere Provider liefern eine leere Liste und stellen ihr eigenes Standard-Image bereit.
-- AWS bietet Ubuntu 22.04, 24.04 und 26.04 sowie Debian 12 und 13, Azure dasselbe ohne Debian 12. Die Enterprise-Linux-Images gibt es bei den anderen eingebauten Providern.
+- AWS bietet Ubuntu 22.04, 24.04 und 26.04 sowie Debian 12 und 13, Azure dasselbe ohne Debian 12. Die Enterprise-Linux-Images gibt es bei den anderen eingebauten Providern; bei dataforest sind es die Images, die der Live-Katalog aufführt.
 - Veraltete (deprecated) Images werden nie angeboten. Servertypen tragen `architecture`, sodass nur Images wählbar sind, die es für den gewählten Servertyp (und die Region) gibt.
 - Kataloge werden für `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS` zwischengespeichert (Standard 86400); der Cache-Schlüssel enthält eine Formatversion, sodass eine geänderte ID-Zuordnung direkt nach einem Upgrade gilt. Ist die Provider-API nicht erreichbar, wird ein statischer Katalog mit Ubuntu 22.04, 24.04 und 26.04 verwendet und nur für 5 Minuten zwischengespeichert.
 

@@ -16,6 +16,7 @@ describe('provider-defaults.utils', () => {
       'germanywestcentral',
       'Standard_B2ats_v2',
     ]);
+    expect([fallbackRegionOf('dataforest'), fallbackServerTypeOf('dataforest')]).toEqual(['fra01', 'entry-c1-m2-s20']);
   });
 
   it('keeps the historic fallback for unknown providers and prototype keys', () => {

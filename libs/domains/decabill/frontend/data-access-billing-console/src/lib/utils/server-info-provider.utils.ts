@@ -6,7 +6,7 @@ import {
 
 import type { ServerInfoResponse } from '../types/billing.types';
 
-const SERVER_INFO_PROVIDERS = ['hetzner', 'digital-ocean', 'vultr', 'linode', 'aws', 'azure'] as const;
+const SERVER_INFO_PROVIDERS = ['hetzner', 'digital-ocean', 'vultr', 'linode', 'aws', 'azure', 'dataforest'] as const;
 
 export type BillingServerInfoProvider = (typeof SERVER_INFO_PROVIDERS)[number];
 

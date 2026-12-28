@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Provisioned servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) are created from an **operating system image** that is resolved per order. Plans preselect an image, admins may let customers choose from a list of images at checkout, and scripts, addons and integrated stacks declare which images they work on, so a customer can only order combinations that work. The image is fixed once the server is ordered (same pattern as [customer provider selection](./customer-provider-selection.md) and [customer server type selection](../../../../libs/domains/decabill/backend/feature-billing-manager/docs/customer-server-type-selection.md)).
+Provisioned servers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) are created from an **operating system image** that is resolved per order. Plans preselect an image, admins may let customers choose from a list of images at checkout, and scripts, addons and integrated stacks declare which images they work on, so a customer can only order combinations that work. The image is fixed once the server is ordered (same pattern as [customer provider selection](./customer-provider-selection.md) and [customer server type selection](../../../../libs/domains/decabill/backend/feature-billing-manager/docs/customer-server-type-selection.md)).
 
 ## Image ids
 
@@ -17,7 +17,7 @@ When nothing else is configured, servers get **`ubuntu-26.04`**.
 `GET /service-types/providers/{providerId}/os-images?serviceTypeId=` (scope `catalog:read`) lists the images a provider offers: `id`, `providerImage`, `distribution`, `version`, `label` (e.g. "Ubuntu 26.04"), `architectures` (`x86`, `arm`) and optional `regions`.
 
 - `GET /service-types/providers` marks providers with an image catalog with `supportsOsImageSelection: true` (all built-in providers). Other providers return an empty list and provision their own default image.
-- AWS offers Ubuntu 22.04, 24.04 and 26.04 and Debian 12 and 13, Azure the same without Debian 12. The Enterprise Linux images are available at the other built-in providers.
+- AWS offers Ubuntu 22.04, 24.04 and 26.04 and Debian 12 and 13, Azure the same without Debian 12. The Enterprise Linux images are available at the other built-in providers; at dataforest, the images are those its live catalog lists.
 - Deprecated images are never offered. Server types carry `architecture`, so only images available for the chosen server type (and region) are selectable.
 - Catalogs are cached for `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS` (default 86400); the cache key carries a format version, so a changed id mapping applies right after an upgrade. When the provider API is unreachable, a static catalog with Ubuntu 22.04, 24.04 and 26.04 is used and cached for 5 minutes only.
 

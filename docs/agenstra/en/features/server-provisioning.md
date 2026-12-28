@@ -2,7 +2,7 @@
 
 # Server Provisioning
 
-Automated cloud server provisioning with Docker and agent-manager deployment. Supports Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure.
+Automated cloud server provisioning with Docker and agent-manager deployment. Supports Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest.
 
 ## Overview
 
@@ -56,16 +56,24 @@ A built-in provider is available once its credentials are complete, as environme
 - **Requires**: `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID`
 - **Locations**: e.g. `germanywestcentral`, `westeurope`
 
-#### Notes on Vultr, Akamai (Linode), AWS and Azure
+#### dataforest
+
+- **Provider Type**: `dataforest`
+- **Requires**: `DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID`
+- **Locations**: `fra01`
+- **Image**: Debian 13
+
+#### Notes on Vultr, Akamai (Linode), AWS, Azure and dataforest
 
 - **AWS:** an access key of an IAM user with these actions: `ec2:DescribeRegions`, `DescribeInstanceTypes`, `DescribeInstanceTypeOfferings`, `DescribeImages`, `DescribeSubnets`, `DescribeVpcs`, `DescribeInstances`, `DescribeNetworkInterfaces`, `DescribeAddresses`, `DescribeSecurityGroups`, `RunInstances`, `StartInstances`, `StopInstances`, `RebootInstances`, `TerminateInstances`, `ModifyInstanceAttribute`, `CreateSecurityGroup`, `AuthorizeSecurityGroupIngress`, `DeleteSecurityGroup`, `CreateNetworkInterface`, `DeleteNetworkInterface`, `AllocateAddress`, `AssociateAddress`, `ReleaseAddress` and `CreateTags` (all `ec2:`), plus `cloudwatch:GetMetricData` and `pricing:GetProducts`. Every server uses one Elastic IP address; AWS allows 5 per region by default, so raise the quota **EC2-VPC Elastic IPs** first. Only regions enabled in the account are listed.
 - **Azure:** an app registration with a client secret and the role **Contributor** on the subscription. Register the resource providers `Microsoft.Compute`, `Microsoft.Network` and `Microsoft.Insights` in the subscription. Every server gets its own resource group.
 - **Vultr:** an API key. Allow the outgoing IP address of the backend in the access control of the key.
 - **Akamai (Linode):** a personal access token with read/write access to Linodes.
+- **dataforest:** a personal access token of the team that may create servers, and the ID of the project they belong to. The team must be set up completely (status `ready`).
 - **Firewall:** all inbound traffic is open at the provider, as with Hetzner. On AWS and Azure a security group is created per server for this.
-- **Prices:** server types and prices depend on the location (`GET /api/clients/provisioning/providers/{type}/server-types?location=`, with `currency`). AWS and Azure prices contain the system disk (32 GB) and the public IPv4 address, but no traffic.
+- **Prices:** server types and prices depend on the location (`GET /api/clients/provisioning/providers/{type}/server-types?location=`, with `currency`). AWS and Azure prices contain the system disk (32 GB) and the public IPv4 address, but no traffic. dataforest prices are net and contain the public IPv4 address.
 
-> Vultr, Akamai (Linode), AWS and Azure were tested against a simulator of their documented APIs, not against real accounts.
+> Vultr, Akamai (Linode), AWS, Azure and dataforest were tested against a simulator of their documented APIs, not against real accounts.
 
 ## Who can provision (and who pays)
 
@@ -112,7 +120,7 @@ The provisioning endpoint accepts a `ProvisionServerDto` with the following fiel
 
 ### Required Fields
 
-- **`providerType`** Provider identifier (`"hetzner"`, `"digital-ocean"`, `"vultr"`, `"linode"`, `"aws"`, `"azure"` or a plugin)
+- **`providerType`** Provider identifier (`"hetzner"`, `"digital-ocean"`, `"vultr"`, `"linode"`, `"aws"`, `"azure"`, `"dataforest"` or a plugin)
 - **`serverType`** Server type identifier (e.g., `"cx11"` for Hetzner, `"s-1vcpu-1gb"` for DigitalOcean)
 - **`name`** Server name (required)
 - **`authenticationType`** Authentication type (`"api_key"` or `"oidc"`)

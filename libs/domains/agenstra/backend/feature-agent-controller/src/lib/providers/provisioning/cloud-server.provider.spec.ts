@@ -88,6 +88,41 @@ describe('CloudServerProvider', () => {
     expect(client.deleteServer).toHaveBeenCalledWith('srv-1');
   });
 
+  it('offers dataforest with a token and a project', () => {
+    const dataforest = CLOUD_SERVER_PROVIDERS.find(({ type }) => type === 'dataforest')!;
+    const factory = new ProvisioningProviderFactory();
+
+    delete process.env['DATAFOREST_PROJECT_ID'];
+    process.env['DATAFOREST_API_TOKEN'] = 'token';
+    factory.registerProvider(new CloudServerProvider(dataforest, {} as never, { createClient: createClient as never }));
+    expect(factory.isProviderConfigured('dataforest')).toBe(false);
+
+    process.env['DATAFOREST_PROJECT_ID'] = 'project';
+    expect(factory.isProviderConfigured('dataforest')).toBe(true);
+  });
+
+  it('creates dataforest servers from the image its documentation names, the others from Ubuntu', async () => {
+    client.createServer.mockRejectedValue(new CloudProviderError('capacity', 'no capacity'));
+    ['DATAFOREST_API_TOKEN', 'DATAFOREST_PROJECT_ID', 'VULTR_API_KEY'].forEach((key) => (process.env[key] = 'value'));
+
+    for (const [type, image] of [
+      ['dataforest', 'debian-13'],
+      ['vultr', 'ubuntu-24.04'],
+    ]) {
+      const definition = CLOUD_SERVER_PROVIDERS.find((entry) => entry.type === type)!;
+      const options = { createClient: createClient as never, pollMs: 1 };
+
+      await expect(
+        new CloudServerProvider(definition, {} as never, options).provisionServer({
+          name: 'n',
+          serverType: 't',
+          userData: 'ZWNobw==',
+        }),
+      ).rejects.toThrow('no capacity');
+      expect(client.createServer).toHaveBeenLastCalledWith(expect.objectContaining({ image }));
+    }
+  });
+
   it('reports provider errors without internals', async () => {
     client.listServerTypes.mockRejectedValue(new CloudProviderError('forbidden', 'AWS refused the request'));
 

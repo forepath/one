@@ -2,6 +2,7 @@ import { AwsClient } from './aws.client';
 import { AzureClient } from './azure.client';
 import { CloudProviderError } from './cloud-provider.error';
 import type { CloudClientOptions, CloudProviderClient, CloudProviderId } from './cloud-provider.types';
+import { DataforestClient } from './dataforest.client';
 import { LinodeClient } from './linode.client';
 import { VultrClient } from './vultr.client';
 
@@ -16,6 +17,7 @@ export const CLOUD_PROVIDER_CREDENTIAL_KEYS = {
     'AZURE_PROVISIONING_CLIENT_SECRET',
     'AZURE_PROVISIONING_SUBSCRIPTION_ID',
   ],
+  dataforest: ['DATAFOREST_API_TOKEN', 'DATAFOREST_PROJECT_ID'],
 } as const satisfies Record<CloudProviderId, readonly string[]>;
 
 /** Client for one account. Exactly the given values are used; nothing is read from the environment. */
@@ -46,5 +48,7 @@ export function createCloudProviderClient(
         { tenantId: first, clientId: second, clientSecret: third, subscriptionId: fourth },
         options,
       );
+    case 'dataforest':
+      return new DataforestClient({ apiToken: first, projectId: second }, options);
   }
 }

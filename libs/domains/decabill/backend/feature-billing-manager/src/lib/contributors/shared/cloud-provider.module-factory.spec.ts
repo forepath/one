@@ -4,6 +4,7 @@ import { BadRequestException } from '@nestjs/common';
 import { VULTR_ENV_DEFAULT_FIELDS, registerProviderEnvDefaultFields } from '../../utils/provider-env-defaults.utils';
 import { AWS_PROVIDER_METADATA } from '../aws/aws-provider.constants';
 import { AZURE_PROVIDER_METADATA } from '../azure/azure-provider.constants';
+import { DATAFOREST_PROVIDER_METADATA } from '../dataforest/dataforest-provider.constants';
 import { LINODE_PROVIDER_METADATA } from '../linode/linode-provider.constants';
 import { VULTR_PROVIDER_METADATA } from '../vultr/vultr-provider.constants';
 
@@ -138,32 +139,45 @@ describe('createCloudProviderModule', () => {
 });
 
 describe('server provider metadata', () => {
-  it.each([VULTR_PROVIDER_METADATA, LINODE_PROVIDER_METADATA, AWS_PROVIDER_METADATA, AZURE_PROVIDER_METADATA])(
-    '$displayName has the same capabilities as the existing server providers',
-    (metadata) => {
-      expect(metadata).toMatchObject({
-        compatibilityGroup: 'host-cloud-init',
-        supportsAddons: true,
-        supportsServerTypeUpgrade: true,
-        supportsRemoteUserData: true,
-        supportsNodeAgent: true,
-        supportsOsImageSelection: true,
-        supportsCustomerCloudAccounts: true,
-        hasRegionalCatalog: true,
-      });
-      expect(metadata.envDefaultFields?.length).toBeGreaterThan(0);
+  it.each([
+    VULTR_PROVIDER_METADATA,
+    LINODE_PROVIDER_METADATA,
+    AWS_PROVIDER_METADATA,
+    AZURE_PROVIDER_METADATA,
+    DATAFOREST_PROVIDER_METADATA,
+  ])('$displayName has the same capabilities as the existing server providers', (metadata) => {
+    expect(metadata).toMatchObject({
+      compatibilityGroup: 'host-cloud-init',
+      supportsAddons: true,
+      supportsServerTypeUpgrade: true,
+      supportsRemoteUserData: true,
+      supportsNodeAgent: true,
+      supportsOsImageSelection: true,
+      supportsCustomerCloudAccounts: true,
+      hasRegionalCatalog: true,
+    });
+    expect(metadata.envDefaultFields?.length).toBeGreaterThan(0);
 
-      const region = (metadata.configSchema['properties'] as Record<string, { enum?: string[] }>)['region'];
+    const region = (metadata.configSchema['properties'] as Record<string, { enum?: string[] }>)['region'];
 
-      expect(region.enum).toContain(metadata.defaultRegion);
-    },
-  );
+    expect(region.enum).toContain(metadata.defaultRegion);
+  });
 
   it('names providers without a suffix', () => {
     expect(
-      [VULTR_PROVIDER_METADATA, LINODE_PROVIDER_METADATA, AWS_PROVIDER_METADATA, AZURE_PROVIDER_METADATA].map(
-        (p) => p.displayName,
-      ),
-    ).toEqual(['Vultr', 'Akamai (Linode)', 'AWS', 'Azure']);
+      [
+        VULTR_PROVIDER_METADATA,
+        LINODE_PROVIDER_METADATA,
+        AWS_PROVIDER_METADATA,
+        AZURE_PROVIDER_METADATA,
+        DATAFOREST_PROVIDER_METADATA,
+      ].map((p) => p.displayName),
+    ).toEqual(['Vultr', 'Akamai (Linode)', 'AWS', 'Azure', 'dataforest']);
+  });
+
+  it('offers no smaller server types where the provider cannot shrink servers', () => {
+    expect(VULTR_PROVIDER_METADATA.supportsServerTypeDowngrade).toBe(false);
+    expect(DATAFOREST_PROVIDER_METADATA.supportsServerTypeDowngrade).toBe(false);
+    expect(LINODE_PROVIDER_METADATA.supportsServerTypeDowngrade).toBe(true);
   });
 });

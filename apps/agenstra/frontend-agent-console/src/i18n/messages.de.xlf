@@ -12442,6 +12442,22 @@
         <source>Subscription the servers are created in.</source>
         <target>Abonnement, in dem die Server angelegt werden.</target>
       </trans-unit>
+      <trans-unit id="featureControllerSettings-title-DATAFOREST_API_TOKEN" datatype="html">
+        <source>dataforest API token</source>
+        <target>dataforest-API-Token</target>
+      </trans-unit>
+      <trans-unit id="featureControllerSettings-description-DATAFOREST_API_TOKEN" datatype="html">
+        <source>Default dataforest token for server provisioning.</source>
+        <target>Standard-Token von dataforest für die Server-Bereitstellung.</target>
+      </trans-unit>
+      <trans-unit id="featureControllerSettings-title-DATAFOREST_PROJECT_ID" datatype="html">
+        <source>dataforest project ID</source>
+        <target>dataforest-Projekt-ID</target>
+      </trans-unit>
+      <trans-unit id="featureControllerSettings-description-DATAFOREST_PROJECT_ID" datatype="html">
+        <source>Project of the dataforest team the servers are created in.</source>
+        <target>Projekt des dataforest-Teams, in dem die Server angelegt werden.</target>
+      </trans-unit>
       <trans-unit id="featureControllerSettings-title-HETZNER_API_TOKEN" datatype="html">
         <source>Hetzner API token</source>
         <target>Hetzner-API-Token</target>

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Plans on server providers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure) normally offer one or more provisioning options: an integrated stack (`integrated:<service>`) or an admin script (`custom:<scriptId>`). The **no provisioning** option (`none`) lets admins sell a bare server: the server is created, but no product stack is installed and no script is needed.
+Plans on server providers (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) normally offer one or more provisioning options: an integrated stack (`integrated:<service>`) or an admin script (`custom:<scriptId>`). The **no provisioning** option (`none`) lets admins sell a bare server: the server is created, but no product stack is installed and no script is needed.
 
 ## Plan configuration
 

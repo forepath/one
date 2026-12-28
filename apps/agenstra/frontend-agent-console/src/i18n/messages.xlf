@@ -9323,6 +9323,18 @@
       <trans-unit id="featureControllerSettings-description-AZURE_PROVISIONING_SUBSCRIPTION_ID" datatype="html">
         <source>Subscription the servers are created in.</source>
         </trans-unit>
+      <trans-unit id="featureControllerSettings-title-DATAFOREST_API_TOKEN" datatype="html">
+        <source>dataforest API token</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-DATAFOREST_API_TOKEN" datatype="html">
+        <source>Default dataforest token for server provisioning.</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-title-DATAFOREST_PROJECT_ID" datatype="html">
+        <source>dataforest project ID</source>
+        </trans-unit>
+      <trans-unit id="featureControllerSettings-description-DATAFOREST_PROJECT_ID" datatype="html">
+        <source>Project of the dataforest team the servers are created in.</source>
+        </trans-unit>
       <trans-unit id="featureControllerSettings-title-HETZNER_API_TOKEN" datatype="html">
         <source>Hetzner API token</source>
         </trans-unit>

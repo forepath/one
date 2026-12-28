@@ -129,6 +129,8 @@ AZURE_PROVISIONING_TENANT_ID=
 AZURE_PROVISIONING_CLIENT_ID=
 AZURE_PROVISIONING_CLIENT_SECRET=
 AZURE_PROVISIONING_SUBSCRIPTION_ID=
+DATAFOREST_API_TOKEN=
+DATAFOREST_PROJECT_ID=
 ```
 
 Die vollständige Liste der Variablen finden Sie unter **[Umgebungskonfiguration](./environment-configuration.md)**.

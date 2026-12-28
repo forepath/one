@@ -315,8 +315,8 @@ Environments use the same workflows through the `agenstra_deployments_*` MCP too
 
 ### Server Provisioning
 
-- `GET /api/clients/provisioning/providers` - List available provisioning providers with complete credentials (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and plugins)
-- `GET /api/clients/provisioning/providers/:providerType/server-types?location=` - Get available server types for a provider, with the `currency` of their prices (types and prices depend on the location for Vultr, Akamai (Linode), AWS and Azure)
+- `GET /api/clients/provisioning/providers` - List available provisioning providers with complete credentials (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest and plugins)
+- `GET /api/clients/provisioning/providers/:providerType/server-types?location=` - Get available server types for a provider, with the `currency` of their prices (types and prices depend on the location for Vultr, Akamai (Linode), AWS, Azure and dataforest)
 - `GET /api/clients/provisioning/providers/:providerType/locations` - Get geography options with human-readable labels (API-backed with static fallbacks; cached in Valkey, default TTL 24h)
 - `POST /api/clients/provisioning/provision` - Provision a new server and create a client
 - `GET /api/clients/:id/provisioning/info` - Get server information for a provisioned client
@@ -328,7 +328,7 @@ The provisioning endpoint accepts a `ProvisionServerDto` with the following fiel
 
 **Required Fields:**
 
-- `providerType` - Provider identifier (`"hetzner"`, `"digital-ocean"`, `"vultr"`, `"linode"`, `"aws"`, `"azure"` or a plugin)
+- `providerType` - Provider identifier (`"hetzner"`, `"digital-ocean"`, `"vultr"`, `"linode"`, `"aws"`, `"azure"`, `"dataforest"` or a plugin)
 - `serverType` - Server type identifier (e.g., `"cx11"` for Hetzner, `"s-1vcpu-1gb"` for DigitalOcean)
 - `name` - Server name (auto-generated if not provided)
 - `authenticationType` - Authentication type (`"api_key"` or `"oidc"`)
@@ -372,8 +372,9 @@ When provisioning a server:
 - **Akamai (Linode)** (`providerType: "linode"`): Requires `LINODE_API_TOKEN`
 - **AWS** (`providerType: "aws"`): Requires `AWS_PROVISIONING_ACCESS_KEY_ID` and `AWS_PROVISIONING_SECRET_ACCESS_KEY`
 - **Azure** (`providerType: "azure"`): Requires `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET` and `AZURE_PROVISIONING_SUBSCRIPTION_ID`
+- **dataforest** (`providerType: "dataforest"`): Requires `DATAFOREST_API_TOKEN` and `DATAFOREST_PROJECT_ID`
 
-A provider is only listed and accepted while its credentials are complete (environment or controller settings). Vultr, Akamai (Linode), AWS and Azure share the clients of `libs/domains/shared/backend/util-cloud-providers`; they were tested against a simulator of the documented APIs, not against real accounts.
+A provider is only listed and accepted while its credentials are complete (environment or controller settings). Vultr, Akamai (Linode), AWS, Azure and dataforest share the clients of `libs/domains/shared/backend/util-cloud-providers`; they were tested against a simulator of the documented APIs, not against real accounts.
 
 The provisioned server exposes:
 
@@ -776,6 +777,7 @@ nx test agenstra-backend-feature-agent-controller --coverage
 - `LINODE_API_TOKEN` - Akamai (Linode) API token (required for that provider)
 - `AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY` - AWS access key (required for that provider)
 - `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET`, `AZURE_PROVISIONING_SUBSCRIPTION_ID` - Azure app registration and subscription (required for that provider)
+- `DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID` - API token and project of the dataforest team (required for that provider)
 
 ### Workspace Deployments Environment Variables
 

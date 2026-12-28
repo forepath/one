@@ -37,7 +37,7 @@ export class SpirdeResellersComponent {
     },
     {
       icon: 'hdd-stack',
-      title: $localize`:@@featureSpirde-res-i-setup:Servers at six providers`,
+      title: $localize`:@@featureSpirde-res-i-setup:Servers at seven providers`,
       text: $localize`:@@featureSpirde-res-i-setup-text:New servers are set up automatically, in your accounts or in the account of your customer.`,
       link: { label: $localize`:@@featureSpirde-res-i-setup-link:See the providers`, routerLink: '/locations' },
     },
