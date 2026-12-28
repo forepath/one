@@ -8,6 +8,7 @@ import { IntegratedStackRegistryService } from '../services/integrated-stack-reg
 import { NodeExecutionService } from '../services/node-execution.service';
 import { ProviderModuleRegistryService } from '../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
+import { ScriptModuleRegistryService } from '../services/script-module-registry.service';
 import { SshExecutorService } from '../services/ssh-executor.service';
 
 /**
@@ -23,6 +24,7 @@ import { SshExecutorService } from '../services/ssh-executor.service';
     // Generic runtime guards (required modules, module guards, readiness): host services and contributors (whenReady).
     AddonRuntimeGuardService,
     IntegratedStackRegistryService,
+    ScriptModuleRegistryService,
     ProviderRegistryService,
     ProviderModuleRegistryService,
     SshExecutorService,
@@ -35,6 +37,7 @@ import { SshExecutorService } from '../services/ssh-executor.service';
     AddonModuleRegistryService,
     AddonRuntimeGuardService,
     IntegratedStackRegistryService,
+    ScriptModuleRegistryService,
     ProviderRegistryService,
     ProviderModuleRegistryService,
     SshExecutorService,

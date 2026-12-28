@@ -36,7 +36,7 @@ Backups is an **integrated add-on** (see [Addons: Integrated add-ons](./addons.m
 
 ## Targets
 
-A target belongs to a customer and serves all of their services. The first target is the **default**; another one can be made the default at any time. Admins can manage targets on behalf of a customer, but nobody can read stored credentials.
+A target belongs to a customer and serves all of their services. The first target is the **default**; another one can be made the default at any time. Admins can manage targets on behalf of a customer, but nobody can read stored credentials. Customers can prepare targets before a service has the add-on. When no active plan offers it and none of their services has it, creating and changing targets is refused (`403`, `code: ADDON_NOT_OFFERED`); viewing and deleting them stays possible.
 
 | Type   | Connection                                                                     | Login                                       |
 | ------ | ------------------------------------------------------------------------------ | ------------------------------------------- |

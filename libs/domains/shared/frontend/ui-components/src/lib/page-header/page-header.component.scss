@@ -108,6 +108,7 @@
 .fpc-page-header__context {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap; // Several chips on a phone: the next line instead of cut off at the edge
   gap: 0.25rem;
   min-width: 0;
 

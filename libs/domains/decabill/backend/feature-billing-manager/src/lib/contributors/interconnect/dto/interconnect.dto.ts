@@ -92,6 +92,8 @@ export interface InterconnectNetworkDto {
   peeringCount: number;
   /** Customer changes are refused (catalog add-on access `read`); always false for admins. */
   readOnly: boolean;
+  /** The customer has no service with Interconnect yet: only the network itself can be changed; false for admins. */
+  serviceRequired: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -100,6 +102,8 @@ export interface InterconnectNetworkListDto {
   items: InterconnectNetworkDto[];
   total: number;
   readOnly: boolean;
+  /** The customer has no service with Interconnect yet: only the network itself can be changed; false for admins. */
+  serviceRequired: boolean;
   limits: InterconnectLimitsDto;
 }
 

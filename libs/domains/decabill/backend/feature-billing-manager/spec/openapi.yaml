@@ -2024,8 +2024,9 @@ paths:
       summary: Sidebar entries contributed by add-on modules for the current user
       description: |
         Entries declared by add-on modules (`navigationEntries`), resolved for the signed-in user. Customer entries
-        appear by default when the user has at least one pending or active add-on of the module on one of their
-        services; admin entries only for admins and managers while an active catalog add-on of the module exists.
+        appear by default while an active plan offers an add-on of the module (no service has to use it yet), or while
+        one of the user's services has a pending or active one; admin entries only for admins and managers while
+        an active catalog add-on of the module exists and at least one service uses it.
         A module may replace the default with its own rule (bounded to 2 seconds; failures hide the entry). The
         console shows an entry only when the add-on's console contributor provides a page for its id
         (`/addons/{id}` or `/administration/extensions/{id}`). Sorted by `order`, then `id`.
@@ -32075,7 +32076,7 @@ paths:
       security:
         - bearerAuth:
             - interconnect:write
-      description: 'Creates a network (overlay allocated from the pool, IPv6 ULA /64 when enabled). Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
+      description: 'Creates a network (overlay allocated from the pool, IPv6 ULA /64 when enabled). Possible before any service of the customer has Interconnect. Without such a service customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on. Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
       requestBody:
         required: true
         content:
@@ -32166,7 +32167,7 @@ paths:
       security:
         - bearerAuth:
             - interconnect:write
-      description: 'Name, description, default transport, default policy, MTU. Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
+      description: 'Name, description, default transport, default policy, MTU. Possible before any service of the customer has Interconnect. Without such a service customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on. Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
       requestBody:
@@ -32218,7 +32219,7 @@ paths:
       security:
         - bearerAuth:
             - interconnect:write
-      description: 'Deletes the network (members leave, peerings are revoked). Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
+      description: 'Deletes the network (members leave, peerings are revoked). Possible before any service of the customer has Interconnect. Deleting stays possible when no plan offers the add-on any more. Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
       responses:
@@ -37496,7 +37497,7 @@ paths:
       security:
         - bearerAuth:
             - backups:write
-      description: 'The first target of a customer becomes the default.'
+      description: 'The first target of a customer becomes the default. Customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on and none of their services has it.'
       requestBody:
         required: true
         content:
@@ -37595,7 +37596,7 @@ paths:
       security:
         - bearerAuth:
             - backups:write
-      description: 'Omitted credentials stay. A changed address needs the login data again (`credentials_required`).'
+      description: 'Omitted credentials stay. A changed address needs the login data again (`credentials_required`). Customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on and none of their services has it.'
       requestBody:
         required: true
         content:
@@ -37690,7 +37691,7 @@ paths:
       security:
         - bearerAuth:
             - backups:write
-      description: 'Plans without an own target follow with their next backup.'
+      description: 'Plans without an own target follow with their next backup. Customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on and none of their services has it.'
       responses:
         '200':
           description: 'OK'
@@ -61305,6 +61306,7 @@ components:
         - linksUp
         - peeringCount
         - readOnly
+        - serviceRequired
         - createdAt
         - updatedAt
       properties:
@@ -61362,6 +61364,9 @@ components:
           type: integer
         readOnly:
           type: boolean
+        serviceRequired:
+          type: boolean
+          description: 'No service of the customer has Interconnect yet: only the network itself can be created, edited and deleted (false for admins)'
         createdAt:
           type: string
           format: date-time
@@ -61374,6 +61379,7 @@ components:
         - items
         - total
         - readOnly
+        - serviceRequired
         - limits
       properties:
         items:
@@ -61384,6 +61390,9 @@ components:
           type: integer
         readOnly:
           type: boolean
+        serviceRequired:
+          type: boolean
+          description: 'No service of the customer has Interconnect yet: only the networks themselves can be created, edited and deleted'
         limits:
           '$ref': '#/components/schemas/InterconnectLimits'
     InterconnectAdminNetworkList:

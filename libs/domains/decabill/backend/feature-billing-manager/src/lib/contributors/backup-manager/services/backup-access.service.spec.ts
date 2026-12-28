@@ -1,10 +1,14 @@
+import { ForbiddenException } from '@nestjs/common';
+
 import { BackupAccessService } from './backup-access.service';
 import { BackupRestoresService } from './backup-restores.service';
 import { BackupTargetsService } from './backup-targets.service';
 
 const contents = { entireServer: true, paths: [], excludes: [], projects: [], volumes: [], applications: [] };
 
-function access(options: { owner?: string; suspended?: boolean; module?: string; status?: string } = {}) {
+function access(
+  options: { owner?: string; suspended?: boolean; module?: string; status?: string; offered?: boolean } = {},
+) {
   const item = {
     id: 'item',
     subscriptionId: 'sub',
@@ -23,6 +27,11 @@ function access(options: { owner?: string; suspended?: boolean; module?: string;
           addon: { implementationType: 'module', moduleKey: options.module ?? 'backup-manager' },
         },
       ],
+    } as never,
+    {
+      assertAvailable: async () => {
+        if (options.offered === false) throw new ForbiddenException({ code: 'ADDON_NOT_OFFERED' });
+      },
     } as never,
   );
 }
@@ -63,9 +72,15 @@ describe('targets', () => {
     createdAt: new Date(),
   });
 
-  function build() {
+  function build(offered = true) {
     const stored = row();
-    const targets = { findById: async () => stored, save: async (value: object) => value, delete: jest.fn() };
+    const targets = {
+      findById: async () => stored,
+      save: async (value: object) => value,
+      create: jest.fn(),
+      setDefault: jest.fn(),
+      delete: jest.fn(),
+    };
     const plans = { findByUser: jest.fn(async (): Promise<unknown[]> => []) };
     const service = new BackupTargetsService(
       targets as never,
@@ -73,7 +88,7 @@ describe('targets', () => {
       { findIdsByTarget: async () => [] } as never,
       {} as never,
       { countOpen: async () => 0 } as never,
-      access(),
+      access({ offered }),
       {} as never,
       { record: jest.fn() } as never,
     );
@@ -99,6 +114,21 @@ describe('targets', () => {
       expect.objectContaining({ status: 'unverified' }),
     );
     await expect(service.update('t', { name: 'x' }, { userId: 'bob' })).rejects.toThrow();
+  });
+
+  it('cannot be created or changed by customers when the add-on is not offered, but still be seen', async () => {
+    const { service, targets } = build(false);
+    const refused = { status: 403, response: { code: 'ADDON_NOT_OFFERED' } };
+    const alice = { userId: 'alice' };
+    const dto = { name: 'n', type: 'ftps', config: {}, credentials: {} } as never;
+
+    await expect(service.create(dto, alice)).rejects.toMatchObject(refused);
+    await expect(service.update('t', { name: 'x' }, alice)).rejects.toMatchObject(refused);
+    await expect(service.setDefault('t', alice)).rejects.toMatchObject(refused);
+    expect(targets.create).not.toHaveBeenCalled();
+    expect(targets.setDefault).not.toHaveBeenCalled();
+    await expect(service.get('t', alice)).resolves.toMatchObject({ id: 't' });
+    await expect(service.update('t', { name: 'x' }, { asAdmin: true })).resolves.toMatchObject({ name: 'x' });
   });
 
   it('is not removed while a plan names it', async () => {

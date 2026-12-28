@@ -19,6 +19,7 @@ import { initialInterconnectState, interconnectReducer } from './interconnect.re
 import {
   interconnectDetailNeedsPolling,
   interconnectServiceNeedsPolling,
+  selectInterconnectDetailEditable,
   selectInterconnectDetailWritable,
   selectInterconnectReadOnly,
 } from './interconnect.selectors';
@@ -179,6 +180,15 @@ describe('interconnect selectors', () => {
         memberships: [{ ...settled.memberships[0], member: { ...settled.memberships[0].member, status: 'waiting' } }],
       }),
     ).toBe(true);
+  });
+
+  it('without a service with Interconnect only the network itself can be changed (admins: everything)', () => {
+    const base = { ...initialInterconnectState, detail: { ...DETAIL, serviceRequired: true } };
+
+    expect(selectInterconnectDetailEditable.projector(base)).toBe(true);
+    expect(selectInterconnectDetailWritable.projector(base)).toBe(false);
+    expect(selectInterconnectDetailWritable.projector({ ...base, adminMode: true })).toBe(true);
+    expect(selectInterconnectDetailEditable.projector({ ...base, detail: { ...DETAIL, readOnly: true } })).toBe(false);
   });
 
   it('is writable for admins and for customers without read-only access', () => {

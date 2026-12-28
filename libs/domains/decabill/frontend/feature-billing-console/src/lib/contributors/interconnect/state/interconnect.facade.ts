@@ -25,6 +25,7 @@ import {
   selectInterconnectDetail,
   selectInterconnectDetailError,
   selectInterconnectDetailLoading,
+  selectInterconnectDetailEditable,
   selectInterconnectDetailWritable,
   selectInterconnectLastResult,
   selectInterconnectLimits,
@@ -58,6 +59,7 @@ export class InterconnectFacade {
   readonly detail$ = this.store.select(selectInterconnectDetail);
   readonly detailLoading$ = this.store.select(selectInterconnectDetailLoading);
   readonly detailError$ = this.store.select(selectInterconnectDetailError);
+  readonly detailEditable$ = this.store.select(selectInterconnectDetailEditable);
   readonly detailWritable$ = this.store.select(selectInterconnectDetailWritable);
   readonly sections$ = this.store.select(selectInterconnectSections);
   readonly sectionLoading$ = this.store.select(selectInterconnectSectionLoading);

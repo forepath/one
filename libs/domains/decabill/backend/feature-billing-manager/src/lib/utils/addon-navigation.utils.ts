@@ -23,9 +23,9 @@ export interface AddonNavigationEntryDefinition {
   /** Lower sorts first (ties by id). */
   readonly order: number;
   /**
-   * Optional visibility rule replacing the default. Defaults: customer entry = the user has at least one pending or
-   * active add-on of this module on one of their services; admin entry = the user is admin or manager and an active
-   * catalog add-on of this module exists. Runs with a timeout; errors and timeouts hide the entry.
+   * Optional visibility rule replacing the default. Defaults: customer entry = an active plan offers an
+   * active catalog add-on of this module or one of the user's services has a pending or active one; admin entry = the user is admin
+   * or manager, an active catalog add-on of this module exists and at least one service of the tenant uses it. Runs with a timeout; errors and timeouts hide the entry.
    */
   isVisible?(ctx: AddonNavigationVisibilityContext): Promise<boolean>;
 }

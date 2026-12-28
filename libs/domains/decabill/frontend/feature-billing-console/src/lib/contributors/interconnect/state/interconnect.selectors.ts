@@ -61,10 +61,15 @@ export const selectInterconnectSectionLoading = createSelector(
   (state) => state.sectionLoading,
 );
 export const selectInterconnectSectionErrors = createSelector(selectInterconnectState, (state) => state.sectionErrors);
-/** Writes on the open network: not read-only (customers) and the network is loaded. */
-export const selectInterconnectDetailWritable = createSelector(
+/** The open network itself (name, defaults, delete) can be changed: not read-only (customers), network loaded. */
+export const selectInterconnectDetailEditable = createSelector(
   selectInterconnectState,
   (state) => !!state.detail && (state.adminMode || !state.detail.readOnly),
+);
+/** Writes inside the open network (members, links, policy, ...): also need a service with Interconnect. */
+export const selectInterconnectDetailWritable = createSelector(
+  selectInterconnectState,
+  (state) => !!state.detail && (state.adminMode || (!state.detail.readOnly && !state.detail.serviceRequired)),
 );
 
 export const selectInterconnectService = createSelector(selectInterconnectState, (state) => state.service);

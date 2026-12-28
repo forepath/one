@@ -34,6 +34,8 @@ Interconnect is an **integrated add-on**, like the Network add-on: Decabill keep
 
 The values are read from the live catalog add-on (admin defaults; `true`, `1` and `yes` in any case count as true); values captured at order time are never used. Network-wide changes use the strictest value: as soon as one of the customer's active Interconnect add-ons is `read`, the customer is read-only (`403`, `code: INTERCONNECT_READ_ONLY`).
 
+Customers can prepare networks **before any of their services has Interconnect**: they create, edit and delete their own networks within the limit per customer, unless the active catalog add-on is `read`. Members, external devices, links, subnets, policy, routing and peerings can only be changed once a service has the add-on; until then the API reports `serviceRequired: true`. When no active plan offers Interconnect, creating and editing are refused (`403`, `code: ADDON_NOT_OFFERED`); deleting stays possible.
+
 ## Settings
 
 The settings appear under **Administration → Settings → Add-ons → Interconnect**. Every reader clamps to the range; an invalid value falls back to the default.

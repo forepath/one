@@ -350,6 +350,7 @@ import { AddonMetricSamplesRepository } from './metrics/addon-metric-samples.rep
 import { AddonMetricsCollectorService } from './metrics/addon-metrics-collector.service';
 import { AdminServiceMetricsController, ServiceMetricsController } from './metrics/service-metrics.controller';
 import { ServiceMetricsService } from './metrics/service-metrics.service';
+import { AddonOfferingModule } from './modules/addon-offering.module';
 import { billingActionCenterModule } from './modules/billing-action-center.module';
 import { BillingIdentityEmailBridgeModule } from './modules/billing-identity-email-bridge.module';
 import { BillingIdentityNotificationBridgeModule } from './modules/billing-identity-notification-bridge.module';
@@ -769,6 +770,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
 @Module({
   imports: [
     BillingContributorHostModule,
+    AddonOfferingModule,
     HetznerContributorModule,
     DigitalOceanContributorModule,
     VultrContributorModule,
@@ -1078,7 +1080,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AddonLifecycleService,
     ScriptDispatchService,
     ScriptDeliveryService,
-    ScriptModuleRegistryService,
     ContributorJobRegistryService,
     ContributorMigrationService,
     ContributorCollectJobHandler,

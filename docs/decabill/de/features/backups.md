@@ -36,7 +36,7 @@ Backups ist ein **integriertes Add-on** (siehe [Add-ons: Integrierte Add-ons](./
 
 ## Ziele
 
-Ein Ziel gehört einem Kunden und gilt für alle seine Services. Das erste Ziel ist das **Standardziel**; jederzeit kann ein anderes zum Standard werden. Admins können Ziele im Auftrag eines Kunden verwalten, gespeicherte Zugangsdaten kann aber niemand auslesen.
+Ein Ziel gehört einem Kunden und gilt für alle seine Services. Das erste Ziel ist das **Standardziel**; jederzeit kann ein anderes zum Standard werden. Admins können Ziele im Auftrag eines Kunden verwalten, gespeicherte Zugangsdaten kann aber niemand auslesen. Kunden können Ziele vorbereiten, bevor ein Service das Add-on hat. Bietet kein aktiver Tarif es an und hat es keiner ihrer Services, werden Anlegen und Ändern von Zielen abgelehnt (`403`, `code: ADDON_NOT_OFFERED`); Ansehen und Löschen bleiben möglich.
 
 | Typ    | Verbindung                                                                                       | Anmeldung                                         |
 | ------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |

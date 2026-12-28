@@ -15,10 +15,10 @@ function moduleWith(key: string, navigationEntries: AddonNavigationEntryDefiniti
 
 describe('AddonNavigationService', () => {
   const subscriptionAddonsRepository = {
-    findActiveModuleKeysForUser: jest.fn(),
     findActiveModuleKeysInTenant: jest.fn(),
   };
   const addonsRepository = { findByModuleKey: jest.fn() };
+  const offering = { findAvailableModuleKeys: jest.fn() };
   let registry: AddonModuleRegistryService;
   let service: AddonNavigationService;
 
@@ -26,10 +26,15 @@ describe('AddonNavigationService', () => {
     jest.clearAllMocks();
     jest.useRealTimers();
     registry = new AddonModuleRegistryService();
-    service = new AddonNavigationService(registry, subscriptionAddonsRepository as never, addonsRepository as never);
-    subscriptionAddonsRepository.findActiveModuleKeysForUser.mockResolvedValue([]);
+    service = new AddonNavigationService(
+      registry,
+      subscriptionAddonsRepository as never,
+      addonsRepository as never,
+      offering as never,
+    );
     subscriptionAddonsRepository.findActiveModuleKeysInTenant.mockImplementation(async (keys: string[]) => [...keys]);
     addonsRepository.findByModuleKey.mockResolvedValue([]);
+    offering.findAvailableModuleKeys.mockResolvedValue([]);
   });
 
   it('returns empty areas without contributing modules (no lookups)', async () => {
@@ -39,15 +44,15 @@ describe('AddonNavigationService', () => {
       customer: [],
       admin: [],
     });
-    expect(subscriptionAddonsRepository.findActiveModuleKeysForUser).not.toHaveBeenCalled();
+    expect(offering.findAvailableModuleKeys).not.toHaveBeenCalled();
     expect(addonsRepository.findByModuleKey).not.toHaveBeenCalled();
   });
 
-  it('shows a customer entry by default only when the user has the module active', async () => {
+  it('shows a customer entry by default only while the add-on is available to the user', async () => {
     registry.register(
       moduleWith('mesh', [{ id: 'networks', area: 'customer', label: 'Networks', icon: 'diagram-3', order: 10 }]),
     );
-    subscriptionAddonsRepository.findActiveModuleKeysForUser.mockResolvedValueOnce(['mesh']);
+    offering.findAvailableModuleKeys.mockResolvedValueOnce(['mesh']);
 
     await expect(service.resolveForUser({ userId: 'u-1', isAdmin: false })).resolves.toEqual({
       customer: [
@@ -55,9 +60,9 @@ describe('AddonNavigationService', () => {
       ],
       admin: [],
     });
-    expect(subscriptionAddonsRepository.findActiveModuleKeysForUser).toHaveBeenCalledWith('u-1', ['mesh']);
+    expect(offering.findAvailableModuleKeys).toHaveBeenCalledWith('u-1', ['mesh']);
 
-    subscriptionAddonsRepository.findActiveModuleKeysForUser.mockResolvedValueOnce([]);
+    offering.findAvailableModuleKeys.mockResolvedValueOnce([]);
     await expect(service.resolveForUser({ userId: 'u-2', isAdmin: false })).resolves.toEqual({
       customer: [],
       admin: [],
@@ -126,7 +131,7 @@ describe('AddonNavigationService', () => {
 
     expect(result.customer).toHaveLength(1);
     expect(isVisible).toHaveBeenCalledWith({ userId: 'u-1', isAdmin: false });
-    expect(subscriptionAddonsRepository.findActiveModuleKeysForUser).not.toHaveBeenCalled();
+    expect(offering.findAvailableModuleKeys).not.toHaveBeenCalled();
   });
 
   it('hides entries whose rule throws or returns a non-true value', async () => {
@@ -190,7 +195,7 @@ describe('AddonNavigationService', () => {
 
   it('hides everything when the default lookup fails', async () => {
     registry.register(moduleWith('mesh', [{ id: 'networks', area: 'customer', label: 'N', icon: 'x', order: 1 }]));
-    subscriptionAddonsRepository.findActiveModuleKeysForUser.mockRejectedValueOnce(new Error('db down'));
+    offering.findAvailableModuleKeys.mockRejectedValueOnce(new Error('db down'));
 
     await expect(service.resolveForUser({ userId: 'u-1', isAdmin: false })).resolves.toEqual({
       customer: [],
@@ -216,7 +221,7 @@ describe('AddonNavigationService', () => {
         { id: 'shared', area: 'admin', label: 'Admin shared', icon: 'b', order: 1 },
       ]),
     );
-    subscriptionAddonsRepository.findActiveModuleKeysForUser.mockResolvedValue(['first', 'second']);
+    offering.findAvailableModuleKeys.mockResolvedValue(['first', 'second']);
     addonsRepository.findByModuleKey.mockResolvedValue([{ isActive: true }]);
 
     const result = await service.resolveForUser({ userId: 'admin-1', isAdmin: true });
@@ -229,9 +234,6 @@ describe('AddonNavigationService', () => {
     expect(result.admin).toEqual([
       { id: 'shared', label: 'Admin shared', icon: 'b', order: 1, moduleKey: 'second', moduleName: 'second' },
     ]);
-    expect(subscriptionAddonsRepository.findActiveModuleKeysForUser).toHaveBeenCalledWith('admin-1', [
-      'first',
-      'second',
-    ]);
+    expect(offering.findAvailableModuleKeys).toHaveBeenCalledWith('admin-1', ['first', 'second']);
   });
 });

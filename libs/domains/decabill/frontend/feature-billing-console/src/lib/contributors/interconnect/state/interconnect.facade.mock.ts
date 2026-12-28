@@ -30,6 +30,7 @@ export function createInterconnectFacadeMock<M extends InterconnectMockFn>(fn: (
     detail$: new BehaviorSubject<InterconnectNetworkDetail | null>(null),
     detailLoading$: new BehaviorSubject(false),
     detailError$: new BehaviorSubject<string | null>(null),
+    detailEditable$: new BehaviorSubject(true),
     detailWritable$: new BehaviorSubject(true),
     sections$: new BehaviorSubject<InterconnectSections>({
       policy: null,

@@ -73,6 +73,8 @@ export class InterconnectNetworksPageComponent implements OnInit {
   readonly loading = toSignal(this.facade.listLoading$, { initialValue: false });
   readonly error = toSignal(this.facade.listError$, { initialValue: null as string | null });
   readonly readOnly = toSignal(this.facade.readOnly$, { initialValue: false });
+  private readonly list = toSignal(this.facade.list$, { initialValue: null });
+  readonly serviceRequired = computed(() => !this.adminMode && !!this.list()?.serviceRequired);
   readonly pending = toSignal(this.facade.pending$, { initialValue: null });
 
   readonly t = {
@@ -83,6 +85,7 @@ export class InterconnectNetworksPageComponent implements OnInit {
     create: $localize`:@@featureInterconnect-createNetwork:Create network`,
     empty: $localize`:@@featureInterconnect-noNetworks:No networks yet.`,
     readOnly: $localize`:@@featureInterconnect-readOnly:Private networks are read-only for your account.`,
+    serviceRequired: $localize`:@@featureInterconnect-serviceRequired:You can already create networks. Add the Interconnect add-on to a service to connect servers and devices.`,
     limitReached: $localize`:@@featureInterconnect-networkLimitReached:You have reached the maximum number of networks.`,
     colName: $localize`:@@featureInterconnect-colName:Name`,
     colRange: $localize`:@@featureInterconnect-colRange:Address range`,

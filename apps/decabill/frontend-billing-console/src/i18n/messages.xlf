@@ -30556,6 +30556,9 @@
       <trans-unit id="featureInterconnect-readOnly" datatype="html">
         <source>Private networks are read-only for your account.</source>
       </trans-unit>
+      <trans-unit id="featureInterconnect-serviceRequired" datatype="html">
+        <source>You can already create networks. Add the Interconnect add-on to a service to connect servers and devices.</source>
+      </trans-unit>
       <trans-unit id="featureInterconnect-networkLimitReached" datatype="html">
         <source>You have reached the maximum number of networks.</source>
       </trans-unit>
