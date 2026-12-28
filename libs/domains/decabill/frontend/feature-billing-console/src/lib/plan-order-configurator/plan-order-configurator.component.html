@@ -465,14 +465,34 @@
             [label]="field.label"
             [required]="field.required"
           >
-            <fpc-form-control
-              [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
-              [controlId]="fieldId('AddonConfig_' + addon.id + '_' + field.key)"
-              [ngModel]="getAddonConfigValue(addon.id, field.key)"
-              (ngModelChange)="setAddonConfigValue(addon.id, field.key, $event)"
-              [name]="fieldId('AddonConfig_' + addon.id + '_' + field.key)"
-              [required]="field.required"
-            />
+            @if (field.options?.length) {
+              <fpc-form-control
+                controlType="select"
+                [controlId]="fieldId('AddonConfig_' + addon.id + '_' + field.key)"
+                [name]="fieldId('AddonConfig_' + addon.id + '_' + field.key)"
+                [ngModel]="getAddonConfigValue(addon.id, field.key) || field.defaultValue || ''"
+                (ngModelChange)="setAddonConfigValue(addon.id, field.key, $event)"
+                [required]="field.required"
+              >
+                @if (!field.defaultValue) {
+                  <option value="" [disabled]="field.required" i18n="@@featureSubscriptions-orderFieldChoose">
+                    Please choose
+                  </option>
+                }
+                @for (option of field.options; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </fpc-form-control>
+            } @else {
+              <fpc-form-control
+                [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
+                [controlId]="fieldId('AddonConfig_' + addon.id + '_' + field.key)"
+                [ngModel]="getAddonConfigValue(addon.id, field.key)"
+                (ngModelChange)="setAddonConfigValue(addon.id, field.key, $event)"
+                [name]="fieldId('AddonConfig_' + addon.id + '_' + field.key)"
+                [required]="field.required"
+              />
+            }
           </fpc-form-field>
         }
       </div>

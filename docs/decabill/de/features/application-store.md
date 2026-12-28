@@ -81,6 +81,8 @@ Das Standard-Repository folgt den Einstellungen (`BILLING_APP_STORE_REPOSITORY_U
 
 Admins fügen weitere Repositories unter **Administration → Vorlagen-Repositories** hinzu (URL, Branch oder Tag, öffentliche Ed25519-Schlüssel). Hinzugefügte Repositories sind nicht vertrauenswürdig. Ein Repository ohne Schlüssel wird nie abgerufen (`untrusted`).
 
+**Öffentliche Liste.** `GET /contributor/addon/application-store/public-apps` listet Anwendungen ohne Anmeldung auf, zum Beispiel für die Anwendungsseite einer Website. Das offizielle Repository wird standardmäßig aufgelistet. Andere Repositorys, auch ein Standard-Repository mit anderer URL, nicht: Schalten Sie die Liste pro Repository ein oder aus (**Anwendungen öffentlich auflisten**) und wählen Sie bei Bedarf die gezeigten Anwendungen. Die Liste enthält Name, Titel, Kurzbeschreibung, Kategorien, Lizenz, Homepage, Upstream-Version und Icon; Systemanwendungen, abgekündigte und nicht installierbare Anwendungen fehlen, Angaben zum Repository werden nie gezeigt. Jeder Mandant hat seine eigene Liste.
+
 ### Signatur
 
 `index.yaml` listet jede Anwendung, Version und Datei mit ihrem sha256 und ist mit Ed25519 signiert (`index.yaml.sig`, Base64 über die rohen Bytes). Decabill vertraut nur den konfigurierten Schlüsseln (Einstellung `BILLING_APP_STORE_PUBLIC_KEYS` für das Standard-Repository oder die Schlüssel des Repository-Eintrags); Schlüssel im Repository selbst gelten nie als vertrauenswürdig. Decabill liefert den öffentlichen Schlüssel der offiziellen forepath-Vorlagen als Standardwert dieser Einstellung mit. Die CI des Repositorys erstellt und signiert den Index mit einem geheimen Schlüssel.
@@ -128,6 +130,7 @@ Nur Umgebung: `BILLING_APP_STORE_SSH_PRIVATE_KEY` (SSH-Schlüssel für Klone, `\
 
 - Kunde: `GET|POST /subscriptions/{subscriptionId}/items/{itemId}/application-store[/installations...]` und `GET /contributor/addon/application-store/{catalog,targets,installations}`; Scopes `applications:read` (Katalog, Installationen, Status) und `applications:write` (installieren, ändern, aktualisieren, neu bereitstellen, entfernen, Geheimnisse anzeigen, Vorschau).
 - Admin: dieselben Service-Routen unter `/admin/billing/...` und `/admin/billing/contributor/addon/application-store/{catalog,installations,repositories}`; Scope `applications:admin`.
+- Öffentlich: `GET /contributor/addon/application-store/public-apps` (30 Anfragen pro Minute und Client), nur für Repositories mit eingeschalteter öffentlicher Liste.
 - Webhooks (nur IDs, Namen, Versionen und Status): `app_installation.installed`, `app_installation.updated`, `app_installation.uninstalled`, `app_installation.failed`, `app_installation.taken_down`, `app_repository.synced`, `app_repository.sync_failed`.
 - In-App-Benachrichtigungen für Installationen (Kunde) und fehlgeschlagene Repository-Abrufe (Mitarbeitende); eine E-Mail bei fehlgeschlagenen Vorgängen (Routing-Gruppe **Service**); das Action Center listet Dienste mit fehlerhaften Anwendungen.
 - Fehler: `APP_STORE_INVALID_VALUES` (mit `issues`), `APP_STORE_TEMPLATE_NOT_INSTALLABLE`, `APP_STORE_NAME_TAKEN`, `APP_STORE_INSTALLATION_BUSY`, `APP_STORE_DEPENDENCY_IN_USE`, `APP_STORE_UPDATE_NOT_ALLOWED`, `APP_STORE_CONFIRM_NAME`.

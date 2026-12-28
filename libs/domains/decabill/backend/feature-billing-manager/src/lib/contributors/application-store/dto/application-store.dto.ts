@@ -1,6 +1,7 @@
 import type { LintIssue, LocalizedTextValue, PortMode } from '@forepath/decabill/shared/util-app-store';
 import {
   ArrayMaxSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsIn,
@@ -137,6 +138,19 @@ export class AppStoreRepositoryCreateDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
+
+  /** List the repository's apps publicly (`GET /contributor/addon/application-store/public-apps`). */
+  @IsOptional()
+  @IsBoolean()
+  publicListing?: boolean;
+
+  /** App names listed publicly; null: all of them. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ArrayUnique()
+  @Matches(/^[a-z][a-z0-9-]{0,40}$/, { each: true })
+  publicApps?: string[] | null;
 }
 
 export class AppStoreRepositoryChangeDto {
@@ -159,6 +173,19 @@ export class AppStoreRepositoryChangeDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
+
+  /** List the repository's apps publicly (`GET /contributor/addon/application-store/public-apps`). */
+  @IsOptional()
+  @IsBoolean()
+  publicListing?: boolean;
+
+  /** App names listed publicly; null: all of them. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ArrayUnique()
+  @Matches(/^[a-z][a-z0-9-]{0,40}$/, { each: true })
+  publicApps?: string[] | null;
 }
 
 export class AppStoreListQueryDto {
@@ -196,6 +223,23 @@ export interface AppStoreAppDto {
   /** Newest installable stable version (else newest installable). */
   latestVersion: string | null;
   versions: AppStoreVersionSummaryDto[];
+}
+
+/** Safe subset of an app for websites (`GET /contributor/addon/application-store/public-apps`): no repository, source or version details. */
+export interface PublicApplicationDto {
+  name: string;
+  title: LocalizedTextValue;
+  summary: LocalizedTextValue;
+  categories: string[];
+  license: string;
+  homepage: string | null;
+  /** Upstream version of the newest installable template. */
+  appVersion: string;
+  /** SVG as `data:` URI; null without an icon. */
+  icon: string | null;
+  /** What the app needs at least; null when the template does not say. */
+  minMemoryMb: number | null;
+  minDiskGb: number | null;
 }
 
 export interface AppStoreEnvFieldDto {
@@ -376,6 +420,10 @@ export interface AppStoreRepositoryDto {
   trusted: boolean;
   isDefault: boolean;
   enabled: boolean;
+  publicListing: boolean;
+  publicApps: string[] | null;
+  /** Names of every app (not ingress) of the repository, to pick the public ones from. */
+  appNames: string[];
   status: string;
   error: string | null;
   resolvedCommit: string | null;

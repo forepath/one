@@ -24,7 +24,7 @@ Ein Provider ist nur nutzbar, solange auf einer Ebene der Kette ein **vollständ
 
 Es gilt die erste Ebene mit einem vollständigen Satz; Werte verschiedener Ebenen werden nie gemischt. Das betrifft jeden eingebauten Provider, auch Hetzner und ebenso DigitalOcean:
 
-- Kunden sehen Provider ohne Zugangsdaten nicht, Bestellungen dafür werden abgelehnt. Tarife ohne nutzbaren Provider fehlen im Bestellkatalog und in den öffentlichen Angeboten. Tarife, die ein eigenes Cloud-Konto des Kunden voraussetzen, bleiben sichtbar.
+- Auf Plattform-Infrastruktur sehen Kunden Provider ohne Zugangsdaten nicht, Bestellungen dafür werden abgelehnt. Mit dem **eigenen Cloud-Konto** können Kunden jeden Provider des Tarifs nutzen, unabhängig davon, ob die Plattform Zugangsdaten dafür hat (siehe [Provider ohne Zugangsdaten der Plattform](./customer-cloud-accounts.md#provider-ohne-zugangsdaten-der-plattform)). Tarife ohne nutzbaren Provider fehlen im Bestellkatalog und in den öffentlichen Angeboten. Tarife, die ein eigenes Cloud-Konto des Kunden voraussetzen, bleiben sichtbar.
 - Tarif-Antworten enthalten `orderableProviders` und `isOrderable`.
 - Admins sehen solche Provider im Servicetyp-Editor mit dem Hinweis **(keine Zugangsdaten)**; `GET /service-types/providers` liefert Admins und Managern `credentialsConfigured`.
 - Der Checkout bietet nur Regionen an, die das Provider-Konto anbietet. Einige AWS-Regionen müssen zum Beispiel zuerst im Konto aktiviert werden. Für das eigene Cloud-Konto des Kunden zeigt der Checkout alle Regionen des Tarifs; die Bestellung wird abgelehnt, wenn dieses Konto die Region nicht anbietet.

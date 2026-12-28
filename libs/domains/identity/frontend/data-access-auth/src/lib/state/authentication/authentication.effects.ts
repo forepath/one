@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import type { IdentityAuthEnvironment } from '@forepath/identity/frontend';
 import {
   appSession,
@@ -371,10 +371,18 @@ export const backupCodesSetupRedirect$ = createEffect(
       filter(
         ({ authenticationType }) => authenticationType === 'users' && authEnvironment.authentication.type === 'users',
       ),
-      // Wait for the regular post-login navigation (its target becomes the return URL), at most a few seconds.
-      switchMap(() =>
-        race(
+      // Wait for the regular post-login navigation, at most a few seconds. Its target becomes the return URL as it was
+      // requested: pages drop one-time parameters (`?order=true&…`) from the URL as soon as they open.
+      switchMap(() => {
+        let target = router.currentNavigation()?.extractedUrl.toString() ?? null;
+
+        return race(
           router.events.pipe(
+            tap((event) => {
+              if (event instanceof NavigationStart) {
+                target ??= event.url;
+              }
+            }),
             filter((event) => event instanceof NavigationEnd),
             take(1),
           ),
@@ -384,15 +392,13 @@ export const backupCodesSetupRedirect$ = createEffect(
           switchMap(() => (authService ? authService.getTwoFactorStatus() : EMPTY)),
           filter((status) => status.backupCodesSetupRequired === true),
           tap(() => {
-            const returnUrl = router.url;
+            const returnUrl = [target, router.url].find((url) => isAllowedConsoleReturnUrl(url));
 
-            void router.navigate(['/backup-codes'], {
-              queryParams: isAllowedConsoleReturnUrl(returnUrl) ? { returnUrl } : {},
-            });
+            void router.navigate(['/backup-codes'], { queryParams: returnUrl ? { returnUrl } : {} });
           }),
           catchError(() => EMPTY),
-        ),
-      ),
+        );
+      }),
     );
   },
   { functional: true, dispatch: false },

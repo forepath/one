@@ -191,7 +191,7 @@ The frontend Express servers (consoles, landing pages, docs) expose the same kil
 | ------------- | ------------ | ------------------------ |
 | Agent console | `4100`       | `agenstra-agent-console` |
 | Landing page  | `4101`       | `agenstra-landingpage`   |
-| Docs          | `4400`       | `agenstra-docs`          |
+| Docs          | `4500`       | `agenstra-docs`          |
 
 - The scrape route is answered before security headers, static files, SSR and locale handling, so it is never cached or rendered and the SSR allowed-hosts check does not apply. When OTEL is disabled the path falls through to the normal app (SSR or SPA fallback).
 - Host/process metrics and `otel_enabled` as on the backends (no auto-instrumentation).

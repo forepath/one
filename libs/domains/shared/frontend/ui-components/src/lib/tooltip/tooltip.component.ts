@@ -118,7 +118,8 @@ export class FpcTooltipComponent implements OnDestroy {
   private restoreBubbleToHost(): void {
     const bubble = this.bubbleRef()?.nativeElement;
 
-    if (bubble?.parentElement === document.body) {
+    // Via the bubble's own document: this also runs on destroy during server rendering, without a global `document`.
+    if (bubble && bubble.parentElement === bubble.ownerDocument.body) {
       this.elementRef.nativeElement.appendChild(bubble);
     }
   }

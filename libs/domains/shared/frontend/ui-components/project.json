@@ -23,7 +23,7 @@
     "storybook": {
       "executor": "@storybook/angular:start-storybook",
       "options": {
-        "port": 4401,
+        "port": 4501,
         "configDir": "libs/domains/shared/frontend/ui-components/.storybook",
         "browserTarget": "shared-frontend-ui-components:build-storybook",
         "compodoc": false,
@@ -36,6 +36,7 @@
           "libs/domains/shared/frontend/ui-components/.storybook/brands/decabill.scss",
           "libs/domains/shared/frontend/ui-components/.storybook/brands/agenstra.scss",
           "libs/domains/shared/frontend/ui-components/.storybook/brands/forepath.scss",
+          "libs/domains/shared/frontend/ui-components/.storybook/brands/spirde.scss",
           "libs/domains/shared/frontend/ui-components/styles/index.scss"
         ]
       },
@@ -62,6 +63,7 @@
           "libs/domains/shared/frontend/ui-components/.storybook/brands/decabill.scss",
           "libs/domains/shared/frontend/ui-components/.storybook/brands/agenstra.scss",
           "libs/domains/shared/frontend/ui-components/.storybook/brands/forepath.scss",
+          "libs/domains/shared/frontend/ui-components/.storybook/brands/spirde.scss",
           "libs/domains/shared/frontend/ui-components/styles/index.scss"
         ]
       },

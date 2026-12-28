@@ -197,10 +197,26 @@ Operators manage templates at `/administration/scripts` in the billing console (
 
 Unauthenticated endpoints for external pricing pages:
 
-| Method | Path                                      | Purpose                                        |
-| ------ | ----------------------------------------- | ---------------------------------------------- |
-| GET    | `/public/service-plan-offerings`          | Paginated active plans (marketing fields only) |
-| GET    | `/public/service-plan-offerings/cheapest` | Lowest-priced active plan                      |
+| Method | Path                                               | Purpose                                                                  |
+| ------ | -------------------------------------------------- | ------------------------------------------------------------------------ |
+| GET    | `/public/service-plan-offerings`                   | Paginated active plans (marketing fields only)                           |
+| GET    | `/public/service-plan-offerings/cheapest`          | Lowest-priced active plan                                                |
+| GET    | `/public/service-plan-offerings/{planId}/options`  | Providers, regions, server types and add-ons of a plan with final prices |
+| POST   | `/public/service-plan-offerings/{planId}/estimate` | Price of a selection                                                     |
+
+The last two power price calculators on websites (60 requests per minute and client). They use the pricing of real orders with the issuer's domestic tax and never return provider prices, margins or credentials. A selection the plan does not offer is refused; plans that are inactive or cannot be ordered answer `404`. With `customerCloud`, plans that allow [customer cloud accounts](./customer-cloud-accounts.md) answer with those prices.
+
+Each add-on of the options carries `preselected` (switched on by default), `feature` (the module key of an integrated add-on, otherwise `null`) and `fields` (its order form fields with a fixed choice, for example the automatic updates of the Update Manager).
+
+For plans with [operating system selection](./customer-os-image-selection.md), `osImages` lists the images to choose from in the region (plan allow-list, provisioning options and mandatory add-ons applied) and `osImage` the preselected one. `incompatibleOsImages` of an add-on names the offered images it does not run on. The list is empty when the platform has no credentials for the provider (customer cloud accounts); the order asks for the operating system then.
+
+**Link into the order wizard.** A calculator can hand its selection to the console: `/subscriptions?order=true&plan=<planId>` opens the wizard for the plan, further parameters preselect the rest. Unknown or unavailable values are ignored, and the API checks every order again.
+
+| Parameter                                     | Content                                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------------- |
+| `provider`, `region`, `serverType`, `osImage` | Ids from the options                                                        |
+| `addons`                                      | Add-on ids, comma-separated                                                 |
+| `addonConfigs`                                | Choices for order form fields, `<addonId>.<FIELD>.<value>`, comma-separated |
 
 Tenant is selected via `X-Tenant` (defaults to `default`). No provider secrets or internal margins are exposed.
 

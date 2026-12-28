@@ -50,6 +50,26 @@ describe('CustomerCloudCredentialsService', () => {
     );
   });
 
+  it("gives order forms only the caller's own account of the provider", async () => {
+    const accountId = '11111111-1111-4111-8111-111111111111';
+    const params = { userId: 'user-1', accountId, providerId: 'aws' };
+
+    findOne.mockResolvedValue({ id: accountId, providerId: 'aws', credentials: { KEY: 'customer' } });
+    await expect(service.providerDefaultsOfOwnAccount(params)).resolves.toEqual({
+      KEY: 'customer',
+      [STRICT_PROVIDER_CREDENTIALS_KEY]: 'true',
+    });
+    expect(findOne).toHaveBeenCalledWith({ where: { id: accountId, tenantId: 'default', userId: 'user-1' } });
+
+    await expect(service.providerDefaultsOfOwnAccount({ ...params, providerId: 'azure' })).rejects.toThrow('not found');
+    findOne.mockResolvedValue(null);
+    await expect(service.providerDefaultsOfOwnAccount(params)).rejects.toThrow('not found');
+    findOne.mockClear();
+    await expect(service.providerDefaultsOfOwnAccount({ ...params, userId: undefined })).rejects.toThrow('not found');
+    await expect(service.providerDefaultsOfOwnAccount({ ...params, accountId: 'x' })).rejects.toThrow('not found');
+    expect(findOne).not.toHaveBeenCalled();
+  });
+
   it('rejects accounts of another provider and deleted accounts', async () => {
     findOne.mockResolvedValueOnce({ id: 'acc-1', providerId: 'digital-ocean', credentials: { X: 'y' } });
 

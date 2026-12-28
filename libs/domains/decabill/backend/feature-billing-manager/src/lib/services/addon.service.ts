@@ -190,7 +190,7 @@ export class AddonService {
   }
 
   getOrderFieldsForAddon(addon: AddonEntity): ScriptOrderFieldDto[] {
-    return getAddonOrderFields(parseAddonConfigFields(addon.configSchema) as never);
+    return getAddonOrderFields(parseAddonConfigFields(addon.configSchema) as never, addon.configDefaultValues);
   }
 
   providerSupportsAddons(providerId: string | null | undefined): boolean {

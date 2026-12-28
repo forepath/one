@@ -83,6 +83,21 @@ describe('ServiceTypesService', () => {
     });
   });
 
+  it("reads the catalog of the customer's own cloud account", () => {
+    service.getProviderServerTypes('aws', 'st-1', 'plan-1', null, 'acc-1').subscribe();
+    service.getProviderLocations('aws', 'st-1', 'acc-1').subscribe();
+    service.getProviderOsImages('aws', 'st-1', { customerCloudAccountId: 'acc-1' }).subscribe();
+
+    const requests = httpMock.match((request) => request.params.get('customerCloudAccountId') === 'acc-1');
+
+    expect(requests.map((entry) => entry.request.url.split('/').pop())).toEqual([
+      'server-types',
+      'locations',
+      'os-images',
+    ]);
+    requests.forEach((entry) => entry.flush([]));
+  });
+
   describe('getProviderLocations', () => {
     it('should fetch locations with optional serviceTypeId', (done) => {
       const mockLocations: ProviderLocation[] = [{ id: 'fsn1', name: 'Falkenstein', country: 'DE' }];

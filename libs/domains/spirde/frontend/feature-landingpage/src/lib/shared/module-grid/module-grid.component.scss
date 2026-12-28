@@ -1,0 +1,24 @@
+@use '../../page.component' as page;
+
+.spirde-modules {
+  display: grid;
+  gap: 1.5rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(var(--modules), minmax(0, 1fr));
+
+    &__wide {
+      grid-column: span 2;
+    }
+  }
+
+  &__visual {
+    height: 11rem;
+    // Fades straight down, so the cards of a row read as one surface instead of repeating a pattern.
+    background: linear-gradient(rgba(var(--bs-body-color-rgb), 0.07), transparent) no-repeat padding-box;
+  }
+}

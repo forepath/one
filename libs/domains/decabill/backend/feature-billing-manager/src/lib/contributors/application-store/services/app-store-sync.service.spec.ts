@@ -232,4 +232,39 @@ describe('AppStoreSyncService', () => {
     expect((await service.sync('repo-1')).status).toBe('untrusted');
     expect(git.fetch).not.toHaveBeenCalled();
   });
+
+  describe('public list of the default repository', () => {
+    const variable = 'BILLING_APP_STORE_REPOSITORY_URL';
+    const before = process.env[variable];
+
+    afterEach(() => {
+      if (before === undefined) delete process.env[variable];
+      else process.env[variable] = before;
+    });
+
+    it('lists the official repository, not one with another URL', async () => {
+      setup(repository({}));
+      delete process.env[variable];
+      expect((await service.ensureDefaultRepository()).publicListing).toBe(true);
+
+      process.env[variable] = 'https://git.example.com/private.git';
+      expect((await service.ensureDefaultRepository()).publicListing).toBe(false);
+    });
+
+    it('stops listing when the URL changes to another source and keeps the choice of the admin otherwise', async () => {
+      setup(repository({}), {
+        isDefault: true,
+        publicListing: false,
+        url: 'https://github.com/forepath/application-templates.git',
+        ref: 'old',
+      });
+      repositories['findDefault'].mockImplementation(async () => row);
+      delete process.env[variable];
+      expect((await service.ensureDefaultRepository()).publicListing).toBe(false);
+
+      row.publicListing = true;
+      process.env[variable] = 'https://git.example.com/private.git';
+      expect((await service.ensureDefaultRepository()).publicListing).toBe(false);
+    });
+  });
 });

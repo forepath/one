@@ -1,0 +1,58 @@
+@if (apps().length) {
+  <fieldset class="card border rounded-3 shadow-sm p-4">
+    <legend class="h5 fw-semibold mb-1" i18n="@@featureSpirde-picker-title">Applications</legend>
+    <p class="small text-muted text-start mb-3" i18n="@@featureSpirde-picker-lead">
+      Choose what you want to run and see whether the server is large enough. You install the applications in the
+      portal, once the server is ready.
+    </p>
+    <fpc-check-picker
+      idPrefix="builder-apps"
+      [items]="items()"
+      [selected]="selected()"
+      [selectAll]="false"
+      (selectedChange)="selected.set($event)"
+    >
+      <ng-template
+        fpcCheckPickerRow
+        let-item
+        let-checked="checked"
+        let-disabled="disabled"
+        let-checkId="checkId"
+        let-toggle="toggle"
+      >
+        <label class="spirde-app-row" [for]="checkId">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            [id]="checkId"
+            [checked]="checked"
+            [disabled]="disabled"
+            (change)="toggle($any($event.target).checked)"
+          />
+          @if (details().get(item.id)?.icon; as icon) {
+            <img class="spirde-app-row__logo" [src]="icon" alt="" loading="lazy" />
+          } @else {
+            <i class="bi bi-box-seam spirde-app-row__logo" aria-hidden="true"></i>
+          }
+          <span class="spirde-app-row__body">
+            <span class="spirde-app-row__name">
+              <span>{{ item.label }}</span>
+              <span class="small text-muted">{{ details().get(item.id)?.memory }}</span>
+            </span>
+            <span class="small text-muted text-truncate" [title]="item.hint ?? ''">{{ item.hint }}</span>
+          </span>
+        </label>
+      </ng-template>
+    </fpc-check-picker>
+    <div role="status">
+      @if (selected().length) {
+        <p class="small mt-3 mb-0 text-start" [class.fw-semibold]="tooSmall()">
+          @if (tooSmall()) {
+            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+          }
+          <span>{{ sizeText() }}</span>
+        </p>
+      }
+    </div>
+  </fieldset>
+}

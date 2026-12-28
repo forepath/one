@@ -1,0 +1,2764 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-role" datatype="html">
+        <source>Founder and CEO</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-photoAlt" datatype="html">
+        <source>Portrait of Marcel Menk</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-linkedInLabel" datatype="html">
+        <source>Marcel Menk on LinkedIn</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageForepath" datatype="html">
+        <source>We work with AI every day, because it makes us faster and our results better.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageAgenstra" datatype="html">
+        <source>We build Agenstra with AI every day, because it makes the product better and lets us ship faster.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageDecabill" datatype="html">
+        <source>We build Decabill with AI every day, because it makes the product better and lets us ship faster.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageSpirde" datatype="html">
+        <source>We run Spirde with automation and AI every day, because it keeps the quality up and your bill down.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaRole" datatype="html">
+        <source>Virtual Customer Success</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaPhotoAlt" datatype="html">
+        <source>AI-generated portrait of Maya Keller, our virtual team member</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageForepath" datatype="html">
+        <source>I am part of that, but your message still reaches real people on our team, and a person takes responsibility for every answer.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageAgenstra" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Agenstra, and a person takes responsibility for every answer.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageDecabill" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Decabill, and a person takes responsibility for every answer.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageSpirde" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Spirde, and a person takes responsibility for every answer.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-aiLabel" datatype="html">
+        <source>AI</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-heroTitle" datatype="html">
+        <source><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>Contact<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/> us </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-heroLead" datatype="html">
+        <source> Tell us about your project or question. We typically reply within one business day. </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-successTitle" datatype="html">
+        <source>Message sent</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-successLead" datatype="html">
+        <source> Thank you for reaching out. We received your message and will get back to you soon. </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-nameLabel" datatype="html">
+        <source>Name</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-nameRequired" datatype="html">
+        <source>Name is required.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-emailLabel" datatype="html">
+        <source>Email</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-emailRequired" datatype="html">
+        <source>Email is required.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-emailInvalid" datatype="html">
+        <source>Enter a valid email address.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-phoneLabel" datatype="html">
+        <source>Phone (optional)</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-companyLabel" datatype="html">
+        <source>Company (optional)</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-messageLabel" datatype="html">
+        <source>Message</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-messageRequired" datatype="html">
+        <source> Message is required. </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-privacyAcceptPrefix" datatype="html">
+        <source>I accept the</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-privacyPolicyLink" datatype="html">
+        <source>Privacy Policy</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-privacyRequired" datatype="html">
+        <source> You must accept the Privacy Policy to send your message. </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-submitting" datatype="html">
+        <source>Sending...</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-submit" datatype="html">
+        <source>Send message</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-detailsAriaLabel" datatype="html">
+        <source>Contact information</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-detailsTitle" datatype="html">
+        <source> Contact information </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-detailsLead" datatype="html">
+        <source> Prefer to reach us directly? Use the details below. </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-detailsEmailLabel" datatype="html">
+        <source>Email</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-detailsPhoneLabel" datatype="html">
+        <source>Phone</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-detailsFaxLabel" datatype="html">
+        <source>Fax</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-detailsWebLabel" datatype="html">
+        <source>Web</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-metaTitle" datatype="html">
+        <source>Contact :: <x id="productName" equiv-text="productName"/></source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-metaDescription" datatype="html">
+        <source>Send us a message. We typically reply within one business day.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-metaKeywords" datatype="html">
+        <source>contact, support, <x id="productName" equiv-text="productName"/></source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
+        <source>Currency</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageNotFound-heroTitle" datatype="html">
+        <source> Page <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>not found<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageNotFound-heroLead" datatype="html">
+        <source> The page you are looking for does not exist or has moved. Check the address, or continue on the home page. </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageNotFound-homeCta" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;bi bi-house&quot; aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Go to home page </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageNotFound-contactCta" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;bi bi-envelope&quot; aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Contact us </source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageNotFound-metaTitle" datatype="html">
+        <source>Page not found :: <x id="productName" equiv-text="productName"/></source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageNotFound-metaDescription" datatype="html">
+        <source>The page you are looking for does not exist or has moved.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageTheme-toggleAriaLabel" datatype="html">
+        <source>Toggle dark mode</source>
+        </trans-unit>
+      <trans-unit id="utilCookieConsent-message" datatype="html">
+        <source>This website uses cookies to ensure you get the best experience on our website.</source>
+        </trans-unit>
+      <trans-unit id="utilCookieConsent-dismiss" datatype="html">
+        <source>Got it!</source>
+        </trans-unit>
+      <trans-unit id="utilCookieConsent-allow" datatype="html">
+        <source>Accept</source>
+        </trans-unit>
+      <trans-unit id="utilCookieConsent-deny" datatype="html">
+        <source>Decline</source>
+        </trans-unit>
+      <trans-unit id="utilCookieConsent-link" datatype="html">
+        <source>Learn more</source>
+        </trans-unit>
+      <trans-unit id="utilCookieConsent-policy" datatype="html">
+        <source>Cookie Policy</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-title" datatype="html">
+        <source>Software that is simply there</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-lead" datatype="html">
+        <source>One server can do more than one job. Install open source applications with a few clicks. We maintain the templates, you use the software.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cta-builder" datatype="html">
+        <source>Build your cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-list" datatype="html">
+        <source> Applications in the catalog </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-list-lead" datatype="html">
+        <source> Pick one and we open the configurator with everything it needs. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-search" datatype="html">
+        <source>Search applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-category" datatype="html">
+        <source>Category</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-category-all" datatype="html">
+        <source>All categories</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-module-start" datatype="html">
+        <source>Get started</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-homepage" datatype="html">
+        <source>Project website</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-none" datatype="html">
+        <source> No application matches your search. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-loading" datatype="html">
+        <source>Loading applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-failed" datatype="html">
+        <source>The list could not be loaded.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-empty" datatype="html">
+        <source>The public list is being prepared. Ask us about the application you need.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-retry" datatype="html">
+        <source>Try again</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cta-contact" datatype="html">
+        <source>Talk to us</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care" datatype="html">
+        <source>More than a download</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care-lead" datatype="html">
+        <source>You use the software. The platform takes care of what makes it run.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-cta" datatype="html">
+        <source>Missing something?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-cta-lead" datatype="html">
+        <source>You can run your own containers next to the catalog. Or tell us which application you would like to see.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-ai" datatype="html">
+        <source>AI</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-analytics" datatype="html">
+        <source>Analytics</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-billing" datatype="html">
+        <source>Billing</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-business" datatype="html">
+        <source>Business</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-cache" datatype="html">
+        <source>Cache</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-cms" datatype="html">
+        <source>Content management</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-database" datatype="html">
+        <source>Databases</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-developer" datatype="html">
+        <source>Developer tools</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-identity" datatype="html">
+        <source>Identity</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-iot" datatype="html">
+        <source>IoT</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-messaging" datatype="html">
+        <source>Messaging</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-monitoring" datatype="html">
+        <source>Monitoring</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-productivity" datatype="html">
+        <source>Productivity</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-search" datatype="html">
+        <source>Search</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-security" datatype="html">
+        <source>Security</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-storage" datatype="html">
+        <source>Storage</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cat-website" datatype="html">
+        <source>Websites</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care-install" datatype="html">
+        <source>Installed for you</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care-install-text" datatype="html">
+        <source>Pick an application and a host name. Database, passwords and HTTPS are set up along with it.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care-signed" datatype="html">
+        <source>From a signed catalog</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care-signed-text" datatype="html">
+        <source>The platform checks the signature of the catalog before it installs or updates anything.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care-open" datatype="html">
+        <source>Open source, your data</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-care-open-text" datatype="html">
+        <source>The applications run on your own server. There is no license to rent and no lock-in.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-meta-title" datatype="html">
+        <source>Managed open source applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-meta-description" datatype="html">
+        <source>Open source applications you can install on your managed server with a few clicks, with HTTPS, generated passwords and updates.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-apps-meta-keywords" datatype="html">
+        <source>managed open source hosting, self hosted applications, managed Nextcloud, managed Docker</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-title" datatype="html">
+        <source>Applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-lead" datatype="html">
+        <source> Choose what you want to run and see whether the server is large enough. You install the applications in the portal, once the server is ready. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-all" datatype="html">
+        <source>Select all shown applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-count" datatype="html">
+        <source><x id="SELECTED" equiv-text="selected"/> of <x id="TOTAL" equiv-text="total"/> selected</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-small" datatype="html">
+        <source>These applications need at least <x id="MEMORY" equiv-text="memory"/> GB RAM and <x id="DISK" equiv-text="disk"/> GB of disk space. Please choose a larger server.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-fits" datatype="html">
+        <source>These applications need at least <x id="MEMORY" equiv-text="memory"/> GB RAM and <x id="DISK" equiv-text="disk"/> GB of disk space. Your server is large enough.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-needs" datatype="html">
+        <source>These applications need at least <x id="MEMORY" equiv-text="memory"/> GB RAM and <x id="DISK" equiv-text="disk"/> GB of disk space.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-picker-from" datatype="html">
+        <source>from <x id="MEMORY" equiv-text="this.amount(megabytes / 1024)"/> GB RAM</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-failed" datatype="html">
+        <source>The prices could not be loaded.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-empty" datatype="html">
+        <source> There are no plans to order online right now. Tell us what you need and we will make you an offer. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-loading" datatype="html">
+        <source>Loading plans and prices</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-plan" datatype="html">
+        <source>Plan</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-options-failed" datatype="html">
+        <source>This plan could not be loaded.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-place" datatype="html">
+        <source>Where it runs</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-ours" datatype="html">
+        <source>In our cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-place-ours" datatype="html">
+        <source>Server and management in one price.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-yours" datatype="html">
+        <source>In your cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-place-yours" datatype="html">
+        <source>You pay the server directly to your provider.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-location" datatype="html">
+        <source>Provider and location</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-region" datatype="html">
+        <source>Location</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-server" datatype="html">
+        <source>Server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-sold-out" datatype="html">
+        <source> No server of this plan is available at this location right now. Please pick another location. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-servers-unavailable" datatype="html">
+        <source> The provider&apos;s server list is not available right now. Please try again later or pick another provider. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-system" datatype="html">
+        <source>Operating system</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-system-version" datatype="html">
+        <source>Version</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-system-later" datatype="html">
+        <source> You choose the operating system in the portal when you order. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-wanted-missing" datatype="html">
+        <source> This plan does not offer the function you came for. Please try another plan or talk to us. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-addons" datatype="html">
+        <source>Managed features</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-system-unfit" datatype="html">
+        <source>Not available for this operating system</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-part-of-plan" datatype="html">
+        <source>Part of the plan</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-free" datatype="html">
+        <source>No extra charge</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-usage" datatype="html">
+        <source>plus usage</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-summary" datatype="html">
+        <source>Your cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-price-unavailable" datatype="html">
+        <source> There is no price in this currency. Please choose another one. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-line-plan" datatype="html">
+        <source>Plan and server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-line-net" datatype="html">
+        <source>Net</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-line-tax" datatype="html">
+        <source>VAT</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-first" datatype="html">
+        <source>First invoice if you order today:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-usage-note" datatype="html">
+        <source>Usage is billed on top.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-own-note" datatype="html">
+        <source> Your provider bills the server to you separately. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-estimate-failed" datatype="html">
+        <source>This price could not be calculated right now.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-rejected" datatype="html">
+        <source> This combination is not available. Please change your selection. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-calculating" datatype="html">
+        <source>Calculating the price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-order" datatype="html">
+        <source>Continue in the portal</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-note" datatype="html">
+        <source> Price for customers in Germany, including VAT. Your tax can differ by country and company. You check everything again before you order. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-from" datatype="html">
+        <source>from <x id="PRICE" equiv-text="price"/></source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-title" datatype="html">
+        <source>Build your managed cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-lead" datatype="html">
+        <source>Choose what you need and see what it costs. The platform gets the most out of your server, whether it is in our cloud or in your own account.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-start" datatype="html">
+        <source>Start building</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-own-msp" datatype="html">
+        <source>Build your own MSP</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-builder-title" datatype="html">
+        <source> Your server, your price </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-builder-lead" datatype="html">
+        <source> What costs nothing extra is already switched on. Change whatever you like, the price follows. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-own-title" datatype="html">
+        <source>Mix both, connect everything</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-own-badge" datatype="html">
+        <source>Two clouds, one network</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-own-lead" datatype="html">
+        <source> Keep one server in our cloud and the next in your own account. Interconnect links them through an encrypted private network. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-own-text" datatype="html">
+        <source> Existing conditions, credits or company rules with a provider? Keep them. All we need is an API key, and you choose the account when you order. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-interconnect-link" datatype="html">
+        <source>See the locations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-own-illustration" datatype="html">
+        <source>Servers in both clouds connected in one private network</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next" datatype="html">
+        <source> From this page to a running server </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next-lead" datatype="html">
+        <source> The price is calculated with the same rules as your order, so there is no surprise on the way. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-cta" datatype="html">
+        <source>Not sure what fits?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-cta-lead" datatype="html">
+        <source>Tell us what you want to run. We suggest a setup and say honestly if you need something else.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next-take" datatype="html">
+        <source>Your selection comes along</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next-take-text" datatype="html">
+        <source>The portal opens the order with the plan, server and functions you picked here. Check it, create an account and order.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next-setup" datatype="html">
+        <source>The server sets itself up</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next-setup-text" datatype="html">
+        <source>Operating system, network and managed features follow without your help. You watch the progress in the portal.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next-change" datatype="html">
+        <source>Change it later</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-next-change-text" datatype="html">
+        <source>Add or remove functions on the running server, as far as the plan offers them.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-meta-title" datatype="html">
+        <source>Cloud builder: managed servers with live prices</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-meta-description" datatype="html">
+        <source>Put your managed server together: plan, provider, location, size and features, in our cloud or your own. See the price right away, without an account.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-cloud-meta-keywords" datatype="html">
+        <source>managed cloud, managed server price, cloud price calculator, bring your own cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-jump" datatype="html">
+        <source>To the comparison</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-overview" datatype="html">
+        <source> Two ways to run a server </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-overview-lead" datatype="html">
+        <source> Both have their place. They are made for different situations. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-matrix" datatype="html">
+        <source>Side by side</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-matrix-lead" datatype="html">
+        <source> The same eight questions on every page, so you can compare the alternatives with each other as well. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-col" datatype="html">
+        <source>Topic</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-note" datatype="html">
+        <source> Point at or tap a symbol to read the reason. This is our own assessment of typical offers. Individual providers can differ, so check the details for your case. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-fit" datatype="html">
+        <source>What fits you better?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-fit-lead" datatype="html">
+        <source> If the right side sounds more like you, we would rather say so now than after your order. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-choose-spirde" datatype="html">
+        <source>Choose Spirde if</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-choose-other" datatype="html">
+        <source> The alternative fits better if </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-cta" datatype="html">
+        <source>Compare the price too</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-cta-lead" datatype="html">
+        <source> The cloud builder calculates your server in a minute, without an account. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-more" datatype="html">
+        <source>More comparisons</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-more-msp" datatype="html">
+        <source>What is an MSP?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-good" datatype="html">
+        <source>Good</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-partial" datatype="html">
+        <source>Partly</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-weak" datatype="html">
+        <source>Weak</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-effort" datatype="html">
+        <source>Your own effort</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-start" datatype="html">
+        <source>Time to the first server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-price" datatype="html">
+        <source>Price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-updates" datatype="html">
+        <source>Updates and security</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-monitoring" datatype="html">
+        <source>Monitoring</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-place" datatype="html">
+        <source>Choice of cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-visibility" datatype="html">
+        <source>Insight and control</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-dim-special" datatype="html">
+        <source>Very individual systems</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-effort" datatype="html">
+        <source>Who does the work after the start?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-start" datatype="html">
+        <source>How long until something runs?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-price" datatype="html">
+        <source>Do you know beforehand what it costs?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-updates" datatype="html">
+        <source>Who closes security gaps, and when?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-monitoring" datatype="html">
+        <source>Do you notice problems early?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-place" datatype="html">
+        <source>Can you decide where your servers are?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-visibility" datatype="html">
+        <source>Can you see and change things yourself?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-q-special" datatype="html">
+        <source>What if your setup is unusual?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-focus-spirde" datatype="html">
+        <source>Well-run standard servers at a price you can plan with. The platform does the routine work for all customers alike, in our cloud or in yours, and you see and change everything in one portal.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-effort" datatype="html">
+        <source>The platform does the routine, you decide</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-start" datatype="html">
+        <source>Order online, set up automatically</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-price" datatype="html">
+        <source>Public prices, little manual work to pay for</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-updates" datatype="html">
+        <source>Automatic updates, scans and firewall in the portal</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-monitoring" datatype="html">
+        <source>Built in for every server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-place" datatype="html">
+        <source>Our cloud or your own account, several providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-visibility" datatype="html">
+        <source>You see and change everything in one portal</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-spirde-special" datatype="html">
+        <source>Possible on request, our strength is the standard</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-name" datatype="html">
+        <source>In-house operations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-title" datatype="html">
+        <source>Spirde or running it yourself?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-lead" datatype="html">
+        <source>Your own team knows your business best. The question is whether servers are the best use of its time.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-meta-description" datatype="html">
+        <source>Run servers with your own team or hand them to a managed service provider? Effort, price, security and control compared.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-meta-keywords" datatype="html">
+        <source>in-house IT vs managed services, outsource server management</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-focus" datatype="html">
+        <source>Knowledge and control inside your own company. Your team knows every system and every special case, and decides everything itself. In return it carries the routine, the on-call duty and the holidays.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-other-1" datatype="html">
+        <source>You already have an operations team with free capacity</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-other-2" datatype="html">
+        <source>Your systems are part of your product and change every day</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-other-3" datatype="html">
+        <source>Rules require that nobody outside has access</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-fit-1" datatype="html">
+        <source>Your team should work on your product, not on updates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-fit-2" datatype="html">
+        <source>Operations depend on one or two people</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-fit-3" datatype="html">
+        <source>You want the servers in your own account, but not the routine</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-effort" datatype="html">
+        <source>Everything stays with your team</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-start" datatype="html">
+        <source>Quick with experience, slow without</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-price" datatype="html">
+        <source>Server is cheap, working time is not</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-updates" datatype="html">
+        <source>As good as the time you have for it</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-monitoring" datatype="html">
+        <source>Has to be built and maintained</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-place" datatype="html">
+        <source>Free choice</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-visibility" datatype="html">
+        <source>Full control</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-special" datatype="html">
+        <source>Your team can build anything</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-name" datatype="html">
+        <source>Traditional MSP</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-title" datatype="html">
+        <source>Spirde or a traditional MSP?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-lead" datatype="html">
+        <source>Both run your servers for you. The difference is how much of the work is done by hand, and how much you see of it.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-meta-description" datatype="html">
+        <source>Automated managed hosting from Spirde compared with a traditional managed service provider: price, speed, insight and individual support.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-meta-keywords" datatype="html">
+        <source>MSP comparison, affordable MSP alternative, managed service provider price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-focus" datatype="html">
+        <source>Individual care by people. Your contact knows your company, looks after unusual systems too and often takes on more than servers. That takes working hours, and they are part of the price.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-other-1" datatype="html">
+        <source>You want a fixed contact who visits you</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-other-2" datatype="html">
+        <source>You need contracts with guaranteed response times around the clock</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-other-3" datatype="html">
+        <source>You also hand over workplaces, printers and telephony</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-fit-1" datatype="html">
+        <source>You need well-run servers, not a large service contract</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-fit-2" datatype="html">
+        <source>You want to see prices before you talk to sales</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-fit-3" datatype="html">
+        <source>You prefer to click a change yourself instead of opening a ticket</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-effort" datatype="html">
+        <source>The provider does the work</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-start" datatype="html">
+        <source>Often an offer, a contract and a project first</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-price" datatype="html">
+        <source>Usually on request, manual work is priced in</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-updates" datatype="html">
+        <source>Part of the service, depth depends on the contract</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-monitoring" datatype="html">
+        <source>Usually included, often without your own access</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-place" datatype="html">
+        <source>Often the data center of the provider</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-visibility" datatype="html">
+        <source>Often through tickets and reports</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-special" datatype="html">
+        <source>Individual projects are the strength</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-name" datatype="html">
+        <source>Unmanaged servers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-title" datatype="html">
+        <source>Spirde or an unmanaged server?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-lead" datatype="html">
+        <source>An unmanaged server costs the least on paper. What it leaves to you is the part that takes time.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-meta-description" datatype="html">
+        <source>Managed server or unmanaged VPS? What the difference in price buys you: updates, monitoring, security and applications.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-meta-keywords" datatype="html">
+        <source>managed vs unmanaged server, managed VPS, root server alternative</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-focus" datatype="html">
+        <source>Computing power for little money. You get a server with full access and can do anything with it. Everything that happens on it afterwards is up to you.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-other-1" datatype="html">
+        <source>You know Linux well and enjoy the work</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-other-2" datatype="html">
+        <source>It is a test system that may fail</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-other-3" datatype="html">
+        <source>The lowest price matters more than your time</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-fit-1" datatype="html">
+        <source>The server does something important</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-fit-2" datatype="html">
+        <source>You want updates to happen, not to be planned</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-fit-3" datatype="html">
+        <source>You want to keep your provider and add management</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-effort" datatype="html">
+        <source>You look after everything after the start</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-start" datatype="html">
+        <source>Server in minutes, setup is up to you</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-price" datatype="html">
+        <source>Lowest price, your time not included</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-updates" datatype="html">
+        <source>Your responsibility</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-monitoring" datatype="html">
+        <source>Basic charts, no view into the system</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-place" datatype="html">
+        <source>The locations of one provider</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-visibility" datatype="html">
+        <source>Full control on the command line</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-special" datatype="html">
+        <source>Anything you can build yourself</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-name" datatype="html">
+        <source>Hyperscaler services</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-title" datatype="html">
+        <source>Spirde or managed services of a hyperscaler?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-lead" datatype="html">
+        <source>Managed databases and platforms of the large clouds are powerful. They also tie you to one provider and to a bill that is hard to predict.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-meta-description" datatype="html">
+        <source>Managed servers from Spirde compared with the managed services of large cloud providers: cost control, lock-in, effort and scale.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-meta-keywords" datatype="html">
+        <source>hyperscaler alternative, AWS managed services alternative, vendor lock-in</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-focus" datatype="html">
+        <source>Scale and choice. Hundreds of services cover almost any requirement and grow with extreme load. You put them together, and you need to know them well to keep the bill in check.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-other-1" datatype="html">
+        <source>Your load changes by orders of magnitude</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-other-2" datatype="html">
+        <source>You build on the special services of one cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-other-3" datatype="html">
+        <source>You have a team that knows this cloud well</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-fit-1" datatype="html">
+        <source>You want a price you can explain</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-fit-2" datatype="html">
+        <source>Your software should be able to move</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-fit-3" datatype="html">
+        <source>You use AWS or Azure, but want managed servers in your account there</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-effort" datatype="html">
+        <source>Individual services are managed, their interplay is yours</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-start" datatype="html">
+        <source>Fast, once accounts, rights and networks are set up</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-price" datatype="html">
+        <source>Pay per use with many items</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-updates" datatype="html">
+        <source>Included for the managed services</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-monitoring" datatype="html">
+        <source>Extensive, partly at extra cost</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-place" datatype="html">
+        <source>Tied to one provider</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-visibility" datatype="html">
+        <source>Very powerful, with a steep learning curve</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-special" datatype="html">
+        <source>A large range of building blocks</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-toggle" datatype="html">
+        <source>Toggle navigation</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-cloud-menu" datatype="html">
+        <source>Cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-how" datatype="html">
+        <source>How it works</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-pricing" datatype="html">
+        <source>Pricing</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-compare" datatype="html">
+        <source>Compare</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-resellers" datatype="html">
+        <source>Resellers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-configure" datatype="html">
+        <source>Configure server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-contact" datatype="html">
+        <source>Talk to us</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-tagline" datatype="html">
+        <source> Get more out of your hosting. In our cloud or in your own. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-language" datatype="html">
+        <source>Language</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-company" datatype="html">
+        <source>Company</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpagePortal-footerLink" datatype="html">
+        <source>Portal</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContact-footerLink" datatype="html">
+        <source>Contact</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-legal" datatype="html">
+        <source>Legal</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-disclosure" datatype="html">
+        <source>Legal Disclosure</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-terms" datatype="html">
+        <source>Terms of Service</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-privacy" datatype="html">
+        <source>Privacy Policy</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-vulnerability" datatype="html">
+        <source>Vulnerability Disclosure</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-content-report" datatype="html">
+        <source>Content Report</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-withdrawal" datatype="html">
+        <source>Right of Withdrawal</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-footer-rights" datatype="html">
+        <source>All rights reserved.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-cloud" datatype="html">
+        <source>Cloud builder</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-features" datatype="html">
+        <source>Managed features</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-apps" datatype="html">
+        <source>Applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-locations" datatype="html">
+        <source>Technology and locations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-data-centers" datatype="html">
+        <source>Data center standards</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-msp" datatype="html">
+        <source>What is an MSP?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-vs-in-house" datatype="html">
+        <source>In-house operations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-vs-traditional" datatype="html">
+        <source>Traditional MSP</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-vs-unmanaged" datatype="html">
+        <source>Unmanaged servers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-vs-hyperscaler" datatype="html">
+        <source>Hyperscaler services</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-title" datatype="html">
+        <source>Data centers with proof</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-lead" datatype="html">
+        <source>Your server stands in a real building. Here you can see what such a building is checked for and where the providers publish their certificates.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-jump" datatype="html">
+        <source>See the certificates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-building" datatype="html">
+        <source> What is checked in the building </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-building-lead" datatype="html">
+        <source> ISO/IEC 27001 does not stop at computers. It has its own chapter about doors, power and cables. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-standards" datatype="html">
+        <source>Four standards, briefly explained</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-standards-lead" datatype="html">
+        <source>They look at different things, so not every data center has all of them.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof" datatype="html">
+        <source>What the providers publish</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-lead" datatype="html">
+        <source> All of them publish certificates for ISO/IEC 27001. The links lead to their own pages. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-link" datatype="html">
+        <source>View proof</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-note" datatype="html">
+        <source> As of December 2026. The certificates belong to the providers and their data centers, not to Spirde. Which company, service and location they cover is written on the certificate. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duties" datatype="html">
+        <source> A safe building is half the job </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duties-lead" datatype="html">
+        <source> A certificate on the wall does not install updates. That part is ours. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-hero-features" datatype="html">
+        <source>See what is included</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-cta" datatype="html">
+        <source>Pick your place</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-cta-lead" datatype="html">
+        <source>The cloud builder shows the locations and prices of each plan.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-check-access" datatype="html">
+        <source>Who gets in</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-check-access-text" datatype="html">
+        <source>Secured areas, controlled entry and monitoring. Racks stay locked, and only people with a reason get to them.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-check-supply" datatype="html">
+        <source>Power and cooling</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-check-supply-text" datatype="html">
+        <source>Servers have to be protected against failures of their supply. Here, cold air comes through the floor between the closed racks.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-check-hardware" datatype="html">
+        <source>Cables and hardware</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-check-hardware-text" datatype="html">
+        <source>Protected cabling, regular maintenance and storage media that are wiped or destroyed before they leave the house.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-std-27001" datatype="html">
+        <source>The international standard for managing information security. An accredited body issues the certificate and checks it again every year.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-std-soc2" datatype="html">
+        <source>An auditor&apos;s report instead of a certificate. Type II shows whether the security measures worked over a period of months.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-std-50600" datatype="html">
+        <source>The European standard for the building itself. Classes describe how well power, cooling and access are protected.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-std-50001" datatype="html">
+        <source>The standard for energy management. It asks an operator to measure its use of energy and to improve it step by step.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-provider" datatype="html">
+        <source>The provider looks after the building</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-provider-1" datatype="html">
+        <source>Entry, cameras and locked racks</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-provider-2" datatype="html">
+        <source>Power, cooling and fire protection</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-provider-3" datatype="html">
+        <source>Hardware and network connection</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-spirde" datatype="html">
+        <source>Our platform looks after your server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-spirde-1" datatype="html">
+        <source>Security updates and virus scans</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-spirde-2" datatype="html">
+        <source>Firewall and encrypted private networks</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-duty-spirde-3" datatype="html">
+        <source>Monitoring and applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-meta-title" datatype="html">
+        <source>Data center standards and certificates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-meta-description" datatype="html">
+        <source>What ISO/IEC 27001, SOC 2 and EN 50600 say about a data center, and where the cloud providers behind your managed server publish their proof.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-meta-keywords" datatype="html">
+        <source>data center standards, ISO 27001 hosting, SOC 2, EN 50600, certified data center</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-hetzner" datatype="html">
+        <source>ISO/IEC 27001 for Hetzner Online and Hetzner Finland</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-do" datatype="html">
+        <source>List of certificates for each data center, including ISO/IEC 27001, and SOC 2 Type II for the company</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-vultr" datatype="html">
+        <source>ISO/IEC 27001, 27017 and 27018, and SOC 2</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-akamai" datatype="html">
+        <source>ISO/IEC 27001 including the cloud formerly called Linode, and SOC 2</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-aws" datatype="html">
+        <source>ISO/IEC 27001, 27017 and 27018, and SOC 2</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-dc-proof-azure" datatype="html">
+        <source>ISO/IEC 27001 and SOC 2</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-title" datatype="html">
+        <source>What we take care of</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-lead" datatype="html">
+        <source>The work every server needs, done by a platform that never forgets it. That way you get more out of a server you pay for anyway.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-operation" datatype="html">
+        <source>Healthy and up to date</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-operation-lead" datatype="html">
+        <source>Problems show up early, and known gaps get closed.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-night" datatype="html">
+        <source>While you sleep</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-night-text" datatype="html">
+        <source> Updates, scans and checks run on your schedule. In the morning you see what happened, and only get involved if something needs a decision. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-software" datatype="html">
+        <source>Your software, running</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-software-lead" datatype="html">
+        <source>From the ready-made application to your own containers.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-network-title" datatype="html">
+        <source>Connected and protected</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-rest" datatype="html">
+        <source>Good to know before you start</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-cta" datatype="html">
+        <source>Try it with your own numbers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-cta-lead" datatype="html">
+        <source>The cloud builder shows which functions a plan includes and what the others cost.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-apps-link" datatype="html">
+        <source>See the applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-billing" datatype="html">
+        <source>Clear invoices</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-billing-text" datatype="html">
+        <source>Invoices, payments and contracts in the portal, as e-invoices where your accounting needs them.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-notifications" datatype="html">
+        <source>Notifications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-notifications-text" datatype="html">
+        <source>Decide who gets which message: technical notices to the team, invoices to accounting.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-api" datatype="html">
+        <source>API and webhooks</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-api-text" datatype="html">
+        <source>Connect your own tools with access tokens that only have the rights they need.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-scope-included" datatype="html">
+        <source>Included or optional</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-scope-included-text" datatype="html">
+        <source>Monitoring comes with every server. The other functions are add-ons: some are part of a plan, others you add. The cloud builder lists them with their price.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-build-link" datatype="html">
+        <source>Open the cloud builder</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-scope-os" datatype="html">
+        <source>Run what you prefer</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-scope-os-text" datatype="html">
+        <source>Your cloud server starts from a Linux image you know, and the managed features run on all of them. Which images you can pick depends on the provider and the plan.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-scope-yours" datatype="html">
+        <source>What stays with you</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-scope-yours-text" datatype="html">
+        <source>Backups of your data are not part of the platform today, and we do not look after software you develop or install outside the platform. If you need either, talk to us first.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-meta-title" datatype="html">
+        <source>Managed features</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-meta-description" datatype="html">
+        <source>Monitoring, updates, antivirus, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-features-meta-keywords" datatype="html">
+        <source>managed server features, patch management, server monitoring, managed firewall, private network</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-hero-title" datatype="html">
+        <source> Get more out of your hosting. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-hero-lead" datatype="html">
+        <source> Hosting is getting more expensive, so your server should do more for its price. Our platform takes care of updates, monitoring, security and applications, in our cloud or in your own. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-hero-illustration" datatype="html">
+        <source>A managed server in the Spirde portal with its health and applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-facts" datatype="html">
+        <source> A running server, not a project </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-facts-lead" datatype="html">
+        <source> If a server does not get cheaper, it has to be useful sooner and for more. You order, the platform does the rest. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-speed-before" datatype="html">
+        <source>Online in about</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-speed" datatype="html">
+        <source>80 seconds</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-speed-text" datatype="html">
+        <source> From the order to a server that runs, without anybody typing a command. The managed features follow by themselves. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-speed-note" datatype="html">
+        <source> Median of 36 servers we set up while testing the platform. It depends on the provider and the server. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-apps-before" datatype="html">
+        <source>Ready to install</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-apps-text" datatype="html">
+        <source> Open source software with HTTPS, generated passwords and updates. Pick one to start with it. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-apps-link" datatype="html">
+        <source>See all applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-places-title" datatype="html">
+        <source> Our cloud or yours: the service is the same </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-places-lead" datatype="html">
+        <source> You decide who owns the server and where it runs. Everything after that works the same way. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-more-places" datatype="html">
+        <source>Your place is missing?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-more-places-text" datatype="html">
+        <source>Further locations can be added at any time.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-more-places-link" datatype="html">
+        <source>Ask for a location</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-places-link" datatype="html">
+        <source>Explore the network map</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-dc-alt" datatype="html">
+        <source>Aisle between two rows of closed server racks</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-dc" datatype="html">
+        <source>The cloud is a building</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-dc-text" datatype="html">
+        <source> With locked racks, protected power and people who check it. All the providers you can choose from publish certificates for ISO/IEC 27001. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-dc-text-2" datatype="html">
+        <source> We show you what the standards mean and where to find the proof. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-dc-link" datatype="html">
+        <source>See the standards</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-features-title" datatype="html">
+        <source>Everything a managed server needs</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-features-lead" datatype="html">
+        <source>A bare server is only computing power. These functions get more out of it, in one portal and without tickets.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-steps-title" datatype="html">
+        <source> Three steps to a managed server </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-steps-lead" datatype="html">
+        <source> Try it: the first step needs no account. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-steps-cta" datatype="html">
+        <source>Open the configurator</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-why-link" datatype="html">
+        <source>See how it works</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-res" datatype="html">
+        <source>Or offer all of this yourself</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-res-badge" datatype="html">
+        <source>For resellers and agencies</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-res-text" datatype="html">
+        <source> The platform behind Spirde is open to you as well. Set your own prices, use your own name and start your own managed service provider without a license fee. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-res-link" datatype="html">
+        <source>Build your own MSP</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-illustration" datatype="html">
+        <source>Plans of an own MSP, each with the provider price and the own customer price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-cta-title" datatype="html">
+        <source>What would your server cost?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-cta-lead" datatype="html">
+        <source>Put it together in the cloud builder and see the price right away, without an account.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-speed" datatype="html">
+        <source>Online in about 80 seconds</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-updates" datatype="html">
+        <source>Automatic updates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-monitoring" datatype="html">
+        <source>Monitoring included</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-security" datatype="html">
+        <source>Antivirus and firewall</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-price" datatype="html">
+        <source>See the price before you order</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-place" datatype="html">
+        <source>Our cloud or yours</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-providers" datatype="html">
+        <source><x id="COUNT" equiv-text="MAP_PROVIDERS.length"/> cloud providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-apps" datatype="html">
+        <source>Over 20 apps to install</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-network" datatype="html">
+        <source>Encrypted private networks</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-badge-portal" datatype="html">
+        <source>One portal for everything</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-launch-1" datatype="html">
+        <source>Ordered</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-launch-2" datatype="html">
+        <source>Server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-launch-3" datatype="html">
+        <source>System</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-launch-4" datatype="html">
+        <source>Online</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-apps-count" datatype="html">
+        <source><x id="COUNT" equiv-text="count"/> apps</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-apps-count-fallback" datatype="html">
+        <source>Over 20 apps</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-ours-text" datatype="html">
+        <source>You pick a plan and a location, we bring the server. One contract, one invoice.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-ours-1" datatype="html">
+        <source>Server and management in one price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-ours-2" datatype="html">
+        <source>No provider account needed</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-ours-3" datatype="html">
+        <source>Ready to use after an automatic setup</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-yours-text" datatype="html">
+        <source>You connect your own provider account, we run the service in it. Same panel, same features, same care.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-yours-1" datatype="html">
+        <source>The server stays in your account</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-yours-2" datatype="html">
+        <source>You pay the provider directly, with your own conditions</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-place-yours-3" datatype="html">
+        <source>You pay us for the management</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-step-1" datatype="html">
+        <source>Choose</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-step-1-text" datatype="html">
+        <source>Pick plan, provider, location, server and add-ons in the cloud builder. The price updates as you go.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-step-2" datatype="html">
+        <source>Order</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-step-2-text" datatype="html">
+        <source>Your selection moves to the portal with you. Create an account, check it and order.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-step-3" datatype="html">
+        <source>Use it</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-step-3-text" datatype="html">
+        <source>The platform sets up the server, secures it and takes care of the routine work from then on.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-meta-title" datatype="html">
+        <source>Get more out of your hosting</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-meta-description" datatype="html">
+        <source>Hosting is getting more expensive. Managed servers from Spirde do more for the price: automated updates, monitoring, security and applications, in our cloud or your own account.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-meta-keywords" datatype="html">
+        <source>managed hosting, managed service provider, managed server, managed cloud, affordable managed hosting</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-count-providers" datatype="html">
+        <source>Cloud providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-count-cities" datatype="html">
+        <source>Cities</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-count-countries" datatype="html">
+        <source>Countries</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-title" datatype="html">
+        <source>How it works</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-lead" datatype="html">
+        <source>You decide what you need. Our platform sets it up and does the routine, every day. People help where it takes judgement.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-steps" datatype="html">
+        <source> From the order to everyday operation </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-steps-lead" datatype="html">
+        <source> A few minutes of your time at the start. After that you look in whenever you like. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-story" datatype="html">
+        <source>We build the platform we run on</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-story-badge" datatype="html">
+        <source>One night on a managed server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-story-1" datatype="html">
+        <source> Spirde belongs to the ForePath family and runs on Decabill, the platform we develop ourselves for ordering, operating and billing services. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-story-2" datatype="html">
+        <source> When we notice that a task repeats, we do not write a checklist for it. We build it into the platform, and every customer benefits with the next update. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-story-3" datatype="html">
+        <source> That is why a small server gets the same treatment here as a large one. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-story-link" datatype="html">
+        <source>Use the platform yourself</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-why-illustration" datatype="html">
+        <source>Routine work of one night: updates, a virus scan and a firewall change</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-principles" datatype="html">
+        <source>Four principles</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-no" datatype="html">
+        <source>What we do not do</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-no-lead" datatype="html">
+        <source> Three habits of the industry that you will not find here. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-cta" datatype="html">
+        <source>Get to know us</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-cta-lead" datatype="html">
+        <source>Ask your questions directly, or look at the prices first.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-build" datatype="html">
+        <source>You put your cloud together</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-build-text" datatype="html">
+        <source>Pick a plan, a location and a server size, in our cloud or in your own provider account. You see the price while you choose.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-setup" datatype="html">
+        <source>The platform sets it up</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-setup-text" datatype="html">
+        <source>It creates the server, installs the operating system and switches on the functions you ordered. You can follow the progress in the portal.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-run" datatype="html">
+        <source>The routine runs</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-run-text" datatype="html">
+        <source>Updates, virus scans and measurements follow your schedule. If something needs attention, you get a notification.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-run-link" datatype="html">
+        <source>See the managed features</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-control" datatype="html">
+        <source>You stay in control</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-s-control-text" datatype="html">
+        <source>Install applications, change the firewall or add another server in the portal. If you need help, you talk to us directly.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-automate" datatype="html">
+        <source>Automate the routine</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-automate-text" datatype="html">
+        <source>If a task comes back every week, a machine does it. It does not forget, and it costs you nothing extra.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-show" datatype="html">
+        <source>Show everything</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-show-text" datatype="html">
+        <source>You see the same state of your service that we see: usage, updates, findings, invoices.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-open" datatype="html">
+        <source>Leave the door open</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-open-text" datatype="html">
+        <source>Open technology and, if you like, servers in your own account. You stay because it works.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-people" datatype="html">
+        <source>People where it matters</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-p-people-text" datatype="html">
+        <source>Automation frees up time for real questions. You talk to the people who build the platform.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-no-1" datatype="html">
+        <source>Hide prices behind a contact form</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-no-2" datatype="html">
+        <source>Offer fewer features because the server is in your account</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-no-3" datatype="html">
+        <source>Promise what the platform cannot do yet</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-meta-title" datatype="html">
+        <source>How it works: managed hosting by Spirde</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-meta-description" datatype="html">
+        <source>From the order to everyday operation: how Spirde sets up and looks after your servers, and why automation makes managed hosting cheaper.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-how-meta-keywords" datatype="html">
+        <source>how managed hosting works, managed service provider Germany, automated managed hosting</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-title" datatype="html">
+        <source> Legal Disclosure </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-ddgInfo" datatype="html">
+        <source> Information in accordance with Section 5 of the Digital Services Act (DDG) </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-generalInfo" datatype="html">
+        <source>General Information</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-companyName" datatype="html">
+        <source>IPvX UG (haftungsbeschränkt)</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-streetAddress" datatype="html">
+        <source>Leopoldstraße 2-8</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-postalCity" datatype="html">
+        <source>32051 Herford</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-addressRegion" datatype="html">
+        <source>Nordrhein-Westfalen, Germany</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-commercialRegisterLabel" datatype="html">
+        <source>Commercial Register Number:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-registerCourtLabel" datatype="html">
+        <source>Register Court:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-representedByLabel" datatype="html">
+        <source>Represented by:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-contact" datatype="html">
+        <source>Contact</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-phoneLabel" datatype="html">
+        <source>Phone:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-faxLabel" datatype="html">
+        <source>Fax:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-emailLabel" datatype="html">
+        <source>Email:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-vatTitle" datatype="html">
+        <source>VAT Identification Number</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-vatId" datatype="html">
+        <source>DE361636567</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-vatNote" datatype="html">
+        <source> (in accordance with Section 27a of the German VAT Act) </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-contentTitle" datatype="html">
+        <source>Content Responsibility</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-contentDesc" datatype="html">
+        <source> Responsible for content in accordance with Section 55, Paragraph 2 of the German Interstate Broadcasting Treaty (RStV): </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-contentResponsibleName" datatype="html">
+        <source>Marcel Menk</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-addressNote" datatype="html">
+        <source>Address as stated above</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-liabilityContentTitle" datatype="html">
+        <source> Liability for Content </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-liabilityContentDesc" datatype="html">
+        <source> As a service provider, we are responsible for our own content on these pages in accordance with general laws. However, according to Article 8 of the Digital Services Act (DSA), as a service provider, we are not obligated to monitor transmitted or stored third-party information or to investigate circumstances that indicate illegal activity. Obligations to remove or block the use of information in accordance with general laws remain unaffected. However, liability in this regard is only possible from the time of knowledge of a specific legal violation. Upon becoming aware of such legal violations, we will remove this content immediately. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-contentReportDsaLink" datatype="html">
+        <source>Report illegal content (DSA)</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-contentReportTcoLink" datatype="html">
+        <source>Report removal order (TCO-VO)</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-liabilityLinksTitle" datatype="html">
+        <source> Liability for Links </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-liabilityLinksDesc" datatype="html">
+        <source> Our website contains links to external third-party websites, over whose content we have no influence. Therefore, we cannot assume any liability for these external contents. The respective provider or operator of the linked pages is always responsible for the content of the linked pages. The linked pages were checked for possible legal violations at the time of linking. Illegal content was not recognizable at the time of linking. However, a permanent content control of the linked pages is not reasonable without concrete evidence of a legal violation. Upon becoming aware of legal violations, we will remove such links immediately. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-copyrightTitle" datatype="html">
+        <source>Copyright</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-copyrightDesc" datatype="html">
+        <source> The content and works created by the site operators on these pages are subject to German copyright law. The reproduction, processing, distribution and any kind of exploitation outside the limits of copyright require the written consent of the respective author or creator. Downloads and copies of this site are only permitted for private, non-commercial use. Insofar as the content on this site was not created by the operator, the copyrights of third parties are observed. In particular, third-party content is identified as such. Should you nevertheless become aware of a copyright infringement, please inform us accordingly. Upon becoming aware of legal violations, we will remove such content immediately. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-ctaTitle" datatype="html">
+        <source> Questions about our legal disclosure? </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-ctaLead" datatype="html">
+        <source> If you have questions about our company information, registration details, or any other legal matters, we&apos;re happy to help. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-ctaContact" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;bi bi-envelope&quot; aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Contact us </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-metaTitlePage" datatype="html">
+        <source>Legal Disclosure</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-metaDescription" datatype="html">
+        <source>Imprint and legal disclosure for Spirde by IPvX UG (haftungsbeschränkt). Company details, representation, and regulatory information for Germany.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalDisclosure-metaKeywords" datatype="html">
+        <source>Spirde, legal disclosure, managed hosting</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-title" datatype="html">
+        <source> Privacy Policy </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-gdprInfo" datatype="html">
+        <source> Information in accordance with Section 13 of the GDPR </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-lastUpdated" datatype="html">
+        <source> Last updated: December 27, 2026 </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-generalInfo" datatype="html">
+        <source>General Information</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-companyName" datatype="html">
+        <source>IPvX UG (haftungsbeschränkt)</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-streetAddress" datatype="html">
+        <source>Leopoldstraße 2-8</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-postalCity" datatype="html">
+        <source>32051 Herford</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-addressRegion" datatype="html">
+        <source>Nordrhein-Westfalen, Germany</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-commercialRegisterLabel" datatype="html">
+        <source>Commercial Register Number:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-registerCourtLabel" datatype="html">
+        <source>Register Court:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-representedByLabel" datatype="html">
+        <source>Represented by:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-contact" datatype="html">
+        <source>Contact</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-phoneLabel" datatype="html">
+        <source>Phone:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-faxLabel" datatype="html">
+        <source>Fax:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-emailLabel" datatype="html">
+        <source>Email:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-collectionTitle" datatype="html">
+        <source> Collection of General Information </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-collectionDesc" datatype="html">
+        <source> When you access our website, information of a general nature is automatically collected. This information (server log files) includes, for example, the type of web browser, the operating system used, the domain name of your Internet service provider, and similar information. This is exclusively information that does not allow any conclusions to be drawn about your person. This information is technically necessary to correctly deliver the content of websites requested by you and is mandatory when using the Internet. Anonymous information of this kind is statistically evaluated by us to optimize our Internet presence and the technology behind it. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-personalizedTitle" datatype="html">
+        <source>Personalized Services</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-personalizedDesc" datatype="html">
+        <source> When registering to use our personalized services, some personal data is collected, such as name, address, contact and communication data such as telephone number and email address. If you are registered with us, you can access content and services that we only offer to registered users. Registered users also have the option to change or delete the data provided during registration at any time if necessary. Of course, we will also provide you with information about the personal data we have stored about you at any time. We will be happy to correct or delete this data at your request, provided there are no legal retention obligations to the contrary. To contact us in this regard, please use the contact details provided at the end of this privacy policy. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-sslTitle" datatype="html">
+        <source>SSL Encryption</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-sslDesc" datatype="html">
+        <source> To protect the security of your data during transmission, we use state-of-the-art encryption methods (e.g., SSL) over HTTPS. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-emailTitle" datatype="html">
+        <source>Contact via Email</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-emailDesc" datatype="html">
+        <source> If you contact us by email or contact form, the information you provide will be stored for the purpose of processing your inquiry and for possible follow-up questions. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-rightsTitle" datatype="html">
+        <source> Right to Information, Correction, Blocking, Deletion, and Objection </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-rightsDesc1" datatype="html">
+        <source> You have the right to receive information about your personal data stored by us at any time. You also have the right to correction, blocking or, apart from the prescribed data storage for business processing, deletion of your personal data. Please contact our data protection officer for this purpose. You can find the contact details at the very bottom. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-rightsDesc2" datatype="html">
+        <source> For a data block to be taken into account at any time, this data must be kept in a lock file for control purposes. You can also request the deletion of the data, provided there is no legal archiving obligation. If such an obligation exists, we will block your data upon request. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-rightsDesc3" datatype="html">
+        <source> You can make changes or revoke consent by sending us a corresponding notification with effect for the future. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-cookiesTitle" datatype="html">
+        <source>Cookies</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-cookiesDesc1" datatype="html">
+        <source> Like many other websites, we also use so-called &quot;cookies&quot;. Cookies are small text files that are transferred from a website server to your hard drive. This automatically gives us certain data such as IP address, browser used, operating system about your computer and your connection to the Internet. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-cookiesDesc2" datatype="html">
+        <source> Cookies cannot be used to launch programs or transfer viruses to a computer. Based on the information contained in cookies, we can make navigation easier for you and enable the correct display of our websites. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-cookiesDesc3" datatype="html">
+        <source> Under no circumstances will the data we collect be passed on to third parties or linked to personal data without your consent. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-cookiesDesc4" datatype="html">
+        <source> Of course, you can generally view our website without cookies. Internet browsers are regularly set to accept cookies. You can deactivate the use of cookies at any time via the settings of your browser. Please use the help functions of your Internet browser to find out how to change these settings. Please note that some functions of our website may not work if you have deactivated the use of cookies. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-newsletterTitle" datatype="html">
+        <source>Newsletter</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-newsletterDesc" datatype="html">
+        <source> For sending our newsletter, we use the open-source software Listmonk, which we operate independently on our servers within the European Union. No personal data is passed on to third parties. As part of the newsletter dispatch, we process in particular your email address as well as any other voluntarily provided information (e.g., name or preferences). The processing is carried out exclusively for the purpose of sending and analyzing our newsletter on the basis of your consent in accordance with Art. 6 para. 1 lit. a GDPR. You can revoke your consent at any time with effect for the future, e.g., via the unsubscribe link in the newsletter or by sending us a message. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-liveChatTitle" datatype="html">
+        <source> Live Chat and Support Communication </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-liveChatDesc" datatype="html">
+        <source> For processing support requests and providing a live chat on our website, we use the open-source software Chatwoot, which we operate ourselves on servers within the European Union. The data you provide in the chat, such as name, email address, and the content of the communication, are processed. The processing serves to efficiently process your request and is based on Art. 6 para. 1 lit. b GDPR (fulfillment of a contract or pre-contractual measures) or on the basis of our legitimate interest in accordance with Art. 6 para. 1 lit. f GDPR in user-friendly and fast customer communication. Your data will not be passed on to third parties. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-cloudflareCdnTitle" datatype="html">
+        <source>Cloudflare CDN</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-cloudflareCdnDesc" datatype="html">
+        <source> We use the Content Delivery Network (CDN) of Cloudflare Germany GmbH, Rosental 7, c/o Mindspace, 80331 Munich, Germany (Cloudflare), to increase the security and delivery speed of our website. This corresponds to our legitimate interest (Art. 6 para. 1 lit. f GDPR). A CDN is a network of servers distributed worldwide that is able to deliver optimized content to website users. For this purpose, personal data may be processed in server log files by Cloudflare. Cloudflare is a recipient of your personal data and acts as a processor for us. Further information on objection and removal options against Cloudflare can be found at: <x id="START_LINK" ctype="x-a" equiv-text="&lt;a
+                href=&quot;https://www.cloudflare.com/resources/assets/slt3lc6tev37/1M1j5uuFDuLTYiZJJDPBag/770322411bcac7f8bcc350e31b1e8319/Customer_DPA_v.3_1_-_de-de_19_Oct_2020.pdf&quot;
+                target=&quot;_blank&quot;
+                rel=&quot;noopener&quot;
+                class=&quot;text-decoration-none&quot;
+                &gt;"/>Cloudflare DPA<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a
+              &gt;"/>. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-mailgunTitle" datatype="html">
+        <source>Mailgun</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-mailgunDesc" datatype="html">
+        <source> For sending system-related emails (e.g., confirmation, notification, or transaction emails), we use the &quot;Mailgun&quot; service of the provider Mailgun Technologies, Inc., 112 E Pecan St. #1135, San Antonio, TX 78205, USA. The sending takes place via server locations within the European Union. Mailgun acts as a processor in accordance with Art. 28 GDPR. A corresponding data processing agreement has been concluded with Mailgun, which ensures compliance with European data protection standards. The processing includes in particular email addresses as well as the content of the sent emails. Further information on data processing by Mailgun can be found at: <x id="START_LINK" ctype="x-a" equiv-text="&lt;a
+                href=&quot;https://www.mailgun.com/de/legal/privacy-policy&quot;
+                target=&quot;_blank&quot;
+                rel=&quot;noopener&quot;
+                class=&quot;text-decoration-none&quot;
+                &gt;"/>https://www.mailgun.com/de/legal/privacy-policy<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a
+              &gt;"/>. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-providersTitle" datatype="html">
+        <source>Cloud Providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-providersDesc1" datatype="html">
+        <source> To provide a server, we transfer the technical data required for it to the cloud provider of the location you choose, for example the name, size, and IP addresses of the server. The data you store on the server is also located in the data center of this provider. The legal basis is Art. 6 para. 1 lit. b GDPR (fulfillment of a contract). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-providersDesc2" datatype="html">
+        <source> If the server runs on infrastructure procured by us, the provider processes data as our processor or subprocessor. If it runs in your own account, the provider processes data on the basis of your own contract with it. In this case, we store the access credentials you provide in encrypted form and use them only to operate your service. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-providersDesc3" datatype="html">
+        <source> Some providers are based in the USA or belong to a group based there, and some locations are outside the European Union. Data can therefore be transferred to third countries. Such transfers take place in accordance with Art. 44 et seq. GDPR, for example on the basis of an adequacy decision or standard contractual clauses. You decide on the location at order. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-changesTitle" datatype="html">
+        <source>Changes</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-changesDesc" datatype="html">
+        <source> We reserve the right to occasionally adapt this privacy policy so that it always complies with current legal requirements or to implement changes to our services in the privacy policy, e.g., when introducing new services. The new privacy policy will then apply to your next visit. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-ctaTitle" datatype="html">
+        <source> Questions about your privacy or data? </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-ctaLead" datatype="html">
+        <source> We take data protection seriously. If you have questions about how we handle your data, want to exercise your rights, or need clarification on any aspect of our privacy policy, please reach out. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-ctaContact" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;bi bi-envelope&quot; aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Contact us </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-metaTitlePage" datatype="html">
+        <source>Privacy Policy</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-metaDescription" datatype="html">
+        <source>How Spirde and IPvX process personal data when you use our website, portal, and support. Cookies, retention, your rights, and how to contact us.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalPrivacy-metaKeywords" datatype="html">
+        <source>Spirde, privacy policy, managed hosting</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-title" datatype="html">
+        <source> Terms of Service </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-heroLead" datatype="html">
+        <source> Terms for Spirde managed hosting and related services under German and European Union law. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-lastUpdated" datatype="html">
+        <source> Last updated: December 27, 2026 </source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-generalInfo" datatype="html">
+        <source>General Information</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-companyName" datatype="html">
+        <source>IPvX UG (haftungsbeschränkt)</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-streetAddress" datatype="html">
+        <source>Leopoldstraße 2-8</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-postalCity" datatype="html">
+        <source>32051 Herford</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-addressRegion" datatype="html">
+        <source>Nordrhein-Westfalen, Germany</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-commercialRegisterLabel" datatype="html">
+        <source>Commercial Register Number:</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-registerCourtLabel" datatype="html">
+        <source>Register Court:</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-representedByLabel" datatype="html">
+        <source>Represented by:</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-contact" datatype="html">
+        <source>Contact</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-phoneLabel" datatype="html">
+        <source>Phone:</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-faxLabel" datatype="html">
+        <source>Fax:</source>
+        </trans-unit>
+      <trans-unit id="featurePortalPrivacy-emailLabel" datatype="html">
+        <source>Email:</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-scopeTitle" datatype="html">
+        <source>Scope and Definitions</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-scopeDesc1" datatype="html">
+        <source> These Terms of Service (&quot;Terms&quot;) apply to all contracts and legal relationships between IPvX UG (haftungsbeschränkt) (&quot;we&quot;, &quot;us&quot;) and you regarding Spirde managed hosting, the customer portal, and related professional and support services. This includes services that run on infrastructure procured by us and services that run in your own account with a cloud provider (together the &quot;Cloud Service&quot;), unless expressly agreed otherwise in writing (including individual agreements or separate order forms). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-scopeDesc2" datatype="html">
+        <source> &quot;Consumer&quot; means any natural person who enters into a legal transaction for purposes that are predominantly outside their trade, business, or profession (Section 13 of the German Civil Code, Bürgerliches Gesetzbuch - BGB). &quot;Entrepreneur&quot; means a natural or legal person or a partnership with legal personality who or which acts in exercise of their trade, business, or profession when entering into a legal transaction (Section 14 BGB). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-scopeDesc3" datatype="html">
+        <source> Conflicting or deviating terms of you shall not apply unless we have expressly agreed to their validity in writing. Individual agreements take precedence over these Terms (Section 305b BGB). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-offeringsTitle" datatype="html">
+        <source>Services and Scope</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-offeringsDesc1" datatype="html">
+        <source> We offer (a) managed servers on infrastructure that we procure from cloud providers, (b) the management of servers in your own cloud provider account, (c) optional functions such as system updates, virus scanning, network and DNS management, private networks, and the installation of applications, and (d) ancillary services such as advice and support agreed separately. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-offeringsDesc2" datatype="html">
+        <source> The scope of a service follows from the description of the plan and the selected functions at the time of order. Backups of your data are only part of the service if this is expressly agreed. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-offeringsDesc3" datatype="html">
+        <source> Applications from the catalog are third-party software under their respective licenses. We provide the installation; we do not become the manufacturer of the software. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-contractFormationTitle" datatype="html">
+        <source> Conclusion of Contract and Pre-Contractual Information </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-contractFormationDesc1" datatype="html">
+        <source> Presentations on our website, in demos, or in marketing materials constitute an invitation to treat (invitatio ad offerendum) and not a binding offer under Sections 145, 146 BGB, unless explicitly marked as binding. A contract is formed when we accept your order, when you accept our written or electronic offer, or when we grant access to paid or Cloud resources, whichever occurs first. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-contractFormationDesc2" datatype="html">
+        <source> For consumers and distance contracts, we comply with the statutory information duties for digital products and services under the BGB and the EU Directives implemented therein (including Articles 246a, 246b, 246c Einführungsgesetz zum BGB - EGBGB as applicable). You will receive confirmation of the contract on a durable medium where required by law. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-contractFormationDesc3" datatype="html">
+        <source> You are responsible for the accuracy of registration and billing data. Automated technical steps (e.g., provisioning of a server) may constitute acceptance without a separate declaration if this is customary and you have been informed accordingly. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-pricingTitle" datatype="html">
+        <source>Prices, Taxes, and Payment</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-pricingDesc1" datatype="html">
+        <source> Prices are as stated in the order, checkout flow, or written offer, in euros unless otherwise specified. Statutory value-added tax (Umsatzsteuer) or other applicable taxes are added where required by law. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-pricingDesc2" datatype="html">
+        <source> Payment methods may include payment cards, direct debit where offered, bank transfer (e.g., for annual commitments or purchase orders), and other means we communicate at checkout. Recurring fees for subscriptions and Cloud Service are due in advance for each billing period unless agreed otherwise. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-pricingDesc3" datatype="html">
+        <source> If you default on payment, we may charge statutory default interest (Section 288 BGB) and suspend or terminate services in accordance with law and these Terms. Offsetting against our claims is permitted only with undisputed or legally established counterclaims. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-withdrawalTitle" datatype="html">
+        <source> Statutory Right of Withdrawal for Consumers (EU / Germany) </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-withdrawalDesc1" datatype="html">
+        <source> If you are a Consumer and the contract is a distance or off-premises contract, you generally have a right of withdrawal of fourteen (14) days without giving any reason, in accordance with Sections 355 et seq. BGB and Directive 2011/83/EU (Consumer Rights Directive) as transposed into German law. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-withdrawalDesc2" datatype="html">
+        <source> For contracts concerning digital content not supplied on a tangible medium, the right of withdrawal expires if we have begun performance with your prior express consent and you have acknowledged that you thereby lose your right of withdrawal once performance has begun (Section 356(5) BGB). Similar consequences may apply where you request immediate commencement of a service. We will provide the statutory withdrawal information and, where required, a model withdrawal form in a durable medium before or at contract conclusion. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-withdrawalDesc3" datatype="html">
+        <source> Entrepreneurs are not entitled to a statutory withdrawal right unless individually agreed. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-selfHostedTitle" datatype="html">
+        <source> Services in Your Own Cloud Provider Account </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-selfHostedDesc1" datatype="html">
+        <source> If a service runs in your own account, the contract for the infrastructure exists between you and the provider. The provider charges you for it directly and separately from our prices. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-selfHostedDesc2" datatype="html">
+        <source> You provide access credentials with the rights required for the service and authorize us to create, change, operate, and remove the resources of the service with them. You can withdraw this access at any time; we can then no longer provide the service. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-selfHostedDesc3" datatype="html">
+        <source> You are responsible for limits, conditions, and payments in your account with the provider. We are not liable for interruptions caused by the suspension or restriction of your account, unless we are responsible for it. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-cloudTitle" datatype="html">
+        <source> Cloud Service, Hosting, and Subprocessors </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-cloudDesc1" datatype="html">
+        <source> For services on infrastructure procured by us, hosting takes place on servers of qualified infrastructure providers (subprocessors) at the location selected at order. Security measures are described in the applicable order, the product documentation, and our Privacy Policy. Processing of personal data is governed by Regulation (EU) 2016/679 (GDPR) and, where applicable, a data processing agreement (Art. 28 GDPR) concluded with you. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-cloudDesc2" datatype="html">
+        <source> We strive to maintain service availability in line with any SLA expressly agreed in your contract. Unless otherwise stated, planned maintenance will, where reasonably practicable, be announced in advance. Temporary interruptions may occur for security, capacity, or legal reasons. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-cloudDesc3" datatype="html">
+        <source> You retain responsibility for the content and lawfulness of data and workloads you upload or configure, for user management within your organization, and for credentials and API keys you control. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-providersTitle" datatype="html">
+        <source> Terms of the Cloud Providers </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-providersDesc1" datatype="html">
+        <source> Your server runs in the data center of a cloud provider. Which provider this is depends on the location you choose at order. Only the documents of the provider your service actually runs on are relevant to you. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-providersDesc2" datatype="html">
+        <source> If the service runs on infrastructure procured by us, we are your contractual partner. You must also observe the rules on permitted use of the provider, because the provider can restrict servers that violate them. If the service runs in your own account, the terms of the provider apply directly between you and the provider. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-providersDesc3" datatype="html">
+        <source> The providers are responsible for the content of their documents and can change them. The version published by the provider applies. Your statutory rights towards us are not limited by these documents. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-supportTitle" datatype="html">
+        <source> Support, Service Levels, and Individual Services </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-supportDesc1" datatype="html">
+        <source> Support channels and response targets depend on the ordered plan or an individual agreement. Any uptime percentage or SLA applies only if and as expressly agreed in writing; otherwise statutory remedies remain unaffected. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-supportDesc2" datatype="html">
+        <source> Professional services such as onboarding, training, customization, or development are provided on the basis of separate written specifications, statements of work, or order forms. Unless agreed otherwise, we grant you the rights of use to deliverables as required for the intended use under the contract. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-supportDesc3" datatype="html">
+        <source> Credits or fee reductions for SLA failures, if any, are governed solely by the applicable SLA exhibit. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-conductTitle" datatype="html">
+        <source> Your Obligations and Acceptable Use </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-conductDesc1" datatype="html">
+        <source> You will use Spirde and related services only in compliance with applicable law, including export control, sanctions, telecommunications, and AI-related regulations where relevant. You must not misuse the services (e.g., to distribute malware, infringe third-party rights, conduct illegal surveillance, or overload systems without authorization). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-conductDesc2" datatype="html">
+        <source> You are obliged to keep access credentials confidential, to inform us without undue delay of security incidents that may affect our systems, and to cooperate reasonably in troubleshooting. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-conductDesc3" datatype="html">
+        <source> We may take proportionate countermeasures, including suspension of access, if you materially breach these obligations or if continued provision would expose us to undue legal or security risk. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-updatesTitle" datatype="html">
+        <source> Updates, Maintenance, and Changes </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-updatesDesc1" datatype="html">
+        <source> We may provide updates, patches, and new versions of the platform. Updates of the operating system and of applications on your server follow the settings you choose in the portal, unless security-critical measures are required. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-updatesDesc2" datatype="html">
+        <source> We may modify the Cloud Service for technical, security, or legal reasons if the contractual purpose remains substantially preserved. Material adverse changes will be communicated with reasonable notice where required by law; your statutory rights remain unaffected. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-updatesDesc3" datatype="html">
+        <source> Beta or preview features may be offered &quot;as is&quot; without warranty of any particular fitness until generally released. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-ipTitle" datatype="html">
+        <source> Intellectual Property and Third-Party Components </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-ipDesc1" datatype="html">
+        <source> We or our licensors retain all rights to the platform, the portal, and the Spirde brand not expressly granted to you. The provisions of the German Act on Copyright and Related Rights (Urheberrechtsgesetz - UrhG) and EU copyright law remain unaffected. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-ipDesc2" datatype="html">
+        <source> The software may include third-party open-source components under their respective licenses. Corresponding notices and license texts are supplied with the software or in documentation. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-ipDesc3" datatype="html">
+        <source> Feedback you provide may be used by us without restriction or royalty, subject to applicable personal data rules. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-dataTitle" datatype="html">
+        <source>Data Protection</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-dataDesc" datatype="html">
+        <source> Processing of personal data in connection with our website, contractual relationship, and Cloud Service is described in our Privacy Policy. That policy explains categories of data, purposes, legal bases under the GDPR (including Art. 6 and, where relevant, Art. 28 GDPR for processing on your instructions), retention, and your data subject rights under Chapter III GDPR. In case of conflict between these Terms and the Privacy Policy on data-protection matters, the Privacy Policy prevails. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-liabilityTitle" datatype="html">
+        <source> Defects, Warranty, and Liability </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-liabilityDesc1" datatype="html">
+        <source> For contracts with Consumers, statutory rights regarding defects in digital products or services (including Sections 327 et seq. BGB and the remedies thereunder) apply without restriction, except where mandatory law permits limitation. For Entrepreneurs, warranty for defects is governed by Sections 434 et seq. BGB unless stricter individual agreements exist. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-liabilityDesc2" datatype="html">
+        <source> We are liable without limitation for intent (Vorsatz) and gross negligence (grobe Fahrlässigkeit), for injury to life, body, or health, under the German Product Liability Act (Produkthaftungsgesetz - ProdHaftG) where applicable, and under a guarantee (Garantie) if assumed. For simple negligence we are liable only for breach of material contractual obligations (Kardinalpflichten), limited to typical, foreseeable damage, except in the cases in the preceding sentence. The above does not imply a reversal of the burden of proof to your disadvantage. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-liabilityDesc3" datatype="html">
+        <source> Any further exclusion or limitation of liability must be measured against Sections 307 et seq. BGB (including transparency control and content control for standard terms, Section 309 BGB for Consumers). Invalid provisions are replaced by the statutory rule closest in economic purpose. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-termTitle" datatype="html">
+        <source>Term, Termination, and Notice</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-termDesc1" datatype="html">
+        <source> Subscriptions and Cloud Service run for the term selected at order (e.g., monthly or annual) and renew for equivalent periods unless terminated with notice. Unless otherwise agreed in your order, ordinary termination of recurring plans may require fourteen (14) days&apos; notice to the end of the current billing period, in line with the arrangements published on our pricing pages. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-termDesc2" datatype="html">
+        <source> Either party may terminate for cause (außerordentliche Kündigung) where good cause exists under Section 314 BGB or applicable special provisions. Good cause for us includes persistent payment default, serious acceptable-use violations, or legally required shutdown. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-termDesc3" datatype="html">
+        <source> Upon termination, your right to use the affected software or Cloud Service ceases; we may delete tenant data after any statutory or agreed retention period. Sections that by nature should survive (e.g., liability, confidentiality, applicable law) remain in effect. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-finalTitle" datatype="html">
+        <source> Amendments, Governing Law, Venue, and Dispute Resolution </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-changesDesc1" datatype="html">
+        <source> We may update these Terms to reflect legal requirements, technical developments, or changed service scope. For Consumers, amendments during an ongoing contract require consent unless the change is exclusively to your benefit, is purely ancillary, or is required by law with no disadvantage to you (Section 305c(2) BGB in conjunction with transparency requirements under Sections 307 et seq. BGB). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-changesDesc2" datatype="html">
+        <source> For Entrepreneurs, we may notify you of amended Terms with reasonable notice. If you do not object within the stated period, the amendments may be deemed accepted where legally permissible; we will highlight this consequence in the notice. Your statutory rights, including termination rights, remain unaffected. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-finalDesc1" datatype="html">
+        <source> These Terms and the contractual relationship are governed by the laws of the Federal Republic of Germany to the exclusion of the UN Convention on Contracts for the International Sale of Goods (CISG). Mandatory consumer protections of the state in which you habitually reside remain unaffected (Article 6(2) of Regulation (EU) No 593/2008 - Rome I). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-finalDesc2" datatype="html">
+        <source> If you are a merchant (Kaufmann) within the meaning of the German Commercial Code (Handelsgesetzbuch - HGB), a legal entity under public law, or a special fund (öffentlich-rechtliches Sondervermögen), the exclusive place of jurisdiction for all disputes arising from or in connection with these Terms is our registered seat, where permissible. We remain free to bring action at your general place of jurisdiction. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-finalDesc3" datatype="html">
+        <source> We are not obliged and not willing to participate in dispute resolution proceedings before a consumer arbitration board (Verbraucherschlichtungsstelle) within the meaning of the German Act on Alternative Dispute Resolution in Consumer Matters (Verbraucherstreitbeilegungsgesetz - VSBG), unless we are required to state a different participation status under mandatory law. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-finalDesc4" datatype="html">
+        <source> Should individual provisions of these Terms be or become invalid or unenforceable, the remaining provisions shall remain in effect. The invalid or unenforceable provision shall be replaced by a valid provision that comes closest to the economic purpose of the original, to the extent permitted by law (including Sections 306, 307 BGB for standard terms). </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-ctaTitle" datatype="html">
+        <source>Questions about these terms?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-ctaLead" datatype="html">
+        <source> If you need clarification on managed hosting, services in your own cloud account, or contractual terms, please contact us using the details above. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-ctaContact" datatype="html">
+        <source><x id="START_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;i class=&quot;bi bi-envelope&quot; aria-hidden=&quot;true&quot;&gt;"/><x id="CLOSE_ITALIC_TEXT" ctype="x-i" equiv-text="&lt;/i&gt;"/>Contact us </source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-metaTitlePage" datatype="html">
+        <source>Terms of Service</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-metaDescription" datatype="html">
+        <source>Terms for Spirde managed hosting: services in our cloud and in your own account, prices, acceptable use, liability, and contact.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-metaKeywords" datatype="html">
+        <source>Spirde, terms of service, managed hosting terms</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-title" datatype="html">
+        <source>Close to your users, connected with each other</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-lead" datatype="html">
+        <source>Pick the provider and the place that suit you. The platform manages all of them the same way and links your servers through encrypted private networks.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-map-title" datatype="html">
+        <source> Six providers, one network </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-map-note" datatype="html">
+        <source>Lines: possible Interconnect links between your servers, encrypted over the internet.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-view" datatype="html">
+        <source>Map section</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-disclaimer" datatype="html">
+        <source> Locations the platform supports. The data centers belong to the providers. Which of them you can order depends on the plan. Company names and colors belong to their owners. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-dc-link" datatype="html">
+        <source>Standards of the data centers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-directory" datatype="html">
+        <source>All locations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-directory-lead" datatype="html">
+        <source> The dots show which providers are in a city. Pick a provider to see only its locations. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-title" datatype="html">
+        <source>How it is connected</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-lead" datatype="html">
+        <source>Interconnect turns servers at different providers into one private network.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-filter" datatype="html">
+        <source>Provider</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-filter-all" datatype="html">
+        <source>All</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-view-world" datatype="html">
+        <source>World</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-view-europe" datatype="html">
+        <source>Europe</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-view-america" datatype="html">
+        <source>North America</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-view-asia" datatype="html">
+        <source>Asia-Pacific</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-area-mea" datatype="html">
+        <source>Middle East and Africa</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-area-south-america" datatype="html">
+        <source>South America</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-interconnect" datatype="html">
+        <source>Network interconnect</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-interconnect-text" datatype="html">
+        <source>Servers talk to each other directly through encrypted tunnels. Hub and spoke is possible too.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-routing" datatype="html">
+        <source>Real routing</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-routing-text" datatype="html">
+        <source>Static routes or dynamic routing with OSPF, BGP and BFD, for networks that need to heal themselves.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-office" datatype="html">
+        <source>Office and laptops</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-office-text" datatype="html">
+        <source>Add routers and devices outside the cloud, so internal services never have to be public.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-open" datatype="html">
+        <source>Open technology</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-tech-open-text" datatype="html">
+        <source>Linux, Docker, Traefik and ClamAV. Nothing on your server is a proprietary black box.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-meta-title" datatype="html">
+        <source>Technology and data center locations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-meta-description" datatype="html">
+        <source>Managed servers with six cloud providers around the world, connected through encrypted private networks. See every location on the map.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-meta-keywords" datatype="html">
+        <source>data center locations, multi cloud, encrypted private network, managed server Germany</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-counts" datatype="html">
+        <source><x id="PROVIDERS" equiv-text="this.providers.length"/> providers, <x id="CITIES" equiv-text="cities"/> cities, <x id="COUNTRIES" equiv-text="countries"/> countries</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-locations-map-label" datatype="html">
+        <source>World map of the data center locations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-title" datatype="html">
+        <source>What is an MSP?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-lead" datatype="html">
+        <source>MSP stands for managed service provider: a company that runs your IT systems for you, continuously and for a regular price.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-how" datatype="html">
+        <source>How Spirde does it</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-tasks" datatype="html">
+        <source>What an MSP takes over</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-tasks-lead" datatype="html">
+        <source>The scope differs from provider to provider. These six areas are typical.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit" datatype="html">
+        <source>Is an MSP worth it for you?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit-lead" datatype="html">
+        <source> An honest check in two lists. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit-yes" datatype="html">
+        <source>Probably yes, if</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit-no" datatype="html">
+        <source>Probably not, if</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-price" datatype="html">
+        <source>What drives the price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-price-lead" datatype="html">
+        <source> The server is usually the smaller part of the bill, even when it gets more expensive. The larger part is work, and that is where you can save. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-price-text" datatype="html">
+        <source> The more of it people do by hand, the more expensive the service becomes, and the more its quality depends on who is on duty. A provider that automates the routine can charge less without doing less. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-price-spirde" datatype="html">
+        <source>That is the idea behind Spirde.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-questions" datatype="html">
+        <source>Five questions to ask any provider</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-compare" datatype="html">
+        <source> Compare the alternatives </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-compare-lead" datatype="html">
+        <source> Four ways to run your servers, each measured with the same eight questions. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-compare-versus" datatype="html">
+        <source>Spirde or</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-cta" datatype="html">
+        <source>See what it looks like in practice</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-cta-lead" datatype="html">
+        <source>Put a managed server together and see features and price side by side.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-setup" datatype="html">
+        <source>Setup</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-setup-text" datatype="html">
+        <source>Install and configure servers, networks and software so that they are ready for work.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-care" datatype="html">
+        <source>Maintenance</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-care-text" datatype="html">
+        <source>Install updates, close security gaps and keep versions current.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-watch" datatype="html">
+        <source>Monitoring</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-watch-text" datatype="html">
+        <source>Notice early when a system gets slow, full or fails.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-security" datatype="html">
+        <source>Security</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-security-text" datatype="html">
+        <source>Look after firewalls, access and protection against malware.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-advice" datatype="html">
+        <source>Advice</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-advice-text" datatype="html">
+        <source>Recommend what fits and what does not, before money is spent.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-billing" datatype="html">
+        <source>Predictable costs</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-task-billing-text" datatype="html">
+        <source>Turn changing effort into a regular price.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit-1" datatype="html">
+        <source>You depend on servers, but running them is not your business.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit-2" datatype="html">
+        <source>Updates and security checks keep getting postponed.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit-3" datatype="html">
+        <source>The knowledge about your systems sits with one person.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-fit-4" datatype="html">
+        <source>You want to know what your IT costs next month.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-misfit-1" datatype="html">
+        <source>You have an operations team that enjoys this work and has time for it.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-misfit-2" datatype="html">
+        <source>Your systems are so special that no standard applies to them.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-misfit-3" datatype="html">
+        <source>You need someone on site every day.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-q-1" datatype="html">
+        <source>Which tasks are included, and which cost extra?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-q-2" datatype="html">
+        <source>Who owns the servers, the data and the accounts?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-q-3" datatype="html">
+        <source>Can I see for myself what is happening on my systems?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-q-4" datatype="html">
+        <source>What is automated, and what does a person do?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-q-5" datatype="html">
+        <source>How do I leave, and what do I take with me?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-meta-title" datatype="html">
+        <source>What is an MSP? Managed service providers explained</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-meta-description" datatype="html">
+        <source>What a managed service provider does, when one is worth it, what drives the price and which questions to ask before you sign.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-msp-meta-keywords" datatype="html">
+        <source>what is an MSP, managed service provider, managed hosting meaning, MSP cost</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-title" datatype="html">
+        <source>Prices you can follow</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-lead" datatype="html">
+        <source>Nobody can promise you cheap servers forever. So you should get more for the price: a server and its management, not the hours somebody spent on it. All prices include VAT for Germany.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-calc" datatype="html">
+        <source>Calculate your price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-plans" datatype="html">
+        <source>Plans</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-plans-lead" datatype="html">
+        <source> A plan is the starting point. Server, location and functions are up to you. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-recommended" datatype="html">
+        <source>Recommended</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-configure" datatype="html">
+        <source>Configure</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-why" datatype="html">
+        <source>You do not pay for manual work</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-why-1" datatype="html">
+        <source> Most of the price of managed hosting is manual work. Our platform automates setup, updates, scans, monitoring and billing. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-why-2" datatype="html">
+        <source> The hours nobody needs to spend are not on your bill, and the work is still done every night. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-principles" datatype="html">
+        <source>How we charge</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-cta" datatype="html">
+        <source>Larger project?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-cta-lead" datatype="html">
+        <source>Several servers, your own cloud account or special requirements: we make you an offer.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-ours" datatype="html">
+        <source>Our cloud: one price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-ours-text" datatype="html">
+        <source>Server and management together. No separate provider bill.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-yours" datatype="html">
+        <source>Your cloud: management only</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-yours-text" datatype="html">
+        <source>You pay the server to your provider and the plan price to us. The builder shows both cases where a plan offers them.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-day" datatype="html">
+        <source>Billed by the day</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-day-text" datatype="html">
+        <source>If you start in the middle of a month, you pay for the remaining days, not the whole month.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-meta-title" datatype="html">
+        <source>Managed hosting prices</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-meta-description" datatype="html">
+        <source>What managed hosting costs at Spirde: live plan prices including VAT, billed by the day, in our cloud or in your own.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-pricing-meta-keywords" datatype="html">
+        <source>managed hosting price, managed server cost, affordable managed service provider</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-title" datatype="html">
+        <source>Build your own MSP</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-lead" datatype="html">
+        <source>When servers get more expensive, the service around them counts. Sell managed servers under your own name and with your own prices. You use Decabill, the platform Spirde runs on, without a license fee to start.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-decabill" datatype="html">
+        <source>Discover Decabill</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-hero-costs" datatype="html">
+        <source>See what it costs</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-platform" datatype="html">
+        <source>The platform is already there</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-platform-badge" datatype="html">
+        <source>Your prices, your margin</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-platform-1" datatype="html">
+        <source> A managed service provider needs a shop, a customer portal, automatic setup, monitoring and invoices. Building that yourself takes years. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-platform-2" datatype="html">
+        <source> Decabill brings all of it. You add your prices, your customers and your service. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-platform-3" datatype="html">
+        <source> The source code is public, so you can check what you build your business on. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-included" datatype="html">
+        <source>What you get</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-costs" datatype="html">
+        <source>What it costs</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-costs-lead" datatype="html">
+        <source> You can start without a license fee. Larger companies pay for a license, and you can leave the operation to us. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-costs-note" datatype="html">
+        <source> In every case you also pay for the cloud servers of your customers. Your customer price covers them. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-costs-link" datatype="html">
+        <source>Licenses and prices at Decabill</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-start" datatype="html">
+        <source> From zero to the first customer </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-app" datatype="html">
+        <source>Run your MSP on Spirde</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-app-lead" datatype="html">
+        <source> Decabill is one of the applications in our catalog. Order a managed server and install it in the portal with a few clicks. We look after the server, you build your brand. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-app-cta" datatype="html">
+        <source>Configure a server for Decabill</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-cta" datatype="html">
+        <source>Start your own brand</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-cta-lead" datatype="html">
+        <source> Read the guide and try the platform, or tell us what you are planning. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-cta-guide" datatype="html">
+        <source>Read the guide</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-shop" datatype="html">
+        <source>Shop and customer portal</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-shop-text" datatype="html">
+        <source>Your customers order online and manage their servers, invoices and contracts themselves.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-setup" datatype="html">
+        <source>Servers at six providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-setup-text" datatype="html">
+        <source>New servers are set up automatically, in your accounts or in the account of your customer.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-setup-link" datatype="html">
+        <source>See the providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-margin" datatype="html">
+        <source>Your own margin</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-margin-text" datatype="html">
+        <source>Add a percentage or a fixed amount to the provider price. Your customers only see the final price.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-managed" datatype="html">
+        <source>Managed features</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-managed-text" datatype="html">
+        <source>Updates, antivirus, firewall, monitoring and applications: the same functions Spirde offers.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-billing" datatype="html">
+        <source>Billing and accounting</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-billing-text" datatype="html">
+        <source>Recurring invoices, e-invoices, online payment, reminders and a DATEV export.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-brand" datatype="html">
+        <source>Your brand</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-i-brand-text" datatype="html">
+        <source>Your company, your logo and your colour on documents, your name in emails. The portal can get its own design, as ours did.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-self" datatype="html">
+        <source>Run it yourself</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-self-price" datatype="html">
+        <source>No license fee</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-self-text" datatype="html">
+        <source>For companies with less than €2 million in total finances per year.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-self-1" datatype="html">
+        <source>Full platform with portal</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-self-2" datatype="html">
+        <source>You only pay for the server it runs on</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-self-3" datatype="html">
+        <source>You install and update it yourself</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-license" datatype="html">
+        <source>Run it with support</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-license-price" datatype="html">
+        <source>Paid license</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-license-text" datatype="html">
+        <source>For larger companies and everyone who wants a contact person.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-license-1" datatype="html">
+        <source>Personal introduction</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-license-2" datatype="html">
+        <source>Support by email and phone</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-license-3" datatype="html">
+        <source>Runs on your own servers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-cloud" datatype="html">
+        <source>Decabill Cloud</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-cloud-price" datatype="html">
+        <source>Monthly price</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-cloud-text" datatype="html">
+        <source>For everyone who wants to sell and not run the platform.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-cloud-1" datatype="html">
+        <source>We host and update the platform</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-cloud-2" datatype="html">
+        <source>Nothing to install</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-o-cloud-3" datatype="html">
+        <source>You take care of your customers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-1" datatype="html">
+        <source>Start Decabill</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-1-text" datatype="html">
+        <source>Install it on a managed server from Spirde, on your own server, or order it as a cloud service.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-2" datatype="html">
+        <source>Connect providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-2-text" datatype="html">
+        <source>Enter the access keys of the cloud providers you want to sell.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-3" datatype="html">
+        <source>Create plans</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-3-text" datatype="html">
+        <source>Choose server sizes, locations and functions, and set your margin.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-4" datatype="html">
+        <source>Open your shop</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-s-4-text" datatype="html">
+        <source>Customers register and order. Setup and invoices run on their own.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-app-1" datatype="html">
+        <source>Server, updates and monitoring from us</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-app-2" datatype="html">
+        <source>Installed with HTTPS and generated passwords</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-app-3" datatype="html">
+        <source>New versions from the signed catalog</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-meta-title" datatype="html">
+        <source>Resellers: build your own MSP</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-meta-description" datatype="html">
+        <source>Start your own managed service provider with Decabill, the platform behind Spirde: shop, portal, automatic setup and billing, without a license fee to start.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-res-meta-keywords" datatype="html">
+        <source>start an MSP, MSP platform, hosting reseller, white label managed hosting, Decabill</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-field-updates" datatype="html">
+        <source>Automatic updates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-field-updates-security" datatype="html">
+        <source>Security updates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-field-updates-all" datatype="html">
+        <source>All updates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-field-updates-off" datatype="html">
+        <source>Off</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-hour" datatype="html">
+        <source>/ hour</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-day" datatype="html">
+        <source>/ day</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-year" datatype="html">
+        <source>/ year</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-month" datatype="html">
+        <source>/ month</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-hours" datatype="html">
+        <source>/ <x id="INTERVAL" equiv-text="value"/> hours</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-days" datatype="html">
+        <source>/ <x id="INTERVAL" equiv-text="value"/> days</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-years" datatype="html">
+        <source>/ <x id="INTERVAL" equiv-text="value"/> years</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-interval-months" datatype="html">
+        <source>/ <x id="INTERVAL" equiv-text="value"/> months</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-monitoring" datatype="html">
+        <source>Monitoring</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-monitoring-text" datatype="html">
+        <source>CPU, network, disk and container usage as charts, from the last hour to the last 30 days, right next to the service.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-updates" datatype="html">
+        <source>Updates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-updates-text" datatype="html">
+        <source>Pending and security updates at a glance, automatic updates on your schedule, held packages and a notice when a restart is needed.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-antivirus" datatype="html">
+        <source>Antivirus</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-antivirus-text" datatype="html">
+        <source>ClamAV with automatic signature updates, scheduled scans, findings and quarantine.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-network" datatype="html">
+        <source>Firewall and network</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-network-text" datatype="html">
+        <source>Firewall rules, interfaces and routes in the browser. If a change locks the server out, it restores the previous state by itself.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-apps" datatype="html">
+        <source>Applications</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-apps-text" datatype="html">
+        <source>Install open source software with a few clicks, with generated passwords, HTTPS and updates from a signed catalog.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-containers" datatype="html">
+        <source>Containers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-containers-text" datatype="html">
+        <source>Every Docker project, image, volume and network of the server, with logs, usage history and the actions you need.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-dns" datatype="html">
+        <source>DNS</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-dns-text" datatype="html">
+        <source>Manage the records of your services and your own domains in the same place as your servers.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-interconnect" datatype="html">
+        <source>Interconnect</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-feature-interconnect-text" datatype="html">
+        <source>Encrypted private networks between your servers, across providers and regions, and to your office.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-module-included" datatype="html">
+        <source>Part of every server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-scan" datatype="html">
+        <source>Virus scan</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-scan-text" datatype="html">
+        <source>The files on your server are checked. Findings can go into quarantine.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-updates" datatype="html">
+        <source>Security updates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-updates-text" datatype="html">
+        <source>Known gaps are closed before the working day starts.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-invoice" datatype="html">
+        <source>Invoice</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-invoice-text" datatype="html">
+        <source>If one is due, it is created and sent. Nobody has to type anything.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-you" datatype="html">
+        <source>You</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-home-night-you-text" datatype="html">
+        <source>You see what happened in the portal. If something needs a decision, you have a message.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-os-prefer" datatype="html">
+        <source>Run what you prefer</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-os-prefer-note" datatype="html">
+        <source> Linux images for your server, depending on provider and plan. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-os-list" datatype="html">
+        <source>Linux images for your server</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-os-since" datatype="html">
+        <source>from</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-terms" datatype="html">
+        <source>Terms of service</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-use" datatype="html">
+        <source>Acceptable use policy</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-privacy" datatype="html">
+        <source>Privacy policy</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-dpa" datatype="html">
+        <source>Data processing agreement</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-country-us" datatype="html">
+        <source>USA</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-country-de" datatype="html">
+        <source>Germany</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-hetzner-terms" datatype="html">
+        <source>https://www.hetzner.com/legal/terms-and-conditions/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-system" datatype="html">
+        <source>System policies</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-hetzner-system" datatype="html">
+        <source>https://www.hetzner.com/legal/system-policies/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-hetzner-privacy" datatype="html">
+        <source>https://www.hetzner.com/legal/privacy-policy/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-hetzner-dpa" datatype="html">
+        <source>https://www.hetzner.com/AV/DPA_en.pdf</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-gdpr" datatype="html">
+        <source>GDPR information</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-msa" datatype="html">
+        <source>Master services agreement</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-country-lu" datatype="html">
+        <source>Luxembourg</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-customer" datatype="html">
+        <source>Customer agreement</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-aws-terms" datatype="html">
+        <source>https://aws.amazon.com/agreement/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-service" datatype="html">
+        <source>Service terms</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-aws-service" datatype="html">
+        <source>https://aws.amazon.com/service-terms/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-aws-use" datatype="html">
+        <source>https://aws.amazon.com/aup/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-aws-privacy" datatype="html">
+        <source>https://aws.amazon.com/privacy/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-country-ie" datatype="html">
+        <source>Ireland</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-azure" datatype="html">
+        <source>Legal information</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-azure-terms" datatype="html">
+        <source>https://azure.microsoft.com/en-us/support/legal/</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-doc-product" datatype="html">
+        <source>Product terms</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-provider-url-azure-privacy" datatype="html">
+        <source>https://www.microsoft.com/en-us/privacy/privacystatement</source>
+        </trans-unit>
+    </body>
+  </file>
+</xliff>

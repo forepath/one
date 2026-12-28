@@ -1,0 +1,181 @@
+<framework-spirde-page-hero
+  heading="Build your own MSP"
+  i18n-heading="@@featureSpirde-res-title"
+  lead="When servers get more expensive, the service around them counts. Sell managed servers under your own name and with your own prices. You use Decabill, the platform Spirde runs on, without a license fee to start."
+  i18n-lead="@@featureSpirde-res-lead"
+>
+  <fpc-button
+    variant="primary"
+    size="xl"
+    btnClass="rounded-3"
+    [href]="'https://decabill.com' | localizedSiteUrl"
+    target="_blank"
+    rel="noopener"
+  >
+    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i
+    ><span i18n="@@featureSpirde-res-decabill">Discover Decabill</span>
+  </fpc-button>
+  <fpc-button variant="outline-primary" size="xl" btnClass="rounded-3" routerLink="." fragment="costs">
+    <span i18n="@@featureSpirde-res-hero-costs">See what it costs</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="platform" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <framework-spirde-showcase
+      heading="The platform is already there"
+      i18n-heading="@@featureSpirde-res-platform"
+      badge="Your prices, your margin"
+      i18n-badge="@@featureSpirde-res-platform-badge"
+    >
+      <p class="text-muted" i18n="@@featureSpirde-res-platform-1">
+        A managed service provider needs a shop, a customer portal, automatic setup, monitoring and invoices. Building
+        that yourself takes years.
+      </p>
+      <p class="text-muted" i18n="@@featureSpirde-res-platform-2">
+        Decabill brings all of it. You add your prices, your customers and your service.
+      </p>
+      <p class="text-muted mb-0" i18n="@@featureSpirde-res-platform-3">
+        The source code is public, so you can check what you build your business on.
+      </p>
+      <framework-spirde-reseller-illustration
+        visual
+        label="Plans of an own MSP, each with the provider price and the own customer price"
+        i18n-label="@@featureSpirde-res-illustration"
+      />
+    </framework-spirde-showcase>
+  </div>
+</section>
+
+<framework-spirde-feature-grid
+  sectionId="included"
+  heading="What you get"
+  i18n-heading="@@featureSpirde-res-included"
+  [features]="included"
+/>
+
+<section id="costs" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-res-costs">What it costs</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-res-costs-lead">
+        You can start without a license fee. Larger companies pay for a license, and you can leave the operation to us.
+      </p>
+    </div>
+    <div class="row g-4">
+      @for (option of options; track option.name) {
+        <div class="col-lg-4">
+          <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5">
+            <h3 class="h5 fw-semibold mb-2">{{ option.name }}</h3>
+            <p class="h3 fw-semibold mb-3 text-body-emphasis">{{ option.price }}</p>
+            <p class="text-muted">{{ option.text }}</p>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0 text-start">
+              @for (item of option.points; track item) {
+                <li class="d-flex align-items-center gap-2">
+                  <i
+                    class="bi bi-check-lg fs-7 lh-1 p-2 bg-body-tertiary border rounded text-primary"
+                    aria-hidden="true"
+                  ></i
+                  ><span>{{ item }}</span>
+                </li>
+              }
+            </ul>
+          </article>
+        </div>
+      }
+    </div>
+    <p class="small text-muted text-center mt-5 mb-0" i18n="@@featureSpirde-res-costs-note">
+      In every case you also pay for the cloud servers of your customers. Your customer price covers them.
+    </p>
+    <div class="text-center mt-4 mb-0">
+      <fpc-button
+        variant="primary"
+        btnClass="rounded-3"
+        [href]="'https://decabill.com/pricing' | localizedSiteUrl"
+        target="_blank"
+        rel="noopener"
+        ><i class="bi bi-arrow-right" aria-hidden="true"></i
+        ><span i18n="@@featureSpirde-res-costs-link">Licenses and prices at Decabill</span></fpc-button
+      >
+    </div>
+  </div>
+</section>
+
+<section id="start" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-0 text-body-emphasis" i18n="@@featureSpirde-res-start">
+        From zero to the first customer
+      </h2>
+    </div>
+    <framework-spirde-steps [steps]="steps" />
+  </div>
+</section>
+
+<section id="on-spirde" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <article class="card border rounded-3 shadow-sm overflow-hidden landing-align-start">
+      <div class="row g-0">
+        <div class="col-lg-7 p-4 p-lg-5 text-start landing-align-start">
+          <h2 class="h3 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-res-app">Run your MSP on Spirde</h2>
+          <p class="text-muted mb-5" i18n="@@featureSpirde-res-app-lead">
+            Decabill is one of the applications in our catalog. Order a managed server and install it in the portal with
+            a few clicks. We look after the server, you build your brand.
+          </p>
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            <fpc-button
+              variant="primary"
+              size="lg"
+              btnClass="rounded-3"
+              routerLink="/cloud"
+              [queryParams]="{ app: 'decabill' }"
+              fragment="builder"
+            >
+              <i class="bi bi-sliders" aria-hidden="true"></i
+              ><span i18n="@@featureSpirde-res-app-cta">Configure a server for Decabill</span>
+            </fpc-button>
+            <fpc-button variant="outline-primary" size="lg" btnClass="rounded-3" routerLink="/apps"
+              ><i class="bi bi-arrow-right" aria-hidden="true"></i
+              ><span i18n="@@featureSpirde-home-apps-link">See all applications</span></fpc-button
+            >
+          </div>
+        </div>
+        <div class="col-lg-5 landing-bento-visual landing-divider-start p-4 p-lg-5 d-flex align-items-center">
+          <ul class="list-unstyled d-flex flex-column gap-3 mb-0 w-100">
+            @for (item of onSpirde; track item.text) {
+              <li class="card bg-body border rounded-3 px-4 py-3 d-flex flex-row align-items-center gap-3 text-start">
+                <i class="bi icon-md" [class]="'bi-' + item.icon" aria-hidden="true"></i><span>{{ item.text }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="cta" class="py-10 bg-body grid-section--deep grid-section">
+  <div class="container grid-section__container">
+    <div class="spirde-ink-box rounded-4 text-center py-10 px-5 shadow-sm">
+      <h2 class="h2 fw-semibold mb-4" i18n="@@featureSpirde-res-cta">Start your own brand</h2>
+      <p class="lead mb-5 mx-auto cta-lead-light" i18n="@@featureSpirde-res-cta-lead">
+        Read the guide and try the platform, or tell us what you are planning.
+      </p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <fpc-button
+          variant="light"
+          size="xl"
+          btnClass="rounded-3"
+          [href]="'https://docs.decabill.com/docs/getting-started' | localizedSiteUrl"
+          target="_blank"
+          rel="noopener"
+        >
+          <i class="bi bi-book" aria-hidden="true"></i><span i18n="@@featureSpirde-res-cta-guide">Read the guide</span>
+        </fpc-button>
+        <fpc-button variant="outline-light" size="xl" btnClass="rounded-3" routerLink="/contact">
+          <i class="bi bi-chat-dots" aria-hidden="true"></i><span i18n="@@featureSpirde-cta-contact">Talk to us</span>
+        </fpc-button>
+      </div>
+    </div>
+  </div>
+</section>

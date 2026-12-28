@@ -1,0 +1,155 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+}
+
+path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line,
+.frame,
+.panel,
+.unit,
+.dot {
+  stroke: var(--bs-border-color);
+  stroke-width: 1;
+}
+
+.frame,
+.unit {
+  fill: var(--bs-body-bg);
+}
+
+.panel,
+.dot {
+  fill: var(--bs-tertiary-bg);
+}
+
+.ink {
+  fill: var(--bs-emphasis-color);
+}
+
+.rule,
+.fan {
+  stroke: var(--bs-secondary-color);
+  stroke-width: 1;
+}
+
+.lock,
+.tick,
+.pulse {
+  stroke: var(--bs-emphasis-color);
+  stroke-width: 1.5;
+}
+
+.check {
+  stroke: var(--bs-body-bg);
+  stroke-width: 2.5;
+}
+
+.zoom {
+  stroke: var(--bs-secondary-color);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+
+.track {
+  stroke: var(--bs-border-color);
+  stroke-width: 3;
+
+  &--done {
+    stroke: var(--bs-emphasis-color);
+    stroke-dasharray: 80;
+    animation: building-update 7s ease-out infinite;
+    animation-delay: calc(var(--delay) * 0.7s);
+  }
+}
+
+.led {
+  fill: var(--bs-secondary-color);
+  animation: building-led 3s ease-in-out infinite;
+  animation-delay: calc(var(--delay) * -0.37s);
+}
+
+.marked {
+  .unit {
+    fill: var(--bs-emphasis-color);
+    stroke: var(--bs-emphasis-color);
+  }
+
+  .led {
+    fill: var(--bs-body-bg);
+  }
+
+  .rule {
+    stroke: var(--bs-body-bg);
+  }
+}
+
+.fan {
+  animation: building-fan 6s linear infinite;
+}
+
+.pulse {
+  stroke-dasharray: 220;
+  animation: building-pulse 5s linear infinite;
+}
+
+// Stacked halves have no shared edge for the zoom lines.
+@media (max-width: 991.98px) {
+  .zoom {
+    display: none;
+  }
+}
+
+@keyframes building-update {
+  0% {
+    stroke-dashoffset: 80;
+  }
+
+  35%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes building-led {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes building-fan {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes building-pulse {
+  0% {
+    stroke-dashoffset: 220;
+  }
+
+  50%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track--done,
+  .led,
+  .fan,
+  .pulse {
+    animation: none;
+  }
+}

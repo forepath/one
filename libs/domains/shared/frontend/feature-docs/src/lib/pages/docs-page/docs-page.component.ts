@@ -48,6 +48,7 @@ const DOCS_MASCOT_BRANDS: Record<string, SharedHeroMascotBrand> = {
   agenstra: 'agenstra',
   decabill: 'decabill',
   forepath: 'forepath',
+  spirde: 'spirde',
 };
 
 @Component({

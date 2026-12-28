@@ -1,0 +1,25 @@
+<div class="spirde-os" [class.spirde-os--caption]="caption()">
+  @if (caption()) {
+    <div class="spirde-os__caption">
+      <p class="small fw-semibold text-body-emphasis mb-1" i18n="@@featureSpirde-os-prefer">Run what you prefer</p>
+      <p class="small text-muted mb-0" i18n="@@featureSpirde-os-prefer-note">
+        Linux images for your server, depending on provider and plan.
+      </p>
+    </div>
+  }
+  <ul
+    class="spirde-os__list list-unstyled mb-0"
+    aria-label="Linux images for your server"
+    i18n-aria-label="@@featureSpirde-os-list"
+  >
+    @for (system of systems; track system.id) {
+      <li>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path [attr.d]="system.logo" />
+        </svg>
+        <span class="small fw-semibold text-body-emphasis">{{ system.name }}</span>
+        <span class="small text-muted"><span i18n="@@featureSpirde-os-since">from</span> {{ system.since }}</span>
+      </li>
+    }
+  </ul>
+</div>

@@ -37,7 +37,7 @@ import { ProviderServerTypesService } from '../../services/provider-server-types
 import { ScriptService } from '../../services/script.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { assertAddonConfigsMatchSelection } from '../../utils/addon-config.utils';
+import { assertAddonConfigsMatchSelection, assertAddonConfigsValid } from '../../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
 import { roundCurrencyAmount } from '../../utils/currency-amount.util';
@@ -437,6 +437,7 @@ export class SubscriptionOrderPreparationService {
         : Object.fromEntries(Object.entries(dto.addonConfigs).filter(([addonId]) => compatibleAddonIds.has(addonId)));
 
     assertAddonConfigsMatchSelection([...compatibleAddonIds], filteredAddonConfigs);
+    assertAddonConfigsValid(selectedAddons, filteredAddonConfigs);
 
     const allowCustomerLocationSelection = plan.allowCustomerLocationSelection === true;
     const allowCustomerServerTypeSelection = plan.allowCustomerServerTypeSelection === true;

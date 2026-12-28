@@ -1,0 +1,20 @@
+<section id="cta" class="py-10 bg-body grid-section--deep grid-section">
+  <div class="container grid-section__container">
+    <div class="spirde-ink-box rounded-4 text-center py-10 px-5 shadow-sm">
+      <h2 class="h2 fw-semibold mb-4">{{ heading() }}</h2>
+      <p class="lead mb-5 mx-auto cta-lead-light">{{ lead() }}</p>
+      @if (showPeople()) {
+        <shared-contact-person brand="spirde" />
+      }
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <fpc-button variant="light" size="xl" btnClass="rounded-3" routerLink="/cloud">
+          <i class="bi bi-sliders" aria-hidden="true"></i
+          ><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+        </fpc-button>
+        <fpc-button variant="outline-light" size="xl" btnClass="rounded-3" routerLink="/contact">
+          <i class="bi bi-chat-dots" aria-hidden="true"></i><span i18n="@@featureSpirde-cta-contact">Talk to us</span>
+        </fpc-button>
+      </div>
+    </div>
+  </div>
+</section>

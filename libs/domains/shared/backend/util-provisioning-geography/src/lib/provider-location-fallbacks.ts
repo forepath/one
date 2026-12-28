@@ -7,7 +7,7 @@ export const HETZNER_LOCATION_FALLBACK_LABELS: Record<string, string> = {
   hel1: 'Helsinki',
   ash: 'Ashburn',
   hil: 'Hillsboro',
-  sgp: 'Singapore',
+  sin: 'Singapore',
 };
 
 /** Static DigitalOcean region labels aligned with billing provider config schema enums. */

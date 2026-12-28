@@ -63,6 +63,22 @@ export class AppStoreTemplateVersionsRepository {
     return row?.iconSvg ?? null;
   }
 
+  /** Newest icon of every app, keyed by `<repository id>/<app>`. */
+  async findIcons(repositoryIds: string[]): Promise<Map<string, string>> {
+    if (repositoryIds.length === 0) return new Map();
+
+    const rows = await this.repository
+      .createQueryBuilder('version')
+      .select(['version.id', 'version.repositoryId', 'version.app', 'version.iconSvg'])
+      .where('version.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere('version.repository_id IN (:...repositoryIds)', { repositoryIds })
+      .andWhere('version.icon_svg IS NOT NULL')
+      .orderBy('version.created_at', 'ASC')
+      .getMany();
+
+    return new Map(rows.map((row) => [`${row.repositoryId}/${row.app}`, row.iconSvg as string]));
+  }
+
   /** Replaces every version of a repository in one transaction (a sync is all or nothing). */
   async replaceAll(
     repositoryId: string,

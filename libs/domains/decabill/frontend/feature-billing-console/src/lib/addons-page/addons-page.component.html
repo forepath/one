@@ -310,6 +310,20 @@
             <div fpcFormFieldHint i18n="@@featureAddons-randomDefaultHint">
               Uses a random default at provision time.
             </div>
+          } @else if (field.options?.length) {
+            <fpc-form-control
+              controlType="select"
+              [controlId]="prefix + 'ModuleDefault_' + field.key"
+              [name]="prefix + 'ModuleDefault_' + field.key"
+              [ngModel]="getModuleDefaultValue(form, field.key)"
+              (ngModelChange)="setModuleDefaultValue(form, field.key, $event)"
+              [disabled]="disabled"
+            >
+              <option value="" i18n="@@featureAddons-moduleDefaultOption">Default of the module</option>
+              @for (option of field.options; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
           } @else {
             <fpc-form-control
               inputType="password"

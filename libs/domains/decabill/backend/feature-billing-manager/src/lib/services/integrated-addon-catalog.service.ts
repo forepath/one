@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import { runWithTenantId } from '@forepath/shared/backend';
 import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
 import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
@@ -83,12 +85,18 @@ export class IntegratedAddonCatalogService implements OnApplicationBootstrap {
       candidates[0];
 
     if (adopted) {
-      if (adopted.isIntegrated && adopted.isActive) {
+      const configSchema = this.currentConfigSchema(module, adopted);
+
+      if (adopted.isIntegrated && adopted.isActive && !configSchema) {
         return adopted;
       }
 
       // Adopt (or re-activate): integrated add-ons are always active; the rest of the admin configuration stays.
-      const row = await this.addonsRepository.update(adopted.id, { isIntegrated: true, isActive: true });
+      const row = await this.addonsRepository.update(adopted.id, {
+        isIntegrated: true,
+        isActive: true,
+        ...(configSchema ? { configSchema } : {}),
+      });
 
       this.notifications?.publishCatalogAddon('addon.updated', row);
 
@@ -96,6 +104,24 @@ export class IntegratedAddonCatalogService implements OnApplicationBootstrap {
     }
 
     return await this.createCatalogAddon(module, definition);
+  }
+
+  /** Field definitions of the module when the stored ones are outdated (after an update); defaults stay as they are. */
+  private currentConfigSchema(module: BillingAddonModule, stored: AddonEntity): Record<string, unknown> | null {
+    if (!module.configFields?.length) {
+      return null;
+    }
+
+    const { configSchema } = this.addonService.resolveConfigForWrite({
+      implementationType: 'module',
+      moduleKey: module.key,
+      existing: stored,
+    });
+
+    // jsonb does not keep the order of keys.
+    return isDeepStrictEqual(JSON.parse(JSON.stringify(configSchema)), stored.configSchema)
+      ? null
+      : ({ ...configSchema } as Record<string, unknown>);
   }
 
   private async createCatalogAddon(

@@ -138,7 +138,7 @@ Transactional identity email via BullMQ (`email-deliver`). See [Email notificati
 
 - `CORS_ORIGIN` - Allowed CORS origins (comma-separated list). Responses to listed origins allow credentials (needed for the `HttpOnly` refresh-token cookie); the CORS preflight accepts `X-CSRF-Token` and `X-Session-Transport`.
   - Production (and any run without `NODE_ENV=development` / `test`): **Required** Set to allow specific origins (CORS disabled if not set)
-  - Development / test: Optional - Defaults to the local dev servers (`http://localhost` and `http://127.0.0.1` on ports 4100-4103, 4200-4202, 4300, 4301, 4400, 4500) plus any other loopback origin (desktop consoles), with credentials. A literal `*` still allows every origin, but without credentials (cookie sessions then do not work).
+  - Development / test: Optional - Defaults to the local dev servers (`http://localhost` and `http://127.0.0.1` on ports 4100-4103, 4200-4202, 4300, 4301, 4400, 4401, 4500) plus any other loopback origin (desktop consoles), with credentials. A literal `*` still allows every origin, but without credentials (cookie sessions then do not work).
 - `WEBSOCKET_CORS_ORIGIN` - Socket.IO / VNC Origin allowlist (comma-separated)
   - Resolution: `WEBSOCKET_CORS_ORIGIN` → `CORS_ORIGIN` → `*` (Socket.IO). VNC uses the same chain without defaulting to `*` (production fail-closed when both unset).
 
@@ -252,7 +252,7 @@ Provisioned managers receive `OIDC_ISSUER`, `OIDC_TOKEN_VALIDATION=OFFLINE` and 
 
 - `CORS_ORIGIN` - Allowed CORS origins (comma-separated list). Responses to listed origins allow credentials (needed for the `HttpOnly` refresh-token cookie); the CORS preflight accepts `X-CSRF-Token` and `X-Session-Transport`.
   - Production (and any run without `NODE_ENV=development` / `test`): **Required** Set to allow specific origins (CORS disabled if not set)
-  - Development / test: Optional - Defaults to the local dev servers (`http://localhost` and `http://127.0.0.1` on ports 4100-4103, 4200-4202, 4300, 4301, 4400, 4500) plus any other loopback origin (desktop consoles), with credentials. A literal `*` still allows every origin, but without credentials (cookie sessions then do not work).
+  - Development / test: Optional - Defaults to the local dev servers (`http://localhost` and `http://127.0.0.1` on ports 4100-4103, 4200-4202, 4300, 4301, 4400, 4401, 4500) plus any other loopback origin (desktop consoles), with credentials. A literal `*` still allows every origin, but without credentials (cookie sessions then do not work).
 - `WEBSOCKET_CORS_ORIGIN` - Socket.IO / VNC Origin allowlist (comma-separated)
   - Resolution: `WEBSOCKET_CORS_ORIGIN` → `CORS_ORIGIN` → `*` (Socket.IO). VNC uses the same chain without defaulting to `*` (production fail-closed when both unset).
 

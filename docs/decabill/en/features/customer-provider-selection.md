@@ -24,7 +24,7 @@ A provider can only be used while a **complete** credential set exists on one le
 
 The first level with a complete set wins; values of different levels are never mixed. This applies to every built-in provider, including Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS and Azure:
 
-- Customers do not see providers without credentials, and orders for them are rejected. Plans without a usable provider are left out of the order catalog and the public offerings. Plans that require the customer's own cloud account stay visible.
+- On platform infrastructure, customers do not see providers without credentials, and orders for them are rejected. With their **own cloud account** customers can use every provider of the plan, whether or not the platform has credentials for it (see [Providers without platform credentials](./customer-cloud-accounts.md#providers-without-platform-credentials)). Plans without a usable provider are left out of the order catalog and the public offerings. Plans that require the customer's own cloud account stay visible.
 - Plan responses list `orderableProviders` and `isOrderable`.
 - Admins see such providers with the note **(no credentials)** in the service type editor; `GET /service-types/providers` returns `credentialsConfigured` to admins and managers.
 - Checkout offers only the regions the provider account offers. Some AWS regions, for example, must be enabled in the account first. For the customer's own cloud account, checkout lists every region of the plan; the order is rejected when that account does not offer it.

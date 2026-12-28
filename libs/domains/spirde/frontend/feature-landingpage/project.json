@@ -1,0 +1,9 @@
+{
+  "name": "spirde-frontend-feature-landingpage",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/spirde/frontend/feature-landingpage/src",
+  "prefix": "framework",
+  "projectType": "library",
+  "tags": ["domain:spirde", "scope:frontend", "type:feature"],
+  "targets": {}
+}

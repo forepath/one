@@ -43,6 +43,8 @@ export interface ConfigChangeEligibility {
   hasPendingChange: boolean;
   /** Effective cloud provider for this subscription (configSnapshot, then service-type primary). */
   provider?: string | null;
+  /** Own cloud account the service runs in; its catalog lists the server types. */
+  customerCloudAccountId?: string | null;
   /** Region of the server; server type prices can depend on it. */
   region?: string | null;
   currentServerType?: string | null;

@@ -1,0 +1,50 @@
+:host {
+  display: block;
+}
+
+.spirde-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bs-body-bg);
+
+  &__land {
+    fill: none;
+    stroke: rgba(var(--bs-body-color-rgb), 0.16);
+    stroke-linecap: round;
+  }
+
+  &__links {
+    fill: none;
+    stroke: rgba(var(--bs-body-color-rgb), 0.3);
+  }
+
+  // A short light that travels along each link.
+  &__pulse {
+    stroke: var(--bs-body-color);
+    stroke-dasharray: 8 92;
+    stroke-linecap: round;
+    animation: spirde-map-pulse 7s linear infinite;
+  }
+
+  circle {
+    stroke: var(--bs-body-bg);
+    stroke-width: 0.5;
+  }
+}
+
+@keyframes spirde-map-pulse {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spirde-map__pulse {
+    display: none;
+  }
+}

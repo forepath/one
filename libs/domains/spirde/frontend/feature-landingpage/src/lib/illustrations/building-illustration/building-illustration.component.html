@@ -1,0 +1,61 @@
+<!-- Both halves share one grid: frame 48-552 x 48-272, header to 90, content 110-252 in columns from 68 to 532. -->
+@if (part() === 'building') {
+  <svg viewBox="0 0 600 320" focusable="false">
+    <path class="line" d="M24 272H576" />
+    <path class="frame" d="M48 272V60a12 12 0 0 1 12-12H540a12 12 0 0 1 12 12V272" />
+    <path class="line" d="M48 90H552M212 90V252M48 252H552" />
+    <!-- Technical ceiling: power, and a cooling fan above each rack -->
+    <path class="ink" d="M142 60l-8 11h5.5l-1.5 8 8-11h-5.5z" />
+    @for (rack of racks; track rack) {
+      <circle class="panel" [attr.cx]="rack + 32" cy="69" r="9" />
+      <path
+        class="fan"
+        [style.transform-origin]="rack + 32 + 'px 69px'"
+        [attr.d]="'M' + (rack + 27) + ' 69h10M' + (rack + 32) + ' 64v10'"
+      />
+    }
+    <!-- Entrance: camera above a locked door -->
+    <path class="ink" d="M132 90h16a8 8 0 0 1-16 0z" />
+    <rect class="panel" x="108" y="110" width="64" height="142" rx="4" />
+    <rect class="ink" x="134" y="178" width="12" height="10" rx="2" />
+    <path class="lock" d="M136.5 178v-3.5a3.5 3.5 0 0 1 7 0v3.5" />
+    <!-- Racks on the raised floor; the marked server is enlarged in the other half -->
+    @for (rack of racks; track rack; let last = $last) {
+      <rect class="panel" [attr.x]="rack" y="110" width="64" height="142" rx="4" />
+      @for (unit of units; track unit) {
+        <g [class.marked]="last && unit === 1">
+          <rect class="unit" [attr.x]="rack + 8" [attr.y]="120 + unit * 26" width="48" height="18" rx="3" />
+          <circle class="led" [style.--delay]="unit + rack" [attr.cx]="rack + 17" [attr.cy]="129 + unit * 26" r="2" />
+          <path class="rule" [attr.d]="'M' + (rack + 28) + ' ' + (129 + unit * 26) + 'h20'" />
+        </g>
+      }
+      <path class="line" [attr.d]="'M' + (rack + 20) + ' 262h24'" />
+    }
+    <path class="zoom" d="M524 146L600 90.8M524 164L600 225.3" />
+  </svg>
+} @else {
+  <svg viewBox="0 0 600 320" focusable="false">
+    <path class="zoom" d="M-2 92.3L49 55.2M-2 223.7L49 264.8" />
+    <rect class="frame" x="48" y="48" width="504" height="224" rx="12" />
+    <path class="line" d="M48 90H552" />
+    @for (dot of rules; track dot) {
+      <circle class="dot" [attr.cx]="72 + dot * 12" cy="69" r="3.5" />
+    }
+    <rect class="panel" x="230" y="60" width="140" height="18" rx="9" />
+    @for (panel of panels; track panel) {
+      <rect class="panel" [attr.x]="panel" y="110" width="144" height="142" rx="8" />
+    }
+    <!-- Updates -->
+    @for (rule of rules; track rule) {
+      <path class="track" [attr.d]="'M86 ' + (155 + rule * 26) + 'h80'" />
+      <path class="track track--done" [style.--delay]="rule" [attr.d]="'M86 ' + (155 + rule * 26) + 'h80'" />
+      <path class="tick" [attr.d]="'M182 ' + (155 + rule * 26) + 'l4 4 8-8'" />
+    }
+    <!-- Protection -->
+    <path class="ink" d="M300 153l22 8v19c0 14-9 24-22 29-13-5-22-15-22-29v-19z" />
+    <path class="check" d="M291 181l6 6 12-13" />
+    <!-- Monitoring -->
+    <path class="line" d="M406 207H514" />
+    <path class="pulse" d="M406 181h26l8-18 12 36 10-26 7 8h45" />
+  </svg>
+}

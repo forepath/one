@@ -1,0 +1,315 @@
+<!-- Hero -->
+<section id="hero" class="pt-10 pb-0 py-lg-6 bg-body grid-section--deep text-body-emphasis grid-section">
+  <shared-mark-stack brand="spirde" />
+  <div class="container hero-content grid-section__container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-7 text-center text-lg-start hero-container">
+        <h1 class="display-4 fw-semibold mb-4 hero-title" i18n="@@featureSpirde-home-hero-title">
+          Get more out of your hosting.
+        </h1>
+        <p class="hero-lead lead fs-5 mb-5 mx-auto mx-lg-0" i18n="@@featureSpirde-home-hero-lead">
+          Hosting is getting more expensive, so your server should do more for its price. Our platform takes care of
+          updates, monitoring, security and applications, in our cloud or in your own.
+        </p>
+        <!--
+          Feature badges as a slow two-row band (rows run in opposite directions, the edges fade). Each row
+          repeats its badges so the loop is seamless; only the first copy is exposed to assistive technology.
+        -->
+        <div class="landing-badge-band hero-feature-badges mb-5">
+          @for (row of heroBadgeRows; track $index; let odd = $odd) {
+            <div class="landing-badge-band__row" [class.landing-badge-band__row--reverse]="odd">
+              <div class="landing-badge-band__track">
+                @for (copy of heroBadgeCopies; track copy) {
+                  @for (badge of row; track badge) {
+                    <fpc-badge
+                      variant="marketing"
+                      color="primary"
+                      size="xl"
+                      [attr.aria-hidden]="copy > 0 ? 'true' : null"
+                    >
+                      <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                      <span>{{ badge }}</span>
+                    </fpc-badge>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <div class="d-flex gap-3 justify-content-center justify-content-lg-start flex-wrap">
+          <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud">
+            <i class="bi bi-sliders" aria-hidden="true"></i
+            ><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+          </fpc-button>
+          <fpc-button variant="outline-primary" size="xl" btnClass="rounded-3" routerLink="/features">
+            <span i18n="@@featureSpirde-home-hero-features">See what is included</span>
+          </fpc-button>
+        </div>
+      </div>
+      <div class="col-12 col-lg-5 hero-visual">
+        <shared-hero-mascot brand="spirde" class="hero-mascot d-none d-lg-block" />
+        <div class="hero-illustration">
+          <shared-hero-mascot brand="spirde" pose="corner" class="hero-mascot-corner d-lg-none" />
+          <framework-spirde-service-illustration
+            label="A managed server in the Spirde portal with its health and applications"
+            i18n-label="@@featureSpirde-home-hero-illustration"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Linux images -->
+<section id="systems" class="bg-body grid-section landing-logo-section">
+  <div class="container grid-section__container">
+    <framework-spirde-operating-systems [caption]="true" />
+  </div>
+</section>
+
+<!-- Facts -->
+<section id="facts" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-home-facts">
+        A running server, not a project
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-home-facts-lead">
+        If a server does not get cheaper, it has to be useful sooner and for more. You order, the platform does the
+        rest.
+      </p>
+    </div>
+    <div class="home-facts">
+      <article class="card border rounded-3 shadow-sm overflow-hidden">
+        <div class="p-4 p-lg-5">
+          <p class="text-muted mb-2" i18n="@@featureSpirde-home-speed-before">Online in about</p>
+          <h3 class="spirde-figure text-body-emphasis mb-3" i18n="@@featureSpirde-home-speed">80 seconds</h3>
+          <p class="text-muted mb-0" i18n="@@featureSpirde-home-speed-text">
+            From the order to a server that runs, without anybody typing a command. The managed features follow by
+            themselves.
+          </p>
+        </div>
+        <div class="landing-bento-visual border-top d-flex flex-column justify-content-center p-4 p-lg-5">
+          <ol class="home-launch list-unstyled mb-0">
+            @for (stage of launch; track stage.label) {
+              <li [style.--delay]="$index">
+                <span class="home-launch__mark"
+                  ><i class="bi" [class]="'bi-' + stage.icon" aria-hidden="true"></i
+                ></span>
+                <span class="small fw-semibold">{{ stage.label }}</span>
+              </li>
+            }
+          </ol>
+        </div>
+        <p class="small text-muted border-top px-4 px-lg-5 py-3 mb-0" i18n="@@featureSpirde-home-speed-note">
+          Median of 36 servers we set up while testing the platform. It depends on the provider and the server.
+        </p>
+      </article>
+      <article class="card border rounded-3 shadow-sm overflow-hidden">
+        <div class="p-4 p-lg-5">
+          <p class="text-muted mb-2" i18n="@@featureSpirde-home-apps-before">Ready to install</p>
+          <h3 class="spirde-figure text-body-emphasis mb-3">{{ appCount() }}</h3>
+          <p class="text-muted mb-0" i18n="@@featureSpirde-home-apps-text">
+            Open source software with HTTPS, generated passwords and updates. Pick one to start with it.
+          </p>
+        </div>
+        <ul class="home-apps list-unstyled landing-bento-visual border-top mb-0 px-2 py-4 px-lg-3 p-xl-5">
+          @for (app of examples(); track app.name) {
+            <li>
+              <a
+                class="home-apps__app"
+                routerLink="/cloud"
+                [queryParams]="{ app: app.name }"
+                fragment="builder"
+                [title]="app.title"
+              >
+                @if (app.icon) {
+                  <img [src]="app.icon" alt="" />
+                } @else {
+                  <i class="bi bi-box-seam" aria-hidden="true"></i>
+                }
+                <span>{{ app.title }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+        <div class="border-top px-4 px-lg-5 py-3 mb-0">
+          <a class="small fw-semibold text-decoration-none" routerLink="/apps"
+            ><span i18n="@@featureSpirde-home-apps-link">See all applications</span></a
+          >
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Two places, one service -->
+<section id="places" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-home-places-title">
+        Our cloud or yours: the service is the same
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-home-places-lead">
+        You decide who owns the server and where it runs. Everything after that works the same way.
+      </p>
+    </div>
+    <div class="card border rounded-3 shadow-sm overflow-hidden">
+      <div class="home-map landing-bento-visual">
+        <framework-spirde-world-map [providers]="providers" />
+      </div>
+      <dl class="home-counts border-top mb-0">
+        @for (count of counts; track count.label) {
+          <div>
+            <dt class="small text-muted fw-normal">{{ count.label }}</dt>
+            <dd class="h2 fw-semibold text-body-emphasis mb-0">{{ count.value }}</dd>
+          </div>
+        }
+        <div>
+          <dt class="fw-semibold" i18n="@@featureSpirde-home-more-places">Your place is missing?</dt>
+          <dd class="mb-0">
+            <span class="d-block small text-muted mb-2" i18n="@@featureSpirde-home-more-places-text"
+              >Further locations can be added at any time.</span
+            >
+            <a class="small fw-semibold text-decoration-none" routerLink="/contact"
+              ><span i18n="@@featureSpirde-home-more-places-link">Ask for a location</span></a
+            >
+          </dd>
+        </div>
+      </dl>
+      <div class="landing-panel-points border-top">
+        <div class="row row-cols-1 row-cols-lg-2">
+          @for (place of places; track place.id) {
+            <div class="col">
+              <h3 class="h5 fw-semibold d-flex gap-3">
+                <i class="bi" [class]="'bi-' + place.icon" aria-hidden="true"></i>{{ place.title }}
+              </h3>
+              <p class="text-muted">{{ place.text }}</p>
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                @for (point of place.points; track point) {
+                  <li class="d-flex gap-2">
+                    <i class="bi bi-check-lg text-primary" aria-hidden="true"></i><span>{{ point }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-5 mb-0">
+      <fpc-button variant="primary" btnClass="rounded-3" routerLink="/locations"
+        ><i class="bi bi-arrow-right" aria-hidden="true"></i
+        ><span i18n="@@featureSpirde-home-places-link">Explore the network map</span></fpc-button
+      >
+    </div>
+  </div>
+</section>
+
+<!-- The building behind the cloud -->
+<section id="data-centers" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <article class="card border rounded-3 shadow-sm overflow-hidden landing-align-start">
+      <div class="row g-0 align-items-stretch">
+        <figure class="col-lg-7 home-datacenter mb-0">
+          <img
+            class="spirde-photo"
+            src="assets/images/datacenter/aisle-960.webp"
+            srcset="
+              assets/images/datacenter/aisle-480.webp   480w,
+              assets/images/datacenter/aisle-960.webp   960w,
+              assets/images/datacenter/aisle-1600.webp 1600w
+            "
+            sizes="(min-width: 992px) 47rem, 100vw"
+            width="1600"
+            height="1067"
+            alt="Aisle between two rows of closed server racks"
+            i18n-alt="@@featureSpirde-home-dc-alt"
+            loading="lazy"
+          />
+        </figure>
+        <div class="col-lg-5 p-4 p-lg-5 d-flex flex-column justify-content-center align-items-start text-start">
+          <h2 class="h3 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-home-dc">The cloud is a building</h2>
+          <p class="text-muted" i18n="@@featureSpirde-home-dc-text">
+            With locked racks, protected power and people who check it. All the providers you can choose from publish
+            certificates for ISO/IEC 27001.
+          </p>
+          <p class="text-muted" i18n="@@featureSpirde-home-dc-text-2">
+            We show you what the standards mean and where to find the proof.
+          </p>
+          <div class="pt-3">
+            <fpc-button variant="primary" btnClass="rounded-3" routerLink="/data-centers"
+              ><i class="bi bi-arrow-right" aria-hidden="true"></i
+              ><span i18n="@@featureSpirde-home-dc-link">See the standards</span></fpc-button
+            >
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<framework-spirde-module-grid
+  sectionId="features"
+  heading="Everything a managed server needs"
+  i18n-heading="@@featureSpirde-home-features-title"
+  lead="A bare server is only computing power. These functions get more out of it, in one portal and without tickets."
+  i18n-lead="@@featureSpirde-home-features-lead"
+  [modules]="modules"
+  [columns]="4"
+/>
+
+<!-- Steps -->
+<section id="how" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-home-steps-title">
+        Three steps to a managed server
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-home-steps-lead">
+        Try it: the first step needs no account.
+      </p>
+    </div>
+    <framework-spirde-steps [steps]="steps" />
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 my-5 py-lg-4">
+      <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud" fragment="builder">
+        <i class="bi bi-sliders" aria-hidden="true"></i
+        ><span i18n="@@featureSpirde-home-steps-cta">Open the configurator</span>
+      </fpc-button>
+      <fpc-button variant="outline-primary" size="xl" btnClass="rounded-3" routerLink="/how-it-works"
+        ><i class="bi bi-arrow-right" aria-hidden="true"></i
+        ><span i18n="@@featureSpirde-home-why-link">See how it works</span></fpc-button
+      >
+    </div>
+    <framework-spirde-showcase
+      heading="Or offer all of this yourself"
+      i18n-heading="@@featureSpirde-home-res"
+      badge="For resellers and agencies"
+      i18n-badge="@@featureSpirde-home-res-badge"
+    >
+      <p class="text-muted" i18n="@@featureSpirde-home-res-text">
+        The platform behind Spirde is open to you as well. Set your own prices, use your own name and start your own
+        managed service provider without a license fee.
+      </p>
+      <div class="pt-3">
+        <fpc-button variant="primary" btnClass="rounded-3" routerLink="/resellers"
+          ><i class="bi bi-arrow-right" aria-hidden="true"></i
+          ><span i18n="@@featureSpirde-home-res-link">Build your own MSP</span></fpc-button
+        >
+      </div>
+      <framework-spirde-reseller-illustration
+        visual
+        label="Plans of an own MSP, each with the provider price and the own customer price"
+        i18n-label="@@featureSpirde-res-illustration"
+      />
+    </framework-spirde-showcase>
+  </div>
+</section>
+
+<framework-spirde-cta
+  heading="What would your server cost?"
+  i18n-heading="@@featureSpirde-home-cta-title"
+  lead="Put it together in the cloud builder and see the price right away, without an account."
+  i18n-lead="@@featureSpirde-home-cta-lead"
+  [showPeople]="true"
+/>

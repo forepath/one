@@ -2595,8 +2595,8 @@
         <target> Richtlinie zur Meldung von Schwachstellen </target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-subtitle" datatype="html">
-        <source> Coordinated vulnerability disclosure for ForePath, Agenstra, and Decabill </source>
-        <target> Koordinierte Schwachstellenmeldung für ForePath, Agenstra und Decabill </target>
+        <source> Coordinated vulnerability disclosure for ForePath, Agenstra, Decabill, and Spirde </source>
+        <target> Koordinierte Schwachstellenmeldung für ForePath, Agenstra, Decabill und Spirde </target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-reportCta" datatype="html">
         <source> Report a vulnerability </source>
@@ -2611,8 +2611,8 @@
         <target>Zweck</target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-purposeP1" datatype="html">
-        <source> This Vulnerability Disclosure Policy (&quot;Policy&quot;) applies to coordinated vulnerability disclosure between IPvX UG (haftungsbeschränkt) (&quot;we&quot;, &quot;us&quot;) and you regarding any published software product of ours, including ForePath (forepath.io), Agenstra (agenstra.com), Decabill (decabill.com), and software made available in the <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>forepath/one<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> monorepo, and defines our coordinated vulnerability disclosure (&quot;CVD&quot;) policy under Annex I, Part II(5) of Regulation (EU) 2024/2847 (the EU Cyber Resilience Act). </source>
-        <target>Diese Richtlinie zur Meldung von Schwachstellen („Richtlinie“) gilt für die koordinierte Schwachstellenmeldung zwischen IPvX UG (haftungsbeschränkt) („wir“, „uns“) und Ihnen in Bezug auf jedes von uns veröffentlichte Softwareprodukt, einschließlich ForePath (forepath.io), Agenstra (agenstra.com), Decabill (decabill.com) sowie Software, die im Monorepo <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>forepath/one<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> bereitgestellt wird, und definiert unsere Richtlinie zur koordinierten Schwachstellenmeldung („CVD“) gemäß Anhang I Teil II Nr. 5 der Verordnung (EU) 2024/2847 (Cyber Resilience Act).</target>
+        <source> This Vulnerability Disclosure Policy (&quot;Policy&quot;) applies to coordinated vulnerability disclosure between IPvX UG (haftungsbeschränkt) (&quot;we&quot;, &quot;us&quot;) and you regarding any published software product of ours, including ForePath (forepath.io), Agenstra (agenstra.com), Decabill (decabill.com), Spirde (spirde.com), and software made available in the <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>forepath/one<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> monorepo, and defines our coordinated vulnerability disclosure (&quot;CVD&quot;) policy under Annex I, Part II(5) of Regulation (EU) 2024/2847 (the EU Cyber Resilience Act). </source>
+        <target>Diese Richtlinie zur Meldung von Schwachstellen („Richtlinie“) gilt für die koordinierte Schwachstellenmeldung zwischen IPvX UG (haftungsbeschränkt) („wir“, „uns“) und Ihnen in Bezug auf jedes von uns veröffentlichte Softwareprodukt, einschließlich ForePath (forepath.io), Agenstra (agenstra.com), Decabill (decabill.com), Spirde (spirde.com) sowie Software, die im Monorepo <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>forepath/one<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> bereitgestellt wird, und definiert unsere Richtlinie zur koordinierten Schwachstellenmeldung („CVD“) gemäß Anhang I Teil II Nr. 5 der Verordnung (EU) 2024/2847 (Cyber Resilience Act).</target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-scopeTitle" datatype="html">
         <source>Scope</source>
@@ -2627,8 +2627,8 @@
         <target> Im Geltungsbereich </target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-inScope1" datatype="html">
-        <source>ForePath (forepath.io), Agenstra (agenstra.com), and Decabill (decabill.com)</source>
-        <target>ForePath (forepath.io), Agenstra (agenstra.com) und Decabill (decabill.com)</target>
+        <source>ForePath (forepath.io), Agenstra (agenstra.com), Decabill (decabill.com), and Spirde (spirde.com)</source>
+        <target>ForePath (forepath.io), Agenstra (agenstra.com), Decabill (decabill.com) und Spirde (spirde.com)</target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-inScope2" datatype="html">
         <source> Applications and libraries in the <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://github.com/forepath/one&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;
@@ -2862,6 +2862,22 @@
                   &gt;"/>downloads.decabill.com<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a
                 &gt;"/> veröffentlicht </target>
       </trans-unit>
+      <trans-unit id="featureForepathLegalVulnerabilityDisclosure-advisoriesSbomSpirde" datatype="html">
+        <source> Spirde SBOMs are published on <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://downloads.spirde.com/releases/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;
+                  &gt;"/>downloads.spirde.com<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a
+                &gt;"/></source>
+        <target> Spirde-SBOMs werden auf <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://downloads.spirde.com/releases/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;
+                  &gt;"/>downloads.spirde.com<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a
+                &gt;"/> veröffentlicht </target>
+      </trans-unit>
+      <trans-unit id="featureForepathLegalVulnerabilityDisclosure-advisoriesSbomForepath" datatype="html">
+        <source> ForePath SBOMs are published on <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://downloads.forepath.io/releases/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;
+                  &gt;"/>downloads.forepath.io<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a
+                &gt;"/></source>
+        <target> ForePath-SBOMs werden auf <x id="START_LINK" ctype="x-a" equiv-text="&lt;a href=&quot;https://downloads.forepath.io/releases/&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;
+                  &gt;"/>downloads.forepath.io<x id="CLOSE_LINK" ctype="x-a" equiv-text="&lt;/a
+                &gt;"/> veröffentlicht </target>
+      </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-advisoriesSecurityMd" datatype="html">
         <source> The repository policy is in <x id="START_LINK" ctype="x-a" equiv-text="&lt;a
                   href=&quot;https://github.com/forepath/one/blob/main/SECURITY.md&quot;
@@ -3014,8 +3030,8 @@
         <target>Richtlinie zur Meldung von Schwachstellen :: ForePath</target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-metaDescription" datatype="html">
-        <source>Coordinated vulnerability disclosure policy for ForePath, Agenstra, and Decabill under the EU Cyber Resilience Act. Report security issues securely.</source>
-        <target>Koordinierte Schwachstellenmeldung für ForePath, Agenstra und Decabill gemäß dem EU Cyber Resilience Act. Melden Sie Sicherheitsprobleme sicher.</target>
+        <source>Coordinated vulnerability disclosure policy for ForePath, Agenstra, Decabill, and Spirde under the EU Cyber Resilience Act. Report security issues securely.</source>
+        <target>Koordinierte Schwachstellenmeldung für ForePath, Agenstra, Decabill und Spirde gemäß dem EU Cyber Resilience Act. Melden Sie Sicherheitsprobleme sicher.</target>
       </trans-unit>
       <trans-unit id="featureForepathLegalVulnerabilityDisclosure-metaKeywords" datatype="html">
         <source>ForePath, vulnerability disclosure, security, CRA, CVD</source>
@@ -4613,6 +4629,10 @@
         <source>We build Decabill with AI every day, because it makes the product better and lets us ship faster.</source>
         <target>Wir entwickeln Decabill jeden Tag mit KI, weil sie das Produkt besser macht und uns schneller ausliefern lässt.</target>
       </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageSpirde" datatype="html">
+        <source>We run Spirde with automation and AI every day, because it keeps the quality up and your bill down.</source>
+        <target>Wir betreiben Spirde jeden Tag mit Automatisierung und KI, weil das die Qualität hoch und Ihre Rechnung niedrig hält.</target>
+      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-messageForepath" datatype="html">
         <source>We work with AI every day, because it makes us faster and our results better.</source>
         <target>Wir arbeiten jeden Tag mit KI, weil sie uns schneller und unsere Ergebnisse besser macht.</target>
@@ -4636,6 +4656,10 @@
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageDecabill" datatype="html">
         <source>I am part of that, but your message still reaches real people who know Decabill, and a person takes responsibility for every answer.</source>
         <target>Ich bin ein Teil davon, aber Ihre Nachricht erreicht trotzdem echte Menschen, die Decabill kennen, und für jede Antwort übernimmt ein Mensch die Verantwortung.</target>
+      </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageSpirde" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Spirde, and a person takes responsibility for every answer.</source>
+        <target>Ich bin ein Teil davon, aber Ihre Nachricht erreicht trotzdem echte Menschen, die Spirde kennen, und für jede Antwort übernimmt ein Mensch die Verantwortung.</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-aiLabel" datatype="html">
         <source>AI</source>
@@ -5941,6 +5965,62 @@
         <source>The page you are looking for does not exist or has moved.</source>
         <target>Die gesuchte Seite existiert nicht oder wurde verschoben.</target>
       </trans-unit>
-  </body>
+      <trans-unit id="featureForepath-navSpirdeCaption" datatype="html">
+        <source>Get more out of your hosting</source>
+        <target>Holen Sie mehr aus Ihrem Hosting</target>
+      </trans-unit>
+      <trans-unit id="featureForepath-navSpirdePoint1" datatype="html">
+        <source>Updates, monitoring, and security, automated</source>
+        <target>Updates, Monitoring und Sicherheit, automatisiert</target>
+      </trans-unit>
+      <trans-unit id="featureForepath-navSpirdePoint2" datatype="html">
+        <source>In our cloud or in your own account</source>
+        <target>In unserer Cloud oder in Ihrem eigenen Konto</target>
+      </trans-unit>
+      <trans-unit id="featureForepath-navSpirdePoint3" datatype="html">
+        <source>Live prices in the cloud builder</source>
+        <target>Live-Preise im Cloud-Baukasten</target>
+      </trans-unit>
+      <trans-unit id="featureForepathAbout-milestoneSpirdeDate" datatype="html">
+        <source>December 2026</source>
+        <target>Dezember 2026</target>
+      </trans-unit>
+      <trans-unit id="featureForepathAbout-milestoneSpirdeTitle" datatype="html">
+        <source>Spirde introduced</source>
+        <target>Spirde vorgestellt</target>
+      </trans-unit>
+      <trans-unit id="featureForepathAbout-milestoneSpirdeDesc" datatype="html">
+        <source>Managed hosting that automates the routine: our own managed service provider for servers and applications, in our cloud or in the cloud account of the customer.</source>
+        <target>Managed Hosting, das die Routine automatisiert: unser eigener Managed Service Provider für Server und Anwendungen, in unserer Cloud oder im Cloud-Konto des Kunden.</target>
+      </trans-unit>
+      <trans-unit id="featureForepathItSystems-spirdeTitle" datatype="html">
+        <source>Only need well-run servers? Meet Spirde</source>
+        <target>Sie brauchen nur gut betriebene Server? Das ist Spirde</target>
+      </trans-unit>
+      <trans-unit id="featureForepathItSystems-spirdeLead" datatype="html">
+        <source>Spirde is our managed hosting brand. It automates the routine work on your servers, so you get monitoring, updates, and security at a lower price than classic managed hosting.</source>
+        <target>Spirde ist unsere Marke für Managed Hosting. Sie automatisiert die Routinearbeit an Ihren Servern. So bekommen Sie Monitoring, Updates und Sicherheit günstiger als im klassischen Managed Hosting.</target>
+      </trans-unit>
+      <trans-unit id="featureForepathItSystems-spirdeCta" datatype="html">
+        <source>Visit spirde.com</source>
+        <target>spirde.com besuchen</target>
+      </trans-unit>
+      <trans-unit id="featureForepathItSystems-spirdeItem1" datatype="html">
+        <source>Servers in our cloud or in your own account</source>
+        <target>Server in unserer Cloud oder in Ihrem eigenen Konto</target>
+      </trans-unit>
+      <trans-unit id="featureForepathItSystems-spirdeItem2" datatype="html">
+        <source>Open source applications with a few clicks</source>
+        <target>Open-Source-Anwendungen mit wenigen Klicks</target>
+      </trans-unit>
+      <trans-unit id="featureForepathItSystems-spirdeItem3" datatype="html">
+        <source>Prices online, without a sales call</source>
+        <target>Preise online, ohne Vertriebsgespräch</target>
+      </trans-unit>
+      <trans-unit id="featureForepathLegalVulnerabilityDisclosure-formProductSpirde" datatype="html">
+        <source>Spirde</source>
+        <target>Spirde</target>
+      </trans-unit>
+    </body>
   </file>
 </xliff>

@@ -1,0 +1,255 @@
+{
+  "name": "spirde-frontend-billing-console",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/spirde/frontend-billing-console/src",
+  "i18n": {
+    "sourceLocale": "en",
+    "locales": {
+      "de": "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf"
+    }
+  },
+  "tags": ["domain:spirde", "type:app", "scope:frontend"],
+  "implicitDependencies": [
+    "shared-platform-authentication",
+    "decabill-backend-billing-manager"
+  ],
+  "targets": {
+    "stage-monaco-assets": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node tools/ci/stage-monaco-assets.mjs"
+      }
+    },
+    "build": {
+      "dependsOn": ["stage-monaco-assets"],
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/spirde/frontend-billing-console",
+        "index": "apps/spirde/frontend-billing-console/src/index.html",
+        "browser": "apps/spirde/frontend-billing-console/src/main.ts",
+        "polyfills": [
+          "zone.js",
+          "apps/spirde/frontend-billing-console/src/polyfills.ts"
+        ],
+        "tsConfig": "apps/spirde/frontend-billing-console/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/spirde/frontend-billing-console/public"
+          },
+          {
+            "glob": "**/*",
+            "input": ".cache/monaco-editor",
+            "output": "/assets/monaco/"
+          }
+        ],
+        "externalDependencies": ["monaco-editor"],
+        "styles": [
+          "node_modules/cookieconsent/build/cookieconsent.min.css",
+          "apps/spirde/frontend-billing-console/src/styles.scss"
+        ],
+        "scripts": [
+          "node_modules/cookieconsent/build/cookieconsent.min.js",
+          "node_modules/@popperjs/core/dist/umd/popper.min.js",
+          "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
+          "node_modules/apexcharts/dist/apexcharts.min.js"
+        ],
+        "localize": true,
+        "define": {
+          "NG_SUPPORTED_LOCALES": "[\"en\", \"de\"]"
+        },
+        "i18nMissingTranslation": "error",
+        "i18nDuplicateTranslation": "error",
+        "allowedCommonJsDependencies": [
+          "@braintree/sanitize-url",
+          "cytoscape-cose-bilkent",
+          "cytoscape-fcose",
+          "dayjs",
+          "extend",
+          "i18n-iso-countries",
+          "qrcode",
+          "vscode-jsonrpc"
+        ],
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": ["import"]
+          }
+        }
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "3.5mb",
+              "maximumError": "5mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "32kb",
+              "maximumError": "48kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.ts",
+              "with": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.billing-console.production.ts"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.ts",
+              "with": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.billing-console.ts"
+            }
+          ]
+        },
+        "serve": {
+          "externalDependencies": []
+        },
+        "en": {
+          "localize": ["en"]
+        },
+        "de": {
+          "localize": ["de"]
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "hmr": false,
+        "port": 4401
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "spirde-frontend-billing-console:build:development,serve,en"
+        },
+        "production": {
+          "buildTarget": "spirde-frontend-billing-console:build:production,serve,en"
+        }
+      }
+    },
+    "extract-i18n-angular": {
+      "executor": "@angular/build:extract-i18n",
+      "options": {
+        "buildTarget": "spirde-frontend-billing-console:build",
+        "outputPath": "apps/decabill/frontend-billing-console/src/i18n"
+      }
+    },
+    "extract-i18n": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["extract-i18n-angular"],
+      "options": {
+        "command": "node ../../../remove-context-groups.cjs src/i18n/messages.xlf",
+        "cwd": "apps/decabill/frontend-billing-console"
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "spirde-frontend-billing-console:build",
+        "port": 4401,
+        "staticFilePath": "dist/apps/spirde/frontend-billing-console/browser",
+        "spa": true
+      }
+    },
+    "prebuild-server": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "dependsOn": ["build"],
+      "options": {
+        "platform": "node",
+        "outputPath": "dist/apps/spirde/frontend-billing-console/server",
+        "format": ["cjs"],
+        "bundle": true,
+        "main": "apps/decabill/frontend-billing-console/src/server.ts",
+        "tsConfig": "apps/decabill/frontend-billing-console/tsconfig.server.json",
+        "assets": [],
+        "generatePackageJson": true,
+        "external": ["express"],
+        "deleteOutputPath": false,
+        "esbuildOptions": {
+          "sourcemap": true,
+          "outExtension": {
+            ".js": ".js"
+          }
+        }
+      },
+      "configurations": {
+        "development": {},
+        "production": {
+          "esbuildOptions": {
+            "sourcemap": false
+          }
+        }
+      }
+    },
+    "server": {
+      "executor": "nx:run-commands",
+      "outputs": [
+        "{workspaceRoot}/dist/apps/spirde/frontend-billing-console/server/browser"
+      ],
+      "dependsOn": ["prebuild-server"],
+      "options": {
+        "command": "bash -c \"test -d dist/apps/spirde/frontend-billing-console/browser && mkdir -p dist/apps/spirde/frontend-billing-console/server && cp -r dist/apps/spirde/frontend-billing-console/browser dist/apps/spirde/frontend-billing-console/server/browser || (echo 'Error: Browser directory not found. Please run build first.' && exit 1)\""
+      }
+    },
+    "server-container-image": {
+      "dependsOn": ["server"],
+      "cache": false,
+      "executor": "@nx-tools/nx-container:build",
+      "defaultConfiguration": "test",
+      "options": {
+        "engine": "docker",
+        "file": "apps/decabill/frontend-billing-console/Dockerfile.server",
+        "context": "dist/apps/spirde/frontend-billing-console/server",
+        "build-args": ["VERSION"]
+      },
+      "configurations": {
+        "test": {
+          "load": true,
+          "labels": [
+            "io.forepath.one.test-project=spirde-frontend-billing-console"
+          ],
+          "tags": ["ghcr.io/forepath/spirde-billing-console-server:latest"]
+        },
+        "release": {
+          "push": true,
+          "tags": [
+            "ghcr.io/forepath/spirde-billing-console-server:$RELEASE_CHANNEL_TAG",
+            "ghcr.io/forepath/spirde-billing-console-server:$VERSION"
+          ]
+        }
+      }
+    },
+    "start-containers": {
+      "dependsOn": ["server-container-image"],
+      "cache": false,
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/decabill/frontend-billing-console",
+        "command": "PORT=4401 BILLING_CONSOLE_SERVER_IMAGE=ghcr.io/forepath/spirde-billing-console-server:latest BILLING_CONSOLE_SERVER_CONTAINER_NAME=spirde-billing-console-server docker compose up -d --force-recreate --remove-orphans && docker image prune --force --filter label=io.forepath.one.test-project=spirde-frontend-billing-console"
+      }
+    },
+    "sbom": {
+      "executor": "@forepath/sbom:sbom",
+      "dependsOn": ["sbom:build", "build"]
+    }
+  }
+}

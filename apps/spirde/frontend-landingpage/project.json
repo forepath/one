@@ -1,0 +1,222 @@
+{
+  "name": "spirde-frontend-landingpage",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/spirde/frontend-landingpage/src",
+  "i18n": {
+    "sourceLocale": "en",
+    "locales": {
+      "de": "apps/spirde/frontend-landingpage/src/i18n/messages.de.xlf"
+    }
+  },
+  "tags": ["domain:spirde", "type:app", "scope:frontend"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/spirde/frontend-landingpage",
+        "index": "apps/spirde/frontend-landingpage/src/index.html",
+        "browser": "apps/spirde/frontend-landingpage/src/main.ts",
+        "polyfills": [
+          "zone.js",
+          "apps/spirde/frontend-landingpage/src/polyfills.ts"
+        ],
+        "tsConfig": "apps/spirde/frontend-landingpage/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/spirde/frontend-landingpage/public"
+          }
+        ],
+        "styles": [
+          "node_modules/cookieconsent/build/cookieconsent.min.css",
+          "apps/spirde/frontend-landingpage/src/styles.scss",
+          "libs/domains/shared/frontend/util-cookie-consent/src/lib/cookie-consent.scss"
+        ],
+        "server": "apps/spirde/frontend-landingpage/src/main.server.ts",
+        "ssr": {
+          "entry": "apps/spirde/frontend-landingpage/src/server.ts"
+        },
+        "prerender": true,
+        "scripts": [
+          "node_modules/cookieconsent/build/cookieconsent.min.js",
+          "node_modules/@popperjs/core/dist/umd/popper.min.js",
+          "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+        ],
+        "localize": true,
+        "define": {
+          "NG_SUPPORTED_LOCALES": "[\"en\", \"de\"]"
+        },
+        "i18nMissingTranslation": "error",
+        "i18nDuplicateTranslation": "error",
+        "allowedCommonJsDependencies": [
+          "@braintree/sanitize-url",
+          "cytoscape-cose-bilkent",
+          "cytoscape-fcose",
+          "dayjs",
+          "debug",
+          "qrcode",
+          "vscode-jsonrpc",
+          "xmlhttprequest-ssl"
+        ],
+        "security": {
+          "allowedHosts": [
+            "localhost",
+            "127.0.0.1",
+            "spirde.com",
+            "*.spirde.com"
+          ]
+        },
+        "stylePreprocessorOptions": {
+          "sass": {
+            "silenceDeprecations": ["import"]
+          }
+        }
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "1.25mb",
+              "maximumError": "2mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "32kb",
+              "maximumError": "48kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.ts",
+              "with": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.landingpage.production.ts"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "fileReplacements": [
+            {
+              "replace": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.ts",
+              "with": "libs/domains/spirde/frontend/util-configuration/src/lib/environment.landingpage.ts"
+            }
+          ]
+        },
+        "en": {
+          "localize": ["en"]
+        },
+        "de": {
+          "localize": ["de"]
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "hmr": false,
+        "port": 4400
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "spirde-frontend-landingpage:build:production,en"
+        },
+        "development": {
+          "buildTarget": "spirde-frontend-landingpage:build:development,en"
+        }
+      }
+    },
+    "extract-i18n-angular": {
+      "executor": "@angular/build:extract-i18n",
+      "options": {
+        "buildTarget": "spirde-frontend-landingpage:build",
+        "outputPath": "apps/spirde/frontend-landingpage/src/i18n"
+      }
+    },
+    "extract-i18n": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["extract-i18n-angular"],
+      "options": {
+        "command": "node ../../../remove-context-groups.cjs src/i18n/messages.xlf",
+        "cwd": "apps/spirde/frontend-landingpage"
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "spirde-frontend-landingpage:build",
+        "port": 4400,
+        "staticFilePath": "dist/apps/spirde/frontend-landingpage/browser",
+        "spa": true
+      }
+    },
+    "build-delegating-server": {
+      "executor": "nx:run-commands",
+      "outputs": [
+        "{workspaceRoot}/dist/apps/spirde/frontend-landingpage-delegating-server"
+      ],
+      "options": {
+        "command": "mkdir -p dist/apps/spirde/frontend-landingpage-delegating-server/server && npx esbuild apps/spirde/frontend-landingpage/src/delegating-server.ts --bundle --platform=node --format=esm --outfile=dist/apps/spirde/frontend-landingpage-delegating-server/server/delegating-server.js --alias:@forepath/shared/frontend/util-express-server/delegating-server=./libs/domains/shared/frontend/util-express-server/src/delegating-server.ts --alias:@forepath/shared/shared/util-otel-core=./libs/domains/shared/shared/util-otel-core/src/index.ts --banner:js=\"import { createRequire as __forepathCreateRequire } from 'node:module'; globalThis.require ??= __forepathCreateRequire(import.meta.url);\"",
+        "cwd": "."
+      }
+    },
+    "postbuild": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build", "build-delegating-server"],
+      "options": {
+        "command": "cp dist/apps/spirde/frontend-landingpage-delegating-server/server/delegating-server.js dist/apps/spirde/frontend-landingpage/server/server.mjs && cp -r dist/apps/spirde/frontend-landingpage/browser dist/apps/spirde/frontend-landingpage/server/browser && npx esbuild tools/seo/src/cli.ts --bundle --platform=node --target=node22 --log-level=warning --outfile=tmp/seo/seo.cjs && node tmp/seo/seo.cjs sitemap --kind=landing --project=apps/spirde/frontend-landingpage/project.json --origin=https://spirde.com --dist=dist/apps/spirde/frontend-landingpage"
+      }
+    },
+    "server-container-image": {
+      "dependsOn": ["postbuild"],
+      "cache": false,
+      "executor": "@nx-tools/nx-container:build",
+      "defaultConfiguration": "test",
+      "options": {
+        "engine": "docker",
+        "file": "apps/spirde/frontend-landingpage/Dockerfile.server",
+        "context": "dist/apps/spirde/frontend-landingpage/server",
+        "build-args": ["VERSION"]
+      },
+      "configurations": {
+        "test": {
+          "load": true,
+          "labels": [
+            "io.forepath.one.test-project=spirde-frontend-landingpage"
+          ],
+          "tags": ["ghcr.io/forepath/spirde-landingpage-server:latest"]
+        },
+        "release": {
+          "push": true,
+          "tags": [
+            "ghcr.io/forepath/spirde-landingpage-server:$RELEASE_CHANNEL_TAG",
+            "ghcr.io/forepath/spirde-landingpage-server:$VERSION"
+          ]
+        }
+      }
+    },
+    "start-containers": {
+      "dependsOn": ["server-container-image"],
+      "cache": false,
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/spirde/frontend-landingpage",
+        "command": "docker compose up -d --force-recreate --remove-orphans && docker image prune --force --filter label=io.forepath.one.test-project=spirde-frontend-landingpage"
+      }
+    },
+    "sbom": {
+      "executor": "@forepath/sbom:sbom",
+      "dependsOn": ["sbom:build", "build"]
+    }
+  }
+}

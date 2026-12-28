@@ -1,0 +1,11 @@
+# Console: only the public pages (sign-in, registration, withdrawal) are crawlable. Every other route is an
+# authenticated app page that carries noindex. Scripts, styles and assets stay crawlable so the public pages render.
+User-agent: *
+Allow: /*/login$
+Allow: /*/register$
+Allow: /*/withdrawal$
+Allow: /*.js$
+Allow: /*.css$
+Allow: /*/assets/
+Allow: /*/media/
+Disallow: /

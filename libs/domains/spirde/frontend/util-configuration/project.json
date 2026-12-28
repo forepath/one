@@ -1,0 +1,9 @@
+{
+  "name": "spirde-frontend-util-configuration",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/spirde/frontend/util-configuration/src",
+  "prefix": "spirde",
+  "projectType": "library",
+  "tags": ["domain:spirde", "scope:frontend", "type:util"],
+  "targets": {}
+}

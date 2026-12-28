@@ -40,6 +40,14 @@ export class AppStoreRepositoryEntity {
   @Column({ type: 'boolean', name: 'enabled', default: true })
   enabled!: boolean;
 
+  /** Lists the repository's apps publicly (`GET /contributor/addon/application-store/public-apps`), e.g. for a website. Only the official repository is listed by default. */
+  @Column({ type: 'boolean', name: 'public_listing', default: false })
+  publicListing!: boolean;
+
+  /** App names listed publicly; null: every app of the repository. */
+  @Column({ type: 'jsonb', name: 'public_apps', nullable: true })
+  publicApps!: string[] | null;
+
   @Column({ type: 'varchar', length: 16, name: 'status', default: 'pending' })
   status!: AppRepositoryStatus;
 

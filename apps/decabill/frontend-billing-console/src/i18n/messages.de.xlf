@@ -1002,6 +1002,10 @@
         <source>Free</source>
         <target>Kostenlos</target>
       </trans-unit>
+      <trans-unit id="featureAddons-moduleDefaultOption" datatype="html">
+        <source>Default of the module</source>
+        <target>Standard des Moduls</target>
+      </trans-unit>
       <trans-unit id="featureAddons-moduleDefaults" datatype="html">
         <source>Module defaults</source>
         <target>Modul-Standardwerte</target>
@@ -1077,6 +1081,10 @@
       <trans-unit id="featureServicePlans-mandatoryAddonHelp" datatype="html">
         <source>Customers cannot deselect this add-on when ordering.</source>
         <target>Kunden können dieses Add-on bei der Bestellung nicht abwählen.</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-orderFieldChoose" datatype="html">
+        <source>Please choose</source>
+        <target>Bitte wählen</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-loadingAddons" datatype="html">
         <source>Loading add-ons...</source>
@@ -3782,6 +3790,10 @@
         <source>We build Decabill with AI every day, because it makes the product better and lets us ship faster.</source>
         <target>Wir entwickeln Decabill jeden Tag mit KI, weil sie das Produkt besser macht und uns schneller ausliefern lässt.</target>
       </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageSpirde" datatype="html">
+        <source>We run Spirde with automation and AI every day, because it keeps the quality up and your bill down.</source>
+        <target>Wir betreiben Spirde jeden Tag mit Automatisierung und KI, weil das die Qualität hoch und Ihre Rechnung niedrig hält.</target>
+      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaRole" datatype="html">
         <source>Virtual Customer Success</source>
         <target>Virtuelle Support-Agentin</target>
@@ -3801,6 +3813,10 @@
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageDecabill" datatype="html">
         <source>I am part of that, but your message still reaches real people who know Decabill, and a person takes responsibility for every answer.</source>
         <target>Ich bin ein Teil davon, aber Ihre Nachricht erreicht trotzdem echte Menschen, die Decabill kennen, und für jede Antwort übernimmt ein Mensch die Verantwortung.</target>
+      </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageSpirde" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Spirde, and a person takes responsibility for every answer.</source>
+        <target>Ich bin ein Teil davon, aber Ihre Nachricht erreicht trotzdem echte Menschen, die Spirde kennen, und für jede Antwort übernimmt ein Mensch die Verantwortung.</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-aiLabel" datatype="html">
         <source>AI</source>
@@ -41459,6 +41475,26 @@
       <trans-unit id="featureAppStore-repositoryEnabled" datatype="html">
         <source>Enabled</source>
         <target>Aktiviert</target>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicBadge" datatype="html">
+        <source>Public</source>
+        <target>Öffentlich</target>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicList" datatype="html">
+        <source>Public list</source>
+        <target>Öffentliche Liste</target>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicListing" datatype="html">
+        <source>List the applications publicly, for example on a website</source>
+        <target>Anwendungen öffentlich auflisten, zum Beispiel auf einer Website</target>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicAll" datatype="html">
+        <source>List every application</source>
+        <target>Alle Anwendungen auflisten</target>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicApps" datatype="html">
+        <source>Listed applications</source>
+        <target>Aufgelistete Anwendungen</target>
       </trans-unit>
       <trans-unit id="featureAppStore-save" datatype="html">
         <source>Save</source>

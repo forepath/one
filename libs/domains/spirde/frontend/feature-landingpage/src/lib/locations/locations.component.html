@@ -1,0 +1,154 @@
+<framework-spirde-page-hero
+  heading="Close to your users, connected with each other"
+  i18n-heading="@@featureSpirde-locations-title"
+  lead="Pick the provider and the place that suit you. The platform manages all of them the same way and links your servers through encrypted private networks."
+  i18n-lead="@@featureSpirde-locations-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud">
+    <i class="bi bi-sliders" aria-hidden="true"></i><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="map" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-5">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-locations-map-title">
+        Six providers, one network
+      </h2>
+      <p class="lead text-muted mb-0">{{ summary }}</p>
+    </div>
+
+    <ng-container [ngTemplateOutlet]="providerFilter" />
+
+    <figure class="card border rounded-3 shadow-sm overflow-hidden mb-0">
+      <framework-spirde-world-map [providers]="selectedProviders()" [view]="view()" />
+      <figcaption class="d-flex flex-wrap gap-3 justify-content-between align-items-center border-top p-3">
+        <span class="small text-muted" i18n="@@featureSpirde-locations-map-note"
+          >Lines: possible Interconnect links between your servers, encrypted over the internet.</span
+        >
+        <span
+          class="d-flex flex-wrap gap-2"
+          role="group"
+          aria-label="Map section"
+          i18n-aria-label="@@featureSpirde-locations-view"
+        >
+          @for (item of views; track item.id) {
+            <button
+              type="button"
+              class="btn btn-sm spirde-chip"
+              [class.spirde-chip--active]="view().id === item.id"
+              [attr.aria-pressed]="view().id === item.id"
+              (click)="view.set(item)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </span>
+      </figcaption>
+    </figure>
+    <div
+      class="card border rounded-3 shadow-sm p-4 mt-4 d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3"
+    >
+      <i class="bi bi-pin-map icon-lg" aria-hidden="true"></i>
+      <p class="mb-0 flex-grow-1 text-start">
+        <span class="fw-semibold d-block" i18n="@@featureSpirde-home-more-places">Your place is missing?</span>
+        <span class="text-muted" i18n="@@featureSpirde-home-more-places-text"
+          >Further locations can be added at any time.</span
+        >
+      </p>
+      <a class="small fw-semibold text-decoration-none" routerLink="/contact"
+        ><span i18n="@@featureSpirde-home-more-places-link">Ask for a location</span></a
+      >
+    </div>
+    <p class="small text-muted mt-3 mb-0" i18n="@@featureSpirde-locations-disclaimer">
+      Locations the platform supports. The data centers belong to the providers. Which of them you can order depends on
+      the plan. Company names and colors belong to their owners.
+    </p>
+    <a class="d-inline-block small fw-semibold text-decoration-none mt-3" routerLink="/data-centers"
+      ><span i18n="@@featureSpirde-locations-dc-link">Standards of the data centers</span></a
+    >
+  </div>
+</section>
+
+<section id="directory" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-5">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-locations-directory">All locations</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-locations-directory-lead">
+        The dots show which providers are in a city. Pick a provider to see only its locations.
+      </p>
+    </div>
+    <ng-container [ngTemplateOutlet]="providerFilter" />
+    <dl class="spirde-directory card border rounded-3 shadow-sm mb-0">
+      @for (row of directory(); track row.area) {
+        <div class="spirde-directory__row">
+          <dt>
+            {{ row.label }} <span class="text-muted fw-normal">({{ row.sites.length }})</span>
+          </dt>
+          <dd>
+            <ul class="spirde-directory__cities">
+              @for (site of row.sites; track site.name) {
+                <li [title]="site.name + ', ' + site.country + ' (' + site.providerNames + ')'">
+                  <span class="spirde-directory__dots" aria-hidden="true">
+                    @for (provider of site.providers; track provider.id) {
+                      <span class="spirde-map-swatch" [style.background-color]="provider.color"></span>
+                    }
+                  </span>
+                  {{ site.name }}<span class="visually-hidden">, {{ site.country }} ({{ site.providerNames }})</span>
+                </li>
+              }
+            </ul>
+          </dd>
+        </div>
+      }
+    </dl>
+  </div>
+</section>
+
+<framework-spirde-feature-grid
+  sectionId="technology"
+  heading="How it is connected"
+  i18n-heading="@@featureSpirde-locations-tech-title"
+  lead="Interconnect turns servers at different providers into one private network."
+  i18n-lead="@@featureSpirde-locations-tech-lead"
+  [features]="technology"
+  [columns]="4"
+  [tinted]="true"
+/>
+<framework-spirde-cta
+  heading="Pick your place"
+  i18n-heading="@@featureSpirde-locations-cta"
+  lead="The cloud builder shows the locations and prices of each plan."
+  i18n-lead="@@featureSpirde-locations-cta-lead"
+/>
+
+<ng-template #providerFilter>
+  <div
+    class="d-flex flex-wrap gap-2 justify-content-center mb-3"
+    role="group"
+    aria-label="Provider"
+    i18n-aria-label="@@featureSpirde-locations-filter"
+  >
+    <button
+      type="button"
+      class="btn btn-sm spirde-chip"
+      [class.spirde-chip--active]="!providerId()"
+      [attr.aria-pressed]="!providerId()"
+      (click)="providerId.set(null)"
+    >
+      <span i18n="@@featureSpirde-locations-filter-all">All</span>
+    </button>
+    @for (provider of providers; track provider.id) {
+      <button
+        type="button"
+        class="btn btn-sm spirde-chip"
+        [class.spirde-chip--active]="providerId() === provider.id"
+        [attr.aria-pressed]="providerId() === provider.id"
+        (click)="providerId.set(provider.id)"
+      >
+        <span class="spirde-map-swatch" [style.background-color]="provider.color" aria-hidden="true"></span
+        >{{ provider.name }}
+      </button>
+    }
+  </div>
+</ng-template>

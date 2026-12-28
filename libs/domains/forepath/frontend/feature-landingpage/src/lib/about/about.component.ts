@@ -127,6 +127,15 @@ export class ForepathAboutComponent implements OnInit {
       current: true,
     },
     {
+      id: 'spirde',
+      datetime: '2026-12',
+      date: $localize`:@@featureForepathAbout-milestoneSpirdeDate:December 2026`,
+      icon: 'bi-hdd-stack',
+      title: $localize`:@@featureForepathAbout-milestoneSpirdeTitle:Spirde introduced`,
+      description: $localize`:@@featureForepathAbout-milestoneSpirdeDesc:Managed hosting that automates the routine: our own managed service provider for servers and applications, in our cloud or in the cloud account of the customer.`,
+      link: { label: 'spirde.com', href: 'https://spirde.com' },
+    },
+    {
       id: 'loadweaver',
       date: $localize`:@@featureForepathAbout-milestoneLoadweaverDate:Coming soon`,
       icon: 'bi-diagram-3',

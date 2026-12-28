@@ -1,0 +1,26 @@
+@use '../page.component' as page;
+
+// Topic with its question, then one symbol per side; the reason behind a rating is in its tooltip.
+.spirde-compare {
+  th,
+  td {
+    width: 24%;
+    padding: 1.25rem 1.5rem;
+  }
+
+  th:first-child {
+    width: 52%;
+    text-align: start;
+  }
+
+  fpc-tooltip {
+    cursor: help;
+  }
+
+  @media (max-width: 767.98px) {
+    th,
+    td {
+      padding: 1rem 0.75rem;
+    }
+  }
+}

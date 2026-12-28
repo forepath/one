@@ -40,6 +40,7 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { collectRequiredAddonIds, expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
+import { assertAddonConfigsValid } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
@@ -72,6 +73,7 @@ interface ConfigChangeContext {
   activeAddons: SubscriptionAddonEntity[];
   latestChange: SubscriptionConfigChangeEntity | null;
   provider?: string;
+  customerCloudAccountId?: string;
   providerDefaults?: Record<string, string>;
   currentServerType?: string;
   /** Canonical OS image the server was created from (configSnapshot.osImage); undefined when unknown. */
@@ -152,6 +154,10 @@ export class SubscriptionConfigChangeService {
   async submit(subscriptionId: string, userId: string, dto: ConfigChangeRequestDto): Promise<ConfigChangeResponseDto> {
     const context = await this.loadContext(subscriptionId, userId);
     const resolved = await this.resolveRequest(context, dto);
+
+    // Previews may still miss required settings; the queued change must not fail on them later.
+    assertAddonConfigsValid(resolved.addonsToAdd, resolved.addonConfigs, { complete: true });
+
     const amounts = await this.computeAmounts(context, resolved);
     const disclaimer = this.buildDisclaimer(amounts, resolved);
     const claimed = await this.subscriptionsRepository.compareAndSetStatus(
@@ -231,6 +237,7 @@ export class SubscriptionConfigChangeService {
       activeAddons,
       latestChange,
       provider,
+      customerCloudAccountId: itemWithServiceType?.customerCloudAccountId ?? undefined,
       providerDefaults: itemWithServiceType
         ? await resolveItemProviderDefaults(this.cloudCredentials, itemWithServiceType, provider)
         : {},
@@ -322,6 +329,7 @@ export class SubscriptionConfigChangeService {
       reason,
       hasPendingChange,
       provider: context.provider,
+      ...(context.customerCloudAccountId ? { customerCloudAccountId: context.customerCloudAccountId } : {}),
       region: context.provider
         ? (resolveProvisioningRegion(this.serverConfig(context.items), context.provider) ?? undefined)
         : undefined,
@@ -482,6 +490,7 @@ export class SubscriptionConfigChangeService {
     }
 
     await this.assertRuntimeGuards(context, addonsToAdd, addonsToRemove);
+    assertAddonConfigsValid(addonsToAdd, dto.addonConfigs);
 
     // The worker applies the stored lists in order: required modules are added first and removed last.
     const sortedAdd = this.runtimeGuard
@@ -853,7 +862,7 @@ export class SubscriptionConfigChangeService {
     const currency = normalizeCurrency(context.subscription.currency);
     const currentInfraBaseNet = await resolveSubscriptionBillingBaseOverride(
       context.items,
-      context.plan,
+      planPricingViewFor(context.plan, context.subscription.priceVariant),
       this.providerServerTypesService,
     );
     const currentPlanNet = await this.planPeriodNet(context, currency, currentInfraBaseNet);

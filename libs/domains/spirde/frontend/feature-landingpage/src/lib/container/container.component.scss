@@ -1,0 +1,361 @@
+.header {
+  z-index: 1020;
+  transition: box-shadow 0.3s ease-in-out;
+}
+
+.brand-icon {
+  color: #fff;
+  height: 40px;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+}
+
+.nav-link {
+  transition: color 0.15s ease-in-out;
+
+  &:hover,
+  &.active {
+    color: var(--bs-primary) !important;
+  }
+
+  &.disabled {
+    cursor: default;
+    pointer-events: none;
+
+    &:hover {
+      color: inherit !important;
+    }
+  }
+}
+
+.footer {
+  margin-top: auto;
+}
+
+.footer-link {
+  color: rgba(var(--landing-ink-rgb), 0.85);
+  transition: color 0.15s ease-in-out;
+
+  &:hover {
+    color: var(--bs-primary);
+  }
+}
+
+// Gradient overlay for footer - subtle fade from top to bottom
+.gradient-overlay-footer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bs-primary) 8%, transparent) 0%,
+    color-mix(in srgb, var(--bs-primary) 4%, transparent) 30%,
+    transparent 60%,
+    color-mix(in srgb, var(--bs-primary) 6%, transparent) 100%
+  );
+  mask-image: linear-gradient(to bottom, black 0%, black 30%, transparent 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 30%, transparent 70%, transparent 100%);
+}
+
+// The menu collapses below lg (the full row of links does not fit next to the brand on tablets), and
+// its labels never wrap.
+.navbar-nav > .nav-item > .nav-link,
+.navbar-nav > .nav-item > fpc-button,
+.portal-nav-dropdown-toggle {
+  white-space: nowrap;
+}
+
+.navbar-content {
+  @media (max-width: 575px) {
+    padding: 0;
+  }
+
+  .navbar-toggler {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    box-shadow: none;
+    // A tinted square button on the header surface.
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+
+    // Dark mode: a slightly deeper well than the header surface.
+    :host-context([data-bs-theme='dark']) & {
+      background-color: rgb(0 0 0 / 0.25);
+    }
+  }
+
+  .mobile-navbar {
+    @media (max-width: 991.98px) {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      bottom: 0;
+      width: 280px;
+      background-color: var(--bs-body-bg);
+      z-index: 1030;
+      transition: left 0.3s ease-in-out;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+      padding: 1rem;
+      overflow-y: auto;
+      display: block !important;
+
+      &.mobile-open {
+        left: 0;
+      }
+
+      .navbar-nav {
+        flex-direction: column;
+        align-items: flex-start !important;
+        width: 100%;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        .nav-item {
+          width: 100%;
+          margin-bottom: 0.25rem;
+
+          .nav-link {
+            padding: 0.5rem 1rem;
+            color: var(--bs-body-color) !important;
+            text-decoration: none;
+            border-radius: var(--bs-border-radius-sm);
+            transition: background-color 0.15s ease-in-out;
+            display: block;
+            width: 100%;
+            margin-left: 0 !important; // Remove any margin classes on mobile
+
+            &:hover {
+              background-color: var(--bs-secondary-bg);
+              color: var(--bs-link-color) !important;
+            }
+
+            &.active {
+              background-color: var(--bs-primary-bg-subtle);
+              color: var(--bs-primary) !important;
+              font-weight: 600;
+            }
+          }
+
+          .portal-nav-dropdown {
+            width: 100%;
+          }
+
+          .portal-nav-dropdown-toggle {
+            color: var(--bs-body-color) !important;
+
+            &:hover,
+            &:focus-visible {
+              background-color: var(--bs-secondary-bg);
+              color: var(--bs-primary) !important;
+            }
+
+            &.active {
+              background-color: var(--bs-primary-bg-subtle);
+              color: var(--bs-primary) !important;
+            }
+          }
+
+          .btn {
+            width: 100%;
+            margin-top: 0.25rem;
+            margin-left: 0 !important;
+            text-align: left;
+          }
+        }
+      }
+
+      .mobile-navbar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+      }
+    }
+  }
+}
+
+// Footer language trigger tones live on `fpc-language-switcher` (`appearance="footer"`).
+
+// Header and footer ink: the emphasis colour (white in dark mode, ink in light mode), slightly softened.
+.landing-ink {
+  color: rgba(var(--landing-ink-rgb), 0.85) !important;
+}
+
+.portal-nav-dropdown-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem !important;
+  transition:
+    background-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
+
+  @media (max-width: 991.98px) {
+    justify-content: space-between !important;
+    width: 100%;
+  }
+
+  &:after {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(var(--bs-emphasis-color-rgb), 0.08);
+    color: rgba(var(--landing-ink-rgb), 0.95) !important;
+  }
+
+  &.active {
+    color: var(--bs-primary) !important;
+  }
+}
+
+.portal-nav-dropdown-chevron {
+  font-size: 0.7rem;
+  opacity: 0.85;
+  transition: transform 0.2s ease-in-out;
+}
+
+.portal-nav-dropdown.show .portal-nav-dropdown-chevron,
+.portal-nav-dropdown:has(.dropdown-menu.show) .portal-nav-dropdown-chevron,
+.portal-nav-dropdown-toggle[aria-expanded='true'] .portal-nav-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.portal-nav-dropdown .dropdown-menu {
+  --portal-nav-dropdown-shadow:
+    0 16px 48px rgba(15, 23, 42, 0.14), 0 4px 16px color-mix(in srgb, var(--bs-primary) 10%, transparent);
+  margin-top: 0.625rem;
+  padding: 0.375rem;
+  min-width: 11.5rem;
+  border: 1px solid color-mix(in srgb, var(--bs-primary) 14%, transparent);
+  border-radius: 0.75rem;
+  background-color: var(--bs-body-bg);
+  box-shadow: var(--portal-nav-dropdown-shadow);
+
+  > .fpc-dropdown-item + .fpc-dropdown-item {
+    margin-top: 0.125rem;
+  }
+
+  @media (min-width: 992px) {
+    padding-top: 0.5rem;
+  }
+
+  @media (max-width: 991.98px) {
+    position: static !important;
+    transform: none !important;
+    float: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: var(--bs-secondary-bg);
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.portal-nav-dropdown--wide .dropdown-menu {
+  min-width: 13.5rem;
+
+  @media (min-width: 992px) {
+    max-height: min(70vh, 22rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--bs-primary) 35%, transparent) transparent;
+  }
+}
+
+.portal-nav-dropdown-item {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--bs-body-color);
+  transition:
+    background-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
+
+  @media (max-width: 991.98px) {
+    color: var(--bs-body-color) !important;
+  }
+
+  &:hover,
+  &:focus {
+    background-color: color-mix(in srgb, var(--bs-primary) 8%, transparent);
+    color: var(--bs-primary);
+  }
+
+  &.active,
+  &:active {
+    background-color: color-mix(in srgb, var(--bs-primary) 12%, transparent);
+    color: var(--bs-primary);
+    font-weight: 600;
+  }
+}
+
+// The brand character peeks up from the footer's bottom edge, centred under the copyright line with a
+// little space between (out of the way of the live chat widget in the bottom-right corner): positioned in
+// the copyright row's container, whose row pads 3rem (`py-5`) below it.
+.footer {
+  --footer-mascot-width: clamp(4rem, 8vw, 5.5rem);
+}
+
+.footer-mascot {
+  position: absolute;
+  left: 50%;
+  bottom: -3rem;
+  width: var(--footer-mascot-width);
+  translate: -50% 0;
+}
+
+// When the character pulls itself up (pointer in the footer; always without hover) it pushes the footer
+// open by as much as it rises (27 of its 111 viewBox units, in step with its own transition), so the
+// space under the copyright line stays the same. A reader scrolled to the bottom is kept there while it
+// grows (`SharedHeroMascotComponent`), so the page scrolls along instead of opening below the viewport.
+.footer-copyright {
+  padding-bottom: 1.5rem;
+  transition: padding-bottom 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.footer:hover .footer-copyright {
+  padding-bottom: calc(1.5rem + var(--footer-mascot-width) * 27 / 111);
+}
+
+@media (hover: none) {
+  .footer-copyright {
+    padding-bottom: calc(1.5rem + var(--footer-mascot-width) * 27 / 111);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-copyright {
+    transition: none;
+  }
+}

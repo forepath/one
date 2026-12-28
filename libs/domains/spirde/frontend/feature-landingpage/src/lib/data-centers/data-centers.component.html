@@ -1,0 +1,140 @@
+<framework-spirde-page-hero
+  heading="Data centers with proof"
+  i18n-heading="@@featureSpirde-dc-title"
+  lead="Your server stands in a real building. Here you can see what such a building is checked for and where the providers publish their certificates."
+  i18n-lead="@@featureSpirde-dc-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/data-centers" fragment="proof">
+    <i class="bi bi-patch-check" aria-hidden="true"></i><span i18n="@@featureSpirde-dc-jump">See the certificates</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="building" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-dc-building">
+        What is checked in the building
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-dc-building-lead">
+        ISO/IEC 27001 does not stop at computers. It has its own chapter about doors, power and cables.
+      </p>
+    </div>
+    <div class="row g-4">
+      @for (check of checks; track check.photo) {
+        <div class="col-md-6 col-lg-4">
+          <article class="card border rounded-3 shadow-sm overflow-hidden h-100">
+            <img
+              class="spirde-photo border-bottom"
+              [src]="'assets/images/datacenter/' + check.photo + '-960.webp'"
+              [srcset]="
+                'assets/images/datacenter/' +
+                check.photo +
+                '-480.webp 480w, assets/images/datacenter/' +
+                check.photo +
+                '-960.webp 960w'
+              "
+              sizes="(min-width: 992px) 26rem, (min-width: 768px) 50vw, 100vw"
+              width="960"
+              height="640"
+              alt=""
+              loading="lazy"
+            />
+            <div class="p-4 p-xl-5 text-start landing-align-start">
+              <h3 class="h5 fw-semibold">{{ check.title }}</h3>
+              <p class="text-muted mb-0">{{ check.text }}</p>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<framework-spirde-feature-grid
+  sectionId="standards"
+  heading="Four standards, briefly explained"
+  i18n-heading="@@featureSpirde-dc-standards"
+  lead="They look at different things, so not every data center has all of them."
+  i18n-lead="@@featureSpirde-dc-standards-lead"
+  [features]="standards"
+  [columns]="4"
+/>
+
+<section id="proof" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-dc-proof">What the providers publish</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-dc-proof-lead">
+        All of them publish certificates for ISO/IEC 27001. The links lead to their own pages.
+      </p>
+    </div>
+    <ul class="card border rounded-3 shadow-sm list-unstyled mb-0 text-start landing-align-start">
+      @for (provider of providers; track provider.id) {
+        <li class="spirde-proof">
+          <span class="d-flex align-items-center gap-2 fw-semibold">
+            <span class="spirde-proof__swatch" [style.background-color]="provider.color" aria-hidden="true"></span
+            >{{ provider.name }}
+          </span>
+          <span class="text-muted">{{ provider.scope }}</span>
+          <a
+            class="small fw-semibold text-decoration-none"
+            [href]="provider.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span i18n="@@featureSpirde-dc-proof-link">View proof</span
+            ><span class="visually-hidden"> ({{ provider.name }})</span></a
+          >
+        </li>
+      }
+    </ul>
+    <p class="small text-muted text-center mt-4 mb-0" i18n="@@featureSpirde-dc-proof-note">
+      As of December 2026. The certificates belong to the providers and their data centers, not to Spirde. Which
+      company, service and location they cover is written on the certificate.
+    </p>
+  </div>
+</section>
+
+<section id="duties" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-dc-duties">
+        A safe building is half the job
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-dc-duties-lead">
+        A certificate on the wall does not install updates. That part is ours.
+      </p>
+    </div>
+    <article class="card border rounded-3 shadow-sm overflow-hidden landing-align-start landing-bento-visual">
+      <div class="row g-0">
+        @for (duty of duties; track duty.part) {
+          <div class="col-lg-6 spirde-duty d-flex flex-column text-start">
+            <framework-spirde-building-illustration class="border-bottom" [part]="duty.part" />
+            <div class="p-4 p-lg-5 flex-grow-1 bg-body">
+              <h3 class="h5 fw-semibold mb-4">{{ duty.title }}</h3>
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                @for (point of duty.points; track point) {
+                  <li class="d-flex gap-2">
+                    <i class="bi bi-check-lg text-primary" aria-hidden="true"></i><span>{{ point }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+    <div class="text-center mt-5">
+      <fpc-button variant="primary" btnClass="rounded-3" routerLink="/features"
+        ><i class="bi bi-arrow-right" aria-hidden="true"></i
+        ><span i18n="@@featureSpirde-home-hero-features">See what is included</span></fpc-button
+      >
+    </div>
+  </div>
+</section>
+
+<framework-spirde-cta
+  heading="Pick your place"
+  i18n-heading="@@featureSpirde-locations-cta"
+  lead="The cloud builder shows the locations and prices of each plan."
+  i18n-lead="@@featureSpirde-locations-cta-lead"
+/>

@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { isUUID } from 'class-validator';
 import { DataSource } from 'typeorm';
 
 import {
@@ -8,6 +9,7 @@ import {
   normalizeStoredProviderDefaults,
   type ProvisioningCredentials,
 } from '../../utils/provider-env-defaults.utils';
+import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { CustomerCloudAccountEntity } from '../entities/customer-cloud-account.entity';
 
 /** The parts of a subscription item that decide which provider credentials it uses. */
@@ -80,6 +82,29 @@ export class CustomerCloudCredentialsService {
   /** Provisioning credentials of the item for `providerId` (strict for customer cloud items). */
   async credentialsFor(subject: CredentialSubject, providerId: string): Promise<ProvisioningCredentials> {
     return getProvisioningCredentials(providerId, await this.providerDefaultsFor(subject, providerId));
+  }
+
+  /**
+   * Strict provider defaults of one of the customer's own accounts: order forms read the catalog (server types,
+   * regions, OS images, prices) of the account, so the platform needs no credentials of its provider.
+   */
+  async providerDefaultsOfOwnAccount(params: {
+    userId: string | null | undefined;
+    accountId: string;
+    providerId: string;
+  }): Promise<Record<string, string>> {
+    const account =
+      params.userId && isUUID(params.accountId)
+        ? await this.dataSource.getRepository(CustomerCloudAccountEntity).findOne({
+            where: { id: params.accountId, tenantId: getRequiredTenantId(), userId: params.userId },
+          })
+        : null;
+
+    if (!account || account.providerId !== params.providerId) {
+      throw new BadRequestException('The selected cloud account was not found');
+    }
+
+    return this.providerDefaultsOfAccount(account);
   }
 
   /** Strict provider defaults of an account (orders, verification). */

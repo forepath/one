@@ -197,10 +197,26 @@ Betreiber verwalten Vorlagen in der Billing Console unter `/administration/scrip
 
 Endpoints ohne Authentifizierung für externe Preisseiten:
 
-| Methode | Pfad                                      | Zweck                                           |
-| ------- | ----------------------------------------- | ----------------------------------------------- |
-| GET     | `/public/service-plan-offerings`          | Paginierte aktive Tarife (nur Marketing-Felder) |
-| GET     | `/public/service-plan-offerings/cheapest` | Günstigster aktiver Tarif                       |
+| Methode | Pfad                                               | Zweck                                                                   |
+| ------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| GET     | `/public/service-plan-offerings`                   | Paginierte aktive Tarife (nur Marketing-Felder)                         |
+| GET     | `/public/service-plan-offerings/cheapest`          | Günstigster aktiver Tarif                                               |
+| GET     | `/public/service-plan-offerings/{planId}/options`  | Provider, Regionen, Servertypen und Add-ons eines Tarifs mit Endpreisen |
+| POST    | `/public/service-plan-offerings/{planId}/estimate` | Preis einer Auswahl                                                     |
+
+Die letzten beiden dienen Preisrechnern auf Websites (60 Anfragen pro Minute und Client). Sie rechnen wie echte Bestellungen mit der Inlandssteuer des Ausstellers und geben nie Providerpreise, Margen oder Zugangsdaten zurück. Eine Auswahl, die der Tarif nicht anbietet, wird abgelehnt; inaktive oder nicht bestellbare Tarife antworten mit `404`. Mit `customerCloud` antworten Tarife, die [Cloud-Konten des Kunden](./customer-cloud-accounts.md) erlauben, mit deren Preisen.
+
+Jedes Add-on der Optionen nennt `preselected` (standardmäßig eingeschaltet), `feature` (Modulschlüssel eines integrierten Add-ons, sonst `null`) und `fields` (seine Bestellfelder mit fester Auswahl, zum Beispiel die automatischen Updates des Update Managers).
+
+Bei Tarifen mit [Auswahl des Betriebssystems](./customer-os-image-selection.md) nennt `osImages` die Images, die in der Region zur Wahl stehen (nach Freigabeliste des Tarifs, Bereitstellungsoptionen und verpflichtenden Add-ons), und `osImage` das vorausgewählte. `incompatibleOsImages` eines Add-ons nennt die angebotenen Images, auf denen es nicht läuft. Die Liste ist leer, wenn die Plattform keine Zugangsdaten für den Provider hat (eigene Cloud-Accounts der Kunden); das Betriebssystem wird dann bei der Bestellung gewählt.
+
+**Link in den Bestellassistenten.** Ein Preisrechner kann seine Auswahl an die Konsole übergeben: `/subscriptions?order=true&plan=<planId>` öffnet den Assistenten für den Tarif, weitere Parameter wählen den Rest vor. Unbekannte oder nicht verfügbare Werte werden ignoriert, und die API prüft jede Bestellung erneut.
+
+| Parameter                                     | Inhalt                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| `provider`, `region`, `serverType`, `osImage` | IDs aus den Optionen                                                       |
+| `addons`                                      | Add-on-IDs, durch Komma getrennt                                           |
+| `addonConfigs`                                | Auswahl für Bestellfelder, `<addonId>.<FELD>.<Wert>`, durch Komma getrennt |
 
 Der Mandant wird über `X-Tenant` gewählt (Standard `default`). Es werden weder Geheimnisse der Provider noch interne Margen ausgegeben.
 

@@ -1,0 +1,24 @@
+{
+  "application": {
+    "production": true
+  },
+  "cookieConsent": {
+    "domain": ".spirde.com",
+    "urls": {
+      "privacyPolicy": "https://spirde.com/legal/privacy"
+    }
+  },
+  "landing": {
+    "tenantId": "spirde",
+    "urls": {
+      "restApi": "https://backend.forepath.io/api",
+      "portal": "https://portal.spirde.com"
+    }
+  },
+  "communication": {
+    "urls": {
+      "restApi": "https://communication.forepath.io/api"
+    },
+    "turnstileSiteKey": "0x4AAAAAADvf6PCeLddoJ7Ur"
+  }
+}

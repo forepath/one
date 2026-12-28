@@ -7,6 +7,7 @@ import {
   type SubscriptionPriceVariant,
   normalizeCustomerCloudAccountMode,
 } from '../cloud-accounts/constants/customer-cloud.constants';
+import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import {
   addonPricingViewFor,
   ignoresInfrastructureBase,
@@ -33,10 +34,15 @@ import { AddonChildrenService } from './addon-children.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
+import { InvoiceTaxContextService, type ResolvedInvoiceTaxContext } from './invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService, type PricingResult } from './pricing.service';
 import { TaxCalculationService, type ComputeLinesOptions } from './tax-calculation.service';
+
+export type PlanPricingPreviewRequest = { planId: string } & Pick<
+  PricingPreviewDto,
+  'requestedConfig' | 'addonIds' | 'customerCloud'
+>;
 
 /** Price of a first period that is shorter than a full one: charged by the day. */
 export interface FirstPeriodPrice {
@@ -67,13 +73,31 @@ export class PlanPricingPreviewService {
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
+    @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 
-  async preview(
-    userId: string,
-    dto: { planId: string } & Pick<PricingPreviewDto, 'requestedConfig' | 'addonIds' | 'customerCloud'>,
+  async preview(userId: string, dto: PlanPricingPreviewRequest) {
+    return await this.previewFor(dto, {
+      taxContext: await this.invoiceTaxContextService.resolveForUser(userId),
+      // Prices in the ordering customer's billing currency (explicit, else derived from EUR); EUR stays unchanged.
+      currency: await this.customerCatalogPricing.currencyForUser(userId),
+      userId,
+    });
+  }
+
+  /** The same preview without a customer: domestic tax of the issuer, prices in the given currency. */
+  async previewAnonymous(currency: string, dto: PlanPricingPreviewRequest) {
+    return await this.previewFor(dto, {
+      taxContext: await this.invoiceTaxContextService.resolveIssuerDefault(),
+      currency,
+    });
+  }
+
+  private async previewFor(
+    dto: PlanPricingPreviewRequest,
+    context: { taxContext: ResolvedInvoiceTaxContext; currency: string; userId?: string },
   ) {
-    const taxContext = await this.invoiceTaxContextService.resolveForUser(userId);
+    const { taxContext, currency, userId } = context;
     const computeOptions = {
       taxTreatment: taxContext.treatment,
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
@@ -85,7 +109,7 @@ export class PlanPricingPreviewService {
     const taxCategory = resolvePlanTaxCategory(plan);
     const basePriceOverride = ignoresInfrastructureBase(plan)
       ? undefined
-      : ((await this.infrastructureBase(standardPlan, dto.requestedConfig)) ?? undefined);
+      : ((await this.infrastructureBase(standardPlan, dto.requestedConfig, userId)) ?? undefined);
     const planPricing = this.pricingService.calculate(plan, basePriceOverride);
 
     if (plan.serviceTypeId == null && mergeOrderAddonIds(dto.addonIds, plan.providerConfigDefaults).length > 0) {
@@ -121,8 +145,6 @@ export class PlanPricingPreviewService {
 
     // Same runtime guards as the order: required modules must be part of the compatible selection.
     await this.runtimeGuard?.assertSelectionCanActivate({ addons: standardCompatible, phase: 'order', userId });
-    // Prices in the ordering customer's billing currency (explicit, else derived from EUR); EUR stays unchanged.
-    const currency = await this.customerCatalogPricing.currencyForUser(userId);
 
     if (currency !== DEFAULT_CURRENCY) {
       const inCurrency = await this.previewInCurrency(
@@ -224,6 +246,7 @@ export class PlanPricingPreviewService {
   private async infrastructureBase(
     plan: ServicePlanEntity,
     requestedConfig: Record<string, unknown> | undefined,
+    userId: string | undefined,
   ): Promise<number | null> {
     if (!plan.serviceTypeId) {
       return null;
@@ -241,8 +264,46 @@ export class PlanPricingPreviewService {
       provider,
       region: plan.allowCustomerLocationSelection === true ? readRequestedGeography(requestedConfig) : null,
       serverType: requestedServerType || resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider),
-      providerDefaults: normalizeStoredProviderDefaults(serviceType.providerDefaults),
+      providerDefaults:
+        (await this.ownAccountDefaults(plan, provider, requestedConfig, userId)) ??
+        normalizeStoredProviderDefaults(serviceType.providerDefaults),
     });
+  }
+
+  /** Credentials of the chosen cloud account: the platform may have none for its provider. Null: not usable. */
+  private async ownAccountDefaults(
+    plan: ServicePlanEntity,
+    providerId: string | null,
+    requestedConfig: Record<string, unknown> | undefined,
+    userId: string | undefined,
+  ): Promise<Record<string, string> | null> {
+    const accountId = requestedConfig?.[CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY];
+
+    if (
+      !this.cloudCredentials ||
+      !userId ||
+      !providerId ||
+      typeof accountId !== 'string' ||
+      !accountId.trim() ||
+      normalizeCustomerCloudAccountMode(plan.customerCloudAccountMode) === CustomerCloudAccountMode.PROHIBITED
+    ) {
+      return null;
+    }
+
+    try {
+      return await this.cloudCredentials.providerDefaultsOfOwnAccount({
+        userId,
+        accountId: accountId.trim(),
+        providerId,
+      });
+    } catch (error) {
+      // A cart line may name an account that is gone: the order rejects it, its price stays readable.
+      if (error instanceof BadRequestException) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 
   /**

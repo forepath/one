@@ -31,7 +31,7 @@ Der Update Manager ist ein **integriertes Add-on**: Decabill hält sein Katalog-
 | `UPDATES_DEFAULT_AUTOMATIC`         | `security` | Modus der automatischen Updates bei der ersten Installation der Werkzeuge (`off`, `security`, `all`)        |
 | `UPDATES_UNINSTALL_ON_DEACTIVATION` | `false`    | `true`: Wird das Add-on von einem laufenden Service entfernt, werden auch die Werkzeuge vom Server entfernt |
 
-`UPDATES_DEFAULT_AUTOMATIC` gilt nur, wenn Decabill auf dem Server noch nie automatische Updates gesetzt hat (Markierung `/etc/decabill/update-manager/automatic-updates`). Danach bleibt die Wahl der Kundschaft im Tab bestehen, auch bei einer Neuinstallation. Beide Felder sind Einstellungen der Administration: Decabill liest sie beim Handeln (Aktivierung, Deaktivierung, Installation der Werkzeuge) aus dem aktuellen Katalog-Add-on, nie aus den bei einer Bestellung gespeicherten Werten. `UPDATES_UNINSTALL_ON_DEACTIVATION` akzeptiert `true`, `1` oder `yes` in beliebiger Schreibweise.
+`UPDATES_DEFAULT_AUTOMATIC` gilt nur, wenn Decabill auf dem Server noch nie automatische Updates gesetzt hat (Markierung `/etc/decabill/update-manager/automatic-updates`). Danach bleibt die Wahl der Kundschaft im Tab bestehen, auch bei einer Neuinstallation. Den Modus können Kunden schon bei der Bestellung wählen (Feld **Automatic updates**, vorbelegt mit der Vorgabe der Administration); ohne Auswahl liest Decabill die Vorgabe aus dem aktuellen Katalog-Add-on. `UPDATES_UNINSTALL_ON_DEACTIVATION` ist eine Einstellung der Administration und kommt immer aus dem aktuellen Katalog-Add-on, nie aus einer Bestellung. `UPDATES_UNINSTALL_ON_DEACTIVATION` akzeptiert `true`, `1` oder `yes` in beliebiger Schreibweise.
 
 ## Der Tab
 

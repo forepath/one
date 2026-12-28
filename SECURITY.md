@@ -223,10 +223,12 @@ We publish CycloneDX SBOM files for each release (Nx service SBOMs and Trivy con
 - **Path**: `releases/<version>/sboms/`
 - **Example**: `releases/2.0.0/sboms/`
 
-| Product  | Downloads                                                 | SBOM documentation                                                                                                    |
-| -------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Agenstra | [downloads.agenstra.com](https://downloads.agenstra.com/) | [Agenstra SBOM](./docs/agenstra/en/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom) |
-| Decabill | [downloads.decabill.com](https://downloads.decabill.com/) | [Decabill SBOM](./docs/decabill/en/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom) |
+| Product  | Downloads                                                 | SBOM documentation                                                                                                     |
+| -------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Agenstra | [downloads.agenstra.com](https://downloads.agenstra.com/) | [Agenstra SBOM](./docs/agenstra/en/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom)  |
+| Decabill | [downloads.decabill.com](https://downloads.decabill.com/) | [Decabill SBOM](./docs/decabill/en/security/vulnerability-reporting-and-artifacts.md#software-bill-of-materials-sbom)  |
+| Spirde   | [downloads.spirde.com](https://downloads.spirde.com/)     | `spirde-*.cdx.json` and `container-spirde-*.cdx.json` (website and customer console; the platform is part of Decabill) |
+| ForePath | [downloads.forepath.io](https://downloads.forepath.io/)   | `forepath-*.cdx.json` and `container-forepath-*.cdx.json` (website, customer console and communication service)        |
 
 ### Documentation
 

@@ -16,6 +16,12 @@ Die Karte **Kundenauswahl** eines Tarifs legt fest, ob Kunden ihr eigenes Konto 
 
 Die Option setzt einen Diensttyp voraus, dessen Anbieter Kunden-Cloud-Konten unterstützt (`supportsCustomerCloudAccounts` in `GET /service-types/providers`; alle eingebauten Anbieter unterstützen es). Das gewählte Konto bestimmt den Anbieter: Mit Anbieterauswahl im Tarif folgt der Anbieter dem Konto; ein auf einen Anbieter festgelegter Tarif akzeptiert nur Konten dieses Anbieters.
 
+## Provider ohne Zugangsdaten der Plattform
+
+Kunden können mit dem eigenen Konto jeden Provider nutzen, den der Tarif erlaubt (`allowedProviders`). Die Plattform braucht dafür keine Zugangsdaten: Servertypen, Regionen, Betriebssystem-Images, Verfügbarkeit und Preise werden mit den Zugangsdaten des gewählten Kontos gelesen. Um eigene Infrastruktur bei weniger Providern anzubieten als für Kundenkonten, erlauben Sie im Tarif alle Provider und hinterlegen Zugangsdaten der Plattform nur für Ihre.
+
+Der öffentliche Preisrechner kennt kein Konto. Er bietet Provider ohne Zugangsdaten der Plattform für eigene Konten an, wenn der Preis nicht vom Server abhängt: `customerCloudPricingMode: custom` oder ein Tarif mit festem Preis (ohne tägliche Neuberechnung und ohne Servertyp-Auswahl). Bei Tarifen, die den Preis des Servertyps berechnen, wählen Sie Preise im Modus `custom`, um auch dort jeden Provider anzubieten.
+
 ## Preise
 
 Dienste in einem Kunden-Cloud-Konto werden mit dem **Kunden-Cloud-Preisset** abgerechnet, das am Abonnement eingefroren wird (`priceVariant: customer_cloud`):

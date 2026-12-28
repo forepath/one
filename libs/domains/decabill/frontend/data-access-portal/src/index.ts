@@ -1,10 +1,12 @@
 // Types
 export * from './lib/types/portal-service-plans.types';
+export * from './lib/types/public-plan-builder.types';
 
 // Constants
 export * from './lib/constants/service-plans.constants';
 
 // Services
+export * from './lib/services/public-plan-builder.service';
 export * from './lib/services/public-service-plan-offerings.service';
 export * from './lib/utils/public-offering-price.utils';
 

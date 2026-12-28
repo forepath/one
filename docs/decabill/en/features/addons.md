@@ -50,7 +50,8 @@ Addon config mirrors [script environment variables](./scripts.md) (script addons
 Each field may define:
 
 - `key` / `label` / optional `description`
-- `showInOrderForm`, customer-visible on Order Plan Configuration step (selection happens in Step 1)
+- `showInOrderForm`, customer-visible on Order Plan Configuration step (selection happens in Step 1). Customers can only set fields that are shown; the API refuses any other key
+- `options` (built-in modules only): fixed choices, shown as a select; any other value is refused
 - `useRandomDefault` (+ length ≥ 21, optional special chars), server generates when still empty after merge
 - `hasDefault`, computed from static default or random flag (never expose values to customers)
 

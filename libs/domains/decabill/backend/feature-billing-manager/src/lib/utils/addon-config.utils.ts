@@ -79,6 +79,7 @@ export function sanitizeAddonConfigFields(
             randomDefaultSpecialChars: raw.randomDefaultSpecialChars === true,
           }
         : {}),
+      ...(raw.options?.length ? { options: raw.options.map(({ value, label }) => ({ value, label })) } : {}),
     });
 
     if (defaultValue) {
@@ -99,6 +100,68 @@ export function sanitizeAddonConfigFields(
 }
 
 /**
+ * The customer's non-empty values. Refuses fields that are unknown or not part of the order form (those belong to the
+ * admin) and values outside a field's fixed choices.
+ */
+export function requestedAddonConfigValues(
+  fields: ScriptEnvVariableDefinition[],
+  requestedConfig: Record<string, unknown> | undefined,
+): Record<string, string> {
+  const declared = new Map(fields.map((def) => [def.key, def]));
+  const entries: Array<[string, string]> = [];
+
+  for (const [key, value] of Object.entries(requestedConfig ?? {})) {
+    const def = declared.get(key);
+
+    if (!def?.showInOrderForm) {
+      throw new BadRequestException(`Unknown addon config key: ${key}`);
+    }
+
+    const strValue = value === undefined || value === null ? '' : String(value).trim();
+
+    if (strValue.length === 0) {
+      continue;
+    }
+
+    if (def.options?.length && !def.options.some((option) => option.value === strValue)) {
+      throw new BadRequestException(
+        `Invalid value for addon config ${key}: use ${def.options.map((option) => option.value).join(', ')}`,
+      );
+    }
+
+    // Client keys never reach an object's prototype: the key is the declared one and the result is built from entries
+    // (defined, never assigned through a setter).
+    entries.push([def.key, strValue]);
+  }
+
+  return Object.fromEntries(entries);
+}
+
+/**
+ * Checks the add-on settings of an order before anything is written; with `complete`, required settings must be there
+ * too. Add-ons without fields ignore settings, as when they are stored.
+ */
+export function assertAddonConfigsValid(
+  addons: Array<{ id: string; configSchema?: unknown; configDefaultValues?: Record<string, string> | null }>,
+  addonConfigs: Record<string, Record<string, string>> | undefined,
+  options?: { complete?: boolean },
+): void {
+  for (const addon of addons) {
+    const fields = parseAddonConfigFields(addon.configSchema as never) as ScriptEnvVariableDefinition[];
+
+    if (fields.length === 0) {
+      continue;
+    }
+
+    if (options?.complete) {
+      resolveAddonConfigValues(fields, addon.configDefaultValues ?? undefined, addonConfigs?.[addon.id]);
+    } else {
+      requestedAddonConfigValues(fields, addonConfigs?.[addon.id]);
+    }
+  }
+}
+
+/**
  * Merge order: admin defaults → customer overrides (allowlisted) → random fill → require all keys.
  */
 export function resolveAddonConfigValues(
@@ -106,7 +169,6 @@ export function resolveAddonConfigValues(
   adminDefaults: Record<string, string> | undefined,
   requestedConfig: Record<string, unknown> | undefined,
 ): Record<string, string> {
-  const declaredKeys = new Set(fields.map((def) => def.key));
   const resolved: Record<string, string> = {};
 
   for (const def of fields) {
@@ -117,21 +179,7 @@ export function resolveAddonConfigValues(
     }
   }
 
-  for (const [key, value] of Object.entries(requestedConfig ?? {})) {
-    if (!declaredKeys.has(key)) {
-      throw new BadRequestException(`Unknown addon config key: ${key}`);
-    }
-
-    if (value === undefined || value === null) {
-      continue;
-    }
-
-    const strValue = String(value).trim();
-
-    if (strValue.length > 0) {
-      resolved[key] = strValue;
-    }
-  }
+  Object.assign(resolved, requestedAddonConfigValues(fields, requestedConfig));
 
   for (const def of fields) {
     const currentValue = resolved[def.key];
@@ -161,7 +209,10 @@ export function resolveAddonConfigValues(
   return resolved;
 }
 
-export function getAddonOrderFields(fields: ScriptEnvVariableDefinition[]): ScriptOrderFieldDto[] {
+export function getAddonOrderFields(
+  fields: ScriptEnvVariableDefinition[],
+  adminDefaults?: Record<string, string> | null,
+): ScriptOrderFieldDto[] {
   return fields
     .filter((def) => def.showInOrderForm)
     .map((def) => ({
@@ -170,6 +221,14 @@ export function getAddonOrderFields(fields: ScriptEnvVariableDefinition[]): Scri
       description: def.description ?? null,
       required: !def.hasDefault,
       hasDefault: def.hasDefault === true,
+      ...(def.options?.length
+        ? {
+            options: def.options,
+            ...(def.options.some((option) => option.value === adminDefaults?.[def.key])
+              ? { defaultValue: adminDefaults?.[def.key] }
+              : {}),
+          }
+        : {}),
     }));
 }
 

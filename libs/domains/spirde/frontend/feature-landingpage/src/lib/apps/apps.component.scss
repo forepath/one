@@ -1,0 +1,11 @@
+@use '../page.component' as page;
+
+.spirde-app-search {
+  max-width: 32rem;
+}
+
+.spirde-app-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}

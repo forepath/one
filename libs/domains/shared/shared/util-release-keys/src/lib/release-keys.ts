@@ -12,7 +12,7 @@
  * secret named in `RELEASE_SIGNING_KEY_SECRETS`, then delete the file. Keep the previous key during a rotation until
  * no supported release is signed with it anymore. Empty lists: the product has no key yet (releases stay unsigned).
  */
-export const RELEASE_PRODUCTS = ['agenstra', 'decabill', 'forepath', 'loadweaver'] as const;
+export const RELEASE_PRODUCTS = ['agenstra', 'decabill', 'forepath', 'spirde', 'loadweaver'] as const;
 export type ReleaseProduct = (typeof RELEASE_PRODUCTS)[number];
 
 export const RELEASE_SIGNING_KEYS: Readonly<Record<ReleaseProduct, readonly string[]>> = {
@@ -34,6 +34,12 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEWAQHPSTl/3dtzBbgThhEP7JBonr2
 SpOgPcrywXhQuj2V8I792FdpTwpeBSHpC9Jl0K0LyAgjritdYN/9X2FHAg==
 -----END PUBLIC KEY-----`,
   ],
+  spirde: [
+    `-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEr4xSTBaNFex8LdXwaWSMBSJiG5K+
+MzBeWT2aZ6ufgnPC+FEeauQ+2bxBeUF9QLWBQxhtv0mGp90gjk8Uiriu4w==
+-----END PUBLIC KEY-----`,
+  ],
   /** Signs the release bundle (3.26) and the release manifest. */
   loadweaver: [
     `-----BEGIN PUBLIC KEY-----
@@ -48,6 +54,7 @@ export const RELEASE_SIGNING_KEY_SECRETS: Readonly<Record<ReleaseProduct, string
   agenstra: 'AGENSTRA_RELEASE_SIGNING_KEY',
   decabill: 'DECABILL_RELEASE_SIGNING_KEY',
   forepath: 'FOREPATH_RELEASE_SIGNING_KEY',
+  spirde: 'SPIRDE_RELEASE_SIGNING_KEY',
   loadweaver: 'LOADWEAVER_RELEASE_SIGNING_KEY',
 };
 

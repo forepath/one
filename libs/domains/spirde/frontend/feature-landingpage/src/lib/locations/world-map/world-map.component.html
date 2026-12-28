@@ -1,0 +1,20 @@
+<svg
+  class="spirde-map"
+  [attr.viewBox]="viewBox()"
+  role="img"
+  aria-label="World map of the data center locations"
+  i18n-aria-label="@@featureSpirde-locations-map-label"
+>
+  <path class="spirde-map__land" [attr.d]="land" [attr.stroke-width]="landDot" />
+  <g class="spirde-map__links" [attr.stroke-width]="0.9 * scale()">
+    @for (link of links(); track link) {
+      <path [attr.d]="link" />
+      <path class="spirde-map__pulse" [attr.d]="link" pathLength="100" [style.animation-delay.s]="-($index % 7)" />
+    }
+  </g>
+  @for (dot of dots(); track dot.key) {
+    <circle [attr.cx]="dot.x" [attr.cy]="dot.y" [attr.r]="3 * scale()" [attr.fill]="dot.color">
+      <title>{{ dot.label }}</title>
+    </circle>
+  }
+</svg>

@@ -3029,9 +3029,6 @@
       <trans-unit id="featurePortalPricing-businessTitle" datatype="html">
         <source>Business</source>
         </trans-unit>
-      <trans-unit id="featurePortalPricing-businessPrice" datatype="html">
-        <source> <x id="INTERPOLATION" equiv-text="{{ 499 | landingPrice: 0 }}"/>/mo </source>
-        </trans-unit>
       <trans-unit id="featurePortalPricing-businessLicense" datatype="html">
         <source> BUSL-1.1 with Additional Use Grant </source>
         </trans-unit>
@@ -3140,6 +3137,9 @@
       <trans-unit id="sharedFeatureLandingpageContactPerson-messageDecabill" datatype="html">
         <source>We build Decabill with AI every day, because it makes the product better and lets us ship faster.</source>
         </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageSpirde" datatype="html">
+        <source>We run Spirde with automation and AI every day, because it keeps the quality up and your bill down.</source>
+        </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaRole" datatype="html">
         <source>Virtual Customer Success</source>
         </trans-unit>
@@ -3154,6 +3154,9 @@
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageDecabill" datatype="html">
         <source>I am part of that, but your message still reaches real people who know Decabill, and a person takes responsibility for every answer.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageSpirde" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Spirde, and a person takes responsibility for every answer.</source>
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-aiLabel" datatype="html">
         <source>AI</source>

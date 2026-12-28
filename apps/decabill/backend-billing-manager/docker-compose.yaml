@@ -60,7 +60,7 @@ x-backend-billing-manager-environment: &backend-billing-manager-environment
   MTLS_SERVER_KEY: ${MTLS_SERVER_KEY:-}
   MTLS_SERVER_KEY_FILE: ${MTLS_SERVER_KEY_FILE:-}
   ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
-  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4103,http://localhost:4202,http://localhost:4301}
+  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4103,http://localhost:4202,http://localhost:4301,http://localhost:4400,http://localhost:4401}
   WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
   WEBAUTHN_ORIGINS: ${WEBAUTHN_ORIGINS:-}
   RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-}

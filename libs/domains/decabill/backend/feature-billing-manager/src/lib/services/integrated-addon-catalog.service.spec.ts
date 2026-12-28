@@ -94,6 +94,27 @@ describe('IntegratedAddonCatalogService', () => {
     expect(addonsRepository.update).not.toHaveBeenCalled();
   });
 
+  it('brings outdated field definitions of a module up to date and keeps the defaults', async () => {
+    const { service, addonsRepository, registry } = createService({
+      existing: [addon({ isIntegrated: true, configSchema: { environmentVariables: [{ key: 'OLD' }] } })],
+    });
+
+    registry.list.mockReturnValue([{ ...integratedModule, configFields: [{ key: 'DNS_RECORD_QUOTA' }] }]);
+    addonsRepository.findByModuleKey.mockResolvedValueOnce([
+      addon({ isIntegrated: true, configSchema: { environmentVariables: [{ key: 'DNS_RECORD_QUOTA' }] } }),
+    ]);
+
+    await service.ensureForTenant();
+    expect(addonsRepository.update).not.toHaveBeenCalled();
+
+    await service.ensureForTenant();
+    expect(addonsRepository.update).toHaveBeenCalledWith('a1', {
+      isIntegrated: true,
+      isActive: true,
+      configSchema: { environmentVariables: [{ key: 'DNS_RECORD_QUOTA' }] },
+    });
+  });
+
   it('re-activates an integrated add-on that was deactivated outside the API', async () => {
     const { service, addonsRepository } = createService({ existing: [addon({ isIntegrated: true, isActive: false })] });
 

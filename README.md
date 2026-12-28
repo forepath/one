@@ -29,7 +29,7 @@
 
 ForePath One connects services and products into one thread. We advise your platform, operate your systems, build your software, and ship products we run ourselves, with the same engineers and the same standards from strategy to production.
 
-This repository holds all of that in one place: the [Agenstra](#agenstra) agent platform, the [Decabill](#decabill) billing product, the [ForePath](#forepath) website, and the [shared platform](#shared-platform) code they all build on.
+This repository holds all of that in one place: the [Agenstra](#agenstra) agent platform, the [Decabill](#decabill) billing product, the [Spirde](#spirde) managed hosting brand, the [ForePath](#forepath) website, and the [shared platform](#shared-platform) code they all build on.
 
 ## Products
 
@@ -102,11 +102,23 @@ Decabill is one platform for agencies and digital product teams. Bill client ser
 | [Docs](./apps/decabill/frontend-docs/)                            | Documentation site served at docs.decabill.com         |
 | [Landing page](./apps/decabill/frontend-landingpage/)             | Marketing and pricing site served at decabill.com      |
 
+### <img src="./apps/spirde/frontend-landingpage/public/assets/images/icon_colorful.svg" width="22" height="22" alt=""> Spirde
+
+**Get more out of your hosting.**
+
+Spirde is our managed service provider, served at [spirde.com](https://spirde.com). It runs servers and applications in our cloud or in the cloud account of the customer, on the Decabill platform. Release SBOMs are published at [downloads.spirde.com](https://downloads.spirde.com).
+
+| Component                                                                   | Description                                                                       |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Landing page](./apps/spirde/frontend-landingpage/)                         | Website with cloud builder, locations and applications, served at spirde.com      |
+| [Landing page feature](./libs/domains/spirde/frontend/feature-landingpage/) | Pages, layout, routes, and content for the website                                |
+| [Billing console](./apps/spirde/frontend-billing-console/)                  | Spirde-branded Decabill console for Spirde customers, served at portal.spirde.com |
+
 ### <img src="./apps/forepath/frontend-landingpage/public/assets/images/icon_colorful.svg" width="22" height="22" alt=""> ForePath
 
 **Practical engineering for teams that ship and operate with confidence.**
 
-ForePath partners with organizations to modernize infrastructure, deliver software, and adopt AI without trading away control, clarity, or long-term maintainability. The ForePath domain contains the company website at [forepath.io](https://forepath.io), which covers consulting, IT systems, software development, and the ForePath One portfolio, plus the services behind it.
+ForePath partners with organizations to modernize infrastructure, deliver software, and adopt AI without trading away control, clarity, or long-term maintainability. The ForePath domain contains the company website at [forepath.io](https://forepath.io), which covers consulting, IT systems, software development, and the ForePath One portfolio, plus the services behind it. Release SBOMs are published at [downloads.forepath.io](https://downloads.forepath.io).
 
 | Component                                                                     | Description                                              |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -244,6 +256,10 @@ You may view the source code to understand how the software works. No other righ
 
 - [`apps/decabill/frontend-landingpage`](./apps/decabill/frontend-landingpage/) ([LICENSE](./apps/decabill/frontend-landingpage/LICENSE))
 - [`apps/decabill/frontend-docs`](./apps/decabill/frontend-docs/) ([LICENSE](./apps/decabill/frontend-docs/LICENSE))
+
+**Spirde**
+
+- [`apps/spirde/frontend-landingpage`](./apps/spirde/frontend-landingpage/) ([LICENSE](./apps/spirde/frontend-landingpage/LICENSE))
 
 **Shared**
 

@@ -49,7 +49,7 @@ import { buildIntegrityArtifactsForDirectory, verifyDirectoryAgainstManifest } f
 
 ## Signed release manifests
 
-`signing/` adds **signed per-product release manifests** for Agenstra, Decabill and ForePath (the release workflow signs one per product). All products' public keys live in one registry, `@forepath/shared/shared/util-release-keys` (`RELEASE_SIGNING_KEYS.<product>`), which the desktop apps also compile in to verify in-app updates; Loadweaver's key is registered there already for its upcoming release bundles. The generic part (canonical JSON, ECDSA P-256 signatures with key ids, manifest schema, file checks) is the shared library `@forepath/shared/shared/util-release-signing`.
+`signing/` adds **signed per-product release manifests** for Agenstra, Decabill, ForePath and Spirde (the release workflow signs one per product). All products' public keys live in one registry, `@forepath/shared/shared/util-release-keys` (`RELEASE_SIGNING_KEYS.<product>`), which the desktop apps also compile in to verify in-app updates; Loadweaver's key is registered there already for its upcoming release bundles. The generic part (canonical JSON, ECDSA P-256 signatures with key ids, manifest schema, file checks) is the shared library `@forepath/shared/shared/util-release-signing`.
 
 - **`<product>-release-manifest-<version>.json`** canonical JSON: product, version, channel (prereleases = `beta`), source repository + commit, container images by digest (discovered from the `release` tags of the container-image targets under `apps/<product>/`), files by SHA-256 + size (Agenstra: `desktop/…`, `agentctx/…`; Decabill: `desktop/…`)
 - **`….json.sig`** `{ "algorithm": "ecdsa-p256-sha256", "keyId", "signature" }` over exactly the manifest bytes
@@ -68,9 +68,9 @@ npx nx run release-integrity:release-manifest -- verify --product decabill --man
 
 Key material is created and held by the product owner; it never goes into the repository, CI logs or chat.
 
-1. `npx nx run release-integrity:generate-release-key -- --product <agenstra|decabill|forepath|loadweaver> --private-key-out <secure path>` — prints the key id and the **public** key; writes the private key only to the given file (0600, never overwritten).
+1. `npx nx run release-integrity:generate-release-key -- --product <agenstra|decabill|forepath|spirde|loadweaver> --private-key-out <secure path>` — prints the key id and the **public** key; writes the private key only to the given file (0600, never overwritten).
 2. Add the public PEM to `RELEASE_SIGNING_KEYS.<product>` in `libs/domains/shared/shared/util-release-keys/src/lib/release-keys.ts` and merge it.
-3. Store the private PEM as the GitHub Actions secret of the `production` environment: `AGENSTRA_RELEASE_SIGNING_KEY`, `DECABILL_RELEASE_SIGNING_KEY`, `FOREPATH_RELEASE_SIGNING_KEY` or `LOADWEAVER_RELEASE_SIGNING_KEY`. Keep an offline backup, then delete the file.
+3. Store the private PEM as the GitHub Actions secret of the `production` environment: `AGENSTRA_RELEASE_SIGNING_KEY`, `DECABILL_RELEASE_SIGNING_KEY`, `FOREPATH_RELEASE_SIGNING_KEY`, `SPIRDE_RELEASE_SIGNING_KEY` or `LOADWEAVER_RELEASE_SIGNING_KEY`. Keep an offline backup, then delete the file.
 4. Rotation: add the new public key, switch the secret, and remove the old public key only once no supported release is signed with it.
 
 ## Note

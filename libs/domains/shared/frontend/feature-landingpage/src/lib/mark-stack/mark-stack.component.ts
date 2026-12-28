@@ -10,7 +10,7 @@ import {
   NgZone,
 } from '@angular/core';
 
-export type SharedMarkStackBrand = 'forepath' | 'agenstra' | 'decabill';
+export type SharedMarkStackBrand = 'forepath' | 'agenstra' | 'decabill' | 'spirde';
 
 interface SharedMark {
   /** Side of the square box the path is drawn in. */
@@ -38,6 +38,11 @@ const SHARED_MARKS: Record<SharedMarkStackBrand, SharedMark> = {
   decabill: {
     size: 314,
     d: 'M157.00,0.00L254.04,30.00L314.00,108.50L314.00,205.50L254.04,284.00L157.00,314.00L59.96,284.00L0.00,205.50L0.00,108.50L59.96,30.00L157.00,0.00ZM157.00,53.26L95.08,72.40L56.82,122.52L56.82,184.47L95.08,234.59L157.00,253.73L218.92,234.59L257.21,184.47L257.21,122.52L218.92,72.40L157.00,53.26Z',
+  },
+  // The rounded square ring, tilted a little.
+  spirde: {
+    size: 314,
+    d: 'M57.53,27.25L206.09,1.06A69.62,69.62 0 0 1 286.75,57.53L312.94,206.09A69.62,69.62 0 0 1 256.47,286.75L107.91,312.94A69.62,69.62 0 0 1 27.25,256.47L1.06,107.91A69.62,69.62 0 0 1 57.53,27.25ZM101.55,93.13A29.01,29.01 0 0 0 78.02,126.74L93.13,212.45A29.01,29.01 0 0 0 126.74,235.98L212.45,220.87A29.01,29.01 0 0 0 235.98,187.26L220.87,101.55A29.01,29.01 0 0 0 187.26,78.02Z',
   },
 };
 /**

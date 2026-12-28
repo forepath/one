@@ -112,6 +112,55 @@ describe('ServiceTypesController', () => {
       expect(serverTypesService.getServerTypes).toHaveBeenCalledWith('hetzner', undefined);
     });
 
+    it("reads the catalog of the caller's own cloud account and shows no price per type for own prices", async () => {
+      const ownDefaults = { AWS: 'customer' };
+      const providerDefaultsOfOwnAccount = jest.fn().mockResolvedValue(ownDefaults);
+      const planPrices = {
+        serverTypesForPlan: jest
+          .fn()
+          .mockResolvedValue([{ id: 't3.medium', name: 'T3', cores: 2, memory: 4, disk: 40, priceMonthly: 10 }]),
+      };
+      const locations = { getLocations: jest.fn().mockResolvedValue([]) };
+      const controller = new ServiceTypesController(
+        { findByIdOrThrow: jest.fn() } as never,
+        providerRegistryStub as never,
+        {} as never,
+        locations as never,
+        {} as never,
+        notificationPublisherStub as never,
+        servicePlansRepositoryStub as never,
+        new PricingService(),
+        customerCatalogPricingStub as never,
+        planPrices as never,
+        undefined,
+        undefined,
+        { providerDefaultsOfOwnAccount } as never,
+      );
+      const load = () =>
+        controller.getProviderServerTypes('aws', 'st-1', 'plan-1', customerRequest, undefined, 'acc-1');
+
+      servicePlansRepositoryStub.findByIdOrThrow.mockResolvedValueOnce({
+        id: 'plan-1',
+        basePrice: '10',
+        customerCloudAccountMode: 'optional',
+        customerCloudPricingMode: 'custom',
+        customerCloudBasePrice: '7',
+      });
+      await expect(load()).resolves.toEqual([{ id: 't3.medium', name: 'T3', cores: 2, memory: 4, disk: 40 }]);
+      expect(providerDefaultsOfOwnAccount).toHaveBeenCalledWith({
+        userId: 'user-1',
+        accountId: 'acc-1',
+        providerId: 'aws',
+      });
+      expect(planPrices.serverTypesForPlan).toHaveBeenCalledWith(expect.anything(), 'aws', undefined, ownDefaults);
+
+      // Standard prices depend on the server type.
+      await expect(load()).resolves.toEqual([expect.objectContaining({ customerPrice: expect.any(Number) })]);
+
+      await controller.getProviderLocations('aws', 'st-1', customerRequest, 'acc-1');
+      expect(locations.getLocations).toHaveBeenCalledWith('aws', ownDefaults);
+    });
+
     it('hides provider (purchase) prices from customers and returns the plan price per server type', async () => {
       const serverTypesService = {
         getServerTypes: jest

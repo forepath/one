@@ -33,6 +33,7 @@ import { type DeliveryAddressSnapshot, OrderHandling } from '../shop/constants/s
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
+import { assertAddonConfigsValid } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import {
   type CustomerReferenceSnapshot,
@@ -321,6 +322,10 @@ export class SubscriptionService {
     const plan = prepared.pricingPlan ?? prepared.plan;
     const selectedAddons = prepared.pricingAddons ?? prepared.selectedAddons;
     const filteredAddonConfigs = prepared.addonConfigs;
+
+    // Refused before anything is written: a missing add-on setting must not leave a subscription behind.
+    assertAddonConfigsValid(selectedAddons, filteredAddonConfigs, { complete: true });
+
     // Priced before anything is written: a missing exchange rate rejects the order (400) without side effects.
     const currencyPricing = await this.prepareCurrencyPricing(
       plan,

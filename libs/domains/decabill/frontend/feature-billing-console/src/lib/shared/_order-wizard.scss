@@ -91,7 +91,7 @@
 
 .order-stepper__step-button--complete {
   .order-stepper__step-indicator {
-    color: var(--bs-white);
+    color: var(--fpc-primary-contrast, #fff);
     background: var(--bs-primary);
     border-color: var(--bs-primary);
   }

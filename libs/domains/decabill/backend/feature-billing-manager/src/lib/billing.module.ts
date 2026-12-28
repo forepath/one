@@ -157,6 +157,7 @@ import { PostalWebhookController } from './controllers/postal-webhook.controller
 import { PricingController } from './controllers/pricing.controller';
 import { PromotionsController } from './controllers/promotions.controller';
 import { PublicExchangeRatesController } from './controllers/public-exchange-rates.controller';
+import { PublicPlanBuilderController } from './controllers/public-plan-builder.controller';
 import { PublicScriptPayloadsController } from './controllers/public-script-payloads.controller';
 import { PublicServicePlanOfferingsController } from './controllers/public-service-plan-offerings.controller';
 import { PublicWithdrawalController } from './controllers/public-withdrawal.controller';
@@ -623,6 +624,7 @@ import { ProviderRegistryService } from './services/provider-registry.service';
 import { ProviderServerTypesService } from './services/provider-server-types.service';
 import { ProviderSettingsService } from './services/provider-settings.service';
 import { ProvisioningDispatchService } from './services/provisioning-dispatch.service';
+import { PublicPlanBuilderService } from './services/public-plan-builder.service';
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
 import { ReferenceDocumentsService } from './services/reference-documents.service';
 import { ScriptDeliveryService } from './services/script-delivery.service';
@@ -966,6 +968,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     MetersController,
     PublicExchangeRatesController,
     PublicServicePlanOfferingsController,
+    PublicPlanBuilderController,
     PublicWithdrawalController,
     PublicScriptPayloadsController,
     ServicePlansController,
@@ -1450,6 +1453,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionItemServerService,
     PricingService,
     PlanPricingPreviewService,
+    PublicPlanBuilderService,
     ProviderPricingService,
     SubscriptionService,
     SubscriptionConfigChangeService,

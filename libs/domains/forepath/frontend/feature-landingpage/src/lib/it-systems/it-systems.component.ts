@@ -11,7 +11,7 @@ import {
 } from '@forepath/shared/frontend/feature-landingpage';
 import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
-import { addPageMetaTags, buildPageMetaTags } from '@forepath/shared/frontend/util-meta';
+import { addPageMetaTags, buildPageMetaTags, LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 
 import { ForepathOneTeaserComponent } from '../forepath-one-teaser/forepath-one-teaser.component';
 import { RentalIllustrationComponent } from '../illustrations/rental-illustration/rental-illustration.component';
@@ -62,6 +62,7 @@ const VENDOR_LOGO_SLOTS: readonly (readonly SharedLogoGridLogo[])[] = [
     SharedHeroMascotComponent,
     SharedContactPersonComponent,
     FpcButtonComponent,
+    LocalizedSiteUrlPipe,
     CommonModule,
     RouterModule,
     ForepathOneTeaserComponent,

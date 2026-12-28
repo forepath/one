@@ -1,0 +1,142 @@
+<framework-spirde-page-hero
+  heading="Prices you can follow"
+  i18n-heading="@@featureSpirde-pricing-title"
+  lead="Nobody can promise you cheap servers forever. So you should get more for the price: a server and its management, not the hours somebody spent on it. All prices include VAT for Germany."
+  i18n-lead="@@featureSpirde-pricing-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud">
+    <i class="bi bi-sliders" aria-hidden="true"></i
+    ><span i18n="@@featureSpirde-pricing-calc">Calculate your price</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="plans" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-pricing-plans">Plans</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-pricing-plans-lead">
+        A plan is the starting point. Server, location and functions are up to you.
+      </p>
+    </div>
+    <div class="row g-4 justify-content-center">
+      @for (plan of offers(); track plan.id) {
+        <div class="col-md-6 col-lg-4">
+          <article
+            class="card h-100 rounded-3 position-relative bg-body"
+            [class]="plan.id === recommendedId() ? 'border-primary border-2 shadow' : 'border shadow-sm'"
+          >
+            @if (plan.id === recommendedId()) {
+              <div class="position-absolute top-0 start-50 translate-middle">
+                <span
+                  class="bg-primary text-white text-nowrap px-3 py-2 rounded-3 small fw-semibold"
+                  i18n="@@featureSpirde-pricing-recommended"
+                  >Recommended</span
+                >
+              </div>
+            }
+            <div class="card-body p-4 p-xl-5 d-flex flex-column">
+              <div class="text-center mb-4">
+                <h3 class="h4 m-0">{{ plan.name }}</h3>
+                @if (price(plan); as amount) {
+                  <p class="pricing-price p-3 my-3">
+                    <span class="display-6 fw-bold text-primary">{{ amount }}</span>
+                    <span class="text-muted text-nowrap">
+                      {{ billingIntervalSuffix(plan.billingIntervalType, plan.billingIntervalValue) }}</span
+                    >
+                  </p>
+                }
+                @if (plan.description) {
+                  <p class="text-muted small mb-0">{{ plan.description }}</p>
+                }
+              </div>
+              <ul class="list-unstyled small d-flex flex-column flex-grow-1 gap-3 mb-4">
+                @for (highlight of plan.orderingHighlights; track $index) {
+                  <li class="d-flex align-items-center gap-3">
+                    <i
+                      class="fs-7 lh-1 p-2 bg-body-tertiary border rounded"
+                      [class]="iconClass(highlight.icon)"
+                      aria-hidden="true"
+                    ></i>
+                    <span class="lh-sm">{{ highlight.text }}</span>
+                  </li>
+                }
+              </ul>
+              <fpc-button
+                class="mt-auto"
+                variant="primary"
+                [block]="true"
+                routerLink="/cloud"
+                [queryParams]="{ plan: plan.id }"
+                fragment="builder"
+              >
+                <span i18n="@@featureSpirde-pricing-configure">Configure</span>
+              </fpc-button>
+            </div>
+          </article>
+        </div>
+      } @empty {
+        <div class="col-lg-8 text-center">
+          <p class="lead text-muted mb-4">
+            @if (plans.failed()) {
+              <span i18n="@@featureSpirde-builder-failed">The prices could not be loaded.</span>
+            } @else if (plans.loaded()) {
+              <span i18n="@@featureSpirde-builder-empty"
+                >There are no plans to order online right now. Tell us what you need and we will make you an
+                offer.</span
+              >
+            } @else {
+              <span i18n="@@featureSpirde-builder-loading">Loading plans and prices</span>
+            }
+          </p>
+          <fpc-button variant="outline-primary" routerLink="/contact"
+            ><span i18n="@@featureSpirde-cta-contact">Talk to us</span></fpc-button
+          >
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="why" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <framework-spirde-showcase
+      heading="You do not pay for manual work"
+      i18n-heading="@@featureSpirde-pricing-why"
+      badge="One night on a managed server"
+      i18n-badge="@@featureSpirde-how-story-badge"
+    >
+      <p class="text-muted" i18n="@@featureSpirde-pricing-why-1">
+        Most of the price of managed hosting is manual work. Our platform automates setup, updates, scans, monitoring
+        and billing.
+      </p>
+      <p class="text-muted" i18n="@@featureSpirde-pricing-why-2">
+        The hours nobody needs to spend are not on your bill, and the work is still done every night.
+      </p>
+      <div class="pt-3">
+        <fpc-button variant="primary" btnClass="rounded-3" routerLink="/how-it-works"
+          ><i class="bi bi-arrow-right" aria-hidden="true"></i
+          ><span i18n="@@featureSpirde-home-why-link">See how it works</span></fpc-button
+        >
+      </div>
+      <framework-spirde-automation-illustration
+        visual
+        label="Routine work of one night: updates, a virus scan and a firewall change"
+        i18n-label="@@featureSpirde-home-why-illustration"
+      />
+    </framework-spirde-showcase>
+  </div>
+</section>
+
+<framework-spirde-module-grid
+  sectionId="principles"
+  heading="How we charge"
+  i18n-heading="@@featureSpirde-pricing-principles"
+  [modules]="principles"
+  [tinted]="true"
+/>
+<framework-spirde-cta
+  heading="Larger project?"
+  i18n-heading="@@featureSpirde-pricing-cta"
+  lead="Several servers, your own cloud account or special requirements: we make you an offer."
+  i18n-lead="@@featureSpirde-pricing-cta-lead"
+/>

@@ -35,6 +35,9 @@
       @if (row.isDefault) {
         <fpc-badge size="sm" tone="primary" class="ms-1">{{ t.default }}</fpc-badge>
       }
+      @if (row.publicListing) {
+        <fpc-badge size="sm" tone="info" class="ms-1">{{ t.public }}</fpc-badge>
+      }
       @if (row.trusted) {
         <fpc-badge size="sm" tone="neutral" class="ms-1">{{ t.trusted }}</fpc-badge>
       }
@@ -114,6 +117,39 @@
             (checkedChange)="form.enabled = $event"
           />
         </div>
+      </div>
+    </fpc-item-card>
+    <fpc-item-card [title]="t.publicList">
+      <div class="d-flex flex-column gap-3">
+        <fpc-form-switch
+          switchId="appRepoPublic"
+          [label]="t.publicListing"
+          [checked]="form.publicListing"
+          (checkedChange)="form.publicListing = $event"
+          data-testid="app-store-repository-public"
+        />
+        @if (form.publicListing && appItems().length > 0) {
+          <fpc-form-switch
+            switchId="appRepoPublicAll"
+            [label]="t.publicAll"
+            [checked]="form.publicApps === null"
+            (checkedChange)="setPublicAll($event)"
+            data-testid="app-store-repository-public-all"
+          />
+          @if (form.publicApps; as publicApps) {
+            <div>
+              <fpc-label forId="appRepoPublicApps">{{ t.publicApps }}</fpc-label>
+              <fpc-check-picker
+                idPrefix="appRepoPublicApps"
+                [items]="appItems()"
+                [selected]="publicApps"
+                maxHeight="14rem"
+                (selectedChange)="form.publicApps = $event"
+                data-testid="app-store-repository-public-apps"
+              />
+            </div>
+          }
+        }
       </div>
     </fpc-item-card>
   </div>

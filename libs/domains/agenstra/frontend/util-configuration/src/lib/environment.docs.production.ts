@@ -4,7 +4,7 @@ import { createAgenstraShell } from './shell';
 export const environment: AgenstraDocsEnvironment = {
   ...createAgenstraShell({
     production: true,
-    socialPreviewImageUrl: 'https://agenstra.com/assets/images/og-preview.png',
+    socialPreviewImageUrl: 'https://docs.agenstra.com/assets/images/og-preview.png',
   }),
   docs: {
     contentRoot: 'agenstra',

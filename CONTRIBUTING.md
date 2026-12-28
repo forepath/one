@@ -69,6 +69,8 @@ worker, which uses `registry.forenet.internal/forepath/agenstra-manager-worker:t
 | [forepath-backend-communication](apps/forepath/backend-communication/project.json)       | `forepath-communication-api`                      | `prune`            | API Compose service                                        |
 | [forepath-frontend-billing-console](apps/forepath/frontend-billing-console/project.json) | `forepath-billing-console-server`                 | `server`           | Billing console server                                     |
 | [forepath-frontend-landingpage](apps/forepath/frontend-landingpage/project.json)         | `forepath-landingpage-server`                     | `postbuild`        | Landing page server                                        |
+| [spirde-frontend-billing-console](apps/spirde/frontend-billing-console/project.json)     | `spirde-billing-console-server`                   | `server`           | Billing console server                                     |
+| [spirde-frontend-landingpage](apps/spirde/frontend-landingpage/project.json)             | `spirde-landingpage-server`                       | `postbuild`        | Landing page server                                        |
 
 All image targets use `@nx-tools/nx-container:build`, default to the `test`
 configuration, disable Nx caching, pass the `VERSION` build argument, and load

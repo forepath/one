@@ -2176,6 +2176,9 @@
       <trans-unit id="featureAddons-moduleKey" datatype="html">
         <source>Module key</source>
         </trans-unit>
+      <trans-unit id="featureAddons-moduleDefaultOption" datatype="html">
+        <source>Default of the module</source>
+      </trans-unit>
       <trans-unit id="featureAddons-moduleDefaults" datatype="html">
         <source>Module defaults</source>
         </trans-unit>
@@ -6387,6 +6390,9 @@
       <trans-unit id="featureOverview-sshAccessRevealFailed" datatype="html">
         <source>Could not retrieve the SSH access key. Please try again or contact support.</source>
         </trans-unit>
+      <trans-unit id="featureSubscriptions-orderFieldChoose" datatype="html">
+        <source>Please choose</source>
+      </trans-unit>
       <trans-unit id="featureSubscriptions-loadingAddons" datatype="html">
         <source>Loading add-ons...</source>
         </trans-unit>
@@ -11179,6 +11185,9 @@
       <trans-unit id="sharedFeatureLandingpageContactPerson-messageDecabill" datatype="html">
         <source>We build Decabill with AI every day, because it makes the product better and lets us ship faster.</source>
         </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-messageSpirde" datatype="html">
+        <source>We run Spirde with automation and AI every day, because it keeps the quality up and your bill down.</source>
+        </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaRole" datatype="html">
         <source>Virtual Customer Success</source>
         </trans-unit>
@@ -11193,6 +11202,9 @@
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageDecabill" datatype="html">
         <source>I am part of that, but your message still reaches real people who know Decabill, and a person takes responsibility for every answer.</source>
+        </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageContactPerson-mayaMessageSpirde" datatype="html">
+        <source>I am part of that, but your message still reaches real people who know Spirde, and a person takes responsibility for every answer.</source>
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-aiLabel" datatype="html">
         <source>AI</source>
@@ -31824,6 +31836,21 @@
       </trans-unit>
       <trans-unit id="featureAppStore-repositoryEnabled" datatype="html">
         <source>Enabled</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicBadge" datatype="html">
+        <source>Public</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicList" datatype="html">
+        <source>Public list</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicListing" datatype="html">
+        <source>List the applications publicly, for example on a website</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicAll" datatype="html">
+        <source>List every application</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-publicApps" datatype="html">
+        <source>Listed applications</source>
       </trans-unit>
       <trans-unit id="featureAppStore-save" datatype="html">
         <source>Save</source>

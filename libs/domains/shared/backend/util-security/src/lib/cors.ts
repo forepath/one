@@ -3,7 +3,7 @@ import { CSRF_HEADER_NAME, SESSION_TRANSPORT_HEADER_NAME } from '@forepath/share
 import { isDevelopmentLikeEnvironment } from './environment';
 
 /** Local dev server ports of the consoles, landing pages, docs and portal (see docs/port-allocation.md). */
-export const DEFAULT_DEVELOPMENT_CORS_PORTS = [4100, 4101, 4102, 4103, 4200, 4201, 4202, 4300, 4301, 4400, 4500];
+export const DEFAULT_DEVELOPMENT_CORS_PORTS = [4100, 4101, 4102, 4103, 4200, 4201, 4202, 4300, 4301, 4400, 4401, 4500];
 
 /**
  * Origins allowed when `CORS_ORIGIN` is unset in a development / test run. Production never falls back to this list:

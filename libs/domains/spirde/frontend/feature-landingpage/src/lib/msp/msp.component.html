@@ -1,0 +1,126 @@
+<framework-spirde-page-hero
+  heading="What is an MSP?"
+  i18n-heading="@@featureSpirde-msp-title"
+  lead="MSP stands for managed service provider: a company that runs your IT systems for you, continuously and for a regular price."
+  i18n-lead="@@featureSpirde-msp-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/how-it-works">
+    <span i18n="@@featureSpirde-msp-how">How Spirde does it</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<framework-spirde-feature-grid
+  sectionId="tasks"
+  heading="What an MSP takes over"
+  i18n-heading="@@featureSpirde-msp-tasks"
+  lead="The scope differs from provider to provider. These six areas are typical."
+  i18n-lead="@@featureSpirde-msp-tasks-lead"
+  [features]="tasks"
+  [tinted]="true"
+/>
+
+<section id="fit" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-msp-fit">Is an MSP worth it for you?</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-msp-fit-lead">
+        An honest check in two lists.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5">
+          <h3 class="h5 fw-semibold mb-3" i18n="@@featureSpirde-msp-fit-yes">Probably yes, if</h3>
+          <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+            @for (item of fits; track item) {
+              <li class="d-flex gap-2">
+                <i class="bi bi-check-lg text-primary" aria-hidden="true"></i><span>{{ item }}</span>
+              </li>
+            }
+          </ul>
+        </article>
+      </div>
+      <div class="col-lg-6">
+        <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5">
+          <h3 class="h5 fw-semibold mb-3" i18n="@@featureSpirde-msp-fit-no">Probably not, if</h3>
+          <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+            @for (item of misfits; track item) {
+              <li class="d-flex gap-2">
+                <i class="bi bi-x-lg text-muted" aria-hidden="true"></i><span>{{ item }}</span>
+              </li>
+            }
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="price" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-6">
+        <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-msp-price">What drives the price</h2>
+        <p class="lead text-muted" i18n="@@featureSpirde-msp-price-lead">
+          The server is usually the smaller part of the bill, even when it gets more expensive. The larger part is work,
+          and that is where you can save.
+        </p>
+        <p class="text-muted" i18n="@@featureSpirde-msp-price-text">
+          The more of it people do by hand, the more expensive the service becomes, and the more its quality depends on
+          who is on duty. A provider that automates the routine can charge less without doing less.
+        </p>
+        <p class="text-muted mb-0" i18n="@@featureSpirde-msp-price-spirde">That is the idea behind Spirde.</p>
+      </div>
+      <div class="col-lg-6">
+        <article class="card border rounded-3 shadow-sm h-100 p-4 p-lg-5">
+          <h2 class="h5 fw-semibold mb-3" i18n="@@featureSpirde-msp-questions">Five questions to ask any provider</h2>
+          <ol class="msp-questions list-unstyled mb-0">
+            @for (item of questions; track item) {
+              <li>
+                <span class="msp-questions__number" aria-hidden="true">{{ $index + 1 }}</span
+                >{{ item }}
+              </li>
+            }
+          </ol>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comparisons" class="py-10 bg-body grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-10">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-msp-compare">
+        Compare the alternatives
+      </h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-msp-compare-lead">
+        Four ways to run your servers, each measured with the same eight questions.
+      </p>
+    </div>
+    <div class="row g-4">
+      @for (item of comparisons; track item.routerLink) {
+        <div class="col-md-6 col-lg-3">
+          <a
+            class="spirde-card-link text-decoration-none d-block h-100 landing-align-start"
+            [routerLink]="item.routerLink"
+          >
+            <article class="card border rounded-3 shadow-sm h-100 p-4 text-start">
+              <p class="small text-muted mb-1" i18n="@@featureSpirde-msp-compare-versus">Spirde or</p>
+              <p class="fw-semibold text-body-emphasis d-flex gap-2 mb-0">
+                <span>{{ item.label }}</span
+                ><i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </p>
+            </article>
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+<framework-spirde-cta
+  heading="See what it looks like in practice"
+  i18n-heading="@@featureSpirde-msp-cta"
+  lead="Put a managed server together and see features and price side by side."
+  i18n-lead="@@featureSpirde-msp-cta-lead"
+/>

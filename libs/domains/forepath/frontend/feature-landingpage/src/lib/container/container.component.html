@@ -289,6 +289,36 @@
                       >decabill.com <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i
                     ></span>
                   </a>
+                  <a
+                    [href]="'https://spirde.com' | localizedSiteUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    class="portal-nav-product portal-nav-product--spirde"
+                    (click)="closeMobileMenu()"
+                  >
+                    <span class="portal-nav-product__head">
+                      <img src="assets/images/products/spirde.svg" alt="" class="portal-nav-product__icon" />
+                      <span class="portal-nav-product__name">Spirde</span>
+                    </span>
+                    <span class="portal-nav-product__tagline" i18n="@@featureForepath-navSpirdeCaption"
+                      >Get more out of your hosting</span
+                    >
+                    <span class="portal-nav-product__points">
+                      <span class="portal-nav-product__point" i18n="@@featureForepath-navSpirdePoint1"
+                        >Updates, monitoring, and security, automated</span
+                      >
+                      <span class="portal-nav-product__point" i18n="@@featureForepath-navSpirdePoint2"
+                        >In our cloud or in your own account</span
+                      >
+                      <span class="portal-nav-product__point" i18n="@@featureForepath-navSpirdePoint3"
+                        >Live prices in the cloud builder</span
+                      >
+                    </span>
+                    <span class="portal-nav-product__link"
+                      >spirde.com <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i
+                    ></span>
+                  </a>
                   <div class="portal-nav-product portal-nav-product--loadweaver" aria-disabled="true">
                     <span class="portal-nav-product__head">
                       <img src="assets/images/products/loadweaver.svg" alt="" class="portal-nav-product__icon" />
@@ -475,6 +505,15 @@
               class="text-decoration-none footer-link small"
               i18n="@@featureForepath-footerDecabillLink"
               >Decabill</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              [href]="'https://spirde.com' | localizedSiteUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-decoration-none footer-link small"
+              >Spirde</a
             >
           </li>
           <li class="mb-2">

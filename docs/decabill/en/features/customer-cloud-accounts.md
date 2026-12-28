@@ -16,6 +16,12 @@ The **Customer choices** card of a service plan decides whether customers may us
 
 The option needs a service type whose provider supports customer cloud accounts (`supportsCustomerCloudAccounts` on `GET /service-types/providers`; all built-in providers do). The chosen account decides the provider: with provider selection on the plan, the provider follows the account; a plan pinned to one provider only accepts accounts of that provider.
 
+## Providers without platform credentials
+
+Customers can use every provider the plan allows (`allowedProviders`) with their own account. The platform needs no credentials for it: server types, regions, OS images, availability and prices are read with the credentials of the chosen account. To offer your own infrastructure on fewer providers than customer accounts, allow all providers on the plan and configure platform credentials only for yours.
+
+The public price calculator knows no account. It offers providers without platform credentials for own accounts when the price does not depend on the server: `customerCloudPricingMode: custom`, or a plan with a fixed price (no daily recalculation and no server type selection). For plans that charge the server type price, choose `custom` prices to offer every provider there too.
+
 ## Pricing
 
 Services in a customer cloud account bill with the **customer cloud price set**, frozen on the subscription (`priceVariant: customer_cloud`):

@@ -50,7 +50,8 @@ Die Add-on-Konfiguration entspricht den [Umgebungsvariablen von script](./script
 Jedes Feld kann Folgendes festlegen:
 
 - `key` / `label` / optional `description`
-- `showInOrderForm`: für Kunden im Schritt „Konfiguration“ von **Tarif bestellen** sichtbar (die Auswahl erfolgt in Schritt 1)
+- `showInOrderForm`: für Kunden im Schritt „Konfiguration“ von **Tarif bestellen** sichtbar (die Auswahl erfolgt in Schritt 1). Kunden können nur angezeigte Felder setzen; andere Schlüssel lehnt die API ab
+- `options` (nur eingebaute Module): feste Auswahl, als Auswahlliste angezeigt; andere Werte werden abgelehnt
 - `useRandomDefault` (+ Länge ≥ 21, optional Sonderzeichen): Der Server erzeugt einen Wert, wenn das Feld nach dem Zusammenführen noch leer ist
 - `hasDefault`: berechnet aus statischem Standardwert oder Zufalls-Flag (Werte werden Kunden nie offengelegt)
 

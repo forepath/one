@@ -15,7 +15,7 @@ const { app, warmStaticCache } = createDocsServer(['agenstra.com'], bootstrap, s
 });
 
 if (isMainModule(import.meta.url)) {
-  const port = parseInt(process.env['PORT'] || '4400', 10);
+  const port = parseInt(process.env['PORT'] || '4500', 10);
 
   warmStaticCache()
     .then(() => {

@@ -12,6 +12,7 @@ import {
   FpcDropdownComponent,
   FpcDropdownItemComponent,
   FpcLanguageSwitcherComponent,
+  FpcMadeInBadgeComponent,
   type FpcLocaleOption,
 } from '@forepath/shared/frontend/ui-components';
 import {
@@ -59,6 +60,7 @@ function isComparisonDropdownRoutePath(path: string): boolean {
     FpcDropdownComponent,
     FpcDropdownItemComponent,
     FpcLanguageSwitcherComponent,
+    FpcMadeInBadgeComponent,
     LandingThemeToggleComponent,
     LandingCurrencyToggleComponent,
     SharedHeroMascotComponent,

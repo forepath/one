@@ -80,6 +80,15 @@
     ]
   },
   {
+    "sourceTag": "domain:spirde",
+    "onlyDependOnLibsWithTags": [
+      "domain:spirde",
+      "domain:decabill",
+      "domain:identity",
+      "domain:shared"
+    ]
+  },
+  {
     "sourceTag": "domain:decabill",
     "onlyDependOnLibsWithTags": [
       "domain:decabill",

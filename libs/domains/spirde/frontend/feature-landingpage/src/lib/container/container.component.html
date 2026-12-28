@@ -1,0 +1,277 @@
+<header
+  class="header sticky-top bg-body grid-section--deep landing-ink grid-section grid-section--navigation"
+  [class.shadow]="isScrolled()"
+>
+  <nav class="navbar navbar-expand-lg p-0">
+    <div
+      class="container grid-section__container grid-section__container--shadow d-flex align-items-center justify-content-between gap-2 navbar-content"
+    >
+      <div class="d-flex align-items-center">
+        <a routerLink="/" class="brand-icon-container fs-3 bg-primary p-3">
+          <img src="assets/images/icon_light.svg" alt="Spirde" class="brand-icon" />
+        </a>
+        <fpc-made-in-badge class="ms-3" />
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end">
+        <button
+          class="navbar-toggler d-lg-none d-block"
+          type="button"
+          (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-controls="navbarNav"
+          aria-label="Toggle navigation"
+          i18n-aria-label="@@featureSpirde-nav-toggle"
+        >
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="collapse navbar-collapse mobile-navbar" [class.mobile-open]="mobileMenuOpen()" id="navbarNav">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item portal-nav-dropdown">
+              <fpc-dropdown class="w-100" alignment="end" [(open)]="cloudNavOpen">
+                <a
+                  fpcDropdownTrigger
+                  class="nav-link dropdown-toggle landing-ink portal-nav-dropdown-toggle"
+                  [class.active]="cloudActive()"
+                  href="#"
+                  id="cloudNavDropdown"
+                  role="button"
+                  [attr.aria-expanded]="cloudNavOpen()"
+                  (click)="$event.preventDefault()"
+                >
+                  <span i18n="@@featureSpirde-nav-cloud-menu">Cloud</span>
+                  <i class="bi bi-chevron-down portal-nav-dropdown-chevron" aria-hidden="true"></i>
+                </a>
+                @for (item of cloudNavItems; track item.routerLink) {
+                  <fpc-dropdown-item
+                    [routerLink]="item.routerLink"
+                    itemClass="portal-nav-dropdown-item"
+                    (selected)="closeMobileMenu()"
+                    >{{ item.label }}</fpc-dropdown-item
+                  >
+                }
+              </fpc-dropdown>
+            </li>
+            <li class="nav-item">
+              <a
+                routerLink="/how-it-works"
+                class="nav-link landing-ink"
+                routerLinkActive="active"
+                (click)="closeMobileMenu()"
+                i18n="@@featureSpirde-nav-how"
+                >How it works</a
+              >
+            </li>
+            <li class="nav-item">
+              <a
+                routerLink="/pricing"
+                class="nav-link landing-ink"
+                routerLinkActive="active"
+                (click)="closeMobileMenu()"
+                i18n="@@featureSpirde-nav-pricing"
+                >Pricing</a
+              >
+            </li>
+            <li class="nav-item portal-nav-dropdown portal-nav-dropdown--wide">
+              <fpc-dropdown class="w-100" alignment="end" [(open)]="compareNavOpen">
+                <a
+                  fpcDropdownTrigger
+                  class="nav-link dropdown-toggle landing-ink portal-nav-dropdown-toggle"
+                  [class.active]="compareActive()"
+                  href="#"
+                  id="compareNavDropdown"
+                  role="button"
+                  [attr.aria-expanded]="compareNavOpen()"
+                  (click)="$event.preventDefault()"
+                >
+                  <span i18n="@@featureSpirde-nav-compare">Compare</span>
+                  <i class="bi bi-chevron-down portal-nav-dropdown-chevron" aria-hidden="true"></i>
+                </a>
+                @for (item of compareNavItems; track item.routerLink) {
+                  <fpc-dropdown-item
+                    [routerLink]="item.routerLink"
+                    itemClass="portal-nav-dropdown-item"
+                    (selected)="closeMobileMenu()"
+                    >{{ item.label }}</fpc-dropdown-item
+                  >
+                }
+              </fpc-dropdown>
+            </li>
+            <li class="nav-item">
+              <a
+                routerLink="/resellers"
+                class="nav-link landing-ink"
+                routerLinkActive="active"
+                (click)="closeMobileMenu()"
+                i18n="@@featureSpirde-nav-resellers"
+                >Resellers</a
+              >
+            </li>
+            <li class="nav-item ms-lg-2">
+              <shared-landing-theme-toggle />
+            </li>
+            <li class="nav-item ms-lg-3">
+              <fpc-button
+                routerLink="/cloud"
+                variant="primary"
+                (clicked)="closeMobileMenu()"
+                i18n="@@featureSpirde-nav-configure"
+                >Configure server</fpc-button
+              >
+            </li>
+            <li class="nav-item ms-lg-2">
+              <fpc-button
+                routerLink="/contact"
+                variant="outline-primary"
+                (clicked)="closeMobileMenu()"
+                i18n="@@featureSpirde-nav-contact"
+                >Talk to us</fpc-button
+              >
+            </li>
+          </ul>
+          @if (mobileMenuOpen()) {
+            <div class="mobile-navbar-overlay" (click)="closeMobileMenu()"></div>
+          }
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<router-outlet></router-outlet>
+<footer class="footer bg-body grid-section--deep landing-ink position-relative grid-section grid-section--footer pt-10">
+  <div class="container grid-section__container grid-section__container--footer-top">
+    <div class="row text-center text-md-start">
+      <div class="col-md-4 mb-3 mb-md-0">
+        <img src="assets/images/icon_colorful.svg" alt="Spirde" class="brand-icon mx-auto mx-md-0" />
+        <h5 class="fw-bold my-3">Spirde</h5>
+        <p class="fs-6 mb-5" i18n="@@featureSpirde-footer-tagline">
+          Get more out of your hosting. In our cloud or in your own.
+        </p>
+        <fpc-language-switcher
+          class="portal-nav-dropdown mt-4"
+          appearance="footer"
+          [locales]="footerLocales()"
+          [locale]="localeService.getCurrentLocale()"
+          ariaLabel="Language"
+          i18n-ariaLabel="@@featureSpirde-footer-language"
+        />
+        <shared-landing-currency-toggle class="mt-4 ms-2" />
+      </div>
+      <div class="col-md-3 offset-md-2 mb-4 mb-md-0">
+        <h6 class="fw-bold mb-3" i18n="@@featureSpirde-nav-cloud-menu">Cloud</h6>
+        <ul class="list-unstyled mb-0">
+          @for (item of footerCloudItems; track item.routerLink) {
+            <li class="mb-2">
+              <a [routerLink]="item.routerLink" class="text-decoration-none footer-link small">{{ item.label }}</a>
+            </li>
+          }
+        </ul>
+        <h6 class="fw-bold mb-3 mt-4" i18n="@@featureSpirde-nav-compare">Compare</h6>
+        <ul class="list-unstyled mb-0">
+          @for (item of compareNavItems; track item.routerLink) {
+            <li class="mb-2">
+              <a [routerLink]="item.routerLink" class="text-decoration-none footer-link small">{{ item.label }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6 class="fw-bold mb-3" i18n="@@featureSpirde-footer-company">Company</h6>
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2">
+            <a
+              routerLink="/resellers"
+              class="text-decoration-none footer-link small"
+              i18n="@@featureSpirde-nav-resellers"
+              >Resellers</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              [href]="portalUrl"
+              class="text-decoration-none footer-link small"
+              i18n="@@sharedFeatureLandingpagePortal-footerLink"
+              >Portal</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              routerLink="/contact"
+              class="text-decoration-none footer-link small"
+              i18n="@@sharedFeatureLandingpageContact-footerLink"
+              >Contact</a
+            >
+          </li>
+        </ul>
+        <h6 class="fw-bold mb-3 mt-4" i18n="@@featureSpirde-footer-legal">Legal</h6>
+        <ul class="list-unstyled mb-0">
+          <li class="mb-2">
+            <a
+              routerLink="/legal/disclosure"
+              class="text-decoration-none footer-link small"
+              i18n="@@featureSpirde-footer-disclosure"
+              >Legal Disclosure</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              routerLink="/legal/terms"
+              class="text-decoration-none footer-link small"
+              i18n="@@featureSpirde-footer-terms"
+              >Terms of Service</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              routerLink="/legal/privacy"
+              class="text-decoration-none footer-link small"
+              i18n="@@featureSpirde-footer-privacy"
+              >Privacy Policy</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              [href]="'https://forepath.io/legal/vulnerability-disclosure' | localizedSiteUrl"
+              class="text-decoration-none footer-link small"
+              target="_blank"
+              rel="noopener noreferrer"
+              i18n="@@featureSpirde-footer-vulnerability"
+              >Vulnerability Disclosure</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              [href]="'https://forepath.io/legal/content-report' | localizedSiteUrl"
+              class="text-decoration-none footer-link small"
+              target="_blank"
+              rel="noopener noreferrer"
+              i18n="@@featureSpirde-footer-content-report"
+              >Content Report</a
+            >
+          </li>
+          <li class="mb-2">
+            <a
+              [href]="withdrawalUrl"
+              class="text-decoration-none footer-link small"
+              i18n="@@featureSpirde-footer-withdrawal"
+              >Right of Withdrawal</a
+            >
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="landing-ink py-5">
+    <div class="container grid-section__container grid-section__container--footer-bottom position-relative">
+      <!-- The brand character peeking up from the footer's bottom edge, centred under the copyright line. -->
+      <shared-hero-mascot brand="spirde" pose="peek" class="footer-mascot" />
+      <div class="row">
+        <div class="col-md-12 text-center footer-copyright">
+          <p class="mb-0 small">
+            &copy; {{ currentYear }} IPvX UG (haftungsbeschränkt).
+            <span i18n="@@featureSpirde-footer-rights">All rights reserved.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

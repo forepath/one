@@ -1,0 +1,22 @@
+<ol class="spirde-steps list-unstyled mb-0" [style.--steps]="steps().length">
+  @for (step of steps(); track step.title) {
+    <li class="spirde-steps__step">
+      <span class="spirde-steps__mark">
+        <i class="bi" [class]="'bi-' + step.icon" aria-hidden="true"></i>
+        <span class="spirde-steps__number" aria-hidden="true">{{ $index + 1 }}</span>
+      </span>
+      <div class="spirde-steps__copy">
+        <h3 class="h5 fw-semibold">{{ step.title }}</h3>
+        <p class="text-muted mb-0">{{ step.text }}</p>
+        @if (step.link; as link) {
+          <a
+            class="small fw-semibold text-decoration-none mt-3"
+            [routerLink]="link.routerLink"
+            [queryParams]="link.queryParams"
+            >{{ link.label }}</a
+          >
+        }
+      </div>
+    </li>
+  }
+</ol>
