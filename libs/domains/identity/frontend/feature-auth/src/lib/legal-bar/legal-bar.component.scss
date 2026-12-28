@@ -1,0 +1,27 @@
+// Tinted like the subheaders (`fpc-lane-header`), as high as the sidebar's collapse row (`fpc-sidebar`).
+:host {
+  --fpc-scroll-chevrons-bg: var(--bs-tertiary-bg);
+
+  display: block;
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--fpc-sidebar-toggle-height, 2.5rem);
+  box-sizing: border-box;
+  background-color: var(--bs-tertiary-bg);
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// The same side padding as the subheaders above it.
+.identity-legal-bar__row {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: 1rem;
+}
+
+// At the end while there is room; an auto margin (unlike `justify-content: flex-end`) keeps the first links reachable
+// once the row scrolls.
+identity-auth-legal-links {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}

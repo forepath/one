@@ -6,6 +6,11 @@
   margin-top: 1rem;
 }
 
+:host(.identity-auth-legal-links-host--single-line) {
+  width: auto;
+  margin-top: 0;
+}
+
 // Styled like the landing footers' links (.footer-link): the emphasis ink at 85%, the brand colour
 // on hover, never underlined; small like Bootstrap's small (0.875em of the page text, as the card's
 // own links).
@@ -26,6 +31,11 @@
       color: var(--bs-primary);
     }
   }
+}
+
+.identity-auth-legal-links--single-line {
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

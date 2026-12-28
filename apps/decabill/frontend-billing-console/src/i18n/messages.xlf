@@ -98,9 +98,12 @@
       <trans-unit id="fpcDataTable-nextColumns" datatype="html">
         <source>Next columns</source>
         </trans-unit>
-      <trans-unit id="fpcTabGroup-more" datatype="html">
-        <source>More</source>
-        </trans-unit>
+      <trans-unit id="fpcScrollChevrons-previous" datatype="html">
+        <source>Scroll left</source>
+      </trans-unit>
+      <trans-unit id="fpcScrollChevrons-next" datatype="html">
+        <source>Scroll right</source>
+      </trans-unit>
       <trans-unit id="fpcStepStrip-previous" datatype="html">
         <source>Earlier steps</source>
         </trans-unit>
@@ -10201,6 +10204,9 @@
       <trans-unit id="identityAuthLegalLinks-privacy" datatype="html">
         <source>Privacy Policy</source>
         </trans-unit>
+      <trans-unit id="identityAuthLegalLinks-status" datatype="html">
+        <source>Status</source>
+      </trans-unit>
       <trans-unit id="featureAuthorizedApps-scopes" datatype="html">
         <source>scopes</source>
         </trans-unit>

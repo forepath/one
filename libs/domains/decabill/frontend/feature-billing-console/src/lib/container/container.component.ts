@@ -24,6 +24,7 @@ import { ENVIRONMENT, LocaleService } from '@forepath/decabill/frontend/util-con
 import {
   AuthenticationFacade,
   IDENTITY_AUTH_ENVIRONMENT,
+  IdentityLegalBarComponent,
   IdentityLogoutConfirmModalComponent,
   usesStaticCredential,
 } from '@forepath/identity/frontend';
@@ -80,6 +81,7 @@ import { contributorNavLinkActive } from './nav-link-active';
   imports: [
     CommonModule,
     RouterModule,
+    IdentityLegalBarComponent,
     IdentityLogoutConfirmModalComponent,
     FpcBadgeComponent,
     FpcButtonComponent,

@@ -1,0 +1,50 @@
+// Same chevrons as at the ends of the data tables' head (`fpc-data-table__overflow`). Positioned in the frame around the
+// row; the width matches `FPC_SCROLL_CHEVRON_PX`.
+:host {
+  display: contents;
+}
+
+.fpc-scroll-chevrons__button {
+  position: absolute;
+  // Above the bottom edge line of the row (tab bars).
+  inset-block: 0 var(--bs-border-width);
+  z-index: var(--fpc-z-raised, 1);
+  display: flex;
+  align-items: center;
+  width: 32px;
+  padding: 0 0.375rem;
+  border: 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s;
+
+  &:hover {
+    color: var(--bs-emphasis-color);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.fpc-scroll-chevrons__button--start {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(to right, var(--fpc-scroll-chevrons-bg, var(--bs-body-bg)) 40%, transparent);
+}
+
+.fpc-scroll-chevrons__button--end {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(to left, var(--fpc-scroll-chevrons-bg, var(--bs-body-bg)) 40%, transparent);
+}
+
+.fpc-scroll-chevrons__button--shown {
+  opacity: 1;
+  visibility: visible;
+}

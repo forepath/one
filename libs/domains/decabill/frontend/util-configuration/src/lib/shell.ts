@@ -24,6 +24,7 @@ export function createDecabillShell(options: {
         privacyPolicy: 'https://decabill.com/legal/privacy',
         terms: 'https://decabill.com/legal/terms',
         legalDisclosure: 'https://decabill.com/legal/disclosure',
+        status: 'https://status.forepath.io',
       },
     },
     socialPreview: {

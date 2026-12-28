@@ -296,3 +296,16 @@ div.modal-body > :first-child > fpc-alert.fpc-alert--flush:first-child,
 div.modal-body > :first-child > :first-child > fpc-alert.fpc-alert--flush:first-child {
   --fpc-alert-strip-border-top: var(--bs-border-width);
 }
+
+// One-line row that scrolls sideways without a scrollbar; `fpc-scroll-chevrons` next to it shows where there is more.
+// The scroll padding keeps a focused item clear of the chevrons (`FPC_SCROLL_CHEVRON_PX`).
+.fpc-scroll-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: 32px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

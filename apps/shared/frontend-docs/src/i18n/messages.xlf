@@ -8,6 +8,21 @@
       <trans-unit id="featureDocsBreadcrumbs-ariaLabel" datatype="html">
         <source>Breadcrumb</source>
         </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-label" datatype="html">
+        <source>Legal and status</source>
+        </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-disclosure" datatype="html">
+        <source>Legal Disclosure</source>
+        </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-terms" datatype="html">
+        <source>Terms of Service</source>
+        </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-privacy" datatype="html">
+        <source>Privacy Policy</source>
+        </trans-unit>
+      <trans-unit id="featureDocsLegalLinks-status" datatype="html">
+        <source>Status</source>
+        </trans-unit>
       <trans-unit id="featureDocsLayout-documentation" datatype="html">
         <source>Documentation</source>
         </trans-unit>

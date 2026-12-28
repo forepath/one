@@ -22,6 +22,7 @@ export { IdentityAuthorizedAppsComponent } from './lib/authorized-apps/authorize
 export { IdentityAppAuthorizeComponent } from './lib/app-authorize/app-authorize.component';
 export { IdentityAuthMascotComponent } from './lib/auth-mascot/auth-mascot.component';
 export { IdentityAuthMarkStackComponent } from './lib/auth-mark-stack/auth-mark-stack.component';
+export { IdentityLegalBarComponent } from './lib/legal-bar/legal-bar.component';
 export { IdentityAuthLegalLinksComponent } from './lib/auth-legal-links/auth-legal-links.component';
 
 // Guards

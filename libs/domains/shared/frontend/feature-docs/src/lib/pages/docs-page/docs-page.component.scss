@@ -10,14 +10,23 @@
 }
 
 // The brand character at the end of the content, centred, peeking up from the scrollport's bottom edge;
-// on a short page `margin-top: auto` still puts it at the bottom of the content area. The padding above
-// it is part of the hover area that makes it pull itself up.
+// on a short page the legal links' `margin-top: auto` puts both at the bottom of the content area. No padding
+// above it: the room it needs to pull itself up already separates it from the links.
 .docs-page-end {
   display: flex;
   flex-shrink: 0;
   justify-content: center;
+}
+
+// As much visible space below the links (the mascot's headroom, which grows with it) as above them.
+.docs-page-legal-links {
   margin-top: auto;
-  padding-top: 1rem;
+
+  &:not(:last-child) {
+    @media (min-width: 768px) {
+      padding-bottom: 0;
+    }
+  }
 }
 
 .docs-page-end__mascot {

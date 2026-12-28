@@ -382,6 +382,8 @@ The Angular apps **agenstra-frontend-agent-console**, **agenstra-frontend-landin
   - Example: `CONFIG=https://config.example.com/agenstra/billing.json` (billing console) or `…/agenstra/landingpage.json` (landing). Agent-console overlays are per-deployment (nested `console` section; no shared file under `configs/`).
   - For users auth, include `authentication: { type: "users", disableSignup: true }` to hide the signup link and disable registration when backend has DISABLE_SIGNUP=true
 
+The links to the legal disclosure, terms of service, privacy policy and status page (sign-in pages, bottom of the console pages, end of the docs pages) come from `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installations with their own legal pages set their URLs there; an empty string hides a link. The status link also appears in the landing page footer.
+
 #### Runtime config proxy hardening (`/config`)
 
 When `CONFIG` is set, the frontend server fetches and validates the remote JSON with additional controls (SSRF/DNS rebinding defense, size limits, caching policy). Hostname allowlist parsing and private/loopback detection (including **IPv6** and **IPv4-mapped IPv6** addresses) are implemented in **`@forepath/shared/shared/util-network-address`**, shared with backend **client workspace endpoint** validation (`CLIENT_ENDPOINT_*`).

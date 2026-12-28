@@ -1052,6 +1052,9 @@
       <trans-unit id="sharedFeatureLandingpageContact-footerLink" datatype="html">
         <source>Contact</source>
         </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageStatus-footerLink" datatype="html">
+        <source>Status</source>
+      </trans-unit>
       <trans-unit id="featurePortal-footerLegal" datatype="html">
         <source>Legal</source>
         </trans-unit>

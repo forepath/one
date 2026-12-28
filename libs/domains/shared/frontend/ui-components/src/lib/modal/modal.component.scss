@@ -136,6 +136,12 @@ $modal-close-size: var(--fpc-control-height-sm, 1.875rem);
   }
 }
 
+// An empty state right in the body takes its natural height (both body kinds): with its zero flex basis it would count for
+// nothing in the dialog's content height, leaving the icon and the actions cut off.
+.modal-dialog-scrollable .modal-body ::ng-deep > fpc-empty-state {
+  flex: 1 0 auto;
+}
+
 // `bodyScroll` false: the content scrolls its own regions inside the body's bounded height, so the body never does.
 .fpc-modal__dialog--capped > .modal-content > .modal-body.fpc-modal__body--fixed,
 .modal-dialog-scrollable .modal-body.fpc-modal__body--fixed {

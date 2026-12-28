@@ -1,0 +1,33 @@
+// Same look as the legal links under the consoles' sign-in cards (`identity-auth-legal-links`): one quiet, centred
+// row that wraps on narrow screens.
+:host {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 1rem;
+}
+
+.docs-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.875em;
+
+  a {
+    color: rgba(var(--bs-emphasis-color-rgb), 0.85);
+    text-decoration: none;
+    transition: color 0.15s ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--bs-primary);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-legal-links a {
+    transition: none;
+  }
+}

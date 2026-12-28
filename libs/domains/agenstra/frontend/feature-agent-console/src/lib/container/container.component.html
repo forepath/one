@@ -328,6 +328,10 @@
   }
   <fpc-section-container>
     <router-outlet></router-outlet>
+    @if (isMainMask() && !isToolWindowRoute()) {
+      <!-- The auth pages bring their own legal links. -->
+      <identity-legal-bar />
+    }
   </fpc-section-container>
   @if (actionCenterAvailable() && actionCenterOpen() && !isToolWindowRoute()) {
     <!-- Overlays the content: never wider than the content area (the rail stays visible). -->

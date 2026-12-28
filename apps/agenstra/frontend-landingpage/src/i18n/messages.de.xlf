@@ -3418,6 +3418,10 @@
         <source>Contact</source>
         <target> Kontakt </target>
       </trans-unit>
+      <trans-unit id="sharedFeatureLandingpageStatus-footerLink" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
         <source>Currency</source>
         <target>Währung</target>

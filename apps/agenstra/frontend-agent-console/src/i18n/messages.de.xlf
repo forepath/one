@@ -8258,9 +8258,13 @@
         <source>Subagent only</source>
         <target>Nur Subagent</target>
       </trans-unit>
-      <trans-unit id="fpcTabGroup-more" datatype="html">
-        <source>More</source>
-        <target>Mehr</target>
+      <trans-unit id="fpcScrollChevrons-previous" datatype="html">
+        <source>Scroll left</source>
+        <target>Nach links scrollen</target>
+      </trans-unit>
+      <trans-unit id="fpcScrollChevrons-next" datatype="html">
+        <source>Scroll right</source>
+        <target>Nach rechts scrollen</target>
       </trans-unit>
       <trans-unit id="featureReferenceCombobox-empty" datatype="html">
         <source>Nothing found.</source>
@@ -11817,6 +11821,10 @@
       <trans-unit id="identityAuthLegalLinks-privacy" datatype="html">
         <source>Privacy Policy</source>
         <target>Datenschutzerklärung</target>
+      </trans-unit>
+      <trans-unit id="identityAuthLegalLinks-status" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
       </trans-unit>
       <trans-unit id="featureContainer-systemSettingsTitle" datatype="html">
         <source>Settings</source>

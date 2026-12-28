@@ -20,6 +20,7 @@ export function createForepathShell(options: { production: boolean; socialPrevie
         privacyPolicy: 'https://forepath.io/legal/privacy',
         terms: 'https://forepath.io/legal/terms',
         legalDisclosure: 'https://forepath.io/legal/disclosure',
+        status: 'https://status.forepath.io',
       },
     },
     socialPreview: {

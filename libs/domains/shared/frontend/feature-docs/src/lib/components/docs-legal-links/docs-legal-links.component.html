@@ -1,0 +1,20 @@
+<nav class="docs-legal-links" i18n-aria-label="@@featureDocsLegalLinks-label" aria-label="Legal and status">
+  @if (urls.legalDisclosure; as url) {
+    <a [href]="url | localizedSiteUrl" target="_blank" rel="noopener" i18n="@@featureDocsLegalLinks-disclosure"
+      >Legal Disclosure</a
+    >
+  }
+  @if (urls.terms; as url) {
+    <a [href]="url | localizedSiteUrl" target="_blank" rel="noopener" i18n="@@featureDocsLegalLinks-terms"
+      >Terms of Service</a
+    >
+  }
+  @if (urls.privacyPolicy; as url) {
+    <a [href]="url | localizedSiteUrl" target="_blank" rel="noopener" i18n="@@featureDocsLegalLinks-privacy"
+      >Privacy Policy</a
+    >
+  }
+  @if (urls.status; as url) {
+    <a [href]="url" target="_blank" rel="noopener" i18n="@@featureDocsLegalLinks-status">Status</a>
+  }
+</nav>

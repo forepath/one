@@ -24,6 +24,18 @@
   align-items: stretch;
 }
 
+// Around the bar: holds the overflow chevrons of a horizontal bar, no box of its own beside a vertical one.
+.fpc-tab-group__frame {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  isolation: isolate;
+}
+
+:host(.fpc-tab-group--vertical) > .fpc-tab-group__frame {
+  display: contents;
+}
+
 .fpc-tab-group__bar {
   flex: 0 0 auto;
   border-radius: 0;
@@ -32,7 +44,7 @@
   isolation: isolate;
 }
 
-:host(.fpc-tab-group--vertical) > .fpc-tab-group__bar {
+:host(.fpc-tab-group--vertical) > .fpc-tab-group__frame > .fpc-tab-group__bar {
   display: flex;
   flex-direction: column;
   flex: 0 0 14rem;
@@ -49,7 +61,7 @@
   min-height: 0;
 }
 
-:host(.fpc-tab-group--vertical.fpc-tab-group--stretch) > .fpc-tab-group__bar {
+:host(.fpc-tab-group--vertical.fpc-tab-group--stretch) > .fpc-tab-group__frame > .fpc-tab-group__bar {
   flex: 1 1 auto;
   width: 100%;
   max-width: none;
@@ -58,7 +70,7 @@
 
 // Phones: a fixed 14rem rail leaves almost no room for the panel; cap it at 40% of the group.
 @media (max-width: 575.98px) {
-  :host(.fpc-tab-group--vertical) > .fpc-tab-group__bar {
+  :host(.fpc-tab-group--vertical) > .fpc-tab-group__frame > .fpc-tab-group__bar {
     flex-basis: min(14rem, 40%);
     width: min(14rem, 40%);
     max-width: min(14rem, 40%);
@@ -90,50 +102,18 @@
 }
 
 // Horizontal bars: equal columns while every label fits; a tab never shrinks below its label (an object page with ten
-// tabs showed "Sum…", "Cont…", "Mem…"). The tabs that don't fit move into the trailing "More ▾" item (LW-11, measured in
-// the component), so the bar never scrolls sideways. `contain: inline-size`: the bar takes its container's width and
-// never widens it (the measuring pass lays every tab out at its natural width inside the clipped bar).
+// tabs showed "Sum…", "Cont…", "Mem…"), the bar scrolls sideways instead (`.fpc-scroll-row`). `contain: inline-size`:
+// the bar takes its container's width and never widens it.
 :host(.fpc-tab-group--horizontal) {
   min-width: 0;
 }
 
-:host(.fpc-tab-group--horizontal) > .fpc-tab-group__bar {
-  overflow: hidden;
+:host(.fpc-tab-group--horizontal) > .fpc-tab-group__frame > .fpc-tab-group__bar {
   contain: inline-size;
 }
 
-:host(.fpc-tab-group--horizontal) > .fpc-tab-group__bar .fpc-tab-group__item {
+:host(.fpc-tab-group--horizontal) > .fpc-tab-group__frame > .fpc-tab-group__bar .fpc-tab-group__item {
   min-width: max-content;
-}
-
-:host(.fpc-tab-group--horizontal) > .fpc-tab-group__bar .fpc-tab-group__item--overflow,
-:host(.fpc-tab-group--horizontal)
-  > .fpc-tab-group__bar:not(.fpc-tab-group__bar--overflowing)
-  .fpc-tab-group__item--more {
-  display: none;
-}
-
-// Measuring pass (synchronous, never painted): every item, the More item included, at its content width.
-:host(.fpc-tab-group--horizontal) > .fpc-tab-group__bar--measuring .fpc-tab-group__item {
-  display: flex;
-  flex: 0 0 auto;
-}
-
-// "More ▾": a tab item at its content width (same height, right / bottom borders); the dropdown fills it.
-:host(.fpc-tab-group--horizontal) > .fpc-tab-group__bar .fpc-tab-group__item--more {
-  flex: 0 0 auto;
-
-  ::ng-deep > fpc-dropdown,
-  ::ng-deep > fpc-dropdown > .fpc-dropdown__trigger {
-    display: flex;
-    align-items: stretch;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-}
-
-.fpc-tab-group__more-caret {
-  font-size: 0.75em;
 }
 
 // Full-bleed segmented control: equal-width options. Drop top/left so edges do not double against
@@ -211,13 +191,11 @@
 // for the label, icon, count badge and pattern lines. Fill: `--fpc-primary-fill`, the primary shifted just enough for
 // that ink to reach 4.5 : 1 (brands/_chrome.scss; unchanged for Agenstra, a touch deeper for Decabill /
 // ForePath green / orange).
-:host(.fpc-tab-group--horizontal) > .fpc-tab-group__bar {
+:host(.fpc-tab-group--horizontal) > .fpc-tab-group__frame > .fpc-tab-group__bar {
   // A plain selector list (not `:is()` around a `:has()`): Angular's style encapsulation rewrites it reliably.
   .fpc-tab-group__item--active,
   .fpc-tab-group__item:has(> .btn-options:focus-visible),
-  .fpc-tab-group__item:has(> .btn-options:active),
-  .fpc-tab-group__item--more:has(.btn-options:focus-visible),
-  .fpc-tab-group__item--more:has(.btn-options:active) {
+  .fpc-tab-group__item:has(> .btn-options:active) {
     background-color: var(--fpc-primary-fill, var(--bs-primary));
     // Own edges see-through (not the translucent divider colour, which rendered as a dark line over primary): fill, shade
     // and pattern run through the border area, so the bottom edge continues the pattern instead of a flat strip.
@@ -228,9 +206,7 @@
     // Keyboard focus and the pressed state (mouse down, where Bootstrap paints a translucent primary on the button
     // itself): the item's fill / shade / pattern show through instead.
     > .btn-options:focus-visible,
-    > .btn-options:active,
-    .fpc-tab-group__more:focus-visible,
-    .fpc-tab-group__more:active {
+    > .btn-options:active {
       color: var(--fpc-primary-contrast, #fff);
       // Bootstrap paints the hover background on focus; the item's fill / shade / pattern show through instead.
       background-color: transparent;
@@ -294,14 +270,14 @@
 
 // Vertical rail scrolls on its own: keep the current group's title visible; the next title slides
 // over it.
-:host(.fpc-tab-group--vertical) > .fpc-tab-group__bar .fpc-tab-group__section-title {
+:host(.fpc-tab-group--vertical) > .fpc-tab-group__frame > .fpc-tab-group__bar .fpc-tab-group__section-title {
   position: sticky;
   top: 0;
   z-index: var(--fpc-z-raised, 1);
   flex: 0 0 auto;
 }
 
-:host(.fpc-tab-group--vertical) > .btn-group-options {
+:host(.fpc-tab-group--vertical) > .fpc-tab-group__frame > .btn-group-options {
   .fpc-tab-group__item {
     flex: 0 0 auto;
     width: 100%;
@@ -364,8 +340,6 @@
 // Only read by the horizontal active rule above.
 :host-context(html[data-bs-theme='dark']) .fpc-tab-group__item--active,
 :host-context(html[data-bs-theme='dark']) .fpc-tab-group__item:has(> .btn-options:focus-visible),
-:host-context(html[data-bs-theme='dark']) .fpc-tab-group__item:has(> .btn-options:active),
-:host-context(html[data-bs-theme='dark']) .fpc-tab-group__item--more:has(.btn-options:focus-visible),
-:host-context(html[data-bs-theme='dark']) .fpc-tab-group__item--more:has(.btn-options:active) {
+:host-context(html[data-bs-theme='dark']) .fpc-tab-group__item:has(> .btn-options:active) {
   --fpc-tab-active-shade: color-mix(in srgb, var(--bs-black) 28%, transparent);
 }

@@ -38,10 +38,6 @@
         "assets": [
           {
             "glob": "**/*",
-            "input": "apps/shared/frontend-docs/public"
-          },
-          {
-            "glob": "**/*",
             "input": "apps/decabill/frontend-docs/public"
           },
           {

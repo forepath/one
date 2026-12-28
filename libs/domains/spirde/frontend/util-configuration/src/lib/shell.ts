@@ -20,6 +20,7 @@ export function createSpirdeShell(options: { production: boolean; socialPreviewI
         privacyPolicy: 'https://spirde.com/legal/privacy',
         terms: 'https://spirde.com/legal/terms',
         legalDisclosure: 'https://spirde.com/legal/disclosure',
+        status: 'https://status.forepath.io',
       },
     },
     socialPreview: {

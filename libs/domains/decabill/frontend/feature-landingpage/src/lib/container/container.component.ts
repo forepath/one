@@ -84,6 +84,8 @@ export class PortalContainerComponent {
     ? `${this.environment.landing.urls.portal}/${this.locale}/withdrawal`
     : `${this.environment.landing.urls.portal}/withdrawal`;
 
+  readonly statusUrl = this.environment.cookieConsent.urls.status;
+
   readonly comparisonNavItems = PORTAL_COMPARISON_NAV_ITEMS;
 
   /** Footer locale links; recomputed per navigation so the switch keeps the current route. */

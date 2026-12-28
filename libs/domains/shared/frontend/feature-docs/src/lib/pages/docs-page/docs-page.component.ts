@@ -36,7 +36,12 @@ import {
 } from '@forepath/shared/frontend/util-meta';
 import { catchError, EMPTY, filter, map, Observable, of, startWith, switchMap } from 'rxjs';
 
-import { DocsBreadcrumbsComponent, DocsContentComponent, DocsTableOfContentsComponent } from '../../components';
+import {
+  DocsBreadcrumbsComponent,
+  DocsContentComponent,
+  DocsLegalLinksComponent,
+  DocsTableOfContentsComponent,
+} from '../../components';
 import { DocsContentService, DocsLocaleService, DocsNavigationService } from '../../services';
 import { normalizeDocsRoutePath } from '../../utils/docs-route-path';
 import { getDocsMetaDescriptionFallback, getDocsMetaKeywords } from '../../utils/docs-seo-metadata';
@@ -59,6 +64,7 @@ const DOCS_MASCOT_BRANDS: Record<string, SharedHeroMascotBrand> = {
     RouterModule,
     DocsBreadcrumbsComponent,
     DocsContentComponent,
+    DocsLegalLinksComponent,
     DocsTableOfContentsComponent,
     FpcSpinnerComponent,
     FpcAlertComponent,

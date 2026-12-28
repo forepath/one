@@ -103,6 +103,8 @@ export class ForepathContainerComponent {
     ? `${this.environment.landing.urls.portal}/${this.locale}/withdrawal`
     : `${this.environment.landing.urls.portal}/withdrawal`;
 
+  readonly statusUrl = this.environment.cookieConsent.urls.status;
+
   /** Footer locale links; recomputed per navigation so the switch keeps the current route. */
   readonly footerLocales = computed<readonly FpcLocaleOption[]>(() => {
     this.navUrl();

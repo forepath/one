@@ -1,0 +1,26 @@
+<button
+  type="button"
+  class="fpc-scroll-chevrons__button fpc-scroll-chevrons__button--start"
+  [class.fpc-scroll-chevrons__button--shown]="moreStart()"
+  tabindex="-1"
+  aria-hidden="true"
+  [title]="labels.previous"
+  (mousedown)="$event.preventDefault()"
+  (click)="page(-1)"
+  data-testid="fpc-scroll-previous"
+>
+  <i class="bi bi-chevron-left" aria-hidden="true"></i>
+</button>
+<button
+  type="button"
+  class="fpc-scroll-chevrons__button fpc-scroll-chevrons__button--end"
+  [class.fpc-scroll-chevrons__button--shown]="moreEnd()"
+  tabindex="-1"
+  aria-hidden="true"
+  [title]="labels.next"
+  (mousedown)="$event.preventDefault()"
+  (click)="page(1)"
+  data-testid="fpc-scroll-next"
+>
+  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+</button>
