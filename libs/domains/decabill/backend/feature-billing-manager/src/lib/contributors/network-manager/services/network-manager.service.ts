@@ -84,6 +84,8 @@ import {
   buildRouteList,
   buildVlanList,
   collectStateEntries,
+  resolveRouteOwner,
+  routeDestination,
   withProviderPrivateIp,
   type ManagedEntryRow,
   type ManagedRuleRow,
@@ -671,13 +673,12 @@ export class NetworkManagerService {
         throw new BadRequestException('Unknown interface');
       }
 
-      const exists = state.routes.some((route) => {
-        const destination = route.destination.includes('/')
-          ? route.destination
-          : `${route.destination}/${route.family === 'ipv4' ? 32 : 128}`;
+      // Interfaces and routes of other modules (e.g. Interconnect) are managed there.
+      this.assertNotOwned(resolveRouteOwner(spec, state)?.module ?? null);
 
-        return destination === spec.destination && (route.metric ?? null) === spec.metric;
-      });
+      const exists = state.routes.some(
+        (route) => routeDestination(route) === spec.destination && (route.metric ?? null) === spec.metric,
+      );
 
       if (exists) {
         throw new ConflictException('A route to this destination exists already');

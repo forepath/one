@@ -257,7 +257,7 @@ export class InterconnectController {
     return await this.networks.rotatePsk(networkId, linkId, dto, customerOptions(req));
   }
 
-  /** Subnets announced by gateways. */
+  /** Subnets announced by gateways and external devices. */
   @RequireScopes('interconnect:read')
   @Get('networks/:networkId/subnets')
   async listSubnets(

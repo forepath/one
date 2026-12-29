@@ -497,6 +497,14 @@ describe('interconnect-scripts.utils', () => {
     });
   });
 
+  it('redistributes device addresses into OSPF but not to BGP neighbors', () => {
+    const config = renderFrrConfig({ ...frr, announced: [{ cidr: '10.200.3.4/32', metric: 100 }] });
+
+    expect(config).toContain('ip prefix-list DECABILL-IC-ANNOUNCE-1 seq 5 permit 10.200.3.4/32');
+    expect(config).toContain('redistribute kernel route-map DECABILL-IC-ANNOUNCE');
+    expect(config).not.toMatch(/DECABILL-IC-OUT seq \d+ permit 10\.200\.3\.4/);
+  });
+
   describe('change files', () => {
     it('writes conf, policy, FRR template and transit secrets', () => {
       const files = buildInterconnectChangeFiles(

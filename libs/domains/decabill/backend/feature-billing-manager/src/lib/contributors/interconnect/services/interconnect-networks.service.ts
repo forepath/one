@@ -101,7 +101,7 @@ import {
   deriveMemberIpv6Address,
   generateUlaPrefix,
 } from '../utils/interconnect-allocation.utils';
-import { computeExternalPeerConfig } from '../utils/interconnect-desired-state.utils';
+import { computeExternalPeerConfig, hostUnderlayPrefixes } from '../utils/interconnect-desired-state.utils';
 import {
   toChangeDto,
   toLinkDto,
@@ -281,6 +281,7 @@ export class InterconnectNetworksService {
     }
 
     warnings.push(...(await this.topology.stalePinWarnings(links, members)));
+    warnings.push(...(await this.subnetWarnings(members, subnets)));
 
     return {
       ...toNetworkDto(network, {
@@ -1037,8 +1038,10 @@ export class InterconnectNetworksService {
 
     await this.access.assertMemberHostWritable(member, options);
 
-    if (member.kind !== 'server' || member.role !== 'gateway') {
-      throw new BadRequestException('Only gateway servers announce subnets');
+    const external = member.kind === 'external';
+
+    if (!external && member.role !== 'gateway') {
+      throw new BadRequestException('Only gateway servers and external devices announce subnets');
     }
 
     if ((await this.subnetsRepository.countByMemberId(member.id)) >= interconnectMaxSubnetsPerMember()) {
@@ -1053,13 +1056,18 @@ export class InterconnectNetworksService {
     ).cidr;
     const source = dto.source ?? 'manual';
     const summary = member.itemId ? await this.summariesRepository.findByItemId(member.itemId) : null;
-    // Self-lockout guard: the gateway's own public underlay never becomes a mesh route of the other members.
-    const underlay = await this.gatewayUnderlay(member, summary);
+    // Self-lockout guard: the gateway's own public underlay never becomes a mesh route of the other members. A subnet
+    // behind a device is routed on every server, so it must not overlap a network of any of them.
+    const underlay = external
+      ? await this.serversUnderlay(network.id, member)
+      : await this.gatewayUnderlay(member, summary);
     const lockout = overlappingPrefix(cidr, underlay);
 
     if (lockout) {
       throw new ConflictException({
-        message: `The subnet overlaps the underlay of the gateway (${lockout})`,
+        message: external
+          ? `The subnet overlaps a network of a server in this network (${lockout})`
+          : `The subnet overlaps the underlay of the gateway (${lockout})`,
         code: INTERCONNECT_ADDRESS_CONFLICT_CODE,
       });
     }
@@ -1075,7 +1083,7 @@ export class InterconnectNetworksService {
     const announced = await this.subnetsRepository.findByNetworkId(network.id);
 
     if (announced.some((subnet) => subnet.memberId === member.id && subnet.cidr === cidr)) {
-      throw new ConflictException('The gateway announces this subnet already');
+      throw new ConflictException('The member announces this subnet already');
     }
 
     const subnet = await this.subnetsRepository.save(
@@ -1544,12 +1552,52 @@ export class InterconnectNetworksService {
     }
   }
 
+  /** Subnet problems the servers of the network reported at their last reconcile (once per subnet and problem). */
+  private async subnetWarnings(
+    members: readonly InterconnectMemberEntity[],
+    subnets: readonly { id: string }[],
+  ): Promise<InterconnectWarning[]> {
+    if (subnets.length === 0) return [];
+
+    const ids = new Set(subnets.map((subnet) => subnet.id));
+    const result = new Map<string, InterconnectWarning>();
+
+    for (const member of members) {
+      const summary = member.itemId ? await this.summariesRepository.findByItemId(member.itemId) : null;
+
+      for (const warning of summary?.hostWarnings ?? []) {
+        const subnetId = String(warning.params?.['subnetId'] ?? '');
+
+        if (ids.has(subnetId)) result.set(`${warning.code} ${subnetId}`, warning);
+      }
+    }
+
+    return [...result.values()];
+  }
+
   private async requireMember(networkId: string, memberId: string): Promise<InterconnectMemberEntity> {
     const member = await this.membersRepository.findByIdAndNetworkId(memberId, networkId);
 
     if (!member) throw new NotFoundException('Member not found');
 
     return member;
+  }
+
+  /** Networks the servers of a network must keep reaching outside the mesh, plus the endpoints of a device's links. */
+  private async serversUnderlay(networkId: string, device: InterconnectMemberEntity): Promise<string[]> {
+    const [members, links] = await Promise.all([
+      this.membersRepository.findByNetworkId(networkId),
+      this.linksRepository.findByMemberIds([device.id]),
+    ]);
+    const prefixes = links.flatMap((link) => [link.endpointA, link.endpointB]);
+
+    for (const server of members.filter((entry) => entry.kind === 'server')) {
+      const summary = server.itemId ? await this.summariesRepository.findByItemId(server.itemId) : null;
+
+      prefixes.push(...hostUnderlayPrefixes(summary), ...(await this.gatewayUnderlay(server, summary)));
+    }
+
+    return prefixes.filter((cidr): cidr is string => !!cidr && !!cidrRange(cidr));
   }
 
   /** Public addresses and primary interface networks of a gateway (summary, else the provider snapshot). */

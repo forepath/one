@@ -34,6 +34,23 @@ describe('interconnect warnings', () => {
     );
   });
 
+  it('localizes subnet problems', () => {
+    expect(
+      interconnectWarningText({
+        code: 'INTERCONNECT_SUBNET_UNREACHABLE',
+        params: { subnetId: 's', cidr: '10.201.0.0/24' },
+        message: 'raw',
+      }),
+    ).toContain('A server announces the subnet 10.201.0.0/24 but has no connection to it');
+    expect(
+      interconnectWarningText({
+        code: 'INTERCONNECT_SUBNET_REJECTED',
+        params: { subnetId: 's', cidr: '10.0.5.0/24', conflict: '10.0.0.0/16' },
+        message: 'raw',
+      }),
+    ).toBe('The announced subnet 10.0.5.0/24 overlaps 10.0.0.0/16 on a server and is not routed there.');
+  });
+
   it('localizes stale endpoint pins', () => {
     expect(
       interconnectWarningText({

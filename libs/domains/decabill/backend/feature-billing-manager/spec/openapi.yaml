@@ -31818,7 +31818,7 @@ paths:
             - network:write
       description:
         Adds a route (kept after reboots). The default route cannot be changed; a route to an existing destination
-        answers 409. Commit-confirm change. Audited (`network_manager.route.add`). User must own the subscription; customers
+        answers 409, a route over an interface of another add-on (e.g. Interconnect `dic-*`) or to a destination it routes 400. Commit-confirm change. Audited (`network_manager.route.add`). User must own the subscription; customers
         get 403 while the service is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`).
         Limited to 30 writes per minute.
       parameters:
@@ -32962,7 +32962,7 @@ paths:
             - network:admin
       description:
         Adds a route (kept after reboots). The default route cannot be changed; a route to an existing destination
-        answers 409. Commit-confirm change. Audited (`network_manager.route.add`). Admins and managers (`network:admin`),
+        answers 409, a route over an interface of another add-on (e.g. Interconnect `dic-*`) or to a destination it routes 400. Commit-confirm change. Audited (`network_manager.route.add`). Admins and managers (`network:admin`),
         every service; always writable.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
@@ -34381,12 +34381,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /contributor/addon/interconnect/networks/{networkId}/subnets:
     get:
-      summary: 'Subnets announced by gateways'
+      summary: 'Subnets announced by gateways and external devices'
       operationId: interconnectListSubnets
       security:
         - bearerAuth:
             - interconnect:read
-      description: 'Subnets announced by gateways. Own networks only (other customers get 404).'
+      description: 'Subnets announced by gateways and external devices. Own networks only (other customers get 404).'
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
       responses:
@@ -34423,12 +34423,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
-      summary: 'Announces a subnet behind a gateway'
+      summary: 'Announces a subnet behind a gateway or an external device'
       operationId: interconnectCreateSubnet
       security:
         - bearerAuth:
             - interconnect:write
-      description: 'Announces a subnet behind a gateway (manual or detected). Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
+      description: 'Announces a subnet behind a gateway (manual or detected) or an external device (manual only). The servers get the routes automatically. A subnet that overlaps the underlay of the gateway, or behind a device a network of any server of the network, answers 409 `INTERCONNECT_ADDRESS_CONFLICT`. Own networks only (other customers get 404). Customers get 403 when any of their Interconnect add-ons is read-only (`INTERCONNECT_CUSTOMER_ACCESS=read`, code `INTERCONNECT_READ_ONLY`) or a touched server is suspended. Audited as `interconnect.<resource>.<action>`, publishes `addon.action_performed`. Limited to 30 writes per minute.'
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
       requestBody:
@@ -36011,12 +36011,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/contributor/addon/interconnect/networks/{networkId}/subnets:
     get:
-      summary: 'Subnets announced by gateways'
+      summary: 'Subnets announced by gateways and external devices'
       operationId: adminInterconnectListSubnets
       security:
         - bearerAuth:
             - interconnect:admin
-      description: 'Subnets announced by gateways. Admins and managers (`interconnect:admin`), every customer; always writable.'
+      description: 'Subnets announced by gateways and external devices. Admins and managers (`interconnect:admin`), every customer; always writable.'
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
       responses:
@@ -36053,12 +36053,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
-      summary: 'Announces a subnet behind a gateway'
+      summary: 'Announces a subnet behind a gateway or an external device'
       operationId: adminInterconnectCreateSubnet
       security:
         - bearerAuth:
             - interconnect:admin
-      description: 'Announces a subnet behind a gateway (manual or detected). Admins and managers (`interconnect:admin`), every customer; always writable.'
+      description: 'Announces a subnet behind a gateway (manual or detected) or an external device (manual only). The servers get the routes automatically. A subnet that overlaps the underlay of the gateway, or behind a device a network of any server of the network, answers 409 `INTERCONNECT_ADDRESS_CONFLICT`. Admins and managers (`interconnect:admin`), every customer; always writable.'
       parameters:
         - $ref: '#/components/parameters/InterconnectNetworkId'
       requestBody:
@@ -63394,6 +63394,8 @@ components:
             - INTERCONNECT_UNDERLAY_ENDPOINTS_MISSING
             - INTERCONNECT_PEERING_PREFIX_REJECTED
             - INTERCONNECT_ENDPOINT_PIN_STALE
+            - INTERCONNECT_SUBNET_UNREACHABLE
+            - INTERCONNECT_SUBNET_REJECTED
           description: 'Stable code; consoles localize known codes and show `message` otherwise. New codes may be added.'
         params:
           type: object

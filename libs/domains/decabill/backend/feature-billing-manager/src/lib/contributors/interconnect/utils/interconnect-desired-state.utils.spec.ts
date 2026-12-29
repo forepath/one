@@ -3,8 +3,10 @@ import {
   collapseCidrs,
   computeExternalPeerConfig,
   computeHostDesiredState,
+  externalPrimaryServerId,
   INTERCONNECT_HOST_REF,
   transitMemberIds,
+  unreachableSubnets,
   type DesiredLink,
   type DesiredMember,
   type DesiredNetwork,
@@ -286,6 +288,121 @@ describe('interconnect-desired-state.utils', () => {
     });
   });
 
+  describe('subnets behind an external device', () => {
+    const deviceSubnet = { id: 'sub-x', networkId: NET, memberId: 'x', cidr: '10.201.0.0/24', metric: 100 };
+    const input = { ...baseInput, subnets: [...baseInput.subnets, deviceSubnet] };
+    // Second hub: linked to everyone, the device included.
+    const hub2 = member('h2', { role: 'hub', ipv4Address: '10.200.3.5', publicKey: KEY_3 });
+    const twoHubs = {
+      ...input,
+      members: [hub2, ...members],
+      links: [link('b1', 'h2', 's'), ...links, link('b2', 'h2', 'x', { endpointB: null, portB: null })],
+    };
+    const dynamic = { ...network, mode: 'dynamic' as const, asn: 4200000000 };
+
+    it('routes them over the link of the device and allows them there', () => {
+      const hub = computeHostDesiredState({ ...input, itemId: 'item-h' });
+
+      expect(hub.routes).toContainEqual({ destination: '10.201.0.0/24', interface: 'dic-a3000000', metric: 100 });
+      expect(hub.links[2].wireguard?.allowedIps).toEqual(['10.200.3.4/32', '10.201.0.0/24']);
+
+      const spoke = computeHostDesiredState({ ...input, itemId: 'item-s' });
+
+      expect(spoke.routes).toContainEqual(
+        expect.objectContaining({ destination: '10.201.0.0/24', interface: 'dic-a1000000' }),
+      );
+      expect(spoke.links[0].wireguard?.allowedIps).toContain('10.201.0.0/24');
+    });
+
+    it('prefers the hub the device accepts forwarded traffic from', () => {
+      expect(externalPrimaryServerId('x', twoHubs.members, twoHubs.links)).toBe('h');
+
+      const { routes } = computeHostDesiredState({ ...twoHubs, itemId: 'item-s' });
+      const best = (destination: string) =>
+        routes.filter((route) => route.destination === destination).sort((a, b) => a.metric - b.metric)[0]?.interface;
+
+      // The other hub's link comes first in the list, the device still is reached through its primary one.
+      expect(best('10.201.0.0/24')).toBe('dic-a1000000');
+      expect(best('10.200.3.4/32')).toBe('dic-a1000000');
+    });
+
+    it('announces them (and the device) from one linked server in dynamic networks', () => {
+      const state = (itemId: string) => computeHostDesiredState({ ...twoHubs, networks: [dynamic], itemId });
+
+      expect(state('item-h').routes).toContainEqual({
+        destination: '10.201.0.0/24',
+        interface: 'dic-a3000000',
+        metric: 100,
+      });
+      expect(state('item-h').frr?.announced).toEqual([
+        { cidr: '10.201.0.0/24', metric: 100 },
+        // Hubs announce the servers linked to them, the device only its primary hub.
+        { cidr: '10.200.3.2/32', metric: 100 },
+        { cidr: '10.200.3.3/32', metric: 100 },
+        { cidr: '10.200.3.4/32', metric: 100 },
+      ]);
+      expect(state('item-h2').frr?.announced).toEqual([{ cidr: '10.200.3.2/32', metric: 100 }]);
+      expect(state('item-s').frr?.announced).toEqual([]);
+      expect(state('item-s').routes.some((route) => route.destination === '10.201.0.0/24')).toBe(false);
+    });
+
+    it('drops a subnet that overlaps a network of the server, there only', () => {
+      const conflicted = computeHostDesiredState({ ...input, itemId: 'item-s', underlayPrefixes: ['10.201.0.0/16'] });
+
+      expect(conflicted.routes.some((route) => route.destination === '10.201.0.0/24')).toBe(false);
+      expect(conflicted.links[0].wireguard?.allowedIps).not.toContain('10.201.0.0/24');
+      expect(conflicted.warnings).toEqual([
+        expect.objectContaining({
+          code: 'INTERCONNECT_SUBNET_REJECTED',
+          params: { subnetId: 'sub-x', cidr: '10.201.0.0/24', conflict: '10.201.0.0/16' },
+        }),
+      ]);
+      // The own endpoint of a link is protected as well.
+      const endpoint = computeHostDesiredState({
+        ...baseInput,
+        itemId: 'item-h',
+        subnets: [{ ...deviceSubnet, cidr: '203.0.113.0/24' }],
+      });
+
+      expect(endpoint.routes.some((route) => route.destination === '203.0.113.0/24')).toBe(false);
+    });
+
+    it('never sends them into the tunnel of the device itself', () => {
+      const config = computeExternalPeerConfig({ memberId: 'x', networks: [network], ...input });
+
+      expect(config?.peers[0].allowedIps).toContain('10.30.0.0/24');
+      expect(config?.peers[0].allowedIps).not.toContain('10.201.0.0/24');
+    });
+
+    it('sends the subnets of a linked gateway to that gateway, everything else to the primary hub', () => {
+      const config = computeExternalPeerConfig({
+        memberId: 'x',
+        networks: [network],
+        ...input,
+        links: [link('c1', 'g', 'x', { endpointB: null }), ...links],
+      });
+
+      expect(config?.peers.map((peer) => [peer.memberId, peer.allowedIps])).toEqual([
+        ['g', ['10.200.3.3/32', '10.30.0.0/24']],
+        ['h', ['10.200.3.0/24', 'fd12:3456:789a:1::/64']],
+      ]);
+    });
+  });
+
+  it('finds announced subnets the server has no route to', () => {
+    const subnets = [{ cidr: '10.30.0.0/24' }, { cidr: '10.40.0.0/24' }, { cidr: '10.50.0.0/16' }];
+
+    expect(
+      unreachableSubnets(subnets, [
+        { destination: 'default', device: 'eth0' },
+        { destination: '0.0.0.0/0', device: 'eth0' },
+        { destination: '10.30.0.0/16', device: 'enp7s0' },
+        { destination: '10.40.0.0/24', device: 'dic-a1000000' },
+        { destination: '10.50.0.7', device: 'docker0' },
+      ]),
+    ).toEqual([{ cidr: '10.40.0.0/24' }]);
+  });
+
   it('skips WireGuard peers without a public key and GRE without endpoints', () => {
     const state = computeHostDesiredState({
       ...baseInput,
@@ -306,6 +423,22 @@ describe('interconnect-desired-state.utils', () => {
     const state = computeHostDesiredState({ ...baseInput, itemId: 'other' });
 
     expect(state).toMatchObject({ links: [], openings: [], entries: [], frr: null, policy: [] });
+  });
+
+  it('keeps static IPv6 routes in dynamic networks (OSPF routes IPv4 only)', () => {
+    const state = computeHostDesiredState({
+      ...baseInput,
+      itemId: 'item-s',
+      networks: [{ ...network, mode: 'dynamic', asn: 4200000000 }],
+      subnets: [...baseInput.subnets, { id: 'v6', networkId: NET, memberId: 'g', cidr: 'fd77::/64', metric: 100 }],
+    });
+
+    expect(state.routes.map((route) => route.destination)).toEqual([
+      '10.200.3.1/32',
+      'fd12:3456:789a:1::/64',
+      'fd12:3456:789a:1::1/128',
+      'fd77::/64',
+    ]);
   });
 
   it('computes FRR input for dynamic networks (gateway with BGP)', () => {
@@ -354,8 +487,10 @@ describe('interconnect-desired-state.utils', () => {
       ],
       rejectPrefixes: ['0.0.0.0/0', '::/0', '10.0.0.0/16', '203.0.113.10/32'],
     });
-    // Dynamic: no static subnet routes, peers still have host routes.
-    expect(state.routes.every((route) => route.metric === 10)).toBe(true);
+    // Dynamic: no static IPv4 routes except to the peers (IPv6 is not routed by OSPF).
+    expect(state.routes.filter((route) => !route.destination.includes(':')).every((route) => route.metric === 10)).toBe(
+      true,
+    );
   });
 
   it('adds peering links with restricted prefixes on both sides', () => {
@@ -485,9 +620,13 @@ describe('interconnect-desired-state.utils', () => {
       expect.objectContaining({
         memberId: 'h',
         endpoint: '203.0.113.10:51820',
-        allowedIps: ['10.200.3.0/24', 'fd12:3456:789a:1::/64', '10.30.0.0/24'],
+        allowedIps: ['10.200.3.0/24', 'fd12:3456:789a:1::/64'],
       }),
-      expect.objectContaining({ memberId: 'g', endpoint: '203.0.113.30:51822', allowedIps: ['10.200.3.3/32'] }),
+      expect.objectContaining({
+        memberId: 'g',
+        endpoint: '203.0.113.30:51822',
+        allowedIps: ['10.200.3.3/32', '10.30.0.0/24'],
+      }),
     ]);
     expect(computeExternalPeerConfig({ ...baseInput, links, memberId: 'h' })).toBeNull();
   });

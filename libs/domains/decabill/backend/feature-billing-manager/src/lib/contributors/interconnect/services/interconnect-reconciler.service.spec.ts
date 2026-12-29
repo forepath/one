@@ -27,6 +27,7 @@ const LINK_ID = 'dddddddd-0000-4000-8000-000000000001';
 function hostState(overrides: Record<string, unknown> = {}) {
   return {
     interfaces: [],
+    routes: [],
     primaryInterface: 'eth0',
     dockerDetected: false,
     activeBackend: 'ufw',
@@ -195,6 +196,33 @@ describe('InterconnectReconcilerService', () => {
     expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({ code: 'interconnect.wireguard_unavailable', severity: 'warning' }),
     );
+  });
+
+  it('reports subnets the server announces but cannot reach', async () => {
+    subnets.findByNetworkIds.mockResolvedValue([
+      { id: 's-1', networkId: NETWORK_ID, memberId: 'm1', cidr: '10.201.0.0/24', metric: 100 },
+      { id: 's-2', networkId: NETWORK_ID, memberId: 'm1', cidr: '10.30.0.0/24', metric: 100 },
+      { id: 's-3', networkId: NETWORK_ID, memberId: 'm2', cidr: '10.40.0.0/24', metric: 100 },
+    ]);
+    nm.detect.mockResolvedValue(
+      hostState({
+        routes: [
+          { destination: 'default', device: 'eth0' },
+          { destination: '10.30.0.0/24', device: 'enp7s0' },
+        ],
+      }),
+    );
+
+    await service.reconcileItem(ITEM_ID);
+
+    const { hostWarnings } = summaries.upsert.mock.calls.map((call) => call[2]).find((patch) => patch.hostWarnings);
+
+    expect(hostWarnings).toEqual([
+      expect.objectContaining({
+        code: 'INTERCONNECT_SUBNET_UNREACHABLE',
+        params: { subnetId: 's-1', cidr: '10.201.0.0/24' },
+      }),
+    ]);
   });
 
   it('skips the host change when the desired bundle is unchanged (idempotent)', async () => {

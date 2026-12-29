@@ -74,11 +74,11 @@ A **network** belongs to one customer and has a name (unique per customer), an I
 
 **Members** are the customer's servers (services with an active Interconnect add-on) and external devices. Each member gets one overlay address per family (IPv4 from `.1` upwards; the IPv6 address mirrors the IPv4 host offset). A server can be a member of several networks; the networks of one server never reach each other.
 
-| Role      | Meaning                                                                                                                    |
-| --------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `member`  | Plain member (a spoke once the network has a hub). External devices are always plain members                               |
-| `hub`     | Transit server: spokes link only to hubs, hubs forward between them                                                        |
-| `gateway` | Transit server that may additionally announce subnets behind it, peer with other networks and talk BGP to external routers |
+| Role      | Meaning                                                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `member`  | Plain member (a spoke once the network has a hub). External devices are always plain members; they may announce subnets behind them |
+| `hub`     | Transit server: spokes link only to hubs, hubs forward between them                                                                 |
+| `gateway` | Transit server that may additionally announce subnets behind it, peer with other networks and talk BGP to external routers          |
 
 Member status: `waiting` (the Network add-on is not ready yet), `joining` (the Interconnect tooling installs), `active`, `failed`, `leaving`, `unreachable` (the service is suspended or cannot be reached). A separate sync status (`in_sync`, `pending`, `failed`) shows whether the server carries the latest state.
 
@@ -120,6 +120,17 @@ Interconnect needs no setup at the provider and calls no provider API. The Netwo
 ### Announced and detected subnets
 
 Gateways can announce subnets behind them (for example a provider private network or a Docker network): manually (`source: manual`) or picked from the subnets detected on the server (`source: detected`, `GET …/members/{memberId}/subnet-candidates`, only subnets actually detected are accepted). Each subnet has a metric (default `100`); several gateways announcing the same subnet form redundant paths. The default routes, reserved ranges and overlay ranges of the customer's networks can never be announced. Public subnets stay allowed for own networks, but a subnet overlapping the gateway's own underlay (its public addresses and the networks of its primary interface) is refused (`409`, `INTERCONNECT_ADDRESS_CONFLICT`) so a gateway cannot route its own uplink into the mesh.
+
+**Subnets behind external devices:** an external device (for example an office router) can announce subnets behind it as well, entered manually. Announce a subnet on the member it is actually behind:
+
+- Every server gets the route and the WireGuard permission (`AllowedIPs`) automatically: linked hubs and gateways send the traffic to the device directly, all other servers through a hub or gateway. In dynamic networks one linked server redistributes the subnets and the address of the device into OSPF, because devices do not speak OSPF.
+- The device has to forward the traffic (for example `net.ipv4.ip_forward=1`), and the hosts in the subnet need a route back to the overlay range through the device (or the device masquerades).
+- A subnet that overlaps a network of any server of the Interconnect network (public addresses, primary interface, detected private networks) is refused (`409`, `INTERCONNECT_ADDRESS_CONFLICT`). When such a server joins later, it leaves the subnet out and the network shows the warning `INTERCONNECT_SUBNET_REJECTED`.
+- Other external devices need their configuration again after subnets change; the device's own subnets are never part of its own configuration.
+
+**Routes are managed:** the routes on `dic-*` interfaces are shown in the Network tab as managed by Interconnect and cannot be removed there; routes added by hand over these interfaces are refused. A plain route could not work on its own, because WireGuard drops traffic to destinations it has no permission for.
+
+**Unreachable subnets:** when a gateway announces a subnet it has no route to (the default route and Interconnect's own interfaces do not count), the network and the service show the warning `INTERCONNECT_SUBNET_UNREACHABLE`.
 
 ### Policy
 
@@ -165,7 +176,7 @@ WireGuard links can use a pre-shared key (`pskEnabled`). Keys are **transit only
 
 `PUT …/routing` with `mode: dynamic` switches a network to FRR (installed on demand from the distribution repositories, ospfd, bgpd and bfdd enabled; runs in the background and can take minutes):
 
-- **OSPF** (IPv4) on the mesh links (point-to-point), area configurable (default `0.0.0.0`), optional **BFD**; announced subnets are redistributed with their metric.
+- **OSPF** (IPv4) on the mesh links (point-to-point), area configurable (default `0.0.0.0`), optional **BFD**; announced subnets are redistributed with their metric. Hubs (or gateways without hubs) also distribute the overlay addresses of the members linked to them, so members without a direct link find each other. IPv6 keeps its static routes.
 - **BGP** from gateways to external routers (`…/routing/bgp-peers`: address, ASN, optional BFD, description, optional MD5 password); the network gets a private ASN from the ASN range. BGP passwords are transit only like pre-shared keys (on the server in `/etc/decabill/interconnect/secrets/bgp-<id>.pw`, `600`, never in `frr.conf`).
 - **Prefix filters** always reject `0.0.0.0/0`, `::/0` and the server's underlay prefixes.
 - **Redundant gateways:** several gateways announcing the same subnet.
@@ -257,7 +268,7 @@ The same routes for admins and managers with scope `interconnect:admin`, always 
 
 The item detail carries `addonSummaries.interconnect` (`toolingInstalled`, `wireguardAvailable`, `networkCount`, `linkCount`, `linksUp`, `lastCollectedAt`). Error codes: `403 INTERCONNECT_READ_ONLY`, `409 INTERCONNECT_LIMIT_REACHED`, `INTERCONNECT_ADDRESS_CONFLICT`, `INTERCONNECT_POOL_EXHAUSTED`, `INTERCONNECT_HUB_REQUIRED`, `INTERCONNECT_DYNAMIC_ROUTING_DISABLED`, `INTERCONNECT_FOREIGN_FRR_CONFIG`, `INTERCONNECT_DYNAMIC_NETWORK_CONFLICT`, `INTERCONNECT_PEERING_DISABLED`, `INTERCONNECT_PEERING_NO_PROPOSAL`, `INTERCONNECT_ENDPOINT_UNREACHABLE`, `400 INTERCONNECT_PEERING_INVALID`, `INTERCONNECT_ENDPOINT_INVALID`, `403 INTERCONNECT_PEERING_LINK_READ_ONLY`. The full schemas are in the OpenAPI specification.
 
-Warnings in responses (network detail, service overview, external device configuration) are structured: `{ code, params?, message }` with a stable code (for example `INTERCONNECT_EXTERNAL_WITHOUT_HUB`, `INTERCONNECT_WIREGUARD_UNAVAILABLE`, `INTERCONNECT_FOREIGN_FRR_CONFIG`, `INTERCONNECT_ENDPOINT_IN_ALLOWED_IPS`, `INTERCONNECT_SERVER_KEY_UNKNOWN`, `INTERCONNECT_PEERING_PREFIX_REJECTED`, `INTERCONNECT_ENDPOINT_PIN_STALE`), parameters such as `linkId`, `cidr` or `address`, and the English `message` as fallback. The console shows known codes localized and the message otherwise.
+Warnings in responses (network detail, service overview, external device configuration) are structured: `{ code, params?, message }` with a stable code (for example `INTERCONNECT_EXTERNAL_WITHOUT_HUB`, `INTERCONNECT_WIREGUARD_UNAVAILABLE`, `INTERCONNECT_FOREIGN_FRR_CONFIG`, `INTERCONNECT_ENDPOINT_IN_ALLOWED_IPS`, `INTERCONNECT_SERVER_KEY_UNKNOWN`, `INTERCONNECT_PEERING_PREFIX_REJECTED`, `INTERCONNECT_ENDPOINT_PIN_STALE`, `INTERCONNECT_SUBNET_UNREACHABLE`, `INTERCONNECT_SUBNET_REJECTED`), parameters such as `linkId`, `cidr` or `address`, and the English `message` as fallback. The console shows known codes localized and the message otherwise.
 
 ### Scopes
 

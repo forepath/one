@@ -1,6 +1,6 @@
 import { CHANGE_ID, detectOutput } from '../utils/__fixtures__/network-detect.fixtures';
 
-import { NetworkManagerHostService } from './network-manager-host.service';
+import { changeFailureMessage, NetworkManagerHostService } from './network-manager-host.service';
 
 jest.useFakeTimers({ advanceTimers: true });
 
@@ -73,6 +73,19 @@ describe('NetworkManagerHostService', () => {
       outcome: 'rollback_pending',
     });
     expect(nodeExecution.exec).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the reason of the server in one bounded line, never for sensitive changes', () => {
+    const base = 'The change could not be applied on the server';
+
+    expect(changeFailureMessage('\nError: Nexthop has invalid gateway.\nrestored\n')).toBe(
+      `${base}: Error: Nexthop has invalid gateway.`,
+    );
+    expect(changeFailureMessage('RTNETLINK answers: File exists')).toBe(`${base}: RTNETLINK answers: File exists`);
+    expect(changeFailureMessage('first\n\u001b[31mlast\u0007')).toBe(`${base}: [31mlast`);
+    expect(changeFailureMessage('x'.repeat(5000)).length).toBeLessThan(300);
+    expect(changeFailureMessage('Error: secret', true)).toBe(base);
+    expect(changeFailureMessage(undefined)).toBe(base);
   });
 
   it('reports a failed apply and cleans up its markers', async () => {

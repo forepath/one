@@ -74,11 +74,11 @@ Ein **Netz** gehört einem Kunden und hat einen Namen (je Kunde eindeutig), eine
 
 **Mitglieder** sind die Server des Kunden (Services mit aktivem Interconnect-Add-on) und externe Geräte. Jedes Mitglied erhält je Familie eine Overlay-Adresse (IPv4 ab `.1` aufwärts; die IPv6-Adresse spiegelt den IPv4-Host-Anteil). Ein Server kann Mitglied mehrerer Netze sein; die Netze eines Servers erreichen sich nie gegenseitig.
 
-| Rolle     | Bedeutung                                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `member`  | Einfaches Mitglied (ein Spoke, sobald das Netz einen Hub hat). Externe Geräte sind immer einfache Mitglieder                         |
-| `hub`     | Transit-Server: Spokes verbinden sich nur mit Hubs, Hubs leiten zwischen ihnen weiter                                                |
-| `gateway` | Transit-Server, der zusätzlich Subnetze hinter sich ankündigen, mit anderen Netzen peeren und BGP mit externen Routern sprechen darf |
+| Rolle     | Bedeutung                                                                                                                                                |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `member`  | Einfaches Mitglied (ein Spoke, sobald das Netz einen Hub hat). Externe Geräte sind immer einfache Mitglieder; sie können Subnetze hinter sich ankündigen |
+| `hub`     | Transit-Server: Spokes verbinden sich nur mit Hubs, Hubs leiten zwischen ihnen weiter                                                                    |
+| `gateway` | Transit-Server, der zusätzlich Subnetze hinter sich ankündigen, mit anderen Netzen peeren und BGP mit externen Routern sprechen darf                     |
 
 Mitgliedsstatus: `waiting` (das Add-on Netzwerk ist noch nicht bereit), `joining` (die Interconnect-Werkzeuge werden installiert), `active`, `failed`, `leaving`, `unreachable` (der Service ist gesperrt oder nicht erreichbar). Ein eigener Synchronisationsstatus (`in_sync`, `pending`, `failed`) zeigt, ob der Server den aktuellen Stand trägt.
 
@@ -120,6 +120,17 @@ Interconnect braucht keine Einrichtung beim Provider und ruft keine Provider-API
 ### Angekündigte und erkannte Subnetze
 
 Gateways können Subnetze hinter sich ankündigen (z. B. ein privates Netz des Providers oder ein Docker-Netz): manuell (`source: manual`) oder aus den auf dem Server erkannten Subnetzen gewählt (`source: detected`, `GET …/members/{memberId}/subnet-candidates`, angenommen werden nur tatsächlich erkannte Subnetze). Jedes Subnetz hat eine Metrik (Standard `100`); kündigen mehrere Gateways dasselbe Subnetz an, entstehen redundante Wege. Standardrouten, reservierte Bereiche und die Overlay-Bereiche der Netze des Kunden können nie angekündigt werden. Öffentliche Subnetze bleiben für eigene Netze erlaubt, ein Subnetz, das sich mit dem eigenen Underlay des Gateways überschneidet (seine öffentlichen Adressen und die Netze seiner primären Schnittstelle), wird jedoch abgelehnt (`409`, `INTERCONNECT_ADDRESS_CONFLICT`), damit ein Gateway seine eigene Anbindung nicht in das Mesh routet.
+
+**Subnetze hinter externen Geräten:** Auch ein externes Gerät (zum Beispiel ein Büro-Router) kann Subnetze hinter sich ankündigen, manuell eingegeben. Kündigen Sie ein Subnetz bei dem Mitglied an, hinter dem es tatsächlich liegt:
+
+- Jeder Server erhält die Route und die WireGuard-Freigabe (`AllowedIPs`) automatisch: Verbundene Hubs und Gateways senden den Verkehr direkt an das Gerät, alle anderen Server über einen Hub oder ein Gateway. In dynamischen Netzen verteilt ein verbundener Server die Subnetze und die Adresse des Geräts über OSPF, weil Geräte kein OSPF sprechen.
+- Das Gerät muss den Verkehr weiterleiten (zum Beispiel `net.ipv4.ip_forward=1`), und die Hosts im Subnetz brauchen eine Route zurück in den Overlay-Bereich über das Gerät (oder das Gerät maskiert).
+- Ein Subnetz, das sich mit einem Netz eines beliebigen Servers des Interconnect-Netzes überschneidet (öffentliche Adressen, primäre Schnittstelle, erkannte private Netze), wird abgelehnt (`409`, `INTERCONNECT_ADDRESS_CONFLICT`). Tritt ein solcher Server später bei, lässt er das Subnetz aus, und das Netz zeigt die Warnung `INTERCONNECT_SUBNET_REJECTED`.
+- Andere externe Geräte brauchen ihre Konfiguration erneut, wenn sich Subnetze ändern; die eigenen Subnetze eines Geräts sind nie Teil seiner Konfiguration.
+
+**Routen werden verwaltet:** Die Routen auf `dic-*`-Schnittstellen erscheinen im Tab Netzwerk als von Interconnect verwaltet und lassen sich dort nicht entfernen; von Hand angelegte Routen über diese Schnittstellen werden abgelehnt. Eine einfache Route könnte allein nicht funktionieren, weil WireGuard Verkehr zu Zielen ohne Freigabe verwirft.
+
+**Nicht erreichbare Subnetze:** Kündigt ein Gateway ein Subnetz an, zu dem es keine Route hat (die Standardroute und Schnittstellen von Interconnect zählen nicht), zeigen Netz und Service die Warnung `INTERCONNECT_SUBNET_UNREACHABLE`.
 
 ### Richtlinie
 
@@ -165,7 +176,7 @@ WireGuard-Verbindungen können einen Pre-Shared Key nutzen (`pskEnabled`). Schl�
 
 `PUT …/routing` mit `mode: dynamic` stellt ein Netz auf FRR um (bei Bedarf aus den Paketquellen der Distribution installiert, ospfd, bgpd und bfdd eingeschaltet; läuft im Hintergrund und kann Minuten dauern):
 
-- **OSPF** (IPv4) auf den Mesh-Verbindungen (Punkt-zu-Punkt), Bereich einstellbar (Standard `0.0.0.0`), optional **BFD**; angekündigte Subnetze werden mit ihrer Metrik verteilt.
+- **OSPF** (IPv4) auf den Mesh-Verbindungen (Punkt-zu-Punkt), Bereich einstellbar (Standard `0.0.0.0`), optional **BFD**; angekündigte Subnetze werden mit ihrer Metrik verteilt. Hubs (oder ohne Hub die Gateways) verteilen auch die Overlay-Adressen der mit ihnen verbundenen Mitglieder, damit sich Mitglieder ohne direkte Verbindung finden. IPv6 behält seine statischen Routen.
 - **BGP** von Gateways zu externen Routern (`…/routing/bgp-peers`: Adresse, ASN, optional BFD, Beschreibung, optionales MD5-Passwort); das Netz erhält eine private ASN aus dem ASN-Bereich. BGP-Passwörter sind wie Pre-Shared Keys nur auf der Durchreise (auf dem Server in `/etc/decabill/interconnect/secrets/bgp-<id>.pw`, `600`, nie in `frr.conf`).
 - **Präfixfilter** lehnen immer `0.0.0.0/0`, `::/0` und die Underlay-Präfixe des Servers ab.
 - **Redundante Gateways:** mehrere Gateways, die dasselbe Subnetz ankündigen.
@@ -257,7 +268,7 @@ Dieselben Routen für Admins und Manager mit Scope `interconnect:admin`, immer �
 
 Die Service-Details enthalten `addonSummaries.interconnect` (`toolingInstalled`, `wireguardAvailable`, `networkCount`, `linkCount`, `linksUp`, `lastCollectedAt`). Fehlercodes: `403 INTERCONNECT_READ_ONLY`, `409 INTERCONNECT_LIMIT_REACHED`, `INTERCONNECT_ADDRESS_CONFLICT`, `INTERCONNECT_POOL_EXHAUSTED`, `INTERCONNECT_HUB_REQUIRED`, `INTERCONNECT_DYNAMIC_ROUTING_DISABLED`, `INTERCONNECT_FOREIGN_FRR_CONFIG`, `INTERCONNECT_DYNAMIC_NETWORK_CONFLICT`, `INTERCONNECT_PEERING_DISABLED`, `INTERCONNECT_PEERING_NO_PROPOSAL`, `INTERCONNECT_ENDPOINT_UNREACHABLE`, `400 INTERCONNECT_PEERING_INVALID`, `INTERCONNECT_ENDPOINT_INVALID`, `403 INTERCONNECT_PEERING_LINK_READ_ONLY`. Die vollständigen Schemas stehen in der OpenAPI-Spezifikation.
 
-Warnungen in Antworten (Netzdetails, Service-Übersicht, Konfiguration externer Geräte) sind strukturiert: `{ code, params?, message }` mit einem stabilen Code (zum Beispiel `INTERCONNECT_EXTERNAL_WITHOUT_HUB`, `INTERCONNECT_WIREGUARD_UNAVAILABLE`, `INTERCONNECT_FOREIGN_FRR_CONFIG`, `INTERCONNECT_ENDPOINT_IN_ALLOWED_IPS`, `INTERCONNECT_SERVER_KEY_UNKNOWN`, `INTERCONNECT_PEERING_PREFIX_REJECTED`, `INTERCONNECT_ENDPOINT_PIN_STALE`), Parametern wie `linkId`, `cidr` oder `address` und der englischen `message` als Rückfall. Die Konsole zeigt bekannte Codes übersetzt an, sonst die Meldung.
+Warnungen in Antworten (Netzdetails, Service-Übersicht, Konfiguration externer Geräte) sind strukturiert: `{ code, params?, message }` mit einem stabilen Code (zum Beispiel `INTERCONNECT_EXTERNAL_WITHOUT_HUB`, `INTERCONNECT_WIREGUARD_UNAVAILABLE`, `INTERCONNECT_FOREIGN_FRR_CONFIG`, `INTERCONNECT_ENDPOINT_IN_ALLOWED_IPS`, `INTERCONNECT_SERVER_KEY_UNKNOWN`, `INTERCONNECT_PEERING_PREFIX_REJECTED`, `INTERCONNECT_ENDPOINT_PIN_STALE`, `INTERCONNECT_SUBNET_UNREACHABLE`, `INTERCONNECT_SUBNET_REJECTED`), Parametern wie `linkId`, `cidr` oder `address` und der englischen `message` als Rückfall. Die Konsole zeigt bekannte Codes übersetzt an, sonst die Meldung.
 
 ### Scopes
 

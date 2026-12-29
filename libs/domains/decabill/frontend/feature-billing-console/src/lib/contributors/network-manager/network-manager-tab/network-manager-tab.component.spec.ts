@@ -279,6 +279,41 @@ describe('NetworkManagerTabComponent', () => {
     expect(testId(el, 'network-manager-forwarding-owner')?.textContent).toContain('Managed by Interconnect');
   });
 
+  it('locks routes of another add-on and does not offer its interfaces for new routes', () => {
+    const route = {
+      destination: '10.201.0.0/24',
+      gateway: null,
+      device: 'dic-0a1b2c3d',
+      metric: 100,
+      protocol: 'boot',
+      family: 'ipv4' as const,
+      managed: false,
+      entryId: null,
+      owner: { module: 'interconnect', label: 'Interconnect' },
+    };
+
+    overview$.next({ ...OWNED_OVERVIEW, routes: [route] });
+    selected$.next({ type: 'routes' });
+
+    const { fixture, el } = render();
+    const component = fixture.componentInstance;
+
+    expect(testId(el, 'network-manager-route-owner')?.textContent).toContain('Interconnect');
+    expect(component.routeMenu(route)).toEqual([]);
+    // A route added by hand on such an interface stays removable.
+    expect(component.routeMenu({ ...route, managed: true, entryId: 'r1', owner: null })).toHaveLength(1);
+
+    component.openAddRoute();
+    fixture.detectChanges();
+
+    const options = [...document.querySelectorAll('#nmRouteInterface option')].map((option) =>
+      option.textContent?.trim(),
+    );
+
+    expect(options).toContain('enp7s0');
+    expect(options).not.toContain('dic-0a1b2c3d');
+  });
+
   it('adds interface, destination and gre / esp to the rule form (owned interfaces not offered)', () => {
     overview$.next(OWNED_OVERVIEW);
 
@@ -291,7 +326,7 @@ describe('NetworkManagerTabComponent', () => {
       testId(document.body as HTMLElement, 'network-manager-rule-interface') ??
         testId(el, 'network-manager-rule-interface'),
     ).not.toBeNull();
-    expect(component.ruleInterfaceNames()).toEqual(['enp7s0', 'eth0']);
+    expect(component.unownedInterfaceNames()).toEqual(['enp7s0', 'eth0']);
     expect(component.protocolOptions.map((option) => option.value)).toEqual([
       'tcp',
       'udp',

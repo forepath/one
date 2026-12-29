@@ -699,7 +699,7 @@ describe('InterconnectNetworksService', () => {
       members.findByIdAndNetworkId.mockResolvedValue(member('m1'));
       await expect(
         service.createSubnet(NETWORK_ID, { memberId: 'm1', cidr: '192.168.10.0/24' }, customer),
-      ).rejects.toThrow('Only gateway servers announce subnets');
+      ).rejects.toThrow('Only gateway servers and external devices announce subnets');
 
       members.findByIdAndNetworkId.mockResolvedValue(member('m1', { role: 'gateway' }));
       await expect(
@@ -728,6 +728,54 @@ describe('InterconnectNetworksService', () => {
       await expect(
         service.createSubnet(NETWORK_ID, { memberId: 'm1', cidr: '192.0.2.0/24' }, customer),
       ).resolves.toMatchObject({ cidr: '192.0.2.0/24' });
+    });
+
+    it('lets external devices announce subnets that overlap no server network', async () => {
+      const device = member('x', { kind: 'external', itemId: null, subscriptionId: null });
+
+      members.findByIdAndNetworkId.mockResolvedValue(device);
+      members.findByNetworkId.mockResolvedValue([member('m1', { role: 'gateway' }), device]);
+      links.findByMemberIds.mockResolvedValue([link('l1', 'm1', 'x', { endpointA: '203.0.113.10', endpointB: null })]);
+      summaries.findByItemId.mockResolvedValue(
+        summary({
+          privateNetworks: [
+            { interface: 'enp7s0', cidr: '10.0.0.0/16', address: '10.0.0.2', family: 'ipv4', providerMatch: true },
+          ],
+        }),
+      );
+
+      for (const cidr of ['10.0.5.0/24', '203.0.113.0/24']) {
+        await expect(service.createSubnet(NETWORK_ID, { memberId: 'x', cidr }, customer)).rejects.toMatchObject({
+          status: 409,
+          response: expect.objectContaining({ code: 'INTERCONNECT_ADDRESS_CONFLICT' }),
+        });
+      }
+
+      await expect(
+        service.createSubnet(NETWORK_ID, { memberId: 'x', cidr: '10.201.0.0/24', source: 'detected' }, customer),
+      ).rejects.toThrow('The subnet was not detected on this server');
+      await expect(
+        service.createSubnet(NETWORK_ID, { memberId: 'x', cidr: '10.201.0.0/24' }, customer),
+      ).resolves.toMatchObject({ cidr: '10.201.0.0/24', memberId: 'x' });
+      expect(reconciler.triggerNetwork).toHaveBeenCalledWith(NETWORK_ID);
+    });
+
+    it('shows the subnet problems of the servers in the network, only for its own subnets', async () => {
+      const warning = (subnetId: string) => ({
+        code: 'INTERCONNECT_SUBNET_UNREACHABLE',
+        params: { subnetId, cidr: '10.201.0.0/24' },
+        message: 'x',
+      });
+
+      members.findByNetworkId.mockResolvedValue([member('m1', { role: 'gateway' })]);
+      subnets.findByNetworkId.mockResolvedValue([
+        { id: 'sub-1', networkId: NETWORK_ID, memberId: 'm1', cidr: '10.201.0.0/24' },
+      ]);
+      summaries.findByItemId.mockResolvedValue(summary({ hostWarnings: [warning('sub-1'), warning('gone')] as never }));
+
+      const detail = await service.getNetwork(NETWORK_ID, customer);
+
+      expect(detail.warnings).toEqual([warning('sub-1')]);
     });
 
     it('keeps peering links read-only for the accepting side and hides the other end', async () => {

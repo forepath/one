@@ -30986,13 +30986,13 @@
         <source>The policy is applied on every member of the network.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-noSubnets" datatype="html">
-        <source>No subnets announced. Gateways can announce networks behind them (e.g. a private network).</source>
+        <source>No subnets announced. Gateways and external devices can announce networks behind them (e.g. a private network).</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-announceSubnet" datatype="html">
         <source>Announce subnet</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-noGateway" datatype="html">
-        <source>Only gateways announce subnets: give a server the role gateway first.</source>
+        <source>Only gateways and external devices announce subnets: give a server the role gateway or add a device first.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-colSubnet" datatype="html">
         <source>Subnet</source>
@@ -31028,7 +31028,7 @@
         <source>A network in CIDR notation (10.0.0.0/16). The default route cannot be announced.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-metricHint" datatype="html">
-        <source>Lower wins when several gateways announce the same subnet.</source>
+        <source>Lower wins when several members announce the same subnet.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-loadingCandidates" datatype="html">
         <source>Looking for networks on the server...</source>
@@ -31239,6 +31239,18 @@
       </trans-unit>
       <trans-unit id="featureInterconnect-errorPeeringNoProposal" datatype="html">
         <source>The other side has no open prefix proposal (it may have been withdrawn or answered already).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colSubnetMember" datatype="html">
+        <source>Announced by</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-subnetDeviceHint" datatype="html">
+        <source>The servers get the route automatically. The device has to forward the traffic (IP forwarding), and the hosts in the subnet need a route back to it. Other external devices need their configuration again.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningSubnetUnreachable" datatype="html">
+        <source>A server announces the subnet <x id="cidr" equiv-text="cidr"/> but has no connection to it, so traffic to this subnet is lost. Connect the server to the subnet or announce it on the member it is behind.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningSubnetRejected" datatype="html">
+        <source>The announced subnet <x id="cidr" equiv-text="cidr"/> overlaps <x id="conflict" equiv-text="conflict"/> on a server and is not routed there.</source>
       </trans-unit>
       <trans-unit id="featureInterconnect-warningPeeringPrefixRejected" datatype="html">
         <source>The prefix <x id="cidr" equiv-text="cidr"/> shared by a peering partner overlaps <x id="conflict" equiv-text="conflict"/> on this server and is not routed here.</source>

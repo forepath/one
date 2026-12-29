@@ -40341,16 +40341,16 @@
         <target>Die Richtlinie wird auf jedem Mitglied des Netzwerks angewendet.</target>
       </trans-unit>
       <trans-unit id="featureInterconnect-noSubnets" datatype="html">
-        <source>No subnets announced. Gateways can announce networks behind them (e.g. a private network).</source>
-        <target>Keine Subnetze angekündigt. Gateways können Netze hinter sich ankündigen (z. B. ein privates Netz).</target>
+        <source>No subnets announced. Gateways and external devices can announce networks behind them (e.g. a private network).</source>
+        <target>Keine Subnetze angekündigt. Gateways und externe Geräte können Netze hinter sich ankündigen (z. B. ein privates Netz).</target>
       </trans-unit>
       <trans-unit id="featureInterconnect-announceSubnet" datatype="html">
         <source>Announce subnet</source>
         <target>Subnetz ankündigen</target>
       </trans-unit>
       <trans-unit id="featureInterconnect-noGateway" datatype="html">
-        <source>Only gateways announce subnets: give a server the role gateway first.</source>
-        <target>Nur Gateways kündigen Subnetze an: Geben Sie zuerst einem Server die Rolle Gateway.</target>
+        <source>Only gateways and external devices announce subnets: give a server the role gateway or add a device first.</source>
+        <target>Nur Gateways und externe Geräte kündigen Subnetze an: Geben Sie zuerst einem Server die Rolle Gateway oder fügen Sie ein Gerät hinzu.</target>
       </trans-unit>
       <trans-unit id="featureInterconnect-colSubnet" datatype="html">
         <source>Subnet</source>
@@ -40397,8 +40397,8 @@
         <target>Ein Netz in CIDR-Notation (10.0.0.0/16). Die Standardroute kann nicht angekündigt werden.</target>
       </trans-unit>
       <trans-unit id="featureInterconnect-metricHint" datatype="html">
-        <source>Lower wins when several gateways announce the same subnet.</source>
-        <target>Der niedrigere Wert gewinnt, wenn mehrere Gateways dasselbe Subnetz ankündigen.</target>
+        <source>Lower wins when several members announce the same subnet.</source>
+        <target>Der kleinere Wert gewinnt, wenn mehrere Mitglieder dasselbe Subnetz ankündigen.</target>
       </trans-unit>
       <trans-unit id="featureInterconnect-loadingCandidates" datatype="html">
         <source>Looking for networks on the server...</source>
@@ -40679,6 +40679,22 @@
       <trans-unit id="featureInterconnect-errorPeeringNoProposal" datatype="html">
         <source>The other side has no open prefix proposal (it may have been withdrawn or answered already).</source>
         <target>Die andere Seite hat keinen offenen Präfix-Vorschlag (er wurde eventuell zurückgezogen oder bereits beantwortet).</target>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colSubnetMember" datatype="html">
+        <source>Announced by</source>
+        <target>Angekündigt von</target>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-subnetDeviceHint" datatype="html">
+        <source>The servers get the route automatically. The device has to forward the traffic (IP forwarding), and the hosts in the subnet need a route back to it. Other external devices need their configuration again.</source>
+        <target>Die Server erhalten die Route automatisch. Das Gerät muss den Verkehr weiterleiten (IP-Weiterleitung), und die Geräte im Subnetz brauchen eine Route zurück zu ihm. Andere externe Geräte brauchen ihre Konfiguration erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningSubnetUnreachable" datatype="html">
+        <source>A server announces the subnet <x id="cidr" equiv-text="cidr"/> but has no connection to it, so traffic to this subnet is lost. Connect the server to the subnet or announce it on the member it is behind.</source>
+        <target>Ein Server kündigt das Subnetz <x id="cidr" equiv-text="cidr"/> an, hat aber keine Verbindung dorthin. Verkehr in dieses Subnetz geht verloren. Verbinden Sie den Server mit dem Subnetz oder kündigen Sie es bei dem Mitglied an, hinter dem es liegt.</target>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningSubnetRejected" datatype="html">
+        <source>The announced subnet <x id="cidr" equiv-text="cidr"/> overlaps <x id="conflict" equiv-text="conflict"/> on a server and is not routed there.</source>
+        <target>Das angekündigte Subnetz <x id="cidr" equiv-text="cidr"/> überschneidet sich auf einem Server mit <x id="conflict" equiv-text="conflict"/> und wird dort nicht geroutet.</target>
       </trans-unit>
       <trans-unit id="featureInterconnect-warningPeeringPrefixRejected" datatype="html">
         <source>The prefix <x id="cidr" equiv-text="cidr"/> shared by a peering partner overlaps <x id="conflict" equiv-text="conflict"/> on this server and is not routed here.</source>

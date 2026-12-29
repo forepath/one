@@ -1,4 +1,5 @@
 import {
+  INTERCONNECT_INTERFACE_PREFIX,
   INTERCONNECT_INTERFACE_WILDCARD,
   INTERCONNECT_WIREGUARD_KEEPALIVE_SECONDS,
   type InterconnectMemberKind,
@@ -297,9 +298,28 @@ export function hostUnderlayPrefixes(
   ];
 }
 
+/**
+ * Subnets a server announces without having a route to them outside the mesh (the default route does not count): the
+ * other members would send traffic there and the server would drop it or return it to its uplink.
+ */
+export function unreachableSubnets<T extends { cidr: string }>(
+  subnets: readonly T[],
+  routes: readonly { destination: string; device: string | null }[],
+): T[] {
+  const reachable = routes
+    .filter((route) => !route.device?.startsWith(INTERCONNECT_INTERFACE_PREFIX))
+    .map((route) => cidrRange(route.destination))
+    .filter((range) => !!range && range.prefixLength > 0)
+    .map((range) => (range as { cidr: string }).cidr);
+
+  return subnets.filter((subnet) => !reachable.some((cidr) => cidrsOverlap(cidr, subnet.cidr)));
+}
+
 /** Route metric of the peer host routes; transit routes via hubs start above. */
 export const INTERCONNECT_PEER_ROUTE_METRIC = 10;
 export const INTERCONNECT_TRANSIT_ROUTE_METRIC = 200;
+/** Metric the overlay addresses of linked members are redistributed with (dynamic mode). */
+export const INTERCONNECT_ADDRESS_ANNOUNCE_METRIC = 100;
 
 // ---- helpers ----
 
@@ -424,10 +444,11 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
     if (!existing || existing.metric > metric) routes.set(key, { destination, interface: iface, metric });
   };
   const importFilter = peeringImportFilter(input, localMembers, warnings);
+  const deviceSubnetFilter = externalSubnetFilter(input, localMembers, membersById, warnings);
   /** Subnets announced into a network, including the peering prefixes the network's gateways import. */
   const announcedIn = (networkId: string): { memberId: string; cidr: string; metric: number }[] => [
     ...input.subnets
-      .filter((subnet) => subnet.networkId === networkId)
+      .filter((subnet) => subnet.networkId === networkId && deviceSubnetFilter(subnet))
       .map((subnet) => ({ memberId: subnet.memberId, cidr: subnet.cidr, metric: subnet.metric })),
     ...peerings.flatMap((peering) => {
       if (peering.networkAId === networkId && peering.gatewayAMemberId) {
@@ -459,6 +480,8 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
     }
 
     const dynamic = network.mode === 'dynamic';
+    /** OSPF routes IPv4 only: IPv6 keeps its static routes in dynamic networks. */
+    const staticallyRouted = (cidr: string) => !dynamic || cidrFamily(cidr) === 'ipv6';
     const ownLinks = input.links.filter((link) => link.memberAId === local.id || link.memberBId === local.id);
     const meshLinks = ownLinks.filter((link) => link.peeringId === null);
     const transitIds = transitMemberIds(network.id, input.members);
@@ -589,8 +612,11 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
           ]),
           allowedRemote: collapseCidrs(allowed),
         });
-      } else if (!dynamic) {
+      } else {
+        // External devices do not speak OSPF: their subnets are static routes on the linked servers in both modes.
         for (const subnet of announced.filter((entry) => entry.memberId === peer.id)) {
+          if (!staticallyRouted(subnet.cidr) && peer.kind !== 'external') continue;
+
           addRoute(subnet.cidr, link.interfaceName, subnet.metric);
         }
       }
@@ -637,18 +663,46 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
     }
 
     // Spokes (and gateways without a link to every member) reach the rest through their hubs.
-    if (!dynamic && usesTransit) {
+    if (usesTransit) {
+      const isPrimaryOf = (deviceId: string, link: DesiredLink) => {
+        const primary = externalPrimaryServerId(deviceId, input.members, input.links);
+
+        return primary !== null && primary === (link.memberAId === local.id ? link.memberBId : link.memberAId);
+      };
+
       hubLinks.forEach((link, index) => {
         if (!interfaces.includes(link.interfaceName)) return;
 
-        for (const cidr of networkCidrs(network)) {
+        for (const cidr of networkCidrs(network).filter(staticallyRouted)) {
           addRoute(cidr, link.interfaceName, INTERCONNECT_TRANSIT_ROUTE_METRIC + index);
         }
 
         for (const subnet of announced) {
           if (subnet.memberId === local.id || hasDirectLink(local.id, subnet.memberId, meshLinks)) continue;
 
-          addRoute(subnet.cidr, link.interfaceName, INTERCONNECT_TRANSIT_ROUTE_METRIC + subnet.metric + index);
+          if (!staticallyRouted(subnet.cidr)) continue;
+
+          // The transit server the device accepts forwarded traffic from comes first (see externalPrimaryServerId).
+          const behindDevice = membersById.get(subnet.memberId)?.kind === 'external';
+          const preferred = behindDevice && isPrimaryOf(subnet.memberId, link);
+
+          addRoute(
+            subnet.cidr,
+            link.interfaceName,
+            INTERCONNECT_TRANSIT_ROUTE_METRIC + subnet.metric + (preferred ? 0 : behindDevice ? index + 1 : index),
+          );
+        }
+
+        if (hubLinks.length < 2) return;
+
+        for (const device of input.members) {
+          if (device.networkId !== network.id || device.kind !== 'external' || device.status === 'leaving') continue;
+
+          if (!isPrimaryOf(device.id, link)) continue;
+
+          for (const address of memberAddresses(device).filter(staticallyRouted)) {
+            addRoute(address, link.interfaceName, INTERCONNECT_TRANSIT_ROUTE_METRIC);
+          }
         }
       });
     }
@@ -782,6 +836,67 @@ function peeringImportFilter(
 }
 
 /**
+ * Guard for subnets behind external devices on one host: a subnet that overlaps what this host must keep reaching
+ * outside the mesh (its underlay and the endpoints of its links) is not routed there (warning
+ * `INTERCONNECT_SUBNET_REJECTED`). The API refuses such subnets, but servers may join or get networks later.
+ */
+function externalSubnetFilter(
+  input: HostDesiredStateInput,
+  localMembers: readonly DesiredMember[],
+  membersById: ReadonlyMap<string, DesiredMember>,
+  warnings: InterconnectWarning[],
+): (subnet: DesiredSubnet) => boolean {
+  const localIds = new Set(localMembers.map((member) => member.id));
+  const protectedPrefixes = [
+    ...(input.underlayPrefixes ?? []),
+    ...input.links
+      .filter((link) => localIds.has(link.memberAId) || localIds.has(link.memberBId))
+      .flatMap((link) => [link.endpointA, link.endpointB]),
+  ].filter((cidr): cidr is string => !!cidr && !!cidrRange(cidr));
+  const reported = new Set<string>();
+
+  return (subnet) => {
+    if (membersById.get(subnet.memberId)?.kind !== 'external') return true;
+
+    const conflict = protectedPrefixes.find((entry) => cidrsOverlap(entry, subnet.cidr));
+
+    if (!conflict) return true;
+
+    if (!reported.has(subnet.id)) {
+      reported.add(subnet.id);
+      warnings.push(
+        interconnectWarning('INTERCONNECT_SUBNET_REJECTED', { subnetId: subnet.id, cidr: subnet.cidr, conflict }),
+      );
+    }
+
+    return false;
+  };
+}
+
+/**
+ * The server an external device sends to and accepts forwarded traffic from. WireGuard allows a source address for one
+ * peer only, so with several hubs / gateways exactly one carries the network ranges: the first linked transit server,
+ * else the first linked one. Used by the device configuration and by the routes of the servers, so both always agree.
+ */
+export function externalPrimaryServerId(
+  deviceId: string,
+  members: readonly DesiredMember[],
+  links: readonly DesiredLink[],
+): string | null {
+  const device = members.find((member) => member.id === deviceId);
+
+  if (!device) return null;
+
+  const transitIds = transitMemberIds(device.networkId, members);
+  const servers = links
+    .filter((link) => link.peeringId === null && (link.memberAId === deviceId || link.memberBId === deviceId))
+    .map((link) => members.find((m) => m.id === (link.memberAId === deviceId ? link.memberBId : link.memberAId)))
+    .filter((member): member is DesiredMember => !!member?.publicKey && member.status !== 'leaving');
+
+  return (servers.find((server) => transitIds.has(server.id)) ?? servers[0])?.id ?? null;
+}
+
+/**
  * Members other members route through when they have no direct link: the hubs, or the gateways when the network has
  * no hub (external members only link to hubs and gateways).
  */
@@ -870,6 +985,25 @@ function computeFrrState(
             description: peer.description,
           }))
       : [];
+  // External devices this host announces for: exactly one server does (the one they accept forwarded traffic from).
+  const devices = input.members.filter(
+    (member) =>
+      member.networkId === network.id &&
+      member.kind === 'external' &&
+      member.status !== 'leaving' &&
+      !!member.publicKey &&
+      externalPrimaryServerId(member.id, input.members, input.links) === local.id,
+  );
+  const linkedServers = transitMemberIds(network.id, input.members).has(local.id)
+    ? input.members.filter(
+        (member) =>
+          member.networkId === network.id &&
+          member.kind === 'server' &&
+          links.some(
+            (link) => link.peeringId === null && link.memberId === local.id && link.peerMemberId === member.id,
+          ),
+      )
+    : [];
 
   return {
     networkId: network.id,
@@ -880,7 +1014,18 @@ function computeFrrState(
     ospfInterfaces: links
       .filter((link) => link.networkId === network.id && link.peeringId === null && link.memberId === local.id)
       .map((link) => ({ interface: link.interfaceName, cost: link.underlay === 'private' ? 10 : 100 })),
-    announced: collapseAnnounced(announcedIn(network.id).filter((subnet) => subnet.memberId === local.id)),
+    announced: collapseAnnounced([
+      ...announcedIn(network.id).filter(
+        (subnet) => subnet.memberId === local.id || devices.some((device) => device.id === subnet.memberId),
+      ),
+      // FRR neither advertises nor redistributes the /32 of an OSPF interface, so no server can announce its own address:
+      // the transit servers do it for the members linked to them (else spokes and gateways behind a hub would not find
+      // each other). Devices are announced like their subnets, by one server only.
+      ...[...linkedServers, ...devices].map((member) => ({
+        cidr: `${member.ipv4Address}/32`,
+        metric: INTERCONNECT_ADDRESS_ANNOUNCE_METRIC,
+      })),
+    ]),
     overlays: networkCidrs(network),
     bgpNeighbors,
     rejectPrefixes: [
@@ -928,8 +1073,9 @@ export interface ExternalPeerConfig {
 
 /**
  * Configuration parts of an external member (wg-quick, assembled in the browser with the private key inserted
- * client-side). One interface with one peer per hub / gateway: AllowedIPs must not overlap between peers, so the
- * network ranges and announced subnets go to the first transit peer only, the others carry their own addresses.
+ * client-side). One interface with one peer per hub / gateway: AllowedIPs must not repeat between peers, so the
+ * network ranges and the announced subnets go to one peer ({@link externalPrimaryServerId}); the others carry their own
+ * addresses and the subnets they announce themselves. Subnets behind the device itself never go into the tunnel.
  */
 export function computeExternalPeerConfig(input: {
   memberId: string;
@@ -945,7 +1091,27 @@ export function computeExternalPeerConfig(input: {
 
   const warnings: InterconnectWarning[] = [];
   const peers: ExternalPeerConfig['peers'] = [];
-  let routedAll = false;
+  const primaryId = externalPrimaryServerId(member.id, input.members, input.links);
+  const networkSubnets = input.subnets.filter((subnet) => subnet.networkId === network.id);
+  const ownSubnets = networkSubnets.filter((subnet) => subnet.memberId === member.id);
+  const linkedServerIds = new Set(
+    input.links
+      .filter((link) => link.peeringId === null && (link.memberAId === member.id || link.memberBId === member.id))
+      .map((link) => (link.memberAId === member.id ? link.memberBId : link.memberAId))
+      .filter((id) => input.members.some((entry) => entry.id === id && entry.publicKey && entry.status !== 'leaving')),
+  );
+  // Each subnet through one peer: the first linked server announcing it, else the primary one.
+  const subnetPeers = new Map<string, string | null>();
+
+  for (const subnet of networkSubnets) {
+    if (ownSubnets.some((own) => cidrContains(own.cidr, subnet.cidr))) continue;
+
+    if (linkedServerIds.has(subnet.memberId)) {
+      if (!subnetPeers.get(subnet.cidr)) subnetPeers.set(subnet.cidr, subnet.memberId);
+    } else if (!subnetPeers.has(subnet.cidr)) {
+      subnetPeers.set(subnet.cidr, null);
+    }
+  }
 
   for (const link of input.links.filter(
     (entry) => entry.peeringId === null && (entry.memberAId === member.id || entry.memberBId === member.id),
@@ -962,16 +1128,11 @@ export function computeExternalPeerConfig(input: {
 
     const endpointAddress = isA ? link.endpointB : link.endpointA;
     const endpointPort = isA ? link.portB : link.portA;
-    let allowed = memberAddresses(server);
-
-    if (!routedAll) {
-      allowed = [
-        ...allowed,
-        ...networkCidrs(network),
-        ...input.subnets.filter((subnet) => subnet.networkId === network.id).map((subnet) => subnet.cidr),
-      ];
-      routedAll = true;
-    }
+    const allowed = [
+      ...memberAddresses(server),
+      ...(server.id === primaryId ? networkCidrs(network) : []),
+      ...[...subnetPeers].filter(([, peerId]) => (peerId ?? primaryId) === server.id).map(([cidr]) => cidr),
+    ];
 
     peers.push({
       memberId: server.id,
