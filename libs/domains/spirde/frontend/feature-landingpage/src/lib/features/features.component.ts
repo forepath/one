@@ -90,8 +90,8 @@ export class SpirdeFeaturesComponent {
 
   constructor() {
     useSpirdePageMeta({
-      title: $localize`:@@featureSpirde-features-meta-title:Managed features`,
-      description: $localize`:@@featureSpirde-features-meta-description:Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.`,
+      title: $localize`:@@featureSpirde-features-meta-title:Managed server: features and add-ons`,
+      description: $localize`:@@featureSpirde-features-meta-description:Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what Spirde takes care of on your server.`,
       keywords: $localize`:@@featureSpirde-features-meta-keywords:managed server features, patch management, server backup, server monitoring, managed firewall, private network`,
     });
   }

@@ -84,8 +84,8 @@ export class SpirdeHowItWorksComponent {
 
   constructor() {
     useSpirdePageMeta({
-      title: $localize`:@@featureSpirde-how-meta-title:How it works: managed hosting by Spirde`,
-      description: $localize`:@@featureSpirde-how-meta-description:From the order to everyday operation: how Spirde sets up and looks after your servers, and why automation makes managed hosting cheaper.`,
+      title: $localize`:@@featureSpirde-how-meta-title:How managed hosting works`,
+      description: $localize`:@@featureSpirde-how-meta-description:From the order to everyday operation: how Spirde sets up and looks after your servers, and how automation saves manual work.`,
       keywords: $localize`:@@featureSpirde-how-meta-keywords:how managed hosting works, managed service provider Germany, automated managed hosting`,
     });
   }

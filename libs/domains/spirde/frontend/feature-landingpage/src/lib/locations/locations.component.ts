@@ -1,6 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, LOCALE_ID, signal } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  LOCALE_ID,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 
 import { SpirdeCtaComponent } from '../shared/cta/cta.component';
@@ -108,8 +116,16 @@ export class SpirdeLocationsComponent {
   ];
 
   constructor() {
+    const linkedProvider = inject(ActivatedRoute).snapshot.queryParamMap.get('provider');
+
+    // `?provider=` of a link. Only after the first render: the prerendered page always shows every provider.
+    afterNextRender(() => {
+      if (this.providers.some(({ id }) => id === linkedProvider)) {
+        this.providerId.set(linkedProvider);
+      }
+    });
     useSpirdePageMeta({
-      title: $localize`:@@featureSpirde-locations-meta-title:Technology and data center locations`,
+      title: $localize`:@@featureSpirde-locations-meta-title:Multi-cloud network and data center locations`,
       description: $localize`:@@featureSpirde-locations-meta-description:Managed servers with seven cloud providers around the world, connected through encrypted private networks. See every location on the map.`,
       keywords: $localize`:@@featureSpirde-locations-meta-keywords:data center locations, multi cloud, encrypted private network, managed server Germany`,
     });

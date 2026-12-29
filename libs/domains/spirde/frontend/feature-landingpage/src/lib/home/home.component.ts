@@ -171,8 +171,8 @@ export class SpirdeHomeComponent {
 
   constructor() {
     useSpirdePageMeta({
-      title: $localize`:@@featureSpirde-home-meta-title:Get more out of your hosting`,
-      description: $localize`:@@featureSpirde-home-meta-description:Hosting is getting more expensive. Managed servers from Spirde do more for the price: automated updates, monitoring, security and applications, in our cloud or your own account.`,
+      title: $localize`:@@featureSpirde-home-meta-title:Managed servers in our cloud or yours`,
+      description: $localize`:@@featureSpirde-home-meta-description:One platform turns servers in several clouds into managed servers: automated updates, monitoring, security and backups, in our cloud or your own account.`,
       keywords: $localize`:@@featureSpirde-home-meta-keywords:managed hosting, managed service provider, managed server, managed cloud, affordable managed hosting`,
     });
     useStructuredData('organization', {
