@@ -4,58 +4,12 @@ import { AdminDnsZonesService } from '@forepath/decabill/frontend/data-access-bi
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of, throwError } from 'rxjs';
 
+import { DnsDomainsService } from '../dns-domains.service';
 import { DnsManagerService } from '../dns-manager.service';
 
-import {
-  DnsManagerTabComponent,
-  dnsAddKinds,
-  dnsRecordTypesForGrant,
-  emptyDnsRecordForm,
-  toDnsRecordInput,
-} from './dns-manager-tab.component';
+import { DnsManagerTabComponent, dnsAddKinds } from './dns-manager-tab.component';
 
 describe('DNS Manager tab helpers', () => {
-  it('sends priorities only for MX / SRV and proxying only for proxiable types', () => {
-    expect(
-      toDnsRecordInput({ ...emptyDnsRecordForm(), type: 'MX', name: ' ', content: ' mail.example.com ', priority: 10 }),
-    ).toEqual({
-      type: 'MX',
-      name: '@',
-      content: 'mail.example.com',
-      ttl: 1,
-      priority: 10,
-    });
-    expect(
-      toDnsRecordInput({
-        ...emptyDnsRecordForm(),
-        type: 'A',
-        name: 'www',
-        content: '1.2.3.4',
-        proxied: true,
-        priority: 5,
-      }),
-    ).toEqual({
-      type: 'A',
-      name: 'www',
-      content: '1.2.3.4',
-      ttl: 1,
-      proxied: true,
-    });
-    expect(toDnsRecordInput({ ...emptyDnsRecordForm(), type: 'TXT', content: 'x', ttl: '300' as never })).toEqual({
-      type: 'TXT',
-      name: '@',
-      content: 'x',
-      ttl: 300,
-    });
-  });
-
-  it('hides NS for subdomain grants', () => {
-    const types = ['A', 'NS', 'TXT'];
-
-    expect(dnsRecordTypesForGrant({ scope: 'subdomain' } as never, types)).toEqual(['A', 'TXT']);
-    expect(dnsRecordTypesForGrant({ scope: 'zone' } as never, types)).toEqual(types);
-  });
-
   it('offers one add flow with the kinds the user may add', () => {
     expect(dnsAddKinds({ adminMode: false, canClaimSubdomain: true, canAddOwnDomain: true })).toEqual([
       'subdomain',
@@ -69,6 +23,7 @@ describe('DNS Manager tab helpers', () => {
 describe('DnsManagerTabComponent feedback', () => {
   let service: Record<string, jest.Mock>;
   let notify: Record<'success' | 'error' | 'info' | 'warning' | 'result' | 'notify', jest.Mock>;
+  let domains: Record<string, jest.Mock>;
   let component: DnsManagerTabComponent;
 
   beforeEach(() => {
@@ -78,6 +33,7 @@ describe('DnsManagerTabComponent feedback', () => {
       claimSubdomain: jest.fn(() => throwError(() => new Error('Name taken'))),
       removeGrant: jest.fn(() => of(undefined)),
     };
+    domains = { assign: jest.fn(() => of({ id: 'z9' })) };
     notify = {
       success: jest.fn(),
       error: jest.fn(),
@@ -89,6 +45,7 @@ describe('DnsManagerTabComponent feedback', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: DnsManagerService, useValue: service },
+        { provide: DnsDomainsService, useValue: domains },
         { provide: AdminDnsZonesService, useValue: { listZones: jest.fn(() => of([])) } },
         { provide: NotifyService, useValue: notify },
       ],
@@ -119,5 +76,52 @@ describe('DnsManagerTabComponent feedback', () => {
     component.addDomainOpen.set(false);
     component.confirmRemoveGrant();
     expect(notify.success).toHaveBeenCalledWith('Zone removed from this service.');
+  });
+
+  it('assigns an existing domain instead of adding it again and selects it afterwards', () => {
+    const grant = { id: 'g9', scope: 'zone', root: 'shop.example', zone: { id: 'z9', status: 'active' } };
+
+    service['overview'].mockReturnValue(of({ grants: [{ id: 'g1', scope: 'zone', zone: { id: 'z1' } }, grant] }));
+    service['addCustomerZone'] = jest.fn();
+    component.adminMode = false;
+    component.ownDomain.set({ kind: 'existing', domainId: 'z9' });
+    component.submitOwnDomain();
+
+    expect(domains['assign']).toHaveBeenCalledWith('z9', { subscriptionId: 'sub-1', itemId: 'item-1' }, false);
+    expect(service['addCustomerZone']).not.toHaveBeenCalled();
+    expect(component.selectedGrantId()).toBe('g9');
+  });
+
+  it('adds a domain in the chosen DNS account', () => {
+    const value = { kind: 'new' as const, name: 'shop.example', dnsAccountId: 'acc-1' };
+
+    service['addCustomerZone'] = jest.fn(() => of({ id: 'g2', zone: { status: 'active' } }));
+    component.adminMode = false;
+    component.ownDomain.set(value);
+    component.submitOwnDomain();
+
+    expect(service['addCustomerZone']).toHaveBeenCalledWith('sub-1', 'item-1', value, false);
+    expect(notify.success).toHaveBeenCalledWith('Domain added.');
+  });
+
+  it('follows the plan for own domains: account mode and the add-on option are independent', () => {
+    const set = (allowCustomerZones: boolean, dnsAccountMode: string, availableDomains: unknown[] = []) =>
+      component.overview.set({
+        grants: [],
+        offers: [],
+        limits: { allowCustomerZones },
+        dnsAccountMode,
+        availableDomains,
+      } as never);
+
+    component.adminMode = false;
+    set(false, 'prohibited');
+    expect(component.canAddOwnDomain()).toBe(false);
+    set(false, 'prohibited', [{ id: 'z', name: 'a.example' }]);
+    expect(component.canAddOwnDomain()).toBe(true);
+    set(true, 'required');
+    expect([component.operatorDomainsAllowed(), component.accountDomainsAllowed()]).toEqual([false, true]);
+    set(true, 'optional');
+    expect([component.operatorDomainsAllowed(), component.accountDomainsAllowed()]).toEqual([true, true]);
   });
 });

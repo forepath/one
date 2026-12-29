@@ -1,4 +1,5 @@
 import type {
+  CustomerDnsAccountMode,
   DnsGrantAccess,
   DnsGrantScope,
   DnsLabelMode,
@@ -53,6 +54,10 @@ export interface DnsManagerOverview {
     subdomainCount: number;
     customerZoneCount: number;
   };
+  /** Whether own domains of this service may / must be in the customer's own DNS account (plan). */
+  dnsAccountMode?: CustomerDnsAccountMode;
+  /** Own domains of the customer that can be assigned to this service. */
+  availableDomains?: Array<{ id: string; name: string }>;
   capabilities: { recordTypes: string[]; proxied: boolean };
   isAdminView: boolean;
 }

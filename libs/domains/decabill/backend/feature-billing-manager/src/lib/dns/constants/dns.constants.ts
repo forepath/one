@@ -12,6 +12,10 @@ export type DnsZoneKind = (typeof DNS_ZONE_KINDS)[number];
 export const DNS_ZONE_STATUSES = ['pending', 'active', 'error'] as const;
 export type DnsZoneStatus = (typeof DNS_ZONE_STATUSES)[number];
 
+/** Who added a zone: customers may only delete domains they added themselves. */
+export const DNS_ZONE_CREATORS = ['admin', 'customer'] as const;
+export type DnsZoneCreator = (typeof DNS_ZONE_CREATORS)[number];
+
 /** `zone`: a whole (customer) zone; `subdomain`: everything under one label of a platform zone. */
 export const DNS_GRANT_SCOPES = ['zone', 'subdomain'] as const;
 export type DnsGrantScope = (typeof DNS_GRANT_SCOPES)[number];

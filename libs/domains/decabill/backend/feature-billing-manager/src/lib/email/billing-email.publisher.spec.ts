@@ -49,6 +49,27 @@ describe('BillingEmailPublisher', () => {
     );
   });
 
+  it.each(['customer_cloud_account', 'customer_dns_account'])(
+    'tells the customer about a lock of the %s',
+    async (kind) => {
+      for (const change of ['locked', 'unlocked'] as const) {
+        await publisher.publishCustomerAccountLock(`${kind}.${change}` as 'customer_dns_account.locked', 'user-1', {
+          accountName: 'Main',
+          providerName: 'Hetzner',
+        });
+
+        expect(emailDispatcher.publish).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            eventType: `${kind}.${change}`,
+            to: 'billing@example.com',
+            templateKey: `${kind.replaceAll('_', '-')}-${change}`,
+            templateContext: expect.objectContaining({ accountName: 'Main', providerName: 'Hetzner' }),
+          }),
+        );
+      }
+    },
+  );
+
   it('reports whether the delivery email was queued (true / false)', async () => {
     await expect(publisher.publishInvoiceIssued(invoice as never, 'pdf-key')).resolves.toBe(true);
     await expect(publisher.publishVoidDocument(invoice as never, 'void-key', 'INV-1-CN')).resolves.toBe(true);

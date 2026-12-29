@@ -2673,7 +2673,7 @@
         <source>DNS</source>
         </trans-unit>
       <trans-unit id="featureSpirde-feature-dns-text" datatype="html">
-        <source>Manage the records of your services and your own domains in the same place as your servers.</source>
+        <source>Manage the records of your services and your own domains in the same place as your servers, also in your own DNS account.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-feature-interconnect" datatype="html">
         <source>Interconnect</source>

@@ -8,32 +8,21 @@ import {
   Optional,
 } from '@nestjs/common';
 
-import {
-  DNS_GRANT_ACCESS_MODES,
-  DNS_RECORD_TTL_AUTO,
-  DNS_SUBDOMAIN_FORBIDDEN_RECORD_TYPES,
-  type DnsGrantAccess,
-  type DnsLabelMode,
-  type DnsRecordType,
-} from '../../../dns/constants/dns.constants';
+import { CustomerCloudAccountMode } from '../../../cloud-accounts/constants/customer-cloud.constants';
+import type { DnsGrantAccess, DnsLabelMode } from '../../../dns/constants/dns.constants';
 import type { DnsZoneGrantEntity } from '../../../dns/entities/dns-zone-grant.entity';
 import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
 import type { DnsProvider, DnsProviderRecord } from '../../../dns/providers/dns-provider.interface';
 import { DnsZoneGrantsRepository } from '../../../dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from '../../../dns/repositories/service-plan-dns-zones.repository';
+import {
+  CustomerDnsAccountsService,
+  DNS_ACCOUNT_ERROR_CODES,
+} from '../../../dns/services/customer-dns-accounts.service';
 import { DnsZonesService } from '../../../dns/services/dns-zones.service';
 import { toDnsHttpException } from '../../../dns/utils/dns-errors.utils';
-import {
-  isDnsRecordType,
-  isValidDnsTtl,
-  isWithinRoot,
-  normalizeDnsRecordContent,
-  normalizeZoneName,
-  resolveRecordName,
-  toRelativeRecordName,
-  validateCustomSubdomainLabel,
-} from '../../../dns/utils/dns-name.utils';
+import { isWithinRoot, validateCustomSubdomainLabel } from '../../../dns/utils/dns-name.utils';
 import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
 import type { SubscriptionEntity } from '../../../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
@@ -44,26 +33,25 @@ import { SubscriptionsRepository } from '../../../repositories/subscriptions.rep
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
 import { generateHostnameCandidate } from '../../../utils/hostname-generator.utils';
+import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
 import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
-  DEFAULT_DNS_GRANT_ACCESS,
-  DEFAULT_DNS_RECORD_QUOTA,
-  DEFAULT_DNS_SUBDOMAIN_LIMIT,
-  DNS_MANAGER_CONFIG_ALLOW_CUSTOMER_ZONES,
-  DNS_MANAGER_CONFIG_DEFAULT_ACCESS,
-  DNS_MANAGER_CONFIG_RECORD_QUOTA,
-  DNS_MANAGER_CONFIG_SUBDOMAIN_LIMIT,
+  DNS_DOMAIN_ERROR_CODES,
   DNS_MANAGER_MODULE_KEY,
   MAX_DNS_CUSTOMER_ZONES_PER_SERVICE,
-  MAX_DNS_RECORD_QUOTA,
-  MAX_DNS_SUBDOMAIN_LIMIT,
 } from '../constants/dns-manager.constants';
 import type { DnsOwnedRecordEntity } from '../entities/dns-owned-record.entity';
 import { DnsLabelHoldsRepository } from '../repositories/dns-label-holds.repository';
 import { DnsOwnedRecordsRepository } from '../repositories/dns-owned-records.repository';
+import { DnsRecordCleanupsRepository } from '../repositories/dns-record-cleanups.repository';
+import { parseDnsAccess, resolveDnsManagerLimits, type DnsManagerLimits } from '../utils/dns-manager-limits.utils';
 
-/** API error code of a refused change to a record another add-on manages. */
-export const DNS_RECORD_OWNED_BY_MODULE_CODE = 'DNS_RECORD_OWNED_BY_MODULE';
+import { DnsOwnDomainsService } from './dns-own-domains.service';
+import { DnsRecordsService, type DnsRecordInput, type DnsRecordScope, type DnsRecordView } from './dns-records.service';
+
+export { DNS_RECORD_OWNED_BY_MODULE_CODE, type DnsRecordInput, type DnsRecordView } from './dns-records.service';
+export type { DnsManagerLimits } from '../utils/dns-manager-limits.utils';
+
 const OWNER_MODULE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
 const OWNER_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
@@ -74,6 +62,8 @@ export interface DnsRecordOwner {
 }
 
 const MAX_LABEL_ATTEMPTS = 50;
+/** Grants customers may remove themselves (`admin`: assigned by the operator). */
+const CUSTOMER_GRANT_ORIGINS = ['custom', 'generated', 'customer'];
 
 /** How long a generated label stays reserved for the service that generated it (until "Add subdomain"). */
 export const DNS_LABEL_HOLD_MS = 15 * 60_000;
@@ -82,13 +72,6 @@ export const DNS_LABEL_HOLD_MS = 15 * 60_000;
 export interface DnsManagerActor {
   userId?: string;
   asAdmin?: boolean;
-}
-
-export interface DnsManagerLimits {
-  defaultAccess: DnsGrantAccess;
-  recordQuota: number;
-  subdomainLimit: number;
-  allowCustomerZones: boolean;
 }
 
 /** A generated label held for one service until it is claimed or `expiresAt` passes. */
@@ -134,35 +117,15 @@ export interface DnsManagerOverview {
   grants: DnsGrantView[];
   offers: DnsZoneOfferView[];
   limits: DnsManagerLimits & { subdomainCount: number; customerZoneCount: number };
+  /** Whether own domains of this service may or must be in an own DNS account of the customer (plan). */
+  dnsAccountMode: CustomerCloudAccountMode;
+  /** Own domains of the service's customer that are not assigned to it yet. */
+  availableDomains: Array<{ id: string; name: string }>;
   capabilities: { recordTypes: string[]; proxied: boolean };
   isAdminView: boolean;
 }
 
-export interface DnsRecordView {
-  id: string;
-  type: string;
-  name: string;
-  relativeName: string;
-  content: string;
-  ttl: number;
-  priority: number | null;
-  proxied: boolean | null;
-  /** Managed by the platform (zone apex SOA / NS): never editable here. */
-  protected: boolean;
-  /** Set when another add-on manages the record (read-only here). */
-  owner: { module: string; label: string } | null;
-}
-
-export interface DnsRecordInput {
-  type: string;
-  name?: string;
-  content: string;
-  ttl?: number;
-  priority?: number | null;
-  proxied?: boolean;
-}
-
-interface DnsAccessContext {
+export interface DnsAccessContext {
   subscription: SubscriptionEntity;
   moduleRow: SubscriptionAddonEntity;
   limits: DnsManagerLimits;
@@ -174,6 +137,7 @@ interface GrantContext extends DnsAccessContext {
   zone: DnsZoneEntity;
   root: string;
   provider: DnsProvider;
+  records: DnsRecordScope;
 }
 
 /**
@@ -198,6 +162,10 @@ export class DnsManagerService {
     private readonly zonesService: DnsZonesService,
     private readonly notifications: BillingNotificationPublisher,
     private readonly labelHoldsRepository: DnsLabelHoldsRepository,
+    private readonly records: DnsRecordsService,
+    private readonly ownDomains: DnsOwnDomainsService,
+    private readonly accounts: CustomerDnsAccountsService,
+    private readonly recordCleanups: DnsRecordCleanupsRepository,
     @Optional() private readonly ownedRecordsRepository?: DnsOwnedRecordsRepository,
   ) {}
 
@@ -209,6 +177,9 @@ export class DnsManagerService {
     const subdomainCount = grants.filter((grant) => grant.scope === 'subdomain').length;
     const customerZoneCount = grants.filter((grant) => grant.scope === 'zone').length;
     const offers = await this.planZonesRepository.findByPlanId(ctx.subscription.planId);
+    const assigned = new Set(grants.filter((grant) => grant.scope === 'zone').map((grant) => grant.zoneId));
+    const domains = await this.zonesRepository.findByOwner(ctx.subscription.userId);
+    const dnsAccountMode = await this.accounts.modeOfPlan(ctx.subscription.planId);
     const recordTypes = new Set<string>();
     let proxied = false;
 
@@ -220,7 +191,13 @@ export class DnsManagerService {
     }
 
     return {
-      grants: grants.filter((grant) => grant.zone).map((grant) => this.toGrantView(grant, ctx.asAdmin)),
+      grants: await Promise.all(
+        grants
+          .filter((grant) => grant.zone)
+          .map(async (grant) =>
+            this.toGrantView(grant, ctx.asAdmin, !ctx.asAdmin && (await this.isLockedByOtherService(grant))),
+          ),
+      ),
       offers: offers.flatMap((offer) =>
         offer.zone && offer.zone.kind === 'platform' && offer.zone.allowCustomerSubdomains
           ? [
@@ -234,6 +211,10 @@ export class DnsManagerService {
           : [],
       ),
       limits: { ...ctx.limits, subdomainCount, customerZoneCount },
+      dnsAccountMode,
+      availableDomains: domains
+        .filter((zone) => !assigned.has(zone.id) && isHostingAllowed(zone, dnsAccountMode))
+        .map((zone) => ({ id: zone.id, name: zone.name })),
       capabilities: { recordTypes: [...recordTypes], proxied },
       isAdminView: ctx.asAdmin,
     };
@@ -335,55 +316,24 @@ export class DnsManagerService {
   async addCustomerZone(
     subscriptionId: string,
     itemId: string,
-    input: { name: string },
+    input: { name: string; dnsAccountId?: string | null },
     actor: DnsManagerActor,
   ): Promise<DnsGrantView> {
     const ctx = await this.assertAccess(subscriptionId, itemId, actor);
+    const mode = await this.accounts.modeOfPlan(ctx.subscription.planId);
 
-    if (!ctx.asAdmin && !ctx.limits.allowCustomerZones) {
+    assertHostingAllowed({ customerDnsAccountId: input.dnsAccountId ?? null }, mode);
+
+    if (!ctx.asAdmin && !input.dnsAccountId && !ctx.limits.allowCustomerZones) {
       throw new ForbiddenException('Own domains are not available for this service');
     }
 
-    const name = normalizeZoneName(input.name);
+    await this.assertZoneSlot(subscriptionId, ctx);
 
-    if (!name) {
-      throw new BadRequestException('Invalid domain name');
-    }
-
-    if (
-      (await this.grantsRepository.countBySubscriptionAndScope(subscriptionId, 'zone')) >=
-      MAX_DNS_CUSTOMER_ZONES_PER_SERVICE
-    ) {
-      throw new BadRequestException('The maximum number of own domains for this service is reached');
-    }
-
-    // Never overlap a zone the platform already manages (same name, parent or child).
-    const overlapping = (await this.zonesRepository.findAll()).find(
-      (zone) => isWithinRoot(name, zone.name) || isWithinRoot(zone.name, name),
-    );
-
-    if (overlapping) {
-      throw new ConflictException('This domain is already managed');
-    }
-
-    const provider = this.zonesService.requireConfiguredProvider(this.zonesService.defaultProviderType());
-
-    try {
-      // Customers may never adopt a zone that already exists in the operator account.
-      if (provider.findZoneByName && (await provider.findZoneByName(name))) {
-        throw new ConflictException('This domain is already managed');
-      }
-    } catch (error) {
-      throw toDnsHttpException(error);
-    }
-
-    const zone = await this.zonesService.create({
-      name,
-      kind: 'customer',
-      providerType: provider.getType(),
-      createAtProvider: true,
-      ownerUserId: ctx.subscription.userId,
-    });
+    const account = input.dnsAccountId
+      ? await this.accounts.requireUsable(ctx.subscription.userId, input.dnsAccountId)
+      : undefined;
+    const zone = await this.ownDomains.create(ctx.subscription.userId, input.name, { asAdmin: ctx.asAdmin, account });
     const grant = await this.grantsRepository.create({
       subscriptionId,
       zoneId: zone.id,
@@ -399,6 +349,100 @@ export class DnsManagerService {
     return this.toGrantView(grant, ctx.asAdmin);
   }
 
+  /** Assigns a whole domain to a service of the same customer (the domain itself was checked by the caller). */
+  async assignDomain(
+    ctx: DnsAccessContext,
+    zone: DnsZoneEntity,
+    input: { access: DnsGrantAccess; origin: 'admin' | 'customer' },
+  ): Promise<DnsZoneGrantEntity> {
+    const subscriptionId = ctx.subscription.id;
+    const others = await this.grantsRepository.findByZoneIdWithSubscription(zone.id);
+
+    if (
+      (zone.ownerUserId && zone.ownerUserId !== ctx.subscription.userId) ||
+      others.some((entry) => entry.scope === 'zone' && entry.subscription?.userId !== ctx.subscription.userId)
+    ) {
+      throw new ConflictException('This domain belongs to another customer');
+    }
+
+    assertHostingAllowed(zone, await this.accounts.modeOfPlan(ctx.subscription.planId));
+
+    if (await this.grantsRepository.existsByZoneAndSubscription(zone.id, subscriptionId)) {
+      throw new ConflictException('This zone is already granted to the service');
+    }
+
+    await this.assertZoneSlot(subscriptionId, ctx);
+    let grant: DnsZoneGrantEntity;
+
+    try {
+      grant = await this.grantsRepository.create({
+        subscriptionId,
+        zoneId: zone.id,
+        scope: 'zone',
+        label: '@',
+        access: input.access,
+        origin: input.origin,
+      });
+    } catch (error) {
+      if (isUniqueConstraintViolation(error)) {
+        throw new ConflictException('This zone is already granted to the service');
+      }
+
+      throw error;
+    }
+
+    grant.zone = zone;
+    this.notifications.publishDnsZoneGrant('dns_zone.grant.created', grant);
+
+    return grant;
+  }
+
+  /**
+   * Takes a whole domain off a service; the domain and its records stay. Customers: only assignments they made
+   * themselves, not while the service is suspended or an admin made the domain read-only. Refused while another
+   * add-on (Application Store) manages records of the service in the domain.
+   */
+  async unassignDomain(grant: DnsZoneGrantEntity, actor: DnsManagerActor): Promise<void> {
+    if (actor.asAdmin !== true) {
+      if (!CUSTOMER_GRANT_ORIGINS.includes(grant.origin)) {
+        throw new ForbiddenException('This zone was assigned by an administrator');
+      }
+
+      if (await this.subscriptionItemsRepository.hasSuspendedItem(grant.subscriptionId)) {
+        throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
+      }
+
+      const moduleRow = await this.findModuleRow(grant.subscriptionId);
+
+      // Otherwise the domain would become writable again just by taking it off the service.
+      if (
+        grant.access === 'read' &&
+        resolveDnsManagerLimits(moduleRow?.addon?.configDefaultValues).defaultAccess === 'write'
+      ) {
+        throw readOnlyDomain();
+      }
+    }
+
+    const owned = (await this.ownedRecordsRepository?.findByGrant(grant.id)) ?? [];
+    const [first] = owned;
+
+    if (first) {
+      const owner = this.records.ownerOf(first.ownerModule);
+
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: DNS_DOMAIN_ERROR_CODES.usedByAddon,
+        message: `${owner.label} still uses this domain on the service (${first.name})`,
+        owner,
+        name: first.name,
+      });
+    }
+
+    await this.grantsRepository.delete(grant.id);
+    this.notifications.publishDnsZoneGrant('dns_zone.grant.deleted', grant);
+  }
+
   /** Admin: grants a zone (customer zones) or a subdomain (platform zones) to the service. */
   async createGrantAsAdmin(
     subscriptionId: string,
@@ -407,24 +451,10 @@ export class DnsManagerService {
   ): Promise<DnsGrantView> {
     const ctx = await this.assertAccess(subscriptionId, itemId, { asAdmin: true });
     const zone = await this.zonesRepository.findByIdOrThrow(input.zoneId);
-    const access = this.parseAccess(input.access, ctx.limits.defaultAccess);
+    const access = parseDnsAccess(input.access, ctx.limits.defaultAccess);
 
     if (zone.kind === 'customer') {
-      if (await this.grantsRepository.existsByZoneAndLabel(zone.id, '@')) {
-        throw new ConflictException('This zone is already granted to a service');
-      }
-
-      const grant = await this.grantsRepository.create({
-        subscriptionId,
-        zoneId: zone.id,
-        scope: 'zone',
-        label: '@',
-        access,
-        origin: 'admin',
-      });
-
-      grant.zone = zone;
-      this.notifications.publishDnsZoneGrant('dns_zone.grant.created', grant);
+      const grant = await this.assignDomain(ctx, zone, { access, origin: 'admin' });
 
       return this.toGrantView(grant, true);
     }
@@ -445,7 +475,7 @@ export class DnsManagerService {
     await this.assertAccess(subscriptionId, itemId, { asAdmin: true });
     const grant = await this.grantsRepository.findByIdAndSubscriptionIdOrThrow(grantId, subscriptionId);
 
-    grant.access = this.parseAccess(access, grant.access);
+    grant.access = parseDnsAccess(access, grant.access);
     const saved = await this.grantsRepository.save(grant);
 
     saved.zone = grant.zone;
@@ -456,18 +486,22 @@ export class DnsManagerService {
 
   /**
    * Removes a grant. Subdomain grants: all records under the subdomain are deleted first (a later owner never
-   * inherits them). Customers may only remove grants they created themselves; self-service customer zones are then
-   * deleted at the provider as well.
+   * inherits them). Whole domains are only taken off the service, the domain and its records stay (deleting it is
+   * a separate step on the Domains page). Customers may only remove grants they created themselves.
    */
   async removeGrant(subscriptionId: string, itemId: string, grantId: string, actor: DnsManagerActor): Promise<void> {
     const ctx = await this.assertAccess(subscriptionId, itemId, actor);
     const grant = await this.grantsRepository.findByIdAndSubscriptionIdOrThrow(grantId, subscriptionId);
 
-    if (!ctx.asAdmin && !['custom', 'generated', 'customer'].includes(grant.origin)) {
+    if (!ctx.asAdmin && !CUSTOMER_GRANT_ORIGINS.includes(grant.origin)) {
       throw new ForbiddenException('This zone was assigned by an administrator');
     }
 
-    await this.releaseGrant(grant, { deleteSelfServiceZone: grant.origin === 'customer' });
+    if (grant.scope === 'zone') {
+      await this.unassignDomain(grant, actor);
+    } else {
+      await this.releaseGrant(grant);
+    }
   }
 
   // ---- Records ----
@@ -479,11 +513,8 @@ export class DnsManagerService {
     actor: DnsManagerActor,
   ): Promise<DnsRecordView[]> {
     const ctx = await this.resolveGrant(subscriptionId, itemId, grantId, actor, 'read');
-    const owned = new Map(
-      ((await this.ownedRecordsRepository?.findByZone(ctx.zone.id)) ?? []).map((row) => [row.recordId, row]),
-    );
 
-    return (await this.listGrantRecords(ctx)).map((record) => this.toRecordView(record, ctx, owned.get(record.id)));
+    return await this.records.list(ctx.records);
   }
 
   async createRecord(
@@ -494,27 +525,8 @@ export class DnsManagerService {
     actor: DnsManagerActor,
   ): Promise<DnsRecordView> {
     const ctx = await this.resolveGrant(subscriptionId, itemId, grantId, actor, 'write');
-    const normalized = this.normalizeRecordInput(ctx, input);
 
-    if (!ctx.asAdmin) {
-      const existing = await this.listGrantRecords(ctx);
-
-      if (existing.filter((record) => !this.isProtected(record, ctx)).length >= ctx.limits.recordQuota) {
-        throw new BadRequestException(`The record limit of ${ctx.limits.recordQuota} is reached`);
-      }
-    }
-
-    let created: DnsProviderRecord;
-
-    try {
-      created = await ctx.provider.createRecord(ctx.zone.providerZoneRef, normalized);
-    } catch (error) {
-      throw toDnsHttpException(error);
-    }
-
-    this.publishRecord('dns_zone.record.created', ctx, created);
-
-    return this.toRecordView(created, ctx);
+    return await this.records.create(ctx.records, input);
   }
 
   async updateRecord(
@@ -527,19 +539,7 @@ export class DnsManagerService {
   ): Promise<DnsRecordView> {
     const ctx = await this.resolveGrant(subscriptionId, itemId, grantId, actor, 'write');
 
-    await this.requireManageableRecord(ctx, recordId);
-    const normalized = this.normalizeRecordInput(ctx, input);
-    let updated: DnsProviderRecord;
-
-    try {
-      updated = await ctx.provider.updateRecord(ctx.zone.providerZoneRef, recordId, normalized);
-    } catch (error) {
-      throw toDnsHttpException(error);
-    }
-
-    this.publishRecord('dns_zone.record.updated', ctx, updated);
-
-    return this.toRecordView(updated, ctx);
+    return await this.records.update(ctx.records, recordId, input);
   }
 
   async deleteRecord(
@@ -550,15 +550,8 @@ export class DnsManagerService {
     actor: DnsManagerActor,
   ): Promise<void> {
     const ctx = await this.resolveGrant(subscriptionId, itemId, grantId, actor, 'write');
-    const record = await this.requireManageableRecord(ctx, recordId);
 
-    try {
-      await ctx.provider.deleteRecord(ctx.zone.providerZoneRef, record.id);
-    } catch (error) {
-      throw toDnsHttpException(error);
-    }
-
-    this.publishRecord('dns_zone.record.deleted', ctx, record);
+    await this.records.delete(ctx.records, recordId);
   }
 
   // ---- Owned records (module API of another add-on) ----
@@ -584,14 +577,14 @@ export class DnsManagerService {
     const repository = this.requireOwnedRepository();
     const checkedOwner = this.assertOwner(owner);
     const ctx = await this.resolveGrant(subscriptionId, itemId, input.grantId, actor, 'write');
-    const normalized = this.normalizeRecordInput(ctx, {
+    const normalized = this.records.normalize(ctx.records, {
       type: input.type,
       name: input.name,
       content: input.content,
       ttl: input.ttl,
       proxied: false,
     });
-    const existing = (await this.listGrantRecords(ctx)).filter(
+    const existing = (await this.records.readAll(ctx.records)).filter(
       (record) =>
         record.name === normalized.name &&
         (record.type === normalized.type || record.type === 'CNAME' || normalized.type === 'CNAME'),
@@ -607,7 +600,7 @@ export class DnsManagerService {
 
       if (record.type === normalized.type) {
         if (record.content === normalized.content) {
-          return this.toRecordView(record, ctx, row);
+          return this.records.toView(record, ctx.records, row);
         }
 
         let updated: DnsProviderRecord;
@@ -618,20 +611,13 @@ export class DnsManagerService {
           throw toDnsHttpException(error);
         }
 
-        this.publishRecord('dns_zone.record.updated', ctx, updated);
+        this.records.publish('dns_zone.record.updated', ctx.records, updated);
 
-        return this.toRecordView(updated, ctx, row);
+        return this.records.toView(updated, ctx.records, row);
       }
     }
 
-    if (!ctx.asAdmin) {
-      const all = await this.listGrantRecords(ctx);
-
-      if (all.filter((record) => !this.isProtected(record, ctx)).length >= ctx.limits.recordQuota) {
-        throw new BadRequestException(`The record limit of ${ctx.limits.recordQuota} is reached`);
-      }
-    }
-
+    await this.records.assertQuota(ctx.records);
     let created: DnsProviderRecord;
 
     try {
@@ -651,9 +637,9 @@ export class DnsManagerService {
       ownerRef: checkedOwner.ref,
     });
 
-    this.publishRecord('dns_zone.record.created', ctx, created);
+    this.records.publish('dns_zone.record.created', ctx.records, created);
 
-    return this.toRecordView(created, ctx, row);
+    return this.records.toView(created, ctx.records, row);
   }
 
   /**
@@ -670,7 +656,7 @@ export class DnsManagerService {
         const grant = await this.grantsRepository.findByIdAndSubscriptionId(row.grantId, subscriptionId);
 
         if (grant?.zone) {
-          const provider = this.zonesService.requireConfiguredProvider(grant.zone.providerType);
+          const provider = await this.zonesService.providerForZone(grant.zone);
           const record = await provider.getRecord(grant.zone.providerZoneRef, row.recordId);
 
           if (record) {
@@ -702,8 +688,14 @@ export class DnsManagerService {
     return await this.requireOwnedRepository().findOwned(subscriptionId, ownerModule);
   }
 
-  /** Database only (subscription teardown). */
+  /**
+   * The owner's service ends: forgets its records. Subdomains are emptied with their grant; in domains of customers,
+   * which stay, the records are deleted here so that nothing keeps pointing to the released server address.
+   */
   async deleteOwnedRows(itemId: string, ownerModule: string): Promise<void> {
+    const rows = (await this.ownedRecordsRepository?.findOwnedByItem(itemId, ownerModule)) ?? [];
+
+    await this.purgeOwnedRecords(rows.filter((row) => row.grant?.scope === 'zone'));
     await this.ownedRecordsRepository?.deleteOwnedByItem(itemId, ownerModule);
   }
 
@@ -738,7 +730,7 @@ export class DnsManagerService {
       return;
     }
 
-    const limits = this.resolveLimits(moduleRow);
+    const limits = resolveDnsManagerLimits(moduleRow.addon?.configDefaultValues);
     const offers = await this.planZonesRepository.findByPlanId(subscription.planId);
     const existing = await this.grantsRepository.findBySubscriptionId(subscriptionId);
     let subdomainCount = existing.filter((grant) => grant.scope === 'subdomain').length;
@@ -771,7 +763,7 @@ export class DnsManagerService {
     const grants = await this.grantsRepository.findBySubscriptionId(subscriptionId);
 
     for (const grant of grants) {
-      await this.releaseGrant(grant, { deleteSelfServiceZone: false });
+      await this.releaseGrant(grant);
     }
   }
 
@@ -862,30 +854,21 @@ export class DnsManagerService {
     throw new ConflictException('Could not generate a free subdomain, please retry');
   }
 
-  private async releaseGrant(grant: DnsZoneGrantEntity, options: { deleteSelfServiceZone: boolean }): Promise<void> {
+  /**
+   * Releases a grant whatever uses it (add-on or service ends). A subdomain is emptied; a customer's domain stays with
+   * the customer, without the records other add-ons created for the service (they would point to a server that is gone).
+   */
+  private async releaseGrant(grant: DnsZoneGrantEntity): Promise<void> {
     const zone = grant.zone ?? (await this.zonesRepository.findById(grant.zoneId));
 
     if (zone && grant.scope === 'subdomain') {
       await this.purgeSubdomainRecords(zone, `${grant.label}.${zone.name}`);
+    } else {
+      await this.purgeOwnedRecords((await this.ownedRecordsRepository?.findByGrant(grant.id)) ?? []);
     }
 
     await this.grantsRepository.delete(grant.id);
     this.notifications.publishDnsZoneGrant('dns_zone.grant.deleted', grant);
-
-    if (zone && options.deleteSelfServiceZone && zone.kind === 'customer' && zone.createdAtProvider) {
-      const remaining = await this.grantsRepository.findByZoneId(zone.id);
-
-      if (remaining.length === 0) {
-        try {
-          await this.zonesService.deleteAtProvider(zone);
-        } catch (error) {
-          this.logger.warn(`Deleting customer zone ${zone.name} at the provider failed: ${(error as Error).message}`);
-        }
-
-        await this.zonesRepository.delete(zone.id);
-        this.notifications.publishDnsZone('dns_zone.deleted', zone);
-      }
-    }
   }
 
   private async purgeSubdomainRecords(zone: DnsZoneEntity, root: string): Promise<void> {
@@ -908,6 +891,48 @@ export class DnsManagerService {
     }
   }
 
+  /**
+   * Records other add-ons created in a customer's domain (rows with their grant and zone). Never blocks the end of a
+   * service: what cannot be removed now (e.g. rejected credentials) is tried again by the background check.
+   */
+  private async purgeOwnedRecords(rows: DnsOwnedRecordEntity[]): Promise<void> {
+    for (const row of rows) {
+      const zone = row.grant?.zone;
+
+      if (!zone) continue;
+
+      try {
+        await this.deleteUnchangedRecord(zone, row);
+      } catch (error) {
+        this.logger.warn(`Deleting the record ${row.name} failed: ${(error as Error).message}`);
+        await this.recordCleanups.add(zone.id, row);
+      }
+    }
+  }
+
+  /** Only the record that was created: never one that has been given another name or type meanwhile. */
+  async deleteUnchangedRecord(
+    zone: DnsZoneEntity,
+    created: Pick<DnsOwnedRecordEntity, 'recordId' | 'recordType' | 'name'>,
+  ): Promise<void> {
+    const provider = await this.zonesService.providerForZone(zone);
+    const record = await provider.getRecord(zone.providerZoneRef, created.recordId);
+
+    if (record && record.name === created.name && record.type === created.recordType) {
+      await provider.deleteRecord(zone.providerZoneRef, record.id);
+    }
+  }
+
+  private async assertZoneSlot(subscriptionId: string, ctx: DnsAccessContext): Promise<void> {
+    if (
+      !ctx.asAdmin &&
+      (await this.grantsRepository.countBySubscriptionAndScope(subscriptionId, 'zone')) >=
+        MAX_DNS_CUSTOMER_ZONES_PER_SERVICE
+    ) {
+      throw new BadRequestException('The maximum number of own domains for this service is reached');
+    }
+  }
+
   private async assertSubdomainSlot(subscriptionId: string, ctx: DnsAccessContext): Promise<void> {
     if (ctx.asAdmin) {
       return;
@@ -920,11 +945,8 @@ export class DnsManagerService {
     }
   }
 
-  private async assertAccess(
-    subscriptionId: string,
-    itemId: string,
-    actor: DnsManagerActor,
-  ): Promise<DnsAccessContext> {
+  /** The caller's service (admins: any) with the active add-on; customers are refused while it is suspended. */
+  async assertAccess(subscriptionId: string, itemId: string, actor: DnsManagerActor): Promise<DnsAccessContext> {
     const asAdmin = actor.asAdmin === true;
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
 
@@ -957,7 +979,7 @@ export class DnsManagerService {
       throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
     }
 
-    return { subscription, moduleRow, limits: this.resolveLimits(moduleRow), asAdmin };
+    return { subscription, moduleRow, limits: resolveDnsManagerLimits(moduleRow.addon?.configDefaultValues), asAdmin };
   }
 
   private async findModuleRow(
@@ -994,157 +1016,51 @@ export class DnsManagerService {
       throw new ForbiddenException('This zone is read-only for this service');
     }
 
-    const provider = this.zonesService.requireConfiguredProvider(grant.zone.providerType);
+    if (mode === 'write' && !ctx.asAdmin && (await this.isLockedByOtherService(grant))) {
+      throw readOnlyDomain();
+    }
+
+    const provider = await this.zonesService.providerForZone(grant.zone);
     const root = grant.scope === 'zone' ? grant.zone.name : `${grant.label}.${grant.zone.name}`;
 
-    return { ...ctx, grant, zone: grant.zone, root, provider };
-  }
-
-  private async listGrantRecords(ctx: GrantContext): Promise<DnsProviderRecord[]> {
-    try {
-      const records = await ctx.provider.listRecords(
-        ctx.zone.providerZoneRef,
-        ctx.grant.scope === 'zone' ? {} : { withinName: ctx.root },
-      );
-
-      return records
-        .filter((record) => isWithinRoot(record.name, ctx.root))
-        .sort((a, b) => a.name.localeCompare(b.name) || a.type.localeCompare(b.type));
-    } catch (error) {
-      throw toDnsHttpException(error);
-    }
-  }
-
-  /** Re-reads a record from the provider and checks it belongs to the grant and may be changed. */
-  private async requireManageableRecord(ctx: GrantContext, recordId: string): Promise<DnsProviderRecord> {
-    let record: DnsProviderRecord | null;
-
-    try {
-      record = await ctx.provider.getRecord(ctx.zone.providerZoneRef, recordId);
-    } catch (error) {
-      throw toDnsHttpException(error);
-    }
-
-    if (!record || !isWithinRoot(record.name, ctx.root)) {
-      throw new NotFoundException(`DNS record ${recordId} not found`);
-    }
-
-    if (this.isProtected(record, ctx) || !this.isTypeManageable(record.type, ctx)) {
-      throw new ForbiddenException('This record is managed by the platform');
-    }
-
-    const owned = await this.ownedRecordsRepository?.findByZoneAndRecord(ctx.zone.id, record.id);
-
-    if (owned) {
-      const owner = this.ownerOf(owned.ownerModule);
-
-      throw new ForbiddenException({
-        statusCode: 403,
-        error: 'Forbidden',
-        code: DNS_RECORD_OWNED_BY_MODULE_CODE,
-        message: `Managed by ${owner.label}`,
-        owner,
-      });
-    }
-
-    return record;
-  }
-
-  private ownerOf(module: string): { module: string; label: string } {
-    return { module, label: this.addonModuleRegistry.get(module)?.displayName ?? module };
-  }
-
-  private isProtected(record: DnsProviderRecord, ctx: GrantContext): boolean {
-    return record.name === ctx.zone.name && (record.type === 'NS' || record.type === 'SOA');
-  }
-
-  private isTypeManageable(type: string, ctx: GrantContext): boolean {
-    if (!isDnsRecordType(type) || !ctx.provider.getCapabilities().recordTypes.includes(type)) {
-      return false;
-    }
-
-    return !(ctx.grant.scope === 'subdomain' && DNS_SUBDOMAIN_FORBIDDEN_RECORD_TYPES.includes(type));
-  }
-
-  private normalizeRecordInput(
-    ctx: GrantContext,
-    input: DnsRecordInput,
-  ): { type: DnsRecordType; name: string; content: string; ttl: number; priority?: number; proxied?: boolean } {
-    const type = typeof input.type === 'string' ? input.type.trim().toUpperCase() : '';
-
-    if (!isDnsRecordType(type) || !this.isTypeManageable(type, ctx)) {
-      throw new BadRequestException(`Record type ${type || '(empty)'} is not allowed here`);
-    }
-
-    const name = resolveRecordName(input.name, ctx.root);
-
-    if (!name) {
-      throw new BadRequestException(`The record name must be within ${ctx.root}`);
-    }
-
-    if (type === 'NS' && name === ctx.zone.name) {
-      throw new BadRequestException('The nameservers of the zone apex are managed by the platform');
-    }
-
-    const content = normalizeDnsRecordContent(type, input.content, input.priority);
-
-    if ('error' in content) {
-      throw new BadRequestException(content.error);
-    }
-
-    const ttl = input.ttl ?? DNS_RECORD_TTL_AUTO;
-
-    if (!isValidDnsTtl(ttl)) {
-      throw new BadRequestException('The TTL must be 1 (automatic) or between 60 and 86400 seconds');
-    }
-
-    const proxiable = type === 'A' || type === 'AAAA' || type === 'CNAME';
-    const proxied = input.proxied === true && proxiable && ctx.provider.getCapabilities().proxied;
-
     return {
-      type,
-      name,
-      content: content.content,
-      ttl,
-      ...(content.priority !== undefined ? { priority: content.priority } : {}),
-      ...(proxiable ? { proxied } : {}),
+      ...ctx,
+      grant,
+      zone: grant.zone,
+      root,
+      provider,
+      records: {
+        zone: grant.zone,
+        scope: grant.scope,
+        root,
+        provider,
+        recordQuota: ctx.limits.recordQuota,
+        asAdmin: ctx.asAdmin,
+        subscriptionId: ctx.subscription.id,
+        grantId: grant.id,
+      },
     };
   }
 
-  private resolveLimits(moduleRow: SubscriptionAddonEntity | null | undefined): DnsManagerLimits {
-    // Admin defaults of the catalog add-on only: order-time values are never trusted for limits.
-    const defaults = moduleRow?.addon?.configDefaultValues ?? {};
-    const accessRaw = defaults[DNS_MANAGER_CONFIG_DEFAULT_ACCESS]?.trim().toLowerCase();
+  /**
+   * A domain is one zone for all its services: read-only or suspended on one of them, it cannot be changed through
+   * another one either (same rule as on the Domains page).
+   */
+  private async isLockedByOtherService(grant: DnsZoneGrantEntity): Promise<boolean> {
+    if (grant.scope !== 'zone') return false;
 
-    return {
-      defaultAccess: this.parseAccess(accessRaw, DEFAULT_DNS_GRANT_ACCESS),
-      recordQuota: this.parseLimit(
-        defaults[DNS_MANAGER_CONFIG_RECORD_QUOTA],
-        DEFAULT_DNS_RECORD_QUOTA,
-        MAX_DNS_RECORD_QUOTA,
-      ),
-      subdomainLimit: this.parseLimit(
-        defaults[DNS_MANAGER_CONFIG_SUBDOMAIN_LIMIT],
-        DEFAULT_DNS_SUBDOMAIN_LIMIT,
-        MAX_DNS_SUBDOMAIN_LIMIT,
-      ),
-      allowCustomerZones: ['true', '1', 'yes'].includes(
-        defaults[DNS_MANAGER_CONFIG_ALLOW_CUSTOMER_ZONES]?.trim().toLowerCase() ?? '',
-      ),
-    };
+    for (const other of await this.grantsRepository.findByZoneId(grant.zoneId)) {
+      if (other.id === grant.id || other.scope !== 'zone') continue;
+
+      if (other.access !== 'write' || (await this.subscriptionItemsRepository.hasSuspendedItem(other.subscriptionId))) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
-  private parseLimit(raw: string | undefined, fallback: number, max: number): number {
-    const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
-
-    return Number.isFinite(parsed) && parsed >= 0 ? Math.min(parsed, max) : fallback;
-  }
-
-  private parseAccess(raw: string | undefined | null, fallback: DnsGrantAccess): DnsGrantAccess {
-    return (DNS_GRANT_ACCESS_MODES as readonly string[]).includes(raw ?? '') ? (raw as DnsGrantAccess) : fallback;
-  }
-
-  private toGrantView(grant: DnsZoneGrantEntity, asAdmin: boolean): DnsGrantView {
+  toGrantView(grant: DnsZoneGrantEntity, asAdmin: boolean, locked = false): DnsGrantView {
     const zone = grant.zone;
 
     if (!zone) {
@@ -1157,7 +1073,7 @@ export class DnsManagerService {
       label: grant.scope === 'subdomain' ? grant.label : null,
       root: grant.scope === 'zone' ? zone.name : `${grant.label}.${zone.name}`,
       access: grant.access,
-      writable: asAdmin || grant.access === 'write',
+      writable: asAdmin || (grant.access === 'write' && !locked),
       origin: grant.origin,
       zone: {
         id: zone.id,
@@ -1170,35 +1086,40 @@ export class DnsManagerService {
       createdAt: grant.createdAt,
     };
   }
+}
 
-  private toRecordView(record: DnsProviderRecord, ctx: GrantContext, owned?: DnsOwnedRecordEntity): DnsRecordView {
-    return {
-      id: record.id,
-      type: record.type,
-      name: record.name,
-      relativeName: toRelativeRecordName(record.name, ctx.root),
-      content: record.content,
-      ttl: record.ttl,
-      priority: record.priority ?? null,
-      proxied: record.proxied ?? null,
-      protected: this.isProtected(record, ctx) || !this.isTypeManageable(record.type, ctx),
-      owner: owned ? this.ownerOf(owned.ownerModule) : null,
-    };
-  }
+/** `prohibited`: only the operator's DNS; `required`: only accounts of the customer. Subdomains are not affected. */
+export function isHostingAllowed(
+  zone: Pick<DnsZoneEntity, 'customerDnsAccountId'>,
+  mode: CustomerCloudAccountMode,
+): boolean {
+  return zone.customerDnsAccountId
+    ? mode !== CustomerCloudAccountMode.PROHIBITED
+    : mode !== CustomerCloudAccountMode.REQUIRED;
+}
 
-  private publishRecord(
-    type: 'dns_zone.record.created' | 'dns_zone.record.updated' | 'dns_zone.record.deleted',
-    ctx: GrantContext,
-    record: DnsProviderRecord,
-  ): void {
-    this.notifications.publishDnsRecord(type, {
-      subscriptionId: ctx.subscription.id,
-      grantId: ctx.grant.id,
-      zoneId: ctx.zone.id,
-      recordId: record.id,
-      recordType: record.type,
-      name: record.name,
-      actor: ctx.asAdmin ? 'admin' : 'customer',
-    });
-  }
+/** Applies to admins as well, like the cloud account of a server order. */
+function assertHostingAllowed(zone: Pick<DnsZoneEntity, 'customerDnsAccountId'>, mode: CustomerCloudAccountMode): void {
+  if (isHostingAllowed(zone, mode)) return;
+
+  const inAccount = !!zone.customerDnsAccountId;
+
+  throw new BadRequestException({
+    statusCode: 400,
+    error: 'Bad Request',
+    code: inAccount ? DNS_ACCOUNT_ERROR_CODES.prohibited : DNS_ACCOUNT_ERROR_CODES.required,
+    message: inAccount
+      ? 'The plan of this service does not allow domains in own DNS accounts'
+      : 'The plan of this service needs domains in an own DNS account',
+  });
+}
+
+/** Refused change of a domain the operator set to read-only. */
+export function readOnlyDomain(): ForbiddenException {
+  return new ForbiddenException({
+    statusCode: 403,
+    error: 'Forbidden',
+    code: DNS_DOMAIN_ERROR_CODES.readOnly,
+    message: 'This domain is read-only',
+  });
 }

@@ -16,10 +16,15 @@ import { DnsZoneEntity } from './dns-zone.entity';
 
 /**
  * Gives a service (subscription) access to a whole zone (`zone`) or to everything under one label of a platform
- * zone (`subdomain`), read-only or writable. Admins always have write access.
+ * zone (`subdomain`), read-only or writable. Admins always have write access. A label belongs to one service; a whole
+ * zone may be assigned to several services of the same customer.
  */
 @Entity('billing_dns_zone_grants')
-@Index('uq_billing_dns_zone_grants_zone_label', ['zoneId', 'label'], { unique: true })
+@Index('uq_billing_dns_zone_grants_subdomain', ['zoneId', 'label'], { unique: true, where: `"scope" = 'subdomain'` })
+@Index('uq_billing_dns_zone_grants_zone_subscription', ['zoneId', 'subscriptionId'], {
+  unique: true,
+  where: `"scope" = 'zone'`,
+})
 @Index('idx_billing_dns_zone_grants_subscription', ['subscriptionId'])
 export class DnsZoneGrantEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })

@@ -884,6 +884,8 @@ export interface ServicePlanResponse extends DocumentTerms {
   currencyPrices?: CatalogCurrencyPrice[];
   /** Whether customers may / must run the service in their own cloud account. */
   customerCloudAccountMode?: CustomerCloudAccountMode;
+  /** Whether own domains of the services may / must be in the customer's own DNS account. */
+  customerDnsAccountMode?: CustomerCloudAccountMode;
   customerCloudPricingMode?: CustomerCloudPricingMode;
   /** Admins only: custom customer cloud amounts (EUR) and entered amounts of a non-EUR base currency. */
   customerCloudBasePrice?: string | null;
@@ -934,6 +936,8 @@ export interface CreateServicePlanDto extends DocumentTermsInput {
   prices?: CatalogPrice[];
   /** Customer cloud accounts: `prohibited` (default), `optional` or `required`. */
   customerCloudAccountMode?: CustomerCloudAccountMode;
+  /** Whether own domains of the services may / must be in the customer's own DNS account. */
+  customerDnsAccountMode?: CustomerCloudAccountMode;
   /** Price set of customer cloud subscriptions (default standard). */
   customerCloudPricingMode?: CustomerCloudPricingMode;
   /** Custom customer cloud amounts in the plan's base currency (never derived from server types). */
@@ -981,6 +985,8 @@ export interface UpdateServicePlanDto extends DocumentTermsInput {
   prices?: CatalogPrice[];
   /** Customer cloud accounts: `prohibited` (default), `optional` or `required`. */
   customerCloudAccountMode?: CustomerCloudAccountMode;
+  /** Whether own domains of the services may / must be in the customer's own DNS account. */
+  customerDnsAccountMode?: CustomerCloudAccountMode;
   /** Price set of customer cloud subscriptions (default standard). */
   customerCloudPricingMode?: CustomerCloudPricingMode;
   /** Custom customer cloud amounts in the plan's base currency (never derived from server types). */

@@ -21,16 +21,43 @@
     persistKey="decabill-dns-zones"
     [(query)]="searchQuery"
     [searchPlaceholder]="searchPlaceholder"
+    [showFilterButton]="true"
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="filterCount()"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
     [loading]="loading()"
     refreshable
     (refresh)="reload()"
     [error]="error()"
     [rowMenu]="rowMenu"
     (rowAction)="onRowAction($event.row, $event.item.id)"
-    (rowActivate)="openEdit($event)"
+    (rowActivate)="openZone($event)"
     emptyIcon="globe2"
     data-testid="dns-zones-list"
   >
+    <fpc-form-field fpcDataTableFilters forId="dnsZonesKind" i18n-label="@@featureDnsZones-kind" label="Type">
+      <fpc-form-control
+        controlType="select"
+        controlId="dnsZonesKind"
+        name="dnsZonesKind"
+        [ngModel]="kindFilter()"
+        (ngModelChange)="kindFilter.set($event)"
+        data-testid="dns-zones-kind-filter"
+      >
+        <option value="" i18n="@@featureDnsZones-filterAll">All</option>
+        <option value="platform">{{ platformLabel }}</option>
+        <option value="customer">{{ customerLabel }}</option>
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field fpcDataTableFilters forId="dnsZonesCustomer" [label]="filterCustomerLabel">
+      <framework-billing-admin-user-select
+        inputId="dnsZonesCustomer"
+        [selectedUserId]="ownerFilter()"
+        (selectedUserIdChange)="ownerFilter.set($event || '')"
+        data-testid="dns-zones-customer-filter"
+      />
+    </fpc-form-field>
     <fpc-button
       fpcDataTableToolbar
       variant="primary"
@@ -59,6 +86,15 @@
         [icon]="row.kind === 'platform' ? 'hdd-network' : 'person'"
         >{{ row.kind === 'platform' ? platformLabel : customerLabel }}</fpc-badge
       >
+    </ng-template>
+    <ng-template fpcTableCell="services" let-row>{{ usageCount(row) }}</ng-template>
+    <ng-template fpcTableCell="provider" let-row>
+      <div class="d-flex flex-column">
+        <span>{{ providerName(row.providerType) }}</span>
+        @if (row.customerDnsAccountId) {
+          <small class="text-body-secondary" data-testid="dns-zone-customer-account">{{ customerAccountLabel }}</small>
+        }
+      </div>
     </ng-template>
     <ng-template fpcTableCell="status" let-row>
       <fpc-badge size="sm" [tone]="statusTone(row)">{{ statusLabel(row) }}</fpc-badge>
@@ -105,6 +141,16 @@
         <option value="customer">{{ customerLabel }}</option>
       </fpc-form-control>
     </fpc-form-field>
+    @if (createForm.kind === 'customer') {
+      <fpc-form-field forId="dnsZoneOwner" i18n-label="@@featureDnsZones-colCustomer" label="Customer">
+        <framework-billing-admin-user-select
+          inputId="dnsZoneOwner"
+          [selectedUserId]="createForm.ownerUserId"
+          (selectedUserIdChange)="createForm.ownerUserId = $event || ''"
+          data-testid="dnsZoneOwner"
+        />
+      </fpc-form-field>
+    }
     <fpc-form-field forId="dnsZoneDescription" i18n-label="@@featureDnsZones-description" label="Description">
       <fpc-form-control controlId="dnsZoneDescription" [(ngModel)]="createForm.description" name="dnsZoneDescription" />
     </fpc-form-field>
@@ -226,9 +272,22 @@
       i18n-title="@@featureDnsZones-editDetailsCardTitle"
       data-testid="dns-zones-edit-details-card"
     >
-      <fpc-form-field forId="dnsZoneEditRef" i18n-label="@@featureDnsZones-referenceShort" label="Provider reference">
-        <fpc-form-control controlId="dnsZoneEditRef" [(ngModel)]="editRef" name="dnsZoneEditRef" />
-      </fpc-form-field>
+      @if (zone.kind === 'customer' && !zone.ownerUserId) {
+        <fpc-form-field forId="dnsZoneEditOwner" i18n-label="@@featureDnsZones-colCustomer" label="Customer">
+          <framework-billing-admin-user-select
+            inputId="dnsZoneEditOwner"
+            [selectedUserId]="editOwnerUserId"
+            (selectedUserIdChange)="editOwnerUserId = $event || ''"
+            data-testid="dnsZoneEditOwner"
+          />
+        </fpc-form-field>
+      }
+      <!-- Zones in a customer's own DNS account cannot be pointed elsewhere. -->
+      @if (!zone.customerDnsAccountId) {
+        <fpc-form-field forId="dnsZoneEditRef" i18n-label="@@featureDnsZones-referenceShort" label="Provider reference">
+          <fpc-form-control controlId="dnsZoneEditRef" [(ngModel)]="editRef" name="dnsZoneEditRef" />
+        </fpc-form-field>
+      }
       <fpc-form-field forId="dnsZoneEditDescription" i18n-label="@@featureDnsZones-description" label="Description">
         <fpc-form-control
           controlId="dnsZoneEditDescription"

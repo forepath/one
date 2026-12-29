@@ -34,6 +34,26 @@ export class AddDnsCustomerZoneDto {
   @IsNotEmpty()
   @MaxLength(253)
   name!: string;
+
+  /** Own DNS account of the customer: an existing zone is connected, a missing one created. Omitted: operator's DNS. */
+  @IsOptional()
+  @IsUUID('4')
+  dnsAccountId?: string | null;
+}
+
+/** Assign an own domain to a service of the same customer. */
+export class AssignDnsDomainDto {
+  @IsUUID('4')
+  subscriptionId!: string;
+
+  @IsUUID('4')
+  itemId!: string;
+}
+
+export class AdminAssignDnsDomainDto extends AssignDnsDomainDto {
+  @IsOptional()
+  @IsIn(DNS_GRANT_ACCESS_MODES)
+  access?: DnsGrantAccess;
 }
 
 /** Admin: grant a zone / subdomain to a service. */

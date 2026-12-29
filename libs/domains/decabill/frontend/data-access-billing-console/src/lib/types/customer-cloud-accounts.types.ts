@@ -27,6 +27,8 @@ export interface CustomerCloudAccount {
   /** Client-safe error code of the last failed verification. */
   lastVerificationError: string | null;
   isActive: boolean;
+  /** Locked by staff: only staff can activate it again. */
+  lockedAt: string | null;
   serviceTypeIds: string[];
   serviceTypes: CustomerCloudAccountServiceTypeRef[];
   /** Which credential fields have a value (never the values). */

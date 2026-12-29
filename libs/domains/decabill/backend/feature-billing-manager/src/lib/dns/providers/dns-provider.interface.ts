@@ -1,3 +1,4 @@
+import type { ProviderEnvDefaultField } from '../../dto/provider-detail.dto';
 import type { ProviderSettingDefinition } from '../../utils/provider-settings.types';
 import type { DnsRecordType, DnsZoneStatus } from '../constants/dns.constants';
 
@@ -50,6 +51,33 @@ export interface DnsProviderCapabilities {
   proxied: boolean;
 }
 
+/** Result of checking the credentials of a customer's account (codes only, never provider responses). */
+export type DnsAccountCheck = 'valid' | 'missing' | 'rejected' | 'read_only' | 'unreachable';
+
+/**
+ * Accounts of customers ("bring your own DNS"), like `supportsCustomerCloudAccounts` of the server providers. Optional:
+ * providers without it can only be used with the operator's credentials.
+ */
+export interface DnsProviderAccounts {
+  /** Credential fields customers fill in (stored encrypted, never returned). */
+  readonly fields: readonly ProviderEnvDefaultField[];
+  /**
+   * The provider bound to one account. Strict: every call uses exactly these credentials and never falls back to the
+   * operator's settings; zones outside the account are treated as not found.
+   */
+  bind(credentials: Readonly<Record<string, string>>): DnsAccountProvider;
+}
+
+/** A provider working with the credentials of one customer account. */
+export interface DnsAccountProvider extends DnsProvider {
+  /** Whether the credentials are accepted. Never throws. */
+  verifyCredentials(): Promise<DnsAccountCheck>;
+  /** Zones of the account (the customer picks existing ones). */
+  listZones(): Promise<DnsProviderZone[]>;
+  findZoneByName(name: string): Promise<DnsProviderZone | null>;
+  createZone(name: string): Promise<DnsProviderZone>;
+}
+
 /**
  * DNS provider (`BILLING_DEFAULT_DNS_PROVIDER`, built-in: Cloudflare; more via `DYNAMIC_DNS_PROVIDERS`).
  * Credentials are read per call inside the tenant context, so each tenant may use its own provider account.
@@ -61,6 +89,8 @@ export interface DnsProvider {
   getCapabilities(): DnsProviderCapabilities;
   /** Console settings (credentials etc.), shown under Administration → Settings → Providers → DNS. */
   readonly settings?: readonly ProviderSettingDefinition[];
+  /** Set when customers may connect accounts of their own. */
+  readonly accounts?: DnsProviderAccounts;
   /** Whether the provider has the credentials it needs in the current tenant context. */
   isConfigured(): boolean;
   /** Whether `ref` is syntactically a zone reference of this provider (checked before any call). */

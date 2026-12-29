@@ -41,6 +41,7 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
     const pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(Object.keys(pages.customer)).toEqual([
+      'domains',
       'networks',
       'application-store',
       'applications',
@@ -48,12 +49,17 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
       'backup-targets',
     ]);
     expect(Object.keys(pages.admin)).toEqual([
+      'domains',
       'networks',
       'application-store',
       'applications',
       'template-repositories',
       'backups',
       'backup-targets',
+    ]);
+    // The admin list of the DNS zones is a tab of Providers.
+    expect(pages.admin['domains'].routes).toEqual([
+      expect.objectContaining({ path: '', redirectTo: '/administration/dns-zones' }),
     ]);
     expect(pages.customer['networks'].routes.map((route) => route.path)).toEqual(['', ':networkId']);
     expect(pages.admin['networks'].routes.every((route) => route.data?.['interconnectAdmin'] === true)).toBe(true);

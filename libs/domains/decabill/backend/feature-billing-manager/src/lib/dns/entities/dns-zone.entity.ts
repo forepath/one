@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-import type { DnsZoneKind, DnsZoneStatus } from '../constants/dns.constants';
+import type { DnsZoneCreator, DnsZoneKind, DnsZoneStatus } from '../constants/dns.constants';
 
 /**
  * DNS zone managed through a DNS provider. Platform zones belong to the operator (shared zones, the service hostname
@@ -48,15 +48,35 @@ export class DnsZoneEntity {
   @Column({ type: 'uuid', name: 'owner_user_id', nullable: true })
   ownerUserId!: string | null;
 
+  /** Customer zones in the customer's own DNS account; null: the operator's provider account. */
+  @Column({ type: 'uuid', name: 'customer_dns_account_id', nullable: true })
+  customerDnsAccountId!: string | null;
+
   /** Created by Decabill at the provider (self-service): removed at the provider when the zone is deleted. */
   @Column({ type: 'boolean', name: 'created_at_provider', default: false })
   createdAtProvider!: boolean;
+
+  /** Who added the zone; customers may only delete domains they added themselves. */
+  @Column({ type: 'varchar', length: 16, name: 'created_by', default: 'admin' })
+  createdBy!: DnsZoneCreator;
+
+  /** First time the provider reported the zone as delegated (never delegated customer domains expire). */
+  @Column({ type: 'timestamptz', name: 'activated_at', nullable: true })
+  activatedAt!: Date | null;
+
+  /** When the owner was told that the unused, never delegated domain is going to be removed. */
+  @Column({ type: 'timestamptz', name: 'expiry_warned_at', nullable: true })
+  expiryWarnedAt!: Date | null;
 
   @Column({ type: 'text', name: 'description', nullable: true })
   description!: string | null;
 
   @Column({ type: 'timestamptz', name: 'last_verified_at', nullable: true })
   lastVerifiedAt!: Date | null;
+
+  /** Last comparison with the provider, also a failed one: failing domains never hold up the check of the others. */
+  @Column({ type: 'timestamptz', name: 'last_checked_at', nullable: true })
+  lastCheckedAt!: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

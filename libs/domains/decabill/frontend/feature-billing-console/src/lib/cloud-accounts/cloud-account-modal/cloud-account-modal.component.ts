@@ -83,7 +83,7 @@ export class CloudAccountModalComponent {
   readonly createTitle = $localize`:@@featureCloudAccounts-createTitle:Add cloud account`;
   readonly editTitle = $localize`:@@featureCloudAccounts-editTitle:Edit cloud account`;
   readonly serviceTypesLabel = $localize`:@@featureCloudAccounts-serviceTypes:Service types`;
-  readonly serviceTypesEmpty = $localize`:@@featureCloudAccounts-serviceTypesEmpty:No service types of this provider allow cloud accounts.`;
+  readonly serviceTypesEmpty = $localize`:@@featureCloudAccounts-serviceTypesEmpty:No service type of this provider allows cloud accounts yet. You can assign them later.`;
   readonly keepPlaceholder = $localize`:@@featureCloudAccounts-credentialKeep:Configured. Leave blank to keep.`;
 
   form: CloudAccountForm = emptyCloudAccountForm();

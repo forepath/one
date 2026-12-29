@@ -7,7 +7,7 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import { DataSource, In, type EntityManager } from 'typeorm';
+import { DataSource, In, IsNull, Not, type EntityManager } from 'typeorm';
 
 import type { ProviderEnvDefaultField } from '../../dto/provider-detail.dto';
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
@@ -45,6 +45,7 @@ import {
   CustomerCloudAccountEntity,
   CustomerCloudAccountServiceTypeEntity,
 } from '../entities/customer-cloud-account.entity';
+import { customerAccountLocked } from '../utils/customer-account-lock.utils';
 
 import { CustomerCloudAccountNoticesService } from './customer-cloud-account-notices.service';
 import { CustomerCloudCredentialsService } from './customer-cloud-credentials.service';
@@ -62,7 +63,7 @@ const REVERIFY_AFTER_FAILURE_WINDOW_MS = 10 * 60 * 1000;
 const ENDED_SUBSCRIPTION_STATUSES = [SubscriptionStatus.CANCELED];
 
 /**
- * Customer cloud accounts: CRUD (customer self-service, admin read + deactivate), credential verification (on create,
+ * Customer cloud accounts: CRUD (customer self-service, admin read + lock), credential verification (on create,
  * on rotation and on demand), the rotation project check (running servers must stay visible with new credentials)
  * and the account choice of orders. Credentials are write-only: responses carry `credentialsConfigured` booleans.
  */
@@ -299,13 +300,17 @@ export class CustomerCloudAccountsService {
   ): Promise<CustomerCloudAccountResponseDto> {
     const entity = await this.findOwned(userId, id);
     const changes: Record<string, unknown> = {};
+    // Only what changed is written: a lock set by staff during the (slow) credential check is never overwritten.
+    const columns: Partial<CustomerCloudAccountEntity> = {};
+
+    if (dto.isActive === true && entity.lockedAt) throw customerAccountLocked();
 
     if (dto.name !== undefined) {
       const name = this.normalizeName(dto.name);
 
       if (name !== entity.name) {
         changes['name'] = true;
-        entity.name = name;
+        columns.name = name;
       }
     }
 
@@ -318,7 +323,7 @@ export class CustomerCloudAccountsService {
     }
 
     if (dto.isActive !== undefined && dto.isActive !== entity.isActive) {
-      entity.isActive = dto.isActive;
+      columns.isActive = dto.isActive;
       changes['isActive'] = dto.isActive;
     }
 
@@ -331,17 +336,28 @@ export class CustomerCloudAccountsService {
       this.assertVerificationAcceptable(verification);
       await this.assertRunningServersVisible(entity, credentials);
 
-      entity.credentials = credentials;
-      entity.status = verification.status;
-      entity.lastVerifiedAt = verification.status === CustomerCloudAccountStatus.VALID ? new Date() : null;
-      entity.lastVerificationError = verification.error ?? null;
+      columns.credentials = credentials;
+      columns.status = verification.status;
+      columns.lastVerifiedAt = verification.status === CustomerCloudAccountStatus.VALID ? new Date() : null;
+      columns.lastVerificationError = verification.error ?? null;
       credentialsRotated = true;
       changes['credentials'] = 'rotated';
     }
 
     try {
       await this.dataSource.transaction(async (manager) => {
-        await manager.getRepository(CustomerCloudAccountEntity).save(entity);
+        if (Object.keys(columns).length > 0) {
+          const activating = columns.isActive === true;
+          const result = await manager.getRepository(CustomerCloudAccountEntity).update(
+            // Locked meanwhile: the activation must not win.
+            { id: entity.id, tenantId: entity.tenantId, ...(activating ? { lockedAt: IsNull() } : {}) },
+            columns,
+          );
+
+          if (!result.affected) {
+            throw activating ? customerAccountLocked() : new NotFoundException('Cloud account not found');
+          }
+        }
 
         if (serviceTypeIds) {
           await this.replaceServiceTypeLinks(manager, entity.id, serviceTypeIds);
@@ -354,6 +370,8 @@ export class CustomerCloudAccountsService {
 
       throw error;
     }
+
+    Object.assign(entity, columns);
 
     if (Object.keys(changes).length > 0) {
       await this.audit('customer_cloud_account.update', userId, actor, entity, changes);
@@ -370,6 +388,10 @@ export class CustomerCloudAccountsService {
   /** Deletion: only without running services; ended services lose the account link (history keeps the name). */
   async delete(userId: string, id: string, actor: CustomerCloudAccountActor): Promise<void> {
     const entity = await this.findOwned(userId, id);
+
+    // Deleting and adding it again would undo the lock.
+    if (entity.lockedAt) throw customerAccountLocked();
+
     const live = await this.countLiveServices(entity.id);
 
     if (live > 0) {
@@ -384,7 +406,11 @@ export class CustomerCloudAccountsService {
         `UPDATE billing_subscription_items SET customer_cloud_account_id = NULL WHERE customer_cloud_account_id = $1`,
         [entity.id],
       );
-      await manager.getRepository(CustomerCloudAccountEntity).delete({ id: entity.id });
+      const result = await manager
+        .getRepository(CustomerCloudAccountEntity)
+        .delete({ id: entity.id, lockedAt: IsNull() });
+
+      if (!result.affected) throw customerAccountLocked();
     });
 
     await this.audit('customer_cloud_account.delete', userId, actor, entity, {});
@@ -400,11 +426,52 @@ export class CustomerCloudAccountsService {
     return await this.get(userId, entity.id);
   }
 
-  /** Admin: deactivate / reactivate (credentials stay untouched and hidden). */
+  /**
+   * Admin: deactivates and locks, or unlocks and activates (credentials stay untouched and hidden). The customer is
+   * told once per lock and unlock; an account the customer deactivated is activated without a notice.
+   */
   async setActiveAsAdmin(id: string, isActive: boolean, adminUserId: string): Promise<CustomerCloudAccountResponseDto> {
     const entity = await this.findInTenant(id);
+    const repository = this.dataSource.getRepository(CustomerCloudAccountEntity);
+    const actor = { userId: adminUserId, isAdmin: true };
+    const target = { id: entity.id, tenantId: entity.tenantId };
 
-    return await this.update(entity.userId, id, { isActive }, { userId: adminUserId, isAdmin: true });
+    if (!isActive) {
+      const columns = { isActive: false, lockedAt: new Date(), lockedByUserId: adminUserId || null };
+
+      if ((await repository.update({ ...target, lockedAt: IsNull() }, columns)).affected) {
+        await this.announceLock(Object.assign(entity, columns), 'locked', actor);
+      }
+    } else {
+      const columns = { isActive: true, lockedAt: null, lockedByUserId: null };
+
+      if ((await repository.update({ ...target, lockedAt: Not(IsNull()) }, columns)).affected) {
+        await this.announceLock(Object.assign(entity, columns), 'unlocked', actor);
+      } else if (!entity.isActive) {
+        await repository.update({ ...target, lockedAt: IsNull() }, { isActive: true });
+        entity.isActive = true;
+        await this.audit('customer_cloud_account.update', entity.userId, actor, entity, { isActive: true });
+        this.publish('customer_cloud_account.updated', entity, entity.userId);
+      }
+    }
+
+    return await this.get(entity.userId, id);
+  }
+
+  private async announceLock(
+    entity: CustomerCloudAccountEntity,
+    change: 'locked' | 'unlocked',
+    actor: CustomerCloudAccountActor,
+  ): Promise<void> {
+    await this.audit(
+      change === 'locked' ? 'customer_cloud_account.lock' : 'customer_cloud_account.unlock',
+      entity.userId,
+      actor,
+      entity,
+      { isActive: entity.isActive },
+    );
+    this.publish(`customer_cloud_account.${change}`, entity, entity.userId);
+    await this.notices?.lockChanged(entity, change);
   }
 
   /**
@@ -486,7 +553,9 @@ export class CustomerCloudAccountsService {
     }
 
     if (!entity.isActive) {
-      throw new BadRequestException('The selected cloud account is deactivated');
+      throw new BadRequestException(
+        entity.lockedAt ? 'The selected cloud account is locked' : 'The selected cloud account is deactivated',
+      );
     }
 
     if (entity.status !== CustomerCloudAccountStatus.VALID) {
@@ -680,9 +749,8 @@ export class CustomerCloudAccountsService {
   private async assertServiceTypes(providerId: string, serviceTypeIds: string[] | undefined): Promise<string[]> {
     const ids = [...new Set((serviceTypeIds ?? []).filter(Boolean))];
 
-    if (!ids.length) {
-      throw new BadRequestException('Assign the cloud account to at least one service type');
-    }
+    // Accounts may be set up before a plan allows them; orders need the assignment (`resolveForOrder`).
+    if (!ids.length) return [];
 
     const eligible = new Map((await this.eligibleServiceTypes()).map((row) => [row.id, row]));
 
@@ -811,6 +879,7 @@ export class CustomerCloudAccountsService {
         lastVerifiedAt: row.lastVerifiedAt ? new Date(row.lastVerifiedAt).toISOString() : null,
         lastVerificationError: row.lastVerificationError ?? null,
         isActive: row.isActive,
+        lockedAt: row.lockedAt ? new Date(row.lockedAt).toISOString() : null,
         serviceTypeIds: own.map((link) => link.serviceTypeId),
         serviceTypes: own.map((link) => ({
           id: link.serviceTypeId,
@@ -831,6 +900,8 @@ export class CustomerCloudAccountsService {
       | 'customer_cloud_account.created'
       | 'customer_cloud_account.updated'
       | 'customer_cloud_account.deleted'
+      | 'customer_cloud_account.locked'
+      | 'customer_cloud_account.unlocked'
       | 'customer_cloud_account.verified'
       | 'customer_cloud_account.verification_failed',
     entity: CustomerCloudAccountEntity,

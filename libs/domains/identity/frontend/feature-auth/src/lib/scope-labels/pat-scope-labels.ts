@@ -225,7 +225,7 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
     },
     dns: {
       label: $localize`:@@identityPatScope-dns-label:DNS`,
-      description: $localize`:@@identityPatScope-dns-description:DNS zones and records (DNS add-on, zone administration)`,
+      description: $localize`:@@identityPatScope-dns-description:Domains, DNS zones and records of all services, also domains without a service (DNS add-on, zone administration)`,
     },
     nodes: {
       label: $localize`:@@identityPatScope-nodes-label:Node agents`,

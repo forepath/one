@@ -81,6 +81,50 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.backupOverdue.last': 'Last completed backup: {lastSuccessAt}',
     'email.backupOverdue.never': 'This plan has no completed backup yet.',
     'email.backupOverdue.action': 'Open the Backups tab of the service to check the plan and its target.',
+    'email.customerCloudAccountLocked.subject': 'Your cloud account {accountName} was locked',
+    'email.customerCloudAccountLocked.title': 'Cloud account locked',
+    'email.customerCloudAccountLocked.body':
+      'Our team locked your cloud account {accountName} ({providerName}). It cannot be used for new orders until it is unlocked. Services that already run in it keep working.',
+    'email.customerCloudAccountLocked.action': 'Please contact our support if you have questions.',
+    'email.customerCloudAccountUnlocked.subject': 'Your cloud account {accountName} was unlocked',
+    'email.customerCloudAccountUnlocked.title': 'Cloud account unlocked',
+    'email.customerCloudAccountUnlocked.body': 'Our team unlocked your cloud account {accountName} ({providerName}).',
+    'email.customerCloudAccountUnlocked.action': 'You can use it for new orders again.',
+    'email.customerDnsAccountLocked.subject': 'Your DNS account {accountName} was locked',
+    'email.customerDnsAccountLocked.title': 'DNS account locked',
+    'email.customerDnsAccountLocked.body':
+      'Our team locked your DNS account {accountName} ({providerName}). No further domains can be added to it until it is unlocked. Domains that are already connected keep working.',
+    'email.customerDnsAccountLocked.action': 'Please contact our support if you have questions.',
+    'email.customerDnsAccountUnlocked.subject': 'Your DNS account {accountName} was unlocked',
+    'email.customerDnsAccountUnlocked.title': 'DNS account unlocked',
+    'email.customerDnsAccountUnlocked.body': 'Our team unlocked your DNS account {accountName} ({providerName}).',
+    'email.customerDnsAccountUnlocked.action': 'You can add domains to it again.',
+    'email.customerDnsAccountInvalid.subject': 'DNS account credentials rejected: {accountName}',
+    'email.customerDnsAccountInvalid.title': 'DNS account credentials rejected',
+    'email.customerDnsAccountInvalid.body':
+      'The credentials of your DNS account "{accountName}" ({providerName}) were rejected by the provider. The domains in this account keep working, but their records cannot be changed until the credentials work again.',
+    'email.customerDnsAccountInvalid.action':
+      'Update the credentials under Cloud accounts, DNS in the customer portal and verify them.',
+    'email.dnsRecordsLeft.subject': 'DNS records left in {domain}',
+    'email.dnsRecordsLeft.title': 'Please remove DNS records',
+    'email.dnsRecordsLeft.body':
+      'A service that used your domain {domain} has ended, but we could not remove its DNS records: {records}. They still point to a server address that may be given to someone else.',
+    'email.dnsRecordsLeft.action': 'Please delete these records at your DNS provider if you no longer need them.',
+    'email.dnsDomainExpiring.subject': 'Your domain {domain} will be removed',
+    'email.dnsDomainExpiring.title': 'Domain not in use',
+    'email.dnsDomainExpiring.body':
+      'You added the domain {domain}, but it does not use our nameservers yet and is not assigned to a service. It will be removed on {removalAt}, together with the DNS records you prepared.',
+    'email.dnsDomainExpiring.bodyOwnAccount':
+      'You connected the domain {domain} from your own DNS account, but it is not active there yet and is not assigned to a service. It will be disconnected on {removalAt}. The domain and its DNS records in your account stay as they are.',
+    'email.dnsDomainExpiring.action':
+      'To keep it, set the nameservers shown under Domains at your registrar, or assign the domain to a service.',
+    'email.dnsDomainExpired.subject': 'Your domain {domain} was removed',
+    'email.dnsDomainExpired.title': 'Domain removed',
+    'email.dnsDomainExpired.body':
+      'The domain {domain} never used our nameservers and was not assigned to a service, so we removed it together with its DNS records here. Your registration at the registrar is not affected.',
+    'email.dnsDomainExpired.bodyOwnAccount':
+      'The domain {domain} was never active in your own DNS account and was not assigned to a service, so we disconnected it. The domain and its DNS records in your account were not changed.',
+    'email.dnsDomainExpired.action': 'You can add the domain again under Domains at any time.',
     'email.addonTeardownFailed.subject': 'Addon teardown failed: {addonName}',
     'email.addonTeardownFailed.title': 'Addon teardown failed',
     'email.addonTeardownFailed.body':
@@ -380,6 +424,52 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.backupOverdue.last': 'Letztes abgeschlossenes Backup: {lastSuccessAt}',
     'email.backupOverdue.never': 'Für diesen Plan gibt es noch kein abgeschlossenes Backup.',
     'email.backupOverdue.action': 'Prüfen Sie im Tab Backups des Dienstes den Plan und sein Ziel.',
+    'email.customerCloudAccountLocked.subject': 'Ihr Cloud-Konto {accountName} wurde gesperrt',
+    'email.customerCloudAccountLocked.title': 'Cloud-Konto gesperrt',
+    'email.customerCloudAccountLocked.body':
+      'Unser Team hat Ihr Cloud-Konto {accountName} ({providerName}) gesperrt. Bis zur Entsperrung kann es nicht für neue Bestellungen verwendet werden. Services, die bereits darin laufen, funktionieren weiter.',
+    'email.customerCloudAccountLocked.action': 'Bitte wenden Sie sich bei Fragen an unseren Support.',
+    'email.customerCloudAccountUnlocked.subject': 'Ihr Cloud-Konto {accountName} wurde entsperrt',
+    'email.customerCloudAccountUnlocked.title': 'Cloud-Konto entsperrt',
+    'email.customerCloudAccountUnlocked.body':
+      'Unser Team hat Ihr Cloud-Konto {accountName} ({providerName}) entsperrt.',
+    'email.customerCloudAccountUnlocked.action': 'Sie können es wieder für neue Bestellungen verwenden.',
+    'email.customerDnsAccountLocked.subject': 'Ihr DNS-Konto {accountName} wurde gesperrt',
+    'email.customerDnsAccountLocked.title': 'DNS-Konto gesperrt',
+    'email.customerDnsAccountLocked.body':
+      'Unser Team hat Ihr DNS-Konto {accountName} ({providerName}) gesperrt. Bis zur Entsperrung können keine weiteren Domains hinzugefügt werden. Bereits verbundene Domains funktionieren weiter.',
+    'email.customerDnsAccountLocked.action': 'Bitte wenden Sie sich bei Fragen an unseren Support.',
+    'email.customerDnsAccountUnlocked.subject': 'Ihr DNS-Konto {accountName} wurde entsperrt',
+    'email.customerDnsAccountUnlocked.title': 'DNS-Konto entsperrt',
+    'email.customerDnsAccountUnlocked.body': 'Unser Team hat Ihr DNS-Konto {accountName} ({providerName}) entsperrt.',
+    'email.customerDnsAccountUnlocked.action': 'Sie können wieder Domains hinzufügen.',
+    'email.customerDnsAccountInvalid.subject': 'Zugangsdaten des DNS-Kontos abgelehnt: {accountName}',
+    'email.customerDnsAccountInvalid.title': 'Zugangsdaten des DNS-Kontos abgelehnt',
+    'email.customerDnsAccountInvalid.body':
+      'die Zugangsdaten Ihres DNS-Kontos „{accountName}“ ({providerName}) wurden vom Anbieter abgelehnt. Die Domains in diesem Konto funktionieren weiter, ihre Einträge können aber erst wieder geändert werden, wenn die Zugangsdaten funktionieren.',
+    'email.customerDnsAccountInvalid.action':
+      'Aktualisieren Sie die Zugangsdaten unter Cloud-Konten, DNS im Kundenportal und prüfen Sie sie.',
+    'email.dnsRecordsLeft.subject': 'Verbliebene DNS-Einträge in {domain}',
+    'email.dnsRecordsLeft.title': 'Bitte DNS-Einträge entfernen',
+    'email.dnsRecordsLeft.body':
+      'ein Dienst, der Ihre Domain {domain} verwendet hat, wurde beendet. Seine DNS-Einträge konnten wir nicht entfernen: {records}. Sie zeigen weiterhin auf eine Serveradresse, die neu vergeben werden kann.',
+    'email.dnsRecordsLeft.action':
+      'Bitte löschen Sie diese Einträge bei Ihrem DNS-Anbieter, wenn Sie sie nicht mehr benötigen.',
+    'email.dnsDomainExpiring.subject': 'Ihre Domain {domain} wird entfernt',
+    'email.dnsDomainExpiring.title': 'Domain nicht in Verwendung',
+    'email.dnsDomainExpiring.body':
+      'Sie haben die Domain {domain} hinzugefügt, sie verwendet aber noch nicht unsere Nameserver und ist keinem Dienst zugeordnet. Am {removalAt} wird sie zusammen mit den vorbereiteten DNS-Einträgen entfernt.',
+    'email.dnsDomainExpiring.bodyOwnAccount':
+      'Sie haben die Domain {domain} aus Ihrem eigenen DNS-Konto verbunden, sie ist dort aber noch nicht aktiv und keinem Dienst zugeordnet. Am {removalAt} wird sie getrennt. Die Domain und ihre DNS-Einträge in Ihrem Konto bleiben unverändert.',
+    'email.dnsDomainExpiring.action':
+      'Um sie zu behalten, tragen Sie bei Ihrem Registrar die unter Domains angezeigten Nameserver ein oder ordnen Sie die Domain einem Dienst zu.',
+    'email.dnsDomainExpired.subject': 'Ihre Domain {domain} wurde entfernt',
+    'email.dnsDomainExpired.title': 'Domain entfernt',
+    'email.dnsDomainExpired.body':
+      'Die Domain {domain} hat nie unsere Nameserver verwendet und war keinem Dienst zugeordnet. Wir haben sie daher hier zusammen mit ihren DNS-Einträgen entfernt. Ihre Registrierung beim Registrar ist davon nicht betroffen.',
+    'email.dnsDomainExpired.bodyOwnAccount':
+      'Die Domain {domain} war in Ihrem eigenen DNS-Konto nie aktiv und keinem Dienst zugeordnet. Wir haben sie daher getrennt. Die Domain und ihre DNS-Einträge in Ihrem Konto wurden nicht verändert.',
+    'email.dnsDomainExpired.action': 'Sie können die Domain unter Domains jederzeit wieder hinzufügen.',
     'email.addonTeardownFailed.subject': 'Deaktivierung des Add-ons fehlgeschlagen: {addonName}',
     'email.addonTeardownFailed.title': 'Deaktivierung des Add-ons fehlgeschlagen',
     'email.addonTeardownFailed.body':

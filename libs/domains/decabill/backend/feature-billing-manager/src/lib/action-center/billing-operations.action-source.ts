@@ -44,6 +44,7 @@ export class BillingOperationsActionSource implements ActionCenterSource {
     T.configChangesFailed,
     T.backordersFailed,
     T.customerCloudAccountsInvalid,
+    T.customerDnsAccountsInvalid,
     T.serverDeletionsFailed,
     T.servicesLeftInCustomerCloud,
     T.subscriptionsConfirmationPending,
@@ -105,6 +106,18 @@ export class BillingOperationsActionSource implements ActionCenterSource {
            JOIN billing_customer_cloud_accounts ca ON ca.id = it.customer_cloud_account_id
            JOIN billing_subscriptions s ON s.id = it.subscription_id AND s.status <> 'canceled'`,
         `ca.status = 'invalid' AND it.provider_reference IS NOT NULL`,
+      ),
+      // Services using a domain in a customer's own DNS account whose credentials the provider rejects.
+      this.subscriptionRows(
+        { type: T.customerDnsAccountsInvalid, category: 'subscriptions', severity: 'warning' },
+        context,
+        `SELECT g.id, s.id AS subscription_id, s.number, ${PROFILE_DISPLAY_NAME_SQL('cp')} AS customer,
+                zone.name AS label, da.last_verification_error AS error, da.updated_at AS at
+           FROM billing_dns_zone_grants g
+           JOIN billing_dns_zones zone ON zone.id = g.zone_id
+           JOIN billing_customer_dns_accounts da ON da.id = zone.customer_dns_account_id
+           JOIN billing_subscriptions s ON s.id = g.subscription_id AND s.status <> 'canceled'`,
+        `da.status = 'invalid'`,
       ),
       // Ended services whose server could not be deleted in the customer's cloud (last 30 days).
       // The server's id at the provider is what an admin needs to find it there.

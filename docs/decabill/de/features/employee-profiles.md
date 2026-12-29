@@ -40,7 +40,7 @@ Beide erfordern die Admin-Rolle und `employee_profile:admin`. `account` ist `nul
 
 Der Konto-Bereich im Tab Übersicht zeigt das Konto des Mitarbeiters (Anmelde-E-Mail, Rolle, Status, E-Mail bestätigt, Methoden der Zwei-Faktor-Authentifizierung, aktive Sitzungen, letzte Aktivität, fehlgeschlagene Anmeldungen, Registrierungsdatum) und bietet im Authentifizierungsmodus `users` dieselben bestätigten Kontoaktionen wie Kundenprofile: **Sperren** / **Entsperren**, **Überall abmelden**, **Authenticator zurücksetzen**, **Sicherheitsschlüssel entfernen**, **E-Mail bestätigen**, **Rolle ändern** (nur Admins) und **Konto löschen**. Ihre Wirkung beschreibt [Kundenprofile: Kontoaktionen](./customer-profiles.md#kontoaktionen).
 
-Wird das Konto zum normalen Benutzer herabgestuft, erscheint ein zusätzlicher Hinweis: Das Mitarbeiterprofil bleibt erhalten und wird als **Ehemalig** angezeigt. Das Löschen des Kontos wird mit `409` abgelehnt, solange Rechnungen oder Abonnements darauf verweisen. Ein gelöschtes Konto behält sein Mitarbeiterprofil (angezeigt als **Ehemalig**).
+Wird das Konto zum normalen Benutzer herabgestuft, erscheint ein zusätzlicher Hinweis: Das Mitarbeiterprofil bleibt erhalten und wird als **Ehemalig** angezeigt. Das Löschen des Kontos wird mit `409` abgelehnt, solange Rechnungen, Abonnements oder DNS-Domains darauf verweisen. Ein gelöschtes Konto behält sein Mitarbeiterprofil (angezeigt als **Ehemalig**).
 
 ## Interner Stundenkostensatz
 

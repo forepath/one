@@ -79,7 +79,10 @@ export const BILLING_RESOLVE_KEYS = {
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
   backupProblem: keyed('backup.problem', 'planId'),
   appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
+  customerDnsAccountInvalid: keyed('customer_dns_account.verification_failed', 'customerDnsAccountId'),
   customerCloudAccountInvalid: keyed('customer_cloud_account.verification_failed', 'customerCloudAccountId'),
+  customerDnsAccountLocked: keyed('customer_dns_account.locked', 'customerDnsAccountId'),
+  customerCloudAccountLocked: keyed('customer_cloud_account.locked', 'customerCloudAccountId'),
 } as const;
 
 /** Resolve key of open Antivirus threats of a service (resolved by the Antivirus service, not by an event). */
@@ -268,6 +271,41 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   'backup_restore.completed': { audience: 'customer', severity: 'success', params: BACKUP_RESTORE },
   'backup_restore.failed': { audience: 'customer', severity: 'danger', params: [...BACKUP_RESTORE, 'errorCode'] },
   'backup_target.missing': { audience: 'customer', severity: 'warning', params: [...SERVICE_ITEM, 'serviceName'] },
+  // Domains of customers (name only); adding, changing and deleting is confirmed by the console itself.
+  'dns_zone.activated': { audience: 'customer', severity: 'success', params: [['zoneId', 'id'], 'name'] },
+  'dns_zone.expiring': { audience: 'customer', severity: 'warning', params: [['zoneId', 'id'], 'name', 'removalAt'] },
+  'dns_zone.expired': { audience: 'customer', severity: 'warning', params: [['zoneId', 'id'], 'name'] },
+  'dns_zone.records_left': {
+    audience: 'customer',
+    severity: 'warning',
+    params: [['zoneId', 'id'], 'name', 'records'],
+  },
+  // Own DNS accounts of customers, like the cloud accounts: names and codes only, never credentials.
+  // Locked by staff, like suspended services; the unlock ends the notice.
+  'customer_dns_account.locked': {
+    audience: 'customer',
+    severity: 'warning',
+    params: ['customerDnsAccountId', 'name', 'providerType'],
+    resolveKey: BILLING_RESOLVE_KEYS.customerDnsAccountLocked,
+  },
+  'customer_dns_account.unlocked': {
+    audience: 'customer',
+    severity: 'success',
+    params: ['customerDnsAccountId', 'name', 'providerType'],
+    resolves: BILLING_RESOLVE_KEYS.customerDnsAccountLocked,
+  },
+  'customer_dns_account.verification_failed': {
+    audience: 'customer',
+    severity: 'danger',
+    params: ['customerDnsAccountId', 'name', 'providerType', 'verificationErrorCode'],
+    resolveKey: BILLING_RESOLVE_KEYS.customerDnsAccountInvalid,
+  },
+  'customer_dns_account.verified': {
+    audience: 'customer',
+    severity: () => null,
+    params: ['customerDnsAccountId', 'name', 'providerType'],
+    resolves: BILLING_RESOLVE_KEYS.customerDnsAccountInvalid,
+  },
   'app_repository.synced': {
     audience: 'staff',
     // Routine refreshes stay quiet; a sync after a failure ends the failure.
@@ -346,6 +384,19 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     params: [...SERVICE_ITEM, 'subscriptionNumber', 'customerCloudAccountId'],
   },
   // Customer cloud accounts (own provider credentials): names and codes only, never credentials.
+  // Locked by staff, like suspended services; the unlock ends the notice.
+  'customer_cloud_account.locked': {
+    audience: 'customer',
+    severity: 'warning',
+    params: ['customerCloudAccountId', 'name', 'providerId'],
+    resolveKey: BILLING_RESOLVE_KEYS.customerCloudAccountLocked,
+  },
+  'customer_cloud_account.unlocked': {
+    audience: 'customer',
+    severity: 'success',
+    params: ['customerCloudAccountId', 'name', 'providerId'],
+    resolves: BILLING_RESOLVE_KEYS.customerCloudAccountLocked,
+  },
   'customer_cloud_account.verification_failed': {
     audience: 'customer',
     severity: 'danger',

@@ -4,7 +4,7 @@
 
 First-party Decabill add-on module that backs up a service to **storage the customer brings along** and restores it: the entire server, folders, Docker Compose projects, volumes or applications of the [Application Store](./application-store.md). Backups are encrypted on the server before they leave it, run every night by default and work the same on every provider. Snapshots or backups of the provider are a separate thing and are not touched.
 
-Customers open **Backups** and **Backup targets** in the **Add-ons** tab of the dashboard; every service with the add-on shows a **Backups** tab on the [service details](./service-details.md) page. Admins find the backups and targets of all customers in the **Extensions** area of the sidebar.
+Customers open **Backups** and **Backup targets** in the **Modules** tab of the dashboard; every service with the add-on shows a **Backups** tab on the [service details](./service-details.md) page. Admins find the backups and targets of all customers in the **Extensions** area of the sidebar.
 
 The Backups add-on is a **self-contained first-party contributor**:
 

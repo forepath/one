@@ -34,10 +34,12 @@ export class CreateCustomerCloudAccountDto {
   @IsObject()
   credentials!: Record<string, string>;
 
+  /** May be empty or missing: service types can be assigned later. */
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(MAX_SERVICE_TYPES)
   @IsUUID('4', { each: true })
-  serviceTypeIds!: string[];
+  serviceTypeIds?: string[];
 }
 
 export class UpdateCustomerCloudAccountDto {
@@ -64,7 +66,7 @@ export class UpdateCustomerCloudAccountDto {
   isActive?: boolean;
 }
 
-/** Admins may only deactivate / reactivate an account (never see or change credentials). */
+/** Admins may only lock (`false`) and unlock (`true`) an account (never see or change credentials). */
 export class AdminUpdateCustomerCloudAccountDto {
   @IsBoolean()
   isActive!: boolean;
@@ -86,6 +88,8 @@ export interface CustomerCloudAccountResponseDto {
   /** Client-safe error code (`CustomerCloudVerificationError`) of the last failed verification. */
   lastVerificationError: string | null;
   isActive: boolean;
+  /** Locked by staff: only staff can activate it again. */
+  lockedAt: string | null;
   serviceTypeIds: string[];
   serviceTypes: CustomerCloudAccountServiceTypeRefDto[];
   /** Which credential fields have a value (never the values). */

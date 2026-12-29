@@ -4,7 +4,7 @@
 
 Mitgeliefertes Decabill-Add-on-Modul, das einen Service auf **Speicher sichert, den der Kunde mitbringt**, und ihn wiederherstellt: den gesamten Server, Ordner, Docker-Compose-Projekte, Volumes oder Anwendungen des [Application Store](./application-store.md). Backups werden auf dem Server verschlüsselt, bevor sie ihn verlassen, laufen standardmäßig jede Nacht und funktionieren bei jedem Provider gleich. Snapshots oder Backups des Providers sind davon unabhängig und werden nicht angetastet.
 
-Kunden öffnen **Backups** und **Backup-Ziele** im Tab **Add-ons** des Dashboards; jeder Service mit dem Add-on zeigt auf der Seite [Servicedetails](./service-details.md) einen Tab **Backups**. Admins finden die Backups und Ziele aller Kunden im Bereich **Erweiterungen** der Seitenleiste.
+Kunden öffnen **Backups** und **Backup-Ziele** im Tab **Module** des Dashboards; jeder Service mit dem Add-on zeigt auf der Seite [Servicedetails](./service-details.md) einen Tab **Backups**. Admins finden die Backups und Ziele aller Kunden im Bereich **Erweiterungen** der Seitenleiste.
 
 Das Add-on Backups ist ein **in sich geschlossener mitgelieferter Contributor**:
 

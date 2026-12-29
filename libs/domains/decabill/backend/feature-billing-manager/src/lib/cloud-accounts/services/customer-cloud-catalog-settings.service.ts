@@ -22,6 +22,7 @@ import { CustomerCloudAccountsService } from './customer-cloud-accounts.service'
 /** Customer cloud fields of plan create / update requests. */
 export interface CustomerCloudPlanInput {
   customerCloudAccountMode?: CustomerCloudAccountMode;
+  customerDnsAccountMode?: CustomerCloudAccountMode;
   customerCloudPricingMode?: CustomerCloudPricingMode;
   customerCloudBasePrice?: string | null;
   customerCloudMarginPercent?: string | null;
@@ -39,6 +40,7 @@ export interface CustomerCloudAddonInput {
 type PlanColumns = Pick<
   ServicePlanEntity,
   | 'customerCloudAccountMode'
+  | 'customerDnsAccountMode'
   | 'customerCloudPricingMode'
   | 'customerCloudBasePrice'
   | 'customerCloudMarginPercent'
@@ -94,6 +96,12 @@ export class CustomerCloudCatalogSettingsService {
       }
     }
 
+    const dnsMode = normalizeCustomerCloudAccountMode(dto.customerDnsAccountMode ?? existing?.customerDnsAccountMode);
+
+    if (isNone && dnsMode !== CustomerCloudAccountMode.PROHIBITED) {
+      throw new BadRequestException('Own DNS accounts need a plan with a service type');
+    }
+
     this.catalogPriceViews.validateInput(
       CatalogPriceTargetType.SERVICE_PLAN_CUSTOMER_CLOUD,
       dto.customerCloudPrices,
@@ -104,6 +112,10 @@ export class CustomerCloudCatalogSettingsService {
 
     if (dto.customerCloudAccountMode !== undefined || !existing) {
       columns.customerCloudAccountMode = mode;
+    }
+
+    if (dto.customerDnsAccountMode !== undefined || !existing) {
+      columns.customerDnsAccountMode = dnsMode;
     }
 
     if (dto.customerCloudPricingMode !== undefined || !existing) {

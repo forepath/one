@@ -1051,8 +1051,8 @@
         <target state="translated">Hosting-Produkte werden in den Clouds bereitgestellt, die Ihr Team bereits betreibt</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howPointDns" datatype="html">
-        <source>Customers manage DNS for their services, on their own domains or subdomains of yours</source>
-        <target state="translated">Kunden verwalten das DNS ihrer Services, auf eigenen Domains oder auf Subdomains Ihrer Zonen</target>
+        <source>Customers manage DNS for their services, on their own domains, in their own DNS accounts or on subdomains of yours</source>
+        <target state="translated">Kunden verwalten das DNS ihrer Services, auf eigenen Domains, in eigenen DNS-Konten oder auf Subdomains Ihrer Zonen</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howPoint4" datatype="html">
         <source>Invoices and offers reach customers by email or as printed letters through Pingen</source>

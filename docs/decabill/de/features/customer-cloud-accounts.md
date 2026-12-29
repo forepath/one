@@ -4,6 +4,8 @@
 
 Kunden können Dienste in **ihrem eigenen Cloud-Anbieter-Konto** betreiben (zum Beispiel in ihrem eigenen Hetzner-Projekt) statt im Konto der Plattform. Sie hinterlegen die Zugangsdaten jedes Kontos einmal im Kundenportal (**Konto → Cloud-Konten**) und wählen das Konto bei der Bestellung eines Tarifs, der es erlaubt. Decabill stellt den Server dann mit diesen Zugangsdaten bereit, betreibt, überwacht und entfernt ihn. Ein Kunden-Cloud-Konto ist eine weitere Ebene über den Plattform-Anbietervorgaben des Diensttyps; ein Kunde kann mehrere Konten pro Diensttyp haben (zum Beispiel eines pro Projekt).
 
+Konten bei **DNS-Providern** für eigene Domains des Kunden stehen auf derselben Seite (Tab **DNS**), siehe [DNS: Eigene DNS-Konten](./dns-manager.md#eigene-dns-konten).
+
 ## Tarife
 
 Die Karte **Kundenauswahl** eines Tarifs legt fest, ob Kunden ihr eigenes Konto nutzen dürfen:
@@ -45,13 +47,15 @@ Tarif-Antworten enthalten `customerCloudCustomerPrice` (den Preis in der Währun
 | `DELETE /customer-cloud-accounts/:id`         | `cloud_accounts:write` | Konto ohne laufende Dienste löschen                                     |
 | `GET /customer-cloud-accounts/:id/services`   | `cloud_accounts:read`  | Dienste im Konto                                                        |
 | `GET /customer-cloud-accounts/choices`        | `cloud_accounts:read`  | Gültige, aktive Konten für eine Bestellung (`serviceTypeId`, nur Namen) |
-| `/admin/billing/customer-cloud-accounts(...)` | `cloud_accounts:admin` | Admins und Manager: Liste je Kunde, prüfen, deaktivieren, Auswahl       |
+| `/admin/billing/customer-cloud-accounts(...)` | `cloud_accounts:admin` | Admins und Manager: Liste je Kunde, prüfen, sperren, Auswahl            |
 
 - **Felder je Anbieter**: Hetzner, DigitalOcean, Vultr und Akamai (Linode) benötigen ein Token oder einen Schlüssel, AWS eine Zugriffsschlüssel-ID und den geheimen Schlüssel, Azure Mandanten-, Client- und Abonnement-ID sowie ein Clientgeheimnis, dataforest ein API-Token und eine Projekt-ID. Nötige Berechtigungen: siehe [Server-Bereitstellung](./server-provisioning.md#unterstützte-provider).
 - **Zugangsdaten sind nur schreibbar**: verschlüsselt gespeichert (AES-256-GCM), nie zurückgegeben; Antworten nennen nur, welche Felder gesetzt sind (`credentialsConfigured`). Admins sehen oder ändern sie nie.
 - **Prüfung** beim Anlegen, beim Erneuern und auf Wunsch: Das Token muss akzeptiert werden und Server anlegen dürfen. Abgelehnte, nur lesende oder unvollständige Zugangsdaten werden zurückgewiesen (400 mit `code`); ist der Anbieter nicht erreichbar, wird das Konto als `unverified` gespeichert. Nur `valid` und aktive Konten sind bestellbar.
 - **Erneuerung** hält laufende Dienste am Laufen: Die neuen Zugangsdaten müssen jeden laufenden Server des Kontos sehen (gleiches Projekt), sonst wird die Änderung abgelehnt (`project_mismatch`).
+- **Vorab einrichten**: Ein Konto kann hinzugefügt werden, bevor ein Tarif es erlaubt, auch ohne Servicetypen; diese werden später beim Bearbeiten zugewiesen. Bestellungen setzen voraus, dass der Servicetyp des Tarifs zugewiesen ist.
 - **Löschen** wird abgelehnt, solange Dienste im Konto laufen (409); beendete Dienste verlieren die Verknüpfung. Deaktivierte Konten sind für neue Bestellungen nicht wählbar.
+- **Sperre**: Mitarbeiter können ein Konto sperren (`PATCH` mit `isActive: false`) und wieder entsperren (`isActive: true`). Ein gesperrtes Konto ist für neue Bestellungen nicht wählbar, und der Kunde kann es weder aktivieren noch löschen (403 `customer_account_locked`); Umbenennen, das Erneuern der Zugangsdaten und laufende Dienste sind nicht betroffen. Der Kunde wird über beides benachrichtigt. Eine Sperre gilt nur für diesen Kontoeintrag: Sie hindert den Kunden nicht daran, ein weiteres Konto hinzuzufügen.
 - Höchstens 50 Konten pro Kunde; Schreibzugriffe und Prüfungen sind begrenzt.
 
 ## Bestellungen, Angebote und Bereitstellung
@@ -69,6 +73,8 @@ Tarif-Antworten enthalten `customerCloudCustomerPrice` (den Preis in der Währun
 | `customer_cloud_account.created` / `updated` / `deleted` | ja      | nein                                         | nein                             |
 | `customer_cloud_account.verified`                        | ja      | löst den Hinweis zu abgelehnten Zugangsdaten | nein                             |
 | `customer_cloud_account.verification_failed`             | ja      | Kunde, Gefahr                                | ja (einmal je Wechsel)           |
+| `customer_cloud_account.locked`                          | ja      | Kunde, Warnung                               | ja                               |
+| `customer_cloud_account.unlocked`                        | ja      | Kunde, Erfolg; löst den Hinweis zur Sperre   | ja                               |
 | `subscription.service.left_in_customer_cloud`            | ja      | Kunde, Warnung                               | ja                               |
 
 Nutzdaten enthalten nur IDs, Namen, Anbieter und Status-Codes, nie Zugangsdaten. Das Aufgabencenter zeigt dem Team **Kunden-Cloud-Konten ungültig** (laufende Dienste in abgelehnten Konten) und **Server in Kunden-Clouds verblieben**.

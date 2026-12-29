@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of } from 'rxjs';
 
@@ -120,6 +120,15 @@ describe('InterconnectTabComponent', () => {
       { type: 'addServerMember', networkId: 'other-network', subscriptionId: 'sub-1', itemId: 'item-1', role: 'hub' },
       'service',
     );
+  });
+
+  it('opens the network when its row is clicked', () => {
+    const { fixture, el } = render();
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    testId(el, 'interconnect-memberships')?.querySelector<HTMLElement>('tr.fpc-data-table__row')?.click();
+
+    expect(navigate).toHaveBeenCalledWith(fixture.componentInstance.networkLink(NETWORK_ID));
   });
 
   it('leaves a network after confirmation and toasts the outcome', () => {

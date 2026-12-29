@@ -161,7 +161,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   /** True when Personal Access Tokens UI is available (users, oidc or saml; not api-key / mtls). */
   readonly isPatUiEnabled = !usesStaticCredential(this.authEnvironment.authentication.type);
 
-  /** @deprecated Static contributor items (`navItems`); customer add-on areas are listed in the dashboard's "Add-ons" tab. */
+  /** @deprecated Static contributor items (`navItems`); customer add-on areas are listed in the dashboard's "Modules" tab. */
   readonly contributorCustomerNavItems = collectContributorNavItems(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
 
   private readonly contributorPages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);

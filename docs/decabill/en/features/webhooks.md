@@ -199,6 +199,8 @@ Payloads of `offer.*`, `invoice.*`, `subscription.*`, `project.*` and `article_o
 
 - `customer_cloud_account.created`, `customer_cloud_account.updated`, `customer_cloud_account.deleted`: a customer's own cloud provider accounts (`customerCloudAccountId`, `userId`, `name`, `providerId`, `status`, `isActive`, `verificationErrorCode`; never credentials)
 - `customer_cloud_account.verified`, `customer_cloud_account.verification_failed`: result of a credential verification (same fields)
+- `customer_dns_account.created`, `customer_dns_account.updated`, `customer_dns_account.deleted`, `customer_dns_account.verified`, `customer_dns_account.verification_failed`: a customer's [own DNS accounts](./dns-manager.md#own-dns-accounts) (`customerDnsAccountId`, `userId`, `name`, `providerType`, `status`, `isActive`, `verificationErrorCode`; never credentials)
+- `customer_cloud_account.locked`, `customer_cloud_account.unlocked`, `customer_dns_account.locked`, `customer_dns_account.unlocked`: staff locked or unlocked the account (same fields as the other events of that account)
 - `subscription.service.left_in_customer_cloud`: the teardown could not delete the server in the customer's cloud account (`subscriptionId`, `subscriptionNumber`, `itemId`, `customerCloudAccountId`, `providerReference`)
 
 ### Documents and e-signatures
@@ -252,6 +254,7 @@ Both are scoped to the tenant of the letter / job; `client_id` is the customer f
 ### DNS
 
 - `dns_zone.created`, `dns_zone.updated` (also plan offers changed), `dns_zone.deleted`, `dns_zone.verified` (status and nameservers refreshed): zone administration (see [DNS](./dns-manager.md)). Payload: `id`, `name`, `kind`, `providerType`, `status`, `isServiceHostnameZone`.
+- `dns_zone.activated` (delegated, records live), `dns_zone.expiring` (unused domain is removed soon, `removalAt`), `dns_zone.expired` (removed), `dns_zone.records_left` (`records`: records of an ended service that could not be deleted in the customer's own DNS account): state of customer domains. Same payload.
 - `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: a zone or subdomain granted to a service, its access changed, or released. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (subdomains only), `access`, `origin`.
 - `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: record changes through the DNS add-on. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Record content is never included.
 

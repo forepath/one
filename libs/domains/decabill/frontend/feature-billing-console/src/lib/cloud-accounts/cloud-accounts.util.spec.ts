@@ -8,6 +8,8 @@ import {
   cloudAccountStatusTone,
   cloudServiceTypeItems,
   cloudVerificationErrorLabel,
+  customerAccountAvailabilityLabel,
+  customerAccountAvailabilityMenu,
   emptyCloudAccountForm,
   toCreateCloudAccountDto,
   toUpdateCloudAccountDto,
@@ -23,6 +25,19 @@ const account = {
 const keys = ['HETZNER_API_TOKEN'];
 
 describe('cloud-accounts.util', () => {
+  it('tells a lock of the staff from an own deactivation', () => {
+    const locked = { isActive: false, lockedAt: '2026-12-29T00:00:00Z' };
+
+    expect(customerAccountAvailabilityLabel({ isActive: true, lockedAt: null })).toBe('Active');
+    expect(customerAccountAvailabilityLabel({ isActive: false, lockedAt: null })).toBe('Inactive');
+    expect(customerAccountAvailabilityLabel(locked)).toBe('Locked');
+    expect(customerAccountAvailabilityMenu(locked, { manage: true })).toEqual([]);
+    expect(customerAccountAvailabilityMenu(locked, { manage: false }).map((item) => item.id)).toEqual(['unlock']);
+    expect(cloudAccountsErrorMessage({ error: { code: 'customer_account_locked', message: 'raw' } })).toBe(
+      'This account is locked. Please contact support.',
+    );
+  });
+
   it('builds the create payload with trimmed values', () => {
     const form = {
       ...emptyCloudAccountForm('hetzner'),
@@ -59,7 +74,7 @@ describe('cloud-accounts.util', () => {
     expect(cloudAccountFormValid(base, keys, true)).toBe(false);
     expect(cloudAccountFormValid({ ...base, credentials: { HETZNER_API_TOKEN: 't' } }, keys, true)).toBe(true);
     expect(cloudAccountFormValid(base, keys, false)).toBe(true);
-    expect(cloudAccountFormValid({ ...base, serviceTypeIds: [] }, keys, false)).toBe(false);
+    expect(cloudAccountFormValid({ ...base, serviceTypeIds: [] }, keys, false)).toBe(true);
     expect(cloudAccountFormValid({ ...base, name: ' ' }, keys, false)).toBe(false);
   });
 

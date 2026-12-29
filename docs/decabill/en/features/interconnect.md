@@ -2,7 +2,7 @@
 
 # Interconnect
 
-First-party Decabill add-on module that connects a customer's servers (and external devices such as laptops or office routers) into **private networks**: a WireGuard mesh by default, hub and spoke on request, optional GRE, gretap or VXLAN links, static or dynamic routing (FRR with OSPF, BGP and BFD) and peering with networks of other customers. Networks span several services, so they are managed in their own **Networks** area (customers open it from the dashboard's **Add-ons** tab, admins from the **Extensions** area of the sidebar); each service additionally shows an **Interconnect** tab on the [service details](./service-details.md) page.
+First-party Decabill add-on module that connects a customer's servers (and external devices such as laptops or office routers) into **private networks**: a WireGuard mesh by default, hub and spoke on request, optional GRE, gretap or VXLAN links, static or dynamic routing (FRR with OSPF, BGP and BFD) and peering with networks of other customers. Networks span several services, so they are managed in their own **Networks** area (customers open it from the dashboard's **Modules** tab, admins from the **Extensions** area of the sidebar); each service additionally shows an **Interconnect** tab on the [service details](./service-details.md) page.
 
 Interconnect is a **self-contained first-party contributor**:
 

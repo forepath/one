@@ -1114,6 +1114,7 @@ export class ServicePlansController {
       baseCurrencyBasePrice: row.baseCurrencyBasePrice ?? null,
       baseCurrencyMarginFixed: row.baseCurrencyMarginFixed ?? null,
       customerCloudAccountMode: normalizeCustomerCloudAccountMode(row.customerCloudAccountMode),
+      customerDnsAccountMode: normalizeCustomerCloudAccountMode(row.customerDnsAccountMode),
       customerCloudPricingMode: normalizeCustomerCloudPricingMode(row.customerCloudPricingMode),
       customerCloudBasePrice: row.customerCloudBasePrice ?? null,
       customerCloudMarginPercent: row.customerCloudMarginPercent ?? null,

@@ -116,6 +116,7 @@
             [rows]="ov.memberships"
             [rowId]="membershipRowId"
             [rowMenu]="membershipMenu"
+            (rowActivate)="onMembershipAction($event, 'open')"
             (rowAction)="onMembershipAction($event.row, $event.item.id)"
             persistKey="decabill-interconnect-memberships"
             emptyIcon="diagram-3"

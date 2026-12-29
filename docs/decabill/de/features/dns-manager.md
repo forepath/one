@@ -7,7 +7,7 @@ DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider. Dec
 ## Übersicht
 
 - **DNS-Provider** sind austauschbar. Eingebaut ist der Provider `cloudflare`; weitere Provider werden über `DYNAMIC_DNS_PROVIDERS` geladen (siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#dns-provider)). `BILLING_DEFAULT_DNS_PROVIDER` wählt den Provider pro Mandant (Standard `cloudflare`).
-- **DNS-Zonen** werden unter **Administration → Anbieter → DNS** verwaltet (Route `/administration/dns-zones`). Die Seite **Anbieter** hat zwei Tabs: **Tarife** (Servicetypen) und **DNS**.
+- **DNS-Zonen** werden unter **Administration → Anbieter → DNS** verwaltet (Route `/administration/dns-zones`). Sobald eine Zone existiert, führt auch **Administration → Erweiterungen → DNS-Zonen** dorthin. Die Seite **Anbieter** hat zwei Tabs: **Tarife** (Servicetypen) und **DNS**.
 - Eine Plattformzone pro Mandant kann die **Hostnamen-Zone** sein: Dort entstehen die generierten Hostnamen bereitgestellter Services (`<hostname>.<zone>`). Siehe [Server-Bereitstellung](./server-provisioning.md#tls-und-dns).
 - Das Add-on **DNS** (Modulschlüssel `dns-manager`) ergänzt die [Servicedetails](./service-details.md) um den Tab **DNS**. Kunden verwalten dort Einträge von Subdomains unter Plattformzonen und von eigenen Domains.
 - Die Zugangsdaten des Providers werden bei jedem Aufruf im Mandantenkontext gelesen. Mandanten-Overrides wirken daher ohne Neustart, und jeder Mandant kann ein eigenes Konto beim Provider nutzen.
@@ -37,11 +37,14 @@ Beide sind Mandanten-Einstellungen unter **Administration → Einstellungen → 
 | `nameservers`             | Nameserver, an die die Domain delegiert werden muss (vom Provider gemeldet)                                                        |
 | `isServiceHostnameZone`   | Hostnamen von Services entstehen in dieser Zone. Höchstens eine Zone pro Mandant; das Setzen entfernt die Markierung anderer Zonen |
 | `allowCustomerSubdomains` | Tarife dürfen Subdomains dieser Zone für das Add-on DNS anbieten                                                                   |
+| `customerDnsAccountId`    | Kundenzonen im [eigenen DNS-Konto](#eigene-dns-konten) des Kunden; leer: Konto des Betreibers beim Provider                        |
 | `ownerUserId`             | Kundenzonen: der Kunde, dem die Domain gehört (optional)                                                                           |
 | `createdAtProvider`       | Decabill hat die Zone beim Provider angelegt (nur solche Zonen lassen sich beim Provider löschen)                                  |
 | `description`             | Freitext für Admins                                                                                                                |
 
 Kundenzonen können weder Hostnamen-Zone sein noch Kunden-Subdomains anbieten.
+
+Die Liste zeigt den Kunden, die Services einer Kundenzone und die Anzahl der Subdomains einer Plattformzone und filtert nach Typ und Kunde. Eine Zeile öffnet die **Zonendetails** (`/administration/dns-zones/{id}`): Einträge und Services von Kundenzonen (einem Service desselben Kunden zuordnen, vom Service entfernen), bei Plattformzonen die genutzten Subdomains mit Kunde und Service.
 
 ### Zone hinzufügen
 
@@ -55,7 +58,7 @@ Der Provider muss für den Mandanten konfiguriert sein. **Beim Anbieter prüfen*
 
 ### Zone löschen
 
-`DELETE /admin/billing/dns/zones/{id}` wird abgelehnt, solange Services Freigaben in der Zone haben oder Hostnamen von Services darin liegen. Mit `?deleteAtProvider=true` wird die Zone auch beim Provider gelöscht; das ist nur für Zonen erlaubt, die Decabill dort angelegt hat.
+`DELETE /admin/billing/dns/zones/{id}` wird abgelehnt, solange Services Freigaben in der Zone haben oder Hostnamen von Services darin liegen. Mit `?deleteAtProvider=true` wird die Zone auch beim Provider gelöscht; das ist nur für Zonen erlaubt, die Decabill dort angelegt hat. Zonen im eigenen DNS-Konto eines Kunden werden nur getrennt.
 
 ### Angebote in Tarifen
 
@@ -96,12 +99,19 @@ Das Add-on ist ein **eigenständiger hauseigener Contributor**, aufgebaut wie da
 
 Die Limits stammen aus den Admin-Standardwerten des Katalog-Add-ons. Die Felder erscheinen nicht im Bestellformular, und Werte aus der Bestellung werden für Limits nie verwendet. Werte über dem Maximum werden gekappt; ungültige Werte fallen auf den Standard zurück. Für Admins gilt das Subdomain-Limit nicht.
 
-| Feld                       | Werte             | Standard | Bedeutung                                                         |
-| -------------------------- | ----------------- | -------- | ----------------------------------------------------------------- |
-| `DNS_DEFAULT_ACCESS`       | `read` \| `write` | `write`  | Zugriff neuer Freigaben                                           |
-| `DNS_RECORD_QUOTA`         | 0 bis 1000        | `50`     | Maximale Einträge pro Zone oder Subdomain                         |
-| `DNS_SUBDOMAIN_LIMIT`      | 0 bis 50          | `3`      | Maximale Subdomains pro Service                                   |
-| `DNS_ALLOW_CUSTOMER_ZONES` | `true` \| `false` | `false`  | Kunden dürfen eigene Domains hinzufügen (höchstens 5 pro Service) |
+| Feld                       | Werte             | Standard | Bedeutung                                                                                 |
+| -------------------------- | ----------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `DNS_DEFAULT_ACCESS`       | `read` \| `write` | `write`  | Zugriff neuer Freigaben                                                                   |
+| `DNS_RECORD_QUOTA`         | 0 bis 1000        | `50`     | Maximale Einträge pro Zone oder Subdomain                                                 |
+| `DNS_SUBDOMAIN_LIMIT`      | 0 bis 50          | `3`      | Maximale Subdomains pro Service                                                           |
+| `DNS_ALLOW_CUSTOMER_ZONES` | `true` \| `false` | `false`  | Kunden dürfen eigene Domains beim DNS des Betreibers hinzufügen (höchstens 5 pro Service) |
+
+Einstellungen unter **Administration → Einstellungen → Add-ons → DNS**:
+
+| Einstellung                            | Standard | Bereich    | Bedeutung                                                                                                                                          |
+| -------------------------------------- | -------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER` | `10`     | 0 bis 1000 | Eigene Domains, die ein Kunde beim DNS des Betreibers hinzufügen kann, mit oder ohne Service                                                       |
+| `BILLING_DNS_PENDING_DOMAIN_DAYS`      | `30`     | 0 bis 365  | Ungenutzte Domains (vom Kunden hinzugefügt, nie delegiert, ohne Service) werden nach dieser Zeit entfernt; `0`: nie. Ankündigung eine Woche vorher |
 
 ### Freigaben und Zugriff
 
@@ -112,14 +122,50 @@ Ein Service erreicht DNS nur über **Freigaben** (Grants):
 | `zone`      | customer | Die gesamte Kundenzone                                |
 | `subdomain` | platform | Ein Label einer Plattformzone und alle Namen darunter |
 
-Jede Freigabe hat einen eigenen Zugriff, `read` (**Nur lesen**) oder `write` (**Bearbeitbar**). Im Admin-Modus ist der Tab immer schreibbar; Admins können Zonen und Subdomains freigeben, den Zugriff einer Freigabe umschalten und jede Freigabe entfernen. Kunden können Freigaben entfernen, die sie selbst angelegt haben (beanspruchte und generierte Subdomains, eigene Domains), aber keine von einem Admin zugewiesenen.
+Jede Freigabe hat einen eigenen Zugriff, `read` (**Nur lesen**) oder `write` (**Bearbeitbar**). Im Admin-Modus ist der Tab immer schreibbar; Admins können Zonen und Subdomains freigeben, den Zugriff einer Freigabe umschalten und jede Freigabe entfernen. Kunden können Freigaben entfernen, die sie selbst angelegt haben (beanspruchte und generierte Subdomains, eigene Domains), aber keine von einem Admin zugewiesenen. Das Entfernen einer eigenen Domain nimmt sie nur vom Service: Domain und Einträge bleiben auf der Seite Domains. Eine Domain mehrerer Services kann der Kunde nur ändern, solange alle bearbeitbar sind und keiner gesperrt ist.
+
+### Seite Domains
+
+Kunden finden alle ihre Domains unter **Domains** (`/addons/domains`, Tab **Module** des Dashboards), unabhängig von einem einzelnen Service:
+
+- **Eigene Domains** können hinzugefügt werden, bevor es einen Service gibt, dann delegiert, mit Einträgen versehen und einem oder mehreren Services des Kunden zugeordnet werden. **Subdomains** von Plattformzonen stehen ebenfalls in der Liste (gekennzeichnet mit „Subdomain von …“) und öffnen dieselbe Seite mit ihren Einträgen; sie gehören zu genau einem Service und werden in dessen Tab DNS hinzugefügt und entfernt.
+- Der Bereich erscheint, wenn eigene Domains hinzugefügt werden können (beim DNS des Betreibers oder in einem [eigenen DNS-Konto](#eigene-dns-konten)) oder der Kunde eine Domain hat.
+- **Entfernen**: nur vom Kunden hinzugefügte Domains ohne Service. Beim DNS des Betreibers wird die Zone samt Einträgen gelöscht; Domains im eigenen DNS-Konto werden nur getrennt.
+- **Nur lesen**: Eine Domain lässt sich weder hier noch im DNS-Tab eines ihrer Services ändern, solange einer ihrer Services gesperrt ist oder nur Lesezugriff gewährt, oder solange die Zugangsdaten ihres DNS-Kontos abgelehnt werden.
+- **Automatisches Entfernen**: Von Kunden hinzugefügte Domains, die nie delegiert wurden und zu keinem Service gehören, werden nach `BILLING_DNS_PENDING_DOMAIN_DAYS` entfernt; der Kunde wird eine Woche vorher und beim Entfernen informiert. Domains in eigenen DNS-Konten bleiben im Konto; sie werden hier auch dann entfernt, wenn das Konto seine Zugangsdaten nicht mehr akzeptiert.
+- Überschneidet sich ein Name mit einer eigenen Domain oder einer angebotenen Plattformzone, wird er mit einem Hinweis darauf abgelehnt; bei jeder anderen Überschneidung heißt es nur, dass die Domain bereits verwaltet wird.
+
+### Eigene DNS-Konten
+
+Kunden können eigene Domains in **ihrem eigenen Konto bei einem DNS-Provider** führen (eingebaut: Cloudflare) statt in dem des Betreibers, wie [Kunden-Cloud-Konten](./customer-cloud-accounts.md) bei Servern. Verwaltet werden sie unter **Konto → Cloud-Konten → DNS** (`/cloud-accounts/dns`). Der Tab ist immer sichtbar; Konten können eingerichtet werden, bevor ein Tarif sie erlaubt; ebenso ihre Domains. Der Tarif entscheidet, welche Services sie nutzen dürfen.
+
+Der Tarif entscheidet pro Service (Karte **DNS-Konten von Kunden**, `customerDnsAccountMode`):
+
+| Modus        | Bedeutung                                                              |
+| ------------ | ---------------------------------------------------------------------- |
+| `prohibited` | Eigene Domains nur beim DNS des Betreibers (Standard)                  |
+| `optional`   | Eigene Domains beim DNS des Betreibers oder in einem eigenen DNS-Konto |
+| `required`   | Eigene Domains des Service müssen in einem eigenen DNS-Konto liegen    |
+
+Der Modus ist unabhängig von `DNS_ALLOW_CUSTOMER_ZONES`, das nur Domains beim DNS des Betreibers betrifft. Er gilt auch für Zuordnungen durch Admins. Subdomains von Plattformzonen sind nicht betroffen.
+
+- **Domain hinzufügen** verbindet eine im Konto vorhandene Zone samt Einträgen oder legt dort eine neue an. Höchstens 50 Domains pro Kunde; die Domain- und Eintragslimits des Betreiber-DNS gelten nicht.
+- **Zugangsdaten** werden verschlüsselt gespeichert (AES-256-GCM) und nie zurückgegeben; Admins und Manager können ein Konto nur prüfen und sperren. Jeder Aufruf für eine Domain nutzt die Zugangsdaten ihres Kontos und weicht nie auf die des Betreibers aus.
+- **Cloudflare** benötigt ein API-Token mit **Zone → DNS → Edit** (und **Zone → Zone → Edit** zum Anlegen von Zonen) und die Konto-ID. Cloudflare meldet die Berechtigungen eines Tokens nicht; ein Token nur mit Leserechten fällt daher erst bei der ersten Änderung auf.
+- **Erneuerung** wird abgelehnt, wenn die neuen Zugangsdaten nicht jede verbundene Domain sehen (`project_mismatch`); das **Löschen** eines Kontos, solange Domains verbunden sind (409).
+- Tab **Domains** eines Kontos: dessen Domains mit denselben Aktionen wie auf der Seite Domains (hinzufügen, Delegierung prüfen, trennen); eine neue Domain kommt direkt in dieses Konto.
+- **Deaktivierte** Konten nehmen keine neuen Domains auf; verbundene Domains funktionieren weiter.
+- **Gesperrte** Konten wurden von Mitarbeitern deaktiviert: Der Kunde kann sie weder aktivieren noch löschen (403 `customer_account_locked`), bis Mitarbeiter sie entsperren. Verbundene Domains funktionieren weiter, Umbenennen und das Erneuern der Zugangsdaten bleiben möglich, und der Kunde wird über Sperre und Entsperrung benachrichtigt. Eine Sperre hindert den Kunden nicht daran, ein weiteres Konto hinzuzufügen.
+- **Abgelehnte Zugangsdaten** machen die Domains nur lesbar und benachrichtigen den Kunden (einmal); Mitarbeiter sehen die betroffenen Services im Action Center.
+- **Ende eines Service**: Einträge, die der Service oder seine Add-ons angelegt haben, werden im Konto gelöscht. Schlägt das dreimal fehl, erfährt der Kunde, welche Einträge zurückgeblieben sind.
+- Decabill löscht nie eine Zone im Konto eines Kunden.
 
 ### Aktionen für Kunden
 
 - **Domain kopieren**: die Kopier-Schaltfläche (erste in der Schaltflächengruppe neben der Domain-Auswahl) kopiert die gewählte Zone bzw. Subdomain; das Menü jedes Eintrags bietet **Namen kopieren** (vollständige Domain des Eintrags) und **Inhalt kopieren**, auch bei Freigaben nur zum Lesen.
 - **Subdomain hinzufügen**: ein Label in einer vom Tarif angebotenen Zone beanspruchen, gemäß Label-Modus. Eigene Labels brauchen mindestens 3 Zeichen (Buchstaben, Ziffern, einzelne Bindestriche). Reservierte Labels werden abgelehnt, etwa `www`, `mail`, `api`, `admin`, `ns1`, `mx1` und weitere Infrastrukturnamen, ebenso Labels, die in der Zone bereits vergeben sind (einschließlich Hostnamen von Services in der Hostnamen-Zone).
 - **Generieren** (Label-Modi `generated` und `custom_or_generated`): läuft automatisch, wenn der Dialog auf einer Subdomain-Zone mit leerem Namen öffnet (und beim Zonenwechsel); die Schaltfläche trägt ein neues freies Label ein und reserviert es 15 Minuten für den Service; von anderen Services reservierte Labels gelten als vergeben. Angelegt wird erst mit **Subdomain hinzufügen**. Erneutes Generieren ersetzt die Reservierung.
-- **Eigene Domain hinzufügen** (wenn `DNS_ALLOW_CUSTOMER_ZONES` `true` ist): Die Zone wird beim Standard-DNS-Provider des Mandanten angelegt und bleibt ausstehend, bis der Kunde die Domain an die angezeigten Nameserver delegiert. Abgelehnt, wenn die Domain sich mit einer bereits von Decabill verwalteten Zone überschneidet (gleicher Name, übergeordnete oder untergeordnete Zone) oder im Provider-Konto schon existiert. Beim Entfernen wird die Zone auch beim Provider gelöscht.
+- **Eigene Domain hinzufügen**: eine bereits vorhandene Domain des Kunden zuordnen, eine im eigenen DNS-Konto verbinden oder anlegen (Modus des Tarifs) oder eine neue beim DNS des Betreibers hinzufügen (wenn `DNS_ALLOW_CUSTOMER_ZONES` `true` ist): Die Zone wird beim Standard-DNS-Provider des Mandanten angelegt und bleibt ausstehend, bis der Kunde die Domain an die angezeigten Nameserver delegiert. Abgelehnt, wenn die Domain sich mit einer bereits von Decabill verwalteten Zone überschneidet (gleicher Name, übergeordnete oder untergeordnete Zone) oder im Provider-Konto des Betreibers schon existiert. Das Entfernen nimmt die Domain nur vom Service.
 - **Einträge**: Einträge einer Freigabe auflisten, anlegen, bearbeiten und löschen (Änderungen erfordern Schreibzugriff).
 
 ### Einträge
@@ -149,28 +195,36 @@ Einträge, die ein anderes Add-on über die interne Modul-API des Add-ons DNS an
 
 ## API
 
-| Zielgruppe | Methode      | Pfad                                                                                                    | Scope       |
-| ---------- | ------------ | ------------------------------------------------------------------------------------------------------- | ----------- |
-| Kunde      | GET          | `/subscriptions/{subscriptionId}/items/{itemId}/dns-manager` (Übersicht: Freigaben, Angebote, Limits)   | `dns:read`  |
-| Kunde      | POST         | `…/dns-manager/subdomains` (`{ zoneId, label?, generate? }`)                                            | `dns:write` |
-| Kunde      | POST         | `…/dns-manager/subdomains/suggest` (`{ zoneId }`: freies Label, 15 Minuten reserviert, nichts angelegt) | `dns:write` |
-| Kunde      | POST         | `…/dns-manager/zones` (`{ name }`)                                                                      | `dns:write` |
-| Kunde      | DELETE       | `…/dns-manager/grants/{grantId}`                                                                        | `dns:write` |
-| Kunde      | GET          | `…/dns-manager/grants/{grantId}/records`                                                                | `dns:read`  |
-| Kunde      | POST         | `…/dns-manager/grants/{grantId}/records`                                                                | `dns:write` |
-| Kunde      | PUT / DELETE | `…/dns-manager/grants/{grantId}/records/{recordId}`                                                     | `dns:write` |
-| Admin      | GET          | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager`                              | `dns:admin` |
-| Admin      | POST         | `…/dns-manager/grants` (`{ zoneId, label?, access? }`), `…/dns-manager/zones`                           | `dns:admin` |
-| Admin      | POST         | `…/dns-manager/grants/{grantId}` (`{ access }`)                                                         | `dns:admin` |
-| Admin      | DELETE       | `…/dns-manager/grants/{grantId}`                                                                        | `dns:admin` |
-| Admin      | GET / POST   | `…/dns-manager/grants/{grantId}/records`                                                                | `dns:admin` |
-| Admin      | PUT / DELETE | `…/dns-manager/grants/{grantId}/records/{recordId}`                                                     | `dns:admin` |
-| Admin      | GET          | `/admin/billing/dns/providers`                                                                          | `dns:admin` |
-| Admin      | GET / POST   | `/admin/billing/dns/zones` (`?kind=`, `?search=`)                                                       | `dns:admin` |
-| Admin      | GET / POST   | `/admin/billing/dns/zones/{id}` (POST aktualisiert)                                                     | `dns:admin` |
-| Admin      | DELETE       | `/admin/billing/dns/zones/{id}` (`?deleteAtProvider=true`)                                              | `dns:admin` |
-| Admin      | POST         | `/admin/billing/dns/zones/{id}/verify`                                                                  | `dns:admin` |
-| Admin      | GET / PUT    | `/admin/billing/dns/zones/{id}/plans`                                                                   | `dns:admin` |
+| Zielgruppe | Methode      | Pfad                                                                                                           | Scope                                          |
+| ---------- | ------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Kunde      | GET          | `/subscriptions/{subscriptionId}/items/{itemId}/dns-manager` (Übersicht: Freigaben, Angebote, Limits)          | `dns:read`                                     |
+| Kunde      | POST         | `…/dns-manager/subdomains` (`{ zoneId, label?, generate? }`)                                                   | `dns:write`                                    |
+| Kunde      | POST         | `…/dns-manager/subdomains/suggest` (`{ zoneId }`: freies Label, 15 Minuten reserviert, nichts angelegt)        | `dns:write`                                    |
+| Kunde      | POST         | `…/dns-manager/zones` (`{ name, dnsAccountId? }`)                                                              | `dns:write`                                    |
+| Kunde      | DELETE       | `…/dns-manager/grants/{grantId}`                                                                               | `dns:write`                                    |
+| Kunde      | GET          | `…/dns-manager/grants/{grantId}/records`                                                                       | `dns:read`                                     |
+| Kunde      | POST         | `…/dns-manager/grants/{grantId}/records`                                                                       | `dns:write`                                    |
+| Kunde      | PUT / DELETE | `…/dns-manager/grants/{grantId}/records/{recordId}`                                                            | `dns:write`                                    |
+| Kunde      | GET / POST   | `/contributor/addon/dns-manager/zones` (alle Domains; `{ name, dnsAccountId? }`)                               | `dns:read` / `dns:write`                       |
+| Kunde      | GET / DELETE | `…/zones/{id}`; POST `…/zones/{id}/verify`                                                                     | `dns:read` / `dns:write`                       |
+| Kunde      | GET / POST   | `…/zones/{id}/records`; PUT / DELETE `…/zones/{id}/records/{recordId}`                                         | `dns:read` / `dns:write`                       |
+| Kunde      | GET / POST   | `…/zones/{id}/assignable-services`; `…/zones/{id}/services` (`{ subscriptionId, itemId }`)                     | `dns:read` / `dns:write`                       |
+| Kunde      | DELETE       | `…/zones/{id}/services/{grantId}`                                                                              | `dns:write`                                    |
+| Kunde      | alle         | `/customer-dns-accounts` (Liste, Optionen, anlegen, ändern, prüfen, löschen, `…/{id}/zones`, `…/{id}/domains`) | `cloud_accounts:read` / `cloud_accounts:write` |
+| Admin      | alle         | `/admin/billing/contributor/addon/dns-manager/zones/{id}` mit records, assignable-services und services        | `dns:admin`                                    |
+| Admin      | GET / PATCH  | `/admin/billing/customer-dns-accounts` (`?userId=`, `…/{id}/verify`, `…/{id}/domains`)                         | `cloud_accounts:admin`                         |
+| Admin      | GET          | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager`                                     | `dns:admin`                                    |
+| Admin      | POST         | `…/dns-manager/grants` (`{ zoneId, label?, access? }`), `…/dns-manager/zones`                                  | `dns:admin`                                    |
+| Admin      | POST         | `…/dns-manager/grants/{grantId}` (`{ access }`)                                                                | `dns:admin`                                    |
+| Admin      | DELETE       | `…/dns-manager/grants/{grantId}`                                                                               | `dns:admin`                                    |
+| Admin      | GET / POST   | `…/dns-manager/grants/{grantId}/records`                                                                       | `dns:admin`                                    |
+| Admin      | PUT / DELETE | `…/dns-manager/grants/{grantId}/records/{recordId}`                                                            | `dns:admin`                                    |
+| Admin      | GET          | `/admin/billing/dns/providers`                                                                                 | `dns:admin`                                    |
+| Admin      | GET / POST   | `/admin/billing/dns/zones` (`?kind=`, `?search=`, `?ownerUserId=`)                                             | `dns:admin`                                    |
+| Admin      | GET / POST   | `/admin/billing/dns/zones/{id}` (POST aktualisiert)                                                            | `dns:admin`                                    |
+| Admin      | DELETE       | `/admin/billing/dns/zones/{id}` (`?deleteAtProvider=true`)                                                     | `dns:admin`                                    |
+| Admin      | POST         | `/admin/billing/dns/zones/{id}/verify`                                                                         | `dns:admin`                                    |
+| Admin      | GET / PUT    | `/admin/billing/dns/zones/{id}/plans`                                                                          | `dns:admin`                                    |
 
 Admin-Routen erfordern die Rolle Admin oder Manager. Body von Einträgen: `{ type, name?, content, ttl?, priority?, proxied? }` (`priority` für `MX` und `SRV`). Die Antwortschemas stehen in der OpenAPI-Spezifikation.
 

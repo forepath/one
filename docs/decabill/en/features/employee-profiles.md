@@ -40,7 +40,7 @@ Both need the admin role and `employee_profile:admin`. `account` is `null` when 
 
 The account panel on the Overview tab shows the employee's account (login email, role, state, email confirmed, two-factor methods, active sessions, last activity, failed sign-ins, registration date) and, in `users` authentication mode, offers the same confirmed account actions as customer profiles: **Lock** / **Unlock**, **Sign out everywhere**, **Reset authenticator**, **Remove security keys**, **Confirm email**, **Change role** (admins only) and **Delete account**. See [Customer profiles: Account actions](./customer-profiles.md#account-actions) for their effects.
 
-Demoting the account to a regular user shows an extra warning: the employee profile is kept and shown as **Former**. Deleting the account is refused with `409` while invoices or subscriptions reference it. A deleted account keeps its employee profile (shown as **Former**).
+Demoting the account to a regular user shows an extra warning: the employee profile is kept and shown as **Former**. Deleting the account is refused with `409` while invoices, subscriptions or DNS domains reference it. A deleted account keeps its employee profile (shown as **Former**).
 
 ## Internal hourly cost rate
 

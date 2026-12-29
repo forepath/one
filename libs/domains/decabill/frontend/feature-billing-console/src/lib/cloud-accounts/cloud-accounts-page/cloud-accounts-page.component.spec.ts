@@ -135,6 +135,6 @@ describe('CloudAccountsPageComponent', () => {
     const admin = cloudAccountRowMenu({ ...account, isActive: false }, { manage: false }).map((item) => item.id);
 
     expect(customer).toEqual(expect.arrayContaining(['edit', 'verify', 'deactivate', 'delete']));
-    expect(admin).toEqual(['verify', 'activate', 'copy-id']);
+    expect(admin).toEqual(['verify', 'activate', 'lock', 'copy-id']);
   });
 });

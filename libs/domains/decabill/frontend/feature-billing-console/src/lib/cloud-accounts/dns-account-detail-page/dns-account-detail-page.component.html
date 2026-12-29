@@ -1,0 +1,102 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="dns-account-detail-page">
+  <fpc-page-header [title]="account()?.name ?? pageTitle">
+    <a
+      fpcPageHeaderTitle
+      [routerLink]="['/cloud-accounts', 'dns']"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="dns-account-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (account(); as a) {
+      <span fpcPageHeaderContext class="d-inline-flex align-items-center gap-1">
+        <fpc-badge size="sm" [tone]="statusTone(a.status)">{{ statusLabel(a.status) }}</fpc-badge>
+        @if (!a.isActive) {
+          <fpc-badge size="sm" [tone]="availabilityTone(a)" data-testid="dns-account-availability">{{
+            availabilityLabel(a)
+          }}</fpc-badge>
+        }
+      </span>
+    }
+    @if (account()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="secondary"
+        iconOnly
+        [title]="verifyLabel"
+        [ariaLabel]="verifyLabel"
+        [disabled]="busy()"
+        (clicked)="verify()"
+        data-testid="dns-account-verify"
+      >
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (account()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="primary"
+        iconOnly
+        [title]="editLabel"
+        [ariaLabel]="editLabel"
+        (clicked)="editOpen.set(true)"
+        data-testid="dns-account-edit"
+      >
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+      </fpc-button>
+    }
+  </fpc-page-header>
+
+  @if (error(); as errorText) {
+    <fpc-alert [flush]="true" variant="danger" [message]="errorText" data-testid="dns-account-error" />
+  }
+
+  @if (account()?.lockedAt) {
+    <fpc-alert
+      [flush]="true"
+      variant="warning"
+      i18n-message="@@featureDnsAccounts-lockedInfo"
+      message="This account was locked by our team. No further domains can be added to it; connected domains keep working. Please contact support."
+      data-testid="dns-account-locked"
+    />
+  }
+
+  @if (loading() && !account()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (account()) {
+    <fpc-tab-group
+      class="flex-grow-1 min-h-0 overflow-hidden"
+      [activeId]="activeTab()"
+      (activeIdChange)="onTabChange($event)"
+    >
+      @for (tab of tabs; track tab) {
+        <fpc-tab [id]="tab" [label]="tabLabel(tab)">
+          @if (activeTab() === tab) {
+            @switch (tab) {
+              @case ('overview') {
+                <div class="overflow-auto h-100">
+                  <fpc-panel-grid [columns]="1">
+                    <fpc-panel [title]="detailsTitle">
+                      <fpc-key-value-list [items]="overviewItems()" [columns]="2" data-testid="dns-account-overview" />
+                    </fpc-panel>
+                  </fpc-panel-grid>
+                </div>
+              }
+              @case ('domains') {
+                <framework-dns-domains-list
+                  [account]="account()"
+                  (changed)="reload()"
+                  data-testid="dns-account-domains"
+                />
+              }
+            }
+          }
+        </fpc-tab>
+      }
+    </fpc-tab-group>
+  }
+</div>
+
+<framework-dns-account-modal [(open)]="editOpen" [account]="account()" [options]="options()" (saved)="reload()" />

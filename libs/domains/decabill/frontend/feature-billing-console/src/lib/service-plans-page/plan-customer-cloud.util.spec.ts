@@ -23,6 +23,7 @@ describe('plan customer cloud util', () => {
       ),
     ).toEqual({
       customerCloudAccountMode: 'optional',
+      customerDnsAccountMode: 'prohibited',
       customerCloudPricingMode: 'standard',
       customerCloudBasePrice: null,
       customerCloudMarginPercent: null,
@@ -50,6 +51,7 @@ describe('plan customer cloud util', () => {
       ),
     ).toEqual({
       customerCloudAccountMode: 'required',
+      customerDnsAccountMode: 'prohibited',
       customerCloudPricingMode: 'custom',
       customerCloudBasePrice: '4.5',
       customerCloudMarginPercent: null,
@@ -61,6 +63,7 @@ describe('plan customer cloud util', () => {
   it('maps a loaded plan to the edit form (base currency amounts as entered)', () => {
     const plan = {
       customerCloudAccountMode: 'optional',
+      customerDnsAccountMode: 'prohibited',
       customerCloudPricingMode: 'custom',
       customerCloudBasePrice: '4.2000',
       customerCloudBaseCurrencyBasePrice: '5.00',
@@ -71,6 +74,7 @@ describe('plan customer cloud util', () => {
 
     expect(customerCloudPlanFormFields(plan, true)).toEqual({
       customerCloudAccountMode: 'optional',
+      customerDnsAccountMode: 'prohibited',
       customerCloudPricingMode: 'custom',
       customerCloudBasePrice: '5.00',
       customerCloudMarginPercent: '10',
@@ -78,6 +82,7 @@ describe('plan customer cloud util', () => {
     });
     expect(customerCloudPlanFormFields({} as ServicePlanResponse, false)).toEqual({
       customerCloudAccountMode: 'prohibited',
+      customerDnsAccountMode: 'prohibited',
       customerCloudPricingMode: 'standard',
       customerCloudBasePrice: null,
       customerCloudMarginPercent: null,

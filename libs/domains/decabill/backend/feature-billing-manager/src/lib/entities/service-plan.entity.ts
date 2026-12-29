@@ -157,6 +157,13 @@ export class ServicePlanEntity {
   @Column({ type: 'varchar', length: 16, name: 'customer_cloud_account_mode', default: 'prohibited' })
   customerCloudAccountMode!: string;
 
+  /**
+   * Whether own domains of the plan's services may (`optional`) or must (`required`) be in the customer's own DNS
+   * account. Same modes as `customerCloudAccountMode`, independent of it. Default prohibited.
+   */
+  @Column({ type: 'varchar', length: 16, name: 'customer_dns_account_mode', default: 'prohibited' })
+  customerDnsAccountMode!: string;
+
   /** Price set of customer cloud subscriptions: `standard` (same prices, default) or `custom` (fields below). */
   @Column({ type: 'varchar', length: 16, name: 'customer_cloud_pricing_mode', default: 'standard' })
   customerCloudPricingMode!: string;

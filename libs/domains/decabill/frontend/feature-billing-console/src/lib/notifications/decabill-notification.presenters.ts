@@ -135,6 +135,15 @@ export function decabillNotificationPresenters(
 
     return accountId ? link(['/cloud-accounts', accountId]) : link(['/cloud-accounts']);
   };
+  const dnsAccountLink = (event: ServerNotificationEvent): NotificationLink => {
+    const accountId = notificationParam(event, 'customerDnsAccountId');
+
+    if (staff()) {
+      return link(['/administration/customer-profiles']);
+    }
+
+    return link(['/cloud-accounts', 'dns', ...(accountId ? [accountId] : [])]);
+  };
   const types: Record<string, NotificationPresenter> = {
     // Add-ons.
     'addon.activated': {
@@ -246,6 +255,18 @@ export function decabillNotificationPresenters(
       link: endedSubscriptionLink,
     },
     // Customer cloud accounts.
+    'customer_cloud_account.locked': {
+      title: $localize`:@@decabillNotifications-customerCloudAccountLockedTitle:Cloud account locked`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerCloudAccountLockedMessage:The cloud account "${notificationParam(event, 'name')}:name:" was locked. It cannot be used for new orders; running services keep working.`,
+      link: cloudAccountLink,
+    },
+    'customer_cloud_account.unlocked': {
+      title: $localize`:@@decabillNotifications-customerCloudAccountUnlockedTitle:Cloud account unlocked`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerCloudAccountUnlockedMessage:The cloud account "${notificationParam(event, 'name')}:name:" was unlocked. It can be used for new orders again.`,
+      link: cloudAccountLink,
+    },
     'customer_cloud_account.verification_failed': {
       title: $localize`:@@decabillNotifications-customerCloudAccountInvalidTitle:Cloud account credentials rejected`,
       message: (event) =>
@@ -257,6 +278,31 @@ export function decabillNotificationPresenters(
       message: (event) =>
         $localize`:@@decabillNotifications-customerCloudAccountVerifiedMessage:The credentials of the cloud account "${notificationParam(event, 'name')}:name:" work again.`,
       link: cloudAccountLink,
+    },
+    // Own DNS accounts of customers.
+    'customer_dns_account.locked': {
+      title: $localize`:@@decabillNotifications-customerDnsAccountLockedTitle:DNS account locked`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerDnsAccountLockedMessage:The DNS account "${notificationParam(event, 'name')}:name:" was locked. No further domains can be added; connected domains keep working.`,
+      link: dnsAccountLink,
+    },
+    'customer_dns_account.unlocked': {
+      title: $localize`:@@decabillNotifications-customerDnsAccountUnlockedTitle:DNS account unlocked`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerDnsAccountUnlockedMessage:The DNS account "${notificationParam(event, 'name')}:name:" was unlocked. Domains can be added again.`,
+      link: dnsAccountLink,
+    },
+    'customer_dns_account.verification_failed': {
+      title: $localize`:@@decabillNotifications-customerDnsAccountInvalidTitle:DNS account credentials rejected`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerDnsAccountInvalidMessage:The provider rejected the credentials of the DNS account "${notificationParam(event, 'name')}:name:". Update them to manage its domains again.`,
+      link: dnsAccountLink,
+    },
+    'customer_dns_account.verified': {
+      title: $localize`:@@decabillNotifications-customerDnsAccountVerifiedTitle:DNS account verified`,
+      message: (event) =>
+        $localize`:@@decabillNotifications-customerDnsAccountVerifiedMessage:The credentials of the DNS account "${notificationParam(event, 'name')}:name:" work again.`,
+      link: dnsAccountLink,
     },
     // Payments and documents.
     'payment.succeeded': {

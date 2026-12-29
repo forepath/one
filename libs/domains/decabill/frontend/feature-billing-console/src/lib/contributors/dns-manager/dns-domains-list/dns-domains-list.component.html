@@ -1,0 +1,139 @@
+@if (operatorFull() && !account()) {
+  <fpc-alert
+    [flush]="true"
+    variant="info"
+    i18n-message="@@featureDnsManager-limitReached"
+    message="You have reached the maximum number of own domains at our DNS."
+    data-testid="dns-domains-limit"
+  />
+}
+
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="listLabel"
+  [columns]="columns()"
+  [rows]="domains()"
+  paging="client"
+  [persistKey]="account() ? 'decabill-dns-account-domains' : 'decabill-dns-domains'"
+  [(query)]="searchQuery"
+  [searchPlaceholder]="searchPlaceholder"
+  [showFilterButton]="!account()"
+  [(filtersOpen)]="filtersOpen"
+  [filtersActive]="typeFilter() ? 1 : 0"
+  (filtersApplied)="filtersOpen.set(false)"
+  (filtersCleared)="typeFilter.set('')"
+  [loading]="loading()"
+  refreshable
+  (refresh)="reload()"
+  [error]="error()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="open($event)"
+  emptyIcon="globe2"
+  data-testid="dns-domains-list"
+>
+  <fpc-form-field fpcDataTableFilters forId="dnsDomainsType" i18n-label="@@featureDnsManager-colKind" label="Type">
+    <fpc-form-control
+      controlType="select"
+      controlId="dnsDomainsType"
+      name="dnsDomainsType"
+      [ngModel]="typeFilter()"
+      (ngModelChange)="typeFilter.set($event)"
+      data-testid="dns-domains-type-filter"
+    >
+      <option value="" i18n="@@featureDnsManager-filterAll">All</option>
+      <option value="own">{{ typeLabel('own') }}</option>
+      <option value="subdomain">{{ typeLabel('subdomain') }}</option>
+    </fpc-form-control>
+  </fpc-form-field>
+  @if (canAdd()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="busy()"
+      [title]="addLabel"
+      [ariaLabel]="addLabel"
+      (clicked)="openAdd()"
+      data-testid="dns-domains-add"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+
+  <ng-template fpcTableCell="name" let-row>
+    <div class="d-flex flex-column">
+      <span class="fw-medium">{{ row.name }}</span>
+      @if (row.parentZone) {
+        <small class="text-body-secondary">{{ subdomainOf(row.parentZone) }}</small>
+      }
+    </div>
+  </ng-template>
+  <ng-template fpcTableCell="type" let-row>
+    <fpc-badge size="sm" [tone]="row.type === 'own' ? 'primary' : 'info'">{{ typeLabel(row.type) }}</fpc-badge>
+  </ng-template>
+  <ng-template fpcTableCell="status" let-row>
+    <fpc-badge size="sm" [tone]="statusTone(row.status)">{{ statusLabel(row.status) }}</fpc-badge>
+  </ng-template>
+  <ng-template fpcTableCell="hosting" let-row>
+    {{ hostingLabel(row) }}
+    @if (row.dnsAccount?.status === 'invalid') {
+      <i
+        class="bi bi-exclamation-triangle text-danger ms-1"
+        i18n-title="@@featureCloudAccounts-errorRejected"
+        title="The provider rejected the credentials."
+      ></i>
+    }
+  </ng-template>
+
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="globe2"
+      i18n-message="@@featureDnsManager-domainsEmpty"
+      message="No domains yet."
+    />
+  </span>
+</fpc-data-table>
+
+<fpc-modal [(open)]="addOpen" size="lg" [title]="addLabel" [guardClose]="busy()" data-testid="dns-domains-add-modal">
+  <fpc-item-card class="d-block" title="Domain" i18n-title="@@featureDnsManager-addDomainCardTitle">
+    @if (addOpen()) {
+      <framework-dns-own-domain-form
+        [account]="account()"
+        [operatorAllowed]="operatorAllowed()"
+        [accountsAllowed]="accountsAllowed()"
+        (valueChange)="addValue.set($event)"
+      />
+    }
+  </fpc-item-card>
+  @if (addError(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="dns-domains-add-error" />
+  }
+  @if (addErrorLink(); as link) {
+    <a class="small" [routerLink]="link" (click)="addOpen.set(false)" data-testid="dns-domains-add-error-link">
+      <span i18n="@@featureDnsManager-errorOpen">Open it there</span>
+    </a>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="busy() || !addValue()"
+      [loading]="busy()"
+      (clicked)="submitAdd()"
+      data-testid="dns-domains-add-submit"
+    >
+      <span i18n="@@featureDnsManager-addDomain">Add domain</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="deleteTitle()"
+  [message]="deleteMessage()"
+  [confirmLabel]="deleteTitle()"
+  danger
+  [busy]="busy()"
+  (confirmed)="confirmDelete()"
+/>

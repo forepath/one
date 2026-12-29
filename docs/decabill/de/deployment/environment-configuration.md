@@ -419,6 +419,8 @@ Console-Bereich **Anbieter** (Kategorien **Bereitstellung** und **DNS**). Siehe 
 
 DNS-Zonen einschließlich der Hostnamen-Zone verwalten Sie unter **Administration → Anbieter → DNS**. Beim Start übernimmt ein Mandant ohne DNS-Zonen `CLOUDFLARE_ZONE_ID` und `DNS_BASE_DOMAIN` einmalig als Hostnamen-Zone; danach werden die beiden bisherigen Einstellungen für neue Services nicht mehr gelesen.
 
+Limits und Ablauf von Kundendomains (`BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER`, `BILLING_DNS_PENDING_DOMAIN_DAYS`) sind Einstellungen des Add-ons DNS, siehe [DNS](../features/dns-manager.md).
+
 Überschreibungen der Zugangsdaten der Cloud-Provider je Servicetyp konfigurieren Sie in der Billing Console unter **Administration → Anbieter → Anbieter-Standardwerte**. Die Überschreibungen werden mit `ENCRYPTION_KEY` verschlüsselt (AES-256-GCM) in der Datenbank gespeichert. Ist für einen Servicetyp nichts gesetzt, gelten die oben genannten globalen Umgebungsvariablen. Unvollständige Sätze werden übergangen und nie mit den globalen Werten gemischt. Ein Provider ohne vollständigen Satz ist nicht nutzbar, siehe [Nutzbare Provider](../features/customer-provider-selection.md#nutzbare-provider). Nötige Berechtigungen je Provider: [Server-Bereitstellung](../features/server-provisioning.md#unterstützte-provider).
 
 Die SSH-Sicherheitslage bei der Bereitstellung ist im akzeptierten Risiko **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-skript-vorlagen)** dokumentiert.

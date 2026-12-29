@@ -11,7 +11,14 @@
       <i class="bi bi-arrow-left" aria-hidden="true"></i>
     </a>
     @if (account(); as a) {
-      <fpc-badge fpcPageHeaderContext size="sm" [tone]="statusTone(a)">{{ statusLabel(a) }}</fpc-badge>
+      <span fpcPageHeaderContext class="d-inline-flex align-items-center gap-1">
+        <fpc-badge size="sm" [tone]="statusTone(a)">{{ statusLabel(a) }}</fpc-badge>
+        @if (!a.isActive) {
+          <fpc-badge size="sm" [tone]="availabilityTone(a)" data-testid="cloud-account-availability">{{
+            availabilityLabel(a)
+          }}</fpc-badge>
+        }
+      </span>
     }
     @if (account()) {
       <fpc-button
@@ -46,6 +53,16 @@
     <fpc-alert [flush]="true" variant="danger" [message]="errorText" data-testid="cloud-account-error" />
   }
 
+  @if (account()?.lockedAt) {
+    <fpc-alert
+      [flush]="true"
+      variant="warning"
+      i18n-message="@@featureCloudAccounts-lockedInfo"
+      message="This account was locked by our team. It cannot be used for new orders; services that already run in it keep working. Please contact support."
+      data-testid="cloud-account-locked"
+    />
+  }
+
   @if (loading() && !account()) {
     <fpc-empty-state size="sm" loading />
   } @else if (account()) {
@@ -60,11 +77,11 @@
             @switch (tab) {
               @case ('overview') {
                 <div class="overflow-auto h-100">
-                  <fpc-panel-grid [columns]="3">
+                  <fpc-panel-grid [columns]="1">
                     <fpc-panel [title]="detailsTitle">
                       <fpc-key-value-list
                         [items]="overviewItems()"
-                        [columns]="1"
+                        [columns]="2"
                         data-testid="cloud-account-overview"
                       />
                     </fpc-panel>

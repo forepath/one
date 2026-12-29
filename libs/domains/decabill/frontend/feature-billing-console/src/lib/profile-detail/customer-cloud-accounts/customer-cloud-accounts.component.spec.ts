@@ -37,8 +37,12 @@ describe('CustomerCloudAccountsComponent (admin profile tab)', () => {
     expect(service.listForCustomer).toHaveBeenCalledWith('user-1', { limit: 25, offset: 0 });
     expect(component.rowMenu(account as never).map((item) => item.id)).not.toContain('delete');
 
-    component.onRowAction(account as never, 'deactivate');
-    expect(service.adminSetActive).toHaveBeenCalledWith('acc-1', false);
+    component.onRowAction(account as never, 'lock');
+    expect(service.adminSetActive).toHaveBeenLastCalledWith('acc-1', false);
+    expect(notify.success).toHaveBeenLastCalledWith('Cloud account locked.');
+    component.onRowAction(account as never, 'unlock');
+    expect(service.adminSetActive).toHaveBeenLastCalledWith('acc-1', true);
+    expect(notify.success).toHaveBeenLastCalledWith('Cloud account unlocked.');
 
     component.onRowAction(account as never, 'verify');
     expect(service.adminVerify).toHaveBeenCalledWith('acc-1');

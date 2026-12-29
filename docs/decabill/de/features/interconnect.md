@@ -2,7 +2,7 @@
 
 # Interconnect
 
-Eigenes Decabill-Add-on-Modul, das die Server eines Kunden (und externe Geräte wie Laptops oder Büro-Router) zu **privaten Netzen** verbindet: standardmäßig ein WireGuard-Mesh, auf Wunsch Hub and Spoke, optional GRE-, gretap- oder VXLAN-Verbindungen, statisches oder dynamisches Routing (FRR mit OSPF, BGP und BFD) und Peering mit Netzen anderer Kunden. Netze umfassen mehrere Services und werden deshalb in einem eigenen Bereich **Netzwerke** verwaltet (Kunden öffnen ihn über den Tab **Add-ons** des Dashboards, Admins über den Bereich **Erweiterungen** der Seitenleiste); jeder Service zeigt zusätzlich einen Tab **Interconnect** auf der Seite [Servicedetails](./service-details.md).
+Eigenes Decabill-Add-on-Modul, das die Server eines Kunden (und externe Geräte wie Laptops oder Büro-Router) zu **privaten Netzen** verbindet: standardmäßig ein WireGuard-Mesh, auf Wunsch Hub and Spoke, optional GRE-, gretap- oder VXLAN-Verbindungen, statisches oder dynamisches Routing (FRR mit OSPF, BGP und BFD) und Peering mit Netzen anderer Kunden. Netze umfassen mehrere Services und werden deshalb in einem eigenen Bereich **Netzwerke** verwaltet (Kunden öffnen ihn über den Tab **Module** des Dashboards, Admins über den Bereich **Erweiterungen** der Seitenleiste); jeder Service zeigt zusätzlich einen Tab **Interconnect** auf der Seite [Servicedetails](./service-details.md).
 
 Interconnect ist ein **in sich geschlossener eigener Contributor**:
 

@@ -2380,8 +2380,38 @@
   }
 </fpc-confirm-dialog>
 
-<!-- Platform zones customers get subdomains of (the way back of the plan offers on the DNS zones page). -->
+<!-- DNS of the plan's services: own DNS accounts of customers, and the platform zones they get subdomains of (the way
+     back of the plan offers on the DNS zones page). -->
 <ng-template #planDnsZonesSection let-mode="mode" let-disabled="disabled">
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Customer DNS accounts"
+    i18n-title="@@featureServicePlans-customerDnsAccounts"
+    [attr.data-testid]="mode + '-plan-customer-dns-mode'"
+  >
+    <fpc-form-check-group
+      [legendId]="mode + 'CustomerDnsModeLegend'"
+      i18n-label="@@featureServicePlans-customerDnsAccountsLegend"
+      label="Own domains in the customer's DNS account"
+    >
+      @for (option of customerCloudModeOptions; track option.value) {
+        <fpc-form-check
+          type="radio"
+          [name]="mode + 'CustomerDnsMode'"
+          [checkId]="mode + 'CustomerDnsMode_' + option.value"
+          [value]="option.value"
+          [checked]="customerDnsModeOf(mode) === option.value"
+          (valueSelect)="setCustomerDnsMode(mode, $any($event))"
+          [disabled]="disabled"
+          [label]="option.label"
+        />
+      }
+    </fpc-form-check-group>
+    <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-customerDnsAccountsHelp">
+      Customers can keep their own domains in their own account at a DNS provider (e.g. Cloudflare). With Required, own
+      domains of these services must be in such an account. Subdomains of your zones are not affected.
+    </div>
+  </fpc-item-card>
   @if (dnsZoneOffers.zones().length > 0) {
     <fpc-item-card
       class="d-block mb-3"

@@ -46,12 +46,14 @@ export class AdminDnsZonesService {
     return this.http.get<DnsProviderSummary[]>(`${this.baseUrl}/providers`);
   }
 
-  listZones(filter: { kind?: DnsZoneKind; search?: string } = {}): Observable<DnsZone[]> {
+  listZones(filter: { kind?: DnsZoneKind; search?: string; ownerUserId?: string } = {}): Observable<DnsZone[]> {
     let params = new HttpParams();
 
     if (filter.kind) params = params.set('kind', filter.kind);
 
     if (filter.search?.trim()) params = params.set('search', filter.search.trim());
+
+    if (filter.ownerUserId) params = params.set('ownerUserId', filter.ownerUserId);
 
     return this.http.get<DnsZone[]>(`${this.baseUrl}/zones`, { params });
   }

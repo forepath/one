@@ -8,6 +8,7 @@ import {
 } from '@forepath/shared/frontend/feature-action-center';
 
 import { cloudVerificationErrorLabel } from '../cloud-accounts/cloud-accounts.util';
+import { dnsVerificationErrorLabel } from '../cloud-accounts/dns-accounts.util';
 
 /** Comma-joined non-empty parts (meta lines). */
 function joinParts(...parts: Array<string | null | undefined>): string | null {
@@ -513,6 +514,29 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
           joinParts(
             paramText(item.params, 'customer'),
             cloudVerificationErrorLabel(paramText(item.params, 'error')) ?? paramText(item.params, 'error'),
+          ),
+        itemLink: (item) =>
+          paramText(item.params, 'subscriptionId')
+            ? link([
+                '/administration/subscriptions',
+                paramText(item.params, 'subscriptionId'),
+                'services',
+                item.id,
+                'details',
+              ])
+            : link(['/administration/subscriptions']),
+      },
+      'decabill.subscriptions.customer_dns_account_invalid': {
+        icon: 'globe2',
+        title: $localize`:@@featureBillingActionCenter-customerDnsAccountInvalidTitle:Customer DNS accounts invalid`,
+        description: $localize`:@@featureBillingActionCenter-customerDnsAccountInvalidDescription:Services use domains in customer DNS accounts whose credentials the provider rejects.`,
+        link: () => link(['/administration/subscriptions']),
+        ...subscriptionItem,
+        // The verification error is a code: shown as the label the DNS account pages use.
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'customer'),
+            dnsVerificationErrorLabel(paramText(item.params, 'error')) ?? paramText(item.params, 'error'),
           ),
         itemLink: (item) =>
           paramText(item.params, 'subscriptionId')

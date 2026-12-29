@@ -419,6 +419,8 @@ Console section **Providers** (categories **Provisioning** and **DNS**). See [DN
 
 DNS zones, including the service hostname zone, are managed under **Administration → Providers → DNS**. At startup, a tenant without DNS zones adopts `CLOUDFLARE_ZONE_ID` and `DNS_BASE_DOMAIN` once as its hostname zone; after that the two legacy settings are no longer read for new services.
 
+Limits and expiry of customer domains (`BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER`, `BILLING_DNS_PENDING_DOMAIN_DAYS`) are settings of the DNS add-on, see [DNS](../features/dns-manager.md).
+
 Per-service-type overrides for the cloud provider credentials can be configured in the billing console under **Administration → Providers → Provider defaults**. Overrides are stored encrypted in the database using `ENCRYPTION_KEY` (AES-256-GCM). When unset for a service type, the global environment variables above apply. Incomplete sets are skipped and never mixed with the global values. A provider without a complete set is not usable, see [Usable providers](../features/customer-provider-selection.md#usable-providers). Required permissions per provider: [Server provisioning](../features/server-provisioning.md#supported-providers).
 
 Provisioning SSH posture is documented under accepted risk **[DR-001](../security/accepted-risks.md#dr-001-provisioning-ssh-cloud-init-templates)**.

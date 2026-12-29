@@ -29217,8 +29217,8 @@
         <target state="translated">DNS</target>
         </trans-unit>
       <trans-unit id="identityPatScope-dns-description" datatype="html">
-        <source>DNS zones and records (DNS add-on, zone administration)</source>
-        <target state="translated">DNS-Zonen und -Einträge (DNS-Add-on, Zonenverwaltung)</target>
+        <source>Domains, DNS zones and records of all services, also domains without a service (DNS add-on, zone administration)</source>
+        <target state="translated">Domains, DNS-Zonen und -Einträge aller Dienste, auch Domains ohne Dienst (DNS-Add-on, Zonenverwaltung)</target>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-created-label" datatype="html">
         <source>DNS zone created</source>
@@ -40953,8 +40953,8 @@
         <target>Dienste</target>
       </trans-unit>
       <trans-unit id="featureOverview-tabAddons" datatype="html">
-        <source>Add-ons</source>
-        <target>Add-ons</target>
+        <source>Modules</source>
+        <target>Module</target>
       </trans-unit>
       <trans-unit id="featureOverview-addonAreas" datatype="html">
         <source>Add-on areas</source>
@@ -42093,8 +42093,8 @@
         <target>Diensttypen</target>
       </trans-unit>
       <trans-unit id="featureCloudAccounts-serviceTypesEmpty" datatype="html">
-        <source>No service types of this provider allow cloud accounts.</source>
-        <target>Keine Diensttypen dieses Anbieters erlauben Cloud-Konten.</target>
+        <source>No service type of this provider allows cloud accounts yet. You can assign them later.</source>
+        <target>Noch keine Servicetypen dieses Anbieters erlauben Cloud-Konten. Sie können sie später zuweisen.</target>
       </trans-unit>
       <trans-unit id="featureCloudAccounts-credentialKeep" datatype="html">
         <source>Configured. Leave blank to keep.</source>
@@ -43839,6 +43839,714 @@
       <trans-unit id="webhookEvent-backup_target-missing-label" datatype="html">
         <source>Backup target missing</source>
         <target>Backup-Ziel fehlt</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-customerDnsAccountInvalidTitle" datatype="html">
+        <source>Customer DNS accounts invalid</source>
+        <target>DNS-Konten von Kunden ungültig</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-customerDnsAccountInvalidDescription" datatype="html">
+        <source>Services use domains in customer DNS accounts whose credentials the provider rejects.</source>
+        <target>Dienste nutzen Domains in DNS-Konten von Kunden, deren Zugangsdaten der Anbieter ablehnt.</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-dnsAccountsPage" datatype="html">
+        <source>DNS accounts</source>
+        <target>DNS-Konten</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-dnsAccountPage" datatype="html">
+        <source>DNS account</source>
+        <target>DNS-Konto</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-dnsZonePage" datatype="html">
+        <source>DNS zone</source>
+        <target>DNS-Zone</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorOpen" datatype="html">
+        <source>Open it there</source>
+        <target>Dort öffnen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-unassignZoneMessage" datatype="html">
+        <source>Remove <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> from this service? The domain and its records stay on the Domains page.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> von diesem Dienst entfernen? Die Domain und ihre Einträge bleiben auf der Seite Domains erhalten.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainAssigned" datatype="html">
+        <source>Domain assigned to this service.</source>
+        <target>Domain dem Dienst zugeordnet.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainConnected" datatype="html">
+        <source>Domain added.</source>
+        <target>Domain hinzugefügt.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-navAdminZonesTitle" datatype="html">
+        <source>DNS zones and domains of all customers</source>
+        <target>DNS-Zonen und Domains aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-navDomainsTitle" datatype="html">
+        <source>Own domains and subdomains of your services</source>
+        <target>Eigene Domains und Subdomains Ihrer Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-colCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-filterAll" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-customerAccount" datatype="html">
+        <source>Customer's DNS account</source>
+        <target>DNS-Konto des Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-colServices" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-subdomainCount" datatype="html">
+        <source>Subdomains: <x id="count" equiv-text="count"/></source>
+        <target>Subdomains: <x id="count" equiv-text="count"/></target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountInvalidTitle" datatype="html">
+        <source>DNS account credentials rejected</source>
+        <target>Zugangsdaten des DNS-Kontos abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountInvalidMessage" datatype="html">
+        <source>The provider rejected the credentials of the DNS account "<x id="name" equiv-text="name"/>". Update them to manage its domains again.</source>
+        <target>Der Anbieter hat die Zugangsdaten des DNS-Kontos „<x id="name" equiv-text="name"/>“ abgelehnt. Aktualisieren Sie sie, um seine Domains wieder zu verwalten.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountVerifiedTitle" datatype="html">
+        <source>DNS account verified</source>
+        <target>DNS-Konto geprüft</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountVerifiedMessage" datatype="html">
+        <source>The credentials of the DNS account "<x id="name" equiv-text="name"/>" work again.</source>
+        <target>Die Zugangsdaten des DNS-Kontos „<x id="name" equiv-text="name"/>“ funktionieren wieder.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabDnsAccounts" datatype="html">
+        <source>DNS accounts</source>
+        <target>DNS-Konten</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerDnsAccounts" datatype="html">
+        <source>Customer DNS accounts</source>
+        <target>DNS-Konten von Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerDnsAccountsLegend" datatype="html">
+        <source>Own domains in the customer's DNS account</source>
+        <target>Eigene Domains im DNS-Konto des Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerDnsAccountsHelp" datatype="html">
+        <source>Customers can keep their own domains in their own account at a DNS provider (e.g. Cloudflare). With Required, own domains of these services must be in such an account. Subdomains of your zones are not affected.</source>
+        <target>Kunden können ihre eigenen Domains in ihrem eigenen Konto bei einem DNS-Anbieter führen (z. B. Cloudflare). Mit „Erforderlich“ müssen eigene Domains dieser Dienste in einem solchen Konto liegen. Subdomains Ihrer Zonen sind nicht betroffen.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-colCustomerDns" datatype="html">
+        <source>Customer DNS</source>
+        <target>Kunden-DNS</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-activated-label" datatype="html">
+        <source>DNS zone activated</source>
+        <target>DNS-Zone aktiviert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-activated-description" datatype="html">
+        <source>The nameservers of a domain were delegated and its records are live.</source>
+        <target>Die Nameserver einer Domain wurden delegiert, ihre Einträge sind aktiv.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expiring-label" datatype="html">
+        <source>Unused DNS zone expiring</source>
+        <target>Ungenutzte DNS-Zone läuft ab</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expiring-description" datatype="html">
+        <source>A domain that was never delegated and belongs to no service is removed soon.</source>
+        <target>Eine Domain, die nie delegiert wurde und zu keinem Dienst gehört, wird bald entfernt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expired-label" datatype="html">
+        <source>Unused DNS zone removed</source>
+        <target>Ungenutzte DNS-Zone entfernt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expired-description" datatype="html">
+        <source>A domain that was never delegated and belonged to no service was removed.</source>
+        <target>Eine Domain, die nie delegiert wurde und zu keinem Dienst gehörte, wurde entfernt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-records_left-label" datatype="html">
+        <source>DNS records left</source>
+        <target>DNS-Einträge zurückgeblieben</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-records_left-description" datatype="html">
+        <source>Records of an ended service could not be deleted in a domain of the customer's own DNS account.</source>
+        <target>Einträge eines beendeten Dienstes konnten in einer Domain im eigenen DNS-Konto des Kunden nicht gelöscht werden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-created-label" datatype="html">
+        <source>Customer DNS account added</source>
+        <target>DNS-Konto eines Kunden hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-created-description" datatype="html">
+        <source>A customer added their own account at a DNS provider.</source>
+        <target>Ein Kunde hat sein eigenes Konto bei einem DNS-Anbieter hinzugefügt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-updated-label" datatype="html">
+        <source>Customer DNS account updated</source>
+        <target>DNS-Konto eines Kunden aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-updated-description" datatype="html">
+        <source>The name, credentials or availability of a customer DNS account were changed.</source>
+        <target>Name, Zugangsdaten oder Verfügbarkeit eines DNS-Kontos eines Kunden wurden geändert.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-deleted-label" datatype="html">
+        <source>Customer DNS account deleted</source>
+        <target>DNS-Konto eines Kunden gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-deleted-description" datatype="html">
+        <source>A customer DNS account was removed.</source>
+        <target>Ein DNS-Konto eines Kunden wurde entfernt.</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-active" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-locked" datatype="html">
+        <source>Locked</source>
+        <target>Gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-lock" datatype="html">
+        <source>Lock</source>
+        <target>Sperren</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-unlock" datatype="html">
+        <source>Unlock</source>
+        <target>Entsperren</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-colAvailability" datatype="html">
+        <source>Availability</source>
+        <target>Verfügbarkeit</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorLocked" datatype="html">
+        <source>This account is locked. Please contact support.</source>
+        <target>Dieses Konto ist gesperrt. Bitte wenden Sie sich an den Support.</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-lockedToast" datatype="html">
+        <source>Cloud account locked.</source>
+        <target>Cloud-Konto gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-unlockedToast" datatype="html">
+        <source>Cloud account unlocked.</source>
+        <target>Cloud-Konto entsperrt.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-lockedToast" datatype="html">
+        <source>DNS account locked.</source>
+        <target>DNS-Konto gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-unlockedToast" datatype="html">
+        <source>DNS account unlocked.</source>
+        <target>DNS-Konto entsperrt.</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-lockedInfo" datatype="html">
+        <source>This account was locked by our team. It cannot be used for new orders; services that already run in it keep working. Please contact support.</source>
+        <target>Dieses Konto wurde von unserem Team gesperrt. Es kann nicht für neue Bestellungen verwendet werden; Services, die bereits darin laufen, funktionieren weiter. Bitte wenden Sie sich an den Support.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-lockedInfo" datatype="html">
+        <source>This account was locked by our team. No further domains can be added to it; connected domains keep working. Please contact support.</source>
+        <target>Dieses Konto wurde von unserem Team gesperrt. Es können keine weiteren Domains hinzugefügt werden; verbundene Domains funktionieren weiter. Bitte wenden Sie sich an den Support.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountLockedTitle" datatype="html">
+        <source>Cloud account locked</source>
+        <target>Cloud-Konto gesperrt</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountLockedMessage" datatype="html">
+        <source>The cloud account "<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>" was locked. It cannot be used for new orders; running services keep working.</source>
+        <target>Das Cloud-Konto „<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>“ wurde gesperrt. Es kann nicht für neue Bestellungen verwendet werden; laufende Services funktionieren weiter.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountUnlockedTitle" datatype="html">
+        <source>Cloud account unlocked</source>
+        <target>Cloud-Konto entsperrt</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerCloudAccountUnlockedMessage" datatype="html">
+        <source>The cloud account "<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>" was unlocked. It can be used for new orders again.</source>
+        <target>Das Cloud-Konto „<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>“ wurde entsperrt. Es kann wieder für neue Bestellungen verwendet werden.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountLockedTitle" datatype="html">
+        <source>DNS account locked</source>
+        <target>DNS-Konto gesperrt</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountLockedMessage" datatype="html">
+        <source>The DNS account "<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>" was locked. No further domains can be added; connected domains keep working.</source>
+        <target>Das DNS-Konto „<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>“ wurde gesperrt. Es können keine weiteren Domains hinzugefügt werden; verbundene Domains funktionieren weiter.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountUnlockedTitle" datatype="html">
+        <source>DNS account unlocked</source>
+        <target>DNS-Konto entsperrt</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-customerDnsAccountUnlockedMessage" datatype="html">
+        <source>The DNS account "<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>" was unlocked. Domains can be added again.</source>
+        <target>Das DNS-Konto „<x id="name" equiv-text="notificationParam(event, &apos;name&apos;)"/>“ wurde entsperrt. Es können wieder Domains hinzugefügt werden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-locked-label" datatype="html">
+        <source>Customer cloud account locked</source>
+        <target>Cloud-Konto eines Kunden gesperrt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-locked-description" datatype="html">
+        <source>Staff locked a customer cloud account.</source>
+        <target>Mitarbeiter haben ein Cloud-Konto eines Kunden gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-unlocked-label" datatype="html">
+        <source>Customer cloud account unlocked</source>
+        <target>Cloud-Konto eines Kunden entsperrt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-unlocked-description" datatype="html">
+        <source>Staff unlocked a customer cloud account.</source>
+        <target>Mitarbeiter haben ein Cloud-Konto eines Kunden entsperrt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-locked-label" datatype="html">
+        <source>Customer DNS account locked</source>
+        <target>DNS-Konto eines Kunden gesperrt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-locked-description" datatype="html">
+        <source>Staff locked a customer DNS account.</source>
+        <target>Mitarbeiter haben ein DNS-Konto eines Kunden gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-unlocked-label" datatype="html">
+        <source>Customer DNS account unlocked</source>
+        <target>DNS-Konto eines Kunden entsperrt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-unlocked-description" datatype="html">
+        <source>Staff unlocked a customer DNS account.</source>
+        <target>Mitarbeiter haben ein DNS-Konto eines Kunden entsperrt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verified-label" datatype="html">
+        <source>Customer DNS account verified</source>
+        <target>DNS-Konto eines Kunden geprüft</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verified-description" datatype="html">
+        <source>The credentials of a customer DNS account work.</source>
+        <target>Die Zugangsdaten eines DNS-Kontos eines Kunden funktionieren.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verification_failed-label" datatype="html">
+        <source>Customer DNS account rejected</source>
+        <target>DNS-Konto eines Kunden abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verification_failed-description" datatype="html">
+        <source>The provider rejected the credentials of a customer DNS account.</source>
+        <target>Der Anbieter hat die Zugangsdaten eines DNS-Kontos eines Kunden abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-navAria" datatype="html">
+        <source>Kinds of accounts</source>
+        <target>Arten von Konten</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-navCloud" datatype="html">
+        <source>Cloud</source>
+        <target>Cloud</target>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-navDns" datatype="html">
+        <source>DNS</source>
+        <target>DNS</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-connectedDomains" datatype="html">
+        <source>Connected domains</source>
+        <target>Verbundene Domains</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-availability" datatype="html">
+        <source>Available for further domains</source>
+        <target>Für weitere Domains verfügbar</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-detailTitle" datatype="html">
+        <source>DNS account</source>
+        <target>DNS-Konto</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-back" datatype="html">
+        <source>Back to DNS accounts</source>
+        <target>Zurück zu den DNS-Konten</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-editTitle" datatype="html">
+        <source>Edit DNS account</source>
+        <target>DNS-Konto bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-tabDomains" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-createTitle" datatype="html">
+        <source>Add DNS account</source>
+        <target>DNS-Konto hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-saved" datatype="html">
+        <source>DNS account saved.</source>
+        <target>DNS-Konto gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-created" datatype="html">
+        <source>DNS account added and verified.</source>
+        <target>DNS-Konto hinzugefügt und geprüft.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-createdUnverified" datatype="html">
+        <source>DNS account added, but the provider could not be reached. Verify it again later.</source>
+        <target>DNS-Konto hinzugefügt, aber der Anbieter war nicht erreichbar. Prüfen Sie es später erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-operatorDnsInfo" datatype="html">
+        <source>Without a DNS account, your own domains are managed at our DNS provider. Add an account to manage domains for services of plans that support it in your own DNS provider account; for plans that require one, own domains can only be managed there.</source>
+        <target>Ohne DNS-Konto werden Ihre eigenen Domains bei unserem DNS-Provider verwaltet. Fügen Sie ein Konto hinzu, um Domains für Dienste von Tarifen, die das unterstützen, in Ihrem eigenen Konto beim DNS-Provider zu verwalten; bei Tarifen, die ein Konto voraussetzen, sind eigene Domains nur dort möglich.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-empty" datatype="html">
+        <source>No DNS accounts yet.</source>
+        <target>Noch keine DNS-Konten.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-title" datatype="html">
+        <source>DNS accounts</source>
+        <target>DNS-Konten</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-deleteTitle" datatype="html">
+        <source>Delete DNS account</source>
+        <target>DNS-Konto löschen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-deleteMessage" datatype="html">
+        <source>Delete the DNS account <x id="name" equiv-text="name"/>? Accounts with connected domains cannot be deleted. Nothing is changed at the provider.</source>
+        <target>Das DNS-Konto <x id="name" equiv-text="name"/> löschen? Konten mit verbundenen Domains können nicht gelöscht werden. Beim Anbieter wird nichts geändert.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-deleted" datatype="html">
+        <source>DNS account deleted.</source>
+        <target>DNS-Konto gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-errorReadOnly" datatype="html">
+        <source>The credentials are read-only; records cannot be changed with them.</source>
+        <target>Die Zugangsdaten erlauben nur Lesezugriff; Einträge können damit nicht geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-errorMismatch" datatype="html">
+        <source>The credentials cannot see all domains connected through this account.</source>
+        <target>Die Zugangsdaten sehen nicht alle Domains, die über dieses Konto verbunden sind.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-errorUnsupported" datatype="html">
+        <source>This provider does not support own DNS accounts.</source>
+        <target>Dieser Anbieter unterstützt keine eigenen DNS-Konten.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-errorDomainInvisible" datatype="html">
+        <source>The new credentials cannot see the domain <x id="domain" equiv-text="domain"/>. Use credentials of the same account.</source>
+        <target>Die neuen Zugangsdaten sehen die Domain <x id="domain" equiv-text="domain"/> nicht. Verwenden Sie Zugangsdaten desselben Kontos.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-errorConnected" datatype="html">
+        <source>Domains are still connected through this account. Remove them on the Domains page first.</source>
+        <target>Über dieses Konto sind noch Domains verbunden. Entfernen Sie sie zuerst auf der Seite Domains.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-colDomains" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-verified" datatype="html">
+        <source>DNS account checked: <x id="status" equiv-text="status"/>.</source>
+        <target>DNS-Konto geprüft: <x id="status" equiv-text="status"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-activated" datatype="html">
+        <source>DNS account activated.</source>
+        <target>DNS-Konto aktiviert.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsAccounts-deactivated" datatype="html">
+        <source>DNS account deactivated.</source>
+        <target>DNS-Konto deaktiviert.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-recordsUnavailable" datatype="html">
+        <source>The records are available once the service is running.</source>
+        <target>Die Einträge sind verfügbar, sobald der Dienst läuft.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-servicesEmpty" datatype="html">
+        <source>This domain is not assigned to a service yet.</source>
+        <target>Diese Domain ist noch keinem Dienst zugeordnet.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-subdomainsEmpty" datatype="html">
+        <source>No subdomains of this zone are in use.</source>
+        <target>Es werden keine Subdomains dieser Zone genutzt.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colService" datatype="html">
+        <source>Service</source>
+        <target>Dienst</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-noAssignableService" datatype="html">
+        <source>There is no service with the DNS add-on this domain can be assigned to.</source>
+        <target>Es gibt keinen Dienst mit dem DNS-Add-on, dem diese Domain zugeordnet werden kann.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-assignSubmit" datatype="html">
+        <source>Assign</source>
+        <target>Zuordnen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-backToZones" datatype="html">
+        <source>Back to DNS zones</source>
+        <target>Zurück zu den DNS-Zonen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-backToDomains" datatype="html">
+        <source>Back to domains</source>
+        <target>Zurück zu den Domains</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-verifyDomain" datatype="html">
+        <source>Check delegation</source>
+        <target>Delegation prüfen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-assignService" datatype="html">
+        <source>Assign to a service</source>
+        <target>Einem Dienst zuordnen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-unassignService" datatype="html">
+        <source>Remove from service</source>
+        <target>Vom Dienst entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-suspended" datatype="html">
+        <source>Suspended</source>
+        <target>Gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colSubscription" datatype="html">
+        <source>Subscription</source>
+        <target>Abonnement</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colAccess" datatype="html">
+        <source>Customer access</source>
+        <target>Kundenzugriff</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colAdded" datatype="html">
+        <source>Added</source>
+        <target>Hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-unassignMessage" datatype="html">
+        <source>Remove <x id="domain" equiv-text="domain"/> from <x id="service" equiv-text="service"/>? The domain and its records stay.</source>
+        <target><x id="domain" equiv-text="domain"/> von <x id="service" equiv-text="service"/> entfernen? Die Domain und ihre Einträge bleiben erhalten.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-tabRecords" datatype="html">
+        <source>Records</source>
+        <target>Einträge</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colServices" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-tabSubdomains" datatype="html">
+        <source>Subdomains</source>
+        <target>Subdomains</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainUnassigned" datatype="html">
+        <source>Domain removed from the service.</source>
+        <target>Domain vom Dienst entfernt.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainRemoved" datatype="html">
+        <source>Domain removed.</source>
+        <target>Domain entfernt.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-limitReached" datatype="html">
+        <source>You have reached the maximum number of own domains at our DNS.</source>
+        <target>Sie haben die maximale Anzahl eigener Domains bei unserem DNS erreicht.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colKind" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainsEmpty" datatype="html">
+        <source>No domains yet.</source>
+        <target>Noch keine Domains.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+        <target>Zurück zum Dashboard</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-filterAll" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-disconnectDomain" datatype="html">
+        <source>Disconnect domain</source>
+        <target>Domain trennen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-deleteDomain" datatype="html">
+        <source>Delete domain</source>
+        <target>Domain löschen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-disconnectDomainMessage" datatype="html">
+        <source>Disconnect <x id="domain" equiv-text="domain"/>? The domain and its records stay in your DNS account.</source>
+        <target><x id="domain" equiv-text="domain"/> trennen? Die Domain und ihre Einträge bleiben in Ihrem DNS-Konto.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-deleteDomainMessage" datatype="html">
+        <source>Delete <x id="domain" equiv-text="domain"/>? The domain and all its records are deleted at our DNS provider.</source>
+        <target><x id="domain" equiv-text="domain"/> löschen? Die Domain und alle ihre Einträge werden bei unserem DNS-Anbieter gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainsSearch" datatype="html">
+        <source>Search domain or service</source>
+        <target>Domain oder Dienst suchen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-noService" datatype="html">
+        <source>Not assigned</source>
+        <target>Nicht zugeordnet</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colDomain" datatype="html">
+        <source>Domain</source>
+        <target>Domain</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-colHosting" datatype="html">
+        <source>Managed at</source>
+        <target>Verwaltet bei</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-domainVerified" datatype="html">
+        <source>Domain checked: <x id="status" equiv-text="status"/>.</source>
+        <target>Domain geprüft: <x id="status" equiv-text="status"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-subdomainOf" datatype="html">
+        <source>Subdomain of <x id="zone" equiv-text="zone"/></source>
+        <target>Subdomain von <x id="zone" equiv-text="zone"/></target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-hostingOperator" datatype="html">
+        <source>Our DNS</source>
+        <target>Unser DNS</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-removalAt" datatype="html">
+        <source>Unused domains that are not delegated are removed automatically, this one on <x id="date" equiv-text="date"/>.</source>
+        <target>Ungenutzte Domains, die nicht delegiert sind, werden automatisch entfernt, diese am <x id="date" equiv-text="date"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-readOnlyAccess" datatype="html">
+        <source>You can view the records of this domain but not change them.</source>
+        <target>Sie können die Einträge dieser Domain ansehen, aber nicht ändern.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-readOnlySuspended" datatype="html">
+        <source>A service using this domain is suspended. Its records cannot be changed until the service runs again.</source>
+        <target>Ein Dienst, der diese Domain nutzt, ist gesperrt. Ihre Einträge können erst wieder geändert werden, wenn der Dienst läuft.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-readOnlyUnavailable" datatype="html">
+        <source>The service of this domain is not available at the moment. Its records cannot be changed.</source>
+        <target>Der Dienst dieser Domain ist derzeit nicht verfügbar. Ihre Einträge können nicht geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-readOnlyAccount" datatype="html">
+        <source>The provider rejects the credentials of the DNS account this domain is in. Update them under Cloud accounts to change records again.</source>
+        <target>Der Anbieter lehnt die Zugangsdaten des DNS-Kontos ab, in dem diese Domain liegt. Aktualisieren Sie sie unter Cloud-Konten, um wieder Einträge zu ändern.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER" datatype="html">
+        <source>Own domains per customer</source>
+        <target>Eigene Domains pro Kunde</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER" datatype="html">
+        <source>Maximum number of own domains a customer can add, with or without a service.</source>
+        <target>Maximale Anzahl eigener Domains, die ein Kunde mit oder ohne Dienst hinzufügen kann.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DNS_PENDING_DOMAIN_DAYS" datatype="html">
+        <source>Remove unused domains after (days)</source>
+        <target>Ungenutzte Domains entfernen nach (Tagen)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DNS_PENDING_DOMAIN_DAYS" datatype="html">
+        <source>Domains customers added that were never delegated and belong to no service are removed after this time (0: never). The customer is told a week before.</source>
+        <target>Von Kunden hinzugefügte Domains, die nie delegiert wurden und zu keinem Dienst gehören, werden nach dieser Zeit entfernt (0: nie). Der Kunde wird eine Woche vorher informiert.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorOwnSame" datatype="html">
+        <source>You already have the domain <x id="domain" equiv-text="domain"/>.</source>
+        <target>Sie haben die Domain <x id="domain" equiv-text="domain"/> bereits.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorOwnParent" datatype="html">
+        <source>This name is part of your domain <x id="domain" equiv-text="domain"/>. Add it there as a record.</source>
+        <target>Dieser Name gehört zu Ihrer Domain <x id="domain" equiv-text="domain"/>. Fügen Sie ihn dort als Eintrag hinzu.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorOwnChild" datatype="html">
+        <source>Your domain <x id="domain" equiv-text="domain"/> is part of this domain. Remove it first.</source>
+        <target>Ihre Domain <x id="domain" equiv-text="domain"/> ist Teil dieser Domain. Entfernen Sie sie zuerst.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorOffer" datatype="html">
+        <source>Subdomains of <x id="zone" equiv-text="zone"/> are added in the DNS tab of a service.</source>
+        <target>Subdomains von <x id="zone" equiv-text="zone"/> werden im Tab DNS eines Dienstes hinzugefügt.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorManaged" datatype="html">
+        <source>This domain is already managed.</source>
+        <target>Diese Domain wird bereits verwaltet.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorNotAllowed" datatype="html">
+        <source>Own domains are not available.</source>
+        <target>Eigene Domains sind nicht verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorLimit" datatype="html">
+        <source>The maximum of <x id="count" equiv-text="count"/> own domains is reached.</source>
+        <target>Die maximale Anzahl von <x id="count" equiv-text="count"/> eigenen Domains ist erreicht.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorAssigned" datatype="html">
+        <source>The domain is still assigned to services. Remove it from them first.</source>
+        <target>Die Domain ist noch Diensten zugeordnet. Entfernen Sie sie zuerst von diesen.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorUsed" datatype="html">
+        <source><x id="addon" equiv-text="addon"/> still uses this domain on the service.</source>
+        <target><x id="addon" equiv-text="addon"/> nutzt diese Domain noch auf dem Dienst.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorReadOnly" datatype="html">
+        <source>This domain is read-only.</source>
+        <target>Diese Domain kann nur gelesen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorAccountProhibited" datatype="html">
+        <source>The plan does not allow domains in your own DNS account.</source>
+        <target>Der Tarif erlaubt keine Domains im eigenen DNS-Konto.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorAccountRequired" datatype="html">
+        <source>The plan of this service needs domains in your own DNS account.</source>
+        <target>Der Tarif dieses Dienstes erfordert Domains in Ihrem eigenen DNS-Konto.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-errorAccountUnavailable" datatype="html">
+        <source>The DNS account of this domain cannot be used at the moment. Check it under Cloud accounts.</source>
+        <target>Das DNS-Konto dieser Domain kann derzeit nicht verwendet werden. Prüfen Sie es unter Cloud-Konten.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsZoneActivatedTitle" datatype="html">
+        <source>Domain active</source>
+        <target>Domain aktiv</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsZoneActivatedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="domain"/> is delegated and its records are live.</source>
+        <target>Die Domain <x id="domain" equiv-text="domain"/> ist delegiert und ihre Einträge sind aktiv.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsZoneExpiringTitle" datatype="html">
+        <source>Unused domain will be removed</source>
+        <target>Ungenutzte Domain wird entfernt</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsZoneExpiringMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="domain"/> was never delegated and is removed soon. Delegate it or assign it to a service to keep it.</source>
+        <target>Die Domain <x id="domain" equiv-text="domain"/> wurde nie delegiert und wird bald entfernt. Delegieren Sie sie oder ordnen Sie sie einem Dienst zu, um sie zu behalten.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsZoneExpiredTitle" datatype="html">
+        <source>Unused domain removed</source>
+        <target>Ungenutzte Domain entfernt</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsZoneExpiredMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="domain"/> was never delegated and has been removed.</source>
+        <target>Die Domain <x id="domain" equiv-text="domain"/> wurde nie delegiert und wurde entfernt.</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsRecordsLeftTitle" datatype="html">
+        <source>DNS records left</source>
+        <target>DNS-Einträge zurückgeblieben</target>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-dnsRecordsLeftMessage" datatype="html">
+        <source>Records of an ended service could not be deleted in the domain <x id="domain" equiv-text="domain"/>. Delete them with your DNS provider.</source>
+        <target>Einträge eines beendeten Dienstes konnten in der Domain <x id="domain" equiv-text="domain"/> nicht gelöscht werden. Löschen Sie sie bei Ihrem DNS-Anbieter.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-ownSource" datatype="html">
+        <source>Source</source>
+        <target>Quelle</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-accountZone" datatype="html">
+        <source>Domain in the account</source>
+        <target>Domain im Konto</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-sourceExisting" datatype="html">
+        <source>A domain you already added</source>
+        <target>Eine bereits hinzugefügte Domain</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-sourceOperator" datatype="html">
+        <source>New domain at our DNS</source>
+        <target>Neue Domain bei unserem DNS</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-accountDomainHelp" datatype="html">
+        <source>The domain stays in your own DNS account. Existing records are kept and can be managed here.</source>
+        <target>Die Domain bleibt in Ihrem eigenen DNS-Konto. Bestehende Einträge bleiben erhalten und können hier verwaltet werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-accountNewZone" datatype="html">
+        <source>Create a new domain in the account</source>
+        <target>Neue Domain im Konto anlegen</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-noAccountHint" datatype="html">
+        <source>Domains can also be kept in your own DNS account.</source>
+        <target>Domains können auch in Ihrem eigenen DNS-Konto geführt werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-addAccountLink" datatype="html">
+        <source>Add a DNS account</source>
+        <target>DNS-Konto hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-dnsAccountsEmpty" datatype="html">
+        <source>This customer has no DNS accounts.</source>
+        <target>Dieser Kunde hat keine DNS-Konten.</target>
       </trans-unit>
     </body>
   </file>
