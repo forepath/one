@@ -12,16 +12,22 @@ import {
   cloudAccountRowMenu,
   notifyCloudAccountVerified,
 } from '../../cloud-accounts/cloud-accounts-page/cloud-accounts-page.component';
-import { cloudAccountsErrorMessage } from '../../cloud-accounts/cloud-accounts.util';
+import { cloudAccountsErrorMessage, customerAccountAvailabilityLabel } from '../../cloud-accounts/cloud-accounts.util';
 import {
   ProfileRelatedListComponent,
   type ProfileRelatedPage,
   type ProfileRelatedQuery,
 } from '../profile-related-list/profile-related-list.component';
 
+const CLOUD_ACCOUNT_CHANGE_TOASTS = {
+  activate: $localize`:@@featureCloudAccounts-activated:Cloud account activated.`,
+  lock: $localize`:@@featureCloudAccounts-lockedToast:Cloud account locked.`,
+  unlock: $localize`:@@featureCloudAccounts-unlockedToast:Cloud account unlocked.`,
+} as const;
+
 /**
  * Cloud accounts of one customer (Administration → Customer profiles → Cloud accounts): read only, with verify and
- * activate / deactivate. Credentials belong to the customer and are never shown or changed here.
+ * lock / unlock (the customer is notified and cannot lift a lock). Credentials belong to the customer and are never shown or changed here.
  */
 @Component({
   selector: 'framework-customer-cloud-accounts',
@@ -40,7 +46,14 @@ export class CustomerCloudAccountsComponent {
   readonly ariaLabel = input($localize`:@@featureProfileDetail-tabCloudAccounts:Cloud accounts`);
   readonly emptyMessage = $localize`:@@featureProfileDetail-cloudAccountsEmpty:This customer has no cloud accounts.`;
 
-  readonly columns: FpcTableColumn<CustomerCloudAccount>[] = cloudAccountColumns();
+  readonly columns: FpcTableColumn<CustomerCloudAccount>[] = [
+    ...cloudAccountColumns(),
+    {
+      id: 'availability',
+      label: $localize`:@@featureCloudAccounts-colAvailability:Availability`,
+      value: (row) => customerAccountAvailabilityLabel(row),
+    },
+  ];
   readonly load = (q: ProfileRelatedQuery): Observable<ProfileRelatedPage<CustomerCloudAccount>> =>
     this.service.listForCustomer(this.userId(), q);
   readonly rowMenu = (row: CustomerCloudAccount): FpcMenuItem[] => cloudAccountRowMenu(row, { manage: false });
@@ -57,14 +70,11 @@ export class CustomerCloudAccountsComponent {
         });
         break;
       case 'activate':
-      case 'deactivate':
-        this.service.adminSetActive(row.id, action === 'activate').subscribe({
+      case 'lock':
+      case 'unlock':
+        this.service.adminSetActive(row.id, action !== 'lock').subscribe({
           next: () => {
-            this.notify.success(
-              action === 'activate'
-                ? $localize`:@@featureCloudAccounts-activated:Cloud account activated.`
-                : $localize`:@@featureCloudAccounts-deactivated:Cloud account deactivated.`,
-            );
+            this.notify.success(CLOUD_ACCOUNT_CHANGE_TOASTS[action]);
             this.reload();
           },
           error: (error: unknown) => this.notify.error(cloudAccountsErrorMessage(error)),

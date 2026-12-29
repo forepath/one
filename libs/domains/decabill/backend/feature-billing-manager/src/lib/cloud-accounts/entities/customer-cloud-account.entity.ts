@@ -60,6 +60,13 @@ export class CustomerCloudAccountEntity {
   @Column({ type: 'boolean', name: 'is_active', default: true })
   isActive!: boolean;
 
+  /** Locked by staff (deactivated by them): only staff can lift it, the customer can neither activate nor delete it. */
+  @Column({ type: 'timestamptz', nullable: true, name: 'locked_at' })
+  lockedAt?: Date | null;
+
+  @Column({ type: 'uuid', nullable: true, name: 'locked_by_user_id' })
+  lockedByUserId?: string | null;
+
   @Column({ type: 'uuid', nullable: true, name: 'created_by_user_id' })
   createdByUserId?: string | null;
 

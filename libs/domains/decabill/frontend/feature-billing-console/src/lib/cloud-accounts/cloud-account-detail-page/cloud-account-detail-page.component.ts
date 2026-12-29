@@ -45,6 +45,8 @@ import {
   cloudAccountStatusLabel,
   cloudAccountStatusTone,
   cloudVerificationErrorLabel,
+  customerAccountAvailabilityLabel,
+  customerAccountAvailabilityTone,
 } from '../cloud-accounts.util';
 
 export const CLOUD_ACCOUNT_TABS = ['overview', 'services'] as const;
@@ -130,6 +132,8 @@ export class CloudAccountDetailPageComponent {
   readonly detailsTitle = $localize`:@@featureCloudAccounts-detailsTitle:Details`;
   readonly leftLabel = $localize`:@@featureCloudAccounts-leftInCloud:Left in your cloud`;
   readonly tabs = CLOUD_ACCOUNT_TABS;
+  readonly availabilityLabel = customerAccountAvailabilityLabel;
+  readonly availabilityTone = customerAccountAvailabilityTone;
 
   readonly accountId = toSignal<string | null, null>(
     this.route.paramMap.pipe(

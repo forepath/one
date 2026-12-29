@@ -46,6 +46,7 @@ export const DECABILL_ACTION_TYPES = {
   configChangesFailed: 'decabill.subscriptions.config_change_failed',
   backordersFailed: 'decabill.subscriptions.backorder_failed',
   servicesSuspended: 'decabill.subscriptions.services_suspended',
+  customerDnsAccountsInvalid: 'decabill.subscriptions.customer_dns_account_invalid',
   customerCloudAccountsInvalid: 'decabill.subscriptions.customer_cloud_account_invalid',
   serverDeletionsFailed: 'decabill.subscriptions.server_deletion_failed',
   servicesLeftInCustomerCloud: 'decabill.subscriptions.left_in_customer_cloud',

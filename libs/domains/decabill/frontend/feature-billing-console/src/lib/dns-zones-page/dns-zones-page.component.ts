@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
   AdminDnsZonesService,
   ServicePlansService,
@@ -37,9 +38,10 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { forkJoin, type Observable } from 'rxjs';
 
+import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { ProvidersNavComponent } from '../providers-nav/providers-nav.component';
-import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '../shared/data-list';
+import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../shared/data-list';
 
 import { DNS_LABEL_MODE_OPTIONS, dnsLabelModeLabels } from './dns-label-modes';
 
@@ -54,6 +56,8 @@ export interface DnsZoneForm {
   providerZoneRef: string;
   isServiceHostnameZone: boolean;
   allowCustomerSubdomains: boolean;
+  /** Customer zones: whose domain it is. */
+  ownerUserId: string;
   description: string;
 }
 
@@ -66,6 +70,7 @@ export function emptyDnsZoneForm(providerType = ''): DnsZoneForm {
     providerZoneRef: '',
     isServiceHostnameZone: false,
     allowCustomerSubdomains: false,
+    ownerUserId: '',
     description: '',
   };
 }
@@ -84,6 +89,7 @@ export function toCreateDnsZoneInput(form: DnsZoneForm): CreateDnsZoneInput {
     ...(form.bindMode === 'create' ? { createAtProvider: true } : {}),
     isServiceHostnameZone: platform && form.isServiceHostnameZone,
     allowCustomerSubdomains: platform && form.allowCustomerSubdomains,
+    ...(!platform && form.ownerUserId ? { ownerUserId: form.ownerUserId } : {}),
     description: form.description.trim() || null,
   };
 }
@@ -101,6 +107,7 @@ export function dnsZoneStatusTone(status: DnsZone['status']): FpcBadgeTone {
   selector: 'framework-dns-zones-page',
   standalone: true,
   imports: [
+    BillingAdminUserSelectComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,
@@ -128,6 +135,7 @@ export class DnsZonesPageComponent implements OnInit {
   private readonly plansService = inject(ServicePlansService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly notify = inject(NotifyService);
+  private readonly router = inject(Router);
 
   readonly pageTitle = $localize`:@@featureDnsZones-title:DNS zones`;
   readonly searchPlaceholder = $localize`:@@featureDnsZones-search:Search zone, type or reference`;
@@ -156,6 +164,12 @@ export class DnsZonesPageComponent implements OnInit {
   /** Failure of the last save / delete, shown inline in the open dialog (row actions without a dialog toast it). */
   readonly mutationError = signal<string | null>(null);
   searchQuery = '';
+  readonly customerAccountLabel = $localize`:@@featureDnsZones-customerAccount:Customer's DNS account`;
+  readonly filterCustomerLabel = $localize`:@@featureDnsZones-colCustomer:Customer`;
+  readonly filtersOpen = signal(false);
+  readonly kindFilter = signal<'' | DnsZoneKind>('');
+  readonly ownerFilter = signal('');
+  readonly filterCount = computed(() => (this.kindFilter() ? 1 : 0) + (this.ownerFilter() ? 1 : 0));
 
   readonly noConfiguredProvider = computed(
     () => this.providers().length > 0 && this.providers().every((provider) => !provider.configured),
@@ -167,6 +181,18 @@ export class DnsZonesPageComponent implements OnInit {
       id: 'kind',
       label: $localize`:@@featureDnsZones-colType:Type`,
       value: (z) => (z.kind === 'platform' ? this.platformLabel : this.customerLabel),
+    },
+    {
+      id: 'customer',
+      label: $localize`:@@featureDnsZones-colCustomer:Customer`,
+      value: (z) => z.ownerEmail ?? '',
+      priority: 1,
+    },
+    {
+      id: 'services',
+      label: $localize`:@@featureDnsZones-colServices:Services`,
+      value: (z) => (z.kind === 'platform' ? (z.subdomainCount ?? 0) : (z.serviceCount ?? 0)),
+      priority: 2,
     },
     {
       id: 'provider',
@@ -198,6 +224,7 @@ export class DnsZonesPageComponent implements OnInit {
   ];
 
   readonly rowMenu = (): FpcMenuItem[] => [
+    { id: 'open', label: DB_DL_OPEN, icon: 'box-arrow-up-right' },
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
     { id: 'verify', label: this.verifyLabel, icon: 'arrow-repeat' },
     dbCopyIdItem(),
@@ -215,6 +242,8 @@ export class DnsZonesPageComponent implements OnInit {
   editHostname = false;
   editSubdomains = false;
   editDescription = '';
+  /** Picked customer of a customer zone without one. */
+  editOwnerUserId = '';
   offers: DnsZonePlanOffer[] = [];
   readonly addOfferLabel = $localize`:@@featureDnsZones-addOffer:Offer in a plan`;
   readonly offersEmptyText = $localize`:@@featureDnsZones-offersEmpty:No plan offers yet.`;
@@ -235,7 +264,12 @@ export class DnsZonesPageComponent implements OnInit {
   reload(): void {
     this.loading.set(true);
     this.error.set(null);
-    forkJoin({ zones: this.service.listZones(), providers: this.service.listProviders() })
+    const filter = {
+      ...(this.kindFilter() ? { kind: this.kindFilter() as DnsZoneKind } : {}),
+      ...(this.ownerFilter() ? { ownerUserId: this.ownerFilter() } : {}),
+    };
+
+    forkJoin({ zones: this.service.listZones(filter), providers: this.service.listProviders() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ zones, providers }) => {
@@ -262,8 +296,36 @@ export class DnsZonesPageComponent implements OnInit {
     return dnsZoneStatusTone(zone.status);
   }
 
+  /** Records, services and subdomains of a zone. */
+  openZone(zone: DnsZone): void {
+    void this.router.navigate(['/administration', 'dns-zones', zone.id]);
+  }
+
+  /** "2 subdomains" for platform zones, "1 service" for customer zones. */
+  usageCount(zone: DnsZone): string {
+    const count = (zone.kind === 'platform' ? zone.subdomainCount : zone.serviceCount) ?? 0;
+
+    return zone.kind === 'platform'
+      ? $localize`:@@featureDnsZones-subdomainCount:Subdomains: ${count}:count:`
+      : String(count);
+  }
+
+  applyFilters(): void {
+    this.filtersOpen.set(false);
+    this.reload();
+  }
+
+  clearFilters(): void {
+    this.kindFilter.set('');
+    this.ownerFilter.set('');
+    this.reload();
+  }
+
   onRowAction(zone: DnsZone, action: string): void {
     switch (action) {
+      case 'open':
+        this.openZone(zone);
+        break;
       case 'edit':
         this.openEdit(zone);
         break;
@@ -317,6 +379,7 @@ export class DnsZonesPageComponent implements OnInit {
     this.editHostname = zone.isServiceHostnameZone;
     this.editSubdomains = zone.allowCustomerSubdomains;
     this.editDescription = zone.description ?? '';
+    this.editOwnerUserId = '';
     this.offers = [];
     this.mutationError.set(null);
     showBillingModal(this.editOpen);
@@ -368,6 +431,9 @@ export class DnsZonesPageComponent implements OnInit {
       ...(this.editRef.trim() !== zone.providerZoneRef ? { providerZoneRef: this.editRef.trim() } : {}),
       isServiceHostnameZone: zone.kind === 'platform' && this.editHostname,
       allowCustomerSubdomains: zone.kind === 'platform' && this.editSubdomains,
+      ...(zone.kind === 'customer' && !zone.ownerUserId && this.editOwnerUserId
+        ? { ownerUserId: this.editOwnerUserId }
+        : {}),
       description: this.editDescription.trim() || null,
     });
     const offers = zone.kind === 'platform' && this.editSubdomains ? this.offers : [];

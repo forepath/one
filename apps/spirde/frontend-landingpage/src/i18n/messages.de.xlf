@@ -3571,8 +3571,8 @@
         <target state="translated">DNS</target>
       </trans-unit>
       <trans-unit id="featureSpirde-feature-dns-text" datatype="html">
-        <source>Manage the records of your services and your own domains in the same place as your servers.</source>
-        <target state="translated">Verwalten Sie die Einträge Ihrer Dienste und Ihrer eigenen Domains dort, wo auch Ihre Server sind.</target>
+        <source>Manage the records of your services and your own domains in the same place as your servers, also in your own DNS account.</source>
+        <target state="translated">Verwalten Sie die Einträge Ihrer Dienste und Ihrer eigenen Domains dort, wo auch Ihre Server sind, auf Wunsch auch im eigenen DNS-Konto.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-feature-interconnect" datatype="html">
         <source>Interconnect</source>

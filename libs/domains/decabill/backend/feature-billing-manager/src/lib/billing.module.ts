@@ -181,7 +181,10 @@ import { CostCenterAllocationService } from './cost-centers/services/cost-center
 import { CostCenterLedgerService } from './cost-centers/services/cost-center-ledger.service';
 import { CostCenterResolverService } from './cost-centers/services/cost-center-resolver.service';
 import { CostCentersAdminService } from './cost-centers/services/cost-centers-admin.service';
+import { AdminCustomerDnsAccountsController } from './dns/controllers/admin-customer-dns-accounts.controller';
 import { AdminDnsZonesController } from './dns/controllers/admin-dns-zones.controller';
+import { CustomerDnsAccountsController } from './dns/controllers/customer-dns-accounts.controller';
+import { CustomerDnsAccountEntity } from './dns/entities/customer-dns-account.entity';
 import { DnsZoneGrantEntity } from './dns/entities/dns-zone-grant.entity';
 import { DnsZoneEntity } from './dns/entities/dns-zone.entity';
 import { ServicePlanDnsZoneEntity } from './dns/entities/service-plan-dns-zone.entity';
@@ -192,6 +195,7 @@ import type { DnsProvider } from './dns/providers/dns-provider.interface';
 import { DnsZoneGrantsRepository } from './dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from './dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from './dns/repositories/service-plan-dns-zones.repository';
+import { CustomerDnsAccountsService } from './dns/services/customer-dns-accounts.service';
 import { DnsZonesService } from './dns/services/dns-zones.service';
 import { LeasedHostnameDnsService } from './dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
@@ -927,6 +931,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ProjectTicketAttachmentEntity,
       CustomerReferenceEntity,
       CustomerCloudAccountEntity,
+      CustomerDnsAccountEntity,
       ServicePlanPriceVariantEntity,
       CustomerCloudAccountServiceTypeEntity,
       ReferenceDocumentEntity,
@@ -1043,6 +1048,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminCustomerReferencesController,
     CustomerCloudAccountsController,
     AdminCustomerCloudAccountsController,
+    CustomerDnsAccountsController,
+    AdminCustomerDnsAccountsController,
     AdminSubscriptionReferencesController,
     ProjectTimeEntriesController,
   ],
@@ -1113,6 +1120,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       },
       inject: [DnsProviderFactory, CloudflareDnsProvider, DynamicProviderLoaderService],
     },
+    CustomerDnsAccountsService,
     DnsZonesService,
     ServiceHostnameDnsService,
     LeasedHostnameDnsService,

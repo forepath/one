@@ -882,17 +882,34 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
 
   /** DNS zone administration; never provider credentials. */
   publishDnsZone(
-    type: 'dns_zone.created' | 'dns_zone.updated' | 'dns_zone.deleted' | 'dns_zone.verified',
-    zone: Pick<DnsZoneEntity, 'id' | 'name' | 'kind' | 'providerType' | 'status' | 'isServiceHostnameZone'>,
+    type:
+      | 'dns_zone.created'
+      | 'dns_zone.updated'
+      | 'dns_zone.deleted'
+      | 'dns_zone.verified'
+      | 'dns_zone.activated'
+      | 'dns_zone.expiring'
+      | 'dns_zone.expired'
+      | 'dns_zone.records_left',
+    zone: Pick<DnsZoneEntity, 'id' | 'name' | 'kind' | 'providerType' | 'status' | 'isServiceHostnameZone'> &
+      Partial<Pick<DnsZoneEntity, 'ownerUserId' | 'customerDnsAccountId'>>,
+    extra: { removalAt?: string; records?: string } = {},
   ): void {
-    this.publish(type, {
-      id: zone.id,
-      name: zone.name,
-      kind: zone.kind,
-      providerType: zone.providerType,
-      status: zone.status,
-      isServiceHostnameZone: zone.isServiceHostnameZone,
-    });
+    this.publish(
+      type,
+      {
+        id: zone.id,
+        name: zone.name,
+        kind: zone.kind,
+        providerType: zone.providerType,
+        status: zone.status,
+        isServiceHostnameZone: zone.isServiceHostnameZone,
+        ownerUserId: zone.ownerUserId ?? null,
+        customerDnsAccountId: zone.customerDnsAccountId ?? null,
+        ...extra,
+      },
+      zone.ownerUserId ?? undefined,
+    );
   }
 
   /** Zone grant of a service (DNS Manager add-on). */
@@ -915,8 +932,9 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
   publishDnsRecord(
     type: 'dns_zone.record.created' | 'dns_zone.record.updated' | 'dns_zone.record.deleted',
     payload: {
-      subscriptionId: string;
-      grantId: string;
+      /** Null: changed on the Domains page, not through a service. */
+      subscriptionId: string | null;
+      grantId: string | null;
       zoneId: string;
       recordId: string;
       recordType: string;

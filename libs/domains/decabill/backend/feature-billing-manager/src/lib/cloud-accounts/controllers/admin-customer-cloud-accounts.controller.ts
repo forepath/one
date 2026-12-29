@@ -15,7 +15,7 @@ import { CustomerCloudAccountsService } from '../services/customer-cloud-account
 import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from './customer-cloud-accounts.controller';
 
 /**
- * Cloud accounts of any customer of the tenant: read, verify and deactivate only. Admins never see or change the
+ * Cloud accounts of any customer of the tenant: read, verify and lock only. Admins never see or change the
  * credentials (they belong to the customer).
  */
 @Controller('admin/billing/customer-cloud-accounts')

@@ -12,9 +12,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   AdminDnsZonesService,
-  normalizeDnsError,
   type DnsGrantAccess,
   type DnsZone,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -24,64 +24,30 @@ import {
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcButtonGroupComponent,
-  FpcDataTableComponent,
   FpcEmptyStateComponent,
-  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
   FpcLaneHeaderComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
-  FpcTableCellDirective,
-  type FpcMenuItem,
-  type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
 import { hideBillingModal, showBillingModal } from '../../../billing-modal';
-import { DB_DL_DELETE, DB_DL_EDIT } from '../../../shared/data-list';
+import { DnsDomainsService } from '../dns-domains.service';
+import { dnsNameserversMessage, dnsSubdomainOfLabel } from '../dns-domains.util';
+import { dnsErrorLink, dnsErrorMessage } from '../dns-manager.errors';
 import { DnsManagerService } from '../dns-manager.service';
-import type { DnsGrant, DnsManagerOverview, DnsRecord, DnsRecordInput, DnsZoneOffer } from '../dns-manager.types';
+import type { DnsGrant, DnsManagerOverview, DnsZoneOffer } from '../dns-manager.types';
+import {
+  DnsOwnDomainFormComponent,
+  type DnsOwnDomainValue,
+} from '../dns-own-domain-form/dns-own-domain-form.component';
+import { DnsRecordsTableComponent } from '../dns-records-table/dns-records-table.component';
+import type { DnsRecordSource } from '../dns-records-table/dns-records.util';
 
-export interface DnsRecordForm {
-  type: string;
-  name: string;
-  content: string;
-  ttl: number;
-  priority: number | null;
-  proxied: boolean;
-}
-
-export function emptyDnsRecordForm(): DnsRecordForm {
-  return { type: 'A', name: '', content: '', ttl: 1, priority: null, proxied: false };
-}
-
-/** Record request (priority only for MX / SRV, proxying only for A / AAAA / CNAME). */
-export function toDnsRecordInput(form: DnsRecordForm): DnsRecordInput {
-  const needsPriority = form.type === 'MX' || form.type === 'SRV';
-  const proxiable = form.type === 'A' || form.type === 'AAAA' || form.type === 'CNAME';
-
-  return {
-    type: form.type,
-    name: form.name.trim() || '@',
-    content: form.content.trim(),
-    ttl: Number(form.ttl) || 1,
-    ...(needsPriority ? { priority: form.priority === null ? null : Number(form.priority) } : {}),
-    ...(proxiable ? { proxied: form.proxied } : {}),
-  };
-}
-
-/** Record types offered for a grant: provider types, without NS for subdomains. */
-export function dnsRecordTypesForGrant(grant: DnsGrant | null, providerTypes: string[]): string[] {
-  return providerTypes.filter((type) => !(grant?.scope === 'subdomain' && type === 'NS'));
-}
-
-/**
- * DNS Manager service tab: the service's zones (own domains and subdomains of shared zones) and their records.
- * Customers change records only in writable grants; admin mode is always writable and manages grants.
- */
 /** Kind of domain added from the DNS tab's "+" button. */
 export type DnsAddKind = 'subdomain' | 'own' | 'grant';
 
@@ -103,18 +69,25 @@ export function dnsAddKinds(options: {
   return kinds;
 }
 
+/**
+ * DNS service tab: the service's zones (own domains and subdomains of shared zones) and their records. Customers change
+ * records only in writable grants; admin mode is always writable and manages grants. Own domains belong to the customer
+ * (Domains page): here they are assigned to the service or taken off it.
+ */
 @Component({
   selector: 'framework-dns-manager-tab',
   standalone: true,
   imports: [
     FpcItemCardComponent,
     CommonModule,
+    DnsOwnDomainFormComponent,
+    DnsRecordsTableComponent,
+    RouterLink,
     FormsModule,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcButtonGroupComponent,
-    FpcDataTableComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
@@ -122,8 +95,6 @@ export function dnsAddKinds(options: {
     FpcLaneHeaderComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
-    FpcTableCellDirective,
-    FpcFormCheckComponent,
   ],
   templateUrl: './dns-manager-tab.component.html',
   styleUrl: './dns-manager-tab.component.scss',
@@ -135,13 +106,11 @@ export class DnsManagerTabComponent implements OnChanges {
   @Input() adminMode = false;
 
   private readonly service = inject(DnsManagerService);
+  private readonly domains = inject(DnsDomainsService);
   private readonly zonesService = inject(AdminDnsZonesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly notify = inject(NotifyService);
 
-  readonly recordsLabel = $localize`:@@featureDnsManager-records:DNS records`;
-  readonly addRecordLabel = $localize`:@@featureDnsManager-addRecord:Add record`;
-  readonly editRecordLabel = $localize`:@@featureDnsManager-editRecord:Edit record`;
   readonly addDomainLabel = $localize`:@@featureDnsManager-addDomain:Add domain`;
   readonly copyDomainLabel = $localize`:@@featureDnsManager-copyDomain:Copy domain`;
   readonly copiedLabel = $localize`:@@featureDnsManager-copied:Copied`;
@@ -156,34 +125,61 @@ export class DnsManagerTabComponent implements OnChanges {
     grant: $localize`:@@featureDnsManager-grant:Grant zone`,
   };
   readonly removeGrantTitle = $localize`:@@featureDnsManager-removeGrant:Remove zone`;
-  readonly deleteRecordTitle = $localize`:@@featureDnsManager-deleteRecord:Delete record`;
   readonly readLabel = $localize`:@@featureDnsManager-read:Read-only`;
   readonly writeLabel = $localize`:@@featureDnsManager-write:Writable`;
-  readonly autoTtlLabel = $localize`:@@featureDnsManager-ttlAuto:Auto`;
   readonly zoneSelectLabel = $localize`:@@featureDnsManager-zoneSelect:Zone`;
   readonly subdomainKindLabel = $localize`:@@featureDnsManager-kindSubdomain:Subdomain`;
   readonly ownDomainKindLabel = $localize`:@@featureDnsManager-kindOwnDomain:Own domain`;
-  readonly ttlOptions = [1, 60, 300, 600, 1800, 3600, 14400, 43200, 86400];
 
   readonly overview = signal<DnsManagerOverview | null>(null);
   readonly selectedGrantId = signal<string | null>(null);
-  readonly records = signal<DnsRecord[]>([]);
   readonly loading = signal(false);
-  readonly recordsLoading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly recordsError = signal<string | null>(null);
   readonly mutating = signal(false);
   /** Failure of the last change, shown inline in the open dialog (actions without a dialog toast it). */
   readonly mutationError = signal<string | null>(null);
-  searchQuery = '';
+  /** Where a refused domain can be found instead (own domain, DNS tab). */
+  readonly mutationLink = signal<string[] | null>(null);
+  private selectAfterReload: ((grant: DnsGrant) => boolean) | null = null;
 
   readonly grants = computed(() => this.overview()?.grants ?? []);
   readonly selectedGrant = computed(
     () => this.grants().find((grant) => grant.id === this.selectedGrantId()) ?? this.grants()[0] ?? null,
   );
   readonly writable = computed(() => this.selectedGrant()?.writable === true);
+  /** Records of the selected grant (a new source reloads the table). */
+  readonly recordSource = computed<DnsRecordSource>(() => {
+    const [subscriptionId, itemId, grantId, admin] = [
+      this.subscriptionId,
+      this.itemId,
+      this.selectedGrant()?.id ?? '',
+      this.adminMode,
+    ];
+
+    return {
+      list: () => this.service.listRecords(subscriptionId, itemId, grantId, admin),
+      create: (input) => this.service.createRecord(subscriptionId, itemId, grantId, input, admin),
+      update: (id, input) => this.service.updateRecord(subscriptionId, itemId, grantId, id, input, admin),
+      delete: (id) => this.service.deleteRecord(subscriptionId, itemId, grantId, id, admin),
+    };
+  });
   readonly claimableOffers = computed(() => (this.overview()?.offers ?? []).filter((offer) => offer.canClaim));
-  readonly canAddOwnDomain = computed(() => this.adminMode || this.overview()?.limits.allowCustomerZones === true);
+  /** New domains at the operator's DNS: add-on option, unless the plan requires own DNS accounts. */
+  readonly operatorDomainsAllowed = computed(
+    () =>
+      (this.adminMode || this.overview()?.limits.allowCustomerZones === true) &&
+      this.overview()?.dnsAccountMode !== 'required',
+  );
+  /** Domains in own DNS accounts: the customer's choice (accounts and their zones are never shown to admins). */
+  readonly accountDomainsAllowed = computed(
+    () => !this.adminMode && (this.overview()?.dnsAccountMode ?? 'prohibited') !== 'prohibited',
+  );
+  readonly canAddOwnDomain = computed(
+    () =>
+      this.operatorDomainsAllowed() ||
+      this.accountDomainsAllowed() ||
+      (this.overview()?.availableDomains?.length ?? 0) > 0,
+  );
   /** Kinds of domain the "+" button offers: subdomains of offered zones (customers), own domains, admin grants. */
   readonly addKinds = computed(() =>
     dnsAddKinds({
@@ -192,53 +188,6 @@ export class DnsManagerTabComponent implements OnChanges {
       canAddOwnDomain: this.canAddOwnDomain(),
     }),
   );
-  readonly recordTypes = computed(() =>
-    dnsRecordTypesForGrant(this.selectedGrant(), this.overview()?.capabilities.recordTypes ?? []),
-  );
-
-  readonly columns: FpcTableColumn<DnsRecord>[] = [
-    { id: 'name', label: $localize`:@@featureDnsManager-colName:Name`, value: (r) => r.relativeName, required: true },
-    { id: 'type', label: $localize`:@@featureDnsManager-colType:Type`, value: (r) => r.type, mono: true },
-    {
-      id: 'content',
-      label: $localize`:@@featureDnsManager-colContent:Content`,
-      value: (r) => this.contentText(r),
-      mono: true,
-    },
-    {
-      id: 'ttl',
-      label: $localize`:@@featureDnsManager-colTtl:TTL`,
-      value: (r) => (r.ttl === 1 ? this.autoTtlLabel : String(r.ttl)),
-      priority: 1,
-    },
-  ];
-
-  readonly copyNameLabel = $localize`:@@featureDnsManager-copyRecordName:Copy name`;
-
-  ownedTitle(owner: { label: string }): string {
-    return $localize`:@@featureDnsManager-ownedTitle:Managed by ${owner.label}:module:`;
-  }
-  readonly copyContentLabel = $localize`:@@featureDnsManager-copyRecordContent:Copy content`;
-
-  /** Copy actions for every record (also read-only); edit / delete where the grant is writable. */
-  readonly rowMenu = (record: DnsRecord): FpcMenuItem[] => [
-    { id: 'copy-name', label: this.copyNameLabel, icon: 'clipboard' },
-    { id: 'copy-content', label: this.copyContentLabel, icon: 'clipboard' },
-    ...(this.writable() && !record.protected && !record.owner
-      ? [
-          { id: 'edit', label: DB_DL_EDIT, icon: 'pencil', dividerBefore: true },
-          { id: 'delete', label: DB_DL_DELETE, icon: 'trash', danger: true, dividerBefore: true },
-        ]
-      : []),
-  ];
-
-  // ---- Record modal ----
-  readonly recordOpen = signal(false);
-  readonly editingRecord = signal<DnsRecord | null>(null);
-  recordForm: DnsRecordForm = emptyDnsRecordForm();
-  readonly deleteRecordOpen = signal(false);
-  readonly deletingRecord = signal<DnsRecord | null>(null);
-
   // ---- Grants ----
   readonly addDomainOpen = signal(false);
   readonly addKind = signal<DnsAddKind>('subdomain');
@@ -247,7 +196,7 @@ export class DnsManagerTabComponent implements OnChanges {
   /** Set while the label in the field is a generated one held for this service (cleared once the user edits it). */
   readonly claimHeldUntil = signal<Date | null>(null);
   readonly generating = signal(false);
-  ownDomainName = '';
+  readonly ownDomain = signal<DnsOwnDomainValue | null>(null);
   readonly removeGrantOpen = signal(false);
   readonly adminZones = signal<DnsZone[]>([]);
   adminGrantZoneId = '';
@@ -272,58 +221,33 @@ export class DnsManagerTabComponent implements OnChanges {
           this.overview.set(overview);
           this.loading.set(false);
 
+          const wanted = this.selectAfterReload && overview.grants.find(this.selectAfterReload);
+
+          this.selectAfterReload = null;
+
+          if (wanted) this.selectedGrantId.set(wanted.id);
+
           if (!overview.grants.some((grant) => grant.id === this.selectedGrantId())) {
             this.selectedGrantId.set(overview.grants[0]?.id ?? null);
           }
-
-          this.loadRecords();
         },
         error: (error: unknown) => {
           this.loading.set(false);
-          this.error.set(normalizeDnsError(error));
+          this.error.set(dnsErrorMessage(error));
         },
       });
   }
 
   selectGrant(grantId: string): void {
     this.selectedGrantId.set(grantId);
-    this.loadRecords();
-  }
-
-  loadRecords(): void {
-    const grant = this.selectedGrant();
-
-    this.records.set([]);
-    this.recordsError.set(null);
-
-    if (!grant) return;
-
-    this.recordsLoading.set(true);
-    this.service
-      .listRecords(this.subscriptionId, this.itemId, grant.id, this.adminMode)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (records) => {
-          this.records.set(records);
-          this.recordsLoading.set(false);
-        },
-        error: (error: unknown) => {
-          this.recordsLoading.set(false);
-          this.recordsError.set(normalizeDnsError(error));
-        },
-      });
-  }
-
-  contentText(record: DnsRecord): string {
-    return record.priority !== null && (record.type === 'MX' || record.type === 'SRV')
-      ? `${record.priority} ${record.content}`
-      : record.content;
   }
 
   nameserversMessage(grant: DnsGrant): string {
-    const nameservers = grant.zone.nameservers.join(', ');
+    return dnsNameserversMessage(grant.zone.nameservers);
+  }
 
-    return $localize`:@@featureDnsManager-nameservers:Set these nameservers at your registrar: ${nameservers}:nameservers:`;
+  subdomainOf(grant: DnsGrant): string {
+    return dnsSubdomainOfLabel(grant.zone.name);
   }
 
   grantKindLabel(grant: DnsGrant): string {
@@ -349,100 +273,7 @@ export class DnsManagerTabComponent implements OnChanges {
     return this.claimableOffers().find((offer) => offer.zoneId === this.claimZoneId) ?? null;
   }
 
-  // ---- Records ----
-
-  openAddRecord(): void {
-    this.editingRecord.set(null);
-    this.recordForm = emptyDnsRecordForm();
-    this.recordForm.type = this.recordTypes()[0] ?? 'A';
-    this.mutationError.set(null);
-    showBillingModal(this.recordOpen);
-  }
-
-  onRecordAction(record: DnsRecord, action: string): void {
-    if (action === 'copy-name' || action === 'copy-content') {
-      void this.copyRecordValue(action === 'copy-name' ? record.name : record.content);
-    } else if (action === 'edit') {
-      this.editingRecord.set(record);
-      this.recordForm = {
-        type: record.type,
-        name: record.relativeName,
-        content: record.content,
-        ttl: record.ttl,
-        priority: record.priority,
-        proxied: record.proxied === true,
-      };
-      this.mutationError.set(null);
-      showBillingModal(this.recordOpen);
-    } else if (action === 'delete') {
-      this.deletingRecord.set(record);
-      this.mutationError.set(null);
-      showBillingModal(this.deleteRecordOpen);
-    }
-  }
-
-  needsPriority(): boolean {
-    return this.recordForm.type === 'MX' || this.recordForm.type === 'SRV';
-  }
-
-  canProxy(): boolean {
-    const type = this.recordForm.type;
-
-    return this.overview()?.capabilities.proxied === true && (type === 'A' || type === 'AAAA' || type === 'CNAME');
-  }
-
-  recordValid(): boolean {
-    return (
-      !!this.recordForm.type &&
-      !!this.recordForm.content.trim() &&
-      (!this.needsPriority() || this.recordForm.priority !== null)
-    );
-  }
-
-  submitRecord(): void {
-    const grant = this.selectedGrant();
-
-    if (!grant || !this.recordValid()) return;
-
-    const input = toDnsRecordInput(this.recordForm);
-    const editing = this.editingRecord();
-    const request$ = editing
-      ? this.service.updateRecord(this.subscriptionId, this.itemId, grant.id, editing.id, input, this.adminMode)
-      : this.service.createRecord(this.subscriptionId, this.itemId, grant.id, input, this.adminMode);
-
-    this.run(request$, () => {
-      hideBillingModal(this.recordOpen);
-      this.notify.success($localize`:@@featureDnsManager-recordSaved:Record saved.`);
-      this.loadRecords();
-    });
-  }
-
-  confirmDeleteRecord(): void {
-    const grant = this.selectedGrant();
-    const record = this.deletingRecord();
-
-    if (!grant || !record) return;
-
-    this.run(this.service.deleteRecord(this.subscriptionId, this.itemId, grant.id, record.id, this.adminMode), () => {
-      hideBillingModal(this.deleteRecordOpen);
-      this.notify.success($localize`:@@featureDnsManager-recordDeleted:Record deleted.`);
-      this.loadRecords();
-    });
-  }
-
   // ---- Grants ----
-
-  /** Copies a record's full name (FQDN) or content; a toast confirms what was copied. */
-  private async copyRecordValue(value: string): Promise<void> {
-    if (!value || !navigator.clipboard?.writeText) return;
-
-    try {
-      await navigator.clipboard.writeText(value);
-      this.notify.success($localize`:@@featureDnsManager-copiedValue:Copied: ${value}:value:`);
-    } catch {
-      this.notify.error($localize`:@@featureDnsManager-copyFailed:Could not copy to the clipboard.`);
-    }
-  }
 
   /** Copies the selected domain (zone or subdomain) to the clipboard. */
   async copySelectedRoot(): Promise<void> {
@@ -471,19 +302,19 @@ export class DnsManagerTabComponent implements OnChanges {
     this.claimZoneId = this.claimableOffers()[0]?.zoneId ?? '';
     this.claimLabelText = '';
     this.claimHeldUntil.set(null);
-    this.ownDomainName = '';
+    this.ownDomain.set(null);
     this.adminGrantZoneId = '';
     this.adminGrantLabel = '';
     this.adminGrantAccess = this.overview()?.limits.defaultAccess ?? 'write';
     this.adminZonesLoaded = false;
-    this.mutationError.set(null);
+    this.clearMutationError();
     this.setAddKind(kinds[0]);
     showBillingModal(this.addDomainOpen);
   }
 
   setAddKind(kind: DnsAddKind): void {
     this.addKind.set(kind);
-    this.mutationError.set(null);
+    this.clearMutationError();
 
     if (kind === 'grant' && !this.adminZonesLoaded) {
       this.loadAdminZones();
@@ -519,7 +350,7 @@ export class DnsManagerTabComponent implements OnChanges {
     if (!this.claimZoneId) return;
 
     this.generating.set(true);
-    this.mutationError.set(null);
+    this.clearMutationError();
     this.service
       .suggestSubdomain(this.subscriptionId, this.itemId, this.claimZoneId)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -535,7 +366,7 @@ export class DnsManagerTabComponent implements OnChanges {
         },
         error: (error: unknown) => {
           this.generating.set(false);
-          this.mutationError.set(normalizeDnsError(error));
+          this.mutationError.set(dnsErrorMessage(error));
         },
       });
   }
@@ -556,20 +387,40 @@ export class DnsManagerTabComponent implements OnChanges {
     );
   }
 
+  /** Assigns a domain the customer already has, or adds a new one and assigns it. */
   submitOwnDomain(): void {
-    if (!this.ownDomainName.trim()) return;
+    const value = this.ownDomain();
 
-    this.run(
-      this.service.addCustomerZone(this.subscriptionId, this.itemId, this.ownDomainName.trim(), this.adminMode),
-      (grant) => {
-        hideBillingModal(this.addDomainOpen);
-        this.selectedGrantId.set((grant as DnsGrant).id);
+    if (!value) return;
+
+    const existing = value.kind === 'existing';
+    const request$: Observable<unknown> = existing
+      ? this.domains.assign(
+          value.domainId,
+          { subscriptionId: this.subscriptionId, itemId: this.itemId },
+          this.adminMode,
+        )
+      : this.service.addCustomerZone(this.subscriptionId, this.itemId, value, this.adminMode);
+
+    this.run(request$, (result) => {
+      hideBillingModal(this.addDomainOpen);
+
+      if (existing) {
+        this.selectAfterReload = (grant) => grant.scope === 'zone' && grant.zone.id === value.domainId;
+        this.notify.success($localize`:@@featureDnsManager-domainAssigned:Domain assigned to this service.`);
+      } else {
+        const grant = result as DnsGrant;
+
+        this.selectedGrantId.set(grant.id);
         this.notify.success(
-          $localize`:@@featureDnsManager-domainAdded:Domain added. Delegate it to the nameservers shown to activate it.`,
+          grant.zone?.status === 'active'
+            ? $localize`:@@featureDnsManager-domainConnected:Domain added.`
+            : $localize`:@@featureDnsManager-domainAdded:Domain added. Delegate it to the nameservers shown to activate it.`,
         );
-        this.loadOverview();
-      },
-    );
+      }
+
+      this.loadOverview();
+    });
   }
 
   canRemoveGrant(grant: DnsGrant | null): boolean {
@@ -590,7 +441,7 @@ export class DnsManagerTabComponent implements OnChanges {
   }
 
   openRemoveGrant(): void {
-    this.mutationError.set(null);
+    this.clearMutationError();
     showBillingModal(this.removeGrantOpen);
   }
 
@@ -622,7 +473,7 @@ export class DnsManagerTabComponent implements OnChanges {
           this.adminZones.set(zones.filter((zone) => zone.kind === 'customer' || zone.allowCustomerSubdomains));
           this.adminGrantZoneId = this.adminZones()[0]?.id ?? '';
         },
-        error: (error: unknown) => this.mutationError.set(normalizeDnsError(error)),
+        error: (error: unknown) => this.mutationError.set(dnsErrorMessage(error)),
       });
   }
 
@@ -647,11 +498,16 @@ export class DnsManagerTabComponent implements OnChanges {
     );
   }
 
+  private clearMutationError(): void {
+    this.mutationError.set(null);
+    this.mutationLink.set(null);
+  }
+
   private run<T>(request: Observable<T>, done: (result: T) => void): void {
     if (this.mutating()) return;
 
     this.mutating.set(true);
-    this.mutationError.set(null);
+    this.clearMutationError();
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => {
         this.mutating.set(false);
@@ -660,11 +516,12 @@ export class DnsManagerTabComponent implements OnChanges {
       error: (error: unknown) => {
         this.mutating.set(false);
 
-        if (this.recordOpen() || this.addDomainOpen() || this.removeGrantOpen() || this.deleteRecordOpen()) {
-          this.mutationError.set(normalizeDnsError(error));
+        if (this.addDomainOpen() || this.removeGrantOpen()) {
+          this.mutationError.set(dnsErrorMessage(error));
+          this.mutationLink.set(this.adminMode ? null : dnsErrorLink(error));
         } else {
           // Actions without a dialog (e.g. the access toggle).
-          this.notify.error(normalizeDnsError(error));
+          this.notify.error(dnsErrorMessage(error));
         }
       },
     });

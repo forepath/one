@@ -48,6 +48,22 @@ export class DnsOwnedRecordsRepository {
     });
   }
 
+  /** Records created through one grant, with the grant and its zone. */
+  async findByGrant(grantId: string): Promise<DnsOwnedRecordEntity[]> {
+    return await this.repository.find({
+      where: { grantId, tenantId: getRequiredTenantId() },
+      relations: { grant: { zone: true } },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  async findOwnedByItem(itemId: string, ownerModule: string): Promise<DnsOwnedRecordEntity[]> {
+    return await this.repository.find({
+      where: { itemId, ownerModule, tenantId: getRequiredTenantId() },
+      relations: { grant: { zone: true } },
+    });
+  }
+
   async create(
     data: Pick<
       DnsOwnedRecordEntity,

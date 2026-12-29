@@ -74,6 +74,14 @@ describe('CloudAccountDetailPageComponent', () => {
     expect(service.get).toHaveBeenCalledWith('acc-1');
     expect(fixture.componentInstance.services()).toHaveLength(1);
     expect(fixture.nativeElement.textContent).toContain('Project A');
+    expect(fixture.nativeElement.querySelector('[data-testid="cloud-account-locked"]')).toBeNull();
+
+    fixture.componentInstance.account.set({ ...account, isActive: false, lockedAt: '2026-12-29T00:00:00Z' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="cloud-account-locked"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="cloud-account-availability"]').textContent).toContain(
+      'Locked',
+    );
 
     fixture.componentInstance.onTabChange('services');
     fixture.detectChanges();

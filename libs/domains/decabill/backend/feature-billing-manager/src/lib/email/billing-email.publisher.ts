@@ -68,6 +68,19 @@ export interface BillingEmailRecipient {
   cc?: string[];
 }
 
+type CustomerAccountLockEvent =
+  | 'customer_cloud_account.locked'
+  | 'customer_cloud_account.unlocked'
+  | 'customer_dns_account.locked'
+  | 'customer_dns_account.unlocked';
+
+const CUSTOMER_ACCOUNT_LOCK_TEMPLATES: Readonly<Record<CustomerAccountLockEvent, string>> = {
+  'customer_cloud_account.locked': 'customer-cloud-account-locked',
+  'customer_cloud_account.unlocked': 'customer-cloud-account-unlocked',
+  'customer_dns_account.locked': 'customer-dns-account-locked',
+  'customer_dns_account.unlocked': 'customer-dns-account-unlocked',
+};
+
 @Injectable()
 export class BillingEmailPublisher {
   private readonly logger = new Logger(BillingEmailPublisher.name);
@@ -898,6 +911,94 @@ export class BillingEmailPublisher {
         ...(details.errorCode ? { reason: backupErrorLabel(details.errorCode, language) } : {}),
         ...(lastSuccessAt ? { lastSuccessAt } : {}),
       },
+    });
+  }
+
+  /** An unused domain of a customer that was never delegated is going to be / was removed. */
+  async publishDomainExpiry(
+    eventType: 'dns_zone.expiring' | 'dns_zone.expired',
+    userId: string,
+    details: { domain: string; removalAt: Date | null; inOwnAccount?: boolean },
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipient(eventType, userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+    const removalAt = this.formatDate(details.removalAt, language);
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey: eventType === 'dns_zone.expiring' ? 'dns-domain-expiring' : 'dns-domain-expired',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        domain: details.domain,
+        ...(removalAt ? { removalAt } : {}),
+        // The zone in the customer's own DNS account stays: other wording, nothing is deleted there.
+        ...(details.inOwnAccount ? { inOwnAccount: true } : {}),
+      },
+    });
+  }
+
+  /** An own DNS account's credentials were rejected (`customer_dns_account.verification_failed`, SERVICE). */
+  async publishCustomerDnsAccountInvalid(
+    userId: string,
+    details: { accountName: string; providerName: string },
+  ): Promise<void> {
+    await this.publishServiceNotice(
+      'customer_dns_account.verification_failed',
+      'customer-dns-account-invalid',
+      userId,
+      details,
+    );
+  }
+
+  /** Staff locked or unlocked a customer's own cloud or DNS account (SERVICE). */
+  async publishCustomerAccountLock(
+    eventType: CustomerAccountLockEvent,
+    userId: string,
+    details: { accountName: string; providerName: string },
+  ): Promise<void> {
+    await this.publishServiceNotice(eventType, CUSTOMER_ACCOUNT_LOCK_TEMPLATES[eventType], userId, details);
+  }
+
+  /** Records of an ended service could not be removed from a customer's domain (`dns_zone.records_left`, SERVICE). */
+  async publishDnsRecordsLeft(userId: string, details: { domain: string; records: string }): Promise<void> {
+    await this.publishServiceNotice('dns_zone.records_left', 'dns-records-left', userId, details);
+  }
+
+  private async publishServiceNotice(
+    eventType: 'customer_dns_account.verification_failed' | 'dns_zone.records_left' | CustomerAccountLockEvent,
+    templateKey: string,
+    userId: string,
+    context: Record<string, string>,
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipient(eventType, userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey,
+      language,
+      templateContext: { ...this.greeting(profile, language), ...context },
     });
   }
 

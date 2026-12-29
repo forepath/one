@@ -198,7 +198,7 @@
       <fpc-alert [flush]="true" variant="warning" [message]="error" />
     }
 
-    <!-- Tabs only while add-on areas exist: Services (the service list) and Add-ons (areas with their own page). -->
+    <!-- Tabs only while add-on areas exist: Services (the service list) and Modules (add-on areas with their own page). -->
     @if (addonAreas().length > 0) {
       <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
         <fpc-tab id="services" [label]="servicesTabLabel" />

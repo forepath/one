@@ -4,6 +4,8 @@
 
 Customers can run services in **their own cloud provider account** (for example their own Hetzner project) instead of the platform account. They store the credentials of each account once in the customer portal (**Account → Cloud accounts**) and pick the account when they order a plan that allows it. Decabill then provisions, operates, monitors and removes the server with these credentials. A customer cloud account is a further level above the service type's platform provider defaults, and a customer may have several accounts per service type (one per project, for example).
 
+Accounts at **DNS providers** for the customer's own domains are on the same page (tab **DNS**), see [DNS: Own DNS accounts](./dns-manager.md#own-dns-accounts).
+
 ## Plans
 
 The **Customer choices** card of a service plan decides whether customers may use their own account:
@@ -45,13 +47,15 @@ Plan responses carry `customerCloudCustomerPrice` (the price in the customer's c
 | `DELETE /customer-cloud-accounts/:id`         | `cloud_accounts:write` | Delete an account without running services                            |
 | `GET /customer-cloud-accounts/:id/services`   | `cloud_accounts:read`  | Services in the account                                               |
 | `GET /customer-cloud-accounts/choices`        | `cloud_accounts:read`  | Valid, active accounts for an order (`serviceTypeId`, names only)     |
-| `/admin/billing/customer-cloud-accounts(...)` | `cloud_accounts:admin` | Admins and managers: list per customer, verify, deactivate, choices   |
+| `/admin/billing/customer-cloud-accounts(...)` | `cloud_accounts:admin` | Admins and managers: list per customer, verify, lock, choices         |
 
 - **Fields per provider**: Hetzner, DigitalOcean, Vultr and Akamai (Linode) need one token or key; AWS needs an access key ID and secret; Azure needs tenant, client and subscription ID and a client secret; dataforest needs an API token and a project ID. Required permissions: see [Server provisioning](./server-provisioning.md#supported-providers).
 - **Credentials are write-only**: stored encrypted (AES-256-GCM), never returned; responses only say which fields are configured (`credentialsConfigured`). Admins never see or change them.
 - **Verification** on create, on rotation and on demand: the credentials must be accepted and allowed to create servers. Rejected, read-only or incomplete credentials are refused (400 with `code`); an unreachable provider stores the account as `unverified`. Only `valid` and active accounts can be chosen for orders.
 - **Rotation** keeps running services working: the new credentials must see every running server of the account (same project), otherwise the change is refused (`project_mismatch`).
+- **Setting up first**: an account can be added before a plan allows it, without service types; they are assigned later by editing. Orders need the plan's service type assigned.
 - **Deletion** is refused while services run in the account (409); ended services lose the link. Deactivated accounts cannot be chosen for new orders.
+- **Lock**: staff can lock an account (`PATCH` with `isActive: false`) and unlock it again (`isActive: true`). A locked account cannot be chosen for new orders, and the customer can neither activate nor delete it (403 `customer_account_locked`); renaming, rotating the credentials and running services are not affected. The customer is notified of both. A lock covers this account entry only: it does not stop the customer from adding another account.
 - At most 50 accounts per customer; writes and verifications are rate limited.
 
 ## Orders, offers and provisioning
@@ -64,12 +68,14 @@ Plan responses carry `customerCloudCustomerPrice` (the price in the customer's c
 
 ## Notifications and webhooks
 
-| Event                                                    | Webhook | In-app                       | Email (routing group Service) |
-| -------------------------------------------------------- | ------- | ---------------------------- | ----------------------------- |
-| `customer_cloud_account.created` / `updated` / `deleted` | yes     | no                           | no                            |
-| `customer_cloud_account.verified`                        | yes     | resolves the rejected notice | no                            |
-| `customer_cloud_account.verification_failed`             | yes     | customer, danger             | yes (once per transition)     |
-| `subscription.service.left_in_customer_cloud`            | yes     | customer, warning            | yes                           |
+| Event                                                    | Webhook | In-app                                      | Email (routing group Service) |
+| -------------------------------------------------------- | ------- | ------------------------------------------- | ----------------------------- |
+| `customer_cloud_account.created` / `updated` / `deleted` | yes     | no                                          | no                            |
+| `customer_cloud_account.verified`                        | yes     | resolves the rejected notice                | no                            |
+| `customer_cloud_account.verification_failed`             | yes     | customer, danger                            | yes (once per transition)     |
+| `customer_cloud_account.locked`                          | yes     | customer, warning                           | yes                           |
+| `customer_cloud_account.unlocked`                        | yes     | customer, success; resolves the lock notice | yes                           |
+| `subscription.service.left_in_customer_cloud`            | yes     | customer, warning                           | yes                           |
 
 Payloads carry ids, names, provider and status codes only, never credentials. The action center shows **Customer cloud accounts invalid** (running services in rejected accounts) and **Servers left in customer clouds** to staff.
 

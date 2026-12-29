@@ -51,8 +51,17 @@ export class DnsManagerService {
     );
   }
 
-  addCustomerZone(subscriptionId: string, itemId: string, name: string, adminMode = false): Observable<DnsGrant> {
-    return this.http.post<DnsGrant>(`${this.basePath(subscriptionId, itemId, adminMode)}/zones`, { name });
+  /** Adds an own domain (optionally in an own DNS account) and assigns it to the service. */
+  addCustomerZone(
+    subscriptionId: string,
+    itemId: string,
+    input: { name: string; dnsAccountId?: string | null },
+    adminMode = false,
+  ): Observable<DnsGrant> {
+    return this.http.post<DnsGrant>(`${this.basePath(subscriptionId, itemId, adminMode)}/zones`, {
+      name: input.name,
+      ...(input.dnsAccountId ? { dnsAccountId: input.dnsAccountId } : {}),
+    });
   }
 
   createGrant(

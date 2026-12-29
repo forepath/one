@@ -172,7 +172,7 @@ export function contributorPageNavItems(
     });
 }
 
-/** One add-on area with a console page (dashboard "Add-ons" tab): localized label, icon, add-on name, page link. */
+/** One add-on area with a console page (dashboard "Modules" tab): localized label, icon, add-on name, page link. */
 export interface ContributorAreaRow {
   id: string;
   label: string;

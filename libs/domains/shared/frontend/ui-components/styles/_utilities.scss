@@ -252,6 +252,22 @@ fpc-alert.fpc-alert--flush:has(+ :where(:not(fpc-alert.fpc-alert--flush))) {
   margin-bottom: var(--fpc-alert-strip-gap);
 }
 
+// At the top of a dialog (alone or stacked, up to two wrappers deep) and followed by a card: the gap below must win over
+// the alert's own `margin-bottom: 0` (its host selector is more specific than the rule above), or the strip sticks to the
+// card. Dismissed alerts leave no gap; gap layouts below still reset it (same specificity, later).
+:where(.modal-body, .modal-body > :first-child, .modal-body > :first-child > :first-child)
+  > fpc-alert.fpc-alert.fpc-alert--flush:has(> :where(.fpc-alert__alert)):has(
+    + :where(fpc-item-card),
+    + :where(*) > :where(fpc-item-card:first-child)
+  ):not(:where(:not(fpc-alert)) ~ :where(*)) {
+  margin-bottom: var(--fpc-alert-strip-gap);
+}
+
+// At the top of a panel and followed by its facts ("Managed by ..."): a small gap, for the same reason as above.
+.fpc-panel__body > fpc-alert.fpc-alert--flush:has(+ :where(fpc-key-value-list)):has(> :where(.fpc-alert__alert)) {
+  margin-bottom: 0.5rem;
+}
+
 // Directly below a header / tab bar / toolbar: attached, no second border, no gap (below tables and other content a
 // strip keeps its spacing).
 :is(fpc-page-header, fpc-tab-group, fpc-list-toolbar, fpc-summary-bar, fpc-object-header, .modal-header)

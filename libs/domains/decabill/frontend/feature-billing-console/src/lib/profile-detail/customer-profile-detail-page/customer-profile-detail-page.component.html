@@ -253,6 +253,11 @@
                 <framework-customer-cloud-accounts [userId]="userId()" [ariaLabel]="tabLabel(tab)" />
               }
             }
+            @case ('dns-accounts') {
+              @if (userId()) {
+                <framework-customer-dns-accounts [userId]="userId()" [ariaLabel]="tabLabel(tab)" />
+              }
+            }
           }
         }
       </fpc-tab>

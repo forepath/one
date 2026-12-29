@@ -367,7 +367,7 @@ export class OverviewComponent implements OnInit {
     this.requestedTab() === 'addons' && this.addonAreas().length > 0 ? 'addons' : 'services',
   );
   readonly servicesTabLabel = $localize`:@@featureOverview-tabServices:Services`;
-  readonly addonsTabLabel = $localize`:@@featureOverview-tabAddons:Add-ons`;
+  readonly addonsTabLabel = $localize`:@@featureOverview-tabAddons:Modules`;
   readonly addonAreasLabel = $localize`:@@featureOverview-addonAreas:Add-on areas`;
   readonly searchAddonAreasPlaceholder = $localize`:@@featureOverview-searchAddonAreas:Search add-ons`;
   readonly addonAreaRowId = (row: ContributorAreaRow): string => row.id;

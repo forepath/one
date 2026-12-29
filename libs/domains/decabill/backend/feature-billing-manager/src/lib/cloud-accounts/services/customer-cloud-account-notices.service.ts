@@ -9,9 +9,9 @@ import { ProviderRegistryService } from '../../services/provider-registry.servic
 import { CustomerCloudAccountEntity } from '../entities/customer-cloud-account.entity';
 
 /**
- * Customer emails about cloud accounts (SERVICE routing group): rejected credentials and servers left in the customer's
- * cloud after a failed teardown. In-app notices follow from the webhook events (see the in-app notification rules).
- * Best effort: never throws.
+ * Customer emails about cloud accounts (SERVICE routing group): rejected credentials, locks by staff and servers left
+ * in the customer's cloud after a failed teardown. In-app notices follow from the webhook events (see the in-app
+ * notification rules). Best effort: never throws.
  */
 @Injectable()
 export class CustomerCloudAccountNoticesService {
@@ -33,6 +33,20 @@ export class CustomerCloudAccountNoticesService {
       });
     } catch (error) {
       this.logger.warn(`Failed to send the cloud account notice: ${(error as Error).message}`);
+    }
+  }
+
+  async lockChanged(
+    account: Pick<CustomerCloudAccountEntity, 'userId' | 'name' | 'providerId'>,
+    change: 'locked' | 'unlocked',
+  ): Promise<void> {
+    try {
+      await this.email?.publishCustomerAccountLock(`customer_cloud_account.${change}`, account.userId, {
+        accountName: account.name,
+        providerName: this.providerRegistry.getProvider(account.providerId)?.displayName ?? account.providerId,
+      });
+    } catch (error) {
+      this.logger.warn(`Failed to send the cloud account lock notice: ${(error as Error).message}`);
     }
   }
 

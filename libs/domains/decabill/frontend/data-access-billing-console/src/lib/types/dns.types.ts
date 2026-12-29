@@ -28,7 +28,15 @@ export interface DnsZone {
   isServiceHostnameZone: boolean;
   allowCustomerSubdomains: boolean;
   ownerUserId: string | null;
+  /** Own DNS account of the customer the zone lives in; null: the operator's provider account. */
+  customerDnsAccountId?: string | null;
   createdAtProvider: boolean;
+  createdBy?: 'admin' | 'customer';
+  activatedAt?: string | null;
+  /** List only: customer, services using the zone, subdomains in use. */
+  ownerEmail?: string | null;
+  serviceCount?: number;
+  subdomainCount?: number;
   description: string | null;
   lastVerifiedAt: string | null;
   createdAt: string;

@@ -6,7 +6,7 @@ import type {
   CustomerCloudServiceTypeOption,
   UpdateCustomerCloudAccountDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { FpcBadgeTone, FpcCheckPickerItem } from '@forepath/shared/frontend/ui-components';
+import type { FpcBadgeTone, FpcCheckPickerItem, FpcMenuItem } from '@forepath/shared/frontend/ui-components';
 
 /** Form of the create / edit modal. Credential values stay empty on edit until the customer types new ones. */
 export interface CloudAccountForm {
@@ -74,7 +74,7 @@ export function toUpdateCloudAccountDto(
   };
 }
 
-/** Create: name, every credential field and a service type. Edit: name, a service type, all or no credentials. */
+/** Create: name and every credential field. Edit: name, all or no credentials. Service types can follow later. */
 export function cloudAccountFormValid(
   form: CloudAccountForm,
   fieldKeys: readonly string[],
@@ -83,7 +83,7 @@ export function cloudAccountFormValid(
   const typed = Object.keys(typedCredentials(form, fieldKeys)).length;
   const credentialsOk = creating ? typed === fieldKeys.length && typed > 0 : typed === 0 || typed === fieldKeys.length;
 
-  return !!form.name.trim() && !!form.providerId && form.serviceTypeIds.length > 0 && credentialsOk;
+  return !!form.name.trim() && !!form.providerId && credentialsOk;
 }
 
 /** Service types of the selected provider, as check-picker items. */
@@ -118,6 +118,62 @@ export function cloudAccountStatusLabel(status: CustomerCloudAccountStatus): str
   }
 }
 
+export type CustomerAccountAvailability = 'active' | 'inactive' | 'locked';
+
+/** Availability of a cloud or DNS account: a lock of the staff wins over the customer's own deactivation. */
+export function customerAccountAvailability(account: {
+  isActive: boolean;
+  lockedAt?: string | null;
+}): CustomerAccountAvailability {
+  return account.lockedAt ? 'locked' : account.isActive ? 'active' : 'inactive';
+}
+
+export function customerAccountAvailabilityLabel(account: { isActive: boolean; lockedAt?: string | null }): string {
+  switch (customerAccountAvailability(account)) {
+    case 'locked':
+      return $localize`:@@featureCloudAccounts-locked:Locked`;
+    case 'inactive':
+      return $localize`:@@featureCloudAccounts-inactive:Inactive`;
+    default:
+      return $localize`:@@featureCloudAccounts-active:Active`;
+  }
+}
+
+export function customerAccountAvailabilityTone(account: {
+  isActive: boolean;
+  lockedAt?: string | null;
+}): FpcBadgeTone {
+  return account.lockedAt ? 'danger' : 'neutral';
+}
+
+/**
+ * Availability actions of a cloud or DNS account. Customers activate and deactivate, but cannot lift a lock; staff
+ * lock and unlock, and may activate an account the customer deactivated.
+ */
+export function customerAccountAvailabilityMenu(
+  account: { isActive: boolean; lockedAt?: string | null },
+  options: { manage: boolean },
+): FpcMenuItem[] {
+  const activate = { id: 'activate', label: $localize`:@@featureCloudAccounts-activate:Activate`, icon: 'play-circle' };
+
+  if (options.manage) {
+    if (account.lockedAt) return [];
+
+    return account.isActive
+      ? [{ id: 'deactivate', label: $localize`:@@featureCloudAccounts-deactivate:Deactivate`, icon: 'pause-circle' }]
+      : [activate];
+  }
+
+  if (account.lockedAt) {
+    return [{ id: 'unlock', label: $localize`:@@featureCloudAccounts-unlock:Unlock`, icon: 'unlock' }];
+  }
+
+  return [
+    ...(account.isActive ? [] : [activate]),
+    { id: 'lock', label: $localize`:@@featureCloudAccounts-lock:Lock`, icon: 'lock' },
+  ];
+}
+
 /** Human text of a verification error code (`CustomerCloudVerificationError`); unknown codes as given. */
 export function cloudVerificationErrorLabel(code: string | null | undefined): string | null {
   switch (code) {
@@ -144,7 +200,12 @@ export function cloudVerificationErrorLabel(code: string | null | undefined): st
 
 /** Server error text of a failed request (body message, else the error message). */
 export function cloudAccountsErrorMessage(error: unknown): string {
-  const candidate = error as { error?: { message?: string | string[] }; message?: string } | null;
+  const candidate = error as { error?: { code?: string; message?: string | string[] }; message?: string } | null;
+
+  if (candidate?.error?.code === 'customer_account_locked') {
+    return $localize`:@@featureCloudAccounts-errorLocked:This account is locked. Please contact support.`;
+  }
+
   const message = candidate?.error?.message ?? candidate?.message;
 
   if (Array.isArray(message)) return message.join(', ');

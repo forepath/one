@@ -12709,7 +12709,7 @@
         <source>DNS</source>
         </trans-unit>
       <trans-unit id="identityPatScope-dns-description" datatype="html">
-        <source>DNS zones and records (DNS add-on, zone administration)</source>
+        <source>Domains, DNS zones and records of all services, also domains without a service (DNS add-on, zone administration)</source>
         </trans-unit>
       <trans-unit id="webhookEvent-dns_zone-created-label" datatype="html">
         <source>DNS zone created</source>
@@ -13862,6 +13862,84 @@
       </trans-unit>
       <trans-unit id="webhookEvent-backup_target-missing-label" datatype="html">
         <source>Backup target missing</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-activated-label" datatype="html">
+        <source>DNS zone activated</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-activated-description" datatype="html">
+        <source>The nameservers of a domain were delegated and its records are live.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expiring-label" datatype="html">
+        <source>Unused DNS zone expiring</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expiring-description" datatype="html">
+        <source>A domain that was never delegated and belongs to no service is removed soon.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expired-label" datatype="html">
+        <source>Unused DNS zone removed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-expired-description" datatype="html">
+        <source>A domain that was never delegated and belonged to no service was removed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-records_left-label" datatype="html">
+        <source>DNS records left</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-records_left-description" datatype="html">
+        <source>Records of an ended service could not be deleted in a domain of the customer's own DNS account.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-created-label" datatype="html">
+        <source>Customer DNS account added</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-created-description" datatype="html">
+        <source>A customer added their own account at a DNS provider.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-updated-label" datatype="html">
+        <source>Customer DNS account updated</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-updated-description" datatype="html">
+        <source>The name, credentials or availability of a customer DNS account were changed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-deleted-label" datatype="html">
+        <source>Customer DNS account deleted</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-deleted-description" datatype="html">
+        <source>A customer DNS account was removed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-locked-label" datatype="html">
+        <source>Customer cloud account locked</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-locked-description" datatype="html">
+        <source>Staff locked a customer cloud account.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-unlocked-label" datatype="html">
+        <source>Customer cloud account unlocked</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_cloud_account-unlocked-description" datatype="html">
+        <source>Staff unlocked a customer cloud account.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-locked-label" datatype="html">
+        <source>Customer DNS account locked</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-locked-description" datatype="html">
+        <source>Staff locked a customer DNS account.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-unlocked-label" datatype="html">
+        <source>Customer DNS account unlocked</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-unlocked-description" datatype="html">
+        <source>Staff unlocked a customer DNS account.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verified-label" datatype="html">
+        <source>Customer DNS account verified</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verified-description" datatype="html">
+        <source>The credentials of a customer DNS account work.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verification_failed-label" datatype="html">
+        <source>Customer DNS account rejected</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_dns_account-verification_failed-description" datatype="html">
+        <source>The provider rejected the credentials of a customer DNS account.</source>
       </trans-unit>
     </body>
   </file>

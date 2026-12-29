@@ -751,6 +751,23 @@ export const billingConsoleRoutes: Route[] = [
               ),
             title: () => buildPageTitle($localize`:@@featureContainer-cloudAccountsPage:Cloud accounts`),
           },
+          // Own accounts at DNS providers (before `:id`, cloud account ids are UUIDs).
+          {
+            path: 'dns',
+            loadComponent: () =>
+              import('./cloud-accounts/dns-accounts-page/dns-accounts-page.component').then(
+                (m) => m.DnsAccountsPageComponent,
+              ),
+            title: () => buildPageTitle($localize`:@@featureContainer-dnsAccountsPage:DNS accounts`),
+          },
+          {
+            path: 'dns/:id',
+            loadComponent: () =>
+              import('./cloud-accounts/dns-account-detail-page/dns-account-detail-page.component').then(
+                (m) => m.DnsAccountDetailPageComponent,
+              ),
+            title: () => buildPageTitle($localize`:@@featureContainer-dnsAccountPage:DNS account`),
+          },
           {
             path: ':id',
             loadComponent: () =>
@@ -822,6 +839,16 @@ export const billingConsoleRoutes: Route[] = [
             loadComponent: () =>
               import('./dns-zones-page/dns-zones-page.component').then((m) => m.DnsZonesPageComponent),
             title: () => buildPageTitle($localize`:@@featureContainer-dnsZonesPage:DNS zones`),
+          },
+          {
+            path: 'dns-zones/:domainId',
+            canActivate: [authGuard, billingAdminGuard],
+            loadComponent: () =>
+              import('./contributors/dns-manager/dns-domain-detail-page/dns-domain-detail-page.component').then(
+                (m) => m.DnsDomainDetailPageComponent,
+              ),
+            data: { dnsDomainsAdmin: true },
+            title: () => buildPageTitle($localize`:@@featureContainer-dnsZonePage:DNS zone`),
           },
           {
             // Renamed from "Cloud-Init configs".

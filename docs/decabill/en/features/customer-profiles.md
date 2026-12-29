@@ -113,15 +113,15 @@ The account panel on the Overview tab shows the account behind the profile: logi
 
 In `users` authentication mode the panel offers the user management actions for the account. Every action asks for confirmation first:
 
-| Action               | API                                 | Effect                                                                                                                        |
-| -------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Lock / Unlock        | `POST /users/{id}/lock`, `…/unlock` | Locking ends all sessions, app sessions and personal access tokens; the trust level stays red while locked                    |
-| Sign out everywhere  | `POST /users/{id}/sessions/revoke`  | Ends all interactive sessions and app sessions; personal access tokens stay valid                                             |
-| Reset authenticator  | `DELETE /users/{id}/2fa/totp`       | Removes the authenticator app and ends the sessions                                                                           |
-| Remove security keys | `DELETE /users/{id}/2fa/webauthn`   | Removes all security keys and passkeys and ends the sessions                                                                  |
-| Confirm email        | `POST /users/{id}/confirm-email`    | Marks the email as confirmed without a code                                                                                   |
-| Change role          | `POST /users/{id}`                  | Admins only; sessions are ended so the new role applies at the next sign-in                                                   |
-| Delete account       | `DELETE /users/{id}`                | Refused with `409` (`blockers`: `invoices`, `subscriptions`) while billing records reference the account; the profile is kept |
+| Action               | API                                 | Effect                                                                                                                                                  |
+| -------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lock / Unlock        | `POST /users/{id}/lock`, `…/unlock` | Locking ends all sessions, app sessions and personal access tokens; the trust level stays red while locked                                              |
+| Sign out everywhere  | `POST /users/{id}/sessions/revoke`  | Ends all interactive sessions and app sessions; personal access tokens stay valid                                                                       |
+| Reset authenticator  | `DELETE /users/{id}/2fa/totp`       | Removes the authenticator app and ends the sessions                                                                                                     |
+| Remove security keys | `DELETE /users/{id}/2fa/webauthn`   | Removes all security keys and passkeys and ends the sessions                                                                                            |
+| Confirm email        | `POST /users/{id}/confirm-email`    | Marks the email as confirmed without a code                                                                                                             |
+| Change role          | `POST /users/{id}`                  | Admins only; sessions are ended so the new role applies at the next sign-in                                                                             |
+| Delete account       | `DELETE /users/{id}`                | Refused with `409` (`blockers`: `invoices`, `subscriptions`, `domains`) while billing records or DNS domains reference the account; the profile is kept |
 
 Changing the role of a customer account to manager or admin shows an extra warning: the account then sees the administration, and from then on only admins can manage it.
 

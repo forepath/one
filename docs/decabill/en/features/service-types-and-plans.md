@@ -262,6 +262,8 @@ The **Providers** page has two tabs:
 
 A platform zone that allows customer subdomains can be offered in plans from the DNS tab (per plan with label mode `generated`, `custom` or `custom_or_generated`). Services of such a plan get subdomains of the zone once the [DNS](./dns-manager.md) add-on is active on them; offer the add-on in the plan's addon lists as usual. Platform-wide provider credentials (cloud and DNS providers) are set under **Administration → Settings → Providers**; service types can still override the cloud provider credentials (see [Provider defaults](#provider-defaults-platform-credentials)).
 
+The card **Customer DNS accounts** (`customerDnsAccountMode`: `prohibited`, `optional`, `required`) decides whether own domains of the plan's services may or must be in the customer's own account at a DNS provider, see [DNS: Own DNS accounts](./dns-manager.md#own-dns-accounts).
+
 ## Architecture
 
 ```mermaid

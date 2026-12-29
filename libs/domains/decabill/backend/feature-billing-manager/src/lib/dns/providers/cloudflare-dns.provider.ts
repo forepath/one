@@ -5,7 +5,10 @@ import { DNS_RECORD_TYPES, type DnsZoneStatus } from '../constants/dns.constants
 
 import {
   DnsProviderError,
+  type DnsAccountCheck,
+  type DnsAccountProvider,
   type DnsProvider,
+  type DnsProviderAccounts,
   type DnsProviderCapabilities,
   type DnsProviderRecord,
   type DnsProviderRecordFilter,
@@ -18,6 +21,7 @@ const API_BASE = 'https://api.cloudflare.com/client/v4';
 /** Cloudflare zone, record and account ids are 32 lower-case hex characters. */
 const CLOUDFLARE_ID_PATTERN = /^[0-9a-f]{32}$/;
 const PAGE_SIZE = 100;
+const ZONES_PAGE_SIZE = 50;
 /** Hard cap per listing (protects memory and the provider rate limit). */
 const MAX_PAGES = 50;
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -35,6 +39,7 @@ interface CloudflareZone {
   name: string;
   status?: string;
   name_servers?: string[];
+  account?: { id?: string };
 }
 
 interface CloudflareRecord {
@@ -55,7 +60,16 @@ interface CloudflareRecord {
  */
 @Injectable()
 export class CloudflareDnsProvider implements DnsProvider {
-  private readonly logger = new Logger(CloudflareDnsProvider.name);
+  protected readonly logger = new Logger(CloudflareDnsProvider.name);
+
+  /** Customers connect their own account with an API token and the account id. */
+  readonly accounts: DnsProviderAccounts = {
+    fields: [
+      { envKey: 'CLOUDFLARE_API_TOKEN', label: 'API token', sensitive: true, type: 'string', required: true },
+      { envKey: 'CLOUDFLARE_ACCOUNT_ID', label: 'Account ID', sensitive: false, type: 'string', required: true },
+    ],
+    bind: (credentials) => new CloudflareAccountDnsProvider(credentials),
+  };
 
   getType(): string {
     return CLOUDFLARE_DNS_PROVIDER_TYPE;
@@ -105,7 +119,7 @@ export class CloudflareDnsProvider implements DnsProvider {
   }
 
   async createZone(name: string): Promise<DnsProviderZone> {
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim().toLowerCase() ?? '';
+    const accountId = this.accountId();
 
     if (!CLOUDFLARE_ID_PATTERN.test(accountId)) {
       throw new DnsProviderError('CLOUDFLARE_ACCOUNT_ID is not configured', false);
@@ -244,7 +258,7 @@ export class CloudflareDnsProvider implements DnsProvider {
     return payload;
   }
 
-  private mapZone(zone: CloudflareZone): DnsProviderZone {
+  protected mapZone(zone: CloudflareZone): DnsProviderZone {
     return {
       ref: zone.id,
       name: zone.name.toLowerCase(),
@@ -285,21 +299,26 @@ export class CloudflareDnsProvider implements DnsProvider {
     };
   }
 
-  private token(): string {
+  protected token(): string {
     return process.env.CLOUDFLARE_API_TOKEN?.trim() ?? '';
   }
 
-  private assertId(id: string, kind: 'zone' | 'record'): void {
+  /** Account new zones are created in. */
+  protected accountId(): string {
+    return process.env.CLOUDFLARE_ACCOUNT_ID?.trim().toLowerCase() ?? '';
+  }
+
+  protected assertId(id: string, kind: 'zone' | 'record'): void {
     if (!CLOUDFLARE_ID_PATTERN.test(id)) {
       throw new DnsProviderError(`Invalid Cloudflare ${kind} reference`, false, 400);
     }
   }
 
-  private async request<T>(config: AxiosRequestConfig): Promise<T> {
+  protected async request<T>(config: AxiosRequestConfig): Promise<T> {
     return (await this.requestEnvelope<T>(config)).result;
   }
 
-  private async requestEnvelope<T>(config: AxiosRequestConfig): Promise<CloudflareEnvelope<T>> {
+  protected async requestEnvelope<T>(config: AxiosRequestConfig): Promise<CloudflareEnvelope<T>> {
     const token = this.token();
 
     if (!token) {
@@ -338,5 +357,106 @@ export class CloudflareDnsProvider implements DnsProvider {
     }
 
     return new DnsProviderError(`Cloudflare: ${message}`, retryable, status);
+  }
+}
+
+/**
+ * Cloudflare with the credentials of a customer's account. The API calls are the ones of the operator's provider; only
+ * token and account differ, and zones of other accounts the token can reach are never used.
+ */
+class CloudflareAccountDnsProvider extends CloudflareDnsProvider implements DnsAccountProvider {
+  constructor(private readonly credentials: Readonly<Record<string, string>>) {
+    super();
+  }
+
+  override isConfigured(): boolean {
+    return Boolean(this.token()) && CLOUDFLARE_ID_PATTERN.test(this.accountId());
+  }
+
+  override async getZone(ref: string): Promise<DnsProviderZone | null> {
+    this.assertId(ref, 'zone');
+
+    try {
+      return this.ownZone(await this.request<CloudflareZone>({ method: 'GET', url: `/zones/${ref}` }));
+    } catch (error) {
+      if (error instanceof DnsProviderError && error.status === 404) return null;
+
+      throw error;
+    }
+  }
+
+  override async findZoneByName(name: string): Promise<DnsProviderZone | null> {
+    const zones = await this.request<CloudflareZone[]>({
+      method: 'GET',
+      url: '/zones',
+      params: { name, 'account.id': this.accountId(), per_page: 5 },
+    });
+    const match = zones.find((zone) => zone.name.toLowerCase() === name.toLowerCase());
+
+    return match ? this.ownZone(match) : null;
+  }
+
+  async listZones(): Promise<DnsProviderZone[]> {
+    const zones: DnsProviderZone[] = [];
+
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const envelope = await this.requestEnvelope<CloudflareZone[]>({
+        method: 'GET',
+        url: '/zones',
+        params: { 'account.id': this.accountId(), per_page: ZONES_PAGE_SIZE, page },
+      });
+
+      for (const zone of envelope.result ?? []) {
+        const own = this.ownZone(zone);
+
+        if (own) zones.push(own);
+      }
+
+      if (page >= (envelope.result_info?.total_pages ?? 1)) break;
+    }
+
+    return zones;
+  }
+
+  /**
+   * Tokens of a user and of an account are checked at different endpoints; afterwards the zones must be readable.
+   * Cloudflare does not tell whether a token may write: a read-only token fails at the first change.
+   */
+  async verifyCredentials(): Promise<DnsAccountCheck> {
+    if (!this.isConfigured()) return this.token() && this.accountId() ? 'rejected' : 'missing';
+
+    try {
+      if (!(await this.isTokenActive('/user/tokens/verify'))) {
+        if (!(await this.isTokenActive(`/accounts/${this.accountId()}/tokens/verify`))) return 'rejected';
+      }
+
+      await this.request({ method: 'GET', url: '/zones', params: { 'account.id': this.accountId(), per_page: 5 } });
+
+      return 'valid';
+    } catch (error) {
+      return error instanceof DnsProviderError && !error.retryable ? 'rejected' : 'unreachable';
+    }
+  }
+
+  private async isTokenActive(url: string): Promise<boolean> {
+    try {
+      return (await this.request<{ status?: string }>({ method: 'GET', url })).status === 'active';
+    } catch (error) {
+      if (error instanceof DnsProviderError && !error.retryable) return false;
+
+      throw error;
+    }
+  }
+
+  private ownZone(zone: CloudflareZone): DnsProviderZone | null {
+    return zone.account?.id === this.accountId() ? this.mapZone(zone) : null;
+  }
+
+  protected override token(): string {
+    return this.credentials['CLOUDFLARE_API_TOKEN']?.trim() ?? '';
+  }
+
+  protected override accountId(): string {
+    return this.credentials['CLOUDFLARE_ACCOUNT_ID']?.trim().toLowerCase() ?? '';
   }
 }

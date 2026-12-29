@@ -1,5 +1,6 @@
 <div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="cloud-accounts-page">
   <fpc-page-header [title]="pageTitle" />
+  <framework-cloud-accounts-nav active="cloud" />
   @if (noAccountsYet()) {
     <fpc-alert
       [flush]="true"
@@ -49,7 +50,7 @@
     <ng-template fpcTableCell="name" let-row>
       <span class="fw-medium">{{ row.name }}</span>
       @if (!row.isActive) {
-        <fpc-badge class="ms-2" size="sm" tone="neutral">{{ inactiveLabel }}</fpc-badge>
+        <fpc-badge class="ms-2" size="sm" [tone]="availabilityTone(row)">{{ availabilityLabel(row) }}</fpc-badge>
       }
     </ng-template>
     <ng-template fpcTableCell="status" let-row>

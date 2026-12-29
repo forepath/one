@@ -56,7 +56,7 @@ export const MANAGED_FEATURES = {
     addon: 'dns-manager',
     icon: 'signpost-split',
     title: $localize`:@@featureSpirde-feature-dns:DNS`,
-    text: $localize`:@@featureSpirde-feature-dns-text:Manage the records of your services and your own domains in the same place as your servers.`,
+    text: $localize`:@@featureSpirde-feature-dns-text:Manage the records of your services and your own domains in the same place as your servers, also in your own DNS account.`,
   },
   interconnect: {
     visual: 'interconnect',

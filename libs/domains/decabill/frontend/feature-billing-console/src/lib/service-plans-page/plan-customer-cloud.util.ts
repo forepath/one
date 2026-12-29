@@ -12,6 +12,7 @@ import {
 type CustomerCloudPlanFields = Pick<
   CreateServicePlanDto,
   | 'customerCloudAccountMode'
+  | 'customerDnsAccountMode'
   | 'customerCloudPricingMode'
   | 'customerCloudBasePrice'
   | 'customerCloudMarginPercent'
@@ -42,6 +43,7 @@ export function buildCustomerCloudPlanPayload(
 
   return {
     customerCloudAccountMode: mode,
+    customerDnsAccountMode: isNone ? 'prohibited' : (form.customerDnsAccountMode ?? 'prohibited'),
     customerCloudPricingMode: pricingMode,
     customerCloudBasePrice: custom ? amount(form.customerCloudBasePrice) : null,
     customerCloudMarginPercent: custom ? amount(form.customerCloudMarginPercent) : null,
@@ -57,6 +59,7 @@ export function customerCloudPlanFormFields(
 ): Pick<
   UpdateServicePlanDto,
   | 'customerCloudAccountMode'
+  | 'customerDnsAccountMode'
   | 'customerCloudPricingMode'
   | 'customerCloudBasePrice'
   | 'customerCloudMarginPercent'
@@ -64,6 +67,7 @@ export function customerCloudPlanFormFields(
 > {
   return {
     customerCloudAccountMode: plan.customerCloudAccountMode ?? 'prohibited',
+    customerDnsAccountMode: plan.customerDnsAccountMode ?? 'prohibited',
     customerCloudPricingMode: plan.customerCloudPricingMode ?? 'standard',
     customerCloudBasePrice:
       (enteredInBase
@@ -79,7 +83,16 @@ export function customerCloudPlanFormFields(
 
 /** Customer cloud mode of a plan for the list (empty while prohibited). */
 export function planCustomerCloudModeLabel(plan: Pick<ServicePlanResponse, 'customerCloudAccountMode'>): string {
-  switch (plan.customerCloudAccountMode) {
+  return accountModeLabel(plan.customerCloudAccountMode);
+}
+
+/** Own DNS account mode of a plan for the list (empty while prohibited). */
+export function planCustomerDnsModeLabel(plan: Pick<ServicePlanResponse, 'customerDnsAccountMode'>): string {
+  return accountModeLabel(plan.customerDnsAccountMode);
+}
+
+function accountModeLabel(mode: ServicePlanResponse['customerCloudAccountMode']): string {
+  switch (mode) {
     case 'optional':
       return $localize`:@@featureServicePlans-customerCloudModeOptional:Optional`;
     case 'required':

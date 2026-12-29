@@ -95,6 +95,8 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   prices?: CatalogPriceDto[];
   /** Whether customers may / must run the service in their own cloud account (`prohibited` | `optional` | `required`). */
   customerCloudAccountMode?: string;
+  /** Whether own domains of the services may / must be in the customer's own DNS account (same modes). */
+  customerDnsAccountMode?: string;
   /** Price set of customer cloud subscriptions: `standard` or `custom`. */
   customerCloudPricingMode?: string;
   /** Internal: custom customer cloud amounts (EUR) and the entered amounts of a non-EUR base currency. */

@@ -262,6 +262,8 @@ Die Seite **Anbieter** hat zwei Tabs:
 
 Eine Plattformzone, die Kunden-Subdomains erlaubt, kann im Tab DNS in Tarifen angeboten werden (pro Tarif mit dem Label-Modus `generated`, `custom` oder `custom_or_generated`). Services eines solchen Tarifs erhalten Subdomains der Zone, sobald das Add-on [DNS](./dns-manager.md) für sie aktiv ist; bieten Sie das Add-on wie gewohnt in den Add-on-Listen des Tarifs an. Plattformweite Zugangsdaten der Provider (Cloud- und DNS-Provider) hinterlegen Sie unter **Administration → Einstellungen → Anbieter**; Servicetypen können die Zugangsdaten der Cloud-Provider weiterhin überschreiben (siehe [Anbieter-Standardwerte](#anbieter-standardwerte-plattform-zugangsdaten)).
 
+Die Karte **DNS-Konten von Kunden** (`customerDnsAccountMode`: `prohibited`, `optional`, `required`) legt fest, ob eigene Domains der Services im eigenen Konto des Kunden bei einem DNS-Provider liegen dürfen oder müssen, siehe [DNS: Eigene DNS-Konten](./dns-manager.md#eigene-dns-konten).
+
 ## Architektur
 
 ```mermaid

@@ -183,6 +183,7 @@ import {
   buildCustomerCloudPlanPayload,
   customerCloudPlanFormFields,
   planCustomerCloudModeLabel,
+  planCustomerDnsModeLabel,
 } from './plan-customer-cloud.util';
 import { PlanDnsZoneOffers } from './plan-dns-zone-offers';
 import {
@@ -450,6 +451,12 @@ export class ServicePlansPageComponent implements OnInit {
       id: 'customerCloud',
       label: $localize`:@@featureServicePlans-colCustomerCloud:Customer cloud`,
       value: (plan) => planCustomerCloudModeLabel(plan),
+      priority: 3,
+    },
+    {
+      id: 'customerDns',
+      label: $localize`:@@featureServicePlans-colCustomerDns:Customer DNS`,
+      value: (plan) => planCustomerDnsModeLabel(plan),
       priority: 3,
     },
     {
@@ -1741,6 +1748,15 @@ export class ServicePlansPageComponent implements OnInit {
     this.planFormFor(mode).customerCloudAccountMode = value as CustomerCloudAccountMode;
   }
 
+  /** Whether own domains of the plan's services may / must be in the customer's own DNS account. */
+  customerDnsModeOf(mode: 'create' | 'edit'): CustomerCloudAccountMode {
+    return this.planFormFor(mode).customerDnsAccountMode ?? 'prohibited';
+  }
+
+  setCustomerDnsMode(mode: 'create' | 'edit', value: string): void {
+    this.planFormFor(mode).customerDnsAccountMode = value as CustomerCloudAccountMode;
+  }
+
   /** Customer cloud subscriptions have their own prices (plan allows accounts, custom pricing). */
   customerCloudCustomPricing(mode: 'create' | 'edit'): boolean {
     const form = this.planFormFor(mode);
@@ -1778,6 +1794,7 @@ export class ServicePlansPageComponent implements OnInit {
   ): Pick<
     CreateServicePlanDto,
     | 'customerCloudAccountMode'
+    | 'customerDnsAccountMode'
     | 'customerCloudPricingMode'
     | 'customerCloudBasePrice'
     | 'customerCloudMarginPercent'
@@ -2261,6 +2278,7 @@ export class ServicePlansPageComponent implements OnInit {
       this.createForm.allowCustomerProviderSelection = false;
       this.createForm.allowCustomerOsImageSelection = false;
       this.createForm.customerCloudAccountMode = 'prohibited';
+      this.createForm.customerDnsAccountMode = 'prohibited';
       this.createForm.autoRecalculatePriceDaily = false;
       this.createAllowedServerTypes = [];
       this.createAllowedOsImages = [];

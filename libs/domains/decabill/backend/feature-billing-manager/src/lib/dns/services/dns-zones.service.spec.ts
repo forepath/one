@@ -24,6 +24,8 @@ describe('DnsZonesService', () => {
   let users: Record<string, jest.Mock>;
   let provider: Record<string, jest.Mock>;
   let notifications: { publishDnsZone: jest.Mock };
+  let accountProvider: Record<string, jest.Mock>;
+  let accounts: { bind: jest.Mock; providerForZone: jest.Mock };
   let service: DnsZonesService;
 
   beforeEach(() => {
@@ -32,6 +34,8 @@ describe('DnsZonesService', () => {
       findByIdOrThrow: jest.fn(),
       create: jest.fn(async (data) => ({ id: 'zone-1', ...data })),
       save: jest.fn(async (zone) => zone),
+      saveProviderState: jest.fn().mockResolvedValue(true),
+      markActivated: jest.fn().mockResolvedValue(true),
       clearServiceHostnameFlag: jest.fn(),
       delete: jest.fn(),
     };
@@ -58,6 +62,17 @@ describe('DnsZonesService', () => {
       createZone: jest.fn(),
       deleteZone: jest.fn(),
     };
+    accountProvider = {
+      ...provider,
+      getZone: jest.fn(),
+      findZoneByName: jest.fn(),
+      createZone: jest.fn(),
+      deleteZone: jest.fn(),
+    };
+    accounts = {
+      bind: jest.fn().mockReturnValue(accountProvider),
+      providerForZone: jest.fn().mockResolvedValue(accountProvider),
+    };
     service = new DnsZonesService(
       zones as never,
       grants as never,
@@ -71,7 +86,120 @@ describe('DnsZonesService', () => {
         list: () => [provider],
       } as never,
       notifications as never,
+      accounts as never,
     );
+  });
+
+  describe('zones in a customer account', () => {
+    const account = { id: 'acc-1', providerType: 'cloudflare', userId: 'user-1' } as never;
+    const stored = () => ({
+      id: 'z',
+      name: 'example.org',
+      kind: 'customer',
+      providerType: 'cloudflare',
+      providerZoneRef: REF,
+      status: 'active',
+      nameservers: [],
+      ownerUserId: 'user-1',
+      customerDnsAccountId: 'acc-1',
+      activatedAt: new Date(),
+    });
+
+    it('connects an existing zone and never marks zones there as deletable', async () => {
+      mockOf(accountProvider, 'findZoneByName').mockResolvedValue({
+        ref: REF,
+        name: 'example.org',
+        status: 'active',
+        nameservers: [],
+      });
+
+      await service.create({
+        name: 'example.org',
+        kind: 'customer',
+        createAtProvider: true,
+        ownerUserId: 'user-1',
+        customerDnsAccount: account,
+      });
+
+      expect(accountProvider['createZone']).not.toHaveBeenCalled();
+      expect(zones['create']).toHaveBeenCalledWith(
+        expect.objectContaining({ customerDnsAccountId: 'acc-1', createdAtProvider: false, status: 'active' }),
+      );
+
+      mockOf(accountProvider, 'findZoneByName').mockResolvedValue(null);
+      mockOf(accountProvider, 'createZone').mockResolvedValue({
+        ref: REF,
+        name: 'new.org',
+        status: 'pending',
+        nameservers: [],
+      });
+      await service.create({
+        name: 'new.org',
+        kind: 'customer',
+        createAtProvider: true,
+        ownerUserId: 'user-1',
+        customerDnsAccount: account,
+      });
+
+      expect(zones['create']).toHaveBeenLastCalledWith(expect.objectContaining({ createdAtProvider: false }));
+      // The operator's provider is never asked.
+      expect(provider['findZoneByName']).not.toHaveBeenCalled();
+      expect(provider['createZone']).not.toHaveBeenCalled();
+    });
+
+    it('uses only the account credentials, without falling back when they are not available', async () => {
+      await expect(service.providerForZone(stored() as never)).resolves.toBe(accountProvider);
+      accounts.providerForZone.mockRejectedValue(new BadRequestException('unavailable'));
+      await expect(service.refreshFromProvider(stored() as never)).rejects.toBeInstanceOf(BadRequestException);
+      expect(provider['getZone']).not.toHaveBeenCalled();
+    });
+
+    it('writes only what the provider reported, never a removed or older version of the domain', async () => {
+      const remote = { ref: REF, name: 'example.org', status: 'pending', nameservers: ['ns1.test'] };
+
+      mockOf(accountProvider, 'getZone').mockResolvedValue(remote);
+      mockOf(zones, 'findByIdOrThrow').mockResolvedValue({ ...stored(), ownerUserId: 'user-2', status: 'pending' });
+
+      await expect(service.refreshFromProvider(stored() as never)).resolves.toMatchObject({ ownerUserId: 'user-2' });
+      expect(zones['saveProviderState']).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'z', providerZoneRef: REF }),
+        { status: 'pending', nameservers: ['ns1.test'] },
+        expect.any(Date),
+      );
+
+      mockOf(zones, 'saveProviderState').mockResolvedValue(false);
+      notifications.publishDnsZone.mockClear();
+      await expect(service.refreshFromProvider(stored() as never)).rejects.toBeInstanceOf(NotFoundException);
+      expect(zones['save']).not.toHaveBeenCalled();
+      expect(notifications.publishDnsZone).not.toHaveBeenCalled();
+    });
+
+    it('never adopts an existing zone when it has to be new', async () => {
+      mockOf(provider, 'findZoneByName').mockResolvedValue({
+        ref: REF,
+        name: 'example.org',
+        status: 'active',
+        nameservers: [],
+      });
+
+      await expect(
+        service.create({ name: 'example.org', kind: 'customer', createAtProvider: true, requireNew: true }),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(zones['create']).not.toHaveBeenCalled();
+    });
+
+    it('is never deleted there, given another reference or moved to another customer', async () => {
+      await expect(service.deleteAtProvider(stored() as never)).rejects.toBeInstanceOf(BadRequestException);
+      mockOf(zones, 'findByIdOrThrow').mockImplementation(async () => stored());
+      await expect(service.update('z', { providerZoneRef: 'f'.repeat(32) })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      mockOf(users, 'findByIdForTenant').mockResolvedValue({ id: 'user-2' });
+      await expect(service.update('z', { ownerUserId: 'user-2' })).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.update('z', { ownerUserId: null })).rejects.toBeInstanceOf(BadRequestException);
+      expect(accountProvider['deleteZone']).not.toHaveBeenCalled();
+      expect(provider['deleteZone']).not.toHaveBeenCalled();
+    });
   });
 
   it('adopts an existing provider zone by reference after checking its name', async () => {

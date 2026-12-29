@@ -26,11 +26,17 @@ import { type Observable, type Subscription } from 'rxjs';
 import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../../shared/data-list';
 import { type DbPageQuery, dbServerPaging } from '../../shared/server-paging';
 import { CloudAccountModalComponent } from '../cloud-account-modal/cloud-account-modal.component';
-import { cloudAccountsErrorMessage, cloudAccountStatusLabel, cloudAccountStatusTone } from '../cloud-accounts.util';
+import { CloudAccountsNavComponent } from '../cloud-accounts-nav/cloud-accounts-nav.component';
+import {
+  cloudAccountsErrorMessage,
+  cloudAccountStatusLabel,
+  cloudAccountStatusTone,
+  customerAccountAvailabilityLabel,
+  customerAccountAvailabilityMenu,
+  customerAccountAvailabilityTone,
+} from '../cloud-accounts.util';
 
 export const CLOUD_ACCOUNT_VERIFY_LABEL = $localize`:@@featureCloudAccounts-verify:Verify`;
-export const CLOUD_ACCOUNT_ACTIVATE_LABEL = $localize`:@@featureCloudAccounts-activate:Activate`;
-export const CLOUD_ACCOUNT_DEACTIVATE_LABEL = $localize`:@@featureCloudAccounts-deactivate:Deactivate`;
 
 /** Row actions of a cloud account (customer list and admin profile tab share them; admins cannot edit or delete). */
 export function cloudAccountRowMenu(account: CustomerCloudAccount, options: { manage: boolean }): FpcMenuItem[] {
@@ -45,13 +51,11 @@ export function cloudAccountRowMenu(account: CustomerCloudAccount, options: { ma
 
   menu.push(
     { id: 'verify', label: CLOUD_ACCOUNT_VERIFY_LABEL, icon: 'shield-check' },
-    account.isActive
-      ? { id: 'deactivate', label: CLOUD_ACCOUNT_DEACTIVATE_LABEL, icon: 'pause-circle' }
-      : { id: 'activate', label: CLOUD_ACCOUNT_ACTIVATE_LABEL, icon: 'play-circle' },
+    ...customerAccountAvailabilityMenu(account, options),
     dbCopyIdItem(),
   );
 
-  if (options.manage) {
+  if (options.manage && !account.lockedAt) {
     menu.push({ id: 'delete', label: DB_DL_DELETE, icon: 'trash', danger: true, dividerBefore: true });
   }
 
@@ -98,6 +102,7 @@ export function cloudAccountColumns(): FpcTableColumn<CustomerCloudAccount>[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CloudAccountModalComponent,
+    CloudAccountsNavComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
@@ -121,7 +126,8 @@ export class CloudAccountsPageComponent implements OnInit {
   readonly createLabel = $localize`:@@featureCloudAccounts-createTitle:Add cloud account`;
   readonly deleteTitle = $localize`:@@featureCloudAccounts-deleteTitle:Delete cloud account`;
   readonly deleteLabel = DB_DL_DELETE;
-  readonly inactiveLabel = $localize`:@@featureCloudAccounts-inactive:Inactive`;
+  readonly availabilityLabel = customerAccountAvailabilityLabel;
+  readonly availabilityTone = customerAccountAvailabilityTone;
 
   readonly columns = cloudAccountColumns();
   readonly rowMenu = (row: CustomerCloudAccount): FpcMenuItem[] => cloudAccountRowMenu(row, { manage: true });

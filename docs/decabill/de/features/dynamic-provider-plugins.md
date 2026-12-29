@@ -228,6 +228,7 @@ DNS-Provider implementieren das Interface `DnsProvider` (exportiert aus `@forepa
 - Zonen: `getZone(ref)`, optional `findZoneByName(name)`, `createZone(name)` und `deleteZone(ref)`; Zonen liefern `ref`, `name`, `status` (`pending` | `active` | `error`) und `nameservers`
 - Einträge: `listRecords(ref, filter?)`, `getRecord(ref, id)`, `createRecord(ref, input)`, `updateRecord(ref, id, input)`, `deleteRecord(ref, id)`; Namen sind absolut, in Kleinbuchstaben und ohne abschließenden Punkt, TTL `1` bedeutet automatisch
 - Werfen Sie `DnsProviderError` mit `retryable` (und dem HTTP-`status` des Providers, falls bekannt); Meldungen dürfen keine Zugangsdaten enthalten
+- Optional `accounts` (`DnsProviderAccounts`): Kunden dürfen eigene Konten verbinden ([eigene DNS-Konten](./dns-manager.md#eigene-dns-konten)). `fields` nennt die Zugangsdatenfelder; `bind(credentials)` liefert den an ein Konto gebundenen Provider mit `verifyCredentials()` (wirft nie), `listZones()`, `findZoneByName()` und `createZone()`. Er muss genau diese Zugangsdaten verwenden, nie die des Betreibers, und Zonen außerhalb des Kontos als nicht gefunden behandeln
 
 Decabill prüft Namen und beschränkt sie auf die Zone oder Subdomain, bevor der Provider aufgerufen wird; ein Provider darf trotzdem nie außerhalb der übergebenen Zonenreferenz handeln. Eingebaut: `cloudflare` über `CloudflareDnsProvider`. Siehe [DNS](./dns-manager.md).
 

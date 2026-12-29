@@ -165,6 +165,11 @@ export class CreateServicePlanDto extends DocumentTermsInputDto {
   @IsIn(CUSTOMER_CLOUD_ACCOUNT_MODES, { message: 'customerCloudAccountMode must be prohibited, optional or required' })
   customerCloudAccountMode?: CustomerCloudAccountMode;
 
+  /** Whether own domains of the plan's services may / must be in the customer's own DNS account. Default `prohibited`. */
+  @IsOptional()
+  @IsIn(CUSTOMER_CLOUD_ACCOUNT_MODES, { message: 'customerDnsAccountMode must be prohibited, optional or required' })
+  customerDnsAccountMode?: CustomerCloudAccountMode;
+
   /** Price set of customer cloud subscriptions: `standard` (same prices, default) or `custom`. */
   @IsOptional()
   @IsIn(CUSTOMER_CLOUD_PRICING_MODES, { message: 'customerCloudPricingMode must be standard or custom' })

@@ -4,7 +4,7 @@
 
 First-party Decabill add-on module that installs **ready-made applications** on a customer's servers: open source software such as PostgreSQL, Valkey or Uptime Kuma, and Decabill and Agenstra themselves. Each application is a Docker Compose project with a manifest that tells Decabill which settings to ask for, which secrets to generate, which ports and hostnames to publish and which other applications it can use. The templates come from **signed Git repositories**; Decabill verifies them before anything is offered.
 
-Customers open the **Application Store** and **Applications** areas from the dashboard's **Add-ons** tab; each service shows an **Applications** tab on the [service details](./service-details.md) page. Admins find the store, all installations and the **Template repositories** in the **Extensions** area of the sidebar.
+Customers open the **Application Store** and **Applications** areas from the dashboard's **Modules** tab; each service shows an **Applications** tab on the [service details](./service-details.md) page. Admins find the store, all installations and the **Template repositories** in the **Extensions** area of the sidebar.
 
 The Application Store is a **self-contained first-party contributor**:
 

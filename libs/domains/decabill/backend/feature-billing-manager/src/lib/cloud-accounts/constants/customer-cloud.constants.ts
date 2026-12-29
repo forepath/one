@@ -64,6 +64,9 @@ export const CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY = 'customerCloudAccountId';
  */
 export const STRICT_PROVIDER_CREDENTIALS_KEY = '__decabillCustomerCloudCredentials';
 
+/** Error code when a customer activates or deletes a cloud or DNS account that staff locked. */
+export const CUSTOMER_ACCOUNT_LOCKED_CODE = 'customer_account_locked';
+
 /** Upper bound of cloud accounts per customer (abuse protection). */
 export const CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER = 50;
 

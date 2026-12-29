@@ -1,29 +1,39 @@
 import type { BillingAddonModule } from '../../services/addon-module-registry.service';
+import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
 
 import {
   DEFAULT_DNS_GRANT_ACCESS,
   DEFAULT_DNS_RECORD_QUOTA,
   DEFAULT_DNS_SUBDOMAIN_LIMIT,
+  DNS_MANAGER_CHECK_INTERVAL_MS,
+  DNS_MANAGER_CHECK_JOB,
   DNS_MANAGER_CONFIG_ALLOW_CUSTOMER_ZONES,
   DNS_MANAGER_CONFIG_DEFAULT_ACCESS,
   DNS_MANAGER_CONFIG_RECORD_QUOTA,
   DNS_MANAGER_CONFIG_SUBDOMAIN_LIMIT,
   DNS_MANAGER_MODULE_KEY,
+  DNS_MANAGER_NAVIGATION_ENTRY_ID,
+  DNS_MANAGER_NAVIGATION_ICON,
   DNS_MANAGER_TAB_ID,
 } from './constants/dns-manager.constants';
+import { DNS_MANAGER_SETTINGS } from './constants/dns-manager.settings';
+import type { DnsDomainChecksService } from './services/dns-domain-checks.service';
+import type { DnsDomainsService } from './services/dns-domains.service';
 import type { DnsManagerService } from './services/dns-manager.service';
 
 export interface DnsManagerModuleDeps {
   dnsManager: DnsManagerService;
+  domains?: DnsDomainsService;
+  checks?: DnsDomainChecksService;
 }
 
 /**
  * First-party DNS Manager add-on module: a "DNS Manager" service tab for zone grants and records. Activation creates the
  * generated subdomains of the plan's offered zones; deactivation releases subdomains (records purged) and detaches
- * customer zones. Limits come from the catalog add-on defaults (never from order-time values).
+ * customer zones, which stay available on the "Domains" page. Limits come from the catalog add-on defaults (never from order-time values).
  */
 export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAddonModule[] {
-  const { dnsManager } = deps;
+  const { dnsManager, domains, checks } = deps;
 
   return [
     {
@@ -61,7 +71,38 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
           defaultValue: 'false',
         },
       ],
+      settings: DNS_MANAGER_SETTINGS,
       serviceTabs: [{ id: DNS_MANAGER_TAB_ID, label: 'DNS', order: 110 }],
+      navigationEntries: domains
+        ? [
+            {
+              id: DNS_MANAGER_NAVIGATION_ENTRY_ID,
+              area: 'customer',
+              label: 'Domains',
+              icon: DNS_MANAGER_NAVIGATION_ICON,
+              order: 98,
+              isVisible: (ctx) => domains.isVisible(ctx.userId),
+            },
+            {
+              id: DNS_MANAGER_NAVIGATION_ENTRY_ID,
+              area: 'admin',
+              label: 'DNS zones',
+              icon: DNS_MANAGER_NAVIGATION_ICON,
+              order: 98,
+              // Zones can exist before a service uses the add-on.
+              isVisible: async (ctx) => ctx.isAdmin && (await domains.hasZones()),
+            },
+          ]
+        : [],
+      jobs: checks
+        ? [
+            {
+              key: DNS_MANAGER_CHECK_JOB,
+              intervalMs: clampContributorJobIntervalMs(DNS_MANAGER_CHECK_INTERVAL_MS),
+              run: () => checks.runTenant(),
+            },
+          ]
+        : [],
       async provision(ctx): Promise<void> {
         await dnsManager.provisionForSubscription(ctx.subscriptionId);
       },

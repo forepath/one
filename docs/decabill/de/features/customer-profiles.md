@@ -113,15 +113,15 @@ Der Konto-Bereich im Tab Übersicht zeigt das Konto hinter dem Profil: Anmelde-E
 
 Im Authentifizierungsmodus `users` bietet der Bereich die Aktionen der Benutzerverwaltung für das Konto an. Jede Aktion muss zuerst bestätigt werden:
 
-| Aktion                         | API                                 | Wirkung                                                                                                                                     |
-| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sperren / Entsperren           | `POST /users/{id}/lock`, `…/unlock` | Sperren beendet alle Sitzungen, App-Sitzungen und persönlichen Zugriffstoken; die Vertrauensstufe bleibt Rot, solange gesperrt              |
-| Überall abmelden               | `POST /users/{id}/sessions/revoke`  | Beendet alle interaktiven Sitzungen und App-Sitzungen; persönliche Zugriffstoken bleiben gültig                                             |
-| Authenticator zurücksetzen     | `DELETE /users/{id}/2fa/totp`       | Entfernt die Authenticator-App und beendet die Sitzungen                                                                                    |
-| Sicherheitsschlüssel entfernen | `DELETE /users/{id}/2fa/webauthn`   | Entfernt alle Sicherheitsschlüssel und Passkeys und beendet die Sitzungen                                                                   |
-| E-Mail bestätigen              | `POST /users/{id}/confirm-email`    | Markiert die E-Mail-Adresse ohne Code als bestätigt                                                                                         |
-| Rolle ändern                   | `POST /users/{id}`                  | Nur Administratoren; die Sitzungen werden beendet, damit die neue Rolle bei der nächsten Anmeldung gilt                                     |
-| Konto löschen                  | `DELETE /users/{id}`                | Abgelehnt mit `409` (`blockers`: `invoices`, `subscriptions`), solange Abrechnungsdaten auf das Konto verweisen; das Profil bleibt erhalten |
+| Aktion                         | API                                 | Wirkung                                                                                                                                                                 |
+| ------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sperren / Entsperren           | `POST /users/{id}/lock`, `…/unlock` | Sperren beendet alle Sitzungen, App-Sitzungen und persönlichen Zugriffstoken; die Vertrauensstufe bleibt Rot, solange gesperrt                                          |
+| Überall abmelden               | `POST /users/{id}/sessions/revoke`  | Beendet alle interaktiven Sitzungen und App-Sitzungen; persönliche Zugriffstoken bleiben gültig                                                                         |
+| Authenticator zurücksetzen     | `DELETE /users/{id}/2fa/totp`       | Entfernt die Authenticator-App und beendet die Sitzungen                                                                                                                |
+| Sicherheitsschlüssel entfernen | `DELETE /users/{id}/2fa/webauthn`   | Entfernt alle Sicherheitsschlüssel und Passkeys und beendet die Sitzungen                                                                                               |
+| E-Mail bestätigen              | `POST /users/{id}/confirm-email`    | Markiert die E-Mail-Adresse ohne Code als bestätigt                                                                                                                     |
+| Rolle ändern                   | `POST /users/{id}`                  | Nur Administratoren; die Sitzungen werden beendet, damit die neue Rolle bei der nächsten Anmeldung gilt                                                                 |
+| Konto löschen                  | `DELETE /users/{id}`                | Abgelehnt mit `409` (`blockers`: `invoices`, `subscriptions`, `domains`), solange Abrechnungsdaten oder DNS-Domains auf das Konto verweisen; das Profil bleibt erhalten |
 
 Wird die Rolle eines Kundenkontos auf Manager oder Admin geändert, erscheint ein zusätzlicher Hinweis: Das Konto sieht dann die Administration, und nur noch Administratoren können es verwalten.
 

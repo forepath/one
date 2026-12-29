@@ -228,6 +228,7 @@ DNS providers implement the `DnsProvider` interface (exported from `@forepath/de
 - Zones: `getZone(ref)`, optional `findZoneByName(name)`, `createZone(name)` and `deleteZone(ref)`; zones report `ref`, `name`, `status` (`pending` | `active` | `error`) and `nameservers`
 - Records: `listRecords(ref, filter?)`, `getRecord(ref, id)`, `createRecord(ref, input)`, `updateRecord(ref, id, input)`, `deleteRecord(ref, id)`; names are absolute, lower case and without trailing dot, TTL `1` means automatic
 - Throw `DnsProviderError` with `retryable` (and the provider's HTTP `status` when known); messages must not contain credentials
+- Optional `accounts` (`DnsProviderAccounts`): customers may connect their own accounts ([own DNS accounts](./dns-manager.md#own-dns-accounts)). `fields` lists the credential fields; `bind(credentials)` returns the provider bound to one account with `verifyCredentials()` (never throws), `listZones()`, `findZoneByName()` and `createZone()`. It must use exactly these credentials, never the operator's, and treat zones outside the account as not found
 
 Decabill validates and confines names to the zone or subdomain before calling the provider, but a provider must still never act outside the given zone reference. Built-in: `cloudflare` via `CloudflareDnsProvider`. See [DNS](./dns-manager.md).
 

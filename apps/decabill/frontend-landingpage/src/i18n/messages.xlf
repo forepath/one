@@ -807,7 +807,7 @@
         <source>Hosting products provision on the clouds your team already operates</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-howPointDns" datatype="html">
-        <source>Customers manage DNS for their services, on their own domains or subdomains of yours</source>
+        <source>Customers manage DNS for their services, on their own domains, in their own DNS accounts or on subdomains of yours</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-howPoint4" datatype="html">
         <source>Invoices and offers reach customers by email or as printed letters through Pingen</source>

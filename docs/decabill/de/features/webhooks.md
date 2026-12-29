@@ -199,6 +199,8 @@ Die Payloads der Events `offer.*`, `invoice.*`, `subscription.*`, `project.*` un
 
 - `customer_cloud_account.created`, `customer_cloud_account.updated`, `customer_cloud_account.deleted`: eigene Cloud-Anbieter-Konten eines Kunden (`customerCloudAccountId`, `userId`, `name`, `providerId`, `status`, `isActive`, `verificationErrorCode`; nie Zugangsdaten)
 - `customer_cloud_account.verified`, `customer_cloud_account.verification_failed`: Ergebnis einer Prüfung der Zugangsdaten (gleiche Felder)
+- `customer_dns_account.created`, `customer_dns_account.updated`, `customer_dns_account.deleted`, `customer_dns_account.verified`, `customer_dns_account.verification_failed`: [eigene DNS-Konten](./dns-manager.md#eigene-dns-konten) eines Kunden (`customerDnsAccountId`, `userId`, `name`, `providerType`, `status`, `isActive`, `verificationErrorCode`; nie Zugangsdaten)
+- `customer_cloud_account.locked`, `customer_cloud_account.unlocked`, `customer_dns_account.locked`, `customer_dns_account.unlocked`: Mitarbeiter haben das Konto gesperrt oder entsperrt (gleiche Felder wie die übrigen Ereignisse des Kontos)
 - `subscription.service.left_in_customer_cloud`: Der Rückbau konnte den Server im Cloud-Konto des Kunden nicht löschen (`subscriptionId`, `subscriptionNumber`, `itemId`, `customerCloudAccountId`, `providerReference`)
 
 ### Dokumente und E-Signaturen
@@ -252,6 +254,7 @@ Beide sind auf den Mandanten des Briefs / Jobs beschränkt; `client_id` ist bei 
 ### DNS
 
 - `dns_zone.created`, `dns_zone.updated` (auch bei geänderten Angeboten in Tarifen), `dns_zone.deleted`, `dns_zone.verified` (Status und Nameserver aktualisiert): Zonenverwaltung (siehe [DNS](./dns-manager.md)). Payload: `id`, `name`, `kind`, `providerType`, `status`, `isServiceHostnameZone`.
+- `dns_zone.activated` (delegiert, Einträge aktiv), `dns_zone.expiring` (ungenutzte Domain wird bald entfernt, `removalAt`), `dns_zone.expired` (entfernt), `dns_zone.records_left` (`records`: Einträge eines beendeten Service, die im eigenen DNS-Konto des Kunden nicht gelöscht werden konnten): Zustand von Kundendomains. Gleiche Payload.
 - `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: Zone oder Subdomain einem Service freigegeben, Zugriff geändert oder freigegeben. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (nur Subdomains), `access`, `origin`.
 - `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: Änderungen an Einträgen über das Add-on DNS. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Der Inhalt von Einträgen ist nie enthalten.
 

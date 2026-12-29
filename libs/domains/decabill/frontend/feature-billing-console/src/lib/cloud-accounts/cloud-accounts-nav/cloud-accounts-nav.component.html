@@ -1,0 +1,11 @@
+<fpc-tab-group
+  class="flex-shrink-0"
+  [activeId]="active()"
+  (activeIdChange)="navigate($event)"
+  i18n-ariaLabel="@@featureCloudAccounts-navAria"
+  ariaLabel="Kinds of accounts"
+  data-testid="cloud-accounts-nav"
+>
+  <fpc-tab id="cloud" i18n-label="@@featureCloudAccounts-navCloud" label="Cloud" />
+  <fpc-tab id="dns" i18n-label="@@featureCloudAccounts-navDns" label="DNS" />
+</fpc-tab-group>

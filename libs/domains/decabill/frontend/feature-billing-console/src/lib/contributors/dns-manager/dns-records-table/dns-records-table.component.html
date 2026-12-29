@@ -1,0 +1,162 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="recordsLabel"
+  [columns]="columns"
+  [rows]="records()"
+  paging="client"
+  persistKey="decabill-dns-records"
+  [(query)]="searchQuery"
+  [loading]="loading()"
+  refreshable
+  (refresh)="load()"
+  [error]="error()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRecordAction($event.row, $event.item.id)"
+  emptyIcon="list-ul"
+  data-testid="dns-records"
+>
+  @if (writable()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="mutating()"
+      [title]="addRecordLabel"
+      [ariaLabel]="addRecordLabel"
+      (clicked)="openAddRecord()"
+      data-testid="dns-record-add"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  <ng-template fpcTableCell="name" let-row>
+    <span class="font-monospace">{{ row.relativeName }}</span>
+    @if (row.protected) {
+      <i
+        class="bi bi-lock ms-1 text-body-secondary"
+        i18n-title="@@featureDnsManager-protected"
+        title="Managed by the platform"
+      ></i>
+    } @else if (row.owner; as owner) {
+      <fpc-badge size="sm" tone="info" class="ms-2" [title]="ownedTitle(owner)" data-testid="dns-manager-record-owner"
+        ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ owner.label }}</fpc-badge
+      >
+    }
+  </ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="list-ul" i18n-message="@@featureDnsManager-noRecords" message="No records yet." />
+  </span>
+</fpc-data-table>
+
+<fpc-modal
+  [(open)]="recordOpen"
+  size="lg"
+  [title]="editingRecord() ? editRecordLabel : addRecordLabel"
+  data-testid="dns-record-modal"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" />
+  }
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Record"
+    i18n-title="@@featureDnsManager-recordCardTitle"
+    data-testid="dns-record-record-card"
+  >
+    <fpc-form-field forId="dnsRecordType" i18n-label="@@featureDnsManager-type" label="Type" required>
+      <fpc-form-control
+        controlType="select"
+        controlId="dnsRecordType"
+        [(ngModel)]="recordForm.type"
+        name="dnsRecordType"
+      >
+        @for (type of recordTypes(); track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field forId="dnsRecordName" i18n-label="@@featureDnsManager-name" label="Name (@ for the zone itself)">
+      <fpc-form-control
+        controlId="dnsRecordName"
+        [(ngModel)]="recordForm.name"
+        name="dnsRecordName"
+        placeholder="@"
+        data-testid="dns-record-name"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="dnsRecordContent" i18n-label="@@featureDnsManager-content" label="Content" required>
+      <fpc-form-control
+        controlId="dnsRecordContent"
+        [(ngModel)]="recordForm.content"
+        name="dnsRecordContent"
+        data-testid="dns-record-content"
+      />
+    </fpc-form-field>
+    @if (needsPriority()) {
+      <fpc-form-field forId="dnsRecordPriority" i18n-label="@@featureDnsManager-priority" label="Priority" required>
+        <fpc-form-control
+          controlId="dnsRecordPriority"
+          inputType="number"
+          min="0"
+          max="65535"
+          [(ngModel)]="recordForm.priority"
+          name="dnsRecordPriority"
+        />
+      </fpc-form-field>
+    }
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@featureDnsManager-recordOptionsCardTitle"
+    data-testid="dns-record-options-card"
+  >
+    <fpc-form-field forId="dnsRecordTtl" i18n-label="@@featureDnsManager-ttl" label="TTL (seconds)">
+      <fpc-form-control controlType="select" controlId="dnsRecordTtl" [(ngModel)]="recordForm.ttl" name="dnsRecordTtl">
+        @for (ttl of ttlOptions; track ttl) {
+          <option [value]="ttl">{{ ttl === 1 ? autoTtlLabel : ttl }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    @if (canProxy()) {
+      <fpc-form-check
+        checkId="dnsRecordProxied"
+        name="dnsRecordProxied"
+        [(ngModel)]="recordForm.proxied"
+        i18n-label="@@featureDnsManager-proxied"
+        label="Proxied by the DNS provider"
+      />
+    }
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !recordValid()"
+      [loading]="mutating()"
+      (clicked)="submitRecord()"
+      data-testid="dns-record-save"
+    >
+      <span i18n="@@featureDnsManager-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal [(open)]="deleteRecordOpen" [title]="deleteRecordTitle" data-testid="dns-record-delete-modal">
+  @if (deletingRecord(); as record) {
+    <p i18n="@@featureDnsManager-deleteRecordMessage">Delete the {{ record.type }} record {{ record.name }}?</p>
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="danger"
+      [disabled]="mutating()"
+      [loading]="mutating()"
+      (clicked)="confirmDeleteRecord()"
+      data-testid="dns-record-delete-confirm"
+    >
+      <span i18n="@@featureDnsManager-delete">Delete</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type { DnsGrantScope } from '../constants/dns.constants';
@@ -41,6 +41,66 @@ export class DnsZoneGrantsRepository {
 
   async findByZoneId(zoneId: string): Promise<DnsZoneGrantEntity[]> {
     return await this.repository.find({ where: { zoneId, tenantId: getRequiredTenantId() } });
+  }
+
+  /** Grants of a zone with their service (subscription), oldest first. */
+  async findByZoneIdWithSubscription(zoneId: string): Promise<DnsZoneGrantEntity[]> {
+    return await this.repository.find({
+      where: { zoneId, tenantId: getRequiredTenantId() },
+      relations: { subscription: true, zone: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  async findByIdAndZoneId(id: string, zoneId: string): Promise<DnsZoneGrantEntity | null> {
+    return await this.repository.findOne({
+      where: { id, zoneId, tenantId: getRequiredTenantId() },
+      relations: { zone: true, subscription: true },
+    });
+  }
+
+  /** Grants on every service of a customer. */
+  async findByUserId(userId: string): Promise<DnsZoneGrantEntity[]> {
+    return await this.repository.find({
+      where: { tenantId: getRequiredTenantId(), subscription: { userId } },
+      relations: { zone: true, subscription: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  async findByZoneIds(zoneIds: string[]): Promise<DnsZoneGrantEntity[]> {
+    if (zoneIds.length === 0) {
+      return [];
+    }
+
+    return await this.repository.find({
+      where: { zoneId: In(zoneIds), tenantId: getRequiredTenantId() },
+      relations: { subscription: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  async existsByZoneAndSubscription(zoneId: string, subscriptionId: string): Promise<boolean> {
+    return (
+      (await this.repository.count({
+        where: { zoneId, subscriptionId, scope: 'zone', tenantId: getRequiredTenantId() },
+      })) > 0
+    );
+  }
+
+  /** Grants per zone and scope (admin zone list). */
+  async countByZone(): Promise<Array<{ zoneId: string; scope: DnsGrantScope; count: number }>> {
+    const rows: Array<{ zoneId: string; scope: DnsGrantScope; count: string }> = await this.repository
+      .createQueryBuilder('zoneGrant')
+      .select('zoneGrant.zone_id', 'zoneId')
+      .addSelect('zoneGrant.scope', 'scope')
+      .addSelect('COUNT(*)', 'count')
+      .where('zoneGrant.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .groupBy('zoneGrant.zone_id')
+      .addGroupBy('zoneGrant.scope')
+      .getRawMany();
+
+    return rows.map((row) => ({ ...row, count: Number(row.count) }));
   }
 
   async existsByZoneAndLabel(zoneId: string, label: string): Promise<boolean> {

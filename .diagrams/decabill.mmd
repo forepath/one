@@ -9,7 +9,7 @@ flowchart TB
   Stripe(["Stripe<br/>Checkout, setup sessions, off-session charges, refunds"])
   PaymentPlugins(["Dynamic payment processors<br/>DYNAMIC_PAYMENT_PROCESSORS"])
   CloudProviders(["Server providers<br/>Hetzner, DigitalOcean, Vultr, Akamai (Linode),<br/>AWS, Azure, dataforest, provider plugins<br/>(platform account or customer cloud accounts)"])
-  Cloudflare(["Cloudflare DNS<br/>hostnames below DNS_BASE_DOMAIN"])
+  Cloudflare(["DNS provider (Cloudflare, plugins)<br/>host names, subdomains and customer domains<br/>(platform account or customer DNS accounts)"])
   Vies(["EU VIES<br/>VAT id validation"])
   GitHubReleases(["GitHub Releases<br/>update checks"])
   TemplateRepos(["Application template repositories<br/>Git over SSH or https, Ed25519-signed index"])
@@ -21,7 +21,7 @@ flowchart TB
   SpirdeFrontends(["Spirde landing page (:4400) + billing console build (:4401), tenant spirde<br/>cloud builder with live prices, public application list, provider + location map"])
 
   subgraph Frontends["Frontends (Angular SSR, Express)"]
-    Console["Billing console (:4202)<br/>dashboard + server control, plan order wizard, subscriptions,<br/>service details (contributor tabs), invoices, offers, projects + board,<br/>promotions, usage, customer profile + auto-billing, cloud accounts (own provider credentials), /withdrawal (public);<br/>administration: catalog, meters, addons, cloud-init configs, billing,<br/>customer + supplier profiles, supplier invoices, DATEV, file explorer, updates"]
+    Console["Billing console (:4202)<br/>dashboard + server control, plan order wizard, subscriptions,<br/>service details (contributor tabs), invoices, offers, projects + board,<br/>promotions, usage, customer profile + auto-billing, cloud + DNS accounts (own provider credentials), domains, /withdrawal (public);<br/>administration: catalog, meters, addons, cloud-init configs, billing,<br/>customer + supplier profiles, supplier invoices, DATEV, file explorer, updates"]
     Landing["Landing page (:4200)<br/>home, pricing, comparisons, legal, portal"]
     Docs["Docs (:4201)<br/>markdown + OpenAPI / AsyncAPI renderers"]
   end
