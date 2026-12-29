@@ -201,7 +201,7 @@ export class NetworkManagerHostService {
       );
       await this.cleanupMarkers(item, [change.changeId]);
 
-      return { outcome: 'failed', error: 'The change could not be applied on the server' };
+      return { outcome: 'failed', error: changeFailureMessage(applied.stderr, change.sensitive) };
     }
 
     await delay(CONFIRM_DELAY_MS);
@@ -276,7 +276,7 @@ export class NetworkManagerHostService {
         `Network change failed on item ${item.id} (exit ${result.code}): ${(result.stderr ?? '').slice(-500)}`,
       );
 
-      return { outcome: 'failed', error: 'The change could not be applied on the server' };
+      return { outcome: 'failed', error: changeFailureMessage(result.stderr, change.sensitive) };
     }
 
     return { outcome: 'applied' };
@@ -356,6 +356,26 @@ export function resolvePublicIp(item: { serverInfoSnapshot?: Record<string, unkn
   }
 
   return ip;
+}
+
+const CHANGE_FAILED_MESSAGE = 'The change could not be applied on the server';
+const MAX_HOST_ERROR_LENGTH = 200;
+
+/**
+ * Failure text of a change with the reason the server gave (one line, printable characters, bounded; the change row
+ * keeps at most 300 characters). Changes that carry secrets never expose their output.
+ */
+export function changeFailureMessage(stderr: string | undefined, sensitive?: boolean): string {
+  if (sensitive) return CHANGE_FAILED_MESSAGE;
+
+  const lines = (stderr ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/[^\x20-\x7e]/g, '').trim())
+    .filter(Boolean);
+  // The first error is the cause; restoring the previous state may print more afterwards.
+  const reason = lines.find((line) => /^(?:error|rtnetlink answers)\b/i.test(line)) ?? lines.at(-1);
+
+  return reason ? `${CHANGE_FAILED_MESSAGE}: ${reason.slice(0, MAX_HOST_ERROR_LENGTH)}` : CHANGE_FAILED_MESSAGE;
 }
 
 function errorMessage(error: unknown): string {

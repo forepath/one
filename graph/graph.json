@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T07:02:24.095Z",
+  "generatedAt": "2026-12-29T07:56:40.228Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -41800,7 +41800,7 @@
         "method": "GET",
         "pathOrChannel": "/contributor/addon/interconnect/networks/{networkId}/subnets",
         "operationId": "interconnectListSubnets",
-        "summary": "Subnets announced by gateways",
+        "summary": "Subnets announced by gateways and external devices",
         "specKind": "openapi"
       }
     },
@@ -41811,7 +41811,7 @@
         "method": "POST",
         "pathOrChannel": "/contributor/addon/interconnect/networks/{networkId}/subnets",
         "operationId": "interconnectCreateSubnet",
-        "summary": "Announces a subnet behind a gateway",
+        "summary": "Announces a subnet behind a gateway or an external device",
         "specKind": "openapi"
       }
     },
@@ -42174,7 +42174,7 @@
         "method": "GET",
         "pathOrChannel": "/admin/billing/contributor/addon/interconnect/networks/{networkId}/subnets",
         "operationId": "adminInterconnectListSubnets",
-        "summary": "Subnets announced by gateways",
+        "summary": "Subnets announced by gateways and external devices",
         "specKind": "openapi"
       }
     },
@@ -42185,7 +42185,7 @@
         "method": "POST",
         "pathOrChannel": "/admin/billing/contributor/addon/interconnect/networks/{networkId}/subnets",
         "operationId": "adminInterconnectCreateSubnet",
-        "summary": "Announces a subnet behind a gateway",
+        "summary": "Announces a subnet behind a gateway or an external device",
         "specKind": "openapi"
       }
     },

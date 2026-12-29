@@ -19,6 +19,8 @@ export const INTERCONNECT_WARNING_CODES = [
   'INTERCONNECT_UNDERLAY_ENDPOINTS_MISSING',
   'INTERCONNECT_PEERING_PREFIX_REJECTED',
   'INTERCONNECT_ENDPOINT_PIN_STALE',
+  'INTERCONNECT_SUBNET_UNREACHABLE',
+  'INTERCONNECT_SUBNET_REJECTED',
 ] as const;
 
 export type InterconnectWarningCode = (typeof INTERCONNECT_WARNING_CODES)[number];
@@ -55,6 +57,10 @@ const MESSAGES: Record<InterconnectWarningCode, (params: InterconnectWarningPara
     `Peering ${params['peeringId']}: ${params['cidr']} overlaps ${params['conflict']} on this server and is not routed`,
   INTERCONNECT_ENDPOINT_PIN_STALE: (params) =>
     `Link ${params['linkId']}: the pinned endpoint ${params['address']} is no longer detected on the server; the endpoint is chosen automatically`,
+  INTERCONNECT_SUBNET_UNREACHABLE: (params) =>
+    `The server announces ${params['cidr']} but has no connection to it: traffic to this subnet is lost`,
+  INTERCONNECT_SUBNET_REJECTED: (params) =>
+    `The announced subnet ${params['cidr']} overlaps ${params['conflict']} on this server and is not routed`,
 };
 
 /** A warning with its English fallback message. */

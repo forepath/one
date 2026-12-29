@@ -392,6 +392,19 @@
                           <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         </fpc-button>
                       }
+                      <ng-template fpcTableCell="origin" let-row>
+                        @if (row.owner; as owner) {
+                          <fpc-badge
+                            size="sm"
+                            tone="info"
+                            [title]="ownedTitle(owner)"
+                            data-testid="network-manager-route-owner"
+                            ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ owner.label }}</fpc-badge
+                          >
+                        } @else {
+                          {{ routeOrigin(row) }}
+                        }
+                      </ng-template>
                       <span fpcDataTableEmpty>
                         <fpc-empty-state
                           size="sm"
@@ -787,7 +800,7 @@
               data-testid="network-manager-rule-interface"
             >
               <option value="">{{ anyInterfaceLabel }}</option>
-              @for (name of ruleInterfaceNames(); track name) {
+              @for (name of unownedInterfaceNames(); track name) {
                 <option [value]="name">{{ name }}</option>
               }
             </fpc-form-control>
@@ -924,7 +937,7 @@
             [(ngModel)]="routeInterface"
           >
             <option value="" i18n="@@featureNetworkManager-interfaceAuto">Automatic</option>
-            @for (name of interfaceNames(); track name) {
+            @for (name of unownedInterfaceNames(); track name) {
               <option [value]="name">{{ name }}</option>
             }
           </fpc-form-control>

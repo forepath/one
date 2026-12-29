@@ -5,6 +5,7 @@ import {
   endpointCandidateLabel,
   formatBytes,
   gatewayMembers,
+  subnetMembers,
   hasTransitMember,
   isPrivatePeeringPrefix,
   linkEndPinnable,
@@ -119,6 +120,7 @@ describe('interconnect utils', () => {
   });
 
   it('finds gateways and transit members', () => {
+    expect(subnetMembers(DETAIL.members)).toEqual([HUB, LAPTOP]);
     expect(gatewayMembers(DETAIL.members).map((member) => member.id)).toEqual([HUB_ID]);
     expect(hasTransitMember(DETAIL.members)).toBe(true);
     expect(hasTransitMember([SPOKE, LAPTOP])).toBe(false);

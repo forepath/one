@@ -236,7 +236,7 @@ export class AdminInterconnectController {
     return await this.networks.rotatePsk(networkId, linkId, dto, adminOptions(req));
   }
 
-  /** Subnets announced by gateways. */
+  /** Subnets announced by gateways and external devices. */
   @Get('networks/:networkId/subnets')
   @RequireScopes('interconnect:admin')
   async listSubnets(

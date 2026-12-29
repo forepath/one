@@ -38,6 +38,7 @@ import {
 import { interconnectCollectConcurrency } from '../constants/interconnect.settings';
 import type { InterconnectLinkEntity } from '../entities/interconnect-link.entity';
 import type { InterconnectMemberEntity } from '../entities/interconnect-member.entity';
+import type { InterconnectSubnetEntity } from '../entities/interconnect-subnet.entity';
 import type { InterconnectSummaryEntity } from '../entities/interconnect-summary.entity';
 import { InterconnectBgpPeersRepository } from '../repositories/interconnect-bgp-peers.repository';
 import { InterconnectChangesRepository } from '../repositories/interconnect-changes.repository';
@@ -51,6 +52,7 @@ import { InterconnectSummariesRepository } from '../repositories/interconnect-su
 import {
   computeHostDesiredState,
   hostUnderlayPrefixes,
+  unreachableSubnets,
   type HostDesiredState,
   type InterconnectOwnedRule,
 } from '../utils/interconnect-desired-state.utils';
@@ -422,6 +424,13 @@ export class InterconnectReconcilerService implements OnModuleDestroy {
     this.trigger(changedLinks.itemIds.filter((id) => id !== itemId));
 
     const desired = await this.desiredState(itemId, members, refreshed);
+
+    for (const subnet of unreachableSubnets(desired.ownSubnets, hostState.routes)) {
+      desired.state.warnings.push(
+        interconnectWarning('INTERCONNECT_SUBNET_UNREACHABLE', { subnetId: subnet.id, cidr: subnet.cidr }),
+      );
+    }
+
     // Host warnings (e.g. peering prefixes the import filter dropped) are shown in the service overview.
     const hostWarnings = desired.state.warnings.slice(0, INTERCONNECT_MAX_HOST_WARNINGS);
 
@@ -491,7 +500,13 @@ export class InterconnectReconcilerService implements OnModuleDestroy {
       state.warnings.push(interconnectWarning('INTERCONNECT_WIREGUARD_UNAVAILABLE'));
     }
 
-    return { state, links, members, needsFrr };
+    return {
+      state,
+      links,
+      members,
+      needsFrr,
+      ownSubnets: subnets.filter((subnet) => localIdSet.has(subnet.memberId)),
+    };
   }
 
   private async apply(
@@ -944,6 +959,8 @@ interface PskDelivery {
 }
 
 export interface DesiredHost {
+  /** Subnets the server's own members announce. */
+  ownSubnets: InterconnectSubnetEntity[];
   state: HostDesiredState;
   links: InterconnectLinkEntity[];
   members: InterconnectMemberEntity[];

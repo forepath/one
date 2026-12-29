@@ -216,7 +216,12 @@ export function buildSubnetRows(
   return subnets.map((subnet) => ({ ...subnet, memberName: names.get(subnet.memberId) ?? '-' }));
 }
 
-/** Server members that may announce subnets (gateways) or carry peerings / BGP neighbors (gateways). */
+/** Members that may announce subnets behind them: gateways and external devices (e.g. an office router). */
+export function subnetMembers(members: readonly InterconnectMember[]): InterconnectMember[] {
+  return [...gatewayMembers(members), ...members.filter((member) => member.kind === 'external')];
+}
+
+/** Server members that carry peerings and BGP neighbors (gateways). */
 export function gatewayMembers(members: readonly InterconnectMember[]): InterconnectMember[] {
   return members.filter((member) => member.kind === 'server' && member.role === 'gateway');
 }

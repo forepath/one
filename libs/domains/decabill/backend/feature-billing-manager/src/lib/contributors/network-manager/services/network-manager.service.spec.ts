@@ -575,6 +575,26 @@ describe('NetworkManagerService', () => {
       expect(entriesRepository.save).toHaveBeenCalled();
     });
 
+    it('refuses routes on the interfaces of another module', async () => {
+      registerNetworkInterfaceOwner('dic-', 'interconnect', 'Interconnect');
+
+      const state = parseNetworkHostState(detectOutput());
+
+      host.detect.mockResolvedValue({
+        ...state,
+        interfaces: [
+          ...state.interfaces,
+          { ...state.interfaces[0], name: 'dic-44e4df8b', loopback: false, addresses: [] },
+        ],
+      });
+
+      await expect(
+        service.addRoute('sub-1', 'item-1', { destination: '10.9.0.0/16', interface: 'dic-44e4df8b' }, customer),
+      ).rejects.toThrow('Managed by Interconnect');
+      expect(host.applyWithConfirmation).not.toHaveBeenCalled();
+      clearNetworkInterfaceOwners();
+    });
+
     it('refuses unknown interfaces, existing routes and the primary interface going down', async () => {
       await expect(
         service.addAddress('sub-1', 'item-1', { interface: 'eth9', address: '198.51.100.5' }, customer),

@@ -305,8 +305,8 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   readonly interfaceNames = computed(() =>
     (this.overview()?.interfaces ?? []).filter((iface) => !iface.loopback).map((iface) => iface.name),
   );
-  /** Interfaces a customer rule can be bound to: detected, not loopback, not managed by another add-on. */
-  readonly ruleInterfaceNames = computed(() =>
+  /** Interfaces customer rules, routes and addresses can use: detected, not loopback, not managed by another add-on. */
+  readonly unownedInterfaceNames = computed(() =>
     (this.overview()?.interfaces ?? []).filter((iface) => !iface.loopback && !iface.owner).map((iface) => iface.name),
   );
   /** firewalld cannot filter by interface: the field is offered for ufw and nftables only. */
@@ -507,15 +507,16 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     {
       id: 'origin',
       label: $localize`:@@featureNetworkManager-colOrigin:Origin`,
-      value: (route) =>
-        route.owner
-          ? route.owner.label
-          : route.managed
-            ? $localize`:@@featureNetworkManager-originDecabill:Decabill`
-            : (route.protocol ?? '-'),
+      value: (route) => this.routeOrigin(route),
       priority: 2,
     },
   ];
+  routeOrigin(route: NetworkRoute): string {
+    if (route.owner) return route.owner.label;
+
+    return route.managed ? $localize`:@@featureNetworkManager-originDecabill:Decabill` : (route.protocol ?? '-');
+  }
+
   readonly routeRowId = (route: NetworkRoute) =>
     `${route.family}/${route.destination}/${route.gateway}/${route.device}/${route.metric}`;
   readonly routeMenu = (route: NetworkRoute): FpcMenuItem[] =>
@@ -936,7 +937,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       (portAllowed || !this.rulePort.trim()) &&
       (!this.ruleSource.trim() || looksLikeAddress(this.ruleSource)) &&
       (!this.ruleDestination.trim() || looksLikeAddress(this.ruleDestination)) &&
-      (!this.ruleInterface || this.ruleInterfaceNames().includes(this.ruleInterface)) &&
+      (!this.ruleInterface || this.unownedInterfaceNames().includes(this.ruleInterface)) &&
       this.ruleComment.length <= 64
     );
   }

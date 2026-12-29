@@ -64,6 +64,17 @@ function warningTexts(): Record<string, (warning: InterconnectWarning) => string
 
       return $localize`:@@featureInterconnect-warningEndpointPinStale:The pinned endpoint ${address}:address: of link ${link}:link: is no longer detected on the server. The endpoint is chosen automatically until you change the selection.`;
     },
+    INTERCONNECT_SUBNET_UNREACHABLE: (warning) => {
+      const cidr = param(warning, 'cidr');
+
+      return $localize`:@@featureInterconnect-warningSubnetUnreachable:A server announces the subnet ${cidr}:cidr: but has no connection to it, so traffic to this subnet is lost. Connect the server to the subnet or announce it on the member it is behind.`;
+    },
+    INTERCONNECT_SUBNET_REJECTED: (warning) => {
+      const cidr = param(warning, 'cidr');
+      const conflict = param(warning, 'conflict');
+
+      return $localize`:@@featureInterconnect-warningSubnetRejected:The announced subnet ${cidr}:cidr: overlaps ${conflict}:conflict: on a server and is not routed there.`;
+    },
     INTERCONNECT_PEERING_PREFIX_REJECTED: (warning) => {
       const cidr = param(warning, 'cidr');
       const conflict = param(warning, 'conflict');

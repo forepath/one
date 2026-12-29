@@ -23,18 +23,13 @@ import { catchError, of } from 'rxjs';
 import { INTERCONNECT_MAX_METRIC } from '../../../interconnect.constants';
 import { InterconnectService } from '../../../interconnect.service';
 import type { InterconnectNetworkDetail, InterconnectSubnetCandidate } from '../../../interconnect.types';
-import {
-  buildSubnetRows,
-  gatewayMembers,
-  looksLikeCidr,
-  type InterconnectSubnetRow,
-} from '../../../interconnect.utils';
+import { buildSubnetRows, looksLikeCidr, subnetMembers, type InterconnectSubnetRow } from '../../../interconnect.utils';
 import { InterconnectFacade } from '../../../state/interconnect.facade';
 
-/** Manual entry instead of a detected network of the gateway. */
+/** Manual entry instead of a detected network of the server. */
 const MANUAL = '__manual__';
 
-/** Subnets announced into the network by gateways (e.g. a private network of the provider behind a gateway). */
+/** Subnets announced into the network: networks behind gateways and external devices. */
 @Component({
   // Flex child of the tab body: the table fills the tab, so its empty state centres vertically.
   host: { class: 'd-flex flex-column flex-grow-1 min-h-0' },
@@ -73,11 +68,11 @@ export class InterconnectSubnetsTabComponent {
 
   readonly t = {
     title: $localize`:@@featureInterconnect-tabSubnets:Subnets`,
-    empty: $localize`:@@featureInterconnect-noSubnets:No subnets announced. Gateways can announce networks behind them (e.g. a private network).`,
+    empty: $localize`:@@featureInterconnect-noSubnets:No subnets announced. Gateways and external devices can announce networks behind them (e.g. a private network).`,
     add: $localize`:@@featureInterconnect-announceSubnet:Announce subnet`,
-    noGateway: $localize`:@@featureInterconnect-noGateway:Only gateways announce subnets: give a server the role gateway first.`,
+    noMember: $localize`:@@featureInterconnect-noGateway:Only gateways and external devices announce subnets: give a server the role gateway or add a device first.`,
     colSubnet: $localize`:@@featureInterconnect-colSubnet:Subnet`,
-    colMember: $localize`:@@featureInterconnect-colGateway:Gateway`,
+    colMember: $localize`:@@featureInterconnect-colSubnetMember:Announced by`,
     colMetric: $localize`:@@featureInterconnect-colMetric:Metric`,
     colSource: $localize`:@@featureInterconnect-colSource:Source`,
     detected: $localize`:@@featureInterconnect-sourceDetected:Detected on the server`,
@@ -86,21 +81,23 @@ export class InterconnectSubnetsTabComponent {
     remove: $localize`:@@featureInterconnect-removeSubnet:Remove subnet`,
     removeText: $localize`:@@featureInterconnect-removeSubnetText:The other members no longer reach this subnet through the network.`,
     subnetCard: $localize`:@@featureInterconnect-subnetCard:Subnet`,
-    gateway: $localize`:@@featureInterconnect-colGateway:Gateway`,
+    member: $localize`:@@featureInterconnect-colSubnetMember:Announced by`,
     network: $localize`:@@featureInterconnect-detectedNetwork:Network`,
     manualOption: $localize`:@@featureInterconnect-manualSubnet:Enter a network`,
     cidr: $localize`:@@featureInterconnect-colSubnet:Subnet`,
     cidrHint: $localize`:@@featureInterconnect-cidrHint:A network in CIDR notation (10.0.0.0/16). The default route cannot be announced.`,
     metric: $localize`:@@featureInterconnect-colMetric:Metric`,
-    metricHint: $localize`:@@featureInterconnect-metricHint:Lower wins when several gateways announce the same subnet.`,
+    metricHint: $localize`:@@featureInterconnect-metricHint:Lower wins when several members announce the same subnet.`,
     loadingCandidates: $localize`:@@featureInterconnect-loadingCandidates:Looking for networks on the server...`,
     save: $localize`:@@featureInterconnect-save:Save`,
     announce: $localize`:@@featureInterconnect-announce:Announce`,
+    deviceHint: $localize`:@@featureInterconnect-subnetDeviceHint:The servers get the route automatically. The device has to forward the traffic (IP forwarding), and the hosts in the subnet need a route back to it. Other external devices need their configuration again.`,
+    device: $localize`:@@featureInterconnect-kindExternal:External device`,
     providerMatch: $localize`:@@featureInterconnect-providerMatch:Provider network`,
   };
 
   readonly rows = computed(() => buildSubnetRows(this.detail().subnets, this.detail().members));
-  readonly gateways = computed(() => gatewayMembers(this.detail().members));
+  readonly announcers = computed(() => subnetMembers(this.detail().members));
   readonly busy = computed(() => this.pending() !== null);
 
   readonly columns: FpcTableColumn<InterconnectSubnetRow>[] = [
@@ -139,7 +136,7 @@ export class InterconnectSubnetsTabComponent {
   private removeTarget: InterconnectSubnetRow | null = null;
 
   openAdd(): void {
-    this.addMemberId = this.gateways()[0]?.id ?? '';
+    this.addMemberId = this.announcers()[0]?.id ?? '';
     this.addChoice = MANUAL;
     this.addCidr = '';
     this.addMetric = '100';
@@ -151,16 +148,26 @@ export class InterconnectSubnetsTabComponent {
     this.candidates.set([]);
     this.addChoice = MANUAL;
 
-    if (!this.addMemberId) return;
+    // Networks are only detected on servers.
+    if (!this.addMemberId || this.isDevice(this.addMemberId)) {
+      this.candidatesLoading.set(false);
+
+      return;
+    }
+
+    const memberId = this.addMemberId;
 
     this.candidatesLoading.set(true);
     this.api
-      .getSubnetCandidates(this.detail().id, this.addMemberId, this.adminMode())
+      .getSubnetCandidates(this.detail().id, memberId, this.adminMode())
       .pipe(
         catchError(() => of([] as InterconnectSubnetCandidate[])),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((candidates) => {
+        // Another member was chosen meanwhile.
+        if (memberId !== this.addMemberId) return;
+
         const announced = new Set(this.detail().subnets.map((subnet) => subnet.cidr));
         const free = candidates.filter((candidate) => !announced.has(candidate.cidr));
 
@@ -168,6 +175,10 @@ export class InterconnectSubnetsTabComponent {
         this.addChoice = free[0]?.cidr ?? MANUAL;
         this.candidatesLoading.set(false);
       });
+  }
+
+  isDevice(memberId: string): boolean {
+    return this.detail().members.some((member) => member.id === memberId && member.kind === 'external');
   }
 
   candidateLabel(candidate: InterconnectSubnetCandidate): string {

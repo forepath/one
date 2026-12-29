@@ -34,6 +34,7 @@ import {
 
 import type { HostDesiredState, HostFrrState, HostLinkState, HostPolicyRule } from './interconnect-desired-state.utils';
 import {
+  cidrContains,
   cidrRange,
   isUuid,
   isValidationError,
@@ -487,7 +488,10 @@ export function renderFrrConfig(frr: HostFrrState, options: { hostname?: string 
       seq += 5;
     }
 
-    for (const subnet of announced.filter((entry) => entry.cidr.includes(':') === v6)) {
+    // Addresses of external devices are part of the overlay (sent as one range above).
+    for (const subnet of announced.filter(
+      (entry) => entry.cidr.includes(':') === v6 && !overlays.some((overlay) => cidrContains(overlay, entry.cidr)),
+    )) {
       lines.push(`${family} prefix-list ${list} seq ${seq} permit ${subnet.cidr}`);
       seq += 5;
     }

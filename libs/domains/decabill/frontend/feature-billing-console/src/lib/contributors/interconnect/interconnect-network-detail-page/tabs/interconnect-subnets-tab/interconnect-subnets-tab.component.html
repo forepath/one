@@ -1,5 +1,5 @@
-@if (writable() && gateways().length === 0) {
-  <fpc-alert [flush]="true" variant="info" [message]="t.noGateway" data-testid="interconnect-subnets-no-gateway" />
+@if (writable() && announcers().length === 0) {
+  <fpc-alert [flush]="true" variant="info" [message]="t.noMember" data-testid="interconnect-subnets-no-member" />
 }
 <fpc-data-table
   class="flex-grow-1 min-h-0"
@@ -12,7 +12,7 @@
   emptyIcon="diagram-2"
   data-testid="interconnect-subnets"
 >
-  @if (writable() && gateways().length > 0) {
+  @if (writable() && announcers().length > 0) {
     <fpc-button
       fpcDataTableToolbar
       variant="primary"
@@ -48,20 +48,25 @@
 />
 
 <fpc-modal size="lg" [(open)]="addOpen" [title]="t.add" data-testid="interconnect-subnet-modal">
+  @if (isDevice(addMemberId)) {
+    <fpc-alert variant="info" [flush]="true" [message]="t.deviceHint" data-testid="interconnect-subnet-device-hint" />
+  }
   <fpc-item-card class="d-block" [title]="t.subnetCard">
     <div class="row g-3">
       <div class="col-sm-6">
-        <fpc-form-field forId="icSubnetGateway" [label]="t.gateway" required>
+        <fpc-form-field forId="icSubnetMember" [label]="t.member" required>
           <fpc-form-control
             controlType="select"
-            controlId="icSubnetGateway"
-            name="icSubnetGateway"
+            controlId="icSubnetMember"
+            name="icSubnetMember"
             [(ngModel)]="addMemberId"
             (ngModelChange)="loadCandidates()"
-            data-testid="interconnect-subnet-gateway"
+            data-testid="interconnect-subnet-member"
           >
-            @for (gateway of gateways(); track gateway.id) {
-              <option [value]="gateway.id">{{ gateway.name }}</option>
+            @for (member of announcers(); track member.id) {
+              <option [value]="member.id">
+                {{ member.name }}{{ member.kind === 'external' ? ' (' + t.device + ')' : '' }}
+              </option>
             }
           </fpc-form-control>
         </fpc-form-field>
@@ -73,7 +78,7 @@
             controlId="icSubnetChoice"
             name="icSubnetChoice"
             [(ngModel)]="addChoice"
-            [disabled]="candidatesLoading()"
+            [disabled]="candidatesLoading() || isDevice(addMemberId)"
             data-testid="interconnect-subnet-choice"
           >
             @for (candidate of candidates(); track candidate.cidr) {
