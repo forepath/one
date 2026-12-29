@@ -320,6 +320,7 @@ export class AppStoreCatalogService {
         modes: [...port.modes],
         default: port.default,
         hostPort: port.hostPort ?? null,
+        count: port.count ?? 1,
       })),
       http: manifest.http.map((entry) => ({
         name: entry.name,

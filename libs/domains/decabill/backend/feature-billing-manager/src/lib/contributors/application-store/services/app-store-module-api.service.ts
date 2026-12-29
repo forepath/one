@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import type { HostPortClaim } from '../../network-manager/utils/network-manager-port-claims.utils';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
 
 export interface AppStoreProjectRef {
@@ -26,5 +27,23 @@ export class AppStoreModuleApi {
         name: installation.name,
         project: installation.project,
       }));
+  }
+
+  /** Ports the applications (and the shared ingress) publish on the server. */
+  async portClaims(itemId: string): Promise<HostPortClaim[]> {
+    return (await this.installations.findByItem(itemId)).flatMap((installation) =>
+      Object.values(installation.bindings?.ports ?? {}).flatMap((binding) =>
+        binding.mode === 'private' || binding.hostPort === null
+          ? []
+          : [
+              {
+                ...(binding.protocol ? { protocol: binding.protocol } : {}),
+                from: binding.hostPort,
+                to: binding.hostPort + (binding.count ?? 1) - 1,
+                label: installation.name,
+              },
+            ],
+      ),
+    );
   }
 }

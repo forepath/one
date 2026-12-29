@@ -2,6 +2,8 @@ import {
   hostPreparationScript,
   logTail,
   networksExistScript,
+  oneTimeServices,
+  isPortInUse,
   parseListeningPorts,
   parseProjectStatus,
   updateStepScript,
@@ -11,7 +13,22 @@ describe('application store host scripts', () => {
   it('parses listening ports', () => {
     const ports = parseListeningPorts('tcp 0.0.0.0:443\ntcp [::]:80\nudp 127.0.0.53%lo:53\ngarbage\n');
 
-    expect([...ports].sort()).toEqual(['tcp:443', 'tcp:80', 'udp:53']);
+    expect(ports).toEqual([
+      { protocol: 'tcp', port: 443, address: '' },
+      { protocol: 'tcp', port: 80, address: '' },
+      { protocol: 'udp', port: 53, address: '127.0.0.53' },
+    ]);
+  });
+
+  it('meets listeners on the same or on every address only', () => {
+    const ports = parseListeningPorts('udp 127.0.0.53%lo:53\ntcp [::]:80\ntcp [2001:db8::1]:443\n');
+
+    expect(isPortInUse(ports, { protocol: 'udp', port: 53, address: '10.0.0.2' })).toBe(false);
+    expect(isPortInUse(ports, { protocol: 'udp', port: 53, address: '127.0.0.53' })).toBe(true);
+    expect(isPortInUse(ports, { protocol: 'udp', port: 53, address: '' })).toBe(true);
+    expect(isPortInUse(ports, { protocol: 'tcp', port: 53, address: '' })).toBe(false);
+    expect(isPortInUse(ports, { port: 80, address: '10.0.0.2' })).toBe(true);
+    expect(isPortInUse(ports, { protocol: 'tcp', port: 443, address: '2001:DB8::1' })).toBe(true);
   });
 
   it('counts project containers (array and line formats, one-offs ignored)', () => {
@@ -28,6 +45,27 @@ describe('application store host scripts', () => {
       unhealthy: 0,
       starting: 0,
     });
+  });
+
+  it('leaves finished one-time services out, but counts failed ones and stopped regular services', () => {
+    const oneTime = oneTimeServices(
+      'services:\n  migrate:\n    image: a:1\n    restart: "no"\n  web:\n    image: a:1\n    restart: unless-stopped\n  db:\n    image: a:1\n',
+    );
+    const status = (migrate: number, web: string) =>
+      parseProjectStatus(
+        JSON.stringify([
+          { Service: 'migrate', State: 'exited', ExitCode: migrate },
+          { Service: 'web', State: web, ExitCode: 0 },
+        ]),
+        oneTime,
+      );
+
+    expect([...oneTime]).toEqual(['migrate']);
+    expect(status(0, 'running')).toMatchObject({ total: 1, running: 1 });
+    expect(status(1, 'running')).toMatchObject({ total: 2, running: 1 });
+    expect(status(0, 'exited')).toMatchObject({ total: 1, running: 0 });
+    expect(oneTimeServices('services: [')).toEqual(new Set());
+    expect(oneTimeServices(null)).toEqual(new Set());
   });
 
   it('quotes everything a template provides', () => {

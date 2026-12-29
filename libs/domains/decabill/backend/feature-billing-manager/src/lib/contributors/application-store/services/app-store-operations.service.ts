@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { portRange } from '@forepath/decabill/shared/util-app-store';
 import { HttpException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../../../email/billing-email.publisher';
@@ -27,6 +28,8 @@ import {
   LISTENING_PORTS_SCRIPT,
   logTail,
   networksExistScript,
+  oneTimeServices,
+  isPortInUse,
   parseListeningPorts,
   parseProjectStatus,
   projectStatusScript,
@@ -39,6 +42,8 @@ import { AppStoreEventsService } from './app-store-events.service';
 import { AppStorePlannerService } from './app-store-planner.service';
 
 const STATUS_WAIT_MS = 90_000;
+/** Longest wait while containers still report `starting` (first starts migrate databases or build a project). */
+const STARTING_WAIT_MS = 5 * 60_000;
 const STATUS_POLL_MS = 5_000;
 const STALE_OPERATION_MS = 45 * 60_000;
 const HOST_SCRIPT_TIMEOUT_MS = 10 * 60_000;
@@ -338,7 +343,7 @@ export class AppStoreOperationsService {
 
     await this.applyFirewall(service, fresh, log);
 
-    const status = await this.waitForContainers(target, fresh.project);
+    const status = await this.waitForContainers(target, fresh.project, oneTimeServices(fresh.composeYaml));
 
     await this.installations.updateStatus(fresh.id, {
       status: status.healthy ? 'running' : 'degraded',
@@ -383,15 +388,28 @@ export class AppStoreOperationsService {
       // Ports of the installation itself are in use while it runs: only check them when it is not running.
       const listening =
         status.running > 0
-          ? new Set<string>()
+          ? []
           : parseListeningPorts((await this.containerManager.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '');
 
       for (const [name, binding] of published) {
-        if (
-          binding.hostPort !== null &&
-          (listening.has(`tcp:${binding.hostPort}`) || listening.has(`udp:${binding.hostPort}`))
-        ) {
-          throw new OperationError(`Host port ${binding.hostPort} (${name}) is already in use on the server`);
+        const first = binding.hostPort;
+
+        if (first === null) continue;
+
+        const address = binding.mode === 'localhost' ? '127.0.0.1' : binding.mode === 'address' ? binding.address : '';
+        const used = Array.from({ length: binding.count ?? 1 }, (_, index) => first + index).find((port) =>
+          isPortInUse(listening, { protocol: binding.protocol, port, address }),
+        );
+
+        if (used !== undefined) {
+          const choice = address ? 'another port' : 'another port or a single address of the server';
+
+          throw new OperationError(
+            `Host port ${used} (${name}) is already in use on the server. ` +
+              (installation.lastDeployedAt
+                ? `Choose ${choice}`
+                : `Remove the application and install it again with ${choice}`),
+          );
         }
       }
 
@@ -463,7 +481,7 @@ export class AppStoreOperationsService {
       (await this.containerManager.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '',
     );
 
-    if (!existing && (listening.has('tcp:80') || listening.has('tcp:443'))) {
+    if (!existing && [80, 443].some((port) => isPortInUse(listening, { protocol: 'tcp', port, address: '' }))) {
       throw new OperationError(
         'Ports 80 and 443 are used by another program on the server (e.g. an integrated stack): the shared ingress cannot start',
       );
@@ -633,26 +651,31 @@ export class AppStoreOperationsService {
     }
 
     const owner = this.planner.owner(installation.id);
-    const publicPorts = Object.entries(installation.bindings.ports).filter(
-      ([, binding]) => binding.mode === 'public' && binding.hostPort !== null,
-    );
-    const ingressPorts = installation.role === 'ingress' ? [80, 443] : [];
-    const ports = [...new Set([...publicPorts.map(([, binding]) => binding.hostPort as number), ...ingressPorts])];
+    const openings = new Map<string, { protocol: 'tcp' | 'udp'; port: string }>();
+    const open = (protocol: 'tcp' | 'udp', port: string) => openings.set(`${port}/${protocol}`, { protocol, port });
+
+    for (const binding of Object.values(installation.bindings.ports)) {
+      if (binding.mode === 'public' && binding.hostPort !== null) {
+        open(binding.protocol ?? 'tcp', portRange(binding.hostPort, binding.count));
+      }
+    }
+
+    if (installation.role === 'ingress') ['80', '443'].forEach((port) => open('tcp', port));
 
     try {
       await this.networkApi.applyOwnedChange(target, owner, {
         kind: 'application-store.ports',
         removeRuleRefs: [installation.id],
-        addRules: ports.map((port) => ({
+        addRules: [...openings.values()].map(({ protocol, port }) => ({
           ref: installation.id,
           action: 'allow',
-          protocol: 'tcp',
-          port: String(port),
+          protocol,
+          port,
           family: 'both',
           comment: `Application Store ${installation.name}`.slice(0, 60),
         })),
       });
-      log.push(ports.length > 0 ? `Firewall openings: ${ports.join(', ')}` : 'No firewall openings');
+      log.push(openings.size > 0 ? `Firewall openings: ${[...openings.keys()].join(', ')}` : 'No firewall openings');
     } catch (error) {
       // Docker publishes ports itself; a refused opening is reported, not fatal.
       log.push(`Firewall openings not applied: ${errorMessage(error)}`);
@@ -662,12 +685,16 @@ export class AppStoreOperationsService {
   private async waitForContainers(
     target: ComposeHostTarget,
     project: string,
+    oneTime: ReadonlySet<string>,
   ): Promise<{ healthy: boolean; running: number; total: number; message: string }> {
-    const deadline = Date.now() + STATUS_WAIT_MS;
+    const startedAt = Date.now();
     let last = { total: 0, running: 0, unhealthy: 0, starting: 0 };
 
-    while (Date.now() < deadline) {
-      last = parseProjectStatus((await this.containerManager.exec(target, projectStatusScript(project))).stdout ?? '');
+    while (Date.now() - startedAt < (last.starting > 0 ? STARTING_WAIT_MS : STATUS_WAIT_MS)) {
+      last = parseProjectStatus(
+        (await this.containerManager.exec(target, projectStatusScript(project))).stdout ?? '',
+        oneTime,
+      );
 
       if (last.total > 0 && last.running === last.total && last.starting === 0 && last.unhealthy === 0) {
         return { healthy: true, running: last.running, total: last.total, message: '' };
@@ -685,7 +712,9 @@ export class AppStoreOperationsService {
       message:
         last.unhealthy > 0
           ? `${last.unhealthy} of ${last.total} containers are unhealthy`
-          : `${last.running} of ${last.total} containers are running`,
+          : last.starting > 0
+            ? `${last.starting} of ${last.total} containers are still starting`
+            : `${last.running} of ${last.total} containers are running`,
     };
   }
 
@@ -750,6 +779,7 @@ export class AppStoreOperationsService {
     const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
     const status = parseProjectStatus(
       (await this.containerManager.exec(target, projectStatusScript(installation.project))).stdout ?? '',
+      oneTimeServices(installation.composeYaml),
     );
     const next =
       status.total === 0 || status.running === 0

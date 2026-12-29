@@ -42641,6 +42641,15 @@ components:
                 { type: string, enum: [private, localhost, address, public] }
               hostPort: { type: integer, nullable: true }
               address: { type: string }
+              protocol:
+                type: string
+                enum: [tcp, udp]
+                description: 'Set by the server from the template'
+              count:
+                type: integer
+                minimum: 1
+                maximum: 200
+                description: 'Consecutive ports from hostPort on; set by the server from the template'
         http:
           type: object
           additionalProperties:

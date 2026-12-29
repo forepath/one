@@ -1,4 +1,4 @@
-import type { HostPreparation } from '@forepath/decabill/shared/util-app-store';
+import { APP_STORE_LIMITS, parseYamlDocument, type HostPreparation } from '@forepath/decabill/shared/util-app-store';
 import { buildGvisorInstallScript } from '@forepath/shared/backend/util-container-runtime';
 
 import { shellQuote } from '../../container-manager/utils/container-manager-compose.utils';
@@ -28,18 +28,53 @@ export const LISTENING_PORTS_SCRIPT = [
   "if command -v ss >/dev/null 2>&1; then ss -Htlnu 2>/dev/null | awk '{print $1, $5}'; fi",
 ].join('\n');
 
-/** Parses {@link LISTENING_PORTS_SCRIPT}: `tcp:443`, `udp:53`, ... */
-export function parseListeningPorts(output: string): Set<string> {
-  const ports = new Set<string>();
+export interface ListeningPort {
+  protocol: 'tcp' | 'udp';
+  port: number;
+  /** Local address without zone; empty: every address. */
+  address: string;
+}
+
+/** Parses {@link LISTENING_PORTS_SCRIPT} (`tcp 0.0.0.0:443`, `udp 127.0.0.53%lo:53`, `tcp [::]:80`). */
+export function parseListeningPorts(output: string): ListeningPort[] {
+  const ports: ListeningPort[] = [];
 
   for (const line of output.split('\n')) {
-    const [proto, local] = line.trim().split(/\s+/);
-    const port = local?.split(':').at(-1);
+    const [protocol, local = ''] = line.trim().split(/\s+/);
+    const separator = local.lastIndexOf(':');
+    const port = local.slice(separator + 1);
 
-    if ((proto === 'tcp' || proto === 'udp') && port && /^\d{1,5}$/.test(port)) ports.add(`${proto}:${port}`);
+    if ((protocol !== 'tcp' && protocol !== 'udp') || separator < 0 || !/^\d{1,5}$/.test(port)) continue;
+
+    const address = local
+      .slice(0, separator)
+      .replace(/^\[|\]$/g, '')
+      .split('%')[0]
+      .replace(/\]$/, '')
+      .toLowerCase();
+
+    ports.push({ protocol, port: Number(port), address: ['*', '0.0.0.0', '::'].includes(address) ? '' : address });
   }
 
   return ports;
+}
+
+/**
+ * Whether something listens where a port would be published. An address of its own does not meet listeners on other
+ * addresses (the resolver of Ubuntu on `127.0.0.53:53`); `address` empty publishes on every address and meets all.
+ */
+export function isPortInUse(
+  listening: readonly ListeningPort[],
+  wanted: { protocol?: 'tcp' | 'udp'; port: number; address: string },
+): boolean {
+  const address = wanted.address.toLowerCase();
+
+  return listening.some(
+    (entry) =>
+      entry.port === wanted.port &&
+      (!wanted.protocol || entry.protocol === wanted.protocol) &&
+      (!address || !entry.address || entry.address === address),
+  );
 }
 
 /** Addresses of the host's interfaces. */
@@ -72,7 +107,30 @@ export interface ProjectStatus {
   starting: number;
 }
 
-export function parseProjectStatus(output: string): ProjectStatus {
+/**
+ * Services of a compose file that run once (`restart: "no"`, e.g. a migration): they are done after a successful exit.
+ * Other services count as stopped when their container exits, whatever the exit code (a graceful stop exits with 0).
+ */
+export function oneTimeServices(composeYaml: string | null | undefined): Set<string> {
+  if (!composeYaml) return new Set();
+
+  try {
+    const compose = parseYamlDocument(composeYaml, 'compose.yaml', APP_STORE_LIMITS.composeBytes) as {
+      services?: Record<string, { restart?: unknown } | null>;
+    } | null;
+
+    return new Set(
+      Object.entries(compose?.services ?? {})
+        .filter(([, service]) => service?.restart === 'no')
+        .map(([name]) => name),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+/** Counts the project's containers; finished one-time services are left out, failed ones count as not running. */
+export function parseProjectStatus(output: string, oneTime: ReadonlySet<string> = new Set()): ProjectStatus {
   const rows: Array<Record<string, unknown>> = [];
   const text = output.trim();
 
@@ -98,9 +156,12 @@ export function parseProjectStatus(output: string): ProjectStatus {
     // One-off containers (`docker compose run`) are not part of the project's state.
     if (row['Service'] === undefined) continue;
 
+    const state = String(row['State'] ?? '').toLowerCase();
+
+    if (state === 'exited' && row['ExitCode'] === 0 && oneTime.has(String(row['Service']))) continue;
+
     status.total += 1;
 
-    const state = String(row['State'] ?? '').toLowerCase();
     const health = String(row['Health'] ?? '').toLowerCase();
 
     if (state === 'running') status.running += 1;

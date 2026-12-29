@@ -13,15 +13,24 @@
     }
   </fpc-page-header>
 
+  @if (!adminMode) {
+    <fpc-alert flush [message]="t.imageNotice" data-testid="app-store-image-notice" />
+  }
+
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="adminMode ? t.adminTitle : t.title"
     [columns]="columns"
-    [rows]="apps()"
+    [rows]="visibleApps()"
     paging="client"
     [persistKey]="adminMode ? 'decabill-app-store-admin-catalog' : 'decabill-app-store-catalog'"
     [(query)]="searchQuery"
     [searchPlaceholder]="t.search"
+    showFilterButton
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="category() ? 1 : 0"
+    (filtersApplied)="applyFilters()"
+    (filtersCleared)="clearFilters()"
     [loading]="loading()"
     refreshable
     (refresh)="reload()"
@@ -45,6 +54,21 @@
         <i class="bi bi-boxes" aria-hidden="true"></i>
       </fpc-button>
     }
+
+    <fpc-form-field fpcDataTableFilters forId="appStoreCategory" [label]="t.category">
+      <fpc-form-control
+        controlType="select"
+        controlId="appStoreCategory"
+        name="appStoreCategory"
+        [(ngModel)]="categoryDraft"
+        data-testid="app-store-category"
+      >
+        <option value="">{{ t.allCategories }}</option>
+        @for (option of categories(); track option.id) {
+          <option [value]="option.id">{{ option.label }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
 
     <ng-template fpcTableCell="app" let-row>
       <div class="d-flex align-items-center gap-3 min-w-0">
@@ -73,7 +97,7 @@
     </ng-template>
 
     <span fpcDataTableEmpty>
-      <fpc-empty-state size="sm" icon="grid-3x3-gap" [message]="t.empty" />
+      <fpc-empty-state size="sm" icon="grid-3x3-gap" [message]="category() ? t.noMatches : t.empty" />
     </span>
   </fpc-data-table>
 </div>

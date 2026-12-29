@@ -214,6 +214,48 @@ describe('AppStoreOperationsService', () => {
     );
   });
 
+  it('keeps waiting while containers are starting and ignores finished one-time services', async () => {
+    const ps = (health: string) => ({
+      code: 0,
+      stdout: JSON.stringify([
+        { Service: 'migrate', State: 'exited', ExitCode: 0 },
+        { Service: 'valkey', State: 'running', Health: health },
+      ]),
+    });
+
+    planner['plan'].mockResolvedValue({
+      values: {},
+      outputs: [],
+      composeYaml: 'services:\n  migrate: { image: "a:1", restart: "no" }\n  valkey: { image: "a:1" }\n',
+      env: '',
+    });
+    execResults['ps'] = ps('starting');
+
+    const done = run('redeploy');
+
+    await jest.advanceTimersByTimeAsync(120_000);
+    expect(operations['finish']).not.toHaveBeenCalled();
+    execResults['ps'] = ps('healthy');
+    await jest.advanceTimersByTimeAsync(5_000);
+    await done;
+
+    expect(row).toMatchObject({ status: 'running', runningCount: 1, containerCount: 1 });
+  });
+
+  it('stops waiting for containers that never finish starting', async () => {
+    execResults['ps'] = {
+      code: 0,
+      stdout: JSON.stringify({ Service: 'valkey', State: 'running', Health: 'starting' }),
+    };
+
+    const done = run('redeploy');
+
+    await jest.advanceTimersByTimeAsync(305_000);
+    await done;
+
+    expect(row).toMatchObject({ status: 'degraded', statusMessage: '1 of 1 containers are still starting' });
+  });
+
   it('restores the previous version when an update fails', async () => {
     containerManager['deployOwned'].mockRejectedValueOnce(new Error('pull failed')).mockResolvedValueOnce(undefined);
 
@@ -231,6 +273,52 @@ describe('AppStoreOperationsService', () => {
     expect(row.status).toBe('degraded');
     expect(row.version).toBe('1.0.0');
     expect(events['installation']).toHaveBeenCalledWith('app_installation.failed', row, expect.any(Object));
+  });
+
+  it('publishes DNS on one address beside the resolver of the server, not on every address', async () => {
+    const dns = { hostPort: 53, protocol: 'udp' as const, count: 1 };
+
+    execResults['ss'] = { code: 0, stdout: 'udp 127.0.0.53%lo:53\n' };
+    // Nothing runs before the deployment (ports of a running installation are not checked).
+    const running = execResults['ps'];
+
+    execResults['ps'] = { code: 0, stdout: '' };
+    containerManager['deployOwned'].mockImplementation(async () => void (execResults['ps'] = running));
+    row.bindings.ports = { dns: { ...dns, mode: 'localhost', address: '' } };
+    await run('install');
+    expect(containerManager['deployOwned']).toHaveBeenCalledTimes(1);
+
+    execResults['ps'] = { code: 0, stdout: '' };
+    row.bindings.ports = { dns: { ...dns, mode: 'public', address: '' } };
+    await run('install');
+    expect(containerManager['deployOwned']).toHaveBeenCalledTimes(1);
+    expect(operations['finish']).toHaveBeenLastCalledWith(
+      'op-1',
+      expect.objectContaining({
+        status: 'failed',
+        error: expect.stringContaining('Host port 53 (dns) is already in use'),
+      }),
+    );
+  });
+
+  it('opens public UDP ports and ranges with their protocol', async () => {
+    row.bindings.ports = {
+      sip: { mode: 'public', hostPort: 5060, address: '', protocol: 'tcp', count: 1 },
+      'sip-udp': { mode: 'public', hostPort: 5060, address: '', protocol: 'udp', count: 1 },
+      media: { mode: 'public', hostPort: 10000, address: '', protocol: 'udp', count: 100 },
+      admin: { mode: 'localhost', hostPort: 9000, address: '', protocol: 'tcp', count: 1 },
+    };
+
+    await run('update', { targetVersion: '1.1.0' });
+
+    const change = networkApi['applyOwnedChange'].mock.calls[0]?.[2] as { addRules: object[] };
+
+    expect(change.addRules).toHaveLength(3);
+    expect(change.addRules).toEqual([
+      expect.objectContaining({ protocol: 'tcp', port: '5060' }),
+      expect.objectContaining({ protocol: 'udp', port: '5060' }),
+      expect.objectContaining({ protocol: 'udp', port: '10000-10099' }),
+    ]);
   });
 
   it('refuses host ports another program listens on', async () => {

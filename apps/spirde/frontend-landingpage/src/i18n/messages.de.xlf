@@ -370,9 +370,61 @@
         <source>Storage</source>
         <target state="translated">Speicher</target>
       </trans-unit>
+      <trans-unit id="featureSpirde-cat-telephony" datatype="html">
+        <source>Telephony</source>
+        <target state="translated">Telefonie</target>
+      </trans-unit>
       <trans-unit id="featureSpirde-cat-website" datatype="html">
         <source>Websites</source>
         <target state="translated">Websites</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-automation" datatype="html">
+        <source>Automation</source>
+        <target state="translated">Automatisierung</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-crm" datatype="html">
+        <source>Customer relations</source>
+        <target state="translated">Kundenbeziehungen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-e-commerce" datatype="html">
+        <source>Online shops</source>
+        <target state="translated">Onlineshops</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-education" datatype="html">
+        <source>Learning</source>
+        <target state="translated">Lernen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-framework" datatype="html">
+        <source>Frameworks</source>
+        <target state="translated">Frameworks</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-it-management" datatype="html">
+        <source>IT management</source>
+        <target state="translated">IT-Verwaltung</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-knowledge" datatype="html">
+        <source>Knowledge</source>
+        <target state="translated">Wissen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-marketing" datatype="html">
+        <source>Marketing</source>
+        <target state="translated">Marketing</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-media" datatype="html">
+        <source>Media</source>
+        <target state="translated">Medien</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-networking" datatype="html">
+        <source>Networking</source>
+        <target state="translated">Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-project-management" datatype="html">
+        <source>Project management</source>
+        <target state="translated">Projektmanagement</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-cat-runtime" datatype="html">
+        <source>Programming languages</source>
+        <target state="translated">Programmiersprachen</target>
       </trans-unit>
       <trans-unit id="featureSpirde-apps-care-install" datatype="html">
         <source>Installed for you</source>
@@ -1975,8 +2027,8 @@
         <target state="translated"><x id="COUNT" equiv-text="MAP_PROVIDERS.length"/> Cloud-Provider</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-badge-apps" datatype="html">
-        <source>Over 20 apps to install</source>
-        <target state="translated">Über 20 Apps zum Installieren</target>
+        <source>Over 80 apps to install</source>
+        <target state="translated">Über 80 Apps zum Installieren</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-badge-network" datatype="html">
         <source>Encrypted private networks</source>
@@ -2007,8 +2059,8 @@
         <target state="translated"><x id="COUNT" equiv-text="count"/> Apps</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-apps-count-fallback" datatype="html">
-        <source>Over 20 apps</source>
-        <target state="translated">Über 20 Apps</target>
+        <source>Over 80 apps</source>
+        <target state="translated">Über 80 Apps</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-place-ours-text" datatype="html">
         <source>You pick a plan and a location, we bring the server. One contract, one invoice.</source>

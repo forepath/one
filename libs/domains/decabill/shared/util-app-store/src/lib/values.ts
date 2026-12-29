@@ -5,12 +5,43 @@ import { ExpressionError, resolveExpressions } from './expressions';
 import type { EnvEntry, TemplateManifest } from './manifest';
 
 /** Facts an installation's values are derived from. */
+/** How a port of an installation is published. */
+export interface PortBinding {
+  mode: PortMode;
+  hostPort: number | null;
+  address: string;
+  /** Missing on installations from before UDP openings and ranges. */
+  protocol?: 'tcp' | 'udp';
+  /** Consecutive ports from `hostPort` on (default 1). */
+  count?: number;
+}
+
+/** `5060` or `10000-10099`. */
+export function portRange(first: number, count = 1): string {
+  return count > 1 ? `${first}-${first + count - 1}` : String(first);
+}
+
+/** Whether two published ports meet on the server (TCP and UDP and different single addresses are separate). */
+export function portsOverlap(a: PortBinding, b: PortBinding): boolean {
+  if (a.mode === 'private' || b.mode === 'private' || a.hostPort === null || b.hostPort === null) return false;
+
+  if (a.protocol && b.protocol && a.protocol !== b.protocol) return false;
+
+  if (a.mode !== 'public' && b.mode !== 'public' && boundAddress(a) !== boundAddress(b)) return false;
+
+  return a.hostPort < b.hostPort + (b.count ?? 1) && b.hostPort < a.hostPort + (a.count ?? 1);
+}
+
+function boundAddress(binding: PortBinding): string {
+  return binding.mode === 'localhost' ? '127.0.0.1' : binding.address.toLowerCase();
+}
+
 export interface ValueContext {
   install: { id: string; name: string; project: string };
   service: { fqdn: string; hostname: string; ipv4: string; ipv6: string };
   /** Enabled HTTP endpoints with their hostname. */
   http: Record<string, { fqdn: string }>;
-  ports: Record<string, { mode: PortMode; hostPort: number | null; address: string }>;
+  ports: Record<string, PortBinding>;
   /** Dependencies: bundled, or the outputs of the installation that satisfies them. */
   dependencies: Record<string, { mode: 'bundled' | 'app'; outputs?: Record<string, string> }>;
   platform: { acmeEmail: string };

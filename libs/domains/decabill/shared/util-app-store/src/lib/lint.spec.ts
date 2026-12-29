@@ -84,6 +84,10 @@ services:
     expect(isInstallable(lint(compose, false, manifest))).toBe(false);
   });
 
+  it.each(['OSL-3.0', 'PHP-3.01', 'Python-2.0'])('accepts the OSI-approved licence %s', (license) => {
+    expect(isInstallable(lintTemplateVersion(WEB_COMPOSE, webManifest(), { trusted: false, license }))).toBe(true);
+  });
+
   it('refuses unknown licences and bad expressions', () => {
     expect(
       isInstallable(lintTemplateVersion(WEB_COMPOSE, webManifest(), { trusted: false, license: 'SSPL-1.0' })),

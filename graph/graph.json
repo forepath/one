@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T07:56:40.228Z",
+  "generatedAt": "2026-12-29T18:17:52.860Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -60699,6 +60699,16 @@
       }
     },
     {
+      "id": "concept:decabill-offizieller-katalog",
+      "type": "concept",
+      "attrs": {
+        "title": "Offizieller Katalog",
+        "docPath": "docs/decabill/de/features/application-store.md",
+        "sectionAnchor": "offizieller-katalog",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-einstellungen",
       "type": "concept",
       "attrs": {
@@ -68385,6 +68395,16 @@
         "title": "Template repositories",
         "docPath": "docs/decabill/en/features/application-store.md",
         "sectionAnchor": "template-repositories",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-official-catalog",
+      "type": "concept",
+      "attrs": {
+        "title": "Official catalog",
+        "docPath": "docs/decabill/en/features/application-store.md",
+        "sectionAnchor": "official-catalog",
         "domain": "decabill"
       }
     },
@@ -109557,6 +109577,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/application-store.md",
+      "to": "concept:decabill-offizieller-katalog",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/application-store.md",
       "to": "concept:decabill-einstellungen",
       "type": "contains"
     },
@@ -115383,6 +115408,11 @@
     {
       "from": "file:docs/decabill/en/features/application-store.md",
       "to": "concept:decabill-template-repositories",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/application-store.md",
+      "to": "concept:decabill-official-catalog",
       "type": "contains"
     },
     {
@@ -207301,6 +207331,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-offizieller-katalog",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-einstellungen",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -211142,6 +211177,11 @@
     },
     {
       "from": "concept:decabill-template-repositories",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-official-catalog",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

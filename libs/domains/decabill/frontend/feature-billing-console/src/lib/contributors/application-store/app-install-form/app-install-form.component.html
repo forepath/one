@@ -165,7 +165,7 @@
                 <div class="col-12 fw-medium">
                   {{ text(port.label, port.name) }}
                   <span class="text-body-secondary small font-monospace ms-1"
-                    >{{ port.target }}/{{ port.protocol }}</span
+                    >{{ portNumbers(port) }}/{{ port.protocol }}</span
                   >
                 </div>
                 @if (port.description) {
@@ -187,7 +187,7 @@
                     </fpc-form-control>
                   </fpc-form-field>
                 </div>
-                @if (binding.mode && binding.mode !== 'private') {
+                @if (binding.mode && binding.mode !== 'private' && port.count === 1) {
                   <div class="col-md-3">
                     <fpc-form-field [forId]="'appPortHost-' + port.name" [label]="t.hostPort">
                       <fpc-form-control

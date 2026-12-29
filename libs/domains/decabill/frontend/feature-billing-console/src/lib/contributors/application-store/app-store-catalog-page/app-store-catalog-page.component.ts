@@ -1,12 +1,25 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormControlComponent,
+  FpcFormFieldComponent,
   FpcItemCardComponent,
   FpcModalComponent,
   FpcPageHeaderComponent,
@@ -19,7 +32,14 @@ import { contributorPageLink } from '../../contributor-ui.registry';
 import { AppStoreIconComponent } from '../app-icon/app-icon.component';
 import { AppInstallModalComponent } from '../app-install-modal/app-install-modal.component';
 import { APP_STORE_ADMIN_ROUTE_DATA_KEY, APP_STORE_INSTALLATIONS_PAGE_ID } from '../application-store.constants';
-import { appStoreErrorMessage, appText } from '../application-store.labels';
+import {
+  appCategoryLabel,
+  appCategoryLabels,
+  appCategoryOptions,
+  appImageNotice,
+  appStoreErrorMessage,
+  appText,
+} from '../application-store.labels';
 import { ApplicationStoreService } from '../application-store.service';
 import type { AppStoreApp, AppTemplate } from '../application-store.types';
 
@@ -33,12 +53,16 @@ import type { AppStoreApp, AppTemplate } from '../application-store.types';
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     AppInstallModalComponent,
     AppStoreIconComponent,
+    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
+    FpcFormControlComponent,
+    FpcFormFieldComponent,
     FpcItemCardComponent,
     FpcModalComponent,
     FpcPageHeaderComponent,
@@ -62,9 +86,13 @@ export class AppStoreCatalogPageComponent implements OnInit {
     adminTitle: $localize`:@@featureAppStore-catalogAdminTitle:Application Store (templates)`,
     backToDashboard: $localize`:@@featureAppStore-backToDashboard:Back to dashboard`,
     search: $localize`:@@featureAppStore-search:Search`,
+    imageNotice: appImageNotice(),
     empty: $localize`:@@featureAppStore-noApps:No applications available yet.`,
     colApp: $localize`:@@featureAppStore-colApp:Application`,
     colCategories: $localize`:@@featureAppStore-colCategories:Categories`,
+    category: $localize`:@@featureAppStore-category:Category`,
+    allCategories: $localize`:@@featureAppStore-allCategories:All categories`,
+    noMatches: $localize`:@@featureAppStore-noAppsFound:No application matches the search.`,
     colLicense: $localize`:@@featureAppStore-license:Licence`,
     colVersion: $localize`:@@featureAppStore-colLatest:Latest version`,
     colRepository: $localize`:@@featureAppStore-repository:Repository`,
@@ -80,7 +108,19 @@ export class AppStoreCatalogPageComponent implements OnInit {
     notInstallable: $localize`:@@featureAppStore-notInstallableShort:Not installable`,
   };
 
+  private readonly categoryLabels = appCategoryLabels();
+
   readonly apps = signal<AppStoreApp[]>([]);
+  /** Chosen category (empty: all); the draft is applied with the filter panel's button. */
+  readonly category = signal('');
+  readonly filtersOpen = signal(false);
+  categoryDraft = '';
+  readonly categories = computed(() => appCategoryOptions(this.apps(), this.categoryLabels));
+  readonly visibleApps = computed(() => {
+    const category = this.category();
+
+    return category ? this.apps().filter((app) => app.categories.includes(category)) : this.apps();
+  });
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly searchQuery = signal('');
@@ -97,7 +137,12 @@ export class AppStoreCatalogPageComponent implements OnInit {
       value: (row) => `${this.text(row.title, row.name)} ${this.text(row.summary)}`,
       required: true,
     },
-    { id: 'categories', label: this.t.colCategories, value: (row) => row.categories.join(', '), priority: 3 },
+    {
+      id: 'categories',
+      label: this.t.colCategories,
+      value: (row) => row.categories.map((id) => appCategoryLabel(this.categoryLabels, id)).join(', '),
+      priority: 3,
+    },
     { id: 'license', label: this.t.colLicense, value: (row) => row.license, priority: 2, mono: true },
     { id: 'version', label: this.t.colVersion, value: (row) => row.latestVersion ?? '', align: 'end' },
     ...(this.adminMode
@@ -122,6 +167,15 @@ export class AppStoreCatalogPageComponent implements OnInit {
 
   text(value: Parameters<typeof appText>[0], fallback = ''): string {
     return appText(value, this.locale, fallback);
+  }
+
+  applyFilters(): void {
+    this.category.set(this.categoryDraft);
+  }
+
+  clearFilters(): void {
+    this.categoryDraft = '';
+    this.category.set('');
   }
 
   installationsLink(): string[] {

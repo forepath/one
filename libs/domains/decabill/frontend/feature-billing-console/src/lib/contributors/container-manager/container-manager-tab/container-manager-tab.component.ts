@@ -88,6 +88,7 @@ import type {
 } from '../container-manager.types';
 import { ContainerManagerFacade } from '../state/container-manager.facade';
 
+import { containerPortsText } from './container-manager-ports.utils';
 import {
   buildResourceGroups,
   containerStatusKind,
@@ -782,13 +783,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   }
 
   private portsText(container: ContainerManagerContainer): string | null {
-    const ports = (container.ports ?? []).map((port) =>
-      port.publicPort != null
-        ? `${port.ip && port.ip !== '0.0.0.0' && port.ip !== '::' ? `${port.ip}:` : ''}${port.publicPort} → ${port.privatePort}/${port.type}`
-        : `${port.privatePort}/${port.type}`,
-    );
-
-    return [...new Set(ports)].join(', ') || null;
+    return containerPortsText(container.ports ?? []);
   }
 
   private find(type: ContainerManagerResourceType): unknown {

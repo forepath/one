@@ -1,5 +1,5 @@
 import { webContext, webManifest } from './__fixtures__';
-import { resolveOutputs, resolveValues } from './values';
+import { type PortBinding, portsOverlap, resolveOutputs, resolveValues } from './values';
 
 describe('resolveValues', () => {
   const random = jest.fn((length: number) => 'R'.repeat(length));
@@ -79,5 +79,25 @@ describe('resolveValues', () => {
     expect(resolveOutputs(manifest, context, values)).toEqual([
       { key: 'URL', value: 'https://shop.abc.spirde.com', secret: false },
     ]);
+  });
+});
+
+describe('portsOverlap', () => {
+  const at = (mode: PortBinding['mode'], address = '', port: Partial<PortBinding> = {}): PortBinding => ({
+    mode,
+    hostPort: 53,
+    address,
+    protocol: 'udp',
+    ...port,
+  });
+
+  it('keeps single addresses apart and lets public ports meet all of them', () => {
+    expect(portsOverlap(at('address', '10.0.0.2'), at('address', '203.0.113.1'))).toBe(false);
+    expect(portsOverlap(at('localhost'), at('address', '10.0.0.2'))).toBe(false);
+    expect(portsOverlap(at('localhost'), at('address', '127.0.0.1'))).toBe(true);
+    expect(portsOverlap(at('address', '2001:DB8::1'), at('address', '2001:db8::1'))).toBe(true);
+    expect(portsOverlap(at('public'), at('address', '10.0.0.2'))).toBe(true);
+    expect(portsOverlap(at('public'), at('localhost', '', { protocol: 'tcp' }))).toBe(false);
+    expect(portsOverlap(at('private'), at('public'))).toBe(false);
   });
 });

@@ -1,4 +1,9 @@
 import {
+  clearHostPortClaims,
+  registerHostPortClaims,
+} from '../../network-manager/utils/network-manager-port-claims.utils';
+
+import {
   ITEM_2,
   ITEM_ID,
   KEY_X,
@@ -74,6 +79,28 @@ describe('InterconnectTopologyService', () => {
       summaries as never,
       items as never,
     );
+  });
+
+  it('leaves out UDP ports other add-ons use on the server and reports its own', async () => {
+    registerHostPortClaims('application-store', async (itemId) =>
+      itemId === ITEM_ID
+        ? [
+            { protocol: 'udp', from: 51800, to: 51821, label: 'vpn' },
+            { protocol: 'tcp', from: 51822, to: 51822, label: 'web' },
+          ]
+        : [],
+    );
+
+    try {
+      const change = await service.syncNetwork(NETWORK_ID);
+      const own = (await service.portClaims(ITEM_ID)).map((claim) => claim.from);
+
+      expect(change.created).toHaveLength(3);
+      expect(own).toEqual([51822, 51823]);
+      expect((await service.portClaims(ITEM_2)).map((claim) => claim.from)).toContain(51820);
+    } finally {
+      clearHostPortClaims();
+    }
   });
 
   it('creates a full mesh with unique interface names and ports per host, private underlay when shared', async () => {

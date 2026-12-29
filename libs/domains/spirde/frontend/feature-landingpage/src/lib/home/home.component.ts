@@ -73,7 +73,7 @@ export class SpirdeHomeComponent {
     [
       $localize`:@@featureSpirde-home-badge-place:Our cloud or yours`,
       $localize`:@@featureSpirde-home-badge-providers:${MAP_PROVIDERS.length}:COUNT: cloud providers`,
-      $localize`:@@featureSpirde-home-badge-apps:Over 20 apps to install`,
+      $localize`:@@featureSpirde-home-badge-apps:Over 80 apps to install`,
       $localize`:@@featureSpirde-home-badge-network:Encrypted private networks`,
       $localize`:@@featureSpirde-home-badge-portal:One portal for everything`,
     ],
@@ -96,7 +96,7 @@ export class SpirdeHomeComponent {
 
     return count
       ? $localize`:@@featureSpirde-home-apps-count:${count}:COUNT: apps`
-      : $localize`:@@featureSpirde-home-apps-count-fallback:Over 20 apps`;
+      : $localize`:@@featureSpirde-home-apps-count-fallback:Over 80 apps`;
   });
   readonly examples = computed(() => {
     const apps = this.apps();

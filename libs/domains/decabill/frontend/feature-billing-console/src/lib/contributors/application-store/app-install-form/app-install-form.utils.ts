@@ -42,6 +42,11 @@ export function missingRequiredFields(template: AppTemplate, values: Record<stri
     .map((field) => field.key);
 }
 
+/** `5060` or `10000-10099`. */
+export function portNumbers(port: Pick<AppTemplate['ports'][number], 'target' | 'count'>, first = port.target): string {
+  return port.count > 1 ? `${first}-${first + port.count - 1}` : String(first);
+}
+
 /** Default bindings of a template (what the server would choose), editable in the form. */
 export function defaultBindings(template: AppTemplate, overview: AppStoreServiceOverview | null): AppBindingsRequest {
   const serviceFree = !!overview?.serviceFqdn && !overview.serviceHostnameUsedBy;

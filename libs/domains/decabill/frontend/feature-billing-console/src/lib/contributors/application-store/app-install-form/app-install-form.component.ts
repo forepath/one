@@ -25,7 +25,7 @@ import type {
   PortMode,
 } from '../application-store.types';
 
-import { addressOptionsFor, visibleEnvFields } from './app-install-form.utils';
+import { addressOptionsFor, portNumbers, visibleEnvFields } from './app-install-form.utils';
 
 /**
  * Form sections of an installation (install wizard steps and the settings modal): `settings` (the template's
@@ -159,6 +159,9 @@ export class AppInstallFormComponent {
   }
 
   // ---- Access ----
+
+  /** `5060` or `10000-10099`. */
+  readonly portNumbers = portNumbers;
 
   port(name: string): { mode?: PortMode; hostPort?: number | null; address?: string | null } {
     const ports = (this.bindings().ports ??= {});

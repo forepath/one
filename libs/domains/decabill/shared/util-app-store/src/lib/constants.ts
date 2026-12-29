@@ -26,6 +26,8 @@ export const INGRESS_NETWORK_NAME = 'decabill-ingress';
 /** Ownership labels (the Container Manager lists owned resources read-only). */
 export const OWNER_LABEL = 'io.decabill.owner';
 export const OWNER_REF_LABEL = 'io.decabill.owner-ref';
+/** Fingerprint of the inline config files a service mounts: Docker recreates the container when it changes. */
+export const CONFIGS_LABEL = 'io.decabill.configs';
 
 /** Size limits of repository files (bytes). */
 export const APP_STORE_LIMITS = {
@@ -39,6 +41,7 @@ export const APP_STORE_LIMITS = {
   apps: 500,
   versionsPerApp: 100,
   envEntries: 200,
+  portsPerRange: 200,
   /** Longest regular expression a template may use for an env pattern. */
   patternChars: 256,
 } as const;

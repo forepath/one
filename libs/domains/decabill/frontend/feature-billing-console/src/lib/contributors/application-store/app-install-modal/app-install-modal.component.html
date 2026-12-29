@@ -32,16 +32,36 @@
             <div class="row g-3">
               @if (!app()) {
                 <div class="col-12 d-flex flex-column gap-2">
-                  <fpc-form-control
-                    controlId="appInstallSearch"
-                    name="appInstallSearch"
-                    inputType="search"
-                    [ariaLabel]="t.searchApps"
-                    [placeholder]="t.searchApps"
-                    [ngModel]="appSearch()"
-                    (ngModelChange)="appSearch.set($event)"
-                    data-testid="app-install-app-search"
-                  />
+                  <div class="row g-2">
+                    <div class="col-sm-8">
+                      <fpc-form-control
+                        controlId="appInstallSearch"
+                        name="appInstallSearch"
+                        inputType="search"
+                        [ariaLabel]="t.searchApps"
+                        [placeholder]="t.searchApps"
+                        [ngModel]="appSearch()"
+                        (ngModelChange)="appSearch.set($event)"
+                        data-testid="app-install-app-search"
+                      />
+                    </div>
+                    <div class="col-sm-4">
+                      <fpc-form-control
+                        controlType="select"
+                        controlId="appInstallCategory"
+                        name="appInstallCategory"
+                        [ariaLabel]="t.category"
+                        [ngModel]="appCategory()"
+                        (ngModelChange)="appCategory.set($event)"
+                        data-testid="app-install-category"
+                      >
+                        <option value="">{{ t.allCategories }}</option>
+                        @for (option of categories(); track option.id) {
+                          <option [value]="option.id">{{ option.label }}</option>
+                        }
+                      </fpc-form-control>
+                    </div>
+                  </div>
                   <div class="app-choices" role="radiogroup" [attr.aria-label]="t.choose" data-testid="app-install-app">
                     @for (candidate of visibleApps(); track appKey(candidate)) {
                       @let selected = appKey(candidate) === appKey(chosenApp());
@@ -70,7 +90,7 @@
                           </span>
                           <span class="app-choice__summary">{{ text(candidate.summary) }}</span>
                           <span class="app-choice__meta">
-                            {{ candidate.categories.join(', ') }}
+                            {{ categoryNames(candidate) }}
                             @if (candidate.latestVersion) {
                               <span class="font-monospace">{{ candidate.latestVersion }}</span>
                             }
@@ -179,6 +199,8 @@
               </div>
             </div>
           </fpc-item-card>
+
+          <fpc-alert class="mb-0" [message]="t.imageNotice" data-testid="app-install-image-notice" />
 
           @if (template(); as current) {
             @if (!current.installable) {

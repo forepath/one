@@ -47,7 +47,10 @@ export const ALLOWED_LICENSES: ReadonlySet<string> = new Set([
   'LGPL-3.0-or-later',
   'MIT',
   'MPL-2.0',
+  'OSL-3.0',
+  'PHP-3.01',
   'PostgreSQL',
+  'Python-2.0',
   'Unlicense',
   'Zlib',
 ]);
