@@ -1867,8 +1867,8 @@
         <target state="translated">Ein Managed Server im Spirde-Portal mit Zustand und Anwendungen</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-facts" datatype="html">
-        <source> A running server, not a project </source>
-        <target state="translated">Ein laufender Server statt eines Projekts</target>
+        <source> A managed server without the setup work </source>
+        <target state="translated">Ein Managed Server ohne Einrichtungsaufwand</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-facts-lead" datatype="html">
         <source> If a server does not get cheaper, it has to be useful sooner and for more. You order, the platform does the rest. </source>
