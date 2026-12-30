@@ -43,6 +43,9 @@
       "@forepath/identity/backend/feature-auth": [
         "libs/domains/identity/backend/feature-auth/src/index.ts"
       ],
+      "@forepath/identity/backend/feature-mcp": [
+        "libs/domains/identity/backend/feature-mcp/src/index.ts"
+      ],
       "@forepath/identity/frontend": [
         "libs/domains/identity/frontend/index.ts"
       ],

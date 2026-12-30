@@ -25,6 +25,11 @@ module.exports = {
         './src/assets',
         './src/migrations',
         {
+          glob: '{openapi,asyncapi}.yaml',
+          input: 'libs/domains/decabill/backend/feature-billing-manager/spec',
+          output: 'spec',
+        },
+        {
           glob: '*.template.html',
           input:
             'libs/domains/decabill/backend/feature-billing-manager/src/lib/templates',

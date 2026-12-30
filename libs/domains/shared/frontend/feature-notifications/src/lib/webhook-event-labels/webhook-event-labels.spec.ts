@@ -23,6 +23,7 @@ describe('webhook-event-labels', () => {
     'user.created',
     'user.updated',
     'user.deleted',
+    'mcp.settings_updated',
     'application.update_available',
     'application.update_check_failed',
     'application.instance_outdated',

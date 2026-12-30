@@ -4,6 +4,7 @@ export * from './lib/correlation-aware-console-logger';
 export * from './lib/correlation-id.middleware';
 export * from './lib/correlation-id.storage';
 export * from './lib/correlation-id.validation';
+export * from './lib/mcp-request-path';
 export * from './lib/outbound-correlation';
 export * from './lib/safe-exception.filter';
 export * from './lib/sanitize-log-payload';

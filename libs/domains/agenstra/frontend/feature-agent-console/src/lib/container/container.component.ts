@@ -346,6 +346,14 @@ export class AgentConsoleContainerComponent implements OnInit {
       label: $localize`:@@featureContainer-apps:Apps`,
     },
     {
+      routerLink: ['/mcp'],
+      activePaths: ['/mcp'],
+      adminOnly: true,
+      icon: 'bi-stars',
+      title: $localize`:@@featureContainer-mcpTitle:MCP server for AI clients`,
+      label: $localize`:@@featureContainer-mcp:MCP server`,
+    },
+    {
       routerLink: ['/webhooks'],
       activePaths: ['/webhooks'],
       icon: 'bi-broadcast',
@@ -395,7 +403,7 @@ export class AgentConsoleContainerComponent implements OnInit {
           icon: 'bi-gear',
           title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, updates and settings`,
           label: $localize`:@@featureContainer-navGroupSystem:System`,
-          items: pick('/users', '/apps', '/webhooks', '/updates', '/system-settings'),
+          items: pick('/users', '/apps', '/mcp', '/webhooks', '/updates', '/system-settings'),
         },
       ]);
     }),

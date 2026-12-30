@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T18:17:52.860Z",
+  "generatedAt": "2026-12-30T11:50:56.120Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1549,6 +1549,27 @@
       }
     },
     {
+      "id": "project:identity-backend-feature-mcp",
+      "type": "lib",
+      "attrs": {
+        "name": "identity-backend-feature-mcp",
+        "root": "libs/domains/identity/backend/feature-mcp",
+        "tags": [
+          "domain:identity",
+          "scope:backend",
+          "type:feature"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "identity",
+        "context": "backend",
+        "featureGroup": "feature"
+      }
+    },
+    {
       "id": "project:shared-backend-util-security",
       "type": "lib",
       "attrs": {
@@ -2827,6 +2848,14 @@
       }
     },
     {
+      "id": "package:@modelcontextprotocol/server",
+      "type": "package",
+      "attrs": {
+        "name": "@modelcontextprotocol/server",
+        "version": "2.4.0"
+      }
+    },
+    {
       "id": "package:@nestjs/bull-shared",
       "type": "package",
       "attrs": {
@@ -3251,6 +3280,14 @@
       }
     },
     {
+      "id": "package:yaml",
+      "type": "package",
+      "attrs": {
+        "name": "yaml",
+        "version": "2.9.1"
+      }
+    },
+    {
       "id": "package:zod",
       "type": "package",
       "attrs": {
@@ -3563,14 +3600,6 @@
       }
     },
     {
-      "id": "package:yaml",
-      "type": "package",
-      "attrs": {
-        "name": "yaml",
-        "version": "2.9.1"
-      }
-    },
-    {
       "id": "package:@novnc/novnc",
       "type": "package",
       "attrs": {
@@ -3624,14 +3653,6 @@
       "attrs": {
         "name": "@mlc-ai/web-llm",
         "version": "0.2.89"
-      }
-    },
-    {
-      "id": "package:@modelcontextprotocol/server",
-      "type": "package",
-      "attrs": {
-        "name": "@modelcontextprotocol/server",
-        "version": "2.4.0"
       }
     },
     {
@@ -20599,6 +20620,15 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/mcp-admin.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/frontend/data-access-auth/src/lib/services/mcp-admin.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-frontend-data-access-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/authentication",
       "type": "state",
       "attrs": {
@@ -20630,6 +20660,23 @@
           "identity-apps.facade.ts",
           "identity-apps.reducer.ts",
           "identity-apps.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/mcp-admin",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/identity/frontend/data-access-auth/src/lib/state/mcp-admin",
+        "languageOrKind": "ts",
+        "projectName": "identity-frontend-data-access-auth",
+        "sliceName": "mcp-admin",
+        "memberFiles": [
+          "mcp-admin.actions.ts",
+          "mcp-admin.effects.ts",
+          "mcp-admin.facade.ts",
+          "mcp-admin.reducer.ts",
+          "mcp-admin.selectors.ts"
         ]
       }
     },
@@ -21722,6 +21769,132 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/feature-mcp/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/README.md",
+        "languageOrKind": "md",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/http-dispatcher.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/dispatch/http-dispatcher.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/internal-connection.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/dispatch/internal-connection.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/socket-dispatcher.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/dispatch/socket-dispatcher.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/dto/mcp-settings.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/dto/mcp-settings.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/mcp.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/mcp.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-activity.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-activity.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-catalog.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-catalog.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-limits.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-limits.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-policy.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-policy.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-server.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-server.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-mcp"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-security/README.md",
       "type": "readme",
       "attrs": {
@@ -21933,6 +22106,24 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/identity/backend/util-auth/src/lib/entities/identity-refresh-session.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-util-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/util-auth/src/lib/entities/mcp-activity.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/identity/backend/util-auth/src/lib/entities/mcp-activity.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-util-auth"
+      }
+    },
+    {
+      "id": "file:libs/domains/identity/backend/util-auth/src/lib/entities/mcp-settings.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/identity/backend/util-auth/src/lib/entities/mcp-settings.entity.ts",
         "languageOrKind": "ts",
         "projectName": "identity-backend-util-auth"
       }
@@ -23607,6 +23798,14 @@
       }
     },
     {
+      "id": "file:docs/agenstra/de/features/mcp-server.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/agenstra/de/features/mcp-server.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/agenstra/de/features/message-filters.md",
       "type": "doc",
       "attrs": {
@@ -24211,6 +24410,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/agenstra/en/features/file-management.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/agenstra/en/features/mcp-server.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/agenstra/en/features/mcp-server.md",
         "languageOrKind": "md"
       }
     },
@@ -24875,6 +25082,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/de/features/invoices.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/de/features/mcp-server.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/de/features/mcp-server.md",
         "languageOrKind": "md"
       }
     },
@@ -25711,6 +25926,14 @@
       }
     },
     {
+      "id": "file:docs/decabill/en/features/mcp-server.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/en/features/mcp-server.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/decabill/en/features/multi-currency.md",
       "type": "doc",
       "attrs": {
@@ -26274,6 +26497,15 @@
       "attrs": {
         "pathOrChannel": "clients/executeChatPlan",
         "summary": "Inject the ready plan into the visible chat session (normal interactive permissions).",
+        "specKind": "asyncapi"
+      }
+    },
+    {
+      "id": "api:channel:clients/retryChatPlan",
+      "type": "channel",
+      "attrs": {
+        "pathOrChannel": "clients/retryChatPlan",
+        "summary": "Retry a failed chat plan from the step that failed.",
         "specKind": "asyncapi"
       }
     },
@@ -27030,6 +27262,61 @@
         "pathOrChannel": "/auth/apps/grants/{grantId}",
         "operationId": "revokeOwnAppGrant",
         "summary": "Revoke an own app authorization",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/mcp",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/mcp",
+        "operationId": "callMcp",
+        "summary": "MCP endpoint",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/mcp-settings",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/mcp-settings",
+        "operationId": "getMcpSettings",
+        "summary": "Get the MCP server settings (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/mcp-settings",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/mcp-settings",
+        "operationId": "updateMcpSettings",
+        "summary": "Change the MCP server settings (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/mcp-settings/operations",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/mcp-settings/operations",
+        "operationId": "listMcpOperations",
+        "summary": "List every operation the MCP server can offer (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/mcp-settings/activity",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/mcp-settings/activity",
+        "operationId": "listMcpActivity",
+        "summary": "List operations run through the MCP server (admin)",
         "specKind": "openapi"
       }
     },
@@ -32092,6 +32379,17 @@
       }
     },
     {
+      "id": "api:HTTP:POST:/mcp/{tenant}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/mcp/{tenant}",
+        "operationId": "callTenantMcp",
+        "summary": "MCP endpoint of a tenant",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:POST:/users/{id}/sessions/revoke",
       "type": "endpoint",
       "attrs": {
@@ -33562,6 +33860,28 @@
         "pathOrChannel": "/admin/billing/dns/providers",
         "operationId": "adminListDnsProviders",
         "summary": "List registered DNS providers",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/dns/plans/{planId}/zones",
+        "operationId": "adminGetDnsPlanZoneOffers",
+        "summary": "Zones a service plan offers subdomains of",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PUT",
+        "pathOrChannel": "/admin/billing/dns/plans/{planId}/zones",
+        "operationId": "adminSetDnsPlanZoneOffers",
+        "summary": "Replace the zones a service plan offers subdomains of",
         "specKind": "openapi"
       }
     },
@@ -42685,6 +43005,17 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/contributor/addon/application-store/catalog/{repositoryId}/{app}",
+        "operationId": "appStoreGetApp",
+        "summary": "Application",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
       "type": "endpoint",
       "attrs": {
@@ -48432,6 +48763,15 @@
       }
     },
     {
+      "id": "webhook-event:identity-backend-util-auth:mcp.settings_updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "mcp.settings_updated",
+        "projectName": "identity-backend-util-auth",
+        "catalogPath": "libs/domains/identity/backend/util-auth/src/lib/identity-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:identity-backend-util-auth:user.created",
       "type": "webhook-event",
       "attrs": {
@@ -52399,6 +52739,56 @@
       }
     },
     {
+      "id": "concept:agenstra-mcp-server",
+      "type": "concept",
+      "attrs": {
+        "title": "MCP-Server",
+        "docPath": "docs/agenstra/de/features/mcp-server.md",
+        "sectionAnchor": "mcp-server",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-ki-client-verbinden",
+      "type": "concept",
+      "attrs": {
+        "title": "KI-Client verbinden",
+        "docPath": "docs/agenstra/de/features/mcp-server.md",
+        "sectionAnchor": "ki-client-verbinden",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-verwaltung",
+      "type": "concept",
+      "attrs": {
+        "title": "Verwaltung",
+        "docPath": "docs/agenstra/de/features/mcp-server.md",
+        "sectionAnchor": "verwaltung",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-limits",
+      "type": "concept",
+      "attrs": {
+        "title": "Limits",
+        "docPath": "docs/agenstra/de/features/mcp-server.md",
+        "sectionAnchor": "limits",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-verwandte-dokumentation",
+      "type": "concept",
+      "attrs": {
+        "title": "Verwandte Dokumentation",
+        "docPath": "docs/agenstra/de/features/mcp-server.md",
+        "sectionAnchor": "verwandte-dokumentation",
+        "domain": "agenstra"
+      }
+    },
+    {
       "id": "concept:agenstra-nachrichtenfilter",
       "type": "concept",
       "attrs": {
@@ -55949,16 +56339,6 @@
       }
     },
     {
-      "id": "concept:agenstra-limits",
-      "type": "concept",
-      "attrs": {
-        "title": "Limits",
-        "docPath": "docs/agenstra/en/features/agent-harness.md",
-        "sectionAnchor": "limits",
-        "domain": "agenstra"
-      }
-    },
-    {
       "id": "concept:agenstra-agent-management",
       "type": "concept",
       "attrs": {
@@ -57015,6 +57395,26 @@
         "title": "Workspace confinement",
         "docPath": "docs/agenstra/en/features/file-management.md",
         "sectionAnchor": "workspace-confinement",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-connect-an-ai-client",
+      "type": "concept",
+      "attrs": {
+        "title": "Connect an AI client",
+        "docPath": "docs/agenstra/en/features/mcp-server.md",
+        "sectionAnchor": "connect-an-ai-client",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-administration",
+      "type": "concept",
+      "attrs": {
+        "title": "Administration",
+        "docPath": "docs/agenstra/en/features/mcp-server.md",
+        "sectionAnchor": "administration",
         "domain": "agenstra"
       }
     },
@@ -63415,6 +63815,56 @@
         "title": "API-Endpunkte im Überblick",
         "docPath": "docs/decabill/de/features/invoices.md",
         "sectionAnchor": "api-endpunkte-im-berblick",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-mcp-server",
+      "type": "concept",
+      "attrs": {
+        "title": "MCP-Server",
+        "docPath": "docs/decabill/de/features/mcp-server.md",
+        "sectionAnchor": "mcp-server",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-ki-client-verbinden",
+      "type": "concept",
+      "attrs": {
+        "title": "KI-Client verbinden",
+        "docPath": "docs/decabill/de/features/mcp-server.md",
+        "sectionAnchor": "ki-client-verbinden",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-tools",
+      "type": "concept",
+      "attrs": {
+        "title": "Tools",
+        "docPath": "docs/decabill/de/features/mcp-server.md",
+        "sectionAnchor": "tools",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-verwaltung",
+      "type": "concept",
+      "attrs": {
+        "title": "Verwaltung",
+        "docPath": "docs/decabill/de/features/mcp-server.md",
+        "sectionAnchor": "verwaltung",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-limits",
+      "type": "concept",
+      "attrs": {
+        "title": "Limits",
+        "docPath": "docs/decabill/de/features/mcp-server.md",
+        "sectionAnchor": "limits",
         "domain": "decabill"
       }
     },
@@ -70809,6 +71259,26 @@
       }
     },
     {
+      "id": "concept:decabill-connect-an-ai-client",
+      "type": "concept",
+      "attrs": {
+        "title": "Connect an AI client",
+        "docPath": "docs/decabill/en/features/mcp-server.md",
+        "sectionAnchor": "connect-an-ai-client",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-administration",
+      "type": "concept",
+      "attrs": {
+        "title": "Administration",
+        "docPath": "docs/decabill/en/features/mcp-server.md",
+        "sectionAnchor": "administration",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-multi-currency",
       "type": "concept",
       "attrs": {
@@ -74122,6 +74592,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:identity-backend-feature-mcp",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:agenstra-shared-util-opencode-config",
       "type": "depends_on"
     },
@@ -74338,6 +74813,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-shared-util-network-address",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:identity-backend-feature-mcp",
       "type": "depends_on"
     },
     {
@@ -74987,7 +75467,17 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "project:identity-backend-util-auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
     {
@@ -75071,6 +75561,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:identity-backend-util-auth",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
       "from": "project:shared-backend-util-crypto",
       "to": "project:shared-backend-util-security",
       "type": "depends_on"
@@ -75088,6 +75583,11 @@
     {
       "from": "project:agenstra-backend-agent-controller",
       "to": "project:agenstra-backend-agent-manager",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "project:identity-backend-feature-mcp",
       "type": "depends_on"
     },
     {
@@ -75298,6 +75798,11 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:decabill-backend-node-agent",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:identity-backend-feature-mcp",
       "type": "depends_on"
     },
     {
@@ -75797,6 +76302,11 @@
     },
     {
       "from": "project:agenstra-backend-agent-controller",
+      "to": "package:@modelcontextprotocol/server",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
       "to": "package:@nestjs/bull-shared",
       "type": "depends_on"
     },
@@ -76058,6 +76568,11 @@
     {
       "from": "project:agenstra-backend-agent-controller",
       "to": "package:ws",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "package:yaml",
       "type": "depends_on"
     },
     {
@@ -76673,6 +77188,11 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "package:@bull-board/ui",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:@modelcontextprotocol/server",
       "type": "depends_on"
     },
     {
@@ -87807,12 +88327,22 @@
     },
     {
       "from": "project:identity-frontend-data-access-auth",
+      "to": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/mcp-admin.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-frontend-data-access-auth",
       "to": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/authentication",
       "type": "contains"
     },
     {
       "from": "project:identity-frontend-data-access-auth",
       "to": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/identity-apps",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-frontend-data-access-auth",
+      "to": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/mcp-admin",
       "type": "contains"
     },
     {
@@ -88416,6 +88946,76 @@
       "type": "contains"
     },
     {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/http-dispatcher.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/internal-connection.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/socket-dispatcher.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dto/mcp-settings.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/mcp.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-activity.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-catalog.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-limits.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-policy.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-server.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-util-security",
       "to": "file:libs/domains/shared/backend/util-security/README.md",
       "type": "contains"
@@ -88533,6 +89133,16 @@
     {
       "from": "project:identity-backend-util-auth",
       "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/identity-refresh-session.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/mcp-activity.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/entities/mcp-settings.entity.ts",
       "type": "contains"
     },
     {
@@ -89137,6 +89747,11 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml",
+      "to": "api:channel:clients/retryChatPlan",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml",
       "to": "api:channel:clients/cancelChatPlan",
       "type": "contains"
     },
@@ -89513,6 +90128,31 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/auth/apps/grants/{grantId}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/mcp",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/mcp-settings",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/mcp-settings/operations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/mcp-settings/activity",
       "type": "contains"
     },
     {
@@ -92152,6 +92792,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/mcp",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/mcp/{tenant}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/mcp-settings",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/mcp-settings/operations",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/mcp-settings/activity",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/apps",
       "type": "contains"
     },
@@ -92913,6 +93583,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/billing/dns/providers",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
       "type": "contains"
     },
     {
@@ -97087,6 +97767,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
       "type": "contains"
     },
@@ -100077,6 +100762,11 @@
     },
     {
       "from": "project:identity-backend-util-auth",
+      "to": "webhook-event:identity-backend-util-auth:mcp.settings_updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
       "to": "webhook-event:identity-backend-util-auth:user.created",
       "type": "contains"
     },
@@ -102813,6 +103503,46 @@
     {
       "from": "file:docs/agenstra/de/features/file-management.md",
       "to": "concept:agenstra-weiterf-hrende-dokumentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-mcp-server",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-ki-client-verbinden",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-tools",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-sicherheit",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-verwaltung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-limits",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-fehlerbehebung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "concept:agenstra-verwandte-dokumentation",
       "type": "contains"
     },
     {
@@ -106842,6 +107572,46 @@
     },
     {
       "from": "file:docs/agenstra/en/features/file-management.md",
+      "to": "concept:agenstra-related-documentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
+      "to": "concept:agenstra-mcp-server",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
+      "to": "concept:agenstra-connect-an-ai-client",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
+      "to": "concept:agenstra-tools",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
+      "to": "concept:agenstra-security",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
+      "to": "concept:agenstra-administration",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
+      "to": "concept:agenstra-limits",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
+      "to": "concept:agenstra-troubleshooting",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
       "to": "concept:agenstra-related-documentation",
       "type": "contains"
     },
@@ -111463,6 +112233,46 @@
     {
       "from": "file:docs/decabill/de/features/invoices.md",
       "to": "concept:decabill-weiterf-hrende-dokumentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-mcp-server",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-ki-client-verbinden",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-tools",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-sicherheit",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-verwaltung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-limits",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-fehlerbehebung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
+      "to": "concept:decabill-verwandte-dokumentation",
       "type": "contains"
     },
     {
@@ -117297,6 +118107,46 @@
     },
     {
       "from": "file:docs/decabill/en/features/invoices.md",
+      "to": "concept:decabill-related-documentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
+      "to": "concept:decabill-mcp-server",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
+      "to": "concept:decabill-connect-an-ai-client",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
+      "to": "concept:decabill-tools",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
+      "to": "concept:decabill-security",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
+      "to": "concept:decabill-administration",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
+      "to": "concept:decabill-limits",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
+      "to": "concept:decabill-troubleshooting",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
       "to": "concept:decabill-related-documentation",
       "type": "contains"
     },
@@ -124162,6 +125012,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/application-store/controllers/application-store.controller.ts",
       "to": "api:HTTP:GET:/contributor/addon/application-store/catalog/{repositoryId}/{app}/icon",
       "type": "implements"
     },
@@ -125788,6 +126648,26 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:GET:/admin/billing/dns/providers",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
       "type": "implements"
     },
     {
@@ -133402,6 +134282,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/dns/zones",
       "type": "implements"
     },
@@ -139237,6 +140127,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-zones.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-zones.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-zones.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/dns/zones",
       "type": "implements"
     },
@@ -140183,6 +141083,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/dns/providers",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
       "type": "implements"
     },
     {
@@ -143688,6 +144598,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/dns/providers",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
       "type": "implements"
     },
     {
@@ -147843,6 +148763,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/dns/providers",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/dns/plans/{planId}/zones",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/dns/plans/{planId}/zones",
       "type": "implements"
     },
     {
@@ -154863,6 +155793,66 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "to": "api:HTTP:PUT:/mcp-settings",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "api:HTTP:PUT:/mcp-settings",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "to": "api:HTTP:GET:/mcp-settings/operations",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "api:HTTP:GET:/mcp-settings/operations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "to": "api:HTTP:GET:/mcp-settings/activity",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "api:HTTP:GET:/mcp-settings/activity",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+      "to": "api:HTTP:POST:/mcp",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "api:HTTP:POST:/mcp",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+      "to": "api:HTTP:POST:/mcp/{tenant}",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "api:HTTP:POST:/mcp/{tenant}",
       "type": "implements"
     },
     {
@@ -168716,6 +169706,76 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-policy.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp-settings.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-activity.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-server.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-policy.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/controllers/mcp.controller.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-limits.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/http-dispatcher.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/internal-connection.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/socket-dispatcher.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/internal-connection.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-server.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/http-dispatcher.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/dispatch/socket-dispatcher.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-activity.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-tools.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-mcp/src/lib/services/mcp-limits.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/context-import-orchestrator.service.ts",
       "type": "injects"
@@ -176646,6 +177706,11 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/mcp-admin",
+      "to": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/mcp-admin.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/invoices",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/invoices.service.ts",
       "type": "injects"
@@ -176757,37 +177822,12 @@
     },
     {
       "from": "concept:agenstra-tools",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-tools",
       "to": "api:HTTP:GET:/tickets",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-tools",
-      "to": "api:HTTP:POST:/tickets",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-tools",
-      "to": "api:HTTP:GET:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-tools",
-      "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-tools",
-      "to": "api:HTTP:GET:/agent-context/tasks",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-tools",
-      "to": "api:HTTP:POST:/agent-context/tasks",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-tools",
-      "to": "api:HTTP:POST:/agent-context/handoffs",
       "type": "documents"
     },
     {
@@ -179113,6 +180153,16 @@
     {
       "from": "concept:agenstra-umgebungsgraphen-erstellen",
       "to": "api:HTTP:POST:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-verwaltung",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-verwaltung",
+      "to": "api:HTTP:PUT:/mcp-settings",
       "type": "documents"
     },
     {
@@ -181541,6 +182591,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-administration",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-administration",
+      "to": "api:HTTP:PUT:/mcp-settings",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-history-api",
       "to": "api:HTTP:GET:/in-app-notifications",
       "type": "documents"
@@ -183888,6 +184948,16 @@
     {
       "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
       "to": "api:HTTP:GET:/auth/apps/grants",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:PUT:/mcp-settings",
       "type": "documents"
     },
     {
@@ -186928,6 +187998,31 @@
     {
       "from": "concept:decabill-api-endpunkte-im-berblick",
       "to": "api:HTTP:GET:/admin/billing/invoices/{invoiceRefId}/dunning",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-ki-client-verbinden",
+      "to": "api:HTTP:POST:/mcp/{tenant}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tools",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tools",
+      "to": "api:HTTP:GET:/invoices/{subscriptionId}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-verwaltung",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-verwaltung",
+      "to": "api:HTTP:PUT:/mcp-settings",
       "type": "documents"
     },
     {
@@ -194396,6 +195491,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-connect-an-ai-client",
+      "to": "api:HTTP:POST:/mcp/{tenant}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-administration",
+      "to": "api:HTTP:GET:/mcp-settings",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-administration",
+      "to": "api:HTTP:PUT:/mcp-settings",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-customer-billing-currency",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
@@ -198826,6 +199936,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "domain:identity",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:identity-backend-feature-mcp",
+      "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-util-security",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -199651,6 +200776,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "file:docs/agenstra/de/features/mcp-server.md",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "file:docs/agenstra/de/features/message-filters.md",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -200027,6 +201157,11 @@
     },
     {
       "from": "file:docs/agenstra/en/features/file-management.md",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/mcp-server.md",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -200442,6 +201577,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/invoices.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/de/features/mcp-server.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -200962,6 +202102,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/invoices.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/en/features/mcp-server.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -203181,6 +204326,31 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:agenstra-mcp-server",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-ki-client-verbinden",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-verwaltung",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-limits",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-verwandte-dokumentation",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:agenstra-nachrichtenfilter",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -204956,11 +206126,6 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:agenstra-limits",
-      "to": "domain:agenstra",
-      "type": "belongs_to"
-    },
-    {
       "from": "concept:agenstra-agent-management",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -205487,6 +206652,16 @@
     },
     {
       "from": "concept:agenstra-workspace-confinement",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-connect-an-ai-client",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-administration",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -208687,6 +209862,31 @@
     },
     {
       "from": "concept:decabill-api-endpunkte-im-berblick",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-mcp-server",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-ki-client-verbinden",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-tools",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-verwaltung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-limits",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -212382,6 +213582,16 @@
     },
     {
       "from": "concept:decabill-api-endpoints-summary",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-connect-an-ai-client",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-administration",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

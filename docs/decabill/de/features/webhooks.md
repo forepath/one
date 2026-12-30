@@ -216,6 +216,7 @@ Dokument-Payloads: `documentId`, `number`, `status`, `language`, `source`, `temp
 ### Identität
 
 - `user.created`, `user.updated`, `user.deleted` (gemeinsame Identitäts-Events, gleiche Namen wie bei Agenstra; `client_id` entfällt)
+- `mcp.settings_updated`: Ein Administrator hat die Einstellungen des [MCP-Servers](./mcp-server.md) geändert
 
 ### Projekte
 

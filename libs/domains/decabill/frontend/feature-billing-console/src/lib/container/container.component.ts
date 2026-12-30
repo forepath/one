@@ -72,7 +72,7 @@ import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-
 import { CustomerEventsPreferenceComponent } from '../notifications/customer-events-preference/customer-events-preference.component';
 import { ThemeService } from '../theme.service';
 
-import { CONSOLE_MODE_HOME, isAppsAdminUrl, nextConsoleMode, type ConsoleMode } from './console-mode';
+import { CONSOLE_MODE_HOME, isAppsAdminUrl, isMcpAdminUrl, nextConsoleMode, type ConsoleMode } from './console-mode';
 import { extensionsNavItems, isContributorPageUrl } from './contributor-page-nav';
 import { contributorNavLinkActive } from './nav-link-active';
 
@@ -203,6 +203,7 @@ export class BillingConsoleContainerComponent implements OnInit {
             url.includes('/settings/tokens') ||
             url.includes('/settings/apps') ||
             isAppsAdminUrl(url) ||
+            isMcpAdminUrl(url) ||
             isContributorPageUrl(url) ||
             url.includes('/settings/security'),
         ),
@@ -225,6 +226,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         this.router.url.includes('/settings/tokens') ||
         this.router.url.includes('/settings/apps') ||
         isAppsAdminUrl(this.router.url) ||
+        isMcpAdminUrl(this.router.url) ||
         isContributorPageUrl(this.router.url) ||
         this.router.url.includes('/settings/security'),
     },
@@ -787,6 +789,13 @@ export class BillingConsoleContainerComponent implements OnInit {
               title: $localize`:@@featureContainer-appsTitle:App management`,
               label: $localize`:@@featureContainer-apps:Apps`,
             },
+            {
+              routerLink: ['/mcp'],
+              activePaths: ['/mcp'],
+              icon: 'bi-stars',
+              title: $localize`:@@featureContainer-mcpTitle:MCP server for AI clients`,
+              label: $localize`:@@featureContainer-mcp:MCP server`,
+            },
           ]
         : []),
       {
@@ -1060,7 +1069,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         icon: 'bi-gear',
         title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, updates and settings`,
         label: $localize`:@@featureContainer-navGroupSystem:System`,
-        items: pick('/users', '/apps', '/webhooks', '/updates', '/administration/settings'),
+        items: pick('/users', '/apps', '/mcp', '/webhooks', '/updates', '/administration/settings'),
       },
     ];
 

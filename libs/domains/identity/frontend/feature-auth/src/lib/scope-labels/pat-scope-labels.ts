@@ -287,6 +287,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-users-label:Users`,
       description: $localize`:@@identityPatScope-users-description:User management`,
     },
+    mcp: {
+      label: $localize`:@@identityPatScope-mcp-label:AI access (MCP)`,
+      description: $localize`:@@identityPatScope-mcp-description:Lets an AI client use this token through the MCP server. What it can do is decided by the other scopes`,
+    },
     webhooks: {
       label: $localize`:@@identityPatScope-webhooks-label:Webhooks`,
       description: $localize`:@@identityPatScope-webhooks-description:Webhook endpoints`,
@@ -333,9 +337,16 @@ export function patScopeLevelLabel(level: PatScopeLevel | null): string {
   }
 }
 
+/**
+ * Scopes only for personal access tokens (mirrors the backend's `PAT_ONLY_SCOPES`): never part of "All scopes" and not
+ * available to apps.
+ */
+export const PAT_ONLY_SCOPES: readonly string[] = ['mcp:write'];
+
 /** `Invoices: Administer` (resource label and level; just the label for scopes without a level). */
 export function patScopeTitle(view: PatScopeView): string {
-  const level = patScopeLevelLabel(view.level);
+  // The level carries no meaning for the MCP scope: it only opens the server.
+  const level = PAT_ONLY_SCOPES.includes(view.scope) ? '' : patScopeLevelLabel(view.level);
 
   return level ? `${view.label}: ${level}` : view.label;
 }
@@ -365,5 +376,6 @@ export function toPatScopePickerItems(options: readonly PatScopeOption[]): FpcCh
     hint: option.description,
     code: option.scope,
     searchText: `${option.scope} ${option.label}`,
+    ...(PAT_ONLY_SCOPES.includes(option.scope) ? { excludeFromSelectAll: true } : {}),
   }));
 }

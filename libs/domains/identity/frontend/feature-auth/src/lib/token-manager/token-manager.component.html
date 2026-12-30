@@ -1,5 +1,17 @@
 <div class="token-manager-container border-top d-flex flex-column flex-grow-1 min-h-0">
-  <fpc-page-header [title]="pageTitle" />
+  <fpc-page-header [title]="pageTitle">
+    <fpc-button
+      fpcPageHeaderActions
+      variant="dark"
+      iconOnly
+      [title]="connectAiClientTitle"
+      [ariaLabel]="connectAiClientTitle"
+      (clicked)="aiClientOpen.set(true)"
+      data-testid="token-manager-connect-ai"
+    >
+      <i class="bi bi-plug" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
 
   <fpc-data-table
     class="flex-grow-1 min-h-0"
@@ -470,3 +482,5 @@
     <span i18n="@@featureTokenManager-cannotUndo">This action cannot be undone.</span>
   </p>
 </fpc-confirm-dialog>
+
+<identity-auth-mcp-client-setup-modal [(open)]="aiClientOpen" />

@@ -4,6 +4,7 @@ import {
   loadContributorNestModulesFromEnv,
 } from '@forepath/decabill/backend';
 import { configureTrustProxy, createOriginAllowlistMiddleware, getMtlsHttpsOptions } from '@forepath/identity/backend';
+import { createMcpBodyMiddleware } from '@forepath/identity/backend/feature-mcp';
 import { assertProductionEncryptionKeyOrExit } from '@forepath/shared/backend';
 import {
   assertBullBoardAuthConfigured,
@@ -112,6 +113,9 @@ export async function bootstrap(): Promise<void> {
     (req as express.Request & { rawBody?: Buffer }).rawBody = req.body as Buffer;
     next();
   });
+
+  // The MCP endpoint reads its own body (after authentication, with a larger limit).
+  app.use(createMcpBodyMiddleware());
 
   // Document signing: signature / initials images travel as PNG data URLs (up to 512 KiB each); only the sign routes
   // get a larger JSON limit than the default. The parser is wrapped in a differently named function: Nest skips its own

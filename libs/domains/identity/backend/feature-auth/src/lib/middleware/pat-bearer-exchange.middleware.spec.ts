@@ -1,3 +1,4 @@
+import { getExchangedPatUserId } from '@forepath/identity/backend';
 import { HttpException, HttpStatus, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
@@ -61,6 +62,39 @@ describe('PatBearerExchangeMiddleware', () => {
     expect(await run(middleware, req)).toBeUndefined();
     expect(exchangePat).toHaveBeenCalledWith(VALID_PAT);
     expect(req.headers.authorization).toBe('Bearer jwt-1');
+  });
+
+  it('remembers the owner of the token, so that all tokens of a user share the limits', async () => {
+    const payload = Buffer.from(JSON.stringify({ sub: 'user-1' })).toString('base64url');
+
+    exchangePat.mockResolvedValue({ access_token: `header.${payload}.signature`, user: {}, scopes: [] });
+
+    for (const token of [VALID_PAT, `${VALID_PAT}2`, VALID_PAT]) {
+      const req = request({ authorization: `Bearer ${token}` });
+
+      await run(middleware, req);
+      expect(getExchangedPatUserId(req)).toBe('user-1');
+    }
+  });
+
+  it('keeps a known token working while others behind the same address send wrong ones', async () => {
+    await run(middleware, request({ authorization: `Bearer ${VALID_PAT}` }));
+
+    jest.setSystemTime(Date.now() + RAW_PAT_EXCHANGE_CACHE_TTL_MS + 1);
+
+    for (let attempt = 0; attempt < RAW_PAT_EXCHANGE_MAX_FAILURES; attempt += 1) {
+      await run(middleware, request({ authorization: `Bearer fp_pat_wrong${attempt}${'x'.repeat(30)}` }));
+    }
+
+    const req = request({ authorization: `Bearer ${VALID_PAT}` });
+
+    expect(await run(middleware, req)).toBeUndefined();
+    expect(req.headers.authorization).toMatch(/^Bearer jwt-/);
+    await expect(
+      run(middleware, request({ authorization: `Bearer fp_pat_new${'x'.repeat(30)}` })),
+    ).resolves.toMatchObject({
+      status: HttpStatus.TOO_MANY_REQUESTS,
+    });
   });
 
   it('matches configured paths case-insensitively and ignores the query string', async () => {

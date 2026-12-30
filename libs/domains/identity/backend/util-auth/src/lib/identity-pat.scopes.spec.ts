@@ -12,7 +12,7 @@ describe('IDENTITY_PAT_SCOPES', () => {
   });
 
   it('matches the expected shared catalog', () => {
-    expect(IDENTITY_PAT_SCOPES).toEqual(['users:admin', 'webhooks:admin', 'updates:admin']);
+    expect(IDENTITY_PAT_SCOPES).toEqual(['users:admin', 'webhooks:admin', 'updates:admin', 'mcp:write']);
   });
 
   it('only contains pattern-conformant scopes', () => {

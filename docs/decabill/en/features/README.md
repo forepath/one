@@ -26,6 +26,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Dunning and collection](./dunning.md)** Numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: unsent documents, overdue items, incomplete profiles, bookings and setup suggestions, with silencing
 - **[Notifications](./notifications.md)** Toasts for every result and live event, a tab-local notification center behind the bell, optional desktop notifications and customer events for staff
+- **[MCP server](./mcp-server.md)** Built-in MCP server: AI clients such as Claude or Cursor work with the rights of one access token, with access rules and an activity list for administrators
 - **Customer Profiles** Self-service and admin billing metadata required for ordering
 - **[Employee Profiles](./employee-profiles.md)** Admin-only staff records of admins and managers with `EMP-` numbers, shown in the top bar in admin mode, with a detail page of the employee's records and account
 - **VAT and tax treatment** EU place-of-supply modes, VIES VAT ID validation, OSS threshold, reverse charge
@@ -297,6 +298,16 @@ Live to-do list of the tenant in a right-hand sidebar, opened from the light bul
 - Suggested setup steps on top, to-dos per area as card stacks with deep links (switching the console mode as needed)
 - Feature-aware items (accounting, DATEV) and tenant scoping incl. `TENANTS_ALLOW_GLOBAL_VIEWS`
 - Live over Socket.IO (HTTP changes, worker events, Valkey revisions); silencing for oneself or (admins) everyone; PAT scope `action_center:admin`
+
+### [MCP server](./mcp-server.md)
+
+Connect AI clients through the Model Context Protocol, limited by the scopes of a personal access token.
+
+**Key Capabilities**:
+
+- All operations of the API through a few tools, plus live events
+- A separate token scope `mcp:write` that is never assigned automatically
+- Administration page with an off switch, access rules and an activity list
 
 ### [Notifications](./notifications.md)
 

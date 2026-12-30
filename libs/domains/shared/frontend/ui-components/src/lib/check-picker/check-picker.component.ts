@@ -30,6 +30,8 @@ export interface FpcCheckPickerItem {
   code?: string | null;
   /** Shown but not toggleable (also skipped by select-all). */
   disabled?: boolean;
+  /** Only chosen on its own: select-all never checks it (it still clears it). */
+  excludeFromSelectAll?: boolean;
   /** Extra text the search matches besides label, hint, code and id. */
   keywords?: string | null;
   /** Replaces the searched text (label, hint, code, keywords, id) when only some of it should match. */
@@ -173,8 +175,10 @@ export class FpcCheckPickerComponent {
   private readonly selectedSet = computed(() => new Set(this.selected() ?? []));
   protected readonly allItems = computed(() => this.items() ?? []);
   protected readonly visibleItems = computed(() => filterFpcCheckPickerItems(this.allItems(), this.search()));
-  /** Shown entries select-all acts on (not disabled). */
-  private readonly selectableVisible = computed(() => this.visibleItems().filter((item) => !item.disabled));
+  /** Shown entries select-all checks. */
+  private readonly selectableVisible = computed(() =>
+    this.visibleItems().filter((item) => !item.disabled && !item.excludeFromSelectAll),
+  );
 
   protected readonly selectedCount = computed(
     () => this.allItems().filter((item) => this.selectedSet().has(item.id)).length,
@@ -229,7 +233,7 @@ export class FpcCheckPickerComponent {
       return;
     }
 
-    const ids = this.selectableVisible()
+    const ids = (checked ? this.selectableVisible() : this.visibleItems().filter((item) => !item.disabled))
       .map((item) => item.id)
       .filter((id) => this.isChecked(id) !== checked);
 

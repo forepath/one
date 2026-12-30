@@ -24,6 +24,11 @@ module.exports = {
         './src/assets',
         './src/migrations',
         {
+          glob: '{openapi,asyncapi}.yaml',
+          input: 'libs/domains/agenstra/backend/feature-agent-controller/spec',
+          output: 'spec',
+        },
+        {
           glob: '*.template.html',
           input:
             'libs/domains/shared/backend/feature-notifications/src/lib/templates',

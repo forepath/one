@@ -1,3 +1,5 @@
+import { duplexPair } from 'node:stream';
+
 import { ExecutionContext } from '@nestjs/common';
 import { ThrottlerException, ThrottlerGuard, type ThrottlerLimitDetail } from '@nestjs/throttler';
 
@@ -9,6 +11,7 @@ jest.mock('@forepath/shared/backend/util-otel/metrics', () => ({
 
 import { BullBoardSkippingThrottlerGuard } from './bull-board-throttler.guard';
 import { CountingThrottlerGuard } from './counting-throttler.guard';
+import { markExchangedPat, markInternalMcpConnection } from './internal-mcp-request';
 
 describe('CountingThrottlerGuard', () => {
   const context = {} as ExecutionContext;
@@ -60,5 +63,31 @@ describe('CountingThrottlerGuard', () => {
     expect(recordSharedCounter).toHaveBeenCalledWith('rate_limit.rejected_total');
 
     parentSpy.mockRestore();
+  });
+
+  describe('tracker', () => {
+    const guard = Object.create(CountingThrottlerGuard.prototype) as CountingThrottlerGuard;
+
+    it('counts by address by default', async () => {
+      await expect(guard['getTracker']({ ip: '10.0.0.1', originalUrl: '/api/invoices' })).resolves.toBe('10.0.0.1');
+    });
+
+    it('counts calls of the MCP server by user', async () => {
+      const [, socket] = duplexPair();
+
+      markInternalMcpConnection(socket, 'user-1');
+
+      await expect(guard['getTracker']({ ip: '10.0.0.1', socket })).resolves.toBe('mcp:user-1');
+    });
+
+    it('counts MCP requests by the owner of a verified token only', async () => {
+      const verified = { ip: '10.0.0.1', originalUrl: '/api/mcp/acme' };
+
+      markExchangedPat(verified, 'user-1');
+
+      await expect(guard['getTracker'](verified)).resolves.toBe('mcp:user-1');
+      await expect(guard['getTracker']({ ...verified, originalUrl: '/api/clients' })).resolves.toBe('10.0.0.1');
+      await expect(guard['getTracker']({ ip: '10.0.0.1', originalUrl: '/api/mcp' })).resolves.toBe('10.0.0.1');
+    });
   });
 });

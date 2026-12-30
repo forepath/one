@@ -13941,6 +13941,237 @@
       <trans-unit id="webhookEvent-customer_dns_account-verification_failed-description" datatype="html">
         <source>The provider rejected the credentials of a customer DNS account.</source>
       </trans-unit>
+      <trans-unit id="featureMcp-connectTitle" datatype="html">
+        <source>Connect an AI client</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-connectHint" datatype="html">
+        <source>The AI client works with the rights of a personal access token. Create a token with the scope "AI access (MCP)" and only the scopes the client really needs, then put it in place of the example token.</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-configurationCard" datatype="html">
+        <source>Configuration</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-client" datatype="html">
+        <source>AI client</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-otherClient" datatype="html">
+        <source>Other client (HTTP)</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-addToFile" datatype="html">
+        <source>Add this to</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-runCommand" datatype="html">
+        <source>Run this command</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-connectionData" datatype="html">
+        <source>Server address and header</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-copied" datatype="html">
+        <source>Copied</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-copy" datatype="html">
+        <source>Copy</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-title" datatype="html">
+        <source>MCP server</source>
+        </trans-unit>
+      <trans-unit id="featureAuth-mcpPage" datatype="html">
+        <source>MCP server</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-mcp" datatype="html">
+        <source>MCP server</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-mcpTitle" datatype="html">
+        <source>MCP server for AI clients</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-tabOverview" datatype="html">
+        <source>Overview</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-tabAccess" datatype="html">
+        <source>Access</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-tabActivity" datatype="html">
+        <source>Activity</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-status" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-address" datatype="html">
+        <source>Server address</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-requiredScope" datatype="html">
+        <source>Required token scope</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-copyAddress" datatype="html">
+        <source>Copy server address</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-addressCopied" datatype="html">
+        <source>Server address copied.</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-switchOff" datatype="html">
+        <source>Switch off</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-switchOn" datatype="html">
+        <source>Switch on</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-rules" datatype="html">
+        <source>Access rules</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-allow" datatype="html">
+        <source>Allow</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-block" datatype="html">
+        <source>Block</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-searchOperations" datatype="html">
+        <source>Search operations</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-searchActivity" datatype="html">
+        <source>Search by operation or area</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-searchClients" datatype="html">
+        <source>Search AI clients</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-setup" datatype="html">
+        <source>Setup</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-setupCommand" datatype="html">
+        <source>Command</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-setupManual" datatype="html">
+        <source>Address and header</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-showSetup" datatype="html">
+        <source>Show setup</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colState" datatype="html">
+        <source>State</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colOperation" datatype="html">
+        <source>Operation</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colArea" datatype="html">
+        <source>Area</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colAccess" datatype="html">
+        <source>Access</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colName" datatype="html">
+        <source>Name</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colResult" datatype="html">
+        <source>Result</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colUser" datatype="html">
+        <source>User</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colToken" datatype="html">
+        <source>Token</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colDuration" datatype="html">
+        <source>Duration</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-colTime" datatype="html">
+        <source>Time</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-saved" datatype="html">
+        <source>MCP settings saved.</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-accessRead" datatype="html">
+        <source>Read</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-accessWrite" datatype="html">
+        <source>Write</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-accessDelete" datatype="html">
+        <source>Delete</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-stateAllowed" datatype="html">
+        <source>Allowed</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-stateBlocked" datatype="html">
+        <source>Blocked</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-stateBlockedArea" datatype="html">
+        <source>Blocked (area)</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-stateBlockedAccess" datatype="html">
+        <source>Blocked (access type)</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-outcomeSuccess" datatype="html">
+        <source>Successful</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-outcomeDenied" datatype="html">
+        <source>Not allowed</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-outcomeFailed" datatype="html">
+        <source>Failed</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-unavailableOperator" datatype="html">
+        <source>The operator of this installation switched off the MCP server (MCP_ENABLED).</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-unavailableAuth" datatype="html">
+        <source>The MCP server needs personal access tokens. They do not exist with the sign-in method of this installation.</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-on" datatype="html">
+        <source>On</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-off" datatype="html">
+        <source>Off</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-emptyClients" datatype="html">
+        <source>No AI clients</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-emptyOperations" datatype="html">
+        <source>No operations</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-emptyActivity" datatype="html">
+        <source>No AI client has used the MCP server yet</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-filterAll" datatype="html">
+        <source>All</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-loading" datatype="html">
+        <source>Loading settings...</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-switchOffTitle" datatype="html">
+        <source>Switch off the MCP server</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-switchOffBody" datatype="html">
+        <source>Connected AI clients lose access immediately. Tokens keep working for the API, and you can switch the MCP server on again at any time.</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-accessTypes" datatype="html">
+        <source>Access types</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-allowRead" datatype="html">
+        <source>Read data</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-allowWrite" datatype="html">
+        <source>Create and change data</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-allowDelete" datatype="html">
+        <source>Delete, cancel and void</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-areas" datatype="html">
+        <source>Areas</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-allowedAreas" datatype="html">
+        <source>Allowed areas</source>
+        </trans-unit>
+      <trans-unit id="featureMcp-save" datatype="html">
+        <source>Save</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-mcp-label" datatype="html">
+        <source>AI access (MCP)</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-mcp-description" datatype="html">
+        <source>Lets an AI client use this token through the MCP server. What it can do is decided by the other scopes</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-mcp-settings_updated-label" datatype="html">
+        <source>MCP server settings changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-mcp-settings_updated-description" datatype="html">
+        <source>An administrator changed what AI clients may use through the MCP server.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

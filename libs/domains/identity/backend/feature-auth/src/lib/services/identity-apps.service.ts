@@ -1,4 +1,4 @@
-import { IdentityAppEntity, UserRole } from '@forepath/identity/backend';
+import { IdentityAppEntity, PAT_ONLY_SCOPES, UserRole } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
@@ -200,7 +200,7 @@ export class IdentityAppsService {
     }
 
     const scopes = [...new Set(input.scopes.map((scope) => scope.trim()).filter(Boolean))];
-    const catalog = new Set(this.scopeCatalog);
+    const catalog = new Set(this.scopeCatalog.filter((scope) => !PAT_ONLY_SCOPES.includes(scope)));
     const unknown = scopes.filter((scope) => !catalog.has(scope));
 
     if (unknown.length > 0) {

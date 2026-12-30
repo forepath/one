@@ -172,6 +172,7 @@ Environment payloads include variable **name** and metadata only; secret **value
 ### Identity and workspace membership
 
 - `user.created`, `user.updated`, `user.deleted`. Locking, unlocking and resetting a user's authenticator or security keys publish `user.updated` with `changed` (`["locked"]`, `["unlocked"]`, `["totp_reset"]` or `["webauthn_reset"]`) and without the email
+- `mcp.settings_updated`: an administrator changed the settings of the [MCP server](./mcp-server.md)
 - `client_user.created`, `client_user.deleted`
 
 ### Settings

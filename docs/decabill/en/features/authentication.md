@@ -245,14 +245,15 @@ WEBAUTHN_ORIGINS=https://billing.example.com  # Optional: console origins allowe
 
 User-bound tokens for scripts and CI (for example usage recording). They are **not** a billing-console login password. **Not available** when `AUTHENTICATION_METHOD=api-key` or `mtls`.
 
-| Concern                  | Behavior                                                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Create / update / revoke | Console **Access Tokens** page (`/settings/tokens`); interactive console session only (password, OIDC or SAML session)             |
-| Exchange                 | `POST /auth/token` with `{ "token": "fp_pat_…" }` only (no email) → JWT with `amr: ["pat"]` and `scopes`                           |
-| Console                  | Login rejects `fp_pat_` secrets; SPA rejects JWTs whose `amr` includes `pat`                                                       |
-| WebSockets               | Only with the socket's `websocket:<socket>:read` scope; every event is capped by its domain scopes (see [WebSockets](#websockets)) |
-| OIDC / SAML              | Local `users` row is linked on first sign-in (`external_subject`); PAT CRUD and exchange require `JWT_SECRET`                      |
-| Scopes                   | `BILLING_PAT_SCOPES` (see [Scope model](#scope-model)); each enforced via `@RequireScopes`                                         |
+| Concern                  | Behavior                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Create / update / revoke | Console **Access Tokens** page (`/settings/tokens`); interactive console session only (password, OIDC or SAML session)                                             |
+| Exchange                 | `POST /auth/token` with `{ "token": "fp_pat_…" }` only (no email) → JWT with `amr: ["pat"]` and `scopes`                                                           |
+| Raw PAT bearer           | Only on the [MCP server](./mcp-server.md) (`/api/mcp`): `Authorization: Bearer fp_pat_…` is exchanged in-process like `POST /auth/token`; rejected everywhere else |
+| Console                  | Login rejects `fp_pat_` secrets; SPA rejects JWTs whose `amr` includes `pat`                                                                                       |
+| WebSockets               | Only with the socket's `websocket:<socket>:read` scope; every event is capped by its domain scopes (see [WebSockets](#websockets))                                 |
+| OIDC / SAML              | Local `users` row is linked on first sign-in (`external_subject`); PAT CRUD and exchange require `JWT_SECRET`                                                      |
+| Scopes                   | `BILLING_PAT_SCOPES` (see [Scope model](#scope-model)); each enforced via `@RequireScopes`                                                                         |
 
 Prefer PATs over a shared `STATIC_API_KEY` for multi-tenant automation (see accepted risk DR-002).
 
@@ -315,13 +316,14 @@ Scopes follow `<resource>:<level>` with three hierarchical levels per resource (
 | `websocket:inventory` | read                 | `socket/inventory` (inventory events; events also need `inventory:admin`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `users`               | admin                | User management                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `webhooks`            | admin                | Webhook endpoints                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `mcp`                 | write                | Access to the [MCP server](./mcp-server.md) for AI clients; the other scopes decide what the client may do. PATs only, not available to apps, and never part of "select all"                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `updates`             | admin                | Application update checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 Stored tokens were migrated to this model (`RefactorBillingPatScopes1793600000000`); legacy scopes that could only be mapped by granting additional writes were dropped, so affected tokens must be re-issued.
 
 **Breaking change (scope split, no migration):** `settings:admin`, `exchange_rates:admin` and `vehicle_telematics:admin` were split off broader scopes. Tokens and app authorizations that used `billing:admin` for settings or exchange rate changes, `accounting:admin` for accounting exchange rate changes, or `vehicle_trips:admin` for telematics ingest get 403 on those routes and must be re-issued (or updated) with the new scope.
 
-**Interactive-only routes:** token and app management (`/auth/tokens*`, `/apps*`) and the grant page routes (`/auth/apps/authorize`, `/auth/apps/grants*`) never accept PATs or app tokens, whatever their scopes.
+**Interactive-only routes:** token and app management (`/auth/tokens*`, `/apps*`), the MCP settings (`/mcp-settings*`) and the grant page routes (`/auth/apps/authorize`, `/auth/apps/grants*`) never accept PATs or app tokens, whatever their scopes.
 
 #### WebSockets
 

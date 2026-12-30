@@ -1,0 +1,326 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0">
+  <fpc-page-header [title]="pageTitle">
+    @if (settings(); as current) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [disabled]="saving()"
+        [title]="current.enabled ? switchOffLabel : switchOnLabel"
+        [ariaLabel]="current.enabled ? switchOffLabel : switchOnLabel"
+        (clicked)="current.enabled ? switchOffOpen.set(true) : setEnabled(true)"
+        data-testid="mcp-toggle"
+      >
+        <i class="bi bi-power" aria-hidden="true"></i>
+      </fpc-button>
+    }
+  </fpc-page-header>
+
+  @if (state().settingsError; as message) {
+    <fpc-alert flush variant="danger" [message]="message" />
+  }
+
+  @if (settings(); as current) {
+    @if (current.unavailableReason) {
+      <fpc-alert flush variant="warning" data-testid="mcp-unavailable">
+        @if (current.unavailableReason === 'operator') {
+          <span i18n="@@featureMcp-unavailableOperator"
+            >The operator of this installation switched off the MCP server (MCP_ENABLED).</span
+          >
+        } @else {
+          <span i18n="@@featureMcp-unavailableAuth"
+            >The MCP server needs personal access tokens. They do not exist with the sign-in method of this
+            installation.</span
+          >
+        }
+      </fpc-alert>
+    }
+    <fpc-summary-bar [columns]="3">
+      <fpc-summary-card icon="power" [label]="statusLabel">
+        <span fpcSummaryCardValue data-testid="mcp-status">
+          @if (current.enabled && !current.unavailableReason) {
+            <ng-container i18n="@@featureMcp-on">On</ng-container>
+          } @else {
+            <ng-container i18n="@@featureMcp-off">Off</ng-container>
+          }
+        </span>
+      </fpc-summary-card>
+      <fpc-summary-card icon="link-45deg" [label]="addressLabel">
+        <span fpcSummaryCardValue class="text-break fs-6" data-testid="mcp-address">{{ url }}</span>
+        <fpc-button
+          fpcSummaryCardActions
+          variant="dark"
+          iconOnly
+          [title]="copyAddressLabel"
+          [ariaLabel]="copyAddressLabel"
+          (clicked)="copyAddress()"
+        >
+          <i class="bi bi-copy" aria-hidden="true"></i>
+        </fpc-button>
+      </fpc-summary-card>
+      <fpc-summary-card icon="shield-lock" [label]="scopeLabel">
+        <code fpcSummaryCardValue class="fs-6">{{ current.requiredScope }}</code>
+      </fpc-summary-card>
+    </fpc-summary-bar>
+
+    <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="activeTab.set($any($event))">
+      <fpc-tab id="overview" [label]="overviewLabel" />
+      <fpc-tab id="access" [label]="accessLabel" />
+      <fpc-tab id="activity" [label]="activityLabel" />
+    </fpc-tab-group>
+
+    @switch (activeTab()) {
+      @case ('overview') {
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="overviewLabel"
+          [columns]="clientColumns"
+          [rows]="visibleClients()"
+          [rowId]="clientRowId"
+          paging="client"
+          persistKey="shared-mcp-clients"
+          [(query)]="clientQuery"
+          [searchPlaceholder]="searchClients"
+          [filtered]="!!clientQuery().trim()"
+          [rowMenu]="clientRowMenu"
+          (rowAction)="showSetup($event.row)"
+          (rowActivate)="showSetup($event)"
+          emptyIcon="plug"
+          data-testid="mcp-clients-table"
+        >
+          <span fpcDataTableEmpty>
+            <fpc-empty-state icon="plug" message="No AI clients" i18n-message="@@featureMcp-emptyClients" />
+          </span>
+        </fpc-data-table>
+      }
+      @case ('access') {
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="accessLabel"
+          [columns]="operationColumns"
+          [rows]="visibleOperations()"
+          paging="client"
+          persistKey="shared-mcp-operations"
+          [(query)]="operationQuery"
+          [searchPlaceholder]="searchOperations"
+          [filtered]="!!operationQuery().trim() || accessFiltersActive() > 0"
+          [loading]="state().operationsLoading && state().operations.length === 0"
+          refreshable
+          (refresh)="refresh()"
+          [error]="state().operationsError"
+          selectable
+          [(selected)]="selectedOperations"
+          [rowMenu]="operationRowMenu"
+          (rowAction)="setBlocked([$event.row.id], $event.item.id === 'block')"
+          showFilterButton
+          [filtersActive]="accessFiltersActive()"
+          (filtersCleared)="clearAccessFilters()"
+          emptyIcon="shield-check"
+          data-testid="mcp-operations-table"
+        >
+          <fpc-button
+            fpcDataTableToolbar
+            variant="primary"
+            iconOnly
+            [disabled]="saving()"
+            [title]="rulesLabel"
+            [ariaLabel]="rulesLabel"
+            (clicked)="openRules()"
+            data-testid="mcp-rules"
+          >
+            <i class="bi bi-sliders" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-button
+            fpcDataTableBatch
+            variant="dark"
+            iconOnly
+            [disabled]="saving()"
+            [title]="allowLabel"
+            [ariaLabel]="allowLabel"
+            (clicked)="setBlocked(selectedOperations(), false)"
+            data-testid="mcp-bulk-allow"
+          >
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-button
+            fpcDataTableBatch
+            variant="danger"
+            iconOnly
+            [disabled]="saving()"
+            [title]="blockLabel"
+            [ariaLabel]="blockLabel"
+            (clicked)="setBlocked(selectedOperations(), true)"
+            data-testid="mcp-bulk-block"
+          >
+            <i class="bi bi-slash-circle" aria-hidden="true"></i>
+          </fpc-button>
+          <div fpcDataTableFilters class="row g-3">
+            <div class="col-12">
+              <fpc-form-field forId="mcpAccessFilter" label="Access" i18n-label="@@featureMcp-colAccess">
+                <fpc-form-control
+                  controlType="select"
+                  controlId="mcpAccessFilter"
+                  name="mcpAccessFilter"
+                  [ngModel]="accessFilter()"
+                  (ngModelChange)="accessFilter.set($event)"
+                >
+                  <option value="" i18n="@@featureMcp-filterAll">All</option>
+                  <option value="read" i18n="@@featureMcp-accessRead">Read</option>
+                  <option value="write" i18n="@@featureMcp-accessWrite">Write</option>
+                  <option value="delete" i18n="@@featureMcp-accessDelete">Delete</option>
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+            <div class="col-12">
+              <fpc-form-field forId="mcpStateFilter" label="State" i18n-label="@@featureMcp-colState">
+                <fpc-form-control
+                  controlType="select"
+                  controlId="mcpStateFilter"
+                  name="mcpStateFilter"
+                  [ngModel]="stateFilter()"
+                  (ngModelChange)="stateFilter.set($event)"
+                >
+                  <option value="" i18n="@@featureMcp-filterAll">All</option>
+                  <option value="allowed" i18n="@@featureMcp-stateAllowed">Allowed</option>
+                  <option value="blocked" i18n="@@featureMcp-stateBlocked">Blocked</option>
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+          </div>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state icon="shield-check" message="No operations" i18n-message="@@featureMcp-emptyOperations" />
+          </span>
+        </fpc-data-table>
+      }
+      @case ('activity') {
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="activityLabel"
+          [columns]="activityColumns"
+          [rows]="state().activity.items"
+          paging="server"
+          [total]="state().activity.total"
+          [(page)]="page"
+          [(pageSize)]="pageSize"
+          [clientSort]="false"
+          persistKey="shared-mcp-activity"
+          [query]="activityQuery()"
+          (queryChange)="setActivityQuery($event)"
+          [searchPlaceholder]="searchActivity"
+          [filtered]="!!activityQuery().trim() || !!outcomeFilter()"
+          [loading]="state().activityLoading && state().activity.items.length === 0"
+          refreshable
+          (refresh)="refreshActivity()"
+          [error]="state().activityError"
+          showFilterButton
+          [filtersActive]="outcomeFilter() ? 1 : 0"
+          (filtersCleared)="setOutcome('')"
+          emptyIcon="clock-history"
+          data-testid="mcp-activity-table"
+        >
+          <div fpcDataTableFilters class="row g-3">
+            <div class="col-12">
+              <fpc-form-field forId="mcpOutcomeFilter" label="Result" i18n-label="@@featureMcp-colResult">
+                <fpc-form-control
+                  controlType="select"
+                  controlId="mcpOutcomeFilter"
+                  name="mcpOutcomeFilter"
+                  [ngModel]="outcomeFilter()"
+                  (ngModelChange)="setOutcome($event)"
+                >
+                  <option value="" i18n="@@featureMcp-filterAll">All</option>
+                  <option value="success" i18n="@@featureMcp-outcomeSuccess">Successful</option>
+                  <option value="failed" i18n="@@featureMcp-outcomeFailed">Failed</option>
+                  <option value="denied" i18n="@@featureMcp-outcomeDenied">Not allowed</option>
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+          </div>
+          <ng-template fpcTableCell="createdAt" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              icon="clock-history"
+              message="No AI client has used the MCP server yet"
+              i18n-message="@@featureMcp-emptyActivity"
+            />
+          </span>
+        </fpc-data-table>
+      }
+    }
+  } @else if (state().settingsLoading) {
+    <div class="d-flex justify-content-center p-4">
+      <fpc-spinner variant="primary" label="Loading settings..." i18n-label="@@featureMcp-loading" />
+    </div>
+  }
+</div>
+
+<identity-auth-mcp-client-setup-modal [(open)]="setupOpen" [(clientId)]="setupClientId" />
+
+<fpc-confirm-dialog
+  [(open)]="switchOffOpen"
+  title="Switch off the MCP server"
+  i18n-title="@@featureMcp-switchOffTitle"
+  [confirmLabel]="switchOffLabel"
+  [danger]="true"
+  [busy]="saving()"
+  (confirmed)="setEnabled(false)"
+>
+  <p class="mb-0" i18n="@@featureMcp-switchOffBody">
+    Connected AI clients lose access immediately. Tokens keep working for the API, and you can switch the MCP server on
+    again at any time.
+  </p>
+</fpc-confirm-dialog>
+
+<fpc-modal [(open)]="rulesOpen" [title]="rulesLabel" size="lg" [closable]="!saving()">
+  <form (ngSubmit)="saveRules()" data-testid="mcp-rules-form">
+    <fpc-item-card class="d-block mb-3" title="Access types" i18n-title="@@featureMcp-accessTypes">
+      <div class="d-flex flex-column gap-2">
+        <fpc-form-switch
+          switchId="mcpAllowRead"
+          name="mcpAllowRead"
+          label="Read data"
+          i18n-label="@@featureMcp-allowRead"
+          [(checked)]="rulesForm.allowRead"
+          [disabled]="saving()"
+        />
+        <fpc-form-switch
+          switchId="mcpAllowWrite"
+          name="mcpAllowWrite"
+          label="Create and change data"
+          i18n-label="@@featureMcp-allowWrite"
+          [(checked)]="rulesForm.allowWrite"
+          [disabled]="saving()"
+        />
+        <fpc-form-switch
+          switchId="mcpAllowDelete"
+          name="mcpAllowDelete"
+          label="Delete, cancel and void"
+          i18n-label="@@featureMcp-allowDelete"
+          [(checked)]="rulesForm.allowDelete"
+          [disabled]="saving()"
+        />
+      </div>
+    </fpc-item-card>
+    <fpc-item-card class="d-block" title="Areas" i18n-title="@@featureMcp-areas">
+      <fpc-label i18n="@@featureMcp-allowedAreas">Allowed areas</fpc-label>
+      <fpc-check-picker
+        idPrefix="mcp-area"
+        [items]="areaItems()"
+        [selected]="rulesForm.allowedAreas"
+        (selectedChange)="rulesForm.allowedAreas = $event"
+        [disabled]="saving()"
+      />
+    </fpc-item-card>
+  </form>
+  <div *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [disabled]="saving()"
+      [loading]="saving()"
+      (clicked)="saveRules()"
+      data-testid="mcp-rules-save"
+    >
+      <span i18n="@@featureMcp-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

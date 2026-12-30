@@ -2450,6 +2450,12 @@
       <trans-unit id="featureDecabillCloud-infraByocPoint4" datatype="html">
         <source>Provisioning, monitoring, updates and removal run with the customer's account only</source>
       </trans-unit>
+      <trans-unit id="featureDecabillHome-backOfficeTile8Title" datatype="html">
+        <source>Let your AI assistant do the legwork</source>
+        </trans-unit>
+      <trans-unit id="featureDecabillHome-backOfficeTile8Desc" datatype="html">
+        <source>Connect Claude, Cursor, or any other MCP client to the built-in MCP server. It looks things up and runs actions with exactly the rights of one access token, and admins decide what is off limits</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

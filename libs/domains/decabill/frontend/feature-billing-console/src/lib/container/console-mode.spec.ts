@@ -11,6 +11,7 @@ describe('console mode', () => {
       '/updates',
       '/apps',
       '/apps/a1',
+      '/mcp',
     ]) {
       expect(consoleModeOfUrl(url)).toBe('admin');
     }
@@ -28,6 +29,7 @@ describe('console mode', () => {
     expect(isAdminConsoleUrl('/administrationx')).toBe(false);
     expect(isAdminConsoleUrl('/settings/apps')).toBe(false);
     expect(isAdminConsoleUrl('/usersettings')).toBe(false);
+    expect(isAdminConsoleUrl('/mcpx')).toBe(false);
   });
 
   it('derives the console mode from the page, the role and the current mode', () => {

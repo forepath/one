@@ -6,6 +6,10 @@ import type { WebhookEventText } from './webhook-event-text.types';
  */
 export function sharedWebhookEventTexts(): Record<string, WebhookEventText> {
   return {
+    'mcp.settings_updated': {
+      label: $localize`:@@webhookEvent-mcp-settings_updated-label:MCP server settings changed`,
+      description: $localize`:@@webhookEvent-mcp-settings_updated-description:An administrator changed what AI clients may use through the MCP server.`,
+    },
     'user.created': {
       label: $localize`:@@webhookEvent-user-created-label:User created`,
       description: $localize`:@@webhookEvent-user-created-description:A user account was created, by registration or by an administrator.`,

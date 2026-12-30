@@ -2,7 +2,16 @@
  * Shared PAT scopes for identity surfaces used by all products.
  * Product catalogs union these in (same idea as IDENTITY_EMAIL_EVENTS).
  */
-export const IDENTITY_PAT_SCOPES = ['users:admin', 'webhooks:admin', 'updates:admin'] as const;
+export const IDENTITY_PAT_SCOPES = ['users:admin', 'webhooks:admin', 'updates:admin', 'mcp:write'] as const;
+
+/**
+ * Lets a personal access token open the MCP endpoint. It grants nothing else: what the token can do there is decided by
+ * its other scopes. Never assigned implicitly (consoles leave it out of "all scopes") and not available to apps.
+ */
+export const MCP_ACCESS_SCOPE = 'mcp:write' satisfies (typeof IDENTITY_PAT_SCOPES)[number];
+
+/** Scopes only personal access tokens may carry (apps can neither request nor be granted them). */
+export const PAT_ONLY_SCOPES: readonly string[] = [MCP_ACCESS_SCOPE];
 
 export type IdentityPatScope = (typeof IDENTITY_PAT_SCOPES)[number];
 

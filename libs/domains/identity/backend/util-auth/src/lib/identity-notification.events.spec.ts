@@ -6,6 +6,12 @@ describe('IDENTITY_NOTIFICATION_EVENTS', () => {
   });
 
   it('includes user lifecycle events', () => {
-    expect(IDENTITY_NOTIFICATION_EVENTS).toEqual(['user.created', 'user.updated', 'user.deleted']);
+    expect(IDENTITY_NOTIFICATION_EVENTS).toEqual(
+      expect.arrayContaining(['user.created', 'user.updated', 'user.deleted']),
+    );
+  });
+
+  it('includes changes of the MCP server settings', () => {
+    expect(IDENTITY_NOTIFICATION_EVENTS).toContain('mcp.settings_updated');
   });
 });

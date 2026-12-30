@@ -216,6 +216,7 @@ Document payloads: `documentId`, `number`, `status`, `language`, `source`, `temp
 ### Identity
 
 - `user.created`, `user.updated`, `user.deleted` (shared identity events, same names as Agenstra; `client_id` is omitted)
+- `mcp.settings_updated`: an administrator changed the settings of the [MCP server](./mcp-server.md)
 
 ### Projects
 

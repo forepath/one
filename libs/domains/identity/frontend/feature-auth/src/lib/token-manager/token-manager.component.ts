@@ -49,6 +49,7 @@ import {
 import { combineLatestWith, filter, firstValueFrom, map, of, pairwise, withLatestFrom } from 'rxjs';
 
 import { SHARED_DL_EDIT, SHARED_DL_REVOKE, sharedBulkSummary, sharedCopyIdItem } from '../data-list';
+import { IdentityMcpClientSetupModalComponent } from '../mcp-client-setup-modal/mcp-client-setup-modal.component';
 import { toPatScopeOptions, toPatScopePickerItems } from '../scope-labels/pat-scope-labels';
 import { IdentitySecondFactorPromptComponent } from '../second-factor-prompt/second-factor-prompt.component';
 
@@ -73,6 +74,7 @@ const emptyForm = (): TokenFormState => ({
 @Component({
   selector: 'identity-auth-token-manager',
   imports: [
+    IdentityMcpClientSetupModalComponent,
     CommonModule,
     IdentitySecondFactorPromptComponent,
     FpcDatePipe,
@@ -170,6 +172,9 @@ export class IdentityTokenManagerComponent implements OnInit {
   readonly mutationError$ = this.facade.mutationError$;
   readonly saving$ = this.facade.saving$;
   readonly revoking$ = this.facade.revoking$;
+  readonly connectAiClientTitle = $localize`:@@featureMcp-connectTitle:Connect an AI client`;
+  readonly aiClientOpen = signal(false);
+
   readonly scopes$ = this.facade.scopes$;
   readonly scopesLoading$ = this.facade.scopesLoading$;
   readonly lastCreatedPlaintext$ = this.facade.lastCreatedPlaintext$;

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { markExchangedPat } from '@forepath/identity/backend';
 import {
   HttpException,
   HttpStatus,
@@ -84,6 +85,7 @@ export class PatBearerExchangeMiddleware implements NestMiddleware {
 
     if (cached && cached.expiresAt > now) {
       req.headers.authorization = `Bearer ${cached.accessToken}`;
+      markExchangedPat(req, readSubject(cached.accessToken) ?? key);
 
       return;
     }
@@ -94,7 +96,8 @@ export class PatBearerExchangeMiddleware implements NestMiddleware {
 
     const clientKey = req.ip || req.socket?.remoteAddress || 'unknown';
 
-    if (this.isBlocked(clientKey, now)) {
+    // A token that worked before is no guess: wrong tokens of others behind the same address must not lock it out.
+    if (!cached && this.isBlocked(clientKey, now)) {
       throw new HttpException('Too many invalid personal access token attempts', HttpStatus.TOO_MANY_REQUESTS);
     }
 
@@ -114,6 +117,7 @@ export class PatBearerExchangeMiddleware implements NestMiddleware {
     }
 
     req.headers.authorization = `Bearer ${accessToken}`;
+    markExchangedPat(req, readSubject(accessToken) ?? key);
   }
 
   /** Resolves the exchanged JWT, or null when the token is invalid (the guards then reject the request). */
@@ -227,5 +231,17 @@ export class PatBearerExchangeMiddleware implements NestMiddleware {
     }
 
     return token;
+  }
+}
+
+/** User id of a token this process has just issued itself (no verification needed). */
+function readSubject(accessToken: string): string | undefined {
+  try {
+    const payload = JSON.parse(Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString('utf8')) as unknown;
+    const subject = (payload as { sub?: unknown }).sub;
+
+    return typeof subject === 'string' && subject ? subject : undefined;
+  } catch {
+    return undefined;
   }
 }

@@ -125,6 +125,7 @@ describe('AGENSTRA_NOTIFICATION_EVENTS', () => {
         'user.created',
         'user.updated',
         'user.deleted',
+        'mcp.settings_updated',
         'client_user.created',
         'client_user.deleted',
         'chat_message.created',

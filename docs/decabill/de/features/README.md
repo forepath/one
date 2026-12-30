@@ -26,6 +26,7 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **[Mahnwesen und Inkasso](./dunning.md)** Nummerierte Mahnungen mit gesetzlichen Verzugszinsen, Übergabe an ein Inkassounternehmen, Bestellsperre und Sperrung von Leistungen
 - **[Aufgabenzentrale](./action-center.md)** Live-Seitenleiste mit Aufgaben für Admins und Manager: nicht versendete Dokumente, überfällige Posten, unvollständige Profile, Buchungen und Einrichtungsvorschläge, mit Stummschaltung
 - **[Benachrichtigungen](./notifications.md)** Toasts für jedes Ergebnis und Live-Ereignis, eine Benachrichtigungszentrale hinter der Glocke (nur im Tab), optionale Desktop-Benachrichtigungen und Kundenereignisse für das Personal
+- **[MCP-Server](./mcp-server.md)** Eingebauter MCP-Server: KI-Clients wie Claude oder Cursor arbeiten mit den Rechten eines Zugriffstokens, mit Zugriffsregeln und Aktivitätsliste für Administratoren
 - **Kundenprofile** Abrechnungsdaten, die Kunden selbst oder Admins pflegen und die für Bestellungen erforderlich sind
 - **[Mitarbeiterprofile](./employee-profiles.md)** Nur für Admins sichtbare Personaldaten von Admins und Managern mit `EMP-`-Nummern, im Admin-Modus in der oberen Leiste angezeigt, mit einer Detailseite zu den Datensätzen und dem Konto des Mitarbeiters
 - **Umsatzsteuerliche Behandlung** EU-Modi für den Leistungsort, Prüfung der USt-IdNr. über VIES, OSS-Schwelle, Reverse Charge
@@ -297,6 +298,16 @@ Live-Aufgabenliste des Mandanten in einer Seitenleiste rechts, geöffnet über d
 - Vorgeschlagene Einrichtungsschritte oben, darunter Aufgaben pro Bereich als Kartenstapel mit Deep Links (der Console-Modus wird bei Bedarf umgeschaltet)
 - Funktionsabhängige Einträge (Buchhaltung, DATEV) und Mandantenbezug einschließlich `TENANTS_ALLOW_GLOBAL_VIEWS`
 - Live über Socket.IO (HTTP-Änderungen, Worker-Ereignisse, Valkey-Revisionen); Stummschaltung für sich selbst oder (durch Admins) für alle; PAT-Scope `action_center:admin`
+
+### [MCP-Server](./mcp-server.md)
+
+Verbinden Sie KI-Clients über das Model Context Protocol, begrenzt durch die Scopes eines persönlichen Zugriffstokens.
+
+**Wichtige Funktionen**:
+
+- Alle Operationen der API über wenige Tools, dazu Live-Ereignisse
+- Eigener Token-Scope `mcp:write`, der nie automatisch vergeben wird
+- Verwaltungsseite mit Ausschalter, Zugriffsregeln und Aktivitätsliste
 
 ### [Benachrichtigungen](./notifications.md)
 

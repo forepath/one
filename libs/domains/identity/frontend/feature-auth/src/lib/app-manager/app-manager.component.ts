@@ -46,7 +46,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { combineLatestWith, firstValueFrom, map } from 'rxjs';
 
 import { SHARED_DL_DELETE, SHARED_DL_EDIT, SHARED_DL_REVOKE, sharedBulkSummary, sharedCopyIdItem } from '../data-list';
-import { toPatScopeOptions, toPatScopePickerItems } from '../scope-labels/pat-scope-labels';
+import { PAT_ONLY_SCOPES, toPatScopeOptions, toPatScopePickerItems } from '../scope-labels/pat-scope-labels';
 
 type AppFormState = {
   name: string;
@@ -163,7 +163,9 @@ export class IdentityAppManagerComponent implements OnInit {
   readonly lastSecret = toSignal(this.facade.lastSecret$, { initialValue: null as string | null });
   readonly scopes = toSignal(this.tokensFacade.scopes$, { initialValue: [] });
   /** Scopes with their localized resource labels. */
-  readonly scopeOptions = computed(() => toPatScopeOptions(this.scopes()));
+  readonly scopeOptions = computed(() =>
+    toPatScopeOptions(this.scopes().filter(({ scope }) => !PAT_ONLY_SCOPES.includes(scope))),
+  );
   readonly scopePickerItems = computed(() => toPatScopePickerItems(this.scopeOptions()));
   readonly scopeSearchPlaceholder = $localize`:@@featureScopePicker-searchPlaceholder:Search scopes`;
   readonly scopeNoMatchesText = $localize`:@@featureScopePicker-noMatches:No scopes match your search`;

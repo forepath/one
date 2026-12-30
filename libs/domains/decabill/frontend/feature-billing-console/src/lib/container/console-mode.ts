@@ -18,7 +18,12 @@ export function isAppsAdminUrl(url: string): boolean {
   return path === '/apps' || path.startsWith('/apps/');
 }
 
-/** Administration pages: `/administration/*` plus the shared admin pages (users, apps, webhooks, updates). */
+/** MCP server administration (`/mcp`). */
+export function isMcpAdminUrl(url: string): boolean {
+  return pathOf(url) === '/mcp';
+}
+
+/** Administration pages: `/administration/*` plus the shared admin pages (users, apps, MCP server, webhooks, updates). */
 export function isAdminConsoleUrl(url: string): boolean {
   const path = pathOf(url);
 
@@ -31,7 +36,8 @@ export function isAdminConsoleUrl(url: string): boolean {
     path.startsWith('/webhooks/') ||
     path === '/updates' ||
     path.startsWith('/updates/') ||
-    isAppsAdminUrl(url)
+    isAppsAdminUrl(url) ||
+    isMcpAdminUrl(url)
   );
 }
 

@@ -95,6 +95,12 @@ Live to-dos for admins and managers (see [Action Center](../features/action-cent
 
 See **[Authentication](../features/authentication.md)** for the full OIDC / SAML variable reference.
 
+### MCP server
+
+| Variable      | Description                                                                                              | Default |
+| ------------- | -------------------------------------------------------------------------------------------------------- | ------- |
+| `MCP_ENABLED` | `false` switches the [MCP server](../features/mcp-server.md) (`/api/mcp`) off for the whole installation | `true`  |
+
 ### Multi-tenancy
 
 Billing data and users are partitioned by **`tenant_id`**. HTTP clients send **`X-Tenant`**; the billing console attaches it via `environment.billing.tenantId` (defaults to `default`).

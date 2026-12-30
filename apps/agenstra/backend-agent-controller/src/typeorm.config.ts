@@ -66,6 +66,8 @@ import {
   ExternalAuthStateEntity,
   UserWebAuthnCredentialEntity,
   UserBackupCodeEntity,
+  McpSettingsEntity,
+  McpActivityEntity,
 } from '@forepath/identity/backend';
 import {
   ActionCenterSilenceEntity,
@@ -123,6 +125,8 @@ export const typeormConfig: DataSourceOptions = {
     ExternalAuthStateEntity,
     UserWebAuthnCredentialEntity,
     UserBackupCodeEntity,
+    McpSettingsEntity,
+    McpActivityEntity,
     StatisticsUserEntity,
     StatisticsClientEntity,
     StatisticsAgentEntity,

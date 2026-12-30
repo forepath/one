@@ -1,10 +1,14 @@
 // archiver ships ESM only; controllers are loaded for metadata, never executed.
 jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
 
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { auditPatRouteScopes, collectControllerClasses } from '@forepath/identity/backend';
+import { buildCatalog, discoverPatRoutes, findUndescribedRoutes } from '@forepath/identity/backend/feature-mcp';
+import { parse } from 'yaml';
+
+import { BILLING_MCP_OPTIONS } from '../mcp/billing-mcp.options';
 
 import { BILLING_PAT_SCOPES } from './billing-pat.scopes';
 
@@ -51,5 +55,58 @@ describe('Decabill PAT route scopes', () => {
         ],
       }),
     ).toEqual([]);
+  });
+
+  describe('MCP operations', () => {
+    const spec = (name: string) => parse(readFileSync(join(__dirname, '../../../spec', name), 'utf8')) as unknown;
+    const openApi = spec('openapi.yaml');
+    const asyncApi = spec('asyncapi.yaml') as { channels: Record<string, unknown> };
+    const routes = discoverPatRoutes(controllers);
+
+    it('describes every PAT-reachable route in the OpenAPI document', () => {
+      expect(findUndescribedRoutes(routes, openApi)).toEqual([]);
+    });
+
+    it('covers every socket event or leaves it out on purpose', () => {
+      const leftOut = new Set(['unsubscribeDashboardStatus', 'unsubscribeSubscriptionMeters', 'unsubscribeInventory']);
+      const uncovered = BILLING_MCP_OPTIONS.sockets.flatMap((socket) => {
+        const joins = [socket.defaultJoins, ...Object.values(socket.joins ?? {})].flat().map((join) => join.event);
+        const covered = new Set([...joins, ...socket.actions.map((action) => action.event), 'forward']);
+
+        return [...Object.keys(socket.inbound), ...Object.keys(socket.forward ?? {})].filter(
+          (event) => !covered.has(event) && !leftOut.has(event),
+        );
+      });
+
+      expect(uncovered).toEqual([]);
+    });
+
+    it('builds a catalog with unique ids, scopes and described socket operations', () => {
+      const catalog = [
+        ...buildCatalog({
+          routes,
+          openApiDocuments: [openApi],
+          asyncApiDocument: asyncApi,
+          sockets: BILLING_MCP_OPTIONS.sockets,
+        }).values(),
+      ];
+
+      expect(catalog.filter((operation) => /_\d+$/.test(operation.id)).map((operation) => operation.id)).toEqual([]);
+      expect(catalog.filter((operation) => operation.scopes.length === 0)).toEqual([]);
+      expect(
+        catalog.filter((item) => item.action && !item.action.payloadSchema).map((operation) => operation.id),
+      ).toEqual([]);
+      // Every operation can be described without unresolved references.
+      expect(JSON.stringify(catalog.map((operation) => operation.http))).not.toContain('$ref');
+
+      const access = Object.fromEntries(catalog.map((operation) => [operation.id, operation.access]));
+
+      expect(access).toMatchObject({
+        previewPricing: 'read',
+        adminVoidInvoice: 'delete',
+        cancelSubscription: 'delete',
+        createSubscription: 'write',
+      });
+    });
   });
 });

@@ -211,6 +211,7 @@ x-backend-billing-manager-environment: &backend-billing-manager-environment
   TENANTS: ${TENANTS:-}
   TENANTS_ALLOW_DEFAULT: ${TENANTS_ALLOW_DEFAULT:-true}
   TENANTS_SHARED_NUMBERS: ${TENANTS_SHARED_NUMBERS:-true}
+  MCP_ENABLED: ${MCP_ENABLED:-true}
   OTEL_ENABLED: ${OTEL_ENABLED:-false}
   OTEL_USERNAME: ${OTEL_USERNAME:-}
   OTEL_PASSWORD: ${OTEL_PASSWORD:-}

@@ -1,3 +1,4 @@
+import { registerMcpOpenApiDocument } from '@forepath/identity/backend/feature-mcp';
 import {
   handleDynamicProviderError,
   loadProviderModule,
@@ -37,7 +38,7 @@ export interface LoadContributorNestModulesOptions {
 }
 
 /**
- * Loads optional `nestModule` exports from DYNAMIC_* contributor packages.
+ * Loads optional `nestModule` exports (and the `openapi` document describing them) from DYNAMIC_* contributor packages.
  * Packages that only export `createProvider` are skipped. Invalid nestModule,
  * missing keys, disallowed paths, and duplicates fail closed.
  */
@@ -81,6 +82,11 @@ export async function loadContributorNestModulesFromEnv(
       }
 
       collected.push({ source, sourceKey, nestModule });
+
+      // Optional: describes the plugin's routes for the MCP server (names, parameters, access types).
+      if (moduleExports['openapi'] && typeof moduleExports['openapi'] === 'object') {
+        registerMcpOpenApiDocument(`${source}:${sourceKey}`, moduleExports['openapi']);
+      }
     }
   }
 
