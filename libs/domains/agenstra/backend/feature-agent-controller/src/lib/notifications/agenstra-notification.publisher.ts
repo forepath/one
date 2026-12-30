@@ -718,6 +718,10 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
     this.publish('user.deleted', data);
   }
 
+  publishMcpSettingsUpdated(data: Record<string, unknown>): void {
+    this.publish('mcp.settings_updated', data);
+  }
+
   publishClientUserCreated(data: Record<string, unknown>, clientId: string): void {
     this.publish('client_user.created', data, clientId);
   }

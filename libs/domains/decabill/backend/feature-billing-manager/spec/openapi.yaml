@@ -15,7 +15,8 @@ info:
     re-issued (e.g. settings need `settings:admin`, exchange rate changes `exchange_rates:admin`, telematics ingest
     `vehicle_telematics:admin`).
 
-    Operator plugin `nestModule` routes are **not** merged into this first-party OpenAPI document.
+    Operator plugin `nestModule` routes are **not** merged into this first-party OpenAPI document (plugins may export
+    their own `openapi` document for the MCP server).
     Containers paths and operationIds stay first-party and unchanged.
 
     **Open positions and user billing day:** Recurring and final subscription charges are recorded as "open positions"
@@ -28,6 +29,9 @@ info:
     `TENANTS_ALLOW_DEFAULT=false` — then missing, blank, or `default` values are rejected). Allowed values come from
     the `TENANTS` environment variable (includes `default` unless disabled). Data is isolated per tenant; the same
     email may exist in different tenants as separate users. Invalid tenant ids return 400.
+
+    **MCP server:** `POST /mcp` offers this API to AI clients. Operations are `read` (GET), `delete` (DELETE) or `write`
+    (everything else) for it; `x-mcp-access` overrides that where a POST only previews or cannot be undone.
   contact:
     name: ForePath
     email: hi@forepath.io
@@ -191,6 +195,7 @@ paths:
         Same calculation as an order, with the issuer's domestic tax instead of a customer's. Mandatory add-ons are
         always included. Nothing is stored. 60 requests per minute.
       operationId: estimatePublicServicePlan
+      x-mcp-access: read
       security: []
       parameters:
         - $ref: '#/components/parameters/PublicPlanId'
@@ -2745,6 +2750,7 @@ paths:
     post:
       summary: Check availability
       operationId: checkAvailability
+      x-mcp-access: read
       security:
         - bearerAuth: [subscriptions:write]
       requestBody:
@@ -2776,6 +2782,7 @@ paths:
     post:
       summary: Get availability alternatives
       operationId: checkAvailabilityAlternatives
+      x-mcp-access: read
       security:
         - bearerAuth: [subscriptions:write]
       requestBody:
@@ -3867,6 +3874,269 @@ paths:
           description: Interactive session required
         '404':
           description: Authorization not found
+  /mcp:
+    post:
+      summary: MCP endpoint
+      description: |
+        Remote MCP server (Model Context Protocol, streamable HTTP, stateless). Send the personal access token itself as
+        `Authorization: Bearer fp_pat_...`; the token needs `mcp:write` plus the scopes of the operations it runs. Console
+        sessions, app access tokens, the static API key and session tokens from `/auth/token` are refused. Only `POST` is supported (other methods: 405).
+        Requests are limited to 10 MB and one message (no batches). Uses the default tenant.
+      operationId: callMcp
+      security:
+        - bearerAuth: [mcp:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: JSON-RPC 2.0 message of the Model Context Protocol.
+              additionalProperties: true
+      responses:
+        '200':
+          description: JSON-RPC response, as JSON or as an event stream
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: Invalid request, or a batch of messages
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: MCP server switched off, scope `mcp:write` missing, or not a personal access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: MCP server not available in this installation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '408':
+          description: The request body did not arrive in time
+        '413':
+          description: Request too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /mcp/{tenant}:
+    post:
+      summary: MCP endpoint of a tenant
+      description: |
+        Remote MCP server (Model Context Protocol, streamable HTTP, stateless). Send the personal access token itself as
+        `Authorization: Bearer fp_pat_...`; the token needs `mcp:write` plus the scopes of the operations it runs. Console
+        sessions, app access tokens and the static API key are refused. Only `POST` is supported (other methods: 405).
+        Requests are limited to 10 MB. The tenant is part of the path because most MCP clients cannot send `X-Tenant`.
+      operationId: callTenantMcp
+      security:
+        - bearerAuth: [mcp:write]
+      parameters:
+        - name: tenant
+          in: path
+          required: true
+          description: Tenant id (the same value as in `X-Tenant`)
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: JSON-RPC 2.0 message of the Model Context Protocol.
+              additionalProperties: true
+      responses:
+        '200':
+          description: JSON-RPC response, as JSON or as an event stream
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: MCP server switched off, scope `mcp:write` missing, or not a personal access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: MCP server not available in this installation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Request too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /mcp-settings:
+    get:
+      summary: Get the MCP server settings (admin)
+      description: Administrators signed in to the console only; tokens are refused.
+      operationId: getMcpSettings
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpSettings'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Administrator session required (tokens are refused)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Change the MCP server settings (admin)
+      description: |
+        Omitted fields keep their value. The settings only ever narrow what tokens may do. Changes apply at once and are
+        published as `mcp.settings_updated`.
+      operationId: updateMcpSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMcpSettings'
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpSettings'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Administrator session required (tokens are refused)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /mcp-settings/operations:
+    get:
+      summary: List every operation the MCP server can offer (admin)
+      operationId: listMcpOperations
+      responses:
+        '200':
+          description: Operations, sorted by area
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpOperation'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Administrator session required (tokens are refused)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /mcp-settings/activity:
+    get:
+      summary: List operations run through the MCP server (admin)
+      description: Newest first, kept for 30 days. Request and response contents are never stored.
+      operationId: listMcpActivity
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: userId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: outcome
+          in: query
+          schema: { type: string, enum: [success, failed, denied] }
+        - name: search
+          in: query
+          description: Part of the operation or area name
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: Activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpActivityList'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Administrator session required (tokens are refused)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /apps:
     description: Admins only (not available to managers).
     get:
@@ -4308,6 +4578,7 @@ paths:
     post:
       summary: Sign a user out everywhere (admin or manager)
       operationId: revokeUserSessions
+      x-mcp-access: delete
       security:
         - bearerAuth: [users:admin]
       description: >
@@ -4569,6 +4840,7 @@ paths:
     post:
       summary: Cancel subscription
       operationId: cancelSubscription
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:write]
       parameters:
@@ -4635,6 +4907,7 @@ paths:
     post:
       summary: Statutory withdrawal (Widerruf)
       operationId: withdrawSubscription
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:write]
       description: |
@@ -4673,6 +4946,7 @@ paths:
     post:
       summary: Preview a subscription configuration change
       operationId: previewSubscriptionConfigChange
+      x-mcp-access: read
       security:
         - bearerAuth: [subscriptions:read]
       description: |
@@ -4718,6 +4992,7 @@ paths:
     post:
       summary: Request a subscription configuration change
       operationId: requestSubscriptionConfigChange
+      x-mcp-delete-when: [removeAddonIds]
       security:
         - bearerAuth: [subscriptions:write]
       description: |
@@ -5941,6 +6216,7 @@ paths:
     post:
       summary: Cancel backorder
       operationId: cancelBackorder
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:write]
       parameters:
@@ -5974,6 +6250,7 @@ paths:
     post:
       summary: Preview pricing
       operationId: previewPricing
+      x-mcp-access: read
       security:
         - bearerAuth: [catalog:read]
       requestBody:
@@ -6006,6 +6283,7 @@ paths:
     post:
       summary: Preview tax treatment and rates for the authenticated customer
       operationId: previewTaxForCustomer
+      x-mcp-access: read
       security:
         - bearerAuth: [catalog:read]
       requestBody:
@@ -6711,6 +6989,7 @@ paths:
     post:
       summary: Void invoice (admin only)
       operationId: voidInvoice
+      x-mcp-access: delete
       security:
         - bearerAuth: [invoices:admin]
       parameters:
@@ -6893,6 +7172,7 @@ paths:
       summary: Decline offer
       description: Requires `offers:write` scope for PAT callers.
       operationId: declineCustomerOffer
+      x-mcp-access: delete
       security:
         - bearerAuth: [offers:write]
       parameters:
@@ -7195,6 +7475,7 @@ paths:
       summary: Decline to sign (customer party)
       description: Declining is terminal for the whole document (status `declined`).
       operationId: declineCustomerDocument
+      x-mcp-access: delete
       security:
         - bearerAuth: [documents:write]
       parameters:
@@ -9653,6 +9934,109 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/dns/plans/{planId}/zones:
+    get:
+      tags: [Admin Billing]
+      summary: Zones a service plan offers subdomains of
+      operationId: adminGetDnsPlanZoneOffers
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Plan settings: the platform zones one plan offers (the way back of `/admin/billing/dns/zones/{zoneId}/plans`).
+        Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          description: Service plan id
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Zones the plan offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsPlanZoneOffer'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Service plan or zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Admin Billing]
+      summary: Replace the zones a service plan offers subdomains of
+      operationId: adminSetDnsPlanZoneOffers
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Plan settings: the platform zones one plan offers (the way back of `/admin/billing/dns/zones/{zoneId}/plans`).
+        Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          description: Service plan id
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetDnsPlanZoneOffersRequest'
+      responses:
+        '200':
+          description: Zones the plan offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsPlanZoneOffer'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Service plan or zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/dns/zones:
     get:
       tags: [Admin Billing]
@@ -11020,6 +11404,7 @@ paths:
         This runs an attempt right away; a failure counts as an attempt and reschedules the next one. Only for canceled
         subscriptions whose item still has a server on the platform's provider account. Audited.
       operationId: adminRetrySubscriptionItemServerDeletion
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:admin]
       parameters:
@@ -11054,6 +11439,7 @@ paths:
         provider: ends the automatic deletion retries without calling the provider. Only for canceled subscriptions whose
         item still has a server on the platform's provider account. Audited.
       operationId: adminMarkSubscriptionItemServerDeleted
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:admin]
       parameters:
@@ -11158,6 +11544,7 @@ paths:
       description: |
         The agent is refused from now on, its open actions are canceled and a connected agent stops itself. Operations use SSH again. Sends `node_agent.revoked`.
       operationId: adminRevokeNodeAgent
+      x-mcp-access: delete
       security:
         - bearerAuth: [nodes:admin]
       parameters:
@@ -11496,6 +11883,7 @@ paths:
       tags: [Admin Billing]
       summary: Cancel subscription (admin only)
       operationId: adminCancelSubscription
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:admin]
       parameters:
@@ -11526,6 +11914,7 @@ paths:
       tags: [Admin Billing]
       summary: Withdraw subscription (admin only)
       operationId: adminWithdrawSubscription
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:admin]
       parameters:
@@ -11560,6 +11949,7 @@ paths:
         Marks the subscription `pending_instant_cancel` with `instantRemoval=true` for the dedicated teardown job.
         Arrear plans bill used time through cancel; prepaid plans refund unused period like statutory withdrawal.
       operationId: adminInstantCancelSubscription
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:admin]
       parameters:
@@ -11966,6 +12356,7 @@ paths:
       tags: [Promotions]
       summary: Validate a promotion code (simulated redemption)
       operationId: validatePromotionCode
+      x-mcp-access: read
       security:
         - bearerAuth: [promotions:read]
       requestBody:
@@ -12434,6 +12825,7 @@ paths:
       description: |
         The customer is emailed that the offer was withdrawn unless `notifyCustomer` is `false`.
       operationId: revokeAdminOffer
+      x-mcp-access: delete
       security:
         - bearerAuth: [offers:admin]
       parameters:
@@ -12496,6 +12888,7 @@ paths:
         Same checks as `POST /offers/{offerRefId}/decline`: 400 when the offer is not archived (or another answer
         won a concurrent request). The customer is emailed a decline confirmation unless `notifyCustomer` is `false`.
       operationId: declineAdminOffer
+      x-mcp-access: delete
       security:
         - bearerAuth: [offers:admin]
       parameters:
@@ -13257,6 +13650,7 @@ paths:
       summary: Preview the draft of a document template as PDF (admin)
       description: Renders a specimen PDF of the saved draft in one language (sample values; not archived).
       operationId: previewAdminDocumentTemplate
+      x-mcp-access: read
       security:
         - bearerAuth: [documents:admin]
       parameters:
@@ -13616,6 +14010,7 @@ paths:
         Drafts: renders the saved draft, or the unsaved editor state passed in the body (validated like a save, not
         stored). Sent documents return their frozen content PDF (the body is ignored).
       operationId: previewAdminDocument
+      x-mcp-access: read
       security:
         - bearerAuth: [documents:admin]
       parameters:
@@ -13763,6 +14158,7 @@ paths:
         Stops the signing process for good (terminal status `voided`); open signing links stop working and the
         parties are notified. 400 unless the document is in progress. Emits `document.voided`.
       operationId: voidAdminDocument
+      x-mcp-access: delete
       security:
         - bearerAuth: [documents:admin]
       parameters:
@@ -14202,6 +14598,7 @@ paths:
       summary: Decline to sign (employee party)
       description: Declining is terminal for the whole document (status `declined`).
       operationId: declineAdminDocument
+      x-mcp-access: delete
       security:
         - bearerAuth: [documents:write]
       parameters:
@@ -14783,6 +15180,7 @@ paths:
       tags: [Admin Billing]
       summary: Void invoice (admin only)
       operationId: adminVoidInvoice
+      x-mcp-access: delete
       security:
         - bearerAuth: [invoices:admin]
       parameters:
@@ -15073,6 +15471,7 @@ paths:
         Records a `write_off` settlement (Forderungsverlust). Optional `amount` writes off part of the balance due;
         omitted, the whole balance is written off and the invoice becomes `written_off`.
       operationId: adminWriteOffInvoice
+      x-mcp-access: delete
       security:
         - bearerAuth: [invoices:admin]
       parameters:
@@ -16331,6 +16730,7 @@ paths:
         while the invoice stays open. 400 when the case is already closed, the provider could not withdraw it, or
         `recovered` is chosen for an open invoice.
       operationId: closeCollectionCase
+      x-mcp-access: delete
       security:
         - bearerAuth: [collection:admin]
       parameters:
@@ -16759,6 +17159,7 @@ paths:
       tags: [Admin Billing]
       summary: Preview tax treatment and rates (issuer or customer)
       operationId: previewTaxForAdmin
+      x-mcp-access: read
       security:
         - bearerAuth: [billing:admin]
       requestBody:
@@ -19246,6 +19647,7 @@ paths:
         Accepts PDF or EN16931 XML in multipart field `document`. Returns line-item preview and warnings.
         Requires ADMIN role. PAT callers need `supplier_invoices:admin`.
       operationId: parseSupplierInvoiceDocument
+      x-mcp-access: read
       security:
         - bearerAuth: [supplier_invoices:admin]
       requestBody:
@@ -19371,6 +19773,7 @@ paths:
       tags: [Admin Billing]
       summary: Void issued supplier invoice (admin only)
       operationId: voidAdminSupplierInvoice
+      x-mcp-access: delete
       security:
         - bearerAuth: [supplier_invoices:admin]
       parameters:
@@ -20807,6 +21210,7 @@ paths:
       tags: [Accounting]
       summary: Preview year-end closing (balances carried forward, account mapping) (entity-wide; global views only)
       operationId: previewAccountingFiscalYearClose
+      x-mcp-access: read
       security:
         - bearerAuth: [accounting:admin]
       parameters:
@@ -20833,6 +21237,7 @@ paths:
       tags: [Accounting]
       summary: Close a fiscal year (carry-forward, result to retained earnings, year becomes immutable) (global views only)
       operationId: closeAccountingFiscalYear
+      x-mcp-access: delete
       security:
         - bearerAuth: [accounting:admin]
       parameters:
@@ -20861,6 +21266,7 @@ paths:
       tags: [Accounting]
       summary: Lock a posting period (GoBD Festschreibung; entity-wide; global views only)
       operationId: lockAccountingPeriod
+      x-mcp-access: delete
       security:
         - bearerAuth: [accounting:admin]
       parameters:
@@ -21188,6 +21594,7 @@ paths:
       tags: [Accounting]
       summary: Reverse a journal entry (Storno) (admin only)
       operationId: reverseAccountingJournalEntry
+      x-mcp-access: delete
       security:
         - bearerAuth: [accounting:admin]
       parameters:
@@ -21712,6 +22119,7 @@ paths:
       tags: [Accounting]
       summary: Mark a VAT return as filed (freezes figures, locks periods up to the period end) (global views only)
       operationId: submitAccountingVatReturn
+      x-mcp-access: delete
       security:
         - bearerAuth: [accounting:admin]
       parameters:
@@ -22061,6 +22469,7 @@ paths:
       tags: [Accounting]
       summary: Roll back a statement import (removes its unreconciled transactions) (admin only)
       operationId: rollbackAccountingBankImport
+      x-mcp-access: delete
       security:
         - bearerAuth: [accounting:admin]
       parameters:
@@ -22438,6 +22847,7 @@ paths:
       tags: [Accounting]
       summary: Dispose of a fixed asset (books the remaining book value) (global views only)
       operationId: disposeAccountingFixedAsset
+      x-mcp-access: delete
       security:
         - bearerAuth: [accounting:admin]
       parameters:
@@ -22842,6 +23252,7 @@ paths:
       summary: Reverse a manual reallocation (admin only)
       description: Counter-bookings dated on the original date; returns the reversal's group id.
       operationId: reverseCostCenterReallocation
+      x-mcp-access: delete
       security:
         - bearerAuth: [cost_centers:admin]
       parameters:
@@ -23036,6 +23447,7 @@ paths:
         Base = net expense bookings of the sender in the period, including allocations it received (step ladder) and
         excluding its own outgoing allocations. `bookedRunId` is set when the period is already allocated.
       operationId: previewCostCenterAllocation
+      x-mcp-access: read
       security:
         - bearerAuth: [cost_centers:admin]
       parameters:
@@ -23123,6 +23535,7 @@ paths:
       summary: Reverse an allocation run (admin only)
       description: Counter-bookings on the last day of the run's period; the period can then be allocated again.
       operationId: reverseCostCenterAllocationRun
+      x-mcp-access: delete
       security:
         - bearerAuth: [cost_centers:admin]
       parameters:
@@ -23702,6 +24115,7 @@ paths:
         Keeps the entry with its reason and reverses its bookings (cost center ledger at the same rate, journal
         reversal entry). Sends the webhook `vehicle.fuel_entry.voided`.
       operationId: voidVehicleFuelEntry
+      x-mcp-access: delete
       security:
         - bearerAuth: [vehicles:admin]
       parameters:
@@ -24737,6 +25151,7 @@ paths:
         Entries are never deleted: a voided entry stays in the logbook with its reason (sequence without gaps).
         Sends the webhook `vehicle.trip.voided`.
       operationId: voidVehicleTrip
+      x-mcp-access: delete
       security:
         - bearerAuth: [vehicle_trips:admin]
       parameters:
@@ -25395,6 +25810,7 @@ paths:
     post:
       summary: Price a cart
       operationId: previewArticleOrder
+      x-mcp-access: read
       description: "Lines in the caller's billing currency and the taxes the invoice will carry (same validation as placing the order; nothing is stored)."
       security:
         - bearerAuth: [catalog:read]
@@ -25488,6 +25904,7 @@ paths:
     post:
       summary: 'Withdraw own article order (statutory withdrawal)'
       operationId: withdrawArticleOrder
+      x-mcp-access: delete
       description: 'Possible until fulfilment started (no article taken from stock): pending confirmation, backordered, or confirmed with every withdrawal request still pending. Pending withdrawal requests are cancelled; an unpaid invoice is voided, a (partly) paid one credited in full and the payment refunded through the processor. Not blocked by dunning. Fires article_order.withdrawn.'
       security:
         - bearerAuth: [orders:write]
@@ -25521,6 +25938,7 @@ paths:
     post:
       summary: 'Cancel own article order'
       operationId: cancelArticleOrder
+      x-mcp-access: delete
       security:
         - bearerAuth: [orders:write]
       parameters:
@@ -26168,6 +26586,7 @@ paths:
     post:
       summary: 'Remove request'
       operationId: removeShipmentRequest
+      x-mcp-access: delete
       security:
         - bearerAuth: [inventory:admin]
       parameters:
@@ -26828,6 +27247,7 @@ paths:
       summary: 'Close article order without shipment'
       description: 'Goods left without a shipment (picked up, handed over): every line withdrawn, none in an open shipment; the order becomes shipped'
       operationId: closeArticleOrder
+      x-mcp-access: delete
       security:
         - bearerAuth: [orders:admin]
       parameters:
@@ -26870,6 +27290,7 @@ paths:
     post:
       summary: 'Withdraw an article order for the customer'
       operationId: adminWithdrawArticleOrder
+      x-mcp-access: delete
       description: "Statutory withdrawal on the customer's behalf (e.g. received by letter); same rules and effects as the customer endpoint."
       security:
         - bearerAuth: [orders:admin]
@@ -26903,6 +27324,7 @@ paths:
     post:
       summary: 'Decline article order'
       operationId: declineArticleOrder
+      x-mcp-access: delete
       security:
         - bearerAuth: [orders:admin]
       parameters:
@@ -26993,6 +27415,7 @@ paths:
     post:
       summary: 'Decline plan order'
       operationId: declineSubscription
+      x-mcp-access: delete
       security:
         - bearerAuth: [subscriptions:admin]
       parameters:
@@ -29005,6 +29428,7 @@ paths:
     post:
       summary: Quarantine or delete a detected file
       operationId: handleAntivirusFinding
+      x-mcp-access: delete
       security:
         - bearerAuth: [antivirus:write]
       description: |
@@ -29144,6 +29568,7 @@ paths:
     post:
       summary: Restore or delete a quarantined file
       operationId: handleAntivirusQuarantineEntry
+      x-mcp-access: delete
       security:
         - bearerAuth: [antivirus:write]
       description: |
@@ -29726,6 +30151,7 @@ paths:
       tags: [Admin Billing]
       summary: Quarantine or delete a detected file (admin)
       operationId: adminHandleAntivirusFinding
+      x-mcp-access: delete
       security:
         - bearerAuth: [antivirus:admin]
       description: |
@@ -29867,6 +30293,7 @@ paths:
       tags: [Admin Billing]
       summary: Restore or delete a quarantined file (admin)
       operationId: adminHandleAntivirusQuarantineEntry
+      x-mcp-access: delete
       security:
         - bearerAuth: [antivirus:admin]
       description: |
@@ -30530,6 +30957,7 @@ paths:
     post:
       summary: Remove packages
       operationId: removeUpdateManagerPackages
+      x-mcp-access: delete
       security:
         - bearerAuth:
             - system_updates:write
@@ -31108,6 +31536,7 @@ paths:
     post:
       summary: Remove packages (admin)
       operationId: adminRemoveUpdateManagerPackages
+      x-mcp-access: delete
       security:
         - bearerAuth:
             - system_updates:admin
@@ -37280,6 +37709,7 @@ paths:
     post:
       summary: 'Render an installation (advanced mode)'
       operationId: appStorePreviewInstallation
+      x-mcp-access: read
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -37641,6 +38071,7 @@ paths:
     post:
       summary: 'Remove an installation'
       operationId: appStoreRemoveInstallation
+      x-mcp-access: delete
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -37831,6 +38262,7 @@ paths:
     post:
       summary: 'Render an installation (advanced mode)'
       operationId: appStoreAdminPreviewInstallation
+      x-mcp-access: read
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -38192,6 +38624,7 @@ paths:
     post:
       summary: 'Remove an installation'
       operationId: appStoreAdminRemoveInstallation
+      x-mcp-access: delete
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
         - $ref: '#/components/parameters/ServiceItemId'
@@ -38283,6 +38716,54 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/application-store/catalog/{repositoryId}/{app}:
+    get:
+      summary: 'Application'
+      operationId: appStoreGetApp
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9-]{0,40}$' }
+      security:
+        - bearerAuth:
+            - applications:read
+      description: 'One application of the store catalog.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppStoreApp'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
           content:
             application/json:
               schema:
@@ -39699,6 +40180,7 @@ paths:
     post:
       summary: 'Restore a backup'
       operationId: backupsRestore
+      x-mcp-access: delete
       parameters:
         - name: id
           in: path
@@ -40891,6 +41373,7 @@ paths:
     post:
       summary: 'Restore a backup (any customer)'
       operationId: backupsAdminRestore
+      x-mcp-access: delete
       parameters:
         - name: id
           in: path
@@ -44079,6 +44562,114 @@ components:
           description: |
             Second factor (users mode) when the account has one. Missing → 401 `STEP_UP_2FA_REQUIRED` (`method:
             email|totp`; an email code is sent), wrong → 401 `STEP_UP_2FA_INVALID`.
+    UpdateMcpSettings:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        allowRead: { type: boolean }
+        allowWrite: { type: boolean }
+        allowDelete: { type: boolean }
+        disabledAreas:
+          type: array
+          maxItems: 1000
+          description: Areas switched off, e.g. `invoices`
+          items: { type: string, maxLength: 100 }
+        disabledOperations:
+          type: array
+          maxItems: 5000
+          description: Single operations switched off
+          items: { type: string, maxLength: 200 }
+    McpSettings:
+      type: object
+      required:
+        [
+          enabled,
+          unavailableReason,
+          allowRead,
+          allowWrite,
+          allowDelete,
+          disabledAreas,
+          disabledOperations,
+          endpointPath,
+          requiredScope,
+          updatedAt,
+        ]
+      properties:
+        enabled: { type: boolean }
+        allowRead: { type: boolean }
+        allowWrite: { type: boolean }
+        allowDelete: { type: boolean }
+        disabledAreas:
+          type: array
+          maxItems: 1000
+          description: Areas switched off, e.g. `invoices`
+          items: { type: string, maxLength: 100 }
+        disabledOperations:
+          type: array
+          maxItems: 5000
+          description: Single operations switched off
+          items: { type: string, maxLength: 200 }
+        unavailableReason:
+          type: ['string', 'null']
+          enum: [authentication_method, operator, null]
+          description: >-
+            Set when the MCP server cannot be used whatever the settings say: no personal access tokens in this
+            authentication mode, or switched off with `MCP_ENABLED=false`.
+        endpointPath:
+          type: string
+          description: Path of the endpoint below the API address
+        requiredScope:
+          type: string
+          description: Scope a personal access token needs to open the MCP server
+        updatedAt: { type: ['string', 'null'], format: date-time }
+    McpOperation:
+      type: object
+      required: [id, type, access, area, summary, scopes]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [request, action, event] }
+        access: { type: string, enum: [read, write, delete] }
+        area: { type: string }
+        summary: { type: string }
+        scopes: { type: array, items: { type: string } }
+    McpActivityList:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/McpActivity'
+    McpActivity:
+      type: object
+      required:
+        [
+          id,
+          userId,
+          tokenId,
+          operation,
+          access,
+          area,
+          outcome,
+          durationMs,
+          createdAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        userEmail: { type: ['string', 'null'] }
+        tokenId: { type: string, format: uuid }
+        tokenName: { type: ['string', 'null'] }
+        operation: { type: string }
+        access: { type: string, enum: [read, write, delete] }
+        area: { type: string }
+        outcome: { type: string, enum: [success, failed, denied] }
+        statusCode:
+          type: ['integer', 'null']
+          description: HTTP status of the API (null for live events and refused calls)
+        durationMs: { type: integer }
+        createdAt: { type: string, format: date-time }
     PersonalAccessTokenScopeDto:
       type: object
       required: [scope]
@@ -46818,6 +47409,28 @@ components:
             required: [planId, labelMode]
             properties:
               planId: { type: string, format: uuid }
+              labelMode:
+                { type: string, enum: [generated, custom, custom_or_generated] }
+    DnsPlanZoneOffer:
+      type: object
+      required: [zoneId, labelMode]
+      properties:
+        zoneId: { type: string, format: uuid }
+        zoneName: { type: string, nullable: true }
+        labelMode:
+          { type: string, enum: [generated, custom, custom_or_generated] }
+    SetDnsPlanZoneOffersRequest:
+      type: object
+      required: [offers]
+      properties:
+        offers:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            required: [zoneId, labelMode]
+            properties:
+              zoneId: { type: string, format: uuid }
               labelMode:
                 { type: string, enum: [generated, custom, custom_or_generated] }
     DnsProviderSummary:
@@ -55854,6 +56467,7 @@ components:
         - user.created
         - user.updated
         - user.deleted
+        - mcp.settings_updated
         - invoice.created
         - invoice.issued
         - invoice.voided

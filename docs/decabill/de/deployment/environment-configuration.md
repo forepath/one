@@ -95,6 +95,12 @@ Live-Aufgaben für Administratoren und Manager (siehe [Aufgabenzentrale](../feat
 
 Die vollständige Referenz der OIDC- und SAML-Variablen finden Sie unter **[Authentifizierung](../features/authentication.md)**.
 
+### MCP-Server
+
+| Variable      | Beschreibung                                                                                             | Standard |
+| ------------- | -------------------------------------------------------------------------------------------------------- | -------- |
+| `MCP_ENABLED` | `false` schaltet den [MCP-Server](../features/mcp-server.md) (`/api/mcp`) für die ganze Installation aus | `true`   |
+
 ### Mandantenfähigkeit
 
 Abrechnungsdaten und Benutzer sind nach **`tenant_id`** getrennt. HTTP-Clients senden **`X-Tenant`**; die Billing Console hängt den Header über `environment.billing.tenantId` an (Standard `default`).

@@ -6,6 +6,7 @@ import {
   OPENAI_COMPATIBLE_ROUTE_PATTERN,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import { configureTrustProxy, createOriginAllowlistMiddleware, getMtlsHttpsOptions } from '@forepath/identity/backend';
+import { createMcpBodyMiddleware } from '@forepath/identity/backend/feature-mcp';
 import { assertProductionEncryptionKeyOrExit } from '@forepath/shared/backend';
 import {
   assertBullBoardAuthConfigured,
@@ -157,6 +158,8 @@ export async function bootstrap(): Promise<void> {
     Logger.log(`🌐 ${cors.resolved.description}`);
   }
 
+  // The MCP endpoint reads its own body (after authentication, with a larger limit).
+  app.use(createMcpBodyMiddleware());
   // File PUTs first (any Content-Type), then Nest-equivalent JSON parsers for other routes.
   app.use(
     express.raw({

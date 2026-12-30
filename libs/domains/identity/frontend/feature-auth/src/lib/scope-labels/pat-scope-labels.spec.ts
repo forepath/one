@@ -65,4 +65,13 @@ describe('pat-scope-labels', () => {
     expect(ids('documents')).toEqual([]);
     expect(ids('')).toHaveLength(3);
   });
+
+  it('shows the MCP scope without a level and keeps it out of select-all', () => {
+    const [mcp, tickets] = toPatScopePickerItems(
+      toPatScopeOptions([{ scope: 'mcp:write' }, { scope: 'tickets:write' }]),
+    );
+
+    expect(mcp).toMatchObject({ label: 'AI access (MCP)', excludeFromSelectAll: true });
+    expect(tickets.excludeFromSelectAll).toBeUndefined();
+  });
 });

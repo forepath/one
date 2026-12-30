@@ -148,4 +148,22 @@ describe('tenant-id.middleware', () => {
     expect(next).toHaveBeenCalled();
     expect(res.status).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['/api/mcp/acme', undefined, 'acme'],
+    ['/api/mcp/acme?x=1', 'acme', 'acme'],
+    ['/api/mcp', 'acme', 'acme'],
+    ['/api/mcp/acme', 'default', undefined],
+    ['/api/mcp/unknown', undefined, undefined],
+  ])('takes the tenant of %s (header %s) as %s', (url, header, expected) => {
+    process.env['TENANTS'] = 'default,acme';
+    const req = createMockRequest({ url, originalUrl: url, headers: header ? { [TENANT_ID_HEADER]: header } : {} });
+    const res = createMockResponse();
+    const next = jest.fn() as NextFunction;
+
+    createTenantIdMiddleware()(req, res, next);
+
+    expect(req.tenantId).toBe(expected);
+    expect(next).toHaveBeenCalledTimes(expected ? 1 : 0);
+  });
 });

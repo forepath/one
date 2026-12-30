@@ -1,4 +1,5 @@
 import {
+  AGENSTRA_MCP_OPTIONS,
   AgenstraOtelModule,
   ClientsModule,
   ControllerSettingsModule,
@@ -17,6 +18,7 @@ import {
   SamlAuthModule,
   UsersAuthModule,
 } from '@forepath/identity/backend';
+import { McpModule } from '@forepath/identity/backend/feature-mcp';
 import { MonitoringModule } from '@forepath/shared/backend';
 import { getTypeOrmOptionsForQueueRole } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
@@ -51,6 +53,7 @@ const patAuthOptions = {
     IdentityEmailBridgeModule,
     AgenstraOtelModule,
     MonitoringModule,
+    McpModule.register(AGENSTRA_MCP_OPTIONS),
   ],
   providers: [
     ...getIdentityAuthGuards(),

@@ -192,6 +192,16 @@ Rufen Sie Agenten über den OpenAI-API-Standard auf (Chat Completions, Responses
 - Function Calling: Der Agent kann neben seinen Workspace-Tools auch die eigenen Tools des Clients (Harnesses) aufrufen
 - Dieselben Scopes, Workspace-Zugriffe, Statistiken und Webhooks wie bei Chat-Runden in der Konsole
 
+### [MCP-Server](./mcp-server.md)
+
+Verbinden Sie KI-Clients über das Model Context Protocol, begrenzt durch die Scopes eines persönlichen Zugriffstokens.
+
+**Wichtige Funktionen**:
+
+- Alle Operationen der API über wenige Tools, dazu Live-Ereignisse
+- Eigener Token-Scope `mcp:write`, der nie automatisch vergeben wird
+- Verwaltungsseite mit Ausschalter, Zugriffsregeln und Aktivitätsliste
+
 ### [Agent-Harness-Bibliotheken](./agent-harness.md)
 
 Gemeinsame Node-, NestJS- und Angular-Bibliotheken auf Basis der OpenAI-kompatiblen API, mit denen Sie Agenten in andere Produkte einbetten.

@@ -1,4 +1,5 @@
 import {
+  BILLING_MCP_OPTIONS,
   BillingIdentityNotificationBridgeModule,
   BillingModule,
   BillingUsersAuthModule,
@@ -13,6 +14,7 @@ import {
   getIdentityAuthGuards,
   getRateLimitConfig,
 } from '@forepath/identity/backend';
+import { McpModule } from '@forepath/identity/backend/feature-mcp';
 import { getTypeOrmOptionsForQueueRole, MonitoringModule } from '@forepath/shared/backend';
 import { DynamicModule, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -42,6 +44,7 @@ export class AppModule {
         ...(authMethod === 'users' ? [BillingUsersAuthModule] : []),
         DecabillOtelModule,
         MonitoringModule,
+        McpModule.register(BILLING_MCP_OPTIONS),
       ],
       providers: [
         ...getIdentityAuthGuards(),

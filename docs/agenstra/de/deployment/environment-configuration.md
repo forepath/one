@@ -155,6 +155,10 @@ Transaktionale Identity-E-Mails über BullMQ (`email-deliver`). Siehe [E-Mail-Be
 - `OPENAI_CLIENT_TOOL_RESULT_TIMEOUT_MS` - Wie lange der Agent auf das Ergebnis eines Client-Tool-Aufrufs (Function Calling) wartet, bevor der Aufruf fehlschlägt (Standard: `600000`, 10 s – 1 h)
 - Fortsetzungen von Client-Tool-Runden auf einem anderen API-Replikat laufen über die Valkey- / Redis-Verbindung des Controllers (`REDIS_*`, `CACHE_CLIENT`); mit `CACHE_ENABLED=false` müssen sie das Replikat erreichen, das die Runde gestartet hat
 
+### MCP-Server
+
+- `MCP_ENABLED` - `false` schaltet den [MCP-Server](../features/mcp-server.md) (`/api/mcp`) für die ganze Installation aus (Standard: `true`)
+
 ### Client-Workspace-Endpoints (SSRF-Schutz)
 
 Diese Variablen gelten für **gespeicherte Client-Workspace-URLs** (die Basis-URL des Agent-Managers, an die der Controller per Proxy weiterleitet). Wo angegeben, entspricht ihre Bedeutung den Laufzeitkonfigurations-Einstellungen **`CONFIG_*`** des Frontends.

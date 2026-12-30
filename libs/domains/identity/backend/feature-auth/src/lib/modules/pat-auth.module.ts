@@ -12,6 +12,7 @@ import {
   UserBackupCodeEntity,
   UserWebAuthnCredentialEntity,
 } from '@forepath/identity/backend';
+import { MCP_REQUEST_PATH_PATTERN } from '@forepath/shared/backend/util-http-context';
 import {
   DynamicModule,
   Inject,
@@ -61,7 +62,7 @@ export interface PatAuthModuleOptions {
   /**
    * Request paths (with global prefix, without query) on which a raw `fp_pat_…` bearer is accepted and exchanged
    * in-process for the regular PAT JWT before the guards run (see {@link PatBearerExchangeMiddleware}).
-   * Omit to keep raw PATs rejected everywhere (default). Use anchored patterns.
+   * The MCP endpoint is always included; everywhere else raw PATs stay rejected. Use anchored patterns.
    */
   rawPatBearerPaths?: readonly RegExp[];
   /**
@@ -96,7 +97,10 @@ export class PatAuthModule implements NestModule {
   static register(options: PatAuthModuleOptions): DynamicModule {
     const providers: Provider[] = [
       { provide: IDENTITY_PAT_SCOPE_CATALOG, useValue: options.patScopeCatalog },
-      { provide: IDENTITY_RAW_PAT_BEARER_PATHS, useValue: [...(options.rawPatBearerPaths ?? [])] },
+      {
+        provide: IDENTITY_RAW_PAT_BEARER_PATHS,
+        useValue: [MCP_REQUEST_PATH_PATTERN, ...(options.rawPatBearerPaths ?? [])],
+      },
       PatBearerExchangeMiddleware,
       UsersRepository,
       UsersService,

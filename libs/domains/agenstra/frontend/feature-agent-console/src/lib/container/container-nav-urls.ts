@@ -35,6 +35,7 @@ export function isMainSidebarUrl(url: string): boolean {
     path.includes('/settings/apps') ||
     path === '/apps' ||
     path.startsWith('/apps/') ||
+    path === '/mcp' ||
     path.includes('/settings/security');
 
   return onMainRoute && !isToolWindowUrl(url);
@@ -50,6 +51,7 @@ export function isAdminNavUrl(url: string): boolean {
     path.includes('/users') ||
     path === '/apps' ||
     path.startsWith('/apps/') ||
+    path === '/mcp' ||
     path.includes('/agent-config') ||
     path.includes('/system-settings') ||
     path.includes('/connections') ||

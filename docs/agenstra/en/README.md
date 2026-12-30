@@ -56,6 +56,7 @@ Feature documentation:
 - [Chat Interface](./features/chat-interface.md) AI chat functionality and message flow
 - [Authentication](./features/authentication.md) Multiple authentication methods with configurable user registration
 - [OpenAI-compatible API](./features/openai-compatible-api.md) Call agents with OpenAI SDKs and tools (Chat Completions, Responses, Conversations)
+- [MCP server](./features/mcp-server.md) Connect AI clients such as Claude or Cursor to Agenstra
 - [Agent harness libraries](./features/agent-harness.md) Embed agents into products with own tools, context and chat sessions (Node, NestJS, Angular)
 - [Atlassian import](./features/atlassian-import.md) Jira and Confluence imports into controller tickets and knowledge (admin)
 - [Deployments](./features/deployment.md) Workspace deployment workflows on CI/CD connections (GitHub Actions, GitLab CI, Jenkins)

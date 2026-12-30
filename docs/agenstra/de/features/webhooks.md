@@ -172,6 +172,7 @@ Umgebungs-Payloads enthalten nur den **Namen** der Variablen und Metadaten; gehe
 ### Identität und Workspace-Mitgliedschaft
 
 - `user.created`, `user.updated`, `user.deleted`. Das Sperren und Entsperren eines Benutzers sowie das Zurücksetzen seines Authenticators oder seiner Sicherheitsschlüssel veröffentlichen `user.updated` mit `changed` (`["locked"]`, `["unlocked"]`, `["totp_reset"]` oder `["webauthn_reset"]`) und ohne E-Mail-Adresse
+- `mcp.settings_updated`: Ein Administrator hat die Einstellungen des [MCP-Servers](./mcp-server.md) geändert
 - `client_user.created`, `client_user.deleted`
 
 ### Einstellungen

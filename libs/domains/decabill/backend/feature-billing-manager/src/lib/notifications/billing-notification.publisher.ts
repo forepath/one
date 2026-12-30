@@ -304,6 +304,10 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     this.publish('user.deleted', data);
   }
 
+  publishMcpSettingsUpdated(data: Record<string, unknown>): void {
+    this.publish('mcp.settings_updated', data);
+  }
+
   publishClientUserCreated(_data: Record<string, unknown>, _clientId: string): void {
     // Decabill does not use client-user membership webhooks.
   }

@@ -8,6 +8,9 @@ info:
     **Roles:** operations documented as admin-only are also available to the `manager` role, except tenant / system
     settings, identity app management (`/apps`) and managing the accounts (and tokens) of managers and admins, which
     stay reserved to admins.
+
+    **MCP server:** `POST /mcp` offers this API to AI clients. Operations are `read` (GET), `delete` (DELETE) or `write`
+    (everything else) for it; `x-mcp-access` overrides that where a POST only previews or cannot be undone.
   contact:
     name: ForePath
     email: hi@forepath.io
@@ -976,6 +979,143 @@ paths:
           description: Interactive session required
         '404':
           description: Authorization not found
+  /mcp:
+    post:
+      summary: MCP endpoint
+      description: |
+        Remote MCP server (Model Context Protocol, streamable HTTP, stateless). Send the personal access token itself as
+        `Authorization: Bearer fp_pat_...`; the token needs `mcp:write` plus the scopes of the operations it runs. Console
+        sessions, app access tokens, the static API key and session tokens from `/auth/token` are refused. Only `POST` is supported (other methods: 405).
+        Requests are limited to 10 MB and one message (no batches).
+      operationId: callMcp
+      security:
+        - bearerAuth: [mcp:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: JSON-RPC 2.0 message of the Model Context Protocol.
+              additionalProperties: true
+      responses:
+        '200':
+          description: JSON-RPC response, as JSON or as an event stream
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: Invalid request, or a batch of messages
+        '401':
+          description: Missing or invalid token
+        '403':
+          description: MCP server switched off, scope `mcp:write` missing, or not a personal access token
+        '404':
+          description: MCP server not available in this installation
+        '408':
+          description: The request body did not arrive in time
+        '413':
+          description: Request too large
+        '429':
+          description: Too many requests
+  /mcp-settings:
+    get:
+      summary: Get the MCP server settings (admin)
+      description: Administrators signed in to the console only; tokens are refused.
+      operationId: getMcpSettings
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpSettings'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Administrator session required (tokens are refused)
+    put:
+      summary: Change the MCP server settings (admin)
+      description: |
+        Omitted fields keep their value. The settings only ever narrow what tokens may do. Changes apply at once and are
+        published as `mcp.settings_updated`.
+      operationId: updateMcpSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMcpSettings'
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpSettings'
+        '400':
+          description: Invalid input
+        '401':
+          description: Unauthorized
+        '403':
+          description: Administrator session required (tokens are refused)
+  /mcp-settings/operations:
+    get:
+      summary: List every operation the MCP server can offer (admin)
+      operationId: listMcpOperations
+      responses:
+        '200':
+          description: Operations, sorted by area
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpOperation'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Administrator session required (tokens are refused)
+  /mcp-settings/activity:
+    get:
+      summary: List operations run through the MCP server (admin)
+      description: Newest first, kept for 30 days. Request and response contents are never stored.
+      operationId: listMcpActivity
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: userId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: outcome
+          in: query
+          schema: { type: string, enum: [success, failed, denied] }
+        - name: search
+          in: query
+          description: Part of the operation or area name
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: Activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpActivityList'
+        '400':
+          description: Invalid input
+        '401':
+          description: Unauthorized
+        '403':
+          description: Administrator session required (tokens are refused)
   /apps:
     description: Admins only (not available to managers).
     get:
@@ -6849,6 +6989,7 @@ paths:
     post:
       summary: Push changes to remote (proxied)
       operationId: pushClientAgentChanges
+      x-mcp-delete-when: [force]
       security:
         - bearerAuth: [agent_vcs:write]
       parameters:
@@ -6943,6 +7084,7 @@ paths:
     post:
       summary: Prepare clean workspace (fetch, reset --hard, clean) — proxied
       operationId: prepareCleanClientAgentWorkspace
+      x-mcp-access: delete
       security:
         - bearerAuth: [agent_vcs:write]
       parameters:
@@ -9081,6 +9223,7 @@ paths:
         egress policy (global, workspace, environment). Only `http://` and `https://` URLs are accepted.
         Requires the `clients:read` scope and workspace management access (exposes layered policy details, like the agent configuration endpoints).
       operationId: evaluateClientAgentEgressDestination
+      x-mcp-access: read
       security:
         - bearerAuth: [clients:read]
       parameters:
@@ -11226,6 +11369,114 @@ components:
           description: |
             Second factor (users mode) when the account has one. Missing → 401 `STEP_UP_2FA_REQUIRED` (`method:
             email|totp`; an email code is sent), wrong → 401 `STEP_UP_2FA_INVALID`.
+    UpdateMcpSettings:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        allowRead: { type: boolean }
+        allowWrite: { type: boolean }
+        allowDelete: { type: boolean }
+        disabledAreas:
+          type: array
+          maxItems: 1000
+          description: Areas switched off, e.g. `invoices`
+          items: { type: string, maxLength: 100 }
+        disabledOperations:
+          type: array
+          maxItems: 5000
+          description: Single operations switched off
+          items: { type: string, maxLength: 200 }
+    McpSettings:
+      type: object
+      required:
+        [
+          enabled,
+          unavailableReason,
+          allowRead,
+          allowWrite,
+          allowDelete,
+          disabledAreas,
+          disabledOperations,
+          endpointPath,
+          requiredScope,
+          updatedAt,
+        ]
+      properties:
+        enabled: { type: boolean }
+        allowRead: { type: boolean }
+        allowWrite: { type: boolean }
+        allowDelete: { type: boolean }
+        disabledAreas:
+          type: array
+          maxItems: 1000
+          description: Areas switched off, e.g. `invoices`
+          items: { type: string, maxLength: 100 }
+        disabledOperations:
+          type: array
+          maxItems: 5000
+          description: Single operations switched off
+          items: { type: string, maxLength: 200 }
+        unavailableReason:
+          type: ['string', 'null']
+          enum: [authentication_method, operator, null]
+          description: >-
+            Set when the MCP server cannot be used whatever the settings say: no personal access tokens in this
+            authentication mode, or switched off with `MCP_ENABLED=false`.
+        endpointPath:
+          type: string
+          description: Path of the endpoint below the API address
+        requiredScope:
+          type: string
+          description: Scope a personal access token needs to open the MCP server
+        updatedAt: { type: ['string', 'null'], format: date-time }
+    McpOperation:
+      type: object
+      required: [id, type, access, area, summary, scopes]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [request, action, event] }
+        access: { type: string, enum: [read, write, delete] }
+        area: { type: string }
+        summary: { type: string }
+        scopes: { type: array, items: { type: string } }
+    McpActivityList:
+      type: object
+      required: [items, total]
+      properties:
+        total: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/McpActivity'
+    McpActivity:
+      type: object
+      required:
+        [
+          id,
+          userId,
+          tokenId,
+          operation,
+          access,
+          area,
+          outcome,
+          durationMs,
+          createdAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        userEmail: { type: ['string', 'null'] }
+        tokenId: { type: string, format: uuid }
+        tokenName: { type: ['string', 'null'] }
+        operation: { type: string }
+        access: { type: string, enum: [read, write, delete] }
+        area: { type: string }
+        outcome: { type: string, enum: [success, failed, denied] }
+        statusCode:
+          type: ['integer', 'null']
+          description: HTTP status of the API (null for live events and refused calls)
+        durationMs: { type: integer }
+        createdAt: { type: string, format: date-time }
     PersonalAccessTokenScopeDto:
       type: object
       required: [scope]
@@ -15291,6 +15542,7 @@ components:
         - user.created
         - user.updated
         - user.deleted
+        - mcp.settings_updated
         - client.created
         - client.updated
         - client.deleted

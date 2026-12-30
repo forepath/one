@@ -17,6 +17,9 @@ export interface IIdentityNotificationPublisher {
 
   publishUserDeleted(data: Record<string, unknown>): void;
 
+  /** An administrator changed the MCP server settings (who and what changed, no request contents). */
+  publishMcpSettingsUpdated?(data: Record<string, unknown>): void;
+
   publishClientUserCreated(data: Record<string, unknown>, clientId: string): void;
 
   publishClientUserDeleted(data: Record<string, unknown>, clientId: string): void;

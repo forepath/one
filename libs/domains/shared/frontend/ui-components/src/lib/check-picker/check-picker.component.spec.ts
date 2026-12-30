@@ -181,4 +181,22 @@ describe('FpcCheckPickerComponent', () => {
     expect(fixture.componentInstance.selected()).toEqual(['a']);
     expect(fixture.nativeElement.querySelector('.row-btn').textContent).toContain('Alpha true');
   });
+
+  it('leaves entries that must be chosen on their own out of select-all', () => {
+    const { fixture, changes } = create({
+      selected: [],
+      items: [
+        { id: 'a', label: 'Alpha' },
+        { id: 'x', label: 'Special', excludeFromSelectAll: true },
+      ],
+    });
+
+    fixture.componentInstance.toggleAllShown(true);
+    expect(changes.at(-1)).toEqual(['a']);
+
+    fixture.componentRef.setInput('selected', ['a', 'x']);
+    fixture.detectChanges();
+    fixture.componentInstance.toggleAllShown(false);
+    expect(changes.at(-1)).toEqual([]);
+  });
 });

@@ -54,6 +54,7 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'user.created',
         'user.updated',
         'user.deleted',
+        'mcp.settings_updated',
         'project.created',
         'project.updated',
         'project.deleted',

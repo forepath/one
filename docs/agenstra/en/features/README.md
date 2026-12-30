@@ -192,6 +192,16 @@ Call agents through the OpenAI API standard (Chat Completions, Responses, Conver
 - Function calling: the agent can call the client's own tools (harnesses), next to its workspace tools
 - Same scopes, workspace access, statistics and webhooks as console chat turns
 
+### [MCP server](./mcp-server.md)
+
+Connect AI clients through the Model Context Protocol, limited by the scopes of a personal access token.
+
+**Key Capabilities**:
+
+- All operations of the API through a few tools, plus live events
+- A separate token scope `mcp:write` that is never assigned automatically
+- Administration page with an off switch, access rules and an activity list
+
 ### [Agent harness libraries](./agent-harness.md)
 
 Shared Node / NestJS / Angular libraries on top of the OpenAI-compatible API to embed agents into other products.

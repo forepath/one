@@ -41,7 +41,15 @@ describe('container nav urls', () => {
   });
 
   it('classifies pages by console mode', () => {
-    for (const url of ['/overview', '/overview/c1?f=x', '/users', '/apps', '/agent-config', '/connections/atlassian']) {
+    for (const url of [
+      '/overview',
+      '/overview/c1?f=x',
+      '/users',
+      '/apps',
+      '/mcp',
+      '/agent-config',
+      '/connections/atlassian',
+    ]) {
       expect(consoleModeOfUrl(url)).toBe('admin');
     }
 

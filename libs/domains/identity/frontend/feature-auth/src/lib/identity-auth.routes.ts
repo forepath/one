@@ -26,6 +26,9 @@ import {
   IdentityAppsFacade,
   identityAppsReducer,
   loadIdentityAppGrants$,
+  loadMcpActivity$,
+  loadMcpOperations$,
+  loadMcpSettings$,
   loadIdentityApps$,
   loadOwnAppGrants$,
   loadPersonalAccessTokens$,
@@ -40,6 +43,8 @@ import {
   loginTwoFactorRequiredRedirect$,
   logout$,
   logoutSuccessRedirect$,
+  mcpAdminReducer,
+  McpAdminFacade,
   PersonalAccessTokensFacade,
   personalAccessTokensReducer,
   register$,
@@ -58,6 +63,7 @@ import {
   unlockUser$,
   confirmUserEmail$,
   updateIdentityApp$,
+  updateMcpSettings$,
   updatePersonalAccessToken$,
   updateUser$,
 } from '@forepath/identity/frontend';
@@ -190,6 +196,12 @@ export const identityAuthRoutes: Route[] = [
     title: () => buildPageTitle($localize`:@@featureAuth-appsPage:Apps`),
   },
   {
+    path: 'mcp',
+    canActivate: [authGuard, adminOnlyGuard],
+    loadComponent: () => import('./mcp-manager/mcp-manager.component').then((m) => m.IdentityMcpManagerComponent),
+    title: () => buildPageTitle($localize`:@@featureAuth-mcpPage:MCP server`),
+  },
+  {
     path: 'settings/apps',
     canActivate: [authGuard, patUiGuard],
     loadComponent: () =>
@@ -260,9 +272,11 @@ export const identityAuthProviders = [
   AuthenticationFacade,
   PersonalAccessTokensFacade,
   IdentityAppsFacade,
+  McpAdminFacade,
   provideState('authentication', authenticationReducer),
   provideState('personalAccessTokens', personalAccessTokensReducer),
   provideState('identityApps', identityAppsReducer),
+  provideState('mcpAdmin', mcpAdminReducer),
   provideEffects({
     login$,
     loginSuccessRedirect$,
@@ -318,5 +332,9 @@ export const identityAuthProviders = [
     revokeAllIdentityAppGrants$,
     loadOwnAppGrants$,
     revokeOwnAppGrant$,
+    loadMcpSettings$,
+    updateMcpSettings$,
+    loadMcpOperations$,
+    loadMcpActivity$,
   }),
 ];

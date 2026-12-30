@@ -155,6 +155,10 @@ Transactional identity email via BullMQ (`email-deliver`). See [Email notificati
 - `OPENAI_CLIENT_TOOL_RESULT_TIMEOUT_MS` - How long the agent waits for the result of a client tool call (function calling) before the call fails (default: `600000`, 10 s – 1 h)
 - Continuations of client tool turns on another API replica go through the controller's Valkey / Redis connection (`REDIS_*`, `CACHE_CLIENT`); with `CACHE_ENABLED=false` they must reach the replica that started the turn
 
+### MCP server
+
+- `MCP_ENABLED` - `false` switches the [MCP server](../features/mcp-server.md) (`/api/mcp`) off for the whole installation (default: `true`)
+
 ### Client workspace endpoints (SSRF guardrails)
 
 These variables apply to **stored client workspace URLs** (the agent-manager base URL the controller proxies to). They mirror the semantics of frontend **`CONFIG_*`** runtime-config settings where noted.

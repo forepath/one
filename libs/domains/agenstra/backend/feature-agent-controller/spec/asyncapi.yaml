@@ -14,7 +14,7 @@ info:
     `ticketChatTicketUpsert` with the same payload shape as tickets-board `ticketUpsert` so chat clients can refresh
     ticket fields on automation cards without joining namespace **socket/tickets**.
     Chat **plan mode** uses controller-handled events `createChatPlan` / `refineChatPlan` / `executeChatPlan` /
-    `cancelChatPlan` (not proxied via `forward`) and emits `chatPlanUpsert` (see OpenAPI `ChatPlanChatEventDto`)
+    `retryChatPlan` / `cancelChatPlan` (not proxied via `forward`) and emits `chatPlanUpsert` (see OpenAPI `ChatPlanChatEventDto`)
     for chat-scoped timeline cards; after login the controller also hydrates recent plans via unicast `chatPlanUpsert`.
     User edits on the plans page (REST `PATCH /clients/{id}/agents/{agentId}/plans/{planId}`) are broadcast as
     `chatPlanUpsert` too, so chat cards and the plans page show the saved version live.
@@ -164,6 +164,12 @@ channels:
       executeChatPlanCommand:
         $ref: '#/components/messages/ExecuteChatPlan'
     description: Inject the ready plan into the visible chat session (normal interactive permissions).
+  clients/retryChatPlan:
+    address: clients/retryChatPlan
+    messages:
+      retryChatPlanCommand:
+        $ref: '#/components/messages/RetryChatPlan'
+    description: Retry a failed chat plan from the step that failed.
   clients/cancelChatPlan:
     address: clients/cancelChatPlan
     messages:
@@ -400,11 +406,17 @@ channels:
       STATUS_POLL_INTERVAL_MS poll.
   status/markEnvironmentRead:
     address: status/markEnvironmentRead
+    messages:
+      markEnvironmentReadCommand:
+        $ref: '#/components/messages/MarkEnvironmentRead'
     description: |
       Client marks the selected visible chat session as read (optional `chatSessionId`; defaults to primary).
       Persists `user_chat_session_read_state` and updates env cursor helpers in `user_environment_read_state`.
   status/markChatSessionRead:
     address: status/markChatSessionRead
+    messages:
+      markChatSessionReadCommand:
+        $ref: '#/components/messages/MarkChatSessionRead'
     description: Client marks a specific visible chat session as read (`clientId`, `agentId`, `chatSessionId`).
   status/setActiveEnvironment:
     address: status/setActiveEnvironment
@@ -527,6 +539,12 @@ operations:
       $ref: '#/channels/clients~1executeChatPlan'
     messages:
       - $ref: '#/channels/clients~1executeChatPlan/messages/executeChatPlanCommand'
+  clientSendsRetryChatPlan:
+    action: send
+    channel:
+      $ref: '#/channels/clients~1retryChatPlan'
+    messages:
+      - $ref: '#/channels/clients~1retryChatPlan/messages/retryChatPlanCommand'
   clientSendsCancelChatPlan:
     action: send
     channel:
@@ -1143,9 +1161,61 @@ components:
             type: object
             additionalProperties: true
         additionalProperties: false
+    MarkEnvironmentRead:
+      name: MarkEnvironmentRead
+      title: Mark environment read
+      contentType: application/json
+      payload:
+        type: object
+        required: [clientId, agentId]
+        properties:
+          clientId:
+            type: string
+            format: uuid
+          agentId:
+            type: string
+            format: uuid
+          chatSessionId:
+            type: string
+            format: uuid
+            description: Defaults to the primary chat session
+    MarkChatSessionRead:
+      name: MarkChatSessionRead
+      title: Mark chat session read
+      contentType: application/json
+      payload:
+        type: object
+        required: [clientId, agentId, chatSessionId]
+        properties:
+          clientId:
+            type: string
+            format: uuid
+          agentId:
+            type: string
+            format: uuid
+          chatSessionId:
+            type: string
+            format: uuid
     ExecuteChatPlan:
       name: ExecuteChatPlan
       title: Execute chat plan
+      contentType: application/json
+      payload:
+        type: object
+        required: [agentId, planId, correlationId]
+        properties:
+          agentId:
+            type: string
+            format: uuid
+          planId:
+            type: string
+            format: uuid
+          correlationId:
+            type: string
+        additionalProperties: false
+    RetryChatPlan:
+      name: RetryChatPlan
+      title: Retry chat plan
       contentType: application/json
       payload:
         type: object

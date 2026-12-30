@@ -587,3 +587,4 @@ export * from './lib/dto/admin-backorders.dto';
 export * from './lib/services/admin-backorders.service';
 export * from './lib/projects/services/project-cost-valuation.service';
 export * from './lib/projects/services/project-billing-terms.service';
+export * from './lib/mcp/billing-mcp.options';

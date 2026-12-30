@@ -4442,6 +4442,14 @@
         <source>The page you are looking for does not exist or has moved.</source>
         <target>Die gesuchte Seite existiert nicht oder wurde verschoben.</target>
       </trans-unit>
+      <trans-unit id="featurePortalHome-agentsTile7Title" datatype="html">
+        <source>Agenstra inside your AI client</source>
+        <target>Agenstra in Ihrem KI-Client</target>
+      </trans-unit>
+      <trans-unit id="featurePortalHome-agentsTile7Desc" datatype="html">
+        <source>Connect Claude, Cursor, or any MCP client to manage workspaces, tickets, and agents from there, limited by the scopes of one access token</source>
+        <target>Verbinden Sie Claude, Cursor oder jeden MCP-Client und steuern Sie Workspaces, Tickets und Agenten von dort, begrenzt durch die Scopes eines Zugriffstokens</target>
+      </trans-unit>
   </body>
   </file>
 </xliff>

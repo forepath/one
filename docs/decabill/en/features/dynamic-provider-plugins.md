@@ -94,7 +94,7 @@ First-party **provisioning providers** (Hetzner, DigitalOcean, Vultr, Akamai (Li
 - `contributor/{source}/{sourceKey}` where `{source}` is `addon`, `integrated`, `script`, or `provider`
 - `admin/billing/contributor/{source}/{sourceKey}`
 
-Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and admin role decorators.
+Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. They appear in the [MCP server](./mcp-server.md) automatically; export an OpenAPI document as **`openapi`** next to `nestModule` to give them names, descriptions and parameters there. `x-mcp-access: read` or `delete` on an operation overrides the access type derived from the method (`GET` reads, `DELETE` deletes, everything else writes). Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and admin role decorators.
 
 Angular UI cannot load unknown bundles at runtime (no Module Federation). Contributor tabs, pages (`pages`), extra routes, NgRx, and nav entries are **compile-time** (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in the billing console). There is no `DYNAMIC_FRONTEND_*`.
 

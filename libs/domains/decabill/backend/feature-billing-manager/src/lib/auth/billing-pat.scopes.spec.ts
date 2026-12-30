@@ -100,6 +100,7 @@ describe('BILLING_PAT_SCOPES', () => {
     'users:admin',
     'webhooks:admin',
     'updates:admin',
+    'mcp:write',
   ];
 
   it('has unique entries', () => {

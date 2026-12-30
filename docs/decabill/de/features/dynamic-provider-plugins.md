@@ -94,7 +94,7 @@ Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean, Vultr, Akamai (
 - `contributor/{source}/{sourceKey}`, wobei `{source}` `addon`, `integrated`, `script` oder `provider` ist
 - `admin/billing/contributor/{source}/{sourceKey}`
 
-Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werden bei der Registrierung abgelehnt. Plugin-Routen werden **nicht** automatisch in die eigene `openapi.yaml` übernommen. Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` und Decorators für die Admin-Rolle deklarieren.
+Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werden bei der Registrierung abgelehnt. Plugin-Routen werden **nicht** automatisch in die eigene `openapi.yaml` übernommen. Im [MCP-Server](./mcp-server.md) erscheinen sie automatisch; exportieren Sie neben `nestModule` ein OpenAPI-Dokument als **`openapi`**, um ihnen dort Namen, Beschreibungen und Parameter zu geben. `x-mcp-access: read` oder `delete` an einer Operation überschreibt die aus der Methode abgeleitete Zugriffsart (`GET` liest, `DELETE` löscht, alles andere schreibt). Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` und Decorators für die Admin-Rolle deklarieren.
 
 Die Angular-Oberfläche kann zur Laufzeit keine unbekannten Bundles laden (keine Module Federation). Contributor-Tabs, Seiten (`pages`), zusätzliche Routen, NgRx und Navigationseinträge werden **zur Build-Zeit** eingebunden (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in der Billing Console). Ein `DYNAMIC_FRONTEND_*` gibt es nicht.
 

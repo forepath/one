@@ -1,0 +1,5 @@
+// Keeps the line breaks of the configuration and still wraps long addresses and commands.
+.mcp-client-snippet {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
