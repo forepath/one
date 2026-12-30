@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.3.0](https://github.com/forepath/one/compare/v6.2.0...v6.3.0) (2026-12-30)
+
+
+### Features
+
+* **decabill:** backups addon ([#858](https://github.com/forepath/one/issues/858)) ([2d2b0f0](https://github.com/forepath/one/commit/2d2b0f0194532bc1c92366b9b6c4493d78aa56dc))
+* **decabill:** global dns management ([#861](https://github.com/forepath/one/issues/861)) ([4fc8452](https://github.com/forepath/one/commit/4fc845241eb3460eaf3e745f69cd57bb89378387))
+* **shared:** dataforest cloud provisioning provider support ([#856](https://github.com/forepath/one/issues/856)) ([cf26f4f](https://github.com/forepath/one/commit/cf26f4fa0ac32b80624e3e330a9720db93e62a6e))
+* **spirde:** base setup ([#855](https://github.com/forepath/one/issues/855)) ([d88cbca](https://github.com/forepath/one/commit/d88cbcaed8842d0e13e12ef132c27b83c25a320a))
+* **spirde:** supported providers list ([#864](https://github.com/forepath/one/issues/864)) ([595efc2](https://github.com/forepath/one/commit/595efc276c196c14fb8d1ccb32ab4a9041a99020))
+
+
+### Bug Fixes
+
+* **decabill:** application deployment ([#865](https://github.com/forepath/one/issues/865)) ([8ebb521](https://github.com/forepath/one/commit/8ebb521691f95d9439ae52e3788dffb3c5d71a91))
+* **decabill:** interconnect addon route registrations ([#862](https://github.com/forepath/one/issues/862)) ([49af9c1](https://github.com/forepath/one/commit/49af9c1902b030ef81e8d2e396593c5663f3a7b5))
+* **decabill:** service-less addon configs ([#860](https://github.com/forepath/one/issues/860)) ([c5eac74](https://github.com/forepath/one/commit/c5eac74460379318ae8dcfb3fb62f18437606ecb))
+* **shared:** page crosslinking ([#859](https://github.com/forepath/one/issues/859)) ([70252a7](https://github.com/forepath/one/commit/70252a72610f75292872e4c97f352bf18d5240d5))
+
 ## [6.2.0](https://github.com/forepath/one/compare/v6.1.1...v6.2.0) (2026-12-26)
 
 
