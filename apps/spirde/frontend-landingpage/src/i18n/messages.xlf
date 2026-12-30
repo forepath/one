@@ -1401,7 +1401,7 @@
         <source>A managed server in the Spirde portal with its health and applications</source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-facts" datatype="html">
-        <source> A running server, not a project </source>
+        <source> A managed server without the setup work </source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-facts-lead" datatype="html">
         <source> If a server does not get cheaper, it has to be useful sooner and for more. You order, the platform does the rest. </source>
