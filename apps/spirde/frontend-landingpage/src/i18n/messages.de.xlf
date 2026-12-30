@@ -222,9 +222,9 @@
         <source>Learn more</source>
         <target state="translated">Mehr erfahren</target>
       </trans-unit>
-      <trans-unit id="utilCookieConsent-policy" datatype="html">
-        <source>Cookie Policy</source>
-        <target state="translated">Cookie-Richtlinie</target>
+      <trans-unit id="utilCookieConsent-settings" datatype="html">
+        <source>Cookie Settings</source>
+        <target state="translated">Cookie-Einstellungen</target>
       </trans-unit>
       <trans-unit id="featureSpirde-apps-title" datatype="html">
         <source>Software that is simply there</source>
@@ -2563,8 +2563,8 @@
         <target state="translated">In keinem Fall werden die von uns erfassten Daten an Dritte weitergegeben oder ohne Ihre Einwilligung eine Verknüpfung mit personenbezogenen Daten hergestellt.</target>
       </trans-unit>
       <trans-unit id="featureSpirdeLegalPrivacy-cookiesDesc4" datatype="html">
-        <source> Of course, you can generally view our website without cookies. Internet browsers are regularly set to accept cookies. You can deactivate the use of cookies at any time via the settings of your browser. Please use the help functions of your Internet browser to find out how to change these settings. Please note that some functions of our website may not work if you have deactivated the use of cookies. </source>
-        <target state="translated">Selbstverständlich können Sie unsere Website grundsätzlich auch ohne Cookies betrachten. Internet-Browser sind regelmäßig so eingestellt, dass sie Cookies akzeptieren. Sie können die Verwendung von Cookies jederzeit über die Einstellungen Ihres Browsers deaktivieren. Bitte verwenden Sie die Hilfefunktionen Ihres Internetbrowsers, um zu erfahren, wie Sie diese Einstellungen ändern können. Bitte beachten Sie, dass einzelne Funktionen unserer Website möglicherweise nicht funktionieren, wenn Sie die Verwendung von Cookies deaktiviert haben.</target>
+        <source> Of course, you can generally view our website without cookies. Internet browsers are regularly set to accept cookies. You can deactivate the use of cookies at any time via the settings of your browser. Please use the help functions of your Internet browser to find out how to change these settings. Please note that some functions of our website may not work if you have deactivated the use of cookies. You can change your cookie choice at any time using the 'Cookie Settings' link at the bottom of our pages. </source>
+        <target state="translated">Selbstverständlich können Sie unsere Website grundsätzlich auch ohne Cookies betrachten. Internet-Browser sind regelmäßig so eingestellt, dass sie Cookies akzeptieren. Sie können die Verwendung von Cookies jederzeit über die Einstellungen Ihres Browsers deaktivieren. Bitte verwenden Sie die Hilfefunktionen Ihres Internetbrowsers, um zu erfahren, wie Sie diese Einstellungen ändern können. Bitte beachten Sie, dass einzelne Funktionen unserer Website möglicherweise nicht funktionieren, wenn Sie die Verwendung von Cookies deaktiviert haben. Ihre Cookie-Auswahl können Sie jederzeit über den Link „Cookie-Einstellungen“ am Ende unserer Seiten ändern.</target>
       </trans-unit>
       <trans-unit id="featureSpirdeLegalPrivacy-newsletterTitle" datatype="html">
         <source>Newsletter</source>

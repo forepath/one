@@ -1,0 +1,5 @@
+@if (settings.available) {
+  <button #button type="button" (click)="settings.open(button)">
+    <span i18n="@@utilCookieConsent-settings">Cookie Settings</span>
+  </button>
+}

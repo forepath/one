@@ -1,4 +1,4 @@
-@if (disclosureUrl || termsUrl || privacyPolicyUrl || statusUrl) {
+@if (disclosureUrl || termsUrl || privacyPolicyUrl || statusUrl || cookieSettings.available) {
   <nav
     class="identity-auth-legal-links"
     [class.identity-auth-legal-links--single-line]="singleLine()"
@@ -21,5 +21,6 @@
     @if (statusUrl) {
       <a [href]="statusUrl" target="_blank" rel="noopener" i18n="@@identityAuthLegalLinks-status">Status</a>
     }
+    <framework-cookie-settings-link />
   </nav>
 }

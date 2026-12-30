@@ -32,37 +32,26 @@
   }
 }
 
-.cc-revoke {
-  color: rgb(255, 255, 255);
-  font-family: var(--bs-body-font-family);
-  text-decoration: none !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  width: 2.5em;
-  height: 2.5em;
-  padding: 0;
-  border-radius: 50%;
-  // Keep the revoke control visible (library defaults hide it until hover when animated).
-  transform: none !important;
+.cc-window:focus {
+  outline: 0;
+}
 
-  &.cc-bottom {
-    bottom: 1em;
-    border-radius: 50%;
+// The buttons are real buttons: take the prompt's text style instead of the browser's.
+button.cc-btn {
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid rgb(255, 255, 255);
+    outline-offset: 2px;
   }
+}
 
-  &.cc-left {
-    left: 1em;
-  }
-
-  &:hover {
-    text-decoration: none !important;
-  }
-
-  .bi-cookie {
-    font-size: 1.25rem;
-    line-height: 1;
-    pointer-events: none;
+// Where the library makes the prompt as wide as the screen and attaches it to the bottom edge (its breakpoints).
+@media screen and (max-width: 414px) and (orientation: portrait),
+  screen and (max-width: 736px) and (orientation: landscape) {
+  .cc-window.cc-floating.cc-bottom {
+    border-radius: 0;
   }
 }

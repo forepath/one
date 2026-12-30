@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT, SUPPORTED_LOCALES } from '@forepath/shared/frontend/util-configuration';
+import { NgcCookieConsentConfig, NgcCookieConsentService } from 'ngx-cookieconsent';
+import { NEVER } from 'rxjs';
 
 import { DocsLegalLinksComponent } from './docs-legal-links.component';
 
@@ -24,6 +26,8 @@ function links(urls: object, baseHref = '/'): Array<[string | undefined, string 
       { provide: ENVIRONMENT, useValue: { cookieConsent: { urls }, docs: { contentRoot: 'agenstra' } } },
       { provide: SUPPORTED_LOCALES, useValue: ['en', 'de'] },
       { provide: LOCALE_ID, useValue: 'en' },
+      { provide: NgcCookieConsentConfig, useValue: {} },
+      { provide: NgcCookieConsentService, useValue: { popupClose$: NEVER } },
     ],
   });
 
@@ -54,5 +58,17 @@ describe('DocsLegalLinksComponent', () => {
       'Terms of Service',
       'Privacy Policy',
     ]);
+  });
+
+  it('ends with the cookie settings', () => {
+    links(URLS);
+
+    const fixture = TestBed.createComponent(DocsLegalLinksComponent);
+
+    fixture.detectChanges();
+
+    const last = (fixture.nativeElement as HTMLElement).querySelector('nav > :last-child');
+
+    expect(last?.querySelector('button')?.textContent?.trim()).toBe('Cookie Settings');
   });
 });
