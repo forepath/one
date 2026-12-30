@@ -3050,7 +3050,7 @@
         <source> Under no circumstances will the data we collect be passed on to third parties or linked to personal data without your consent. </source>
         </trans-unit>
       <trans-unit id="featureForepathLegal-cookiesDesc4" datatype="html">
-        <source> Of course, you can generally view our website without cookies. Internet browsers are regularly set to accept cookies. You can deactivate the use of cookies at any time via the settings of your browser. Please use the help functions of your Internet browser to find out how to change these settings. Please note that some functions of our website may not work if you have deactivated the use of cookies. </source>
+        <source> Of course, you can generally view our website without cookies. Internet browsers are regularly set to accept cookies. You can deactivate the use of cookies at any time via the settings of your browser. Please use the help functions of your Internet browser to find out how to change these settings. Please note that some functions of our website may not work if you have deactivated the use of cookies. You can change your cookie choice at any time using the 'Cookie Settings' link at the bottom of our pages. </source>
         </trans-unit>
       <trans-unit id="featureForepathLegal-newsletterTitle" datatype="html">
         <source>Newsletter</source>
@@ -4426,8 +4426,8 @@
       <trans-unit id="utilCookieConsent-link" datatype="html">
         <source>Learn more</source>
         </trans-unit>
-      <trans-unit id="utilCookieConsent-policy" datatype="html">
-        <source>Cookie Policy</source>
+      <trans-unit id="utilCookieConsent-settings" datatype="html">
+        <source>Cookie Settings</source>
         </trans-unit>
       <trans-unit id="sharedFeatureLandingpageNotFound-heroTitle" datatype="html">
         <source> Page <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>not found<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>

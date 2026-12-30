@@ -14,20 +14,23 @@
   gap: 0.25rem 1.25rem;
   font-size: 0.875em;
 
-  a {
+  a,
+  framework-cookie-settings-link {
     color: rgba(var(--bs-emphasis-color-rgb), 0.85);
     text-decoration: none;
     transition: color 0.15s ease-in-out;
 
     &:hover,
-    &:focus-visible {
+    &:focus-visible,
+    &:has(:focus-visible) {
       color: var(--bs-primary);
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .docs-legal-links a {
+  .docs-legal-links a,
+  .docs-legal-links framework-cookie-settings-link {
     transition: none;
   }
 }

@@ -19,6 +19,7 @@ import {
   LocaleService,
   type EnvironmentWithLandingAndCommunication,
 } from '@forepath/shared/frontend/util-configuration';
+import { CookieSettingsLinkComponent } from '@forepath/shared/frontend/util-cookie-consent';
 import { LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 import { filter, map, startWith } from 'rxjs';
 
@@ -67,6 +68,7 @@ function isIndustriesDropdownRoutePath(path: string): boolean {
     LandingCurrencyToggleComponent,
     SharedHeroMascotComponent,
     LocalizedSiteUrlPipe,
+    CookieSettingsLinkComponent,
   ],
   styleUrl: './container.component.scss',
   templateUrl: './container.component.html',

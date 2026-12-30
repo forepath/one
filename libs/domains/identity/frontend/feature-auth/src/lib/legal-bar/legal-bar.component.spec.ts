@@ -1,5 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
+import { NgcCookieConsentConfig, NgcCookieConsentService } from 'ngx-cookieconsent';
+import { NEVER } from 'rxjs';
 
 import { IdentityLegalBarComponent } from './legal-bar.component';
 
@@ -36,5 +38,25 @@ describe('IdentityLegalBarComponent', () => {
     ]);
     expect(fixture.nativeElement.querySelector('.identity-auth-legal-links--single-line')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('fpc-scroll-chevrons')).not.toBeNull();
+  });
+
+  it('adds "Cookie Settings" last, only in apps with a cookie prompt', () => {
+    expect(fixture.nativeElement.querySelector('nav button')).toBeNull();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [IdentityLegalBarComponent],
+      providers: [
+        { provide: IDENTITY_AUTH_ENVIRONMENT, useValue: { statusUrl: 'https://status.example.com' } },
+        { provide: NgcCookieConsentConfig, useValue: {} },
+        { provide: NgcCookieConsentService, useValue: { popupClose$: NEVER } },
+      ],
+    });
+    fixture = TestBed.createComponent(IdentityLegalBarComponent);
+    fixture.detectChanges();
+
+    const items = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('nav a, nav button'));
+
+    expect(items.map((item) => item.textContent?.trim())).toEqual(['Status', 'Cookie Settings']);
   });
 });

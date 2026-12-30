@@ -552,7 +552,7 @@ Queue-Rollen und Job-Namen finden Sie unter **[Hintergrund-Jobs](./background-jo
 | `CONFIG_JSON_MAX_KEYS`       | Maximale Anzahl JSON-Schlüssel (Standard `512`)                                                                                                                                                                |
 | `CONFIG_CACHE_TTL_MS`        | TTL des prozessinternen Caches für erfolgreiche CONFIG-Abrufe in ms (Standard `60000`; `0` deaktiviert ihn). Wird auch beim Einfügen der vorgewärmten Konfiguration in die `index.html` der Console verwendet. |
 
-Die Links zu Impressum, Nutzungsbedingungen, Datenschutzerklärung und Statusseite (Anmeldeseiten, unterer Rand der Konsolenseiten, Ende der Dokumentationsseiten) kommen aus `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installationen mit eigenen Rechtstexten setzen dort ihre URLs; ein leerer Text blendet einen Link aus. Der Statuslink steht auch in der Fußzeile der Landingpage.
+Die Links zu Impressum, Nutzungsbedingungen, Datenschutzerklärung und Statusseite (Anmeldeseiten, unterer Rand der Konsolenseiten, Ende der Dokumentationsseiten) kommen aus `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installationen mit eigenen Rechtstexten setzen dort ihre URLs; ein leerer Text blendet einen Link aus. In Apps mit Cookie-Hinweis folgt ein Link „Cookie-Einstellungen“, der den Hinweis erneut öffnet; er entfällt, wenn `cookieConsent.enabled` auf `false` steht. Der Statuslink steht auch in der Fußzeile der Landingpage.
 
 ### Content Security Policy (Express)
 

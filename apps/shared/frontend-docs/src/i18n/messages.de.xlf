@@ -162,9 +162,9 @@
         <source>Learn more</source>
         <target>Mehr erfahren</target>
       </trans-unit>
-      <trans-unit id="utilCookieConsent-policy" datatype="html">
-        <source>Cookie Policy</source>
-        <target>Cookie-Richtlinie</target>
+      <trans-unit id="utilCookieConsent-settings" datatype="html">
+        <source>Cookie Settings</source>
+        <target>Cookie-Einstellungen</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageContactPerson-linkedInLabel" datatype="html">
         <source>Marcel Menk on LinkedIn</source>
