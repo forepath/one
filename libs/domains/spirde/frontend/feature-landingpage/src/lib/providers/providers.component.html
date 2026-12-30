@@ -1,0 +1,143 @@
+<framework-spirde-page-hero
+  heading="Work with providers you know"
+  i18n-heading="@@featureSpirde-providers-title"
+  lead="For servers, domains and backups you choose who you work with. The platform looks after all of it in the same way."
+  i18n-lead="@@featureSpirde-providers-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" routerLink="/cloud">
+    <i class="bi bi-sliders" aria-hidden="true"></i><span i18n="@@featureSpirde-cta-builder">Build your cloud</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="providers" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-5">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-providers-list">All providers</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-providers-list-lead">
+        Sorted by what you need them for. Pick a category to see only that part.
+      </p>
+    </div>
+    <div
+      class="d-flex flex-wrap gap-2 justify-content-center mb-3"
+      role="group"
+      aria-label="Category"
+      i18n-aria-label="@@featureSpirde-apps-category"
+    >
+      <button
+        type="button"
+        class="btn btn-sm spirde-chip"
+        [class.spirde-chip--active]="!categoryId()"
+        [attr.aria-pressed]="!categoryId()"
+        (click)="categoryId.set(null)"
+      >
+        <span i18n="@@featureSpirde-apps-category-all">All categories</span>
+      </button>
+      @for (category of categories; track category.id) {
+        <button
+          type="button"
+          class="btn btn-sm spirde-chip"
+          [class.spirde-chip--active]="categoryId() === category.id"
+          [attr.aria-pressed]="categoryId() === category.id"
+          (click)="categoryId.set(category.id)"
+        >
+          {{ category.label }}
+        </button>
+      }
+    </div>
+    <p class="visually-hidden" role="status">{{ visibleCount() }}</p>
+
+    <div class="card border rounded-3 shadow-sm overflow-hidden text-start landing-align-start">
+      @for (category of visibleCategories(); track category.id) {
+        <div class="spirde-providers__row">
+          <div>
+            <h3 class="h6 fw-semibold d-flex gap-2">
+              <i class="bi" [class]="'bi-' + category.icon" aria-hidden="true"></i>{{ category.label }}
+            </h3>
+            <p class="small text-muted mb-2">{{ category.text }}</p>
+            <a
+              class="small fw-semibold text-decoration-none"
+              [routerLink]="category.link.routerLink"
+              [fragment]="category.link.fragment"
+              >{{ category.link.label }}</a
+            >
+          </div>
+          <ul class="spirde-providers__entries list-unstyled mb-0">
+            @for (entry of category.entries; track entry.id) {
+              <li class="border rounded-3 p-3 d-flex flex-column">
+                <h4 class="h6 fw-semibold d-flex align-items-center gap-2 mb-1">
+                  @if (entry.color) {
+                    <span
+                      class="spirde-providers__swatch"
+                      [style.background-color]="entry.color"
+                      aria-hidden="true"
+                    ></span>
+                  }
+                  {{ entry.name }}
+                </h4>
+                <p class="small text-muted mb-0">{{ entry.text }}</p>
+                @if (entry.note) {
+                  <p class="small text-muted mb-0">{{ entry.note }}</p>
+                }
+                @if (entry.hasLocations) {
+                  <div class="d-flex flex-wrap column-gap-3 row-gap-1 mt-auto pt-2">
+                    <a
+                      class="small fw-semibold text-decoration-none"
+                      routerLink="/locations"
+                      [queryParams]="{ provider: entry.id }"
+                      fragment="map"
+                      ><span i18n="@@featureSpirde-providers-locations">Locations</span
+                      ><span class="visually-hidden"> ({{ entry.name }})</span></a
+                    >
+                    <a class="small fw-semibold text-decoration-none" routerLink="/data-centers" fragment="proof"
+                      ><span i18n="@@featureSpirde-providers-proof">Certificates</span
+                      ><span class="visually-hidden"> ({{ entry.name }})</span></a
+                    >
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+
+    <div class="landing-align-start">
+      <div
+        class="card border rounded-3 shadow-sm p-4 mt-4 d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3"
+      >
+        <i class="bi bi-plug icon-lg" aria-hidden="true"></i>
+        <p class="mb-0 flex-grow-1 text-start">
+          <span class="fw-semibold d-block" i18n="@@featureSpirde-providers-missing">Your provider is missing?</span>
+          <span class="text-muted" i18n="@@featureSpirde-providers-missing-text"
+            >Tell us which one you need, and we will see what is possible.</span
+          >
+        </p>
+        <a class="small fw-semibold text-decoration-none" routerLink="/contact"
+          ><span i18n="@@featureSpirde-providers-missing-link">Ask for a provider</span></a
+        >
+      </div>
+    </div>
+    <div class="row mt-5">
+      <p class="col-md-6 offset-md-3 small text-muted text-center mb-0" i18n="@@featureSpirde-providers-disclaimer">
+        Providers the platform supports. Which of them you can order, and whether you can use your own account, depends
+        on the plan. Company names and colors belong to their owners.
+      </p>
+    </div>
+  </div>
+</section>
+
+<framework-spirde-feature-grid
+  sectionId="how"
+  heading="How it fits together"
+  i18n-heading="@@featureSpirde-providers-how"
+  lead="Providers supply the parts, and Spirde turns them into a managed server."
+  i18n-lead="@@featureSpirde-providers-how-lead"
+  [features]="roles"
+  [columns]="4"
+/>
+<framework-spirde-cta
+  heading="Found your provider?"
+  i18n-heading="@@featureSpirde-providers-cta"
+  lead="The cloud builder shows the providers, locations and prices of each plan."
+  i18n-lead="@@featureSpirde-providers-cta-lead"
+/>

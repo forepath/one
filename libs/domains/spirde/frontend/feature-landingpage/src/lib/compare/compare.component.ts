@@ -46,7 +46,7 @@ export class SpirdeCompareComponent {
 
   constructor() {
     useSpirdePageMeta({
-      title: this.page.title,
+      title: this.page.metaTitle,
       description: this.page.metaDescription,
       keywords: this.page.metaKeywords,
     });

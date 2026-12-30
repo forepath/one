@@ -75,7 +75,7 @@ export class SpirdeMspComponent {
 
   constructor() {
     useSpirdePageMeta({
-      title: $localize`:@@featureSpirde-msp-meta-title:What is an MSP? Managed service providers explained`,
+      title: $localize`:@@featureSpirde-msp-meta-title:What is an MSP? Managed services explained`,
       description: $localize`:@@featureSpirde-msp-meta-description:What a managed service provider does, when one is worth it, what drives the price and which questions to ask before you sign.`,
       keywords: $localize`:@@featureSpirde-msp-meta-keywords:what is an MSP, managed service provider, managed hosting meaning, MSP cost`,
     });

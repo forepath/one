@@ -18,7 +18,7 @@ flowchart TB
   Datev(["DATEV<br/>EXTF CSV + document ZIP import"])
   Registry(["ghcr.io/forepath<br/>decabill-billing-api, decabill-billing-console-server,<br/>decabill-docs-server, Agenstra + Spirde images"])
   AgenstraFrontends(["Agenstra landing page + billing console build<br/>public plan offerings, portal"])
-  SpirdeFrontends(["Spirde landing page (:4400) + billing console build (:4401), tenant spirde<br/>cloud builder with live prices, public application list, provider + location map"])
+  SpirdeFrontends(["Spirde landing page (:4400) + billing console build (:4401), tenant spirde<br/>cloud builder with live prices, public application list, provider list + location map"])
 
   subgraph Frontends["Frontends (Angular SSR, Express)"]
     Console["Billing console (:4202)<br/>dashboard + server control, plan order wizard, subscriptions,<br/>service details (contributor tabs), invoices, offers, projects + board,<br/>promotions, usage, customer profile + auto-billing, cloud + DNS accounts (own provider credentials), domains, /withdrawal (public);<br/>administration: catalog, meters, addons, cloud-init configs, billing,<br/>customer + supplier profiles, supplier invoices, DATEV, file explorer, updates"]

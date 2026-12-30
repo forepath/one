@@ -12,6 +12,8 @@ export interface ComparePage {
   name: string;
   title: string;
   lead: string;
+  /** Page title with the search term; the visible heading is `title`. */
+  metaTitle: string;
   metaDescription: string;
   metaKeywords: string;
   /** What the alternative is made for. */

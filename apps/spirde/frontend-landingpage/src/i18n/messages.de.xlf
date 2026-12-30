@@ -847,8 +847,8 @@
         <target state="translated">Öffentliche Preise, wenig Handarbeit zu bezahlen</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-spirde-updates" datatype="html">
-        <source>Automatic updates, scans and firewall in the portal</source>
-        <target state="translated">Automatische Updates, Scans und Firewall im Portal</target>
+        <source>Automatic updates, scans and firewall, in your plan or as add-ons</source>
+        <target state="translated">Automatische Updates, Scans und Firewall, im Tarif oder als Add-on</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-spirde-monitoring" datatype="html">
         <source>Built in for every server</source>
@@ -877,6 +877,10 @@
       <trans-unit id="featureSpirde-compare-in-house-lead" datatype="html">
         <source>Your own team knows your business best. The question is whether servers are the best use of its time.</source>
         <target state="translated">Ihr eigenes Team kennt Ihr Geschäft am besten. Die Frage ist, ob Server der beste Einsatz seiner Zeit sind.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-meta-title" datatype="html">
+        <source>Managed hosting vs running servers in-house</source>
+        <target state="translated">Server selbst betreiben oder auslagern?</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-in-house-meta-description" datatype="html">
         <source>Run servers with your own team or hand them to a managed service provider? Effort, price, security and control compared.</source>
@@ -958,6 +962,10 @@
         <source>Both run your servers for you. The difference is how much of the work is done by hand, and how much you see of it.</source>
         <target state="translated">Beide betreiben Ihre Server für Sie. Der Unterschied: wie viel Handarbeit darin steckt und wie viel Sie davon sehen.</target>
       </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-meta-title" datatype="html">
+        <source>MSP alternative: automated managed hosting</source>
+        <target state="translated">MSP-Alternative: automatisiertes Hosting</target>
+      </trans-unit>
       <trans-unit id="featureSpirde-compare-traditional-msp-meta-description" datatype="html">
         <source>Automated managed hosting from Spirde compared with a traditional managed service provider: price, speed, insight and individual support.</source>
         <target state="translated">Automatisiertes Managed Hosting von Spirde im Vergleich mit einem klassischen Managed Service Provider: Preis, Tempo, Einblick und individuelle Betreuung.</target>
@@ -1028,19 +1036,23 @@
       </trans-unit>
       <trans-unit id="featureSpirde-compare-unmanaged-servers-name" datatype="html">
         <source>Unmanaged servers</source>
-        <target state="translated">Unverwaltete Server</target>
+        <target state="translated">Unmanaged Server</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-unmanaged-servers-title" datatype="html">
         <source>Spirde or an unmanaged server?</source>
-        <target state="translated">Spirde oder ein unverwalteter Server?</target>
+        <target state="translated">Spirde oder ein Unmanaged Server?</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-unmanaged-servers-lead" datatype="html">
         <source>An unmanaged server costs the least on paper. What it leaves to you is the part that takes time.</source>
-        <target state="translated">Ein unverwalteter Server kostet auf dem Papier am wenigsten. Was er Ihnen überlässt, ist der Teil, der Zeit braucht.</target>
+        <target state="translated">Ein Unmanaged Server kostet auf dem Papier am wenigsten. Was er Ihnen überlässt, ist der Teil, der Zeit braucht.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-meta-title" datatype="html">
+        <source>Managed vs unmanaged server: a comparison</source>
+        <target state="translated">Managed oder Unmanaged Server im Vergleich</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-unmanaged-servers-meta-description" datatype="html">
         <source>Managed server or unmanaged VPS? What the difference in price buys you: updates, monitoring, security and applications.</source>
-        <target state="translated">Managed Server oder unverwalteter VPS? Was Sie für den Preisunterschied bekommen: Updates, Monitoring, Sicherheit und Anwendungen.</target>
+        <target state="translated">Managed Server oder Unmanaged VPS? Was Sie für den Preisunterschied bekommen: Updates, Monitoring, Sicherheit und Anwendungen.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-unmanaged-servers-meta-keywords" datatype="html">
         <source>managed vs unmanaged server, managed VPS, root server alternative</source>
@@ -1115,8 +1127,12 @@
         <target state="translated">Spirde oder Managed Services eines Hyperscalers?</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-hyperscaler-lead" datatype="html">
-        <source>Managed databases and platforms of the large clouds are powerful. They also tie you to one provider and to a bill that is hard to predict.</source>
-        <target state="translated">Verwaltete Datenbanken und Plattformen der großen Clouds sind mächtig. Sie binden Sie aber auch an einen Provider und an eine schwer vorhersehbare Rechnung.</target>
+        <source>Managed databases and platforms of the large clouds are powerful. They also tie you to one provider and to a bill that is hard to predict. Spirde connects servers at several providers into one multi-cloud network, so you stay free to choose.</source>
+        <target state="translated">Verwaltete Datenbanken und Plattformen der großen Clouds sind mächtig. Sie binden Sie aber auch an einen Provider und an eine schwer vorhersehbare Rechnung. Spirde verbindet Server bei mehreren Providern zu einem Multi-Cloud-Netzwerk. So behalten Sie die Wahl.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-meta-title" datatype="html">
+        <source>Hyperscaler alternative: managed servers</source>
+        <target state="translated">Hyperscaler-Alternative: Managed Server</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-hyperscaler-meta-description" datatype="html">
         <source>Managed servers from Spirde compared with the managed services of large cloud providers: cost control, lock-in, effort and scale.</source>
@@ -1152,7 +1168,7 @@
       </trans-unit>
       <trans-unit id="featureSpirde-compare-hyperscaler-fit-3" datatype="html">
         <source>You use AWS or Azure, but want managed servers in your account there</source>
-        <target state="translated">Sie nutzen AWS oder Azure, möchten dort aber verwaltete Server in Ihrem Konto</target>
+        <target state="translated">Sie nutzen AWS oder Azure, möchten dort aber Managed Server in Ihrem Konto</target>
       </trans-unit>
       <trans-unit id="featureSpirde-compare-hyperscaler-effort" datatype="html">
         <source>Individual services are managed, their interplay is yours</source>
@@ -1294,6 +1310,186 @@
         <source>Data center standards</source>
         <target state="translated">Rechenzentrumsstandards</target>
       </trans-unit>
+      <trans-unit id="featureSpirde-nav-providers" datatype="html">
+        <source>Supported providers</source>
+        <target state="translated">Unterstützte Provider</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-title" datatype="html">
+        <source>Work with providers you know</source>
+        <target state="translated">Arbeiten Sie mit Providern, die Sie kennen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-lead" datatype="html">
+        <source>For servers, domains and backups you choose who you work with. The platform looks after all of it in the same way.</source>
+        <target state="translated">Bei Servern, Domains und Backups entscheiden Sie, mit wem Sie arbeiten. Die Plattform kümmert sich um alles auf die gleiche Weise.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-list" datatype="html">
+        <source>All providers</source>
+        <target state="translated">Alle Provider</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-list-lead" datatype="html">
+        <source>Sorted by what you need them for. Pick a category to see only that part.</source>
+        <target state="translated">Sortiert nach dem, wofür Sie sie brauchen. Wählen Sie eine Kategorie, um nur diesen Teil zu sehen.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-servers" datatype="html">
+        <source>Servers</source>
+        <target state="translated">Server</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-servers-text" datatype="html">
+        <source>Where your server runs. We bring it, or you connect your own account with the provider.</source>
+        <target state="translated">Hier läuft Ihr Server. Wir stellen ihn bereit, oder Sie verbinden Ihr eigenes Konto beim Provider.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-servers-link" datatype="html">
+        <source>See all locations</source>
+        <target state="translated">Alle Standorte ansehen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-grow-only" datatype="html">
+        <source>Servers can be made larger later, but not smaller.</source>
+        <target state="translated">Server lassen sich später vergrößern, aber nicht verkleinern.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-places" datatype="html">
+        <source><x id="CITIES" equiv-text="cities"/> cities in <x id="COUNTRIES" equiv-text="countries"/> countries</source>
+        <target state="translated"><x id="CITIES" equiv-text="cities"/> Städte in <x id="COUNTRIES" equiv-text="countries"/> Ländern</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-dns" datatype="html">
+        <source>DNS</source>
+        <target state="translated">DNS</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-dns-text" datatype="html">
+        <source>Where the records of your domains are kept. You can connect your own account here too.</source>
+        <target state="translated">Hier liegen die Einträge Ihrer Domains. Auch hier können Sie Ihr eigenes Konto verbinden.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-dns-link" datatype="html">
+        <source>More about DNS</source>
+        <target state="translated">Mehr über DNS</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-cloudflare" datatype="html">
+        <source>Add new domains or connect the ones you already have there.</source>
+        <target state="translated">Fügen Sie neue Domains hinzu oder verbinden Sie die, die Sie dort schon haben.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-backups" datatype="html">
+        <source>Backup storage</source>
+        <target state="translated">Backup-Speicher</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-backups-text" datatype="html">
+        <source>Where your encrypted backups go. You bring the storage, and any provider that speaks one of these protocols will do.</source>
+        <target state="translated">Hier landen Ihre verschlüsselten Backups. Den Speicher bringen Sie mit. Es passt jeder Anbieter, der eines dieser Protokolle spricht.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-backups-link" datatype="html">
+        <source>More about backups</source>
+        <target state="translated">Mehr über Backups</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-s3" datatype="html">
+        <source>Object storage, from the large clouds to your own.</source>
+        <target state="translated">Objektspeicher, von den großen Clouds bis zum eigenen.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-sftp" datatype="html">
+        <source>File transfer over SSH, for example to another server.</source>
+        <target state="translated">Dateiübertragung über SSH, zum Beispiel auf einen anderen Server.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-ftps" datatype="html">
+        <source>FTP over an encrypted connection.</source>
+        <target state="translated">FTP über eine verschlüsselte Verbindung.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-ftp" datatype="html">
+        <source>The backup is encrypted, the connection is not. Only for networks you trust.</source>
+        <target state="translated">Das Backup ist verschlüsselt, die Verbindung nicht. Nur für Netzwerke, denen Sie vertrauen.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-webdav" datatype="html">
+        <source>Online storage such as Nextcloud.</source>
+        <target state="translated">Online-Speicher wie Nextcloud.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-locations" datatype="html">
+        <source>Locations</source>
+        <target state="translated">Standorte</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-proof" datatype="html">
+        <source>Certificates</source>
+        <target state="translated">Zertifikate</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-missing" datatype="html">
+        <source>Your provider is missing?</source>
+        <target state="translated">Ihr Provider fehlt?</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-missing-text" datatype="html">
+        <source>Tell us which one you need, and we will see what is possible.</source>
+        <target state="translated">Sagen Sie uns, welchen Sie brauchen, und wir prüfen, was möglich ist.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-missing-link" datatype="html">
+        <source>Ask for a provider</source>
+        <target state="translated">Provider anfragen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-disclaimer" datatype="html">
+        <source>Providers the platform supports. Which of them you can order, and whether you can use your own account, depends on the plan. Company names and colors belong to their owners.</source>
+        <target state="translated">Provider, die die Plattform unterstützt. Welche davon Sie bestellen und ob Sie Ihr eigenes Konto nutzen können, hängt vom Tarif ab. Firmennamen und Farben gehören ihren Inhabern.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-cta" datatype="html">
+        <source>Found your provider?</source>
+        <target state="translated">Ihren Provider gefunden?</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-cta-lead" datatype="html">
+        <source>The cloud builder shows the providers, locations and prices of each plan.</source>
+        <target state="translated">Der Cloud-Baukasten zeigt Provider, Standorte und Preise jedes Tarifs.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-all-link" datatype="html">
+        <source>All supported providers</source>
+        <target state="translated">Alle unterstützten Provider</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-meta-title" datatype="html">
+        <source>Multi-cloud hosting: supported providers</source>
+        <target state="translated">Multi-Cloud-Hosting: unterstützte Provider</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-meta-description" datatype="html">
+        <source>The cloud providers, DNS providers and backup storage Spirde works with, in our cloud or in your own account.</source>
+        <target state="translated">Die Cloud-Provider, DNS-Provider und Backup-Speicher, mit denen Spirde arbeitet, in unserer Cloud oder in Ihrem eigenen Konto.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-meta-keywords" datatype="html">
+        <source>supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, Cloudflare DNS, S3 backup</source>
+        <target state="translated">unterstützte Cloud-Provider, Managed Server Hetzner, Managed Server AWS, Managed Server Azure, Cloudflare DNS, S3-Backup</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how" datatype="html">
+        <source>How it fits together</source>
+        <target state="translated">So passt alles zusammen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-lead" datatype="html">
+        <source>Providers supply the parts, and Spirde turns them into a managed server.</source>
+        <target state="translated">Provider liefern die Bausteine, und Spirde macht daraus einen Managed Server.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-basis" datatype="html">
+        <source>The provider brings the basis</source>
+        <target state="translated">Der Provider liefert die Basis</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-basis-text" datatype="html">
+        <source>Computing power, name servers or storage. The provider runs the hardware and the data center behind it.</source>
+        <target state="translated">Rechenleistung, Nameserver oder Speicher. Der Provider betreibt die Hardware und das Rechenzentrum dahinter.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-platform" datatype="html">
+        <source>The platform does the work</source>
+        <target state="translated">Die Plattform macht die Arbeit</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-platform-text" datatype="html">
+        <source>It sets up the server, manages DNS records and sends encrypted backups to your storage. You control all of it in one portal.</source>
+        <target state="translated">Sie richtet den Server ein, verwaltet DNS-Einträge und schickt verschlüsselte Backups an Ihren Speicher. Sie steuern alles in einem Portal.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-account" datatype="html">
+        <source>Our account or yours</source>
+        <target state="translated">Unser Konto oder Ihres</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-account-text" datatype="html">
+        <source>Get the server from us, or connect your own account. Then it stays in your account, and you pay the provider directly.</source>
+        <target state="translated">Beziehen Sie den Server von uns, oder verbinden Sie Ihr eigenes Konto. Dann bleibt er in Ihrem Konto, und Sie bezahlen den Provider direkt.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-combine" datatype="html">
+        <source>Free to combine</source>
+        <target state="translated">Frei kombinierbar</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-combine-text" datatype="html">
+        <source>Servers at one provider, domains and backups at others. Interconnect links servers across providers.</source>
+        <target state="translated">Server bei einem Provider, Domains und Backups bei anderen. Interconnect verbindet Server über Provider hinweg.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-combine-link" datatype="html">
+        <source>How servers are connected</source>
+        <target state="translated">So werden Server verbunden</target>
+      </trans-unit>
       <trans-unit id="featureSpirde-nav-msp" datatype="html">
         <source>What is an MSP?</source>
         <target state="translated">Was ist ein MSP?</target>
@@ -1308,7 +1504,7 @@
       </trans-unit>
       <trans-unit id="featureSpirde-nav-vs-unmanaged" datatype="html">
         <source>Unmanaged servers</source>
-        <target state="translated">Unverwaltete Server</target>
+        <target state="translated">Unmanaged Server</target>
       </trans-unit>
       <trans-unit id="featureSpirde-nav-vs-hyperscaler" datatype="html">
         <source>Hyperscaler services</source>
@@ -1495,8 +1691,8 @@
         <target state="translated">Das übernehmen wir</target>
       </trans-unit>
       <trans-unit id="featureSpirde-features-lead" datatype="html">
-        <source>The work every server needs, done by a platform that never forgets it. That way you get more out of a server you pay for anyway.</source>
-        <target state="translated">Die Arbeit, die jeder Server braucht, erledigt von einer Plattform, die nichts vergisst. So holen Sie mehr aus einem Server heraus, den Sie ohnehin bezahlen.</target>
+        <source>The work every server needs, done by a platform that never forgets it. That way you get more out of a server you pay for anyway. It works the same with all supported providers, so you are not tied to one.</source>
+        <target state="translated">Die Arbeit, die jeder Server braucht, erledigt von einer Plattform, die nichts vergisst. So holen Sie mehr aus einem Server heraus, den Sie ohnehin bezahlen. Das funktioniert bei allen unterstützten Providern gleich, sodass Sie an keinen gebunden sind.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-features-operation" datatype="html">
         <source>Healthy and up to date</source>
@@ -1595,12 +1791,12 @@
         <target state="translated">Um selbst entwickelte oder außerhalb der Plattform installierte Software kümmern wir uns nicht. Backups gehen auf Speicher, den Sie mitbringen: Vertrag und Kosten dafür liegen bei Ihnen. Wenn Sie mehr brauchen, sprechen Sie vorher mit uns.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-features-meta-title" datatype="html">
-        <source>Managed features</source>
-        <target state="translated">Managed-Funktionen</target>
+        <source>Managed server: features and add-ons</source>
+        <target state="translated">Managed Server: Funktionen und Add-ons</target>
       </trans-unit>
       <trans-unit id="featureSpirde-features-meta-description" datatype="html">
-        <source>Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.</source>
-        <target state="translated">Monitoring, Updates, Virenschutz, Backups, Firewall, DNS, private Netzwerke, Container und Anwendungen: Das übernimmt die Spirde-Plattform auf Ihrem Server.</target>
+        <source>Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what Spirde takes care of on your server.</source>
+        <target state="translated">Monitoring, Updates, Virenschutz, Backups, Firewall, DNS, private Netzwerke, Container und Anwendungen: Das übernimmt Spirde auf Ihrem Server.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-features-meta-keywords" datatype="html">
         <source>managed server features, patch management, server backup, server monitoring, managed firewall, private network</source>
@@ -1611,12 +1807,12 @@
         <target state="translated">Holen Sie mehr aus Ihrem Hosting.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-hero-lead" datatype="html">
-        <source> Hosting is getting more expensive, so your server should do more for its price. Our platform takes care of updates, monitoring, security and applications, in our cloud or in your own. </source>
-        <target state="translated">Hosting wird teurer. Umso mehr sollte Ihr Server für seinen Preis leisten. Unsere Plattform kümmert sich um Updates, Monitoring, Sicherheit und Anwendungen, in unserer Cloud oder in Ihrer eigenen.</target>
+        <source> Hosting is getting more expensive, so your server should do more for its price. Spirde is managed hosting for everyone who would rather use servers than look after them. That means we take care of updates, security, backups and applications, with next to no effort on your part. Start building your seamless multi-cloud setup today and scale it as you grow. </source>
+        <target state="translated">Hosting wird teurer. Umso mehr sollte Ihr Server für seinen Preis leisten. Spirde ist Managed Hosting für alle, die ihre Server lieber nutzen als pflegen. Das heißt, wir kümmern uns um Updates, Sicherheit, Backups und Anwendungen, nahezu ohne Aufwand für Sie. Stellen Sie noch heute Ihr nahtloses Multi-Cloud-Setup zusammen und lassen Sie es mitwachsen.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-hero-illustration" datatype="html">
         <source>A managed server in the Spirde portal with its health and applications</source>
-        <target state="translated">Ein verwalteter Server im Spirde-Portal mit Zustand und Anwendungen</target>
+        <target state="translated">Ein Managed Server im Spirde-Portal mit Zustand und Anwendungen</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-facts" datatype="html">
         <source> A running server, not a project </source>
@@ -1700,7 +1896,7 @@
       </trans-unit>
       <trans-unit id="featureSpirde-home-features-title" datatype="html">
         <source>Everything a managed server needs</source>
-        <target state="translated">Alles, was ein verwalteter Server braucht</target>
+        <target state="translated">Alles, was ein Managed Server braucht</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-features-lead" datatype="html">
         <source>A bare server is only computing power. These functions get more out of it, in one portal and without tickets.</source>
@@ -1708,7 +1904,7 @@
       </trans-unit>
       <trans-unit id="featureSpirde-home-steps-title" datatype="html">
         <source> Three steps to a managed server </source>
-        <target state="translated">In drei Schritten zum verwalteten Server</target>
+        <target state="translated">In drei Schritten zum Managed Server</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-steps-lead" datatype="html">
         <source> Try it: the first step needs no account. </source>
@@ -1871,12 +2067,12 @@
         <target state="translated">Die Plattform richtet den Server ein, sichert ihn ab und übernimmt ab dann die Routinearbeit.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-meta-title" datatype="html">
-        <source>Get more out of your hosting</source>
-        <target state="translated">Holen Sie mehr aus Ihrem Hosting</target>
+        <source>Managed servers in our cloud or yours</source>
+        <target state="translated">Managed Server in unserer Cloud oder in Ihrer</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-meta-description" datatype="html">
-        <source>Hosting is getting more expensive. Managed servers from Spirde do more for the price: automated updates, monitoring, security and applications, in our cloud or your own account.</source>
-        <target state="translated">Hosting wird teurer. Managed Server von Spirde leisten mehr für den Preis: automatisierte Updates, Monitoring, Sicherheit und Anwendungen, in unserer Cloud oder in Ihrem eigenen Konto.</target>
+        <source>One platform turns servers in several clouds into managed servers: automated updates, monitoring, security and backups, in our cloud or your own account.</source>
+        <target state="translated">Eine Plattform macht Server in mehreren Clouds zu Managed Servern: Updates, Monitoring, Sicherheit und Backups, in unserer Cloud oder in Ihrem Konto.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-home-meta-keywords" datatype="html">
         <source>managed hosting, managed service provider, managed server, managed cloud, affordable managed hosting</source>
@@ -2039,12 +2235,12 @@
         <target state="translated">Versprechen, was die Plattform noch nicht kann</target>
       </trans-unit>
       <trans-unit id="featureSpirde-how-meta-title" datatype="html">
-        <source>How it works: managed hosting by Spirde</source>
-        <target state="translated">So funktioniert es: Managed Hosting von Spirde</target>
+        <source>How managed hosting works</source>
+        <target state="translated">So funktioniert Managed Hosting</target>
       </trans-unit>
       <trans-unit id="featureSpirde-how-meta-description" datatype="html">
-        <source>From the order to everyday operation: how Spirde sets up and looks after your servers, and why automation makes managed hosting cheaper.</source>
-        <target state="translated">Von der Bestellung bis zum Alltag: wie Spirde Ihre Server einrichtet und betreut und warum Automatisierung Managed Hosting günstiger macht.</target>
+        <source>From the order to everyday operation: how Spirde sets up and looks after your servers, and how automation saves manual work.</source>
+        <target state="translated">Von der Bestellung bis zum Alltag: wie Spirde Ihre Server einrichtet und betreut und wie Automatisierung Handarbeit spart.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-how-meta-keywords" datatype="html">
         <source>how managed hosting works, managed service provider Germany, automated managed hosting</source>
@@ -2184,7 +2380,7 @@
       </trans-unit>
       <trans-unit id="featureSpirdeLegalDisclosure-metaDescription" datatype="html">
         <source>Imprint and legal disclosure for Spirde by IPvX UG (haftungsbeschränkt). Company details, representation, and regulatory information for Germany.</source>
-        <target state="translated">Impressum und rechtliche Angaben zu Spirde von IPvX UG (haftungsbeschränkt). Unternehmensdaten, Vertretung und regulatorische Informationen für Deutschland.</target>
+        <target state="translated">Impressum und rechtliche Angaben zu Spirde von IPvX UG (haftungsbeschränkt): Unternehmensdaten, Vertretung und regulatorische Informationen.</target>
       </trans-unit>
       <trans-unit id="featureSpirdeLegalDisclosure-metaKeywords" datatype="html">
         <source>Spirde, legal disclosure, managed hosting</source>
@@ -2875,8 +3071,8 @@
         <target state="translated">Linux, Docker, Traefik und ClamAV. Nichts auf Ihrem Server ist eine proprietäre Blackbox.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-title" datatype="html">
-        <source>Technology and data center locations</source>
-        <target state="translated">Technologie und Rechenzentrumsstandorte</target>
+        <source>Multi-cloud network and data center locations</source>
+        <target state="translated">Multi-Cloud-Netzwerk und Standorte</target>
       </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-description" datatype="html">
         <source>Managed servers with seven cloud providers around the world, connected through encrypted private networks. See every location on the map.</source>
@@ -2935,8 +3131,8 @@
         <target state="translated">Was den Preis bestimmt</target>
       </trans-unit>
       <trans-unit id="featureSpirde-msp-price-lead" datatype="html">
-        <source> The server is usually the smaller part of the bill, even when it gets more expensive. The larger part is work, and that is where you can save. </source>
-        <target state="translated">Der Server ist meist der kleinere Teil der Rechnung, auch wenn er teurer wird. Der größere ist Arbeit, und genau dort können Sie sparen.</target>
+        <source> The server is only one part of the bill. The other is work, and that is where you can save. </source>
+        <target state="translated">Der Server ist nur ein Teil der Rechnung. Der andere ist Arbeit, und genau dort können Sie sparen.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-msp-price-text" datatype="html">
         <source> The more of it people do by hand, the more expensive the service becomes, and the more its quality depends on who is on duty. A provider that automates the routine can charge less without doing less. </source>
@@ -3067,8 +3263,8 @@
         <target state="translated">Wie komme ich wieder heraus, und was nehme ich mit?</target>
       </trans-unit>
       <trans-unit id="featureSpirde-msp-meta-title" datatype="html">
-        <source>What is an MSP? Managed service providers explained</source>
-        <target state="translated">Was ist ein MSP? Managed Service Provider erklärt</target>
+        <source>What is an MSP? Managed services explained</source>
+        <target state="translated">Was ist ein MSP? Managed Services erklärt</target>
       </trans-unit>
       <trans-unit id="featureSpirde-msp-meta-description" datatype="html">
         <source>What a managed service provider does, when one is worth it, what drives the price and which questions to ask before you sign.</source>
@@ -3111,12 +3307,12 @@
         <target state="translated">Sie bezahlen keine Handarbeit</target>
       </trans-unit>
       <trans-unit id="featureSpirde-pricing-why-1" datatype="html">
-        <source> Most of the price of managed hosting is manual work. Our platform automates setup, updates, scans, monitoring and billing. </source>
-        <target state="translated">Der größte Teil des Preises von Managed Hosting ist Handarbeit. Unsere Plattform automatisiert Einrichtung, Updates, Scans, Monitoring und Abrechnung.</target>
+        <source> Managed hosting often involves a lot of manual work. Our platform automates setup, updates, scans, monitoring and billing. </source>
+        <target state="translated">In Managed Hosting steckt oft viel Handarbeit. Unsere Plattform automatisiert Einrichtung, Updates, Scans, Monitoring und Abrechnung.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-pricing-why-2" datatype="html">
-        <source> The hours nobody needs to spend are not on your bill, and the work is still done every night. </source>
-        <target state="translated">Stunden, die niemand aufwenden muss, stehen nicht auf Ihrer Rechnung. Erledigt wird die Arbeit trotzdem jede Nacht.</target>
+        <source> The hours nobody needs to spend are not on your bill, and the work is still done. </source>
+        <target state="translated">Stunden, die niemand aufwenden muss, stehen nicht auf Ihrer Rechnung. Erledigt wird die Arbeit trotzdem.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-pricing-principles" datatype="html">
         <source>How we charge</source>
@@ -3319,8 +3515,8 @@
         <target state="translated">Vollständige Plattform mit Portal</target>
       </trans-unit>
       <trans-unit id="featureSpirde-res-o-self-2" datatype="html">
-        <source>You only pay for the server it runs on</source>
-        <target state="translated">Sie bezahlen nur den Server, auf dem sie läuft</target>
+        <source>No license fee, you only pay for servers</source>
+        <target state="translated">Keine Lizenzkosten, Sie bezahlen nur die Server</target>
       </trans-unit>
       <trans-unit id="featureSpirde-res-o-self-3" datatype="html">
         <source>You install and update it yourself</source>
@@ -3419,12 +3615,12 @@
         <target state="translated">Neue Versionen aus dem signierten Katalog</target>
       </trans-unit>
       <trans-unit id="featureSpirde-res-meta-title" datatype="html">
-        <source>Resellers: build your own MSP</source>
-        <target state="translated">Reseller: den eigenen MSP starten</target>
+        <source>White-label managed hosting: build your own MSP</source>
+        <target state="translated">White-Label-Hosting: den eigenen MSP starten</target>
       </trans-unit>
       <trans-unit id="featureSpirde-res-meta-description" datatype="html">
-        <source>Start your own managed service provider with Decabill, the platform behind Spirde: shop, portal, automatic setup and billing, without a license fee to start.</source>
-        <target state="translated">Starten Sie Ihren eigenen Managed Service Provider mit Decabill, der Plattform hinter Spirde: Shop, Portal, automatische Einrichtung und Abrechnung, zum Start ohne Lizenzkosten.</target>
+        <source>Start your own managed service provider with Decabill, the platform behind Spirde: shop, portal, automatic setup and billing, no license fee to start.</source>
+        <target state="translated">Eigener Managed Service Provider mit Decabill, der Plattform hinter Spirde: Shop, Portal, Einrichtung und Abrechnung, zum Start ohne Lizenzkosten.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-res-meta-keywords" datatype="html">
         <source>start an MSP, MSP platform, hosting reseller, white label managed hosting, Decabill</source>

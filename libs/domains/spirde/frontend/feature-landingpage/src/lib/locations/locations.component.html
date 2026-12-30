@@ -46,27 +46,36 @@
         </span>
       </figcaption>
     </figure>
-    <div
-      class="card border rounded-3 shadow-sm p-4 mt-4 d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3"
-    >
-      <i class="bi bi-pin-map icon-lg" aria-hidden="true"></i>
-      <p class="mb-0 flex-grow-1 text-start">
-        <span class="fw-semibold d-block" i18n="@@featureSpirde-home-more-places">Your place is missing?</span>
-        <span class="text-muted" i18n="@@featureSpirde-home-more-places-text"
-          >Further locations can be added at any time.</span
+    <div class="landing-align-start">
+      <div
+        class="card border rounded-3 shadow-sm p-4 mt-4 d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3"
+      >
+        <i class="bi bi-pin-map icon-lg" aria-hidden="true"></i>
+        <p class="mb-0 flex-grow-1 text-start">
+          <span class="fw-semibold d-block" i18n="@@featureSpirde-home-more-places">Your place is missing?</span>
+          <span class="text-muted" i18n="@@featureSpirde-home-more-places-text"
+            >Further locations can be added at any time.</span
+          >
+        </p>
+        <a class="small fw-semibold text-decoration-none" routerLink="/contact"
+          ><span i18n="@@featureSpirde-home-more-places-link">Ask for a location</span></a
         >
+      </div>
+    </div>
+    <div class="row mt-5">
+      <p class="col-md-6 offset-md-3 small text-muted text-center mb-0" i18n="@@featureSpirde-locations-disclaimer">
+        Locations the platform supports. The data centers belong to the providers. Which of them you can order depends
+        on the plan. Company names and colors belong to their owners.
       </p>
-      <a class="small fw-semibold text-decoration-none" routerLink="/contact"
-        ><span i18n="@@featureSpirde-home-more-places-link">Ask for a location</span></a
+    </div>
+    <div class="d-flex flex-wrap justify-content-center column-gap-4 row-gap-2 mt-3">
+      <a class="small fw-semibold text-decoration-none" routerLink="/providers"
+        ><span i18n="@@featureSpirde-providers-all-link">All supported providers</span></a
+      >
+      <a class="small fw-semibold text-decoration-none" routerLink="/data-centers"
+        ><span i18n="@@featureSpirde-locations-dc-link">Standards of the data centers</span></a
       >
     </div>
-    <p class="small text-muted mt-3 mb-0" i18n="@@featureSpirde-locations-disclaimer">
-      Locations the platform supports. The data centers belong to the providers. Which of them you can order depends on
-      the plan. Company names and colors belong to their owners.
-    </p>
-    <a class="d-inline-block small fw-semibold text-decoration-none mt-3" routerLink="/data-centers"
-      ><span i18n="@@featureSpirde-locations-dc-link">Standards of the data centers</span></a
-    >
   </div>
 </section>
 

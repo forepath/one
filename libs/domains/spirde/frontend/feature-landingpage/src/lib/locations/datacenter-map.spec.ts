@@ -1,3 +1,5 @@
+import { PROVIDER_REGION_CITIES } from '@forepath/shared/frontend/util-provisioning-geography';
+
 import {
   arcPath,
   connectPoints,
@@ -14,6 +16,10 @@ describe('datacenter map', () => {
   it('projects places onto the map', () => {
     expect(projectToMap({ lat: WORLD_MAP.latTop, lon: -180 })).toEqual({ x: 0, y: 0 });
     expect(projectToMap({ lat: 0, lon: 0 }).x).toBe(500);
+  });
+
+  it('shows every provider with known regions', () => {
+    expect(MAP_PROVIDERS.map(({ id }) => id).sort()).toEqual(Object.keys(PROVIDER_REGION_CITIES).sort());
   });
 
   it('has every provider and keeps all sites inside the map', () => {

@@ -27,6 +27,7 @@ import { SpirdeLegalTermsComponent } from './legal/terms/terms.component';
 import { SpirdeLocationsComponent } from './locations/locations.component';
 import { SpirdeMspComponent } from './msp/msp.component';
 import { SpirdePricingComponent } from './pricing/pricing.component';
+import { SpirdeProvidersComponent } from './providers/providers.component';
 import { SpirdeResellersComponent } from './resellers/resellers.component';
 
 export const portalRoutes: Route[] = [
@@ -44,6 +45,7 @@ export const portalRoutes: Route[] = [
       { path: 'features', component: SpirdeFeaturesComponent },
       { path: 'apps', component: SpirdeAppsComponent },
       { path: 'locations', component: SpirdeLocationsComponent },
+      { path: 'providers', component: SpirdeProvidersComponent },
       { path: 'data-centers', component: SpirdeDataCentersComponent },
       { path: 'pricing', component: SpirdePricingComponent },
       { path: 'what-is-an-msp', component: SpirdeMspComponent },

@@ -71,7 +71,7 @@ export class SpirdeResellersComponent {
       text: $localize`:@@featureSpirde-res-o-self-text:For companies with less than €2 million in total finances per year.`,
       points: [
         $localize`:@@featureSpirde-res-o-self-1:Full platform with portal`,
-        $localize`:@@featureSpirde-res-o-self-2:You only pay for the server it runs on`,
+        $localize`:@@featureSpirde-res-o-self-2:No license fee, you only pay for servers`,
         $localize`:@@featureSpirde-res-o-self-3:You install and update it yourself`,
       ],
     },
@@ -128,8 +128,8 @@ export class SpirdeResellersComponent {
 
   constructor() {
     useSpirdePageMeta({
-      title: $localize`:@@featureSpirde-res-meta-title:Resellers: build your own MSP`,
-      description: $localize`:@@featureSpirde-res-meta-description:Start your own managed service provider with Decabill, the platform behind Spirde: shop, portal, automatic setup and billing, without a license fee to start.`,
+      title: $localize`:@@featureSpirde-res-meta-title:White-label managed hosting: build your own MSP`,
+      description: $localize`:@@featureSpirde-res-meta-description:Start your own managed service provider with Decabill, the platform behind Spirde: shop, portal, automatic setup and billing, no license fee to start.`,
       keywords: $localize`:@@featureSpirde-res-meta-keywords:start an MSP, MSP platform, hosting reseller, white label managed hosting, Decabill`,
     });
   }

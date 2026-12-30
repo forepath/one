@@ -636,7 +636,7 @@
         <source>Public prices, little manual work to pay for</source>
         </trans-unit>
       <trans-unit id="featureSpirde-compare-spirde-updates" datatype="html">
-        <source>Automatic updates, scans and firewall in the portal</source>
+        <source>Automatic updates, scans and firewall, in your plan or as add-ons</source>
         </trans-unit>
       <trans-unit id="featureSpirde-compare-spirde-monitoring" datatype="html">
         <source>Built in for every server</source>
@@ -658,6 +658,9 @@
         </trans-unit>
       <trans-unit id="featureSpirde-compare-in-house-lead" datatype="html">
         <source>Your own team knows your business best. The question is whether servers are the best use of its time.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-in-house-meta-title" datatype="html">
+        <source>Managed hosting vs running servers in-house</source>
         </trans-unit>
       <trans-unit id="featureSpirde-compare-in-house-meta-description" datatype="html">
         <source>Run servers with your own team or hand them to a managed service provider? Effort, price, security and control compared.</source>
@@ -719,6 +722,9 @@
       <trans-unit id="featureSpirde-compare-traditional-msp-lead" datatype="html">
         <source>Both run your servers for you. The difference is how much of the work is done by hand, and how much you see of it.</source>
         </trans-unit>
+      <trans-unit id="featureSpirde-compare-traditional-msp-meta-title" datatype="html">
+        <source>MSP alternative: automated managed hosting</source>
+        </trans-unit>
       <trans-unit id="featureSpirde-compare-traditional-msp-meta-description" datatype="html">
         <source>Automated managed hosting from Spirde compared with a traditional managed service provider: price, speed, insight and individual support.</source>
         </trans-unit>
@@ -779,6 +785,9 @@
       <trans-unit id="featureSpirde-compare-unmanaged-servers-lead" datatype="html">
         <source>An unmanaged server costs the least on paper. What it leaves to you is the part that takes time.</source>
         </trans-unit>
+      <trans-unit id="featureSpirde-compare-unmanaged-servers-meta-title" datatype="html">
+        <source>Managed vs unmanaged server: a comparison</source>
+        </trans-unit>
       <trans-unit id="featureSpirde-compare-unmanaged-servers-meta-description" datatype="html">
         <source>Managed server or unmanaged VPS? What the difference in price buys you: updates, monitoring, security and applications.</source>
         </trans-unit>
@@ -837,7 +846,10 @@
         <source>Spirde or managed services of a hyperscaler?</source>
         </trans-unit>
       <trans-unit id="featureSpirde-compare-hyperscaler-lead" datatype="html">
-        <source>Managed databases and platforms of the large clouds are powerful. They also tie you to one provider and to a bill that is hard to predict.</source>
+        <source>Managed databases and platforms of the large clouds are powerful. They also tie you to one provider and to a bill that is hard to predict. Spirde connects servers at several providers into one multi-cloud network, so you stay free to choose.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-compare-hyperscaler-meta-title" datatype="html">
+        <source>Hyperscaler alternative: managed servers</source>
         </trans-unit>
       <trans-unit id="featureSpirde-compare-hyperscaler-meta-description" datatype="html">
         <source>Managed servers from Spirde compared with the managed services of large cloud providers: cost control, lock-in, effort and scale.</source>
@@ -970,6 +982,141 @@
         </trans-unit>
       <trans-unit id="featureSpirde-nav-data-centers" datatype="html">
         <source>Data center standards</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-nav-providers" datatype="html">
+        <source>Supported providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-title" datatype="html">
+        <source>Work with providers you know</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-lead" datatype="html">
+        <source>For servers, domains and backups you choose who you work with. The platform looks after all of it in the same way.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-list" datatype="html">
+        <source>All providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-list-lead" datatype="html">
+        <source>Sorted by what you need them for. Pick a category to see only that part.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-servers" datatype="html">
+        <source>Servers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-servers-text" datatype="html">
+        <source>Where your server runs. We bring it, or you connect your own account with the provider.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-servers-link" datatype="html">
+        <source>See all locations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-grow-only" datatype="html">
+        <source>Servers can be made larger later, but not smaller.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-places" datatype="html">
+        <source><x id="CITIES" equiv-text="cities"/> cities in <x id="COUNTRIES" equiv-text="countries"/> countries</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-dns" datatype="html">
+        <source>DNS</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-dns-text" datatype="html">
+        <source>Where the records of your domains are kept. You can connect your own account here too.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-dns-link" datatype="html">
+        <source>More about DNS</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-cloudflare" datatype="html">
+        <source>Add new domains or connect the ones you already have there.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-backups" datatype="html">
+        <source>Backup storage</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-backups-text" datatype="html">
+        <source>Where your encrypted backups go. You bring the storage, and any provider that speaks one of these protocols will do.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-backups-link" datatype="html">
+        <source>More about backups</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-s3" datatype="html">
+        <source>Object storage, from the large clouds to your own.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-sftp" datatype="html">
+        <source>File transfer over SSH, for example to another server.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-ftps" datatype="html">
+        <source>FTP over an encrypted connection.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-ftp" datatype="html">
+        <source>The backup is encrypted, the connection is not. Only for networks you trust.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-webdav" datatype="html">
+        <source>Online storage such as Nextcloud.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-locations" datatype="html">
+        <source>Locations</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-proof" datatype="html">
+        <source>Certificates</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-missing" datatype="html">
+        <source>Your provider is missing?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-missing-text" datatype="html">
+        <source>Tell us which one you need, and we will see what is possible.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-missing-link" datatype="html">
+        <source>Ask for a provider</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-disclaimer" datatype="html">
+        <source>Providers the platform supports. Which of them you can order, and whether you can use your own account, depends on the plan. Company names and colors belong to their owners.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-cta" datatype="html">
+        <source>Found your provider?</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-cta-lead" datatype="html">
+        <source>The cloud builder shows the providers, locations and prices of each plan.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-all-link" datatype="html">
+        <source>All supported providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-meta-title" datatype="html">
+        <source>Multi-cloud hosting: supported providers</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-meta-description" datatype="html">
+        <source>The cloud providers, DNS providers and backup storage Spirde works with, in our cloud or in your own account.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-meta-keywords" datatype="html">
+        <source>supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, Cloudflare DNS, S3 backup</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how" datatype="html">
+        <source>How it fits together</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-lead" datatype="html">
+        <source>Providers supply the parts, and Spirde turns them into a managed server.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-basis" datatype="html">
+        <source>The provider brings the basis</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-basis-text" datatype="html">
+        <source>Computing power, name servers or storage. The provider runs the hardware and the data center behind it.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-platform" datatype="html">
+        <source>The platform does the work</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-platform-text" datatype="html">
+        <source>It sets up the server, manages DNS records and sends encrypted backups to your storage. You control all of it in one portal.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-account" datatype="html">
+        <source>Our account or yours</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-account-text" datatype="html">
+        <source>Get the server from us, or connect your own account. Then it stays in your account, and you pay the provider directly.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-combine" datatype="html">
+        <source>Free to combine</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-combine-text" datatype="html">
+        <source>Servers at one provider, domains and backups at others. Interconnect links servers across providers.</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-providers-how-combine-link" datatype="html">
+        <source>How servers are connected</source>
         </trans-unit>
       <trans-unit id="featureSpirde-nav-msp" datatype="html">
         <source>What is an MSP?</source>
@@ -1122,7 +1269,7 @@
         <source>What we take care of</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-lead" datatype="html">
-        <source>The work every server needs, done by a platform that never forgets it. That way you get more out of a server you pay for anyway.</source>
+        <source>The work every server needs, done by a platform that never forgets it. That way you get more out of a server you pay for anyway. It works the same with all supported providers, so you are not tied to one.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-operation" datatype="html">
         <source>Healthy and up to date</source>
@@ -1197,10 +1344,10 @@
         <source>We do not look after software you develop or install outside the platform. Backups go to storage you bring along, so its contract and its costs are yours. If you need more, talk to us first.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-meta-title" datatype="html">
-        <source>Managed features</source>
+        <source>Managed server: features and add-ons</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-meta-description" datatype="html">
-        <source>Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what the Spirde platform takes care of on your server.</source>
+        <source>Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what Spirde takes care of on your server.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-meta-keywords" datatype="html">
         <source>managed server features, patch management, server backup, server monitoring, managed firewall, private network</source>
@@ -1209,7 +1356,7 @@
         <source> Get more out of your hosting. </source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-hero-lead" datatype="html">
-        <source> Hosting is getting more expensive, so your server should do more for its price. Our platform takes care of updates, monitoring, security and applications, in our cloud or in your own. </source>
+        <source> Hosting is getting more expensive, so your server should do more for its price. Spirde is managed hosting for everyone who would rather use servers than look after them. That means we take care of updates, security, backups and applications, with next to no effort on your part. Start building your seamless multi-cloud setup today and scale it as you grow. </source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-hero-illustration" datatype="html">
         <source>A managed server in the Spirde portal with its health and applications</source>
@@ -1404,10 +1551,10 @@
         <source>The platform sets up the server, secures it and takes care of the routine work from then on.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-meta-title" datatype="html">
-        <source>Get more out of your hosting</source>
+        <source>Managed servers in our cloud or yours</source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-meta-description" datatype="html">
-        <source>Hosting is getting more expensive. Managed servers from Spirde do more for the price: automated updates, monitoring, security and applications, in our cloud or your own account.</source>
+        <source>One platform turns servers in several clouds into managed servers: automated updates, monitoring, security and backups, in our cloud or your own account.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-home-meta-keywords" datatype="html">
         <source>managed hosting, managed service provider, managed server, managed cloud, affordable managed hosting</source>
@@ -1530,10 +1677,10 @@
         <source>Promise what the platform cannot do yet</source>
         </trans-unit>
       <trans-unit id="featureSpirde-how-meta-title" datatype="html">
-        <source>How it works: managed hosting by Spirde</source>
+        <source>How managed hosting works</source>
         </trans-unit>
       <trans-unit id="featureSpirde-how-meta-description" datatype="html">
-        <source>From the order to everyday operation: how Spirde sets up and looks after your servers, and why automation makes managed hosting cheaper.</source>
+        <source>From the order to everyday operation: how Spirde sets up and looks after your servers, and how automation saves manual work.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-how-meta-keywords" datatype="html">
         <source>how managed hosting works, managed service provider Germany, automated managed hosting</source>
@@ -2151,7 +2298,7 @@
         <source>Linux, Docker, Traefik and ClamAV. Nothing on your server is a proprietary black box.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-title" datatype="html">
-        <source>Technology and data center locations</source>
+        <source>Multi-cloud network and data center locations</source>
         </trans-unit>
       <trans-unit id="featureSpirde-locations-meta-description" datatype="html">
         <source>Managed servers with seven cloud providers around the world, connected through encrypted private networks. See every location on the map.</source>
@@ -2196,7 +2343,7 @@
         <source>What drives the price</source>
         </trans-unit>
       <trans-unit id="featureSpirde-msp-price-lead" datatype="html">
-        <source> The server is usually the smaller part of the bill, even when it gets more expensive. The larger part is work, and that is where you can save. </source>
+        <source> The server is only one part of the bill. The other is work, and that is where you can save. </source>
         </trans-unit>
       <trans-unit id="featureSpirde-msp-price-text" datatype="html">
         <source> The more of it people do by hand, the more expensive the service becomes, and the more its quality depends on who is on duty. A provider that automates the routine can charge less without doing less. </source>
@@ -2295,7 +2442,7 @@
         <source>How do I leave, and what do I take with me?</source>
         </trans-unit>
       <trans-unit id="featureSpirde-msp-meta-title" datatype="html">
-        <source>What is an MSP? Managed service providers explained</source>
+        <source>What is an MSP? Managed services explained</source>
         </trans-unit>
       <trans-unit id="featureSpirde-msp-meta-description" datatype="html">
         <source>What a managed service provider does, when one is worth it, what drives the price and which questions to ask before you sign.</source>
@@ -2328,10 +2475,10 @@
         <source>You do not pay for manual work</source>
         </trans-unit>
       <trans-unit id="featureSpirde-pricing-why-1" datatype="html">
-        <source> Most of the price of managed hosting is manual work. Our platform automates setup, updates, scans, monitoring and billing. </source>
+        <source> Managed hosting often involves a lot of manual work. Our platform automates setup, updates, scans, monitoring and billing. </source>
         </trans-unit>
       <trans-unit id="featureSpirde-pricing-why-2" datatype="html">
-        <source> The hours nobody needs to spend are not on your bill, and the work is still done every night. </source>
+        <source> The hours nobody needs to spend are not on your bill, and the work is still done. </source>
         </trans-unit>
       <trans-unit id="featureSpirde-pricing-principles" datatype="html">
         <source>How we charge</source>
@@ -2484,7 +2631,7 @@
         <source>Full platform with portal</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-o-self-2" datatype="html">
-        <source>You only pay for the server it runs on</source>
+        <source>No license fee, you only pay for servers</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-o-self-3" datatype="html">
         <source>You install and update it yourself</source>
@@ -2559,10 +2706,10 @@
         <source>New versions from the signed catalog</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-meta-title" datatype="html">
-        <source>Resellers: build your own MSP</source>
+        <source>White-label managed hosting: build your own MSP</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-meta-description" datatype="html">
-        <source>Start your own managed service provider with Decabill, the platform behind Spirde: shop, portal, automatic setup and billing, without a license fee to start.</source>
+        <source>Start your own managed service provider with Decabill, the platform behind Spirde: shop, portal, automatic setup and billing, no license fee to start.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-meta-keywords" datatype="html">
         <source>start an MSP, MSP platform, hosting reseller, white label managed hosting, Decabill</source>
