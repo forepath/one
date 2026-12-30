@@ -1,4 +1,4 @@
-import type { LintIssue, LocalizedTextValue, PortMode } from '@forepath/decabill/shared/util-app-store';
+import type { LintIssue, LocalizedTextValue, PortBinding, PortMode } from '@forepath/decabill/shared/util-app-store';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -283,6 +283,8 @@ export interface AppStoreTemplateDto {
     modes: PortMode[];
     default: PortMode;
     hostPort: number | null;
+    /** Consecutive ports from `target` on; a range keeps its numbers on the server. */
+    count: number;
   }>;
   http: Array<{
     name: string;
@@ -327,7 +329,7 @@ export interface AppInstallationDto {
   runningCount: number;
   containerCount: number;
   bindings: {
-    ports: Record<string, { mode: PortMode; hostPort: number | null; address: string }>;
+    ports: Record<string, PortBinding>;
     http: Record<
       string,
       {

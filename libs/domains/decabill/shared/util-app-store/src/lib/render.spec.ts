@@ -54,6 +54,21 @@ describe('renderInstallation', () => {
     expect(at('public').host_ip).toBeUndefined();
   });
 
+  it('publishes a range of ports one by one with the same numbers', () => {
+    const manifest = webManifest();
+    const [api] = manifest.ports;
+    const ports = parse(
+      renderInstallation({
+        ...base,
+        manifest: { ...manifest, ports: [{ ...api!, target: 10000, protocol: 'udp', count: 3 }] },
+        context: webContext({ ports: { api: { mode: 'address', hostPort: 10000, address: '10.0.0.5' } } }),
+      }).composeYaml,
+    ).services.web.ports;
+
+    expect(ports).toHaveLength(3);
+    expect(ports[2]).toEqual({ target: 10002, published: '10002', protocol: 'udp', host_ip: '10.0.0.5' });
+  });
+
   it('removes bundled dependencies satisfied by another installation and joins its network', () => {
     const compose = parse(
       renderInstallation({
@@ -75,6 +90,31 @@ describe('renderInstallation', () => {
       'dep-postgres',
       'ext-1',
     ]);
+  });
+
+  it('marks services with a fingerprint of their config files, so that changed settings recreate them', () => {
+    const composeYaml =
+      `${WEB_COMPOSE}\nconfigs:\n  web_conf:\n    content: |\n      password=\${DB_PASSWORD}\n`.replace(
+        /^( {2}web:\n)/m,
+        '$1    configs:\n      - source: web_conf\n        target: /etc/web.conf\n',
+      );
+    const label = (over: Partial<typeof base> = {}, service = 'web') =>
+      parse(renderInstallation({ ...base, composeYaml, ...over }).composeYaml).services[service].labels?.[
+        'io.decabill.configs'
+      ];
+    const values = (password: string, url = 'https://shop.abc.spirde.com'): Array<[string, string]> => [
+      ['DB_PASSWORD', password],
+      ['PUBLIC_URL', url],
+    ];
+
+    expect(label()).toMatch(/^[0-9a-f]{32}$/);
+    expect(label({ values: values('p$ss') })).toBe(label());
+    expect(label({ values: values('p$ss', 'https://other.example') })).toBe(label());
+    expect(label({ values: values('changed') })).not.toBe(label());
+    expect(label({ composeYaml: composeYaml.replace('password=', 'secret=') })).not.toBe(label());
+    expect(label({ owner: { module: 'application-store', ref: 'inst-2' } })).not.toBe(label());
+    expect(label({}, 'db')).toBeUndefined();
+    expect(label({ composeYaml: WEB_COMPOSE })).toBeUndefined();
   });
 
   it('renders detached projects without owner labels and refuses unsafe names', () => {

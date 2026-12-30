@@ -94,7 +94,7 @@ Links are recomputed whenever members or roles change. The number of links per s
 
 ### Links, interfaces and ports
 
-Every link is its own interface `dic-<8 hex>` (the same name on both ends, derived from the link id) with the member's overlay address and a host route to the peer. WireGuard and VXLAN links use one UDP port per link and host from the port range. VXLAN links get a stable VNI, GRE links a stable key. In static mode the peer's announced subnets are routed through the link, spokes route the network range through their hub. WireGuard `AllowedIPs` contain the peer's overlay addresses and announced subnets, never the peer's underlay endpoint.
+Every link is its own interface `dic-<8 hex>` (the same name on both ends, derived from the link id) with the member's overlay address and a host route to the peer. WireGuard and VXLAN links use one UDP port per link and host from the port range. VXLAN links get a stable VNI, GRE links a stable key. In static mode the peer's announced subnets are routed through the link, spokes route the network range through their hub. WireGuard `AllowedIPs` contain the peer's overlay addresses and announced subnets, never the peer's underlay endpoint. UDP ports that applications of the Application Store publish on the server are left out.
 
 The link MTU is the network MTU or the transport default (WireGuard `1420`, GRE `1476`, gretap `1462`, VXLAN `1450`), lowered to fit the underlay (for example on provider private networks) and never below `1280`.
 

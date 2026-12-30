@@ -39,9 +39,19 @@ import {
   defaultBindings,
   enteredValues,
   missingRequiredFields,
+  portNumbers,
 } from '../app-install-form/app-install-form.utils';
 import { CONTAINER_MANAGER_TAB_ID } from '../application-store.constants';
-import { appStoreErrorMessage, appText, moduleLabels, portModeLabels } from '../application-store.labels';
+import {
+  appCategoryLabel,
+  appCategoryLabels,
+  appCategoryOptions,
+  appImageNotice,
+  appStoreErrorMessage,
+  appText,
+  moduleLabels,
+  portModeLabels,
+} from '../application-store.labels';
 import { ApplicationStoreService } from '../application-store.service';
 import type {
   AppBindingsRequest,
@@ -113,6 +123,7 @@ export class AppInstallModalComponent {
     install: $localize`:@@featureAppStore-install:Install`,
     advanced: $localize`:@@featureAppStore-advanced:Customize in Containers`,
     advancedHint: $localize`:@@featureAppStore-advancedHint:Opens the Containers add-on's editor with the compose file and .env of these choices. The project is then yours to edit; the store does not manage or update it.`,
+    imageNotice: appImageNotice(),
     application: $localize`:@@featureAppStore-application:Application`,
     choose: $localize`:@@featureAppStore-chooseApp:Choose an application`,
     version: $localize`:@@featureAppStore-version:Version`,
@@ -134,6 +145,8 @@ export class AppInstallModalComponent {
     license: $localize`:@@featureAppStore-license:Licence`,
     official: $localize`:@@featureAppStore-official:Official`,
     searchApps: $localize`:@@featureAppStore-searchApps:Search applications`,
+    category: $localize`:@@featureAppStore-category:Category`,
+    allCategories: $localize`:@@featureAppStore-allCategories:All categories`,
     noAppsFound: $localize`:@@featureAppStore-noAppsFound:No application matches the search.`,
     randomAddress: $localize`:@@featureAppStore-randomAddressSummary:a random address (assigned on install)`,
   };
@@ -147,15 +160,19 @@ export class AppInstallModalComponent {
   readonly overview = signal<AppStoreServiceOverview | null>(null);
   readonly hostOptions = signal<AppStoreHostOptions | null>(null);
   readonly appSearch = signal('');
-  /** Applications of the card picker matching the search (title, summary, categories, name). */
+  readonly appCategory = signal('');
+  private readonly categoryLabels = appCategoryLabels();
+  readonly categories = computed(() => appCategoryOptions(this.catalog(), this.categoryLabels));
+  /** Applications of the card picker matching the chosen category and the search (title, summary, categories, name). */
   readonly visibleApps = computed(() => {
     const query = this.appSearch().trim().toLowerCase();
-    const apps = this.catalog();
+    const category = this.appCategory();
+    const apps = category ? this.catalog().filter((app) => app.categories.includes(category)) : this.catalog();
 
     if (!query) return apps;
 
     return apps.filter((app) =>
-      [this.text(app.title, app.name), this.text(app.summary), app.name, ...app.categories]
+      [this.text(app.title, app.name), this.text(app.summary), app.name, this.categoryNames(app), ...app.categories]
         .join(' ')
         .toLowerCase()
         .includes(query),
@@ -230,6 +247,10 @@ export class AppInstallModalComponent {
 
       untracked(() => this.reset());
     });
+  }
+
+  categoryNames(app: AppStoreApp): string {
+    return app.categories.map((id) => appCategoryLabel(this.categoryLabels, id)).join(', ');
   }
 
   text(value: Parameters<typeof appText>[0], fallback = ''): string {
@@ -390,7 +411,7 @@ export class AppInstallModalComponent {
       const binding = this.bindings.ports?.[port.name];
       const mode = binding?.mode ?? port.default;
 
-      return `${this.text(port.label, port.name)}: ${this.modeLabels[mode]}${mode !== 'private' && binding?.hostPort ? ` (${binding.hostPort})` : ''}`;
+      return `${this.text(port.label, port.name)}: ${this.modeLabels[mode]}${mode !== 'private' && binding?.hostPort ? ` (${portNumbers(port, binding.hostPort)})` : ''}`;
     });
 
     return [
@@ -417,6 +438,7 @@ export class AppInstallModalComponent {
     this.overview.set(null);
     this.hostOptions.set(null);
     this.appSearch.set('');
+    this.appCategory.set('');
     this.values = {};
     this.bindings = {};
     this.chosenApp.set(this.app());

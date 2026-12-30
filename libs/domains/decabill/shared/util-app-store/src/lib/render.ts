@@ -1,7 +1,10 @@
+import { scryptSync } from 'node:crypto';
+
 import { stringify } from 'yaml';
 
 import {
   APP_STORE_LIMITS,
+  CONFIGS_LABEL,
   DOCKER_NETWORK_NAME_PATTERN,
   INGRESS_NETWORK_NAME,
   OWNER_LABEL,
@@ -21,6 +24,8 @@ import type { ValueContext } from './values';
  * - HTTP endpoints get Traefik labels and join the shared ingress network
  * - dependency installations and customer-chosen networks are joined as external networks
  * - owner labels mark services, volumes and networks (managed projects; detached renders have none)
+ * - services that mount config files carry a fingerprint of them (managed projects): Docker Compose does not notice
+ *   changed inline configs, the label makes it recreate exactly these containers
  *
  * Values stay in the `.env` file; the compose file references them through Docker's own `${KEY}` interpolation.
  */
@@ -102,6 +107,30 @@ function hostIp(mode: string, address: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Fingerprint of the config files a service mounts, with the values they reference. The values may be passwords and
+ * labels are readable to everyone who sees the container: a slow, salted hash keeps them from being guessed.
+ */
+function configsFingerprint(
+  service: Mapping,
+  configs: Mapping,
+  values: ReadonlyMap<string, string>,
+  salt: string,
+): string | null {
+  const mounted = (Array.isArray(service['configs']) ? service['configs'] : [])
+    .map((entry) => (typeof entry === 'string' ? entry : String(mapping(entry)['source'] ?? '')))
+    .filter((name) => configs[name] !== undefined)
+    .sort();
+
+  if (mounted.length === 0) return null;
+
+  const definitions = JSON.stringify(mounted.map((name) => [name, configs[name]]));
+  const keys = [...new Set([...definitions.matchAll(/\$\{([A-Z][A-Z0-9_]*)/g)].map((match) => match[1]))].sort();
+  const input = JSON.stringify([definitions, keys.map((key) => [key, values.get(key) ?? null])]);
+
+  return scryptSync(input, salt, 16).toString('hex');
+}
+
 export function renderInstallation(input: RenderInput): RenderResult {
   const { manifest, context } = input;
   const compose = mapping(
@@ -110,6 +139,8 @@ export function renderInstallation(input: RenderInput): RenderResult {
   const services = mapping(compose['services']);
   const volumes = mapping(compose['volumes']);
   const networks = mapping(compose['networks']);
+  const configs = mapping(compose['configs']);
+  const values = new Map(input.values);
   const project = context.install.project;
   // Dependencies satisfied by another installation: drop the bundled services and volumes.
   const removed = new Set<string>();
@@ -168,7 +199,15 @@ export function renderInstallation(input: RenderInput): RenderResult {
       joinNetwork(service, 'default', { aliases });
     }
 
-    if (input.owner) service['labels'] = { ...labelsOf(service), ...ownerLabels };
+    if (input.owner) {
+      const fingerprint = configsFingerprint(service, configs, values, input.owner.ref);
+
+      service['labels'] = {
+        ...labelsOf(service),
+        ...ownerLabels,
+        ...(fingerprint ? { [CONFIGS_LABEL]: fingerprint } : {}),
+      };
+    }
   }
 
   // Ports.
@@ -178,16 +217,16 @@ export function renderInstallation(input: RenderInput): RenderResult {
 
     if (!service || !state || state.mode === 'private' || state.hostPort === null) continue;
 
-    const published: Mapping = {
-      target: port.target,
-      published: String(state.hostPort),
-      protocol: port.protocol,
-    };
     const ip = hostIp(state.mode, state.address);
+    // Compose's long form has no container port ranges: one entry per port.
+    const entries: Mapping[] = Array.from({ length: port.count ?? 1 }, (_, index) => ({
+      target: port.target + index,
+      published: String((state.hostPort ?? 0) + index),
+      protocol: port.protocol,
+      ...(ip ? { host_ip: ip } : {}),
+    }));
 
-    if (ip) published['host_ip'] = ip;
-
-    service['ports'] = [...(Array.isArray(service['ports']) ? service['ports'] : []), published];
+    service['ports'] = [...(Array.isArray(service['ports']) ? service['ports'] : []), ...entries];
   }
 
   // HTTP endpoints through the shared ingress.

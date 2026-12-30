@@ -23,6 +23,7 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 import { NetworkManagerContributorModule } from '../network-manager/network-manager.contributor.module';
 import { registerNetworkInterfaceOwner } from '../network-manager/utils/network-manager-interface-owners.utils';
+import { registerHostPortClaims } from '../network-manager/utils/network-manager-port-claims.utils';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import {
@@ -113,11 +114,13 @@ export class InterconnectContributorModule implements OnModuleInit {
     private readonly reconciler: InterconnectReconcilerService,
     private readonly collectService: InterconnectCollectService,
     private readonly addonsRepository: AddonsRepository,
+    private readonly topology: InterconnectTopologyService,
   ) {}
 
   onModuleInit(): void {
     // dic-* interfaces are listed with their owner in the Network Manager tab (no hard import there).
     registerNetworkInterfaceOwner(INTERCONNECT_INTERFACE_PREFIX, INTERCONNECT_MODULE_KEY, INTERCONNECT_DISPLAY_NAME);
+    registerHostPortClaims(INTERCONNECT_MODULE_KEY, async (itemId) => await this.topology.portClaims(itemId));
 
     for (const module of createBuiltinAddonModules({
       lifecycle: this.lifecycle,

@@ -2,7 +2,7 @@
 
 # Application Store
 
-First-party Decabill add-on module that installs **ready-made applications** on a customer's servers: open source software such as PostgreSQL, Valkey or Uptime Kuma, and Decabill and Agenstra themselves. Each application is a Docker Compose project with a manifest that tells Decabill which settings to ask for, which secrets to generate, which ports and hostnames to publish and which other applications it can use. The templates come from **signed Git repositories**; Decabill verifies them before anything is offered.
+First-party Decabill add-on module that installs **ready-made applications** on a customer's servers: open source software such as WordPress, Nextcloud or PostgreSQL, runtimes and frameworks for own code, and Decabill and Agenstra themselves. Each application is a Docker Compose project with a manifest that tells Decabill which settings to ask for, which secrets to generate, which ports and hostnames to publish and which other applications it can use. The templates come from **signed Git repositories**; Decabill verifies them before anything is offered.
 
 Customers open the **Application Store** and **Applications** areas from the dashboard's **Modules** tab; each service shows an **Applications** tab on the [service details](./service-details.md) page. Admins find the store, all installations and the **Template repositories** in the **Extensions** area of the sidebar.
 
@@ -29,9 +29,9 @@ The Application Store is a **self-contained first-party contributor**:
 ## How it works
 
 1. **Repositories.** The `sync-application-store` job fetches every enabled repository (shallow Git clone over SSH or https), verifies the signature of `index.yaml` with the configured public keys, checks every file against its sha256 in the index, parses each manifest and runs the policy lint. Versions that fail the lint are listed but cannot be installed. A failed fetch keeps serving the last verified index; an index older than the cached one is refused (rollback protection, takedowns stick). When the key that signed the cached index is removed from the trusted keys, the cached templates are dropped (installed applications keep running). A repository that keeps failing raises `app_repository.sync_failed` once, not on every refresh.
-2. **Install.** The wizard asks for the application (cards with the applications' icons, searchable) and version, the service and a name (a free `adjective-noun` name is suggested; left out, the server generates one), the settings (the template's `.env` entries; generated secrets and advanced fields are folded away) and the access (hostnames, ports, dependencies, networks). The request is validated completely (values, ports, hostnames, dependencies, OS image) and the generated secrets are fixed; then the install is queued.
+2. **Install.** The wizard asks for the application (cards with the applications' icons, searchable and filterable by category) and version, the service and a name (a free `adjective-noun` name is suggested; left out, the server generates one), the settings (the template's `.env` entries; generated secrets and advanced fields are folded away) and the access (hostnames, ports, dependencies, networks). The request is validated completely (values, ports, hostnames, dependencies, OS image) and the generated secrets are fixed; then the install is queued.
 3. **Operation.** The `reconcile-application-store` job (and the request itself, right away) works through the queue, one operation per service at a time: host preparations, the shared ingress when HTTP is needed, host checks (port conflicts, addresses, networks), DNS records, the deployment as an owned Containers project (`/opt/compose/as-<name>`), firewall openings, and a wait for the containers. Updates run the template's update steps and restore the previous version when the deployment fails.
-4. **Status.** The `collect-application-store` job checks the containers of every installation (`running`, `degraded`, `stopped`).
+4. **Status.** The `collect-application-store` job checks the containers of every installation (`running`, `degraded`, `stopped`). One-time services of a template (`restart: "no"`, for example a setup step) count as done once they end with exit code 0. After a deployment the store waits up to five minutes for containers that are still starting; an application that needs longer shows **Needs attention** until the next status check finds it running.
 
 ### Shared ingress
 
@@ -48,7 +48,7 @@ Each HTTP endpoint uses one of:
 
 ### Ports
 
-Every port of a template is published as chosen: **private** (only the project network), **this server only** (`127.0.0.1`), **one address** of the server or **public**. The addresses come from the Network add-on (global addresses of the server's interfaces, Interconnect, private and public; container bridges excluded); a public address is only offered, and accepted, when the template also offers the port publicly. Addresses that are not on the server are refused: Docker cannot bind them. Host ports are checked against other installations and the server's listening sockets; 22, 80 and 443 are reserved. Public ports get an owned firewall allow rule of the Network add-on. Docker publishes ports itself (see [Security](#security)).
+Every port of a template is published as chosen: **private** (only the project network), **this server only** (`127.0.0.1`), **one address** of the server or **public**. The addresses come from the Network add-on (global addresses of the server's interfaces, Interconnect, private and public; container bridges excluded); a public address is only offered, and accepted, when the template also offers the port publicly. Addresses that are not on the server are refused: Docker cannot bind them. Host ports are checked against other installations and the server's listening sockets; 22, 80 and 443 are reserved. TCP and UDP are separate: an application can use the same number for both. A port range, for example for telephony, is one entry and keeps its numbers. Public ports get an owned firewall allow rule of the Network add-on for their protocol. Docker publishes ports itself (see [Security](#security)). A template can publish a range of consecutive ports as one entry (media ports of a phone system); a range keeps its numbers, and every firewall opening covers it with its protocol (TCP or UDP). A port another application or add-on of the server uses (for example a link of Interconnect) is refused before anything is installed. A port in use is only refused when both really overlap: a single address does not collide with listeners on other addresses (for example Ubuntu's resolver on `127.0.0.53`, port 53).
 
 ### Networks
 
@@ -98,7 +98,7 @@ apps/<app>/<version>/           manifest.yaml, compose.yaml, README.md, README.d
 Every version has its own folder (template version, semver) next to the application's version (`appVersion`). The manifest declares:
 
 - `env`: the `.env` entries with type (`string`, `password`, `text`, `integer`, `boolean`, `enum`, `email`, `url`, `hostname`), `default`, computed `value`, random `generate` (`alnum`, `hex`, `base64url`, `safe`), `secret`, `editable` (`always`, `advanced`, `never`), validation and `when` conditions
-- `ports`, `http`, `dependencies` (bundled services and `provides`), `outputs`
+- `ports` (`count` publishes a range of up to 200 consecutive ports as one entry), `http`, `dependencies` (bundled services and `provides`), `outputs`
 - `requires.modules` (`dns-manager`, `network-manager`, `interconnect`) and `requires.host` (`vm-max-map-count`, `gvisor`)
 - `updates.from` (versions that may update to it) and `updates.steps` (commands before or after the deployment)
 - `compatibleOsImages`, `resources`, `channel`, `deprecated`
@@ -108,6 +108,38 @@ Values may reference `${env.KEY}`, `${install.project}`, `${service.fqdn}`, `${h
 ### Policy check
 
 A version is installable only when its compose file passes the lint: images with a version tag (digest pinning recommended), no `build`, `ports`, `container_name`, `extends`, `profiles`, `links`, `volumes_from` or `cgroup_parent`, no privileged containers, host namespaces, host devices, extra capabilities, host paths or Docker socket (trusted repositories may declare exceptions with a reason), no external or fixed-name networks and volumes, no file-based `configs` / `secrets`, no `io.decabill.*` or `traefik.*` labels, every `${VAR}` declared in the manifest and used only in `environment`, `command`, `entrypoint`, `healthcheck` or config `content` (Compose resolves variables before it applies a key, so every other key must be literal), and an OSI-approved licence (source-available licences such as SSPL, BUSL, Elastic License or the Sustainable Use License are refused).
+
+## Official catalog
+
+The official repository offers around 100 applications. The store's filter and the first step of the wizard narrow them by category; categories the console does not know (other repositories) are shown with their id.
+
+| Area                        | Applications                                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Websites, shops, learning   | WordPress, Joomla, Drupal, Ghost, MediaWiki, PrestaShop, Moodle, static website                                                                         |
+| Files and knowledge         | Nextcloud, Paperless-ngx, BookStack, Wiki.js, HedgeDoc, Etherpad                                                                                        |
+| Business and support        | Odoo Community, ERPNext, Dolibarr, EspoCRM, Kimai, InvoiceShelf, Zammad, Chatwoot, OpenProject, Redmine, Vikunja, Decabill                              |
+| IT and security             | NetBox, Snipe-IT, GLPI, Passbolt, Vaultwarden, OpenBao, Keycloak                                                                                        |
+| Monitoring                  | Uptime Kuma, Zabbix, Prometheus, Grafana, Healthchecks                                                                                                  |
+| Marketing and statistics    | Matomo, Umami, Metabase, listmonk, Mautic                                                                                                               |
+| Communication               | Matrix (Synapse and Element), ntfy                                                                                                                      |
+| Media and personal          | Immich, Jellyfin, FreshRSS, Actual Budget, SearXNG                                                                                                      |
+| Development and automation  | Forgejo, Gitea, Jenkins, Node-RED, code-server, Adminer, phpMyAdmin, Ollama, Agenstra                                                                   |
+| Telephony, VPN and networks | MikoPBX, WireGuard Easy, Headscale, FRRouting, LibreNMS, Technitium DNS Server, AdGuard Home, Pi-hole                                                   |
+| Data and messaging          | PostgreSQL, MariaDB, MySQL, CouchDB, ClickHouse, InfluxDB, Valkey, OpenSearch, Typesense, Qdrant, Garage, Kafka, RabbitMQ, NATS, Mosquitto              |
+| Languages and frameworks    | Node.js, Next.js, Nuxt, NestJS, Angular, Vite, Python, Django, FastAPI, Flask, PHP, Laravel, Symfony, Java and Kotlin, Spring Boot, Ktor, Ruby on Rails |
+
+Only software under an OSI-approved licence is listed. The README of each template says what the first start does, which data is kept and where, and which licence applies.
+
+### Languages and frameworks
+
+These templates run a customer's own code:
+
+- **Source:** the https address of a Git repository (with an access token for a private one), or a runnable starter project when none is given.
+- **Redeployment** fetches the newest state of the branch, installs the dependencies, builds and starts the project. The access token is only available to the one-time `source` service, never to the application.
+- **What is kept:** code, dependencies, builds and uploads are in the `app` volume, the Git data in `repository`. Files changed on the server stay; when they conflict with the repository, the local state wins and the log of the `source` container says so.
+- **Databases:** Django, Laravel, Symfony, Spring Boot and Ruby on Rails bring PostgreSQL or use an installed one.
+
+The language version belongs to the template version; a new major version of a language comes as a new template version.
 
 ## Settings
 
@@ -143,6 +175,7 @@ Customer values, generated secrets, outputs and the rendered files are stored AE
 
 - **Trust:** only repositories with configured Ed25519 keys are fetched; the index signature is verified before parsing and every file against its sha256; older indexes are refused. Keys inside a repository are never trusted by themselves. A compromised signing key of a trusted repository, or a malicious template of it, could still deploy containers with the rules that repository may waive (the shared ingress and the Agenstra worker mount the Docker socket).
 - **Templates:** the policy lint refuses privileged containers, host namespaces, devices, extra capabilities, host paths, the Docker socket, unpinned images, file-based configs, reserved labels, undeclared variables, variables in keys the check must read literally and source-available licences; only trusted repositories may waive a few rules, each with a reason. Values are written single-quoted into `.env`; structure is only added to the parsed compose tree. Template `pattern` checks run with a time limit on the server, so a pattern with catastrophic backtracking only fails the value.
+- **Images:** Applications run from container images of their distributors. The distributor of each image is responsible for its content and security; the policy check looks at the template, not at the software inside the images. The store and the install wizard show this notice.
 - **Ports:** ports are private by default; 22, 80 and 443 are reserved for SSH and the ingress. Docker publishes **public** ports itself (iptables), independent of the host firewall rules of the Network add-on: prefer "this server only" or one private address for databases and keep provider firewalls as an outer layer.
 - **Fetching:** shallow clones without submodules, hooks, symlinks or local transports, pinned SSH host keys, size limits, https or SSH only (http and private addresses only with `BILLING_APP_STORE_ALLOW_INSECURE_SOURCES` in development). Repository hostnames are checked for public addresses before `git` runs; `git` resolves them again.
 - **Secrets:** encrypted at rest, masked in the console until revealed (write scope), never in webhooks, logs or the audit trail.

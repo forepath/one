@@ -31645,6 +31645,9 @@
       <trans-unit id="featureAppStore-installStarted" datatype="html">
         <source>The installation started. The Applications tab shows its progress.</source>
       </trans-unit>
+      <trans-unit id="featureAppStore-imageNotice" datatype="html">
+        <source>Applications run from container images. The distributor of each image is responsible for its content and security.</source>
+      </trans-unit>
       <trans-unit id="featureAppStore-license" datatype="html">
         <source>Licence</source>
       </trans-unit>
@@ -31752,6 +31755,102 @@
       </trans-unit>
       <trans-unit id="featureAppStore-colCategories" datatype="html">
         <source>Categories</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryAi" datatype="html">
+        <source>AI</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryAnalytics" datatype="html">
+        <source>Analytics</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryAutomation" datatype="html">
+        <source>Automation</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryBilling" datatype="html">
+        <source>Billing</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryBusiness" datatype="html">
+        <source>Business</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryCache" datatype="html">
+        <source>Cache</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryCms" datatype="html">
+        <source>Content management</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryCrm" datatype="html">
+        <source>Customer relations</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryDatabase" datatype="html">
+        <source>Databases</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryDeveloperTools" datatype="html">
+        <source>Developer tools</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryECommerce" datatype="html">
+        <source>Online shops</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryEducation" datatype="html">
+        <source>Learning</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryFramework" datatype="html">
+        <source>Frameworks</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryIdentity" datatype="html">
+        <source>Identity</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryIot" datatype="html">
+        <source>IoT</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryItManagement" datatype="html">
+        <source>IT management</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryKnowledge" datatype="html">
+        <source>Knowledge</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryMarketing" datatype="html">
+        <source>Marketing</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryMedia" datatype="html">
+        <source>Media</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryMessaging" datatype="html">
+        <source>Messaging</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryMonitoring" datatype="html">
+        <source>Monitoring</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryNetworking" datatype="html">
+        <source>Networking</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryProductivity" datatype="html">
+        <source>Productivity</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryProjectManagement" datatype="html">
+        <source>Project management</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryRuntime" datatype="html">
+        <source>Programming languages</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categorySearch" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categorySecurity" datatype="html">
+        <source>Security</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryStorage" datatype="html">
+        <source>Storage</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryTelephony" datatype="html">
+        <source>Telephony</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-categoryWebsite" datatype="html">
+        <source>Websites</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-category" datatype="html">
+        <source>Category</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-allCategories" datatype="html">
+        <source>All categories</source>
       </trans-unit>
       <trans-unit id="featureAppStore-colLatest" datatype="html">
         <source>Latest version</source>

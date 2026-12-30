@@ -1,4 +1,4 @@
-import type { PortMode } from '@forepath/decabill/shared/util-app-store';
+import type { PortBinding } from '@forepath/decabill/shared/util-app-store';
 import { createAes256GcmTransformer, createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import {
   Column,
@@ -16,7 +16,7 @@ import type { AppInstallationStatus } from '../constants/application-store.const
 
 /** How an installation publishes its ports, HTTP endpoints and dependencies (no secrets). */
 export interface AppInstallationBindings {
-  ports: Record<string, { mode: PortMode; hostPort: number | null; address: string }>;
+  ports: Record<string, PortBinding>;
   http: Record<
     string,
     {

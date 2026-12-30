@@ -4,7 +4,15 @@ import { isIP } from 'node:net';
 import { Injectable } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import type { InterconnectTransport } from '../constants/interconnect.constants';
+import {
+  type HostPortClaim,
+  hostPortClaimsOfOthers,
+} from '../../network-manager/utils/network-manager-port-claims.utils';
+import {
+  INTERCONNECT_DISPLAY_NAME,
+  INTERCONNECT_MODULE_KEY,
+  type InterconnectTransport,
+} from '../constants/interconnect.constants';
 import { interconnectPortRange } from '../constants/interconnect.settings';
 import type { InterconnectLinkEntity } from '../entities/interconnect-link.entity';
 import type { InterconnectMemberEntity } from '../entities/interconnect-member.entity';
@@ -124,6 +132,20 @@ export class InterconnectTopologyService {
     );
 
     return await this.linksRepository.save(link);
+  }
+
+  /** UDP ports of the links that end on a server (for other add-ons that publish ports there). */
+  async portClaims(itemId: string): Promise<HostPortClaim[]> {
+    const memberIds = new Set((await this.membersRepository.findByItemId(itemId)).map((member) => member.id));
+    const links = await this.linksRepository.findByMemberIds([...memberIds]);
+    const ports = links.flatMap((link) => [
+      memberIds.has(link.memberAId) ? link.portA : null,
+      memberIds.has(link.memberBId) ? link.portB : null,
+    ]);
+
+    return [...new Set(ports)]
+      .filter((port): port is number => port !== null)
+      .map((port) => ({ protocol: 'udp', from: port, to: port, label: INTERCONNECT_DISPLAY_NAME }));
   }
 
   /** Re-chooses underlay / endpoints of unpinned links ending in the members (host state changed). */
@@ -393,6 +415,17 @@ export class InterconnectTopologyService {
         if (hostMemberIds.has(link.memberAId) && link.portA !== null) ports.push(link.portA);
 
         if (hostMemberIds.has(link.memberBId) && link.portB !== null) ports.push(link.portB);
+      }
+
+      // Ports of other add-ons on the server (e.g. a VPN application that publishes 51820).
+      const range = interconnectPortRange();
+
+      for (const claim of await hostPortClaimsOfOthers(INTERCONNECT_MODULE_KEY, member.itemId)) {
+        if (claim.protocol === 'tcp') continue;
+
+        for (let port = Math.max(claim.from, range.start); port <= Math.min(claim.to, range.end); port++) {
+          ports.push(port);
+        }
       }
     }
 

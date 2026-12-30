@@ -29,6 +29,7 @@ import type { RegisteredContributorNestModule } from '../../utils/contributor-ne
 import { ContainerManagerContributorModule } from '../container-manager/container-manager.contributor.module';
 import { DnsManagerContributorModule } from '../dns-manager/dns-manager.contributor.module';
 import { NetworkManagerContributorModule } from '../network-manager/network-manager.contributor.module';
+import { registerHostPortClaims } from '../network-manager/utils/network-manager-port-claims.utils';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import { APP_STORE_MODULE_KEY } from './constants/application-store.constants';
@@ -124,9 +125,12 @@ export class ApplicationStoreContributorModule implements OnModuleInit {
     private readonly lifecycle: AppStoreLifecycleService,
     private readonly sync: AppStoreSyncService,
     private readonly runner: AppStoreOperationsService,
+    private readonly moduleApi: AppStoreModuleApi,
   ) {}
 
   onModuleInit(): void {
+    registerHostPortClaims(APP_STORE_MODULE_KEY, async (itemId) => await this.moduleApi.portClaims(itemId));
+
     for (const module of createBuiltinAddonModules({
       lifecycle: this.lifecycle,
       sync: this.sync,

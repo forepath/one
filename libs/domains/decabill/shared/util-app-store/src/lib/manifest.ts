@@ -155,9 +155,23 @@ export const portSchema = z
     default: z.enum(PORT_MODES).default('private'),
     /** Default host port (the customer may choose another one). */
     hostPort: z.number().int().min(1).max(65535).optional(),
+    /**
+     * Consecutive ports from `target` on (media streams of telephony). A range keeps its numbers on the server,
+     * because the application announces them to the other side; Docker starts a process per port, hence the limit.
+     */
+    // No default: manifests stored before ranges existed have no `count` either.
+    count: z.number().int().min(1).max(APP_STORE_LIMITS.portsPerRange).optional(),
   })
   .strict()
   .superRefine((port, ctx) => {
+    if ((port.count ?? 1) > 1 && port.hostPort !== undefined && port.hostPort !== port.target) {
+      ctx.addIssue({ code: 'custom', message: `port ${port.name}: a range keeps its numbers (hostPort = target)` });
+    }
+
+    if (port.target + (port.count ?? 1) - 1 > 65535) {
+      ctx.addIssue({ code: 'custom', message: `port ${port.name}: the range ends above 65535` });
+    }
+
     if (!port.modes.includes(port.default)) {
       ctx.addIssue({ code: 'custom', message: `port ${port.name}: default mode must be one of its modes` });
     }

@@ -1,6 +1,11 @@
 import { parseManifest } from '@forepath/decabill/shared/util-app-store';
 import { BadRequestException } from '@nestjs/common';
 
+import {
+  clearHostPortClaims,
+  registerHostPortClaims,
+} from '../../network-manager/utils/network-manager-port-claims.utils';
+
 import { AppStorePlannerService, secureRandomString } from './app-store-planner.service';
 
 const MANIFEST = parseManifest(`apiVersion: apps.decabill.io/v1
@@ -95,7 +100,7 @@ describe('AppStorePlannerService', () => {
 
   it('defaults to private ports, the service hostname and bundled dependencies', async () => {
     expect(await build({})).toEqual({
-      ports: { api: { mode: 'private', hostPort: null, address: '' } },
+      ports: { api: { mode: 'private', hostPort: null, address: '', protocol: 'tcp', count: 1 } },
       http: { web: { enabled: true, kind: 'service', fqdn: 'abc.spirde.com' } },
       dependencies: { cache: { mode: 'bundled' } },
       networks: [],
@@ -140,6 +145,56 @@ describe('AppStorePlannerService', () => {
       'ports.api',
     ]);
     expect(await issuesOf({ ports: { api: { mode: 'everywhere' } } })).toEqual(['ports.api']);
+  });
+
+  it('keeps the numbers of a port range and separates TCP and UDP', async () => {
+    const manifest = parseManifest(`apiVersion: apps.decabill.io/v1
+kind: ApplicationTemplate
+name: phone
+version: 1.0.0
+appVersion: "1"
+ports:
+  - { name: sip, service: web, target: 5060 }
+  - { name: sip-udp, service: web, target: 5060, protocol: udp }
+  - { name: media, service: web, target: 10000, protocol: udp, count: 100 }
+`);
+    const request = {
+      ports: { sip: { mode: 'public' }, 'sip-udp': { mode: 'public' }, media: { mode: 'public', hostPort: 20000 } },
+    };
+    const plan = () => planner.buildBindings(manifest, request as never, service as never, actor);
+    const used = (port: object) => [{ id: 'other', name: 'other', bindings: { ports: { p: port } } }];
+
+    expect((await plan()).ports).toEqual({
+      sip: { mode: 'public', hostPort: 5060, address: '', protocol: 'tcp', count: 1 },
+      'sip-udp': { mode: 'public', hostPort: 5060, address: '', protocol: 'udp', count: 1 },
+      media: { mode: 'public', hostPort: 10000, address: '', protocol: 'udp', count: 100 },
+    });
+
+    installations.findByItem.mockResolvedValue(
+      used({ mode: 'public', hostPort: 10099, address: '', protocol: 'tcp' }) as never,
+    );
+    await expect(plan()).resolves.toBeDefined();
+    installations.findByItem.mockResolvedValue(
+      used({ mode: 'public', hostPort: 10099, address: '', protocol: 'udp' }) as never,
+    );
+    await expect(plan()).rejects.toBeInstanceOf(BadRequestException);
+    // Installations from before this change have no protocol: both are taken.
+    installations.findByItem.mockResolvedValue(used({ mode: 'public', hostPort: 5060, address: '' }) as never);
+    await expect(plan()).rejects.toBeInstanceOf(BadRequestException);
+
+    // Ports of other add-ons on the server (e.g. a link of Interconnect).
+    installations.findByItem.mockResolvedValue([]);
+    registerHostPortClaims('interconnect', async () => [
+      { protocol: 'udp', from: 10099, to: 10099, label: 'Interconnect' },
+    ]);
+
+    try {
+      await expect(plan()).rejects.toMatchObject({
+        response: { issues: [{ key: 'ports.media', message: 'host port 10000-10099 is used by Interconnect' }] },
+      });
+    } finally {
+      clearHostPortClaims();
+    }
   });
 
   it('binds ports only to addresses of the server; public ones only when the port is offered publicly', async () => {
@@ -192,7 +247,7 @@ ports:
     };
     const bindings = await planner.buildBindings(MANIFEST, {}, service as never, actor, current);
 
-    expect(bindings.ports['api']).toEqual({ mode: 'address', hostPort: 19000, address: '10.5.5.5' });
+    expect(bindings.ports['api']).toMatchObject({ mode: 'address', hostPort: 19000, address: '10.5.5.5' });
     expect(bindings.networks).toEqual(['gone-net']);
     expect(hostOptions.load).not.toHaveBeenCalled();
   });

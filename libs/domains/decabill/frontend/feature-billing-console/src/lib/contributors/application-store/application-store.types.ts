@@ -72,6 +72,8 @@ export interface AppTemplatePort {
   modes: PortMode[];
   default: PortMode;
   hostPort: number | null;
+  /** Consecutive ports from `target` on; a range keeps its numbers on the server. */
+  count: number;
 }
 
 export interface AppTemplate {
