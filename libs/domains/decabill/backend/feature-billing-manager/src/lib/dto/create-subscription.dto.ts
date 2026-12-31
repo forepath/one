@@ -35,6 +35,11 @@ export class CreateSubscriptionDto {
   @IsBoolean({ message: 'autoBackorder must be a boolean' })
   autoBackorder?: boolean;
 
+  /** Required for domain plans: registrations and transfers cannot be undone. */
+  @IsOptional()
+  @IsBoolean({ message: 'confirmDomainOrder must be a boolean' })
+  confirmDomainOrder?: boolean;
+
   @IsOptional()
   @IsString({ message: 'Promotion code must be a string' })
   promotionCode?: string;

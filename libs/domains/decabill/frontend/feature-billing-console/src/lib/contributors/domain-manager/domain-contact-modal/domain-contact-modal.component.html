@@ -1,0 +1,247 @@
+<fpc-modal [(open)]="open" size="lg" [title]="title()" [guardClose]="saving()" data-testid="domain-contact-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="domain-contact-error" />
+  }
+  <fpc-item-card class="d-block mb-3" title="Contact" i18n-title="@@featureDomains-contactCard">
+    <div class="mb-3">
+      <fpc-form-check-group legendId="domainContactType" i18n-label="@@featureDomains-contactType" label="Type">
+        <fpc-form-check
+          type="radio"
+          name="domainContactType"
+          checkId="domainContactTypePerson"
+          value="person"
+          [checked]="form().type === 'person'"
+          (valueSelect)="set({ type: 'person' })"
+          i18n-label="@@featureDomains-contactPerson"
+          label="Person"
+        />
+        <fpc-form-check
+          type="radio"
+          name="domainContactType"
+          checkId="domainContactTypeOrganization"
+          value="organization"
+          [checked]="form().type === 'organization'"
+          (valueSelect)="set({ type: 'organization' })"
+          i18n-label="@@featureDomains-contactOrganization"
+          label="Organization"
+        />
+      </fpc-form-check-group>
+    </div>
+    <div class="row g-3">
+      @if (form().type === 'organization') {
+        <div class="col-12">
+          <fpc-form-field
+            forId="domainContactOrganization"
+            i18n-label="@@featureDomains-organization"
+            label="Organization"
+            required
+          >
+            <fpc-form-control
+              controlId="domainContactOrganization"
+              name="domainContactOrganization"
+              [ngModel]="form().organization"
+              (ngModelChange)="set({ organization: $event })"
+              [maxLength]="150"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="domainContactFirstName"
+          i18n-label="@@featureDomains-firstName"
+          label="First name"
+          required
+        >
+          <fpc-form-control
+            controlId="domainContactFirstName"
+            name="domainContactFirstName"
+            [ngModel]="form().firstName"
+            (ngModelChange)="set({ firstName: $event })"
+            [maxLength]="80"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="domainContactLastName" i18n-label="@@featureDomains-lastName" label="Last name" required>
+          <fpc-form-control
+            controlId="domainContactLastName"
+            name="domainContactLastName"
+            [ngModel]="form().lastName"
+            (ngModelChange)="set({ lastName: $event })"
+            [maxLength]="80"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="domainContactEmail" i18n-label="@@featureDomains-email" label="Email" required>
+          <fpc-form-control
+            controlId="domainContactEmail"
+            name="domainContactEmail"
+            inputType="email"
+            [ngModel]="form().email"
+            (ngModelChange)="set({ email: $event })"
+            [maxLength]="254"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="domainContactPhone"
+          i18n-label="@@featureDomains-phone"
+          label="Phone"
+          required
+          [hint]="phoneHint"
+          [error]="phoneInvalid() ? phoneError : null"
+        >
+          <fpc-form-control
+            inputType="tel"
+            controlId="domainContactPhone"
+            name="domainContactPhone"
+            [invalid]="phoneInvalid()"
+            [ngModel]="form().phone"
+            (ngModelChange)="set({ phone: $event })"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card class="d-block mb-3" title="Address" i18n-title="@@featureDomains-addressCard">
+    <div class="row g-3">
+      <div class="col-12">
+        <fpc-form-field
+          forId="domainContactStreet"
+          i18n-label="@@featureDomains-street"
+          label="Street and number"
+          required
+        >
+          <fpc-form-control
+            controlId="domainContactStreet"
+            name="domainContactStreet"
+            [ngModel]="form().street"
+            (ngModelChange)="set({ street: $event })"
+            [maxLength]="150"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="domainContactPostalCode"
+          i18n-label="@@featureDomains-postalCode"
+          label="Postal code"
+          required
+        >
+          <fpc-form-control
+            controlId="domainContactPostalCode"
+            name="domainContactPostalCode"
+            [ngModel]="form().postalCode"
+            (ngModelChange)="set({ postalCode: $event })"
+            [maxLength]="20"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-8">
+        <fpc-form-field forId="domainContactCity" i18n-label="@@featureDomains-city" label="City" required>
+          <fpc-form-control
+            controlId="domainContactCity"
+            name="domainContactCity"
+            [ngModel]="form().city"
+            (ngModelChange)="set({ city: $event })"
+            [maxLength]="100"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="domainContactState" i18n-label="@@featureDomains-state" label="State or province">
+          <fpc-form-control
+            controlId="domainContactState"
+            name="domainContactState"
+            [ngModel]="form().state"
+            (ngModelChange)="set({ state: $event })"
+            [maxLength]="100"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="domainContactCountry" i18n-label="@@featureDomains-country" label="Country" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="domainContactCountry"
+            name="domainContactCountry"
+            [ngModel]="form().countryCode"
+            (ngModelChange)="set({ countryCode: $event })"
+          >
+            @for (country of countries; track country.code) {
+              <option [value]="country.code">{{ country.name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  @if (fields().length > 0) {
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Required by the domain ending"
+      i18n-title="@@featureDomains-extraCard"
+      data-testid="domain-contact-extra"
+    >
+      @for (field of fields(); track field.key) {
+        <fpc-form-field [forId]="'domainContactExtra' + field.key" [label]="field.label" [required]="field.required">
+          @if (field.options?.length) {
+            <fpc-form-control
+              controlType="select"
+              [controlId]="'domainContactExtra' + field.key"
+              [name]="'domainContactExtra' + field.key"
+              [ngModel]="form().extra?.[field.key] ?? ''"
+              (ngModelChange)="setExtra(field.key, $event)"
+            >
+              <option value="" i18n="@@featureDomains-choose">Please choose</option>
+              @for (option of field.options; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          } @else {
+            <fpc-form-control
+              [controlId]="'domainContactExtra' + field.key"
+              [name]="'domainContactExtra' + field.key"
+              [ngModel]="form().extra?.[field.key] ?? ''"
+              (ngModelChange)="setExtra(field.key, $event)"
+              [maxLength]="255"
+            />
+          }
+        </fpc-form-field>
+      }
+    </fpc-item-card>
+  }
+  <fpc-form-field
+    forId="domainContactLabel"
+    i18n-label="@@featureDomains-contactLabel"
+    label="Name in lists (optional)"
+  >
+    <fpc-form-control
+      controlId="domainContactLabel"
+      name="domainContactLabel"
+      [ngModel]="form().label ?? ''"
+      (ngModelChange)="set({ label: $event })"
+      [maxLength]="100"
+    />
+  </fpc-form-field>
+  @if (contact() && contact()!.domainCount > 0) {
+    <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureDomains-contactUpdateNote">
+      Domains use this contact. After saving, you can send the new details to the registrar. Registries may ask the
+      owner to confirm a new name or email address.
+    </p>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!valid() || saving()"
+      [loading]="saving()"
+      (clicked)="submit()"
+      data-testid="domain-contact-submit"
+    >
+      <span i18n="@@featureDomains-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

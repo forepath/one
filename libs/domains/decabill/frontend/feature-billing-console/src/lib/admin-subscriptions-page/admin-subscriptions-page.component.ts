@@ -983,6 +983,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
       { value: sub.billingIntervalValue, type: sub.billingIntervalType },
       (sub.meters?.length ?? 0) > 0,
       (amount) => formatBillingMoney(amount, sub.currency),
+      sub,
     );
   }
 

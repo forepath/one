@@ -113,8 +113,10 @@ describe('AntivirusTabComponent', () => {
     expect(query(fixture, 'antivirus-row-schedule')).not.toBeNull();
     // ClamAV cannot be removed while the add-on is active (only when the add-on leaves the service).
     expect(query(fixture, 'antivirus-uninstall')).toBeNull();
-    // Counters: the light metadata chip at the row end (no single-colour fill).
-    expect(query(fixture, 'antivirus-row-quarantine-count')?.className).toContain('fpc-badge--info');
+    // Counters sit at the row end.
+    expect(
+      query(fixture, 'antivirus-row-quarantine')?.querySelector('[data-testid="fpc-list-item-count"]'),
+    ).not.toBeNull();
     // Content actions: muted, icon-only (the label is title / aria only).
     const update = query(fixture, 'antivirus-update-signatures');
 

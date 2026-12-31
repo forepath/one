@@ -13,6 +13,9 @@ import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-quer
 /** Corrections that charged the used part of a period themselves (written by earlier versions only). */
 const PERIOD_CHARGE_ADJUSTMENT_KINDS = ['config_change_arrear', 'price_recalc_arrear', 'plan_price_migrate_arrear'];
 
+/** `adjustment_kind` of setup fees: charged once on their own line, never discounted. */
+export const SETUP_FEE_ADJUSTMENT_KIND = 'setup_fee';
+
 @Injectable()
 export class OpenPositionsRepository {
   constructor(
@@ -158,7 +161,21 @@ export class OpenPositionsRepository {
     return (await qb.getCount()) > 0;
   }
 
-  /** Net sum of the corrections of a subscription that wait for their invoice (negative: credits). */
+  /** Setup fees of a subscription and its add-ons, invoiced or not. */
+  async findSetupFees(subscriptionId: string): Promise<OpenPositionEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('pos')
+      .innerJoin('users', 'user', 'user.id = pos.user_id')
+      .where('pos.subscription_id = :subscriptionId', { subscriptionId })
+      .andWhere('pos.adjustment_kind = :kind', { kind: SETUP_FEE_ADJUSTMENT_KIND })
+      .orderBy('pos.createdAt', 'ASC');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getMany();
+  }
+
+  /** Net sum of the corrections of a subscription that wait for their invoice (negative: credits; no setup fees). */
   async sumUnbilledCorrections(subscriptionId: string): Promise<number> {
     const qb = this.repository
       .createQueryBuilder('pos')
@@ -166,7 +183,8 @@ export class OpenPositionsRepository {
       .select('COALESCE(SUM(pos.adjustment_net), 0)', 'net')
       .where('pos.subscription_id = :subscriptionId', { subscriptionId })
       .andWhere('pos.invoice_ref_id IS NULL')
-      .andWhere('pos.adjustment_net IS NOT NULL');
+      .andWhere('pos.adjustment_net IS NOT NULL')
+      .andWhere('pos.adjustment_kind IS DISTINCT FROM :setupFee', { setupFee: SETUP_FEE_ADJUSTMENT_KIND });
 
     applyUserTenantFilter(qb, 'user');
 

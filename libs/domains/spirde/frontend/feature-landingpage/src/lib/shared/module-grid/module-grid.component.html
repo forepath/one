@@ -38,6 +38,12 @@
                   ><span class="visually-hidden">: {{ item.title }}</span></a
                 >
               }
+              @if (item.serviceType; as serviceType) {
+                <a class="small fw-semibold text-decoration-none" [href]="catalogUrl(serviceType)"
+                  ><span i18n="@@featureSpirde-module-start">Get started</span
+                  ><span class="visually-hidden">: {{ item.title }}</span></a
+                >
+              }
               @if (!item.addon && item.included) {
                 <span class="d-flex gap-2 small"
                   ><i class="bi bi-check-lg" aria-hidden="true"></i

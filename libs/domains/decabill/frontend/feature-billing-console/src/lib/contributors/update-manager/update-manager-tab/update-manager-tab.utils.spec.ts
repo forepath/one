@@ -28,7 +28,7 @@ describe('update-manager-tab.utils', () => {
 
     expect(buildRowGroups(groups, '').map((group) => group.rows.length)).toEqual([0, 2]);
     expect(buildRowGroups(groups, ' APT ')).toEqual([
-      expect.objectContaining({ type: 'runs', total: 2, rows: [expect.objectContaining({ title: 'a' })] }),
+      expect.objectContaining({ type: 'runs', rows: [expect.objectContaining({ title: 'a' })] }),
     ]);
   });
 

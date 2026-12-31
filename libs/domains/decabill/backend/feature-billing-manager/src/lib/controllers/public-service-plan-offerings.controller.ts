@@ -1,6 +1,6 @@
 import { Public } from '@forepath/identity/backend';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Controller, Get, NotFoundException, ParseIntPipe, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, NotFoundException, Optional, ParseIntPipe, Query } from '@nestjs/common';
 
 import {
   CustomerCloudAccountMode,
@@ -16,6 +16,7 @@ import { CustomerCatalogPricingService } from '../services/customer-catalog-pric
 import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
+import { NO_START_RATES, StartRatesService } from '../services/start-rates.service';
 import { TaxCalculationService } from '../services/tax-calculation.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { documentTermsLayerFromFields } from '../utils/document-terms.utils';
@@ -24,6 +25,7 @@ import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
 import { normalizeAllowedProviders } from '../utils/provider-selection.utils';
 import { ignoreProviderPriceUnavailable } from '../utils/server-type-billing.utils';
+import { serviceKindOf } from '../utils/service-kind.utils';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
@@ -40,6 +42,7 @@ export class PublicServicePlanOfferingsController {
     private readonly planPrices: PlanInfrastructurePriceService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
+    @Optional() private readonly startRates?: StartRatesService,
   ) {}
 
   /**
@@ -51,9 +54,7 @@ export class PublicServicePlanOfferingsController {
     @Query('currency') currency?: string,
   ): Promise<PublicServicePlanOfferingDto> {
     const code = this.resolveCurrency(currency);
-    const rows = (await this.servicePlansRepository.findAllActiveWithServiceType(serviceTypeId)).filter((row) =>
-      isPlanOrderable(row, row.serviceType),
-    );
+    const rows = await this.offeredPlans(serviceTypeId);
 
     if (rows.length === 0) {
       throw new NotFoundException('No active service plan offerings');
@@ -93,13 +94,20 @@ export class PublicServicePlanOfferingsController {
     const rawOffset = offset ?? 0;
     const skip = Math.max(Number.isFinite(rawOffset) ? rawOffset : 0, 0);
     // Plans whose providers have no credentials are left out before paging.
-    const rows = (await this.servicePlansRepository.findAllActiveWithServiceType(serviceTypeId))
-      .filter((row) => isPlanOrderable(row, row.serviceType))
+    const rows = (await this.offeredPlans(serviceTypeId))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(skip, skip + take);
     const computeOptions = await this.resolveIssuerComputeOptions();
 
     return Promise.all(rows.map((row) => this.mapToOffering(row, computeOptions, code)));
+  }
+
+  /** Orderable plans. Domains are priced by their ending, so they only appear when their service type is asked for. */
+  private async offeredPlans(serviceTypeId?: string): Promise<ServicePlanEntity[]> {
+    return (await this.servicePlansRepository.findAllActiveWithServiceType(serviceTypeId)).filter(
+      (row) =>
+        isPlanOrderable(row, row.serviceType) && (!!serviceTypeId || serviceKindOf(row.serviceType) !== 'domain'),
+    );
   }
 
   /**
@@ -181,6 +189,13 @@ export class PublicServicePlanOfferingsController {
       }
     }
 
+    const start = (await this.startRates?.plan(row, { currency, allowMissing: true })) ?? NO_START_RATES;
+    const grossOf = (net: number) =>
+      this.taxCalculationService.computeLines(
+        [{ description: row.name, quantity: 1, unitPriceNet: net, taxCategory }],
+        computeOptions,
+      ).totalGross;
+
     return {
       id: row.id,
       name: row.name,
@@ -196,12 +211,17 @@ export class PublicServicePlanOfferingsController {
       totalGross: netPrice === null ? null : pricingWithTax.totalGross,
       taxRate: pricingWithTax.taxRate,
       ...(netPrice === null ? { priceUnavailable: true } : {}),
+      ...(start.setupNet !== null ? { setupNet: start.setupNet, setupGross: grossOf(start.setupNet) } : {}),
+      ...(start.firstPeriodNet !== null
+        ? { firstPrice: start.firstPeriodNet, firstPriceGross: grossOf(start.firstPeriodNet) }
+        : {}),
       ...(totalPriceFrom != null ? { totalPriceFrom } : {}),
       ...(totalGrossFrom != null ? { totalGrossFrom } : {}),
       orderingHighlights: row.orderingHighlights ?? [],
       allowCustomerLocationSelection: row.allowCustomerLocationSelection === true,
       allowCustomerServerTypeSelection,
       allowCustomerOsImageSelection: row.allowCustomerOsImageSelection === true,
+      serviceKind: serviceKindOf(row.serviceType),
       allowCustomerProviderSelection,
       allowedProviders,
       withdrawalPolicy: this.withdrawalPolicyService.buildPolicyInfo(

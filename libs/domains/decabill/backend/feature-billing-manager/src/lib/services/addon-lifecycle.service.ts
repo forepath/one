@@ -29,6 +29,7 @@ import { AddonModuleRegistryService, type AddonLifecycleContext } from './addon-
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { NodeExecutionService } from './node-execution.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
+import { addonStartRateColumns, NO_START_RATES, type StartRates, StartRatesService } from './start-rates.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
 /** Same wait for sshd as the SSH executor's default (fresh servers, reboots). */
@@ -80,6 +81,7 @@ export class AddonLifecycleService {
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly startRates?: StartRatesService,
   ) {}
 
   /** Required modules first (provisioning order); entries without a module keep their position. */
@@ -111,6 +113,8 @@ export class AddonLifecycleService {
     addonRate?: number | null;
     /** Price set of the subscription: customer cloud subscriptions freeze the addons' customer cloud prices. */
     priceVariant?: string | null;
+    /** Start rates of an accepted offer by add-on id; without it today's apply. */
+    fixedStartRates?: Record<string, StartRates>;
   }): Promise<SubscriptionAddonEntity[]> {
     const { subscriptionId, plan, addonConfigs } = params;
     const addons = params.addons.map((addon) => addonPricingViewFor(addon, params.priceVariant));
@@ -121,8 +125,16 @@ export class AddonLifecycleService {
     }
 
     const periodPrices = new Map<string, number>();
+    const startRates = new Map<string, StartRates>();
 
     for (const addon of addons) {
+      startRates.set(
+        addon.id,
+        (params.fixedStartRates
+          ? params.fixedStartRates[addon.id]
+          : await this.startRates?.addon(addon, plan, { currency, rate: params.addonRate })) ?? NO_START_RATES,
+      );
+
       if (currency === DEFAULT_CURRENCY) {
         periodPrices.set(addon.id, convertAddonPriceToPlanPeriod(addon, plan));
         continue;
@@ -157,6 +169,7 @@ export class AddonLifecycleService {
           status: 'pending',
           configSnapshot: resolved,
           unitPriceSnapshot: String(periodPrice),
+          ...addonStartRateColumns(startRates.get(addon.id)),
           ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
           priceIntervalType: plan.billingIntervalType,
           priceIntervalValue: plan.billingIntervalValue,

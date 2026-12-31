@@ -3,6 +3,7 @@ import type { MigrationInterface } from 'typeorm';
 
 import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-collect.types';
+import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
 import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { AddonConfigFieldDefinition } from '../utils/addon-config.utils';
@@ -11,6 +12,7 @@ import type { BillingNotificationSink } from '../utils/billing-notification-sink
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
 import type { ServiceTabDefinition } from '../utils/service-detail-tabs.utils';
+import { registerAddonModuleKinds, type ServiceKind } from '../utils/service-kind.utils';
 
 export interface AddonLifecycleContext {
   subscriptionId: string;
@@ -73,9 +75,72 @@ export interface AddonRequiredModule {
 /** @deprecated Prefer ServiceTabDefinition — kept as an alias for addon module typing. */
 export type AddonServiceTabDefinition = ServiceTabDefinition;
 
+/** One order of a service whose provider has no server hooks. */
+export interface AddonOrderContext {
+  /** Absent in public price previews. */
+  userId?: string;
+  plan: ServicePlanEntity;
+  provider: string;
+  /** Credentials of the provider: the chosen customer account (strict) or the service type's. */
+  providerDefaults: Record<string, string>;
+  customerCloudAccountId: string | null;
+  config: Record<string, unknown>;
+}
+
+/** Cost of one billing period at the provider in EUR, without margins. The core turns it into prices. */
+export interface AddonInfrastructurePrice {
+  regular: number;
+  /** First period; null: unknown, the plan's own first price applies. */
+  first: number | null;
+}
+
+/** Something customers can order under a plan, with its cost at the provider per way to order it. */
+export interface AddonCatalogOffer {
+  name: string;
+  prices: Readonly<Record<string, AddonInfrastructurePrice>>;
+}
+
+/**
+ * Part of a module that prepares orders of its service kind: checks what the customer chose, knows what it costs at the
+ * provider and reserves it. Prices, invoices and the state of the subscription stay with the core.
+ */
+export interface AddonOrdering {
+  /** Provider for a configuration when the customer did not choose one; null: the plan's first. */
+  chooseProvider(plan: ServicePlanEntity, providers: string[], config: Record<string, unknown>): Promise<string | null>;
+  /** Cost of a configuration for previews; null while nothing was chosen or without a price. */
+  price(ctx: AddonOrderContext): Promise<AddonInfrastructurePrice | null>;
+  /** Everything a plan offers at the given providers, for public price lists. Costs only: the core sets the prices. */
+  listOffers?(plan: ServicePlanEntity, providers: string[]): Promise<AddonCatalogOffer[]>;
+  /** Refuses orders that cannot be fulfilled (4xx) and returns the configuration to store. */
+  prepare(ctx: AddonOrderContext): Promise<{ config: Record<string, unknown>; price: AddonInfrastructurePrice | null }>;
+  /**
+   * Keys of `config` that are secrets for one use (transfer codes): never stored with the service and never part of an
+   * offer.
+   */
+  readonly secretConfigKeys: readonly string[];
+  /**
+   * Called once the subscription exists, before anything is charged. A refusal takes the order back. Returns the name
+   * the service is shown with.
+   */
+  reserve(ctx: {
+    userId: string;
+    subscriptionId: string;
+    itemId: string;
+    provider: string;
+    customerCloudAccountId: string | null;
+    config: Record<string, unknown>;
+  }): Promise<{ displayName: string }>;
+  /** The next period was paid at the provider already: a cancellation takes effect one period later. */
+  isNextPeriodCommitted?(subscriptionId: string): Promise<boolean>;
+}
+
 export interface BillingAddonModule {
   readonly key: string;
   readonly displayName: string;
+  /** Services the module can be used on; default: servers only. */
+  readonly serviceKinds?: readonly ServiceKind[];
+  /** Set by the module that delivers a service kind other than servers. */
+  readonly ordering?: AddonOrdering;
   /**
    * Declared config fields (like provider envDefaultFields / script env vars).
    * Persisted onto the catalog addon `configSchema` at create/update; admins set defaults only.
@@ -196,6 +261,7 @@ export class AddonModuleRegistryService {
   private readonly modules = new Map<string, BillingAddonModule>();
 
   register(module: BillingAddonModule): void {
+    registerAddonModuleKinds(module.key, module.serviceKinds);
     this.modules.set(module.key, module);
   }
 

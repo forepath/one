@@ -465,6 +465,21 @@ With `BILLING_PUBLIC_API_URL` empty, every script stays inline as before. See [S
 
 See [Node agent](../features/node-agent.md).
 
+### Domain registrars
+
+All are tenant settings under **Administration → Settings** and apply without a restart. Credentials can also be stored on a service type or in a customer account, see [Domains](../features/domains.md#registrars).
+
+| Variable                                                            | Description                                                                                                          |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `OPENSRS_USERNAME`, `OPENSRS_API_KEY`                               | OpenSRS reseller account and private key. The address of the installation must be allowed at OpenSRS                 |
+| `DYNADOT_API_KEY`, `DYNADOT_API_SECRET`                             | Dynadot API key and secret                                                                                           |
+| `RESELLERINTERFACE_USERNAME`, `RESELLERINTERFACE_PASSWORD`          | ResellerInterface API user                                                                                           |
+| `CLOUDFLARE_REGISTRAR_API_TOKEN`, `CLOUDFLARE_REGISTRAR_ACCOUNT_ID` | Cloudflare token and account for the registrar (separate from the DNS token)                                         |
+| `OPENSRS_SANDBOX`, `DYNADOT_SANDBOX`, `RESELLERINTERFACE_SANDBOX`   | `true`: test system of the registrar (default `false`)                                                               |
+| `BILLING_DOMAIN_RENEWAL_LEAD_DAYS`                                  | Days before the expiry a domain is renewed (default `14`, 2 to 60)                                                   |
+| `BILLING_DOMAIN_MIN_BALANCE`                                        | Staff to-do below this registrar balance (default `0`: never)                                                        |
+| `BILLING_OUTBOUND_ADDRESSES`                                        | Addresses the requests come from, comma-separated; shown to customers whose registrar only accepts allowed addresses |
+
 ### Scheduler Intervals (BullMQ Coordinators)
 
 These variables control repeatable **coordinator** intervals in milliseconds:

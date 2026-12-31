@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, Optional } from '@nestjs/common';
 
 import { SubscriptionStatus, type SubscriptionEntity } from '../../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -8,6 +8,7 @@ import { SubscriptionsRepository } from '../../repositories/subscriptions.reposi
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingScheduleService, scheduleColumns } from '../../services/billing-schedule.service';
 import { SubscriptionPeriodChargeService } from '../../services/subscription-period-charge.service';
+import { SubscriptionSetupFeeService } from '../../services/subscription-setup-fee.service';
 import { SubscriptionService } from '../../services/subscription.service';
 
 import { SubscriptionShopService } from './subscription-shop.service';
@@ -29,6 +30,7 @@ export class SubscriptionConfirmationService {
     private readonly notifications: BillingNotificationPublisher,
     private readonly auditLog: BillingAuditLogService,
     private readonly subscriptionItems: SubscriptionItemsRepository,
+    @Optional() private readonly setupFees?: SubscriptionSetupFeeService,
   ) {}
 
   async confirm(subscriptionId: string, adminUserId?: string): Promise<SubscriptionEntity> {
@@ -84,6 +86,7 @@ export class SubscriptionConfirmationService {
       );
     }
 
+    await this.setupFees?.record(confirmed);
     await this.auditLog.log({
       process: 'subscription.confirmed',
       level: 'info',

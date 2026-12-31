@@ -36,6 +36,9 @@ export class FpcAccordionItemComponent {
   /** `condensed` matches dense list rows (e.g. workspace search file headers). */
   readonly variant = input<FpcAccordionItemVariant>('default');
 
+  /** Counter at the end of the header (after the chevron); `null` hides it. */
+  readonly count = input<number | null>(null);
+
   readonly toggled = output<boolean>();
 
   protected readonly bodyId = `fpc-accordion-body-${nextAccordionItemId++}`;

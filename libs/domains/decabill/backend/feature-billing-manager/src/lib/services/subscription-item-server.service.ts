@@ -42,6 +42,7 @@ import {
   sortResolvedServiceTabs,
   type ResolvedServiceDetailTab,
 } from '../utils/service-detail-tabs.utils';
+import { isDomainProvider } from '../utils/service-kind.utils';
 import {
   mapServerInfoSnapshotToResponse,
   mapServerInfoToResponse,
@@ -191,7 +192,7 @@ export class SubscriptionItemServerService {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
-    this.assertProvisioned(item.providerReference, item.provisioningStatus);
+    this.assertProvisioned(item);
 
     const privateKey = item.sshPrivateKey?.trim();
 
@@ -513,7 +514,7 @@ export class SubscriptionItemServerService {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
-    this.assertProvisioned(item.providerReference, item.provisioningStatus);
+    this.assertProvisioned(item);
 
     const info = await this.fetchLiveServerInfo(item);
 
@@ -529,7 +530,7 @@ export class SubscriptionItemServerService {
   ): Promise<ServerInfo | undefined> {
     const provider = resolveItemProvider(item);
 
-    if (!provider || !item.providerReference) {
+    if (!provider || !item.providerReference || isDomainProvider(provider)) {
       return undefined;
     }
 
@@ -610,7 +611,7 @@ export class SubscriptionItemServerService {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
-    this.assertProvisioned(item.providerReference, item.provisioningStatus);
+    this.assertProvisioned(item);
 
     if (!resolveItemProvider(item)) {
       throw new BadRequestException('Service type has no provider');
@@ -620,7 +621,13 @@ export class SubscriptionItemServerService {
     return { item, ownerUserId: subscription.userId };
   }
 
-  private assertProvisioned(providerReference: string | undefined, status: ProvisioningStatus): void {
+  private assertProvisioned(item: SubscriptionItemEntity): void {
+    const { providerReference, provisioningStatus: status } = item;
+
+    if (isDomainProvider(resolveItemProvider(item))) {
+      throw new BadRequestException('This service has no server');
+    }
+
     if (!providerReference) {
       throw new BadRequestException('Service is not provisioned yet');
     }
@@ -640,7 +647,7 @@ export class SubscriptionItemServerService {
     item: { serviceTypeId: string | null; configSnapshot?: Record<string, unknown> },
     ctx: { subscriptionId: string; itemId: string },
   ): Promise<void> {
-    if (item.serviceTypeId == null) {
+    if (item.serviceTypeId == null || isDomainProvider(resolveItemProvider(item))) {
       return;
     }
 

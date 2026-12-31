@@ -17,6 +17,7 @@ describe('ProviderRegistryService', () => {
       {
         id: 'hetzner',
         displayName: 'Hetzner Cloud',
+        serviceKind: 'server',
         configSchema: { required: ['location'] },
         supportsAddons: false,
         supportsServerTypeUpgrade: false,
@@ -56,6 +57,7 @@ describe('ProviderRegistryService', () => {
       {
         id: 'hetzner',
         displayName: 'Hetzner Cloud v2',
+        serviceKind: 'server',
         supportsAddons: false,
         supportsServerTypeUpgrade: false,
         supportsServerTypeDowngrade: false,

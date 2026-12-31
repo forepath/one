@@ -78,6 +78,8 @@ The result lists every component with its status (`placed`, `awaiting_confirmati
 
 Plan lines keep their `requestedConfig`, including the chosen operating system (`osImage`, see [Customer operating system selection](./customer-os-image-selection.md)). The image is resolved and validated when the subscription is placed at checkout, with the same rules as `POST /subscriptions`: an image that is not (or no longer) selectable for the plan and the line's addons makes that component fail, and it stays in the cart with the error.
 
+Plans that buy a [domain](./domains.md) need `confirmDomainOrder: true` in the checkout, because a registration cannot be returned (400 `DOMAIN_ORDER_CONFIRMATION_REQUIRED` otherwise). The checkout page asks for it with an extra checkbox. Transfer codes in the cart are stored encrypted and never returned.
+
 ### Customer references
 
 `PUT /cart` accepts `customerReferences` (purchase order number, order date, contract, project, buyer reference). The checkout carries them to the article order and every subscription it creates and clears them once the cart is empty. Customers with `orderReferenceRequired` in their profile cannot check out without an order reference (400; a standing order reference satisfies it). See [Customer references](./customer-references.md).

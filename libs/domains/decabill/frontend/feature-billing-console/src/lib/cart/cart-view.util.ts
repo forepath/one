@@ -10,6 +10,7 @@ import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { getBillingIntervalLabel, getPromotionAdvantageText } from '../billing-status-labels';
+import { isDomainPlan } from '../domain-plan.util';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
 import type {
   PricingTotalsLeadingRow,
@@ -24,8 +25,11 @@ export interface CartBadge {
   tone: FpcBadgeTone;
 }
 
+/** Name of a line; a domain is known by its name, not by its plan. */
 export function cartLineTitle(item: CartItem): string {
-  return item.article?.name ?? item.plan?.planName ?? '';
+  const domain = isDomainPlan(item.plan) ? configString(item.plan?.requestedConfig ?? {}, 'domain') : null;
+
+  return domain ?? item.article?.name ?? item.plan?.planName ?? '';
 }
 
 /** Article lines: "2 pieces"; plan lines: the billing interval ("Monthly", "One time"). */
@@ -35,7 +39,9 @@ export function cartLineSubtitle(item: CartItem): string {
   }
 
   if (item.plan) {
-    return getBillingIntervalLabel(item.plan.billingIntervalValue, item.plan.billingIntervalType);
+    const interval = getBillingIntervalLabel(item.plan.billingIntervalValue, item.plan.billingIntervalType);
+
+    return isDomainPlan(item.plan) ? `${item.plan.planName}, ${interval}` : interval;
   }
 
   return '';
@@ -122,6 +128,32 @@ export function cartFirstPeriodLabel(item: CartItem): string | null {
   }
 
   return $localize`:@@featureCart-firstPeriodNet:Until ${formatBillingDate(first.endsAt, '-')}:date: (${first.days}:days: of ${first.fullDays}:fullDays: days, net)`;
+}
+
+/** What a line costs with the order (net, before its discount): the first charge plus setup fees. */
+export function cartLineNowNet(item: CartItem): number | null {
+  return item.dueNowNet == null ? null : Math.round((item.dueNowNet + (item.setupNet ?? 0)) * 100) / 100;
+}
+
+/** Price rows of a plan line that differ from its regular price: setup fee and first rate (net). */
+export function cartStartPriceRows(item: CartItem): Array<{ key: string; label: string; amount: number }> {
+  const rows: Array<{ key: string; label: string; amount: number }> = [];
+  const setupNet = item.setupNet ?? 0;
+  const firstRate = item.plan?.firstRate;
+
+  if (setupNet > 0) {
+    rows.push({ key: 'setup', label: $localize`:@@featureCart-setupNet:Setup fee, once (net)`, amount: setupNet });
+  }
+
+  if (firstRate) {
+    rows.push({
+      key: 'first',
+      label: $localize`:@@featureCart-firstRateNet:Price until ${formatBillingDate(firstRate.endsAt, '-')}:date: (net)`,
+      amount: firstRate.totalNet,
+    });
+  }
+
+  return rows;
 }
 
 export function cartTotalsSummary(totals: CartTotals): PricingTotalsSummary {

@@ -18,6 +18,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import type { PublicServicePlanOffering } from '@forepath/decabill/frontend/data-access-portal';
 import {
+  DEFAULT_PUBLIC_OFFERING_CURRENCY,
   formatPublicOfferingAmount,
   formatPublicOfferingPrice,
   ServicePlansFacade,
@@ -244,5 +245,25 @@ export class PortalCloudComponent implements OnInit, AfterViewInit {
       behavior: 'smooth',
     });
     window.setTimeout(() => this.syncPlansScrollState(), 400);
+  }
+
+  /** Setup fee and first price, always next to the later price above. */
+  startPriceNote(plan: PublicServicePlanOffering): string | null {
+    if (plan.priceUnavailable) {
+      return null;
+    }
+
+    const currency = plan.currency || DEFAULT_PUBLIC_OFFERING_CURRENCY;
+    const money = (amount: number) => formatPublicOfferingAmount(amount, currency, this.locale);
+    const notes = [
+      plan.firstPriceGross === undefined
+        ? null
+        : $localize`:@@featureDecabillCloud-first-price:First period ${money(plan.firstPriceGross)}:PRICE:`,
+      plan.setupGross
+        ? $localize`:@@featureDecabillCloud-setup-fee:plus ${money(plan.setupGross)}:PRICE: setup fee, once`
+        : null,
+    ].filter(Boolean);
+
+    return notes.join(', ') || null;
   }
 }

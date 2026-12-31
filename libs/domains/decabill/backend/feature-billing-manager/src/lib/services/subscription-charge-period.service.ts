@@ -7,6 +7,7 @@ import { OpenPositionsRepository } from '../repositories/open-positions.reposito
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { type ChargedPeriod, chargedPeriods, chargedUnits } from '../utils/billing-proration.util';
 import { subscriptionStartedAt } from '../utils/first-billing-period.util';
+import { type FirstRate, firstRateAdjustment, firstRateUnits, type RatedPrice } from '../utils/first-rate.util';
 import { earliestBillFrom } from '../utils/open-position-grouping.util';
 import { getEarliestProvisionedAt } from '../utils/provisioned-billing.util';
 
@@ -39,6 +40,13 @@ export interface PriceChangeSettlement {
   periods: ChargedPeriod[];
 }
 
+/** First rates a price change has to respect (see `priceChange`). */
+export interface PriceChangeRates {
+  fixed?: FirstRate | null;
+  added?: readonly RatedPrice[];
+  removed?: readonly RatedPrice[];
+}
+
 @Injectable()
 export class SubscriptionChargePeriodService {
   constructor(
@@ -64,6 +72,8 @@ export class SubscriptionChargePeriodService {
     fullPeriodPrice: number,
     span: ChargeSpan,
     now: Date = new Date(),
+    /** Parts of `fullPeriodPrice` with another price during their first interval. */
+    ratedPrices: readonly RatedPrice[] = [],
   ): Promise<SubscriptionChargePeriod | null> {
     if (plan.billingIntervalType === BillingIntervalType.ONCE) {
       return await this.resolveOneTimeCharge(subscription, fullPeriodPrice, now);
@@ -107,8 +117,12 @@ export class SubscriptionChargePeriodService {
     }
 
     const units = periods.reduce((sum, period) => sum + period.units, 0);
+    const baseAmount = ratedPrices.reduce(
+      (sum, { regularNet, rate }) => sum + firstRateAdjustment(plan, subscription, rate, regularNet, from, until),
+      fullPeriodPrice * units,
+    );
 
-    return { baseAmount: fullPeriodPrice * units, units, periods, periodStart: from, periodEnd: until };
+    return { baseAmount, units, periods, periodStart: from, periodEnd: until };
   }
 
   /**
@@ -118,13 +132,25 @@ export class SubscriptionChargePeriodService {
    *   so the time used until now is corrected by the difference to the old price. This includes earlier periods that
    *   still wait for their invoice, and works for any number of changes in one period.
    * - Period already invoiced: only the rest of the period changes its price.
+   *
+   * `rates.fixed`: only the regular price changed. The time of the first rate keeps its price and is not corrected.
+   * `rates.added` / `rates.removed`: first rates of add-ons that start or end with the change.
    */
   async priceChange(
     subscription: SubscriptionEntity,
     plan: ServicePlanEntity,
     periodDeltaNet: number,
     at: Date,
+    rates: PriceChangeRates = {},
   ): Promise<PriceChangeSettlement> {
+    const units = (start: Date, end: Date) =>
+      chargedUnits(plan, subscription, start, end) -
+      firstRateUnits(plan, subscription, rates.fixed ?? null, start, end);
+    const adjustment = (prices: readonly RatedPrice[] | undefined, start: Date, end: Date) =>
+      (prices ?? []).reduce(
+        (sum, { regularNet, rate }) => sum + firstRateAdjustment(plan, subscription, rate, regularNet, start, end),
+        0,
+      );
     const unbilled = await this.openPositionsRepository.findUnbilledPeriodCharges(subscription.id);
     const periodInvoiced = plan.billInAdvance === true && unbilled.length === 0;
 
@@ -138,7 +164,8 @@ export class SubscriptionChargePeriodService {
 
       return {
         periodInvoiced,
-        adjustmentNet: periodDeltaNet * chargedUnits(plan, subscription, at, until),
+        adjustmentNet:
+          periodDeltaNet * units(at, until) + adjustment(rates.added, at, until) - adjustment(rates.removed, at, until),
         from: at,
         until,
         periods: chargedPeriods(plan, subscription, at, until),
@@ -150,7 +177,7 @@ export class SubscriptionChargePeriodService {
     return {
       periodInvoiced,
       // `|| 0`: a change at the very start of a period corrects nothing (not "-0").
-      adjustmentNet: -periodDeltaNet * chargedUnits(plan, subscription, from, at) || 0,
+      adjustmentNet: -periodDeltaNet * units(from, at) + adjustment(rates.removed, from, at) || 0,
       from,
       until: at,
       periods: chargedPeriods(plan, subscription, from, at),

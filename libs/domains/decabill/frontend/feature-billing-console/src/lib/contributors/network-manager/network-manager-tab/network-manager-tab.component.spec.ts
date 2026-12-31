@@ -111,8 +111,12 @@ describe('NetworkManagerTabComponent', () => {
 
     expect(el.querySelectorAll('[data-testid^="network-manager-group-"]')).toHaveLength(5);
     expect(el.querySelectorAll('[data-testid="network-manager-row-interface"]')).toHaveLength(3);
-    // Counters are chips at the end of the row.
-    expect(testId(el, 'network-manager-count-firewall')?.textContent?.trim()).toBe('3');
+    // Counters sit at the end of the row.
+    expect(
+      testId(el, 'network-manager-row-firewall')
+        ?.querySelector('[data-testid="fpc-list-item-count"]')
+        ?.textContent?.trim(),
+    ).toBe('3');
   });
 
   it('renders every view', () => {

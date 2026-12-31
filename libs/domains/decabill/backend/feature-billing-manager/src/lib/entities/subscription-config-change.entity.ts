@@ -34,6 +34,11 @@ export interface SubscriptionConfigChangeRequestedPayload {
   addonCurrencyRate?: { currency: string; rate: number; rateDate: string | null };
 }
 
+export interface ConfigChangeAddonFirstRates {
+  added: Array<{ regularNet: number; firstNet: number; from: string }>;
+  removed: Array<{ regularNet: number; firstNet: number; from: string }>;
+}
+
 /** Frozen billing preview shown to (and accepted by) the customer at submit time. */
 export interface SubscriptionConfigChangeDisclaimerSnapshot {
   currentPeriodNet: number;
@@ -43,6 +48,12 @@ export interface SubscriptionConfigChangeDisclaimerSnapshot {
   currency: string;
   effectiveAt: string;
   notes: string[];
+  /** First rates of add-ons that start or end with the change (their price per period and their start). */
+  addonFirstRates?: ConfigChangeAddonFirstRates;
+  /** Setup fees of added add-ons (net), charged on the next invoice. */
+  setupNet?: number;
+  /** First rate of the plan after a server type change. */
+  firstPeriodNet?: number;
 }
 
 @Entity('billing_subscription_config_changes')

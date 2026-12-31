@@ -79,6 +79,7 @@ import {
 import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 import { dbBulkSummary, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data-list';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
+import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
 
@@ -91,6 +92,7 @@ type CustomerOffersTab = 'pending' | 'history';
     CommonModule,
     FormsModule,
     OfferCloudAccountChoicesComponent,
+    OfferLineStartPricesComponent,
     DocumentTermsSummaryComponent,
     DocumentNoteSummaryComponent,
     CustomerReferencesOrderFormComponent,

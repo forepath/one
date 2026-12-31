@@ -650,6 +650,8 @@
                           [clickable]="referenceInDocument(reference)"
                           [disabled]="!referenceInDocument(reference)"
                           (selected)="onSelectReference(reference)"
+                          [count]="reference.count && reference.count > 1 ? reference.count : null"
+                          [countLabel]="timesLabel"
                         >
                           <span fpcListItemTitle class="d-flex align-items-center gap-2 min-w-0">
                             <i
@@ -665,9 +667,6 @@
                             }}</span>
                             @if (reference.tool && reference.type !== 'tool') {
                               <fpc-badge tone="neutral" size="sm">{{ toolLabel(reference.tool) }}</fpc-badge>
-                            }
-                            @if (reference.count && reference.count > 1) {
-                              <fpc-badge tone="neutral" size="sm" [title]="timesLabel">{{ reference.count }}</fpc-badge>
                             }
                           </span>
                         </fpc-list-item>

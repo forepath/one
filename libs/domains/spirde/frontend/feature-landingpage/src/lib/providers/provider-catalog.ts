@@ -1,7 +1,7 @@
 import { cityLabel } from '../locations/city-label';
 import { countSites, MAP_PROVIDERS, mapSites, type MapProvider } from '../locations/datacenter-map';
 
-export type ProviderCategoryId = 'servers' | 'dns' | 'backups';
+export type ProviderCategoryId = 'servers' | 'domains' | 'dns' | 'backups';
 
 export interface ProviderEntry {
   id: string;
@@ -27,8 +27,9 @@ export interface ProviderCategory {
 const GROW_ONLY: ReadonlySet<string> = new Set(['vultr', 'dataforest']);
 
 /**
- * What the platform works with out of the box, by category. Servers come from the locations map; DNS follows the
- * built-in providers of the `DnsProviderFactory` and backup storage the `BACKUP_TARGET_TYPES` of the billing backend.
+ * What the platform works with out of the box, by category. Servers come from the locations map; registrars are the
+ * provider modules of the kind `domain`, DNS follows the built-in providers of the `DnsProviderFactory` and backup
+ * storage the `BACKUP_TARGET_TYPES` of the billing backend.
  */
 export function providerCategories(locale: string): readonly ProviderCategory[] {
   return [
@@ -52,6 +53,43 @@ export function providerCategories(locale: string): readonly ProviderCategory[] 
       })),
     },
     {
+      id: 'domains',
+      icon: 'globe2',
+      label: $localize`:@@featureSpirde-providers-domains:Domains`,
+      text: $localize`:@@featureSpirde-providers-domains-text:Where your domains are registered. Register new ones, bring existing ones, or connect your own account with the registrar.`,
+      link: {
+        label: $localize`:@@featureSpirde-providers-domains-link:More about domains`,
+        routerLink: '/domains',
+        fragment: 'endings',
+      },
+      entries: [
+        {
+          id: 'opensrs',
+          name: 'OpenSRS',
+          color: '#00a1de',
+          text: $localize`:@@featureSpirde-providers-opensrs:A registrar of the Tucows group with a very wide choice of endings.`,
+        },
+        {
+          id: 'dynadot',
+          name: 'Dynadot',
+          color: '#2b6cb0',
+          text: $localize`:@@featureSpirde-providers-dynadot:A registrar from the United States for the common international endings.`,
+        },
+        {
+          id: 'resellerinterface',
+          name: 'ResellerInterface',
+          color: '#e2001a',
+          text: $localize`:@@featureSpirde-providers-resellerinterface:A registrar from Germany, also for .de domains.`,
+        },
+        {
+          id: 'cloudflare-registrar',
+          name: 'Cloudflare Registrar',
+          color: '#f38020',
+          text: $localize`:@@featureSpirde-providers-cloudflare-registrar:Domains together with their DNS at Cloudflare.`,
+        },
+      ],
+    },
+    {
       id: 'dns',
       icon: 'signpost-split',
       label: $localize`:@@featureSpirde-providers-dns:DNS`,
@@ -67,6 +105,11 @@ export function providerCategories(locale: string): readonly ProviderCategory[] 
           name: 'Cloudflare',
           color: '#f38020',
           text: $localize`:@@featureSpirde-providers-cloudflare:Add new domains or connect the ones you already have there.`,
+        },
+        {
+          id: 'registrars',
+          name: $localize`:@@featureSpirde-providers-registrar-dns:The name servers of your registrar`,
+          text: $localize`:@@featureSpirde-providers-registrar-dns-text:For domains registered at OpenSRS, Dynadot or ResellerInterface.`,
         },
       ],
     },

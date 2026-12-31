@@ -40,6 +40,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Server Provisioning** Cloud-init deployment of bundled product stacks for eligible plans
 - **[Customer OS image selection](./customer-os-image-selection.md)** Operating system image per order: plan defaults, customer choice from allowed images, OS compatibility of scripts, addons and stacks
 - **[DNS](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS add-on for customer records
+- **[Domains](./domains.md)** Domains through OpenSRS, Dynadot, ResellerInterface and Cloudflare Registrar: register, transfer, connect, renew, with one subscription per domain
 - **[Containers](./container-manager.md)** Docker resources, compose projects, logs and actions of a service
 - **[Antivirus](./antivirus.md)** ClamAV on the server: signature database, on-demand and scheduled scans, quarantine
 - **[Updates](./update-manager.md)** Package managers of the server: pending updates, upgrades, holds, automatic updates and reboots
@@ -443,6 +444,17 @@ Operating system image per provisioned server, resolved at order time.
 - Plan default image, optional customer choice from allowed images (`allowCustomerOsImageSelection`, `allowedOsImages`)
 - `compatibleOsImages` on scripts, addons and integrated stacks (ids, globs, version comparisons); incompatible orders are rejected
 - Image fixed after the order; config-change addons respect it; `service_plan.allowed_os_images_changed` webhook
+
+### [Domains](./domains.md)
+
+Domains sold through service plans and delivered by a registrar.
+
+**Key Capabilities**:
+
+- Registrars OpenSRS, Dynadot, ResellerInterface and Cloudflare Registrar, in the operator's or the customer's own account
+- Setup fee, first price and renewal price; the renewal price is always shown next to a different first price
+- Contacts, transfer lock, WHOIS privacy, DNSSEC, nameservers and transfer code, depending on registrar and ending
+- DNS zone with every domain, renewal before the expiry; PAT scopes `domains:*` and `domain_contacts:*`; `domain.*` webhooks
 
 ### [DNS](./dns-manager.md)
 

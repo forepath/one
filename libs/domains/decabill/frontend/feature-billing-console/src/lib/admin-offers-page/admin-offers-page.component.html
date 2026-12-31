@@ -947,7 +947,10 @@
             <tbody>
               @for (line of detail.lineItems; track line.id) {
                 <tr>
-                  <td class="text-break">{{ line.description }}</td>
+                  <td class="text-break">
+                    {{ line.description }}
+                    <framework-offer-line-start-prices [line]="line" [currency]="detail.currency" />
+                  </td>
                   <td class="text-end text-nowrap">
                     {{ line.quantity | number: '1.0-2' }}
                     @if (line.unitLabel) {

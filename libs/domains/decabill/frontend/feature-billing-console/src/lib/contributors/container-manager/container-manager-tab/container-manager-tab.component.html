@@ -676,12 +676,7 @@
           />
         } @else {
           @for (group of groups(); track group.type) {
-            <fpc-list-header
-              [title]="group.title"
-              [count]="group.rows.length"
-              [total]="searchQuery().trim() ? group.total : null"
-              [attr.data-testid]="'container-manager-group-' + group.type"
-            />
+            <fpc-list-header [title]="group.title" [attr.data-testid]="'container-manager-group-' + group.type" />
             <ng-container *ngTemplateOutlet="rowList; context: { $implicit: group.rows }"></ng-container>
           }
         }
@@ -693,26 +688,30 @@
 <!-- One resource list (left column and related lists in the details) -->
 <ng-template #rowList let-rows>
   @if (rows.length === 0) {
-    <p class="small text-body-secondary mb-0 px-3 py-2" i18n="@@featureContainerManager-noneLinked">None</p>
+    <p class="small text-body-secondary mb-0 px-3 py-2 border-bottom" i18n="@@featureContainerManager-noneLinked">
+      None
+    </p>
   } @else {
     <fpc-list [flush]="true">
       @for (row of rows; track row.ref.type + ':' + row.ref.id) {
         <fpc-list-item
+          nowrap
           [clickable]="true"
           [active]="isActive(row.ref)"
           (selected)="open(row.ref)"
+          [count]="row.count ?? null"
           [attr.data-testid]="'container-manager-row-' + row.ref.type"
         >
-          <span fpcListItemTitle class="container-manager-tab__row-title">{{ row.title }}</span>
+          <span fpcListItemTitle fpcTruncateTitle class="container-manager-tab__row-title">{{ row.title }}</span>
           @if (row.meta) {
-            <span fpcListItemMeta class="container-manager-tab__row-meta">{{ row.meta }}</span>
+            <span fpcListItemMeta fpcTruncateTitle class="container-manager-tab__row-meta">{{ row.meta }}</span>
           }
           <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
             @if (row.aside) {
               <span>{{ row.aside }}</span>
             }
             @if (row.state; as state) {
-              <fpc-badge size="sm" [tone]="state.tone">{{ state.label }}</fpc-badge>
+              <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
             }
           </span>
         </fpc-list-item>

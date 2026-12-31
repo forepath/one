@@ -42,7 +42,8 @@ import {
   FpcPanelGridComponent,
   FpcSpinnerComponent,
   FpcTableCellDirective,
-  type FpcBadgeTone,
+  FpcTruncateTitleDirective,
+  type FpcTableState,
   type FpcKeyValueItem,
   type FpcTableColumn,
   fpcFormatDateTime,
@@ -116,6 +117,7 @@ interface PendingConfirmation {
     FpcPanelGridComponent,
     FpcSpinnerComponent,
     FpcTableCellDirective,
+    FpcTruncateTitleDirective,
   ],
   templateUrl: './update-manager-tab.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -723,8 +725,11 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
     return action;
   }
 
-  runStatus(run: UpdateManagerRun): { label: string; tone: FpcBadgeTone } {
-    return { label: this.statusLabels[run.status], tone: runTone(run.status) };
+  runStatus(run: UpdateManagerRun): FpcTableState {
+    const icon =
+      run.status === 'running' ? 'arrow-repeat' : run.status === 'completed' ? 'check-circle-fill' : 'x-circle-fill';
+
+    return { label: this.statusLabels[run.status], tone: runTone(run.status), icon };
   }
 
   historyChanges(entry: UpdateManagerHistoryEntry): string {
@@ -762,7 +767,7 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
 
   private managerRow(manager: UpdateManagerManager): UpdateManagerRow {
     const label = this.managerLabels[manager.manager];
-    // Pending updates are a counter (bordered chip); "not checked" and "up to date" are states (tone badge).
+    // Pending updates are a counter (at the row end); "not checked" and "up to date" are states (icon badge).
     const state = manager.listingFailed
       ? $localize`:@@featureUpdateManager-listingFailed:Not checked`
       : manager.pendingCount === 0
@@ -777,7 +782,13 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
       ref: { type: 'manager', id: manager.manager },
       title: label,
       meta,
-      state: state ? { label: state, tone: managerTone(manager) } : null,
+      state: state
+        ? {
+            label: state,
+            tone: managerTone(manager),
+            icon: manager.listingFailed ? 'question-circle' : 'check-circle-fill',
+          }
+        : null,
       counter: state
         ? null
         : { label: String(manager.pendingCount), tone: manager.securityCount > 0 ? 'warning' : null },
@@ -792,7 +803,7 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
       ref: { type: 'unsupported', id: manager },
       title: label,
       meta: $localize`:@@featureUpdateManager-rowMetaUnsupported:Detected, not managed`,
-      state: { label: $localize`:@@featureUpdateManager-readOnly:Read only`, tone: 'neutral' },
+      state: { label: $localize`:@@featureUpdateManager-readOnly:Read only`, tone: 'neutral', icon: 'lock' },
       haystack: `${manager} ${label}`.toLowerCase(),
     };
   }

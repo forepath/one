@@ -111,7 +111,7 @@ Das hauseigene Modul **Container** (`moduleKey`: `container-manager`) ist ein [i
 
 ## Integrierte Add-ons
 
-Hauseigene Add-on-Module (Container, DNS, Antivirus, Updates, Netzwerk, Interconnect, Application Store, Backups) sind **integrierte Add-ons**. Ein Modul deklariert das über `integratedCatalogAddon` (`key`, `name`, `description`); beim Start (in dem Prozess, der die Migrationen ausführt, danach) stellt Decabill sicher, dass jeder Mandant genau ein Katalog-Add-on dafür hat:
+Hauseigene Add-on-Module (Container, DNS, Domain, Antivirus, Updates, Netzwerk, Interconnect, Application Store, Backups) sind **integrierte Add-ons**. Ein Modul deklariert das über `integratedCatalogAddon` (`key`, `name`, `description`); beim Start (in dem Prozess, der die Migrationen ausführt, danach) stellt Decabill sicher, dass jeder Mandant genau ein Katalog-Add-on dafür hat:
 
 - fehlt es, wird es angelegt (`implementationType: module`, der Modulschlüssel, Preis `0` monatlich, Standardwerte aus dem Modul) und `addon.created` gesendet;
 - ist eines vorhanden, wird das vorhandene Katalog-Add-on des Moduls samt Konfiguration übernommen (zuerst das mit dem deklarierten Schlüssel, sonst das älteste) und bei Bedarf wieder aktiviert (`addon.updated`). Weitere Katalog-Add-ons desselben Moduls bleiben normale Add-ons;
@@ -174,6 +174,10 @@ Integriertes hauseigenes Contributor-Modul (`ContainerManagerContributorModule` 
 
 Hauseigenes Contributor-Modul (`DnsManagerContributorModule` + UI-Modul zur Compile-Zeit), registriert wie das Add-on Container; Modulschlüssel `dns-manager`; ein [integriertes Add-on](#integrierte-add-ons) (Katalog-Add-on automatisch angelegt, immer aktiv, nicht löschbar). Das Modul deklariert den Tab `DNS` in den Servicedetails (`id: dns-manager`, Reihenfolge `110`), in dem Kunden Einträge von Subdomains und eigenen Domains verwalten. `provision` legt die generierten Subdomains der DNS-Zonen-Angebote des Tarifs an; `teardown` gibt Subdomains frei (Einträge werden gelöscht) und löst Kundenzonen vom Service. Die Konfigurationsfelder (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) sind reine Admin-Standardwerte und erscheinen nicht im Bestellformular; Werte aus der Bestellung werden für Limits nie verwendet. Details: [DNS](./dns-manager.md).
 
+## Hauseigenes Modul: Domain
+
+Liefert Services, deren Provider ein Registrar ist. Modulschlüssel `domain-manager`, Tab `domain` (Reihenfolge `10`), Scopes `domains:read|write|admin` und `domain_contacts:read|write|admin`, Navigationseinträge `registered-domains` und `domain-contacts` für Kunden und Admins; ein [integriertes Add-on](#integrierte-add-ons). Es benötigt das Add-on DNS (`requiredModules`) und deklariert `serviceKinds: ['domain']`: Es gehört zu jedem Domain-Tarif und wird in Server-Tarifen nie angeboten. Die Registrare sind Provider der Art `domain` und werden wie Server-Provider registriert. Details: [Domains](./domains.md).
+
 ## Hauseigene Module: Antivirus, Updates, Netzwerk
 
 Drei Module für die Serververwaltung, gebaut und registriert wie das Add-on Container (eigene Contributor-Module, [integrierte Add-ons](#integrierte-add-ons), kompatibel mit den Images der eingebauten Bereitstellung `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9`):
@@ -213,14 +217,14 @@ Ein Modul-Add-on, dessen benötigtes Modul nicht Teil der Auswahl ist (kein akti
 
 Ein Code-Modul kann mit `navigationEntries` eigene Bereiche in der Seitenleiste beitragen (z. B. eine Kundenseite, die mehrere Dienste umfasst), ohne den Host anzupassen:
 
-| Feld             | Bedeutung                                                                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | Slug in Kleinbuchstaben (`^[a-z][a-z0-9-]{0,63}$`); Routensegment und Schlüssel der Konsolenseite                                                                                           |
-| `area`           | `customer` (aufgeführt im Tab **Module** des Dashboards, einer seitenweisen Tabelle der Bereiche mit ihrem Add-on; eine Zeile öffnet die Seite) oder `admin` (im Bereich **Erweiterungen**) |
-| `label`          | Ersatzbeschriftung (max. 100 Zeichen); die Konsole bevorzugt die lokalisierte Beschriftung ihrer Seite                                                                                      |
-| `icon`           | Name des Bootstrap-Symbols ohne `bi-` (z. B. `diagram-3`)                                                                                                                                   |
-| `order`          | Sortierschlüssel (bei Gleichstand nach `id`)                                                                                                                                                |
-| `isVisible(ctx)` | Optionale eigene Regel (`ctx: { userId, isAdmin }`), ersetzt die Standardregel unten                                                                                                        |
+| Feld             | Bedeutung                                                                                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Slug in Kleinbuchstaben (`^[a-z][a-z0-9-]{0,63}$`); Routensegment und Schlüssel der Konsolenseite                                                                                       |
+| `area`           | `customer` (aufgeführt im Tab **Module** des Dashboards, durchsuchbaren Karten mit Titel und Beschreibung der Seite; eine Karte öffnet sie) oder `admin` (im Bereich **Erweiterungen**) |
+| `label`          | Ersatzbeschriftung (max. 100 Zeichen); die Konsole bevorzugt die lokalisierte Beschriftung ihrer Seite                                                                                  |
+| `icon`           | Name des Bootstrap-Symbols ohne `bi-` (z. B. `diagram-3`)                                                                                                                               |
+| `order`          | Sortierschlüssel (bei Gleichstand nach `id`)                                                                                                                                            |
+| `isVisible(ctx)` | Optionale eigene Regel (`ctx: { userId, isAdmin }`), ersetzt die Standardregel unten                                                                                                    |
 
 **Sichtbarkeit.** Standardmäßig erscheint ein Kundeneintrag, solange mindestens ein aktiver, bestellbarer Tarif ein Add-on des Moduls anbietet (im Tarif aufgeführt oder durch eine Bereitstellungsoption oder ein anderes Add-on ergänzt), auch bevor ein Dienst es nutzt, damit Kunden die Grundlagen vorab einrichten können (z. B. Backup-Ziele); er bleibt außerdem, solange einer ihrer Dienste ein ausstehendes oder aktives Add-on des Moduls hat. Contributor-Module, die Kunden etwas ohne Dienst vorbereiten lassen, prüfen dieselbe Regel mit `AddonOfferingService.assertAvailable(userId, moduleKey)` (`403`, `code: ADDON_NOT_OFFERED`). Ein Admin-Eintrag erscheint für Admins und Manager, solange ein aktives Katalog-Add-on des Moduls existiert und mindestens ein Dienst es nutzt. Admin-Einträge werden für Kunden nie aufgelöst, unabhängig davon, was eine Modulregel liefert. Eine Modulregel, die einen Fehler wirft, etwas anderes als `true` liefert oder länger als 2 Sekunden braucht, blendet ihren Eintrag aus. Ungültige Einträge werden übersprungen; nutzen zwei Module dieselbe Kombination aus `area` und `id`, gewinnt das zuerst registrierte Modul.
 
@@ -282,6 +286,7 @@ Zu den Ereignissen `addon.*`, einschließlich `addon.collection_failed` (nur Web
 
 - [Container](./container-manager.md) Add-on zur Diagnose von Docker-Hosts und Service-Tab
 - [DNS](./dns-manager.md) Add-on für DNS-Zonen und Service-Tab
+- [Domains](./domains.md) Add-on Domain und Registrare
 - [Servicedetails](./service-details.md) Tabs und Erweiterungs-Registry
 - [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` und `configFields`
 - [Skripte](./scripts.md) Muster für Umgebungsvariablen und zufällige Standardwerte

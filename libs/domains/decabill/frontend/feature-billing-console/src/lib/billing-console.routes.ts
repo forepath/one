@@ -768,6 +768,16 @@ export const billingConsoleRoutes: Route[] = [
               ),
             title: () => buildPageTitle($localize`:@@featureContainer-dnsAccountPage:DNS account`),
           },
+          // Own accounts at domain registrars: the same list, their details open under `:id`.
+          {
+            path: 'domains',
+            data: { kind: 'domain' },
+            loadComponent: () =>
+              import('./cloud-accounts/cloud-accounts-page/cloud-accounts-page.component').then(
+                (m) => m.CloudAccountsPageComponent,
+              ),
+            title: () => buildPageTitle($localize`:@@featureContainer-domainAccountsPage:Domain accounts`),
+          },
           {
             path: ':id',
             loadComponent: () =>

@@ -9,6 +9,15 @@
   </div>
   <div class="fpc-list-item__actions">
     <ng-content select="[fpcListItemActions]" />
+    @if (hasCount()) {
+      <span
+        class="fpc-list-item__count"
+        [class.fpc-list-item__count--warning]="countTone() === 'warning'"
+        [attr.title]="countLabel()"
+        data-testid="fpc-list-item-count"
+        >{{ count() }}</span
+      >
+    }
   </div>
 </div>
 <div class="fpc-list-item__content">

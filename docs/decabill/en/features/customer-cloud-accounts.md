@@ -6,6 +6,8 @@ Customers can run services in **their own cloud provider account** (for example 
 
 Accounts at **DNS providers** for the customer's own domains are on the same page (tab **DNS**), see [DNS: Own DNS accounts](./dns-manager.md#own-dns-accounts).
 
+Accounts at **domain registrars** are on the tab **Domains**. They work like the other accounts; a plan can allow or require them, with an own price. Some registrars only accept requests from allowed addresses: the form then shows the addresses of `BILLING_OUTBOUND_ADDRESSES`. When the contract ends, the domain stays in the customer's account. See [Domains](./domains.md).
+
 ## Plans
 
 The **Customer choices** card of a service plan decides whether customers may use their own account:

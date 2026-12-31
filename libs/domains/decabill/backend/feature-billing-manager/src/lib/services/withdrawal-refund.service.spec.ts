@@ -210,6 +210,57 @@ describe('WithdrawalRefundService', () => {
     });
   });
 
+  describe('setup fees', () => {
+    const at = new Date('2024-01-16T12:00:00Z');
+    const fee = (id: string, invoiceRefId: string | null) => ({ id, invoiceRefId, adjustmentNet: '25.0000' });
+    const refund = async (positions: object[], invoice: object | null = { id: 'inv-1', invoiceNumber: 'INV-1' }) => {
+      const openPositionsRepository = {
+        findSetupFees: jest.fn().mockResolvedValue(positions),
+        deleteUnbilled: jest.fn(),
+      };
+      const creditInvoice = jest.fn();
+      const refunds = Object.assign(Object.create(Object.getPrototypeOf(service)), service, {
+        openPositionsRepository,
+        creditInvoice,
+        invoicesRepository: { ...invoicesRepository, findById: jest.fn().mockResolvedValue(invoice) },
+      });
+
+      await refunds.refundSetupFees(subscription, at);
+
+      return { openPositionsRepository, creditInvoice };
+    };
+
+    it('credits an invoiced setup fee in full, whatever time was used', async () => {
+      const { creditInvoice, openPositionsRepository } = await refund([fee('position-1', 'inv-1')]);
+
+      expect(creditInvoice).toHaveBeenCalledWith(
+        subscription,
+        expect.objectContaining({ id: 'inv-1' }),
+        25,
+        at,
+        'setupFeeRefund',
+        'withdrawal_setup:position-1',
+      );
+      expect(openPositionsRepository.deleteUnbilled).not.toHaveBeenCalled();
+    });
+
+    it('drops a setup fee that was not invoiced yet', async () => {
+      const { creditInvoice, openPositionsRepository } = await refund([fee('position-1', null)]);
+
+      expect(openPositionsRepository.deleteUnbilled).toHaveBeenCalledWith('position-1');
+      expect(creditInvoice).not.toHaveBeenCalled();
+    });
+
+    it('credits nothing twice and nothing on a voided invoice', async () => {
+      invoiceCreditDocumentsRepository.findBySourceRef.mockResolvedValueOnce({ id: 'credit-1' });
+      expect((await refund([fee('position-1', 'inv-1')])).creditInvoice).not.toHaveBeenCalled();
+
+      const voided = { id: 'inv-1', invoiceNumber: 'INV-1', status: InvoiceStatus.VOID };
+
+      expect((await refund([fee('position-1', 'inv-1')], voided)).creditInvoice).not.toHaveBeenCalled();
+    });
+  });
+
   describe('amount', () => {
     const at = new Date('2024-01-16T12:00:00Z');
     const amountOf = async (

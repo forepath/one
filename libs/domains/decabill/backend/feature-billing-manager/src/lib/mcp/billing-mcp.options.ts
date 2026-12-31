@@ -38,10 +38,11 @@ export const BILLING_MCP_OPTIONS: McpModuleOptions = {
   serverName: 'decabill',
   productName: 'Decabill',
   productDescription:
-    'Decabill manages customers, offers, subscriptions, invoices, accounting, inventory, projects and provisioned servers with their add-ons.',
+    'Decabill manages customers, offers, subscriptions, invoices, accounting, inventory, projects, domains and provisioned servers with their add-ons.',
   workflows: [
     'Find an invoice: search "list invoices", filter the list, then read the invoice by id. The PDF is a separate download operation.',
     'Order a service: list service plans, check the availability, preview the price, then create the subscription.',
+    'Order a domain: list the domain plans, check the availability, create or choose a domain contact, preview the price and tell the user the setup fee, the first and the renewal price, then create the subscription with confirmDomainOrder. Registrations and transfers cannot be undone. While the domain is "ordered" or "pending" read it again later and never order it a second time.',
     'Work for customers as staff: operations of "admin" paths act on all customers and need scopes ending in ":admin"; the others act on your own account.',
     'Create an offer: create the offer, add its positions, check the totals, then send it. Sending notifies the customer, so confirm it first.',
     'Look after a server: list the items of a subscription, then use the add-on operations (containers, updates, network, backups) with the subscription and item id. Long jobs return at once; read their status again until they finish.',

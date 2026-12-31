@@ -156,3 +156,54 @@ describe('SubscriptionChargePeriodService', () => {
     });
   });
 });
+
+describe('SubscriptionChargePeriodService with a first rate', () => {
+  const at = (day: string) => new Date(`${day}T10:00:00`);
+  const plan = { billingIntervalType: 'month', billingIntervalValue: 1, billInAdvance: true } as never;
+  const subscription = { id: 'sub-1', createdAt: at('2027-01-01'), currentPeriodEnd: at('2027-02-01') } as never;
+  const rate = { periodNet: 10, from: at('2027-01-01'), until: at('2027-02-01') };
+  const service = (waiting: unknown[] = []) =>
+    new SubscriptionChargePeriodService(
+      {} as never,
+      {} as never,
+      { findUnbilledPeriodCharges: jest.fn().mockResolvedValue(waiting) } as never,
+    );
+
+  it('charges the first interval at its own price, later ones at the regular price', async () => {
+    const charge = async (from: string, until: string) =>
+      (
+        await service().resolveChargePeriod(
+          { ...(subscription as object), currentPeriodEnd: at(until) } as never,
+          plan,
+          31,
+          { from: at(from), until: at(until) },
+          at('2027-06-01'),
+          [{ regularNet: 31, rate }],
+        )
+      )?.baseAmount;
+
+    expect(await charge('2027-01-01', '2027-02-01')).toBeCloseTo(10, 6);
+    expect(await charge('2027-02-01', '2027-03-01')).toBeCloseTo(31, 6);
+    expect(await charge('2027-01-01', '2027-03-01')).toBeCloseTo(41, 6);
+  });
+
+  it('does not correct the first interval when only the regular price changed', async () => {
+    expect(
+      (await service().priceChange(subscription, plan, 5, at('2027-01-11'), { fixed: rate })).adjustmentNet,
+    ).toBeCloseTo(0, 6);
+    expect((await service().priceChange(subscription, plan, 5, at('2027-01-11'))).adjustmentNet).toBeCloseTo(
+      (5 * 21) / 31,
+      6,
+    );
+  });
+
+  it('credits a removed add-on at its first rate and charges the used time at it', async () => {
+    const removed = { removed: [{ regularNet: 31, rate }] };
+    const waiting = [{ billFrom: at('2027-01-01'), billUntil: at('2027-02-01') }];
+    const change = async (positions: unknown[]) =>
+      (await service(positions).priceChange(subscription, plan, -31, at('2027-01-11'), removed)).adjustmentNet;
+
+    expect(await change([])).toBeCloseTo((-10 * 21) / 31, 6);
+    expect(await change(waiting)).toBeCloseTo((10 * 10) / 31, 6);
+  });
+});

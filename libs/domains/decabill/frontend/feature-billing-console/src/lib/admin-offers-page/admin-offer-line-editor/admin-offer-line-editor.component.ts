@@ -36,6 +36,7 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { BillingAdminPromotionSelectComponent } from '../../billing-admin-promotion-select/billing-admin-promotion-select.component';
+import { isDomainPlan } from '../../domain-plan.util';
 import { InventoryArticleSelectComponent } from '../../inventory/inventory-article-select/inventory-article-select.component';
 import { inventoryUnitLabel } from '../../inventory/inventory-labels';
 import { applyInventoryArticlePrefill } from '../../inventory-line-prefill.util';
@@ -82,6 +83,11 @@ import {
   templateUrl: './admin-offer-line-editor.component.html',
 })
 export class AdminOfferLineEditorComponent implements OnInit, OnChanges {
+  readonly customerCloudLineLabel = $localize`:@@featureAdminOffers-customerCloudLine:Runs in the customer's cloud account`;
+  readonly domainAccountLineLabel = $localize`:@@featureAdminOffers-domainAccountLine:Ordered in the customer's domain account`;
+  readonly recommendedCloudAccountLabel = $localize`:@@featureAdminOffers-customerCloudRecommended:Recommended cloud account (optional)`;
+  readonly recommendedDomainAccountLabel = $localize`:@@featureAdminOffers-domainAccountRecommended:Recommended domain account (optional)`;
+
   private readonly servicePlansFacade = inject(ServicePlansFacade);
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly cloudAccountsService = inject(CustomerCloudAccountsService);
@@ -170,9 +176,22 @@ export class AdminOfferLineEditorComponent implements OnInit, OnChanges {
     line.addonConfigs = {};
     line.customerCloud = this.lineCloudMode(line) === 'required';
     line.recommendedCloudAccountId = null;
+    line.setupFeeNet = null;
+    line.firstPeriodNet = null;
+  }
+
+  /** One-time plans have a single price. */
+  lineHasStartPrices(line: OfferFormLineItem): boolean {
+    const plan = this.servicePlans().find((entry) => entry.id === line.planId);
+
+    return !!plan && plan.billingIntervalType !== 'once';
   }
 
   /** Customer cloud mode of the line's plan (`prohibited` while the plan is unknown). */
+  isDomainLine(line: OfferFormLineItem): boolean {
+    return isDomainPlan(this.servicePlans().find((entry) => entry.id === line.planId));
+  }
+
   lineCloudMode(line: OfferFormLineItem): 'prohibited' | 'optional' | 'required' {
     const plan = this.servicePlans().find((entry) => entry.id === line.planId);
 

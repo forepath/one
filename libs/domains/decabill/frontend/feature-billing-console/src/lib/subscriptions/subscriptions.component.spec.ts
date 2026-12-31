@@ -610,6 +610,99 @@ describe('SubscriptionsComponent (bulk actions)', () => {
       expect(component.showOrderPlanCatalog()).toBe(false);
     });
 
+    describe('service types and domain plans', () => {
+      const domainPlan = plan('dom', 'Domains', {
+        serviceTypeId: 't-dom',
+        serviceKind: 'domain',
+        customerCloudAccountMode: 'optional',
+        allowCustomerProviderSelection: true,
+      });
+      const domainState = {
+        valid: true,
+        requestedConfig: { domain: 'free.com', domainAction: 'register' },
+        pricingConfig: { domain: 'free.com' },
+        summary: [{ label: 'Domain', value: 'free.com' }],
+      };
+
+      beforeEach(() => {
+        serviceTypes$.next([
+          { id: 't-srv', name: 'Root server', allowedProviders: ['hetzner'] },
+          { id: 't-dom', name: 'Domain names', allowedProviders: ['opensrs'] },
+        ]);
+        activePlans$.next([plan('srv', 'Small', { serviceTypeId: 't-srv', serviceKind: 'server' }), domainPlan]);
+      });
+
+      it('filters the catalog by service type and finds types by text', () => {
+        const ids = () => component.orderPlanCatalogPlans().map((entry) => entry.id);
+
+        component.openOrderPlanModal();
+        expect(ids()).toEqual(['srv', 'dom']);
+        component.onOrderPlanTypeChange('t-srv');
+        expect(ids()).toEqual(['srv']);
+        component.onOrderPlanTypeChange('domain');
+        expect(component.orderPlanType()).toBe('t-dom');
+        expect(ids()).toEqual(['dom']);
+
+        component.openOrderPlanModal();
+        expect(ids()).toEqual(['srv', 'dom']);
+        component.onOrderPlanSearch('root');
+        expect(ids()).toEqual(['srv']);
+      });
+
+      it('orders a domain in its own step, without server and account choices', () => {
+        const cartFacade = TestBed.inject(CartFacade) as unknown as Record<string, jest.Mock>;
+
+        component.openOrderPlanModal();
+        component.selectOrderPlanFromCatalog(domainPlan as never);
+        expect(component.getOrderWizardSteps().map(({ id }) => id)).toEqual(['plan', 'fields', 'summary']);
+        component.goOrderWizardNext();
+        expect(component.canAdvanceOrderWizardStep()).toBe(false);
+
+        component.orderPlanFieldsContext()?.changed(domainState);
+        component.onOrderFormSubmit();
+        expect(component.getActiveOrderWizardStepId()).toBe('summary');
+        expect(cartFacade['addPlan']).not.toHaveBeenCalled();
+        component.onOrderFormSubmit();
+        expect(cartFacade['addPlan']).toHaveBeenCalledWith(
+          expect.objectContaining({ planId: 'dom', requestedConfig: domainState.requestedConfig }),
+        );
+      });
+
+      it('gives an edited domain its stored configuration and forgets it for a server plan', () => {
+        const config = { domain: 'free.com', domainAuthCode: CART_SECRET_PLACEHOLDER };
+
+        component.openOrderPlanModal(null, {
+          id: 'i1',
+          kind: 'plan',
+          plan: { planId: 'dom', requestedConfig: config, addonIds: [], addonConfigs: {} },
+        } as never);
+        expect(component.orderPlanFieldsContext()?.config).toEqual(config);
+
+        component.openOrderPlanModal('srv');
+        expect(component.orderPlanFieldsContext()).toBeNull();
+        expect(component.getOrderWizardSteps().map(({ id }) => id)).not.toContain('fields');
+      });
+
+      it('steps aside for a dialog of the fields and comes back with its state', () => {
+        jest.useFakeTimers();
+        component.openOrderPlanModal('dom');
+
+        const context = component.orderPlanFieldsContext();
+
+        context?.changed(domainState);
+        context?.dialogToggled(true);
+        expect(component.orderPlanModalOpen()).toBe(false);
+        context?.dialogToggled(false);
+        jest.runAllTimers();
+        jest.useRealTimers();
+
+        return Promise.resolve().then(() => {
+          expect(component.orderPlanModalOpen()).toBe(true);
+          expect(component.orderPlanFieldsState()).toEqual(domainState);
+        });
+      });
+    });
+
     it('adds the goods shipping as a totals row and taxes it with the plan', () => {
       activePlans$.next([plan('goods', 'Goods plan', { requiresDeliveryAddress: true })]);
       component.openOrderPlanModal('goods');

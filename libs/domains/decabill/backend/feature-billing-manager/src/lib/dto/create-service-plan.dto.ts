@@ -34,6 +34,7 @@ import { CatalogPriceInputDto } from './catalog-price.dto';
 import { DocumentTermsInputDto } from './document-terms.dto';
 import { ServicePlanInventoryArticleDto } from './service-plan-inventory-article.dto';
 import { ServicePlanOrderingHighlightDto } from './service-plan-ordering-highlight.dto';
+import { StartRatesInputDto } from './start-rates.dto';
 
 /** Inherits optional payment / delivery terms (null = global default). */
 export class CreateServicePlanDto extends DocumentTermsInputDto {
@@ -197,6 +198,12 @@ export class CreateServicePlanDto extends DocumentTermsInputDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   customerCloudPrices?: CatalogPriceInputDto[];
+
+  /** Setup fee and first rate next to the regular price (the renewal rate). */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => StartRatesInputDto)
+  startRates?: StartRatesInputDto;
 
   @IsOptional()
   @IsEnum(TaxCategory, { message: 'taxCategory must be standard or reduced' })

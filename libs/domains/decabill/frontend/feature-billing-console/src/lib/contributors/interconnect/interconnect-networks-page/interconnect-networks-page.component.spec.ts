@@ -62,7 +62,7 @@ describe('InterconnectNetworksPageComponent', () => {
     expect(el.textContent).toContain('Office mesh');
     expect(testId(el, 'interconnect-networks-create')).not.toBeNull();
     expect(testId(el, 'interconnect-networks-filter')).toBeNull();
-    expect(testId(el, 'interconnect-networks-back')?.getAttribute('href')).toBe('/dashboard?tab=addons');
+    expect(testId(el, 'interconnect-networks-back')?.getAttribute('href')).toBe('/dashboard?tab=modules');
     expect(fixture.componentInstance.columns.map((column) => column.id)).not.toContain('owner');
 
     facade.lastResult$.next({ mutation: { type: 'createNetwork', input: { name: 'Office mesh' } }, result: DETAIL });

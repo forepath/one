@@ -1,4 +1,4 @@
-import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
+import type { FpcBadgeTone, FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import { UPDATE_MANAGER_MAX_PACKAGES } from '../update-manager.constants';
 import type {
@@ -14,8 +14,8 @@ export interface UpdateManagerRow {
   title: string;
   meta: string | null;
   /** Object state (tinted tone badge), e.g. up to date, read only, task status. */
-  state: { label: string; tone: FpcBadgeTone } | null;
-  /** Counter (bordered metadata chip at the row end); `warning` tints it for security updates. */
+  state: FpcTableState | null;
+  /** Counter at the row end; `warning` tints it for security updates. */
   counter?: { label: string; tone: 'warning' | null } | null;
   /** Lower-case text the search matches against. */
   haystack: string;
@@ -25,8 +25,6 @@ export interface UpdateManagerRowGroup {
   type: 'managers' | 'runs';
   title: string;
   rows: UpdateManagerRow[];
-  /** Rows before the search narrowed them. */
-  total: number;
 }
 
 /** Groups in a fixed order; empty groups are dropped while a search is active. */
@@ -39,7 +37,6 @@ export function buildRowGroups(
   return groups
     .map((group) => ({
       ...group,
-      total: group.rows.length,
       rows: needle ? group.rows.filter((row) => row.haystack.includes(needle)) : group.rows,
     }))
     .filter((group) => group.rows.length > 0 || (!needle && group.type === 'managers'));

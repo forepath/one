@@ -1,0 +1,82 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="listLabel"
+  [columns]="columns()"
+  [rows]="domains()"
+  [clientSort]="false"
+  paging="server"
+  [total]="total()"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [persistKey]="adminMode() ? 'decabill-admin-registered-domains' : 'decabill-registered-domains'"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  showFilterButton
+  [(filtersOpen)]="filtersOpen"
+  [filtersActive]="statusFilter() ? 1 : 0"
+  (filtersApplied)="filtersOpen.set(false)"
+  (filtersCleared)="statusFilter.set('')"
+  [loading]="loading()"
+  refreshable
+  (refresh)="reload()"
+  [error]="error()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="open($event)"
+  emptyIcon="link-45deg"
+  data-testid="registered-domains-list"
+>
+  <fpc-form-field
+    fpcDataTableFilters
+    forId="registeredDomainsStatus"
+    i18n-label="@@featureDomains-colStatus"
+    label="Status"
+  >
+    <fpc-form-control
+      controlType="select"
+      controlId="registeredDomainsStatus"
+      name="registeredDomainsStatus"
+      [ngModel]="statusFilter()"
+      (ngModelChange)="statusFilter.set($event)"
+      data-testid="registered-domains-status-filter"
+    >
+      <option value="" i18n="@@featureDomains-filterAll">All</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ statusLabel(status) }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  @if (canOrder()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [title]="orderLabel"
+      [ariaLabel]="orderLabel"
+      (clicked)="order.emit()"
+      data-testid="registered-domains-order"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+
+  <ng-template fpcTableCell="name" let-row>
+    <span class="fw-medium">{{ row.displayName }}</span>
+    @if (row.ownAccount) {
+      <fpc-badge class="ms-2" size="sm" tone="neutral">{{ ownAccountLabel }}</fpc-badge>
+    }
+  </ng-template>
+  <ng-template fpcTableCell="status" let-row>
+    <fpc-badge size="sm" [tone]="statusTone(row.status)">{{ statusLabel(row.status) }}</fpc-badge>
+  </ng-template>
+
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="link-45deg" i18n-message="@@featureDomains-empty" message="No domains yet.">
+      @if (canOrder()) {
+        <fpc-button variant="primary" size="sm" (clicked)="order.emit()" data-testid="registered-domains-empty-order">
+          {{ orderLabel }}
+        </fpc-button>
+      }
+    </fpc-empty-state>
+  </span>
+</fpc-data-table>

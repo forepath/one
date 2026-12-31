@@ -1,4 +1,5 @@
 import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/service-plan.entity';
+import type { ServiceKind } from '../utils/service-kind.utils';
 
 import { EffectiveDocumentTermsResponseDto } from './document-terms.dto';
 import { WithdrawalPolicyDto } from './withdrawal-policy.dto';
@@ -28,6 +29,11 @@ export class PublicServicePlanOfferingDto {
   totalPrice!: number | null;
   /** Customer-facing gross total (incl. VAT) for the default server type, in `currency` (`null` when unavailable). */
   totalGross!: number | null;
+  /** One-time setup fee and price of the first interval, when the plan has them (`totalPrice` is the later price). */
+  setupNet?: number;
+  setupGross?: number;
+  firstPrice?: number;
+  firstPriceGross?: number;
   /** No price in `currency` (no explicit price and no exchange rate): show the plan as not available. */
   priceUnavailable?: boolean;
   /** Applied VAT rate in percent for this plan. */
@@ -43,6 +49,8 @@ export class PublicServicePlanOfferingDto {
   allowCustomerServerTypeSelection!: boolean;
   /** When true, checkout UIs may offer an operating system choice. */
   allowCustomerOsImageSelection!: boolean;
+  /** What the plan delivers: a server, or a domain at a registrar (ordered with its name and contacts). */
+  serviceKind!: ServiceKind;
   /** When true, checkout UIs may offer provider selection from allowedProviders. */
   allowCustomerProviderSelection!: boolean;
   /** Checkout options when selection is allowed; otherwise the pinned plan provider (length 0–1). */

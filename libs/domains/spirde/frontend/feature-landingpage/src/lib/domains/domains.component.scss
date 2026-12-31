@@ -1,0 +1,59 @@
+@use '../page.component' as page;
+
+.spirde-domains {
+  > thead th,
+  > tbody > tr > * {
+    padding: 1rem 1.5rem;
+  }
+
+  > tbody > tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  &__card {
+    max-width: 60rem;
+  }
+
+  &__search {
+    max-width: 32rem;
+  }
+
+  &__action {
+    text-align: end;
+  }
+
+  // Phones: one block per ending, each price next to its label.
+  @media (max-width: 767.98px) {
+    > thead {
+      display: none;
+    }
+
+    > tbody > tr {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1.25rem 1.5rem;
+
+      + tr {
+        border-top: 1px solid var(--bs-border-color);
+      }
+
+      > * {
+        display: block;
+        padding: 0;
+        border: 0;
+      }
+
+      > [data-label] {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        text-align: end;
+
+        &::before {
+          content: attr(data-label);
+          color: var(--bs-secondary-color);
+        }
+      }
+    }
+  }
+}

@@ -55,6 +55,13 @@ export interface PublicServicePlanOffering {
   withdrawalPolicy: WithdrawalPolicy;
   /** Payment / delivery terms applied to this plan's invoices (plan override, else global default). */
   effectiveDocumentTerms?: PublicDocumentTerms;
+  /** One-time setup fee and price of the first interval, when the plan has them (`totalPrice` is the later price). */
+  setupNet?: number;
+  setupGross?: number;
+  firstPrice?: number;
+  firstPriceGross?: number;
+  /** What the plan delivers: a server, or a domain at a registrar. Missing while the API is older than the website. */
+  serviceKind?: 'server' | 'domain';
 }
 
 export interface PublicServicePlanOfferingsListParams {

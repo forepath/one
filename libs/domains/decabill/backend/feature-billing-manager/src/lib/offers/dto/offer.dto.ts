@@ -119,6 +119,20 @@ export class OfferPlanTemplateLineDto extends CreateSubscriptionDto {
   @IsUUID('4')
   recommendedCloudAccountId?: string | null;
 
+  /** Negotiated setup fee of the plan (net, offer currency, without add-ons); 0: none; missing: the plan's. */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(99_999_999)
+  setupFeeNet?: number | null;
+
+  /** Negotiated plan price per period during the first interval; missing: the plan's first price. */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @Min(0)
+  @Max(99_999_999)
+  firstPeriodNet?: number | null;
+
   @IsOptional()
   @IsISO8601()
   scheduledAt?: string;

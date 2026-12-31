@@ -101,6 +101,10 @@ export interface DnsGrantView {
     status: DnsZoneEntity['status'];
     nameservers: string[];
     providerType: string;
+    providerName: string;
+    /** Kept in an own DNS account of the customer instead of at the operator's provider. */
+    inCustomerAccount: boolean;
+    lastVerifiedAt: string | null;
   };
   createdAt: Date;
 }
@@ -1082,6 +1086,9 @@ export class DnsManagerService {
         status: zone.status,
         nameservers: zone.nameservers ?? [],
         providerType: zone.providerType,
+        providerName: this.zonesService.requireProviderOrNull(zone.providerType)?.getDisplayName() ?? zone.providerType,
+        inCustomerAccount: !!zone.customerDnsAccountId,
+        lastVerifiedAt: zone.lastVerifiedAt ? new Date(zone.lastVerifiedAt).toISOString() : null,
       },
       createdAt: grant.createdAt,
     };

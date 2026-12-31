@@ -168,6 +168,7 @@ import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceTaxItems } from '../shared/invoice-totals';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
+import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
 
@@ -203,6 +204,7 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   imports: [
     EmptyChartComponent,
     OfferCloudAccountChoicesComponent,
+    OfferLineStartPricesComponent,
     FpcCollapsibleCardComponent,
     LinkedDocumentsComponent,
     CustomerReferencesFieldsComponent,

@@ -63,10 +63,12 @@ describe('OffersAdminService', () => {
   };
   const auditLog = { log: jest.fn() };
   const subscriptionOrderPreparationService = {
+    assertOfferable: jest.fn(),
     prepareForUser: jest.fn(),
     customerCloudModeOf: jest.fn(async () => 'prohibited'),
     assertRecommendedCloudAccount: jest.fn(async () => null),
     priceInCurrency: jest.fn(),
+    startPricesForOffer: jest.fn(async () => null),
   };
   const offerArchiveService = { archive: jest.fn(), getPdfBuffer: jest.fn() };
   const billingNotificationPublisher = { publishOffer: jest.fn(), publishOfferDeleted: jest.fn() };
@@ -204,7 +206,10 @@ describe('OffersAdminService', () => {
       userId: 'user-1',
       currency: 'USD',
       lineItems: [
-        { lineType: OfferLineType.PLAN_TEMPLATE, payload: { description: 'Cloud', planId: 'plan-1' } },
+        {
+          lineType: OfferLineType.PLAN_TEMPLATE,
+          payload: { description: 'Cloud', planId: 'plan-1', setupFeeNet: 0, firstPeriodNet: 5 },
+        },
       ] as never,
     });
 
@@ -220,7 +225,7 @@ describe('OffersAdminService', () => {
     );
     expect(offerLineItemsRepository.createMany).toHaveBeenCalledWith([
       expect.objectContaining({
-        pricingSnapshot: usdSnapshot,
+        pricingSnapshot: { ...usdSnapshot, negotiatedStartPrices: { setupFeeNet: 0, firstPeriodNet: 5 } },
       }),
     ]);
   });

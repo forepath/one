@@ -1,4 +1,5 @@
 import type { ConfigChangeErrorCode } from '../constants/config-change-error.constants';
+import type { ConfigChangeAddonFirstRates } from '../entities/subscription-config-change.entity';
 
 import type { ChildAddonLinkDto } from './child-addons.dto';
 
@@ -57,6 +58,12 @@ export class ConfigChangeAmountsDto {
   periodInvoiced!: boolean;
   /** Share of the current billing period still unconsumed, in [0, 1]. */
   remainingPeriodRatio!: number;
+  /** Setup fees of the added add-ons (net), charged once on the next invoice. */
+  setupNet!: number;
+  /** Added and removed add-ons that have their own price during their first interval. */
+  addonFirstRates!: ConfigChangeAddonFirstRates;
+  /** Plan price per period during the first interval after a server type change, when the plan has a first rate. */
+  firstPeriodNet?: number;
 }
 
 export class ConfigChangeDisclaimerDto {

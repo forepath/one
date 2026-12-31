@@ -170,6 +170,7 @@ Integrierte Provider für die Bereitstellung:
 - **AWS** (`AWS_PROVISIONING_ACCESS_KEY_ID`, `AWS_PROVISIONING_SECRET_ACCESS_KEY`)
 - **Azure** (`AZURE_PROVISIONING_*`)
 - **dataforest** (`DATAFOREST_API_TOKEN`, `DATAFOREST_PROJECT_ID`)
+- **Registrare für Domains** OpenSRS, Dynadot, ResellerInterface und Cloudflare Registrar (siehe [Domains](../features/domains.md#registrare))
 
 Sie dienen für Verfügbarkeitsprüfungen, die Erstellung von Servern und Snapshots der Serverinformationen von Abonnementpositionen. Hostnamen von Services entstehen über die DNS-Provider-Schicht (`DnsProvider` / `DnsProviderFactory`, eingebaut Cloudflare, weitere über `DYNAMIC_DNS_PROVIDERS`) in der Hostnamen-Zone des Mandanten; siehe **[DNS](../features/dns-manager.md)**. Bereitgestellte Stacks können Docker-Compose-Pakete enthalten, die per cloud-init bereitgestellt werden. Siehe **[Server-Bereitstellung](../features/server-provisioning.md)**.
 

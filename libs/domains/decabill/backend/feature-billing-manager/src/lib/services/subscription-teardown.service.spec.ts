@@ -32,6 +32,7 @@ describe('SubscriptionTeardownService', () => {
   };
   const withdrawalRefundService = {
     applyProvisionedWithdrawalRefund: jest.fn(),
+    refundSetupFees: jest.fn(),
     estimateRefundGross: jest.fn(),
   };
   const billingNotificationPublisher = {

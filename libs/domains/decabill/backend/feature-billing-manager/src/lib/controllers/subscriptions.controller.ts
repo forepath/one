@@ -35,6 +35,7 @@ import { SubscriptionReferencesService } from '../services/subscription-referenc
 import { SubscriptionService } from '../services/subscription.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { customerReferencesFromPayload } from '../utils/customer-reference.utils';
+import { assertDomainOrderConfirmed } from '../utils/domain-plan.utils';
 import { parseMeterHistoryDateRange } from '../utils/meter-history-date.util';
 
 @Controller('subscriptions')
@@ -68,6 +69,8 @@ export class SubscriptionsController {
     }
 
     await this.dunningOrderGate.assertCustomerMayOrder(userInfo.userId);
+
+    if (await this.subscriptionService.isDomainPlan(dto.planId)) assertDomainOrderConfirmed(dto.confirmDomainOrder);
 
     const customerReferences = customerReferencesFromPayload(dto.customerReferences);
 

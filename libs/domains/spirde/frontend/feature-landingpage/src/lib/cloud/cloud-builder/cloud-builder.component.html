@@ -357,6 +357,20 @@
                 }}</span>
                 <span class="text-muted"> {{ intervalSuffix() }}</span>
               </p>
+              @if (result.firstRate; as first) {
+                <p class="small text-muted mb-1" data-testid="builder-first-rate">
+                  <span i18n="@@featureSpirde-builder-first-rate"
+                    >Until {{ dateLabel(first.endsAt) }} you pay {{ price(first.totalGross, result.currency) }}
+                    {{ intervalSuffix() }}.</span
+                  >
+                </p>
+              }
+              @if (result.setup; as setup) {
+                <p class="small text-muted mb-1" data-testid="builder-setup">
+                  <span i18n="@@featureSpirde-builder-setup">Setup fee, charged once:</span>
+                  {{ price(setup.totalGross, result.currency) }}
+                </p>
+              }
               @if (result.firstPeriod; as first) {
                 <p class="small text-muted">
                   <span i18n="@@featureSpirde-builder-first">First invoice if you order today:</span>

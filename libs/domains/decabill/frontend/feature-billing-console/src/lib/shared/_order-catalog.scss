@@ -49,6 +49,16 @@
   background-color: var(--bs-modal-bg, var(--bs-body-bg));
 }
 
+.order-catalog__type {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 576px) {
+  .order-catalog__type {
+    width: 14rem;
+  }
+}
+
 // The pager stays at the bottom of the scrolling modal body (same covering as the search at the top).
 .order-catalog__pager {
   position: sticky;

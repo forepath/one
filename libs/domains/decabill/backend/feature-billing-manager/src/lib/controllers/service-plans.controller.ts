@@ -83,6 +83,8 @@ import { PlanOsImageValidationService } from '../services/plan-os-image-validati
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ScriptService } from '../services/script.service';
+import { StartRatesAdminService } from '../services/start-rates-admin.service';
+import { NO_START_RATES, StartRatesService } from '../services/start-rates.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
@@ -97,6 +99,7 @@ import {
   normalizePaymentDueDaysInput,
   toDeliveryTermsColumns,
 } from '../utils/document-terms.utils';
+import { assertDomainPlanBilling } from '../utils/domain-plan.utils';
 import {
   canViewInternalPricing,
   customerVisibleProviderConfigDefaults,
@@ -133,6 +136,7 @@ import {
   normalizePlanProviderConfigDefaults,
   resolvePlanProvisioningOptions,
 } from '../utils/scripts/plan-provisioning-options.utils';
+import { serviceKindOf, type ServiceKind } from '../utils/service-kind.utils';
 
 /** Plans whose customer cloud subscriptions have their own prices. */
 function hasCustomCustomerCloudPricing(plan: ServicePlanEntity): boolean {
@@ -171,6 +175,8 @@ export class ServicePlansController {
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
     @Optional() private readonly customerCloudSettings?: CustomerCloudCatalogSettingsService,
+    @Optional() private readonly startRates?: StartRatesService,
+    @Optional() private readonly startRatesAdmin?: StartRatesAdminService,
   ) {}
 
   /** Providers a plan offers: its own allowlist, else every provider of the service type. */
@@ -188,6 +194,7 @@ export class ServicePlansController {
    */
   private async preparePlanDefaults(
     normalizedDefaultsRaw: Record<string, unknown> | undefined,
+    serviceTypeId: string,
   ): Promise<Record<string, unknown>> {
     const diskSizeGb = normalizedDefaultsRaw?.[DISK_SIZE_CONFIG_KEY];
 
@@ -205,13 +212,40 @@ export class ServicePlansController {
       throw new BadRequestException(osImageDefaults.error);
     }
 
-    const defaults = reconcilePlanAddonIdLists(osImageDefaults.defaults);
+    const defaults = reconcilePlanAddonIdLists(
+      await this.withDeliveringAddon(osImageDefaults.defaults, await this.serviceKindOfType(serviceTypeId)),
+    );
 
     for (const module of this.addonModuleRegistry.list()) {
       await module.onPlanSaved?.({ providerConfigDefaults: defaults });
     }
 
     return await this.addonChildren.reconcilePlanDefaults(defaults);
+  }
+
+  private async serviceKindOfType(serviceTypeId: string): Promise<ServiceKind> {
+    return serviceKindOf(await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId));
+  }
+
+  /** Services other than servers are delivered by an add-on, which is part of every plan of that kind. */
+  private async withDeliveringAddon(
+    defaults: Record<string, unknown>,
+    kind: ServiceKind,
+  ): Promise<Record<string, unknown>> {
+    if (kind === 'server') return defaults;
+
+    const module = this.addonModuleRegistry
+      .list()
+      .find((candidate) => candidate.ordering && candidate.serviceKinds?.includes(kind));
+    const [addon] = module ? await this.addonsRepository.findByModuleKey(module.key) : [];
+
+    if (!addon) throw new BadRequestException('The add-on that delivers this service is not available');
+
+    return {
+      ...defaults,
+      allowedAddonIds: [...new Set([...parsePlanAllowedAddonIds(defaults), addon.id])],
+      mandatoryAddonIds: [...new Set([...parsePlanMandatoryAddonIds(defaults), addon.id])],
+    };
   }
 
   @RequireScopes('catalog:read')
@@ -386,6 +420,8 @@ export class ServicePlansController {
       compatible.map(async (addon) => {
         const basePrice = basePrices.get(addon.id);
         const meters = await this.meterService.listAddonMeters(addon.id);
+        const startRates =
+          (await this.startRates?.addon(addon, plan, { currency, allowMissing: true })) ?? NO_START_RATES;
 
         return {
           id: addon.id,
@@ -397,6 +433,8 @@ export class ServicePlansController {
           priceIntervalType: addon.priceIntervalType ?? null,
           priceIntervalValue: addon.priceIntervalValue ?? null,
           periodPrice: this.customerCatalogPricing.addonPeriodPrice(addon, plan, basePrice, currency),
+          setupNet: startRates.setupNet,
+          firstPeriodPrice: startRates.firstPeriodNet,
           currency,
           ...(basePrice === undefined ? { priceUnavailable: true } : {}),
           orderFields: this.addonService.getOrderFieldsForAddon(addon),
@@ -477,10 +515,14 @@ export class ServicePlansController {
         dto.allowCustomerServerTypeSelection === true,
         dto.allowedServerTypes,
       );
+
+      if ((await this.serviceKindOfType(dbServiceTypeId)) === 'domain') assertDomainPlanBilling(dto);
     }
 
     const normalizedDefaultsRaw = isNone ? {} : normalizePlanProviderConfigDefaults(dto.providerConfigDefaults);
-    const normalizedDefaults = isNone ? {} : await this.preparePlanDefaults(normalizedDefaultsRaw);
+    const normalizedDefaults = isNone
+      ? {}
+      : await this.preparePlanDefaults(normalizedDefaultsRaw, dbServiceTypeId as string);
     const allowCustomerServerTypeSelection = isNone ? false : dto.allowCustomerServerTypeSelection === true;
     const allowedServerTypes = allowCustomerServerTypeSelection
       ? normalizeAllowedServerTypes(dto.allowedServerTypes)
@@ -529,6 +571,13 @@ export class ServicePlansController {
       ...dto,
       autoRecalculatePriceDaily: isNone ? false : dto.autoRecalculatePriceDaily,
     });
+    const startRateColumns =
+      (await this.startRatesAdmin?.resolveColumns({
+        owner: 'plan',
+        dto: dto.startRates ?? {},
+        baseCurrency: priceColumns.baseCurrency,
+        billingIntervalType: dto.billingIntervalType,
+      })) ?? {};
     const row = await this.servicePlansRepository.create({
       serviceTypeId: dbServiceTypeId,
       tenantId: getTenantIdOrDefault(),
@@ -563,6 +612,7 @@ export class ServicePlansController {
       ...oneTimeIntervalDefaults(dto.billingIntervalType),
       ...priceColumns,
       ...customerCloudColumns,
+      ...startRateColumns,
     });
 
     this.notificationPublisher.publishServicePlanAllowedProvidersChanged({
@@ -594,6 +644,7 @@ export class ServicePlansController {
     await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices, row.baseCurrency);
     await this.planBaseCurrency.syncManagedPrice(row);
     await this.customerCloudSettings?.syncPlanPrices(row, dto.customerCloudPrices);
+    await this.startRatesAdmin?.syncPrices('plan', row, dto.startRates ?? {});
 
     const [response] = await this.withImages([await this.mapToResponse(row)], [row]);
 
@@ -612,6 +663,12 @@ export class ServicePlansController {
 
     if (isNone) {
       this.assertNonePlanUpdateConstraints(dto);
+    } else if ((await this.serviceKindOfType(existing.serviceTypeId as string)) === 'domain') {
+      assertDomainPlanBilling({
+        billingIntervalType: dto.billingIntervalType ?? existing.billingIntervalType,
+        billingIntervalValue: dto.billingIntervalValue ?? existing.billingIntervalValue,
+        billInAdvance: dto.billInAdvance ?? existing.billInAdvance,
+      });
     }
 
     // One-time and recurring plans bill differently (a once subscription has no next billing date): switching an
@@ -750,10 +807,21 @@ export class ServicePlansController {
         planProviders: isNone ? [] : await this.planProvidersFor(existing.serviceTypeId as string, allowedProviders),
         baseCurrency,
       })) ?? {};
+    const startRateColumns =
+      (await this.startRatesAdmin?.resolveColumns({
+        owner: 'plan',
+        dto: dto.startRates ?? {},
+        existing,
+        baseCurrency,
+        billingIntervalType: dto.billingIntervalType ?? existing.billingIntervalType,
+      })) ?? {};
     // Prepared once (add-on modules react to it through `onPlanSaved`): validated below and persisted as is.
     const preparedDefaults =
       dto.providerConfigDefaults !== undefined && !isNone
-        ? await this.preparePlanDefaults(normalizePlanProviderConfigDefaults(dto.providerConfigDefaults))
+        ? await this.preparePlanDefaults(
+            normalizePlanProviderConfigDefaults(dto.providerConfigDefaults),
+            existing.serviceTypeId as string,
+          )
         : undefined;
 
     if (!isNone && existing.serviceTypeId && preparedDefaults !== undefined) {
@@ -864,6 +932,7 @@ export class ServicePlansController {
       ...(dto.orderHandling !== undefined ? { orderHandling: dto.orderHandling } : {}),
       ...baseColumns,
       ...customerCloudColumns,
+      ...startRateColumns,
       // One-time plans: the recurring settings are reset whatever the request sends.
       ...oneTimeIntervalDefaults(dto.billingIntervalType ?? existing.billingIntervalType),
     });
@@ -930,6 +999,7 @@ export class ServicePlansController {
 
     await this.planBaseCurrency.syncManagedPrice(row);
     await this.customerCloudSettings?.syncPlanPrices(row, dto.customerCloudPrices);
+    await this.startRatesAdmin?.syncPrices('plan', row, dto.startRates ?? {}, existing.baseCurrency);
 
     if (shouldMigrate && previousPricing) {
       const changeId = randomUUID();
@@ -996,6 +1066,7 @@ export class ServicePlansController {
     }
 
     await this.catalogPriceViews.deleteForTargets(CatalogPriceTargetType.SERVICE_PLAN, [id]);
+    await this.startRatesAdmin?.deletePrices('plan', id);
     await this.catalogPriceViews.deleteForTargets(
       CatalogPriceTargetType.SERVICE_PLAN_METER,
       (meterLinks ?? []).map((link) => link.attachmentId),
@@ -1054,6 +1125,7 @@ export class ServicePlansController {
           ...response,
           customerPrice,
           customerCloudCustomerPrice: customerCloudPrices[index] ?? null,
+          ...(await this.customerStartRates(rows[index], currency)),
           currency,
           ...(customerPrice === null ? { priceUnavailable: true } : {}),
           meters: await this.customerCatalogPricing.priceAttachedMeters(
@@ -1082,6 +1154,7 @@ export class ServicePlansController {
     const response: ServicePlanResponseDto = {
       id: row.id,
       serviceTypeId: toApiServiceTypeId(row.serviceTypeId),
+      serviceKind: serviceKindOf(serviceType),
       name: row.name,
       description: row.description,
       billingIntervalType: row.billingIntervalType,
@@ -1132,6 +1205,7 @@ export class ServicePlansController {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       customerPrice: this.pricingService.calculate(row).totalPrice,
+      ...(await this.customerStartRates(row, DEFAULT_CURRENCY)),
     };
 
     if (!internal) {
@@ -1155,9 +1229,24 @@ export class ServicePlansController {
       response.prices = priceViews?.prices ?? [];
       response.currencyPrices = priceViews?.currencyPrices ?? [];
       response.customerCloudPrices = (await this.customerCloudSettings?.planPrices(row.id)) ?? [];
+      response.startRates = await this.startRatesAdmin?.response('plan', row);
     }
 
     return response;
+  }
+
+  /** Setup fee and first price of a plan in both price sets. */
+  private async customerStartRates(row: ServicePlanEntity, currency: string): Promise<Partial<ServicePlanResponseDto>> {
+    const options = { currency, allowMissing: true };
+    const standard = (await this.startRates?.plan(row, options)) ?? NO_START_RATES;
+    const customerCloud = (await this.startRates?.plan(customerCloudPlanPricingView(row), options)) ?? NO_START_RATES;
+
+    return {
+      customerSetupFee: standard.setupNet,
+      customerFirstPrice: standard.firstPeriodNet,
+      customerCloudCustomerSetupFee: customerCloud.setupNet,
+      customerCloudCustomerFirstPrice: customerCloud.firstPeriodNet,
+    };
   }
 
   /** Per-period articles: tenant articles only, one entry per article, null / empty clears. */

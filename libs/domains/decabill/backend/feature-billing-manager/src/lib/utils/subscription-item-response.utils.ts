@@ -4,15 +4,17 @@ import type { SubscriptionItemResponseDto } from '../dto/subscription-item-respo
 import type { ProvisioningStatus } from '../entities/subscription-item.entity';
 import type { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 
+import { resolveItemProvider } from './provider-selection.utils';
 import type { ServerInfo } from './provisioning.utils';
 import { normalizeProvisioningService } from './scripts/script-dispatch.utils';
+import { providerKindOf } from './service-kind.utils';
 
 export function mapSubscriptionItemToResponse(
   item: {
     id: string;
     subscriptionId: string;
     serviceTypeId: string | null;
-    serviceType?: { name?: string } | null;
+    serviceType?: { name?: string; provider?: string | null; allowedProviders?: string[] | null } | null;
     provisioningStatus: ProvisioningStatus;
     hostname?: string;
     displayName?: string | null;
@@ -27,9 +29,12 @@ export function mapSubscriptionItemToResponse(
   stacks?: Pick<IntegratedStackRegistryService, 'resolve'>,
 ): SubscriptionItemResponseDto {
   const hasServiceType = item.serviceTypeId != null;
-  const service = hasServiceType
-    ? normalizeProvisioningService(item.configSnapshot?.service as string | undefined)
-    : undefined;
+  const serviceKind = providerKindOf(resolveItemProvider(item));
+  // Only servers run a stack; without a value it would read as the default stack.
+  const service =
+    hasServiceType && serviceKind === 'server'
+      ? normalizeProvisioningService(item.configSnapshot?.service as string | undefined)
+      : undefined;
   // Label and features come from the stack itself (registry); custom, none and unloaded stacks have none.
   const stack = service ? stacks?.resolve(service) : undefined;
 
@@ -38,6 +43,7 @@ export function mapSubscriptionItemToResponse(
     subscriptionId: item.subscriptionId,
     serviceTypeId: toApiServiceTypeId(item.serviceTypeId),
     serviceTypeName: item.serviceType?.name?.trim() || '',
+    serviceKind,
     provisioningStatus: item.provisioningStatus,
     hostname: item.hostname,
     displayName: item.displayName ?? null,

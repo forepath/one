@@ -29,7 +29,8 @@ const EMPTY_BUCKETS = 6;
   standalone: true,
   imports: [NgApexchartsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'd-block', 'data-testid': 'empty-chart' },
+  // ApexCharts draws asynchronously: the height (plus its spacing) is reserved so that nothing below moves.
+  host: { class: 'd-block', 'data-testid': 'empty-chart', '[style.min-height.px]': 'height() + 15' },
   templateUrl: './empty-chart.component.html',
 })
 export class EmptyChartComponent {

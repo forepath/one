@@ -62,6 +62,14 @@ export const DECABILL_ACTION_TYPES = {
   servicesBackupsFailed: 'decabill.services.backups_failed',
   servicesBackupsOverdue: 'decabill.services.backups_overdue',
   servicesBackupsNoTarget: 'decabill.services.backups_no_target',
+  // domains (Domain add-on)
+  domainsOrderFailed: 'decabill.domains.order_failed',
+  domainsRenewalFailed: 'decabill.domains.renewal_failed',
+  domainsOrderBlocked: 'decabill.domains.order_blocked',
+  domainsZoneBlocked: 'decabill.domains.zone_blocked',
+  domainsOwnerUnverified: 'decabill.domains.owner_unverified',
+  domainsRegistrarProblem: 'decabill.domains.registrar_problem',
+  domainsRegistrarBalanceLow: 'decabill.domains.registrar_balance_low',
   // shop
   articleOrdersConfirmationPending: 'decabill.orders.confirmation_pending',
   // inventory

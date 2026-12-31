@@ -13,6 +13,9 @@
     }
     <span class="fpc-accordion-item__heading">{{ heading() }}</span>
     <ng-content select="[fpcAccordionItemHeading]" />
+    @if (count() !== null) {
+      <span class="fpc-accordion-item__count" data-testid="fpc-accordion-item-count">{{ count() }}</span>
+    }
   </button>
 </h2>
 

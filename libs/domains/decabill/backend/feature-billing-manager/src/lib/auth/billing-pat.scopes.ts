@@ -72,6 +72,16 @@ export const BILLING_PAT_SCOPES = [
   'backups:read',
   'backups:write',
   'backups:admin',
+  // Domains: read = own domains, availability and endings, write = change settings (nameservers, lock, DNSSEC,
+  // contacts of a domain), renew and retry; the transfer code is only shown in a signed-in session. Admin = domains of
+  // every customer
+  'domains:read',
+  'domains:write',
+  'domains:admin',
+  // Domain contacts: personal data of domain owners. Admin = contacts of every customer
+  'domain_contacts:read',
+  'domain_contacts:write',
+  'domain_contacts:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions

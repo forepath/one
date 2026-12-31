@@ -11,32 +11,12 @@ describe('FpcListHeaderComponent', () => {
     host = fixture.nativeElement as HTMLElement;
   });
 
-  function count(): string | null {
-    return host.querySelector('[data-testid="fpc-list-header-count"]')?.textContent?.trim() ?? null;
-  }
-
-  it('renders the title and hides the count by default', () => {
+  it('renders the title and sticks by default', () => {
     fixture.componentRef.setInput('title', 'Clusters');
     fixture.detectChanges();
 
     expect(host.querySelector('.fpc-list-header__title-text')?.textContent?.trim()).toBe('Clusters');
-    expect(count()).toBeNull();
     expect(host.classList).toContain('fpc-list-header--sticky');
-  });
-
-  it('renders the count, and count / total while filtered', () => {
-    fixture.componentRef.setInput('title', 'Clusters');
-    fixture.componentRef.setInput('count', 4);
-    fixture.detectChanges();
-    expect(count()).toBe('4');
-
-    fixture.componentRef.setInput('total', 4);
-    fixture.detectChanges();
-    expect(count()).toBe('4');
-
-    fixture.componentRef.setInput('count', 1);
-    fixture.detectChanges();
-    expect(count()).toBe('1 / 4');
   });
 
   it('can opt out of the sticky position', () => {

@@ -13,7 +13,7 @@ Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (C
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` oder `backups`). Unbekannte Tabs fallen auf `details` zurück.
+Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `domain`, `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` oder `backups`). Unbekannte Tabs fallen auf `details` zurück.
 
 Deep Links für Kunden kommen auch aus der Spalte mit den Cloud-Instanzen im Dashboard. Admins gelangen über den Unterabschnitt mit den verschachtelten Services in der Abonnementliste (`/administration/subscriptions`) hierher; das Admin-Dashboard verlinkt keine einzelnen Services. Live bereitgestellte Elemente bleiben geöffnet, solange die Entfernung nur geplant ist (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel` und andere nicht endgültige Live-Status). Elemente **gekündigter** Abonnements, fehlgeschlagene Elemente und aktive Elemente ohne Live-Provider werden als **Entfernt** angezeigt (bzw. **Wird entfernt**, solange der Rückbau in der Queue steht, die Provider-Referenz aber noch existiert) und können diese Seite **nicht** mehr öffnen, sobald die Instanz weg ist (die Oberfläche blendet die Aktion aus; die API liefert 404). Das Kunden-Dashboard listet dieselben Live-Instanzen weiterhin auf, bis sie abgebaut sind.
 
@@ -119,6 +119,10 @@ Der Tab Details endet mit dem Abschnitt **Monitoring**: Standarddiagramme des Pr
 
 Ist das Modul-Add-on `container-manager` aktiv, zeigt die Detailseite den Tab `container-manager` (Reihenfolge `100`, `source: addon`). Dieser Tab lädt Docker-Container und -Netzwerke bei Bedarf über SSH-REST und den Statistikverlauf aus gespeicherten Worker-Messwerten (siehe [Container](./container-manager.md)).
 
+### Tab „Domain“
+
+Services von Domain-Tarifen haben keinen Server: Der Tab `domain` (Reihenfolge `10`, `source: addon`) steht anstelle der Serverdetails und zeigt Status, Ablauf, Registrar, Kontakte und Einstellungen der Domain. Serveraktionen, Metriken und die Serverkarte sind ausgeblendet. Siehe [Domains](./domains.md).
+
 ### Tab „DNS“
 
 Ist das Modul-Add-on `dns-manager` aktiv, zeigt die Detailseite den Tab `dns-manager` (Bezeichnung `DNS`, Reihenfolge `110`, `source: addon`). Er listet die dem Service freigegebenen Zonen und Subdomains; Kunden beanspruchen dort Subdomains, fügen eigene Domains hinzu (sofern erlaubt) und verwalten Einträge. Admins geben zusätzlich Zonen frei, schalten den Zugriff um und entfernen Freigaben. Bei gesperrten Services ist der Tab für Kunden gesperrt (403); Admins behalten den Zugriff. Siehe [DNS](./dns-manager.md).
@@ -142,7 +146,7 @@ Die eigenen integrierten Stacks deklarieren derzeit keine zusätzlichen Tabs; pr
 | Kunde      | `GET /subscriptions/{subscriptionId}/meters/history?from&to&groupBy=day\|month` | Besitz + bestehende Scopes |
 | Admin      | `GET /admin/billing/subscriptions/{subscriptionId}/meters/history?...`          | `usage:admin`              |
 
-Liefert Zeitreihen pro Zähler, wobei der Katalog-Aggregator des jeweiligen Zählers innerhalb von Tages- bzw. Monatsintervallen von `periodEnd` angewendet wird. Die Servicedetailseite filtert über einen einklappbaren Bereich mit `from` / `to` / `groupBy` (eine Kundenvariante der Admin-Abrechnungsfilter; ohne `userId`).
+Liefert Zeitreihen pro Zähler, wobei der Katalog-Aggregator des jeweiligen Zählers innerhalb von Tages- bzw. Monatsintervallen von `periodEnd` angewendet wird. Der Tab „Details“ zeigt sie im Abschnitt **Nutzungszähler** unter dem Monitoring, mit einem Diagramm pro Zähler, für die letzten 7 Tage, 30 Tage (Standard) oder 12 Monate (Monatswerte). Services ohne Zähler haben diesen Abschnitt nicht. Summen, enthaltene Nutzung und geschätzte Kosten stehen beim Abonnement.
 
 ## Echtzeit
 

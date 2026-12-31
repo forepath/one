@@ -247,8 +247,8 @@
         <target state="translated">Erzeugt Factur-X-/ZUGFeRD-PDFs mit eingebettetem EN-16931-XML sowie XRechnung, Peppol BIS 3.0 und UBL je Kunde, damit Rechnungen deutschen und EU-Vorgaben zur E-Rechnung entsprechen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT7" datatype="html">
-        <source>Built-in provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted.</source>
-        <target state="translated">Integriertes Provisioning bei Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest per Skripten auf Ubuntu, Debian, Rocky Linux, AlmaLinux und CentOS Stream, ausgeliefert über cloud-init oder einen Ende-zu-Ende verschlüsselten Node-Agent auf dem Server, mit abonnementgesteuertem Lebenszyklus und Backorders bei erschöpfter Kapazität.</target>
+        <source>Built-in provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted. Domains are sold through OpenSRS, Dynadot, ResellerInterface and Cloudflare with their DNS zone.</source>
+        <target state="translated">Integriertes Provisioning bei Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest per Skripten auf Ubuntu, Debian, Rocky Linux, AlmaLinux und CentOS Stream, ausgeliefert über cloud-init oder einen Ende-zu-Ende verschlüsselten Node-Agent auf dem Server, mit abonnementgesteuertem Lebenszyklus und Backorders bei erschöpfter Kapazität. Domains werden über OpenSRS, Dynadot, ResellerInterface und Cloudflare samt DNS-Zone verkauft.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT8" datatype="html">
         <source>Service types and plans with provider schemas and pricing previews, exposed via a public offerings API for marketing sites, with prices per currency (set by hand or derived at ECB rates) and a billing currency per customer.</source>
@@ -3289,6 +3289,18 @@
       <trans-unit id="featureDecabillHome-backOfficeTile8Desc" datatype="html">
         <source>Connect Claude, Cursor, or any other MCP client to the built-in MCP server. It looks things up and runs actions with exactly the rights of one access token, and admins decide what is off limits</source>
         <target>Verbinden Sie Claude, Cursor oder jeden anderen MCP-Client mit dem eingebauten MCP-Server. Er schlägt nach und führt Aktionen aus, genau mit den Rechten eines Zugriffstokens, und Admins legen fest, was tabu ist</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-first-price" datatype="html">
+        <source>First period <x id="PRICE" equiv-text="money(plan.firstPriceGross)"/></source>
+        <target>Erste Periode <x id="PRICE" equiv-text="money(plan.firstPriceGross)"/></target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-setup-fee" datatype="html">
+        <source>plus <x id="PRICE" equiv-text="money(plan.setupGross)"/> setup fee, once</source>
+        <target>zzgl. <x id="PRICE" equiv-text="money(plan.setupGross)"/> Einrichtungsgebühr, einmalig</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillHome-howPointDomains" datatype="html">
+        <source>You sell domains through OpenSRS, Dynadot, ResellerInterface or Cloudflare, with setup fee, first and renewal price per ending</source>
+        <target>Sie verkaufen Domains über OpenSRS, Dynadot, ResellerInterface oder Cloudflare, mit Einrichtungsgebühr, Erstpreis und Verlängerungspreis je Endung</target>
       </trans-unit>
   </body>
   </file>

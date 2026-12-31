@@ -108,9 +108,17 @@ export function loadOverviewServerInfoEffect(
               return;
             }
 
+            const isDomain = tracked.serviceKind === 'domain';
+
+            provisioningStatusBySubscriptionId[sub.id] = tracked.provisioningStatus;
+            suspensionCauseBySubscriptionId[sub.id] = tracked.suspended
+              ? (tracked.suspensionCause ?? 'administrative')
+              : null;
             activeItemIdBySubscriptionId[sub.id] = tracked.id;
             // Items without a service are legacy controller stacks (the server reports them as such).
-            serviceBySubscriptionId[sub.id] = tracked.service ?? LEGACY_DEFAULT_INTEGRATED_STACK_KEY;
+            serviceBySubscriptionId[sub.id] = isDomain
+              ? 'domain'
+              : (tracked.service ?? LEGACY_DEFAULT_INTEGRATED_STACK_KEY);
 
             if (tracked.serviceLabel?.trim()) {
               serviceStackBySubscriptionId[sub.id] = {
@@ -119,7 +127,6 @@ export function loadOverviewServerInfoEffect(
               };
             }
 
-            provisioningStatusBySubscriptionId[sub.id] = tracked.provisioningStatus;
             sshAccessGrantedBySubscriptionId[sub.id] = tracked.sshAccessGranted === true;
 
             if (tracked.serviceTypeName?.trim()) {
@@ -130,11 +137,8 @@ export function loadOverviewServerInfoEffect(
               displayNameBySubscriptionId[sub.id] = tracked.displayName;
             }
 
-            suspensionCauseBySubscriptionId[sub.id] = tracked.suspended
-              ? (tracked.suspensionCause ?? 'administrative')
-              : null;
-
-            if (tracked.provisioningStatus === 'active') {
+            // Domains have no server to ask for.
+            if (tracked.provisioningStatus === 'active' && !isDomain) {
               toFetch.push({ subscriptionId: sub.id, itemId: tracked.id });
             }
           });

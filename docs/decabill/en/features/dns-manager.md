@@ -6,7 +6,7 @@ DNS zones of the operator and of customers, managed through a DNS provider. Deca
 
 ## Overview
 
-- **DNS providers** are pluggable. The built-in provider is `cloudflare`; further providers are loaded from `DYNAMIC_DNS_PROVIDERS` (see [Dynamic Provider Plugins](./dynamic-provider-plugins.md#dns-providers)). `BILLING_DEFAULT_DNS_PROVIDER` selects the provider per tenant (default `cloudflare`).
+- **DNS providers** are pluggable. The built-in providers are `cloudflare` and the DNS of the [registrars](./domains.md#registrars) `opensrs`, `dynadot` and `resellerinterface`; further providers are loaded from `DYNAMIC_DNS_PROVIDERS` (see [Dynamic Provider Plugins](./dynamic-provider-plugins.md#dns-providers)). `BILLING_DEFAULT_DNS_PROVIDER` selects the provider per tenant (default `cloudflare`).
 - **DNS zones** are managed under **Administration → Providers → DNS** (route `/administration/dns-zones`). Once a zone exists, **Administration → Extensions → DNS zones** leads there too. The Providers page has two tabs: **Plans** (service types) and **DNS**.
 - One platform zone per tenant can be the **service hostname zone**: generated host names of provisioned services (`<hostname>.<zone>`) are created there. See [Server provisioning](./server-provisioning.md#tls-and-dns).
 - The **DNS** add-on (module key `dns-manager`) adds a **DNS** tab to the [service details](./service-details.md). Customers manage records of subdomains under platform zones and of their own domains.
@@ -135,9 +135,13 @@ Customers find all their domains under **Domains** (`/addons/domains`, **Modules
 - **Automatic removal**: domains a customer added that were never delegated and belong to no service are removed after `BILLING_DNS_PENDING_DOMAIN_DAYS`; the customer is told a week before and when it happened. Domains in own DNS accounts stay in the account; they are also removed here when the account no longer accepts its credentials.
 - A name that overlaps an own domain or an offered platform zone is refused with a pointer to it; any other overlap only says that the domain is already managed.
 
+The page of a domain and the DNS tab of a service show the details of the domain above the records: nameservers, where it is kept, record limit, last check of the delegation and when it was added. Staff see the DNS provider, the use of the zone and its description as well.
+
+Domains ordered through a plan have their own pages (**Registered domains**), see [Domains](./domains.md); their zone is an own domain here.
+
 ### Own DNS accounts
 
-Customers can keep own domains in **their own account at a DNS provider** (built-in: Cloudflare) instead of the operator's, like [customer cloud accounts](./customer-cloud-accounts.md) for servers. Accounts are managed under **Account → Cloud accounts → DNS** (`/cloud-accounts/dns`). The tab always shows; accounts can be set up before a plan allows them, so can their domains. The plan decides which services may use them.
+Customers can keep own domains in **their own account at a DNS provider** (built-in: Cloudflare and the DNS of the [registrars](./domains.md#registrars) OpenSRS, Dynadot and ResellerInterface) instead of the operator's, like [customer cloud accounts](./customer-cloud-accounts.md) for servers. Accounts are managed under **Account → Cloud accounts → DNS** (`/cloud-accounts/dns`). The tab always shows; accounts can be set up before a plan allows them, so can their domains. The plan decides which services may use them.
 
 The plan decides per service (card **Customer DNS accounts**, `customerDnsAccountMode`):
 

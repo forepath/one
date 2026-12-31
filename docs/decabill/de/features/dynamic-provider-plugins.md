@@ -301,6 +301,10 @@ Anbieter-Metadaten können Kunden-Cloud-Konten unterstützen (Kunden betreiben D
 
 Siehe [Kunden-Cloud-Konten](./customer-cloud-accounts.md).
 
+## Registrare
+
+Ein Provider mit `kind: 'domain'` in den Metadaten ist ein Registrar: Er verkauft [Domains](./domains.md) statt Server. Das Laufzeitmodul exportiert dann einen `registrar`-Client statt der Server-Hooks. Der Client meldet, was ein Registrar und eine Endung können (`capabilities`), und arbeitet je Aufruf an einer Domain. Kostenpflichtige Aufrufe müssen sich nachträglich zuordnen lassen: Der Host schlägt eine Domain nach, bevor er eine Anfrage mit verlorener Antwort wiederholt, und die Fehlerarten `transient`, `rejected` und `unclear` müssen unterscheidbar sein. Registrare setzen nie Preise, Rechnungen oder Abonnementstatus.
+
 ## Billing-Provider-Metadaten
 
 `DYNAMIC_BILLING_PROVIDER_METADATA` ergänzt `GET /service-types/providers` um Einträge für Dropdowns der Admin-Oberfläche und die Darstellung von Konfigurationsschemas, ohne dass dasselbe Paket die vollständige Bereitstellung implementieren muss.

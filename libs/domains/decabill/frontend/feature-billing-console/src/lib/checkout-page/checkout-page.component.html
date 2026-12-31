@@ -266,7 +266,7 @@
                         <dl class="checkout-page__prices small mb-0">
                           <div>
                             <dt i18n="@@featureCart-nowNet">Now (net)</dt>
-                            <dd>{{ amount(item.dueNowNet, item.currency) }}</dd>
+                            <dd>{{ amount(lineNowNet(item), item.currency) }}</dd>
                           </div>
                           @if (item.discountNet > 0) {
                             <div>
@@ -277,6 +277,12 @@
                                 }
                               </dt>
                               <dd>{{ amount(-item.discountNet, item.currency) }}</dd>
+                            </div>
+                          }
+                          @for (row of startPriceRows(item); track row.key) {
+                            <div [attr.data-testid]="'cart-line-' + row.key">
+                              <dt>{{ row.label }}</dt>
+                              <dd>{{ amount(row.amount, item.currency) }}</dd>
                             </div>
                           }
                           @if (firstPeriodLabel(item); as firstLabel) {
@@ -529,6 +535,21 @@
               }
               <div class="card bg-body-tertiary border">
                 <div class="card-body d-flex flex-column gap-3">
+                  @if (hasDomains()) {
+                    <fpc-form-check
+                      checkId="checkoutConfirmDomains"
+                      name="confirmDomainOrder"
+                      [ngModel]="confirmDomainOrder()"
+                      (ngModelChange)="confirmDomainOrder.set($event)"
+                      required
+                      [disabled]="checkingOut()"
+                      data-testid="checkout-confirm-domains"
+                    >
+                      <label class="form-check-label" for="checkoutConfirmDomains" i18n="@@featureCart-confirmDomains"
+                        >I have checked the domain names. A registration or transfer cannot be undone.</label
+                      >
+                    </fpc-form-check>
+                  }
                   <fpc-form-check
                     checkId="checkoutAcceptLegal"
                     name="acceptLegal"

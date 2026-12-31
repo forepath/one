@@ -1,3 +1,4 @@
+<ng-container #orderDialogHost />
 <div class="subscriptions-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
@@ -446,7 +447,7 @@
       </div>
     </div>
   } @else {
-    <form (ngSubmit)="onSubmitOrderPlan()" #orderForm="ngForm">
+    <form (ngSubmit)="onOrderFormSubmit()" #orderForm="ngForm">
       <div #orderPlanModalScroll>
         @if (orderCartError(); as cartError) {
           <fpc-alert class="mb-3" [flush]="true" variant="danger" [message]="cartError" />
@@ -456,18 +457,36 @@
           @if (showOrderPlanCatalog()) {
             <div class="d-flex flex-column gap-3" data-testid="order-plan-catalog">
               <!-- Sticky while the catalog scrolls in the modal body (as in the article catalog). -->
-              <div class="order-catalog__search" data-testid="order-plan-search">
+              <div class="order-catalog__search d-flex flex-column flex-sm-row gap-2" data-testid="order-plan-search">
                 <fpc-search-field
+                  class="flex-grow-1"
                   [value]="orderPlanSearch()"
                   (valueChange)="onOrderPlanSearch($event)"
                   [placeholder]="orderPlanSearchPlaceholder"
                   [ariaLabel]="orderPlanSearchPlaceholder"
                 />
+                @if (orderPlanTypeOptions().length > 1) {
+                  <fpc-form-control
+                    class="order-catalog__type"
+                    controlType="select"
+                    controlId="orderPlanType"
+                    [ariaLabel]="orderPlanTypeLabel"
+                    [ngModelOptions]="{ standalone: true }"
+                    [ngModel]="orderPlanType()"
+                    (ngModelChange)="onOrderPlanTypeChange($event)"
+                    data-testid="order-plan-type"
+                  >
+                    <option value="">{{ orderPlanTypeAll }}</option>
+                    @for (option of orderPlanTypeOptions(); track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </fpc-form-control>
+                }
               </div>
               @if ((servicePlansLoading$ | async) === true && plans.length === 0) {
                 <div class="d-flex justify-content-center py-4"><fpc-spinner /></div>
               } @else if (orderPlanCatalogPlans().length === 0) {
-                @if (orderPlanSearch().trim()) {
+                @if (orderPlanSearch().trim() || orderPlanType()) {
                   <fpc-empty-state
                     class="flex-fill"
                     size="sm"
@@ -524,11 +543,22 @@
                           <div class="mt-auto">
                             @if (isOrderPlanSelectable(plan)) {
                               <span class="fw-semibold">{{ formatPlanPriceLabel(plan) }}</span>
+                              @if (planStartPrices(plan); as startPrices) {
+                                <div class="small text-body-secondary" data-testid="plan-card-start-prices">
+                                  {{ startPrices }}
+                                </div>
+                              }
                               @if (orderPlanCustomerCloudPriceLabel(plan); as cloudPrice) {
                                 <div class="small text-body-secondary" data-testid="plan-card-cloud-price">
-                                  <span i18n="@@featureSubscriptions-customerCloudCardPrice"
-                                    >In your cloud account:</span
-                                  >
+                                  @if (plan.serviceKind === 'domain') {
+                                    <span i18n="@@featureSubscriptions-customerDomainCardPrice"
+                                      >In your registrar account:</span
+                                    >
+                                  } @else {
+                                    <span i18n="@@featureSubscriptions-customerCloudCardPrice"
+                                      >In your cloud account:</span
+                                    >
+                                  }
                                   {{ cloudPrice }}
                                 </div>
                               }
@@ -603,6 +633,12 @@
                   </fpc-step-strip>
                 </nav>
 
+                <!-- Kept alive on the other steps, so going back shows the same results. -->
+                @if (orderPlanFieldsContext(); as context) {
+                  <div [class.d-none]="getActiveOrderWizardStepId() !== 'fields'" data-testid="order-plan-fields">
+                    <ng-container *ngComponentOutlet="orderPlanFields()?.component ?? null; inputs: { context }" />
+                  </div>
+                }
                 @switch (getActiveOrderWizardStepId()) {
                   @case ('plan') {
                     <fpc-item-card
@@ -623,7 +659,12 @@
                           />
                           <div class="min-w-0">
                             <div class="fw-semibold text-truncate">{{ selectedPlan.name }}</div>
-                            <div class="small text-body-secondary">{{ formatPlanPriceLabel(selectedPlan) }}</div>
+                            <div class="small text-body-secondary">
+                              {{ formatPlanPriceLabel(selectedPlan) }}
+                              @if (planStartPrices(selectedPlan); as startPrices) {
+                                ({{ startPrices }})
+                              }
+                            </div>
                           </div>
                         </div>
                       }
@@ -1732,6 +1773,15 @@
                             <dt class="text-body-secondary" i18n="@@featureShop-orderSummaryBilling">Billing</dt>
                             <dd class="mb-0 text-end">{{ billingIntervalLabel(plan) }}</dd>
                           </div>
+                          @for (row of orderPlanFieldsState()?.summary; track row.label) {
+                            <div
+                              class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2"
+                              data-testid="order-summary-field"
+                            >
+                              <dt class="text-body-secondary">{{ row.label }}</dt>
+                              <dd class="mb-0 text-end text-break">{{ row.value }}</dd>
+                            </div>
+                          }
                           @if (orderHasCloudAccountChoice()) {
                             <div
                               class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2"
@@ -1888,7 +1938,6 @@
                     [summary]="orderPricingTotalsSummary()"
                     [leadingRows]="orderPricingLeadingRows()"
                     [currency]="orderCurrency()"
-                    [note]="orderFirstPeriodNote()"
                     [unavailableHint]="orderPricingPreview()?.priceUnavailable ? priceUnavailableHint : null"
                   />
                   @if (orderPlanRequiresDelivery(selectedPlan) && orderPlanId) {
@@ -1899,6 +1948,25 @@
                       [chargeInTotals]="true"
                       (previewChange)="orderShippingPreview.set($event)"
                     />
+                  }
+                  @if (!orderPricingLoading && orderStartPriceRows().length > 0) {
+                    <!-- Apart from the totals above: these amounts are gross and not part of the sum. -->
+                    <div class="card bg-body border" data-testid="order-start-prices">
+                      <div class="card-body">
+                        <h6 class="mb-1" i18n="@@featurePricing-startTitle">Prices at the start</h6>
+                        <p class="small text-body-secondary mb-3" i18n="@@featurePricing-startHint">
+                          All amounts include tax. They are not part of the total above, which is the regular price.
+                        </p>
+                        <dl class="small mb-0 order-wizard__terms">
+                          @for (row of orderStartPriceRows(); track row.label) {
+                            <div class="d-flex justify-content-between gap-3">
+                              <dt class="fw-normal text-body-secondary">{{ row.label }}</dt>
+                              <dd class="text-nowrap fw-semibold">{{ formatOrderAmount(row.amount) }}</dd>
+                            </div>
+                          }
+                        </dl>
+                      </div>
+                    </div>
                   }
                   @if (selectedPlan) {
                     <div class="card bg-body border">
@@ -2437,6 +2505,26 @@
                             {{ formatConfigChangeAmount(amounts.periodDeltaNet, amounts.currency) }}
                           </dd>
                         </div>
+                        @if (amounts.firstPeriodNet !== undefined) {
+                          <div class="d-flex justify-content-between gap-3">
+                            <dt class="text-body-secondary" i18n="@@featureSubscriptions-configChangeFirstPeriodNet">
+                              Plan during the first period (net)
+                            </dt>
+                            <dd class="mb-2 text-nowrap fw-medium">
+                              {{ formatConfigChangeAmount(amounts.firstPeriodNet, amounts.currency) }}
+                            </dd>
+                          </div>
+                        }
+                        @if (amounts.setupNet) {
+                          <div class="d-flex justify-content-between gap-3">
+                            <dt class="text-body-secondary" i18n="@@featureSubscriptions-configChangeSetupNet">
+                              Setup fee of new add-ons (net, once)
+                            </dt>
+                            <dd class="mb-2 text-nowrap fw-medium">
+                              {{ formatConfigChangeAmount(amounts.setupNet, amounts.currency) }}
+                            </dd>
+                          </div>
+                        }
                         <div class="d-flex justify-content-between gap-3 border-top pt-2">
                           <dt
                             class="text-body-secondary fw-semibold"

@@ -14,6 +14,7 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { subscriptionFirstRate } from '../utils/first-rate.util';
 import { lineText } from '../utils/line-text.util';
 import { planWithPricing, subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import {
@@ -37,6 +38,7 @@ import {
   extractBillingBasePriceOverride,
   resolveSubscriptionBillingBaseOverride,
 } from '../utils/server-type-billing.utils';
+import { serviceKindOf } from '../utils/service-kind.utils';
 import {
   BILLING_CURRENCY_PRICING_CONFIG_KEY,
   type SubscriptionCurrencyPricingSnapshot,
@@ -157,7 +159,10 @@ export class ServicePlanPriceRecalcService {
   ) {}
 
   async processTenant(runDate: string, changedAt: Date): Promise<ServicePlanPriceRecalcTenantResult> {
-    const plans = await this.servicePlansRepository.findAutoRecalculatePriceDaily();
+    // Registrar prices apply from the next renewal of a domain, never to a running period (see the Domain add-on).
+    const plans = (await this.servicePlansRepository.findAutoRecalculatePriceDaily()).filter(
+      (plan) => serviceKindOf(plan.serviceType) === 'server',
+    );
     const planEvents: ServicePlanPriceRecalcPlanEvent[] = [];
     const migrationsByUserId: Record<string, PriceRecalcSubscriptionMigration[]> = {};
 
@@ -309,6 +314,7 @@ export class ServicePlanPriceRecalcService {
 
     const primarySourceRef = currencyPriceRecalcPrimarySourceRef(runDate, subscription.id);
     const billingOutcome = await this.billingService.applySettlement({
+      rates: { fixed: subscriptionFirstRate(plan, subscription) },
       subscription,
       plan,
       changedAt,
@@ -715,6 +721,7 @@ export class ServicePlanPriceRecalcService {
     }
 
     const billingOutcome = await this.billingService.applySettlement({
+      rates: { fixed: subscriptionFirstRate(plan, subscription) },
       subscription,
       plan,
       changedAt,
@@ -813,6 +820,7 @@ export class ServicePlanPriceRecalcService {
 
     if (Math.abs(periodDeltaNet) >= minBillable) {
       billingOutcome = await this.billingService.applySettlement({
+        rates: { fixed: subscriptionFirstRate(plan, subscription) },
         subscription,
         plan,
         changedAt,

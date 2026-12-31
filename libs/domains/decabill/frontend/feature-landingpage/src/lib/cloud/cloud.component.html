@@ -231,6 +231,9 @@
                         }
                       </div>
                     </div>
+                    @if (startPriceNote(plan); as note) {
+                      <p class="small text-muted mb-3" data-testid="plan-start-prices">{{ note }}</p>
+                    }
                   </div>
                   @if (plan.description) {
                     <p class="text-muted small text-center mb-4 border p-3 rounded-2">{{ plan.description }}</p>

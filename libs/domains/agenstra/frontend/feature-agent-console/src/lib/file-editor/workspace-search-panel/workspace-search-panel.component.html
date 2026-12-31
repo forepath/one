@@ -209,6 +209,7 @@
                         [icon]="fileIconForHit(hit)"
                         [open]="true"
                         variant="condensed"
+                        [count]="hitMatches(hit).length"
                         [attr.title]="hit.path"
                       >
                         <span fpcAccordionItemHeading class="workspace-search-hit__heading d-flex flex-column min-w-0">
@@ -219,15 +220,6 @@
                             </span>
                           }
                         </span>
-                        <fpc-badge
-                          fpcAccordionItemHeading
-                          variant="info"
-                          color="secondary"
-                          size="sm"
-                          class="ms-2 flex-shrink-0"
-                        >
-                          {{ hitMatches(hit).length }}
-                        </fpc-badge>
                         <fpc-list
                           [flush]="true"
                           [bordered]="false"

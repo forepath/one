@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { MigrationInterface } from 'typeorm';
 
+import type { DomainRegistrarApi } from '../contributors/shared/domain-registrar.types';
 import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-collect.types';
 import type { OsImageDto } from '../dto/os-image.dto';
@@ -74,6 +75,8 @@ export interface BillingProviderModule {
   collectMeters(ctx: MeterCollectContext): Promise<MeterCollectSample[]>;
   readonly jobs?: ContributorJobDefinition[];
   readonly migrations?: Array<new () => MigrationInterface>;
+  /** Domain side of a registrar (providers with `serviceKind: 'domain'`); such providers have no server hooks. */
+  readonly domains?: DomainRegistrarApi;
   provision?(config: Record<string, unknown>, credentials?: ProvisioningCredentials): Promise<{ serverId: string }>;
   deprovision?(serverId: string, credentials?: ProvisioningCredentials): Promise<void>;
   getServerInfo?(serverId: string, credentials?: ProvisioningCredentials): Promise<ServerInfo | null>;

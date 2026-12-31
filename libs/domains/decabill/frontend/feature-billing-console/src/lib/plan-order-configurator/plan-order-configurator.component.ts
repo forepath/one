@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgComponentOutlet } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
@@ -61,6 +61,9 @@ import {
   getMeterAggregatorLabel,
   getProviderDisplayName,
 } from '../billing-status-labels';
+import { collectOfferPlanFields } from '../contributors/contributor-ui.registry';
+import type { OfferPlanFieldsComponent } from '../contributors/contributor-ui.types';
+import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import { formatCustomerMeterPrice, formatCustomerPrice } from '../customer-price.util';
 import {
   buildPricingTotalsSummary,
@@ -103,6 +106,7 @@ import {
   selector: 'framework-plan-order-configurator',
   standalone: true,
   imports: [
+    NgComponentOutlet,
     FpcCheckPickerComponent,
     FpcCheckPickerRowDirective,
     FpcLabelComponent,
@@ -149,6 +153,20 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   @Input({ required: true }) lineIndex!: number;
   @Input({ required: true }) line!: OfferFormLineItem;
   @Input({ required: true }) planId!: string;
+
+  /** Customer of the offer (their contacts for domains). */
+  @Input() customerUserId = '';
+
+  private readonly offerPlanFields = collectOfferPlanFields(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  /** Fields of plans that do not deliver a server (domains). */
+  planFieldsComponent(): OfferPlanFieldsComponent | null {
+    return this.offerPlanFields[this.selectedPlan()?.serviceKind ?? 'server'] ?? null;
+  }
+
+  readonly onPlanFieldsChange = (config: Record<string, unknown>): void => {
+    this.line.requestedConfig = config;
+    this.syncPricingPreview();
+  };
 
   @Output() pricingUpdated = new EventEmitter<void>();
 
@@ -251,10 +269,13 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
   /** Loads the plan's options and reconciles them with the current (reset or hydrated) state. */
   private syncPlanState(): void {
-    this.syncProviderState();
-    this.syncLocationState();
-    this.syncServerTypeState();
-    this.syncProvisioningOptions();
+    if (!this.planFieldsComponent()) {
+      this.syncProviderState();
+      this.syncLocationState();
+      this.syncServerTypeState();
+      this.syncProvisioningOptions();
+    }
+
     this.syncAddons();
     this.syncLineState();
     this.syncPricingPreview();
@@ -289,7 +310,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   hasInfrastructureSection(): boolean {
     const plan = this.selectedPlan();
 
-    if (!plan) {
+    if (!plan || this.planFieldsComponent()) {
       return false;
     }
 
@@ -305,7 +326,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   }
 
   hasConfigurationSection(): boolean {
-    if (!this.line.planId.trim()) {
+    if (!this.line.planId.trim() || this.planFieldsComponent()) {
       return false;
     }
 
@@ -916,6 +937,10 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
   private syncLineState(): void {
     this.line.addonIds = [...this.addonIds];
+    this.line.addonConfigs = buildPlanOrderAddonConfigs(this.addonIds, this.addons, this.addonConfigs) ?? {};
+
+    if (this.planFieldsComponent()) return;
+
     this.line.requestedConfig = buildPlanOrderRequestedConfig({
       integrated: this.integratedConfig,
       customOrderFields: this.customOrderFields,
@@ -929,7 +954,6 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       provisioningServerType: this.provisioningServerType,
       osImage: isOrderOsImageSelectionEnabled(this.selectedPlan()) ? this.effectiveOsImage() : null,
     });
-    this.line.addonConfigs = buildPlanOrderAddonConfigs(this.addonIds, this.addons, this.addonConfigs) ?? {};
   }
 
   private syncAddons(): void {

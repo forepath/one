@@ -56,6 +56,27 @@ export const DATAFOREST_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
   { envKey: 'DATAFOREST_PROJECT_ID', label: 'Project ID', sensitive: false, type: 'string', required: true },
 ];
 
+export const OPENSRS_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'OPENSRS_USERNAME', label: 'Reseller username', sensitive: false, type: 'string', required: true },
+  { envKey: 'OPENSRS_API_KEY', label: 'API key', sensitive: true, type: 'string', required: true },
+];
+
+export const DYNADOT_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'DYNADOT_API_KEY', label: 'API key', sensitive: true, type: 'string', required: true },
+  { envKey: 'DYNADOT_API_SECRET', label: 'API secret', sensitive: true, type: 'string', required: true },
+];
+
+export const RESELLERINTERFACE_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'RESELLERINTERFACE_USERNAME', label: 'API username', sensitive: false, type: 'string', required: true },
+  { envKey: 'RESELLERINTERFACE_PASSWORD', label: 'API password', sensitive: true, type: 'string', required: true },
+];
+
+/** Own names: the registrar needs other rights (and may be another account) than the DNS provider. */
+export const CLOUDFLARE_REGISTRAR_ENV_DEFAULT_FIELDS: ProviderEnvDefaultField[] = [
+  { envKey: 'CLOUDFLARE_REGISTRAR_API_TOKEN', label: 'API token', sensitive: true, type: 'string', required: true },
+  { envKey: 'CLOUDFLARE_REGISTRAR_ACCOUNT_ID', label: 'Account ID', sensitive: false, type: 'string', required: true },
+];
+
 const BUILT_IN_PROVIDER_ENV_FIELDS: ReadonlyMap<string, ProviderEnvDefaultField[]> = new Map([
   ['hetzner', HETZNER_ENV_DEFAULT_FIELDS],
   ['digital-ocean', DIGITALOCEAN_ENV_DEFAULT_FIELDS],
@@ -64,6 +85,10 @@ const BUILT_IN_PROVIDER_ENV_FIELDS: ReadonlyMap<string, ProviderEnvDefaultField[
   ['aws', AWS_ENV_DEFAULT_FIELDS],
   ['azure', AZURE_ENV_DEFAULT_FIELDS],
   ['dataforest', DATAFOREST_ENV_DEFAULT_FIELDS],
+  ['opensrs', OPENSRS_ENV_DEFAULT_FIELDS],
+  ['dynadot', DYNADOT_ENV_DEFAULT_FIELDS],
+  ['resellerinterface', RESELLERINTERFACE_ENV_DEFAULT_FIELDS],
+  ['cloudflare-registrar', CLOUDFLARE_REGISTRAR_ENV_DEFAULT_FIELDS],
 ]);
 /** Credential fields declared by plugin providers (filled by the provider registry). */
 const pluginProviderEnvFields = new Map<string, ProviderEnvDefaultField[]>();

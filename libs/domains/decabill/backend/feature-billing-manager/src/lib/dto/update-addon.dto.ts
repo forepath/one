@@ -28,6 +28,7 @@ import { IsKnownCurrency } from '../utils/known-currency.validator';
 import { MAX_OS_IMAGE_PATTERN_LENGTH, MAX_OS_IMAGE_PATTERNS } from '../utils/os-image.utils';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
+import { StartRatesInputDto } from './start-rates.dto';
 
 const IMPLEMENTATION_TYPES: AddonImplementationType[] = ['module', 'script'];
 /** Add-ons always bill per recurring interval (`once` is a plan-only interval). */
@@ -155,4 +156,10 @@ export class UpdateAddonDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   customerCloudPrices?: CatalogPriceInputDto[];
+
+  /** Setup fee and first rate next to the regular price (the renewal rate). */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => StartRatesInputDto)
+  startRates?: StartRatesInputDto;
 }

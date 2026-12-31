@@ -10,6 +10,8 @@ export interface RequestWithUser extends Request {
     username?: string;
     amr?: string[];
     scopes?: string[];
+    /** Session id of interactive sign-ins. */
+    sid?: string;
   };
   apiKeyAuthenticated?: boolean;
 }

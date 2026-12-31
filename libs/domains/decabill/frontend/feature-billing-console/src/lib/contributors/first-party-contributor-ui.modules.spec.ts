@@ -10,6 +10,11 @@ import { DNS_MANAGER_TAB_ID } from './dns-manager/dns-manager.constants';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './first-party-contributor-ui.modules';
 import { INTERCONNECT_TAB_ID } from './interconnect/interconnect.constants';
 
+jest.mock('../billing-country-options', () => ({
+  BILLING_COUNTRY_OPTIONS: [],
+  getCountryDisplayName: (code: string) => code,
+}));
+
 const tabsOf = () => collectContributorTabComponents(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
 describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
@@ -30,7 +35,7 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   });
 
   it('includes empty first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(18);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(23);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);
@@ -42,6 +47,8 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
 
     expect(Object.keys(pages.customer)).toEqual([
       'domains',
+      'registered-domains',
+      'domain-contacts',
       'networks',
       'application-store',
       'applications',
@@ -50,6 +57,8 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
     ]);
     expect(Object.keys(pages.admin)).toEqual([
       'domains',
+      'registered-domains',
+      'domain-contacts',
       'networks',
       'application-store',
       'applications',

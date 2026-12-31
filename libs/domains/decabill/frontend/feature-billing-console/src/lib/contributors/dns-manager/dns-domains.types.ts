@@ -65,6 +65,11 @@ export interface DnsAdminZone extends DnsDomainDetail {
   kind: DnsZoneKind;
   ownerUserId: string | null;
   ownerEmail: string | null;
+  /** DNS provider the zone is kept at. */
+  providerName: string;
+  description: string | null;
+  isServiceHostnameZone: boolean;
+  allowCustomerSubdomains: boolean;
   subdomains: DnsAdminSubdomain[];
 }
 

@@ -82,6 +82,10 @@ export interface ConfigChangeAmounts {
   periodInvoiced?: boolean;
   /** Share of the current billing period still unconsumed, in [0, 1]. */
   remainingPeriodRatio: number;
+  /** Setup fees of the added add-ons (net), charged once on the next invoice. */
+  setupNet?: number;
+  /** Plan price per period during the first interval after a server type change, when the plan has a first rate. */
+  firstPeriodNet?: number;
 }
 
 export interface ConfigChangeDisclaimer {

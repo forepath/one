@@ -9,6 +9,7 @@ export type SpirdeVisualKind =
   | 'apps'
   | 'containers'
   | 'dns'
+  | 'domains'
   | 'interconnect'
   | 'one-bill'
   | 'two-bills'
@@ -36,6 +37,11 @@ export class SpirdeFeatureVisualComponent {
     { type: 'A', name: 'app.example.com', value: '203.0.113.10' },
     { type: 'MX', name: 'example.com', value: '10 mail' },
     { type: 'TXT', name: '_dmarc.example.com', value: 'v=DMARC1' },
+  ];
+  protected readonly domains = [
+    { ending: '.com', name: 'example.com' },
+    { ending: '.net', name: 'example.net' },
+    { ending: '.dev', name: 'example.dev' },
   ];
   protected readonly apps = [
     'cloud',

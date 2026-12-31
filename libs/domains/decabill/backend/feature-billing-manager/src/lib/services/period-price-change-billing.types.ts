@@ -2,6 +2,8 @@ import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import type { LocalizedText } from '../utils/line-text.util';
 
+import type { PriceChangeRates } from './subscription-charge-period.service';
+
 /** Shared settlement outcomes for config-change and automatic price recalculation. */
 export type PeriodPriceChangeBillingOutcome = 'charged' | 'credited' | 'none';
 
@@ -24,6 +26,8 @@ export interface PeriodPriceChangeSettlementParams {
   plan: ServicePlanEntity;
   changedAt: Date;
   snapshot: PeriodPriceChangeSnapshot;
+  /** First rates the correction has to respect. */
+  rates?: PriceChangeRates;
   primarySourceRef: string;
   carrySourceRef: string;
   adjustmentKinds: PeriodPriceChangeAdjustmentKinds;

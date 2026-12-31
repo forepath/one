@@ -32,6 +32,10 @@ export interface DnsGrant {
     status: DnsZoneStatus;
     nameservers: string[];
     providerType: string;
+    providerName: string;
+    /** Kept in an own DNS account of the customer instead of at the operator's provider. */
+    inCustomerAccount: boolean;
+    lastVerifiedAt: string | null;
   };
   createdAt: string;
 }

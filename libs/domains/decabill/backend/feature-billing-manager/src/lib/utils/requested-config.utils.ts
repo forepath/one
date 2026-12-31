@@ -1,4 +1,4 @@
-import { BILLING_BASE_PRICE_CONFIG_KEY } from './server-type-billing.utils';
+import { BILLING_BASE_PRICE_CONFIG_KEY, BILLING_FIRST_BASE_PRICE_CONFIG_KEY } from './server-type-billing.utils';
 import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from './subscription-currency-pricing.util';
 
 /**
@@ -7,6 +7,7 @@ import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from './subscription-currency-pri
  */
 const PLATFORM_CONTROLLED_CONFIG_KEYS: readonly string[] = [
   BILLING_BASE_PRICE_CONFIG_KEY,
+  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
   BILLING_CURRENCY_PRICING_CONFIG_KEY,
   'serverTypeByProvider',
   'geographyByProvider',

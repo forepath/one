@@ -23,6 +23,7 @@ import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import type {
+  ConfigChangeAddonFirstRates,
   SubscriptionConfigChangeDisclaimerSnapshot,
   SubscriptionConfigChangeEntity,
   SubscriptionConfigChangeRequestedPayload,
@@ -44,6 +45,7 @@ import { assertAddonConfigsValid } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
+import { addonRatedPrice, restorePriceChangeRates } from '../utils/first-rate.util';
 import { isOsImageCompatible, isValidOsImageId, OS_IMAGE_CONFIG_KEY } from '../utils/os-image.utils';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
@@ -61,6 +63,7 @@ import { PricingService } from './pricing.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
+import { StartRatesService } from './start-rates.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
@@ -126,6 +129,7 @@ export class SubscriptionConfigChangeService {
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly startRates?: StartRatesService,
   ) {}
 
   async getEligibility(subscriptionId: string, userId: string): Promise<ConfigChangeEligibilityDto> {
@@ -688,7 +692,7 @@ export class SubscriptionConfigChangeService {
         throwConfigChangeBadRequest(CONFIG_CHANGE_ERROR_CODES.ADDON_INVALID, `Addon "${addon.key}" is not active`);
       }
 
-      if (addon.compatibleProviders.length > 0 && !addon.compatibleProviders.includes(provider)) {
+      if (!isAddonCompatibleWithProvider(addon, provider)) {
         throwConfigChangeBadRequest(
           CONFIG_CHANGE_ERROR_CODES.ADDON_INVALID,
           `Addon "${addon.key}" is not compatible with provider "${provider}"`,
@@ -869,6 +873,9 @@ export class SubscriptionConfigChangeService {
     const newPlanNet = await this.planPeriodNet(context, currency, resolved.newInfraBaseNet ?? currentInfraBaseNet);
     const currentAddonsNet = context.activeAddons.reduce((sum, row) => sum + this.parseSnapshotPrice(row), 0);
     let addedAddonsNet = 0;
+    let setupNet = 0;
+    const now = new Date();
+    const addonFirstRates: ConfigChangeAddonFirstRates = { added: [], removed: [] };
     // Added addons use the subscription's frozen basis (explicit price, else EUR × frozen rate); without a frozen rate
     // today's rate is frozen on the change, so provisioning prices them exactly as shown here.
     const addonRate =
@@ -885,8 +892,7 @@ export class SubscriptionConfigChangeService {
 
     for (const standardAddon of resolved.addonsToAdd) {
       const addon = addonPricingViewFor(standardAddon, context.subscription.priceVariant);
-
-      addedAddonsNet +=
+      const regularNet =
         currency === DEFAULT_CURRENCY
           ? convertAddonPriceToPlanPeriod(addon, context.plan)
           : await this.requireCurrencyPricing(currency).addonPeriodPriceAtRate(
@@ -895,8 +901,29 @@ export class SubscriptionConfigChangeService {
               currency,
               addonRate?.rate ?? null,
             );
+      const start = await this.startRates?.addon(addon, context.plan, { currency, rate: addonRate?.rate ?? null });
+
+      addedAddonsNet += regularNet;
+      setupNet += start?.setupNet ?? 0;
+
+      if (start?.firstPeriodNet != null) {
+        addonFirstRates.added.push({ regularNet, firstNet: start.firstPeriodNet, from: now.toISOString() });
+      }
     }
 
+    for (const row of resolved.addonsToRemove) {
+      const { regularNet, rate } = addonRatedPrice(context.plan, context.subscription, row);
+
+      if (rate) {
+        addonFirstRates.removed.push({ regularNet, firstNet: rate.periodNet, from: rate.from.toISOString() });
+      }
+    }
+
+    // The first rate moves with the regular price of the new server type.
+    const firstPeriodNet =
+      context.subscription.firstPeriodNet != null && newPlanNet !== currentPlanNet
+        ? Math.max(0, Number(context.subscription.firstPeriodNet) + newPlanNet - currentPlanNet)
+        : undefined;
     const removedAddonsNet = resolved.addonsToRemove.reduce((sum, row) => sum + this.parseSnapshotPrice(row), 0);
     const currentPeriodNet = roundCurrencyAmount(currentPlanNet + currentAddonsNet, currency);
     const newPeriodNet = roundCurrencyAmount(
@@ -908,7 +935,8 @@ export class SubscriptionConfigChangeService {
       context.subscription,
       context.plan,
       periodDeltaNet,
-      new Date(),
+      now,
+      restorePriceChangeRates(context.plan, addonFirstRates),
     );
 
     return {
@@ -919,6 +947,9 @@ export class SubscriptionConfigChangeService {
       immediateAdjustmentNet: roundCurrencyAmount(adjustmentNet, currency),
       periodInvoiced,
       remainingPeriodRatio: this.resolveRemainingPeriodRatio(context.subscription),
+      setupNet: roundCurrencyAmount(setupNet, currency),
+      addonFirstRates,
+      ...(firstPeriodNet !== undefined ? { firstPeriodNet } : {}),
     };
   }
 
@@ -1006,6 +1037,9 @@ export class SubscriptionConfigChangeService {
       currency: amounts.currency,
       effectiveAt: disclaimer.effectiveAt.toISOString(),
       notes: disclaimer.notes,
+      setupNet: amounts.setupNet,
+      addonFirstRates: amounts.addonFirstRates,
+      ...(amounts.firstPeriodNet !== undefined ? { firstPeriodNet: amounts.firstPeriodNet } : {}),
     };
   }
 

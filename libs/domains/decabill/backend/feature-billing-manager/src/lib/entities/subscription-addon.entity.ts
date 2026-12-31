@@ -53,6 +53,14 @@ export class SubscriptionAddonEntity {
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'unit_price_snapshot' })
   unitPriceSnapshot?: string | null;
 
+  /** Setup fee fixed when the add-on was added; null: none. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'setup_fee_snapshot' })
+  setupFeeSnapshot?: string | null;
+
+  /** Price per plan period during the first full interval of the add-on; null: `unitPriceSnapshot`. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'first_unit_price_snapshot' })
+  firstUnitPriceSnapshot?: string | null;
+
   /** Currency of `unitPriceSnapshot` (the subscription currency; ISO 4217, default EUR). */
   @Column({ type: 'varchar', length: 3, name: 'currency', default: 'EUR' })
   currency!: string;

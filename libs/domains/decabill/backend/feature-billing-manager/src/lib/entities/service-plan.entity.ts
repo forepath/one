@@ -113,6 +113,21 @@ export class ServicePlanEntity {
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_margin_fixed' })
   baseCurrencyMarginFixed?: string | null;
 
+  /** Charged once when the service starts, net in EUR without margins. Null: no setup fee. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'setup_fee' })
+  setupFee?: string | null;
+
+  /** Base price (EUR) of the first full interval; null: the regular price, which is the renewal rate. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'first_base_price' })
+  firstBasePrice?: string | null;
+
+  /** Entered amounts in a non-EUR base currency (see `baseCurrencyBasePrice`). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_setup_fee' })
+  baseCurrencySetupFee?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_first_base_price' })
+  baseCurrencyFirstBasePrice?: string | null;
+
   @Column({ type: 'jsonb', name: 'provider_config_defaults', default: () => "'{}'::jsonb" })
   providerConfigDefaults!: Record<string, unknown>;
 
@@ -190,6 +205,25 @@ export class ServicePlanEntity {
     name: 'customer_cloud_base_currency_margin_fixed',
   })
   customerCloudBaseCurrencyMarginFixed?: string | null;
+
+  /** Setup fee and first rate of the customer cloud price set (custom pricing). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_setup_fee' })
+  customerCloudSetupFee?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_first_base_price' })
+  customerCloudFirstBasePrice?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_base_currency_setup_fee' })
+  customerCloudBaseCurrencySetupFee?: string | null;
+
+  @Column({
+    type: 'numeric',
+    precision: 12,
+    scale: 4,
+    nullable: true,
+    name: 'customer_cloud_base_currency_first_base_price',
+  })
+  customerCloudBaseCurrencyFirstBasePrice?: string | null;
 
   /**
    * Runtime marker of a pricing view (`customerCloudPlanPricingView`): the customer cloud price set is applied, the

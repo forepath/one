@@ -36,4 +36,26 @@ describe('fpc-list / fpc-list-item roles', () => {
     expect(active.hasAttribute('aria-current')).toBe(false);
     expect(idle.getAttribute('aria-selected')).toBe('false');
   });
+
+  it('shows a counter (also for 0) and nothing without a count', () => {
+    const cell = (row: HTMLElement) => row.querySelector('[data-testid="fpc-list-item-count"]');
+    const plain = render(FpcListItemComponent, {});
+
+    expect(cell(plain)).toBeNull();
+
+    const zero = render(FpcListItemComponent, { count: 0 });
+
+    expect(cell(zero)?.textContent).toBe('0');
+
+    const warning = render(FpcListItemComponent, { count: '2 / 5', countTone: 'warning', countLabel: 'Updates' });
+
+    expect(cell(warning)?.textContent).toBe('2 / 5');
+    expect(cell(warning)?.className).toContain('fpc-list-item__count--warning');
+    expect(cell(warning)?.getAttribute('title')).toBe('Updates');
+  });
+
+  it('can keep title and actions on one line', () => {
+    expect(render(FpcListItemComponent, {}).classList).not.toContain('fpc-list-item--nowrap');
+    expect(render(FpcListItemComponent, { nowrap: true }).classList).toContain('fpc-list-item--nowrap');
+  });
 });

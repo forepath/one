@@ -1,6 +1,6 @@
 // Types based on OpenAPI spec for Billing Service API
 
-import type { CatalogCurrencyPrice, CatalogPrice } from './catalog-prices.types';
+import type { CatalogCurrencyPrice, CatalogPrice, StartRatesInput, StartRatesResponse } from './catalog-prices.types';
 import type { CustomerCloudAccountMode, CustomerCloudPricingMode } from './customer-cloud-accounts.types';
 import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type {
@@ -44,6 +44,9 @@ export interface ProviderEnvDefaultField {
 
 export type MeterAggregator = 'max' | 'min' | 'avg' | 'first' | 'last' | 'sum' | 'sum_positive_deltas';
 
+/** What a provider, and with it a plan, delivers. */
+export type ServiceKind = 'server' | 'domain';
+
 export interface ProviderDetail {
   id: string;
   displayName: string;
@@ -69,6 +72,8 @@ export interface ProviderDetail {
   hasRegionalCatalog?: boolean;
   /** Administrators only: the platform has complete credentials (service types may still bring their own). */
   credentialsConfigured?: boolean;
+  /** What the provider delivers: `server` (default) or `domain` (registrars). */
+  serviceKind?: ServiceKind;
 }
 
 /** Operating system image a provider offers (GET /service-types/providers/:providerId/os-images). */
@@ -473,6 +478,8 @@ export interface AddonResponse {
   customerCloudBaseCurrencyBasePrice?: string | null;
   /** Explicit customer cloud base prices in currencies other than EUR. */
   customerCloudPrices?: CatalogPrice[];
+  /** Setup fee and first rate (admins only). */
+  startRates?: StartRatesResponse;
 }
 
 // Usage meters
@@ -746,6 +753,8 @@ export interface CreateAddonDto {
   customerCloudBasePrice?: string | null;
   /** Explicit customer cloud base prices in other currencies (replaces all when sent). */
   customerCloudPrices?: CatalogPrice[];
+  /** Setup fee and first rate next to the regular price; fields that are not sent stay as they are. */
+  startRates?: StartRatesInput;
 }
 
 export interface UpdateAddonDto {
@@ -777,6 +786,8 @@ export interface UpdateAddonDto {
   customerCloudBasePrice?: string | null;
   /** Explicit customer cloud base prices in other currencies (replaces all when sent). */
   customerCloudPrices?: CatalogPrice[];
+  /** Setup fee and first rate next to the regular price; fields that are not sent stay as they are. */
+  startRates?: StartRatesInput;
 }
 
 // Service Plans
@@ -897,6 +908,15 @@ export interface ServicePlanResponse extends DocumentTerms {
   customerCloudCustomerPrice?: number | null;
   /** Admins only: explicit customer cloud prices per period in other currencies. */
   customerCloudPrices?: CatalogPrice[];
+  /** What the plan delivers: a server, or a domain at a registrar. */
+  serviceKind?: ServiceKind;
+  /** Setup fee and first price per period (net) the customer pays, in `currency`; null: none. */
+  customerSetupFee?: number | null;
+  customerFirstPrice?: number | null;
+  customerCloudCustomerSetupFee?: number | null;
+  customerCloudCustomerFirstPrice?: number | null;
+  /** Editor values (admins only). */
+  startRates?: StartRatesResponse;
 }
 
 export interface CreateServicePlanDto extends DocumentTermsInput {
@@ -946,6 +966,8 @@ export interface CreateServicePlanDto extends DocumentTermsInput {
   customerCloudMarginFixed?: string | null;
   /** Explicit customer cloud prices per period in other currencies (replaces all when sent). */
   customerCloudPrices?: CatalogPrice[];
+  /** Setup fee and first rate next to the regular price; fields that are not sent stay as they are. */
+  startRates?: StartRatesInput;
 }
 
 export interface UpdateServicePlanDto extends DocumentTermsInput {
@@ -995,6 +1017,8 @@ export interface UpdateServicePlanDto extends DocumentTermsInput {
   customerCloudMarginFixed?: string | null;
   /** Explicit customer cloud prices per period in other currencies (replaces all when sent). */
   customerCloudPrices?: CatalogPrice[];
+  /** Setup fee and first rate next to the regular price; fields that are not sent stay as they are. */
+  startRates?: StartRatesInput;
 }
 
 // Subscriptions
@@ -1023,6 +1047,11 @@ export interface SubscriptionResponse {
   withdrawalResult?: WithdrawalResult;
   /** Gross price per billing period in `currency`. */
   periodTotalPrice?: number;
+  /** Gross setup fee of the plan, charged once with the first invoice (missing without one). */
+  setupFeeTotalPrice?: number;
+  /** Gross plan price per billing period until `firstPeriodEndsAt`; `periodTotalPrice` applies afterwards. */
+  firstPeriodTotalPrice?: number;
+  firstPeriodEndsAt?: string;
   /** Price set: `standard` or `customer_cloud` (the service runs in the customer's own cloud account). */
   priceVariant?: 'standard' | 'customer_cloud';
   /** Currency the subscription bills in (customer currency at order time; EUR when missing). */
@@ -1120,6 +1149,8 @@ export interface CreateSubscriptionDto {
   deliveryAddressId?: string | null;
   /** The customer's references (purchase order number, ...). */
   customerReferences?: CustomerReferencesInput;
+  /** Required for domain plans: registrations and transfers cannot be undone. */
+  confirmDomainOrder?: boolean;
 }
 
 export interface CancelSubscriptionDto {
@@ -1143,6 +1174,8 @@ export interface SubscriptionItemResponse {
   serviceTypeId: string | null;
   /** User-facing service type name from the catalog. */
   serviceTypeName?: string;
+  /** Domains have no server: no server info and no power actions. */
+  serviceKind?: ServiceKind;
   /** Customer-defined label; null when unset. */
   displayName?: string | null;
   provisioningStatus: ProvisioningStatus;
@@ -1383,6 +1416,10 @@ export interface PricingPreviewResponse {
     taxTotal: number;
     totalGross: number;
   };
+  /** Setup fees of the plan and its add-ons, charged once. */
+  setup?: { totalNet: number; taxTotal: number; totalGross: number };
+  /** Price per period until `endsAt`; afterwards the totals above apply. */
+  firstRate?: { totalNet: number; taxTotal: number; totalGross: number; endsAt: string };
 }
 
 export interface TaxPreviewRates {

@@ -1,3 +1,5 @@
+@use '../../../styles/counter';
+
 :host {
   display: block;
 }
@@ -47,4 +49,11 @@
 
 :host(.fpc-accordion-item--condensed) .accordion-body {
   padding: 0;
+}
+
+// Counter after the chevron, like the count of `fpc-list-item`.
+.fpc-accordion-item__count {
+  @include counter.counter;
+  // Behind the chevron (Bootstrap's `::after`).
+  order: 1;
 }

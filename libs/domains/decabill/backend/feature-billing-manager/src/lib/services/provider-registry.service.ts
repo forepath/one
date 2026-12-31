@@ -4,6 +4,7 @@ import { ProviderDetailDto } from '../dto/provider-detail.dto';
 import { registerProviderProvisioningDefaults } from '../utils/provider-defaults.utils';
 import { registerProviderEnvDefaultFields } from '../utils/provider-env-defaults.utils';
 import { getGeographyEnumFromSchema } from '../utils/provider-location.utils';
+import { registerProviderKind } from '../utils/service-kind.utils';
 
 /**
  * Registry of billing/provisioning providers.
@@ -19,6 +20,7 @@ export class ProviderRegistryService {
    * Register a provider. Overwrites if id already exists.
    */
   register(detail: ProviderDetailDto): void {
+    registerProviderKind(detail.id, detail.serviceKind);
     registerProviderEnvDefaultFields(detail.id, detail.envDefaultFields);
     registerProviderProvisioningDefaults(detail.id, {
       region: detail.defaultRegion,
@@ -27,6 +29,7 @@ export class ProviderRegistryService {
     });
     this.providers.set(detail.id, {
       ...detail,
+      serviceKind: detail.serviceKind ?? 'server',
       // Fail closed: dynamic metadata plugins must opt in explicitly.
       supportsAddons: detail.supportsAddons === true,
       supportsServerTypeUpgrade: detail.supportsServerTypeUpgrade === true,

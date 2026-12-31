@@ -37,6 +37,15 @@ const TARGET_TENANT_SQL: Record<CatalogPriceTargetType, string> = {
      JOIN billing_service_types t ON t.id = m.service_type_id WHERE m.id = $1 AND t.tenant_id = $2`,
   [CatalogPriceTargetType.ADDON_METER_CUSTOMER_CLOUD]: `SELECT 1 FROM billing_addon_meters m
      JOIN billing_addons a ON a.id = m.addon_id WHERE m.id = $1 AND a.tenant_id = $2`,
+  // Setup fee and first rate: prices of the same plan or add-on.
+  [CatalogPriceTargetType.SERVICE_PLAN_SETUP]: `SELECT 1 FROM billing_service_plans WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.SERVICE_PLAN_FIRST]: `SELECT 1 FROM billing_service_plans WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.ADDON_SETUP]: `SELECT 1 FROM billing_addons WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.ADDON_FIRST]: `SELECT 1 FROM billing_addons WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.SERVICE_PLAN_SETUP_CUSTOMER_CLOUD]: `SELECT 1 FROM billing_service_plans WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.SERVICE_PLAN_FIRST_CUSTOMER_CLOUD]: `SELECT 1 FROM billing_service_plans WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.ADDON_SETUP_CUSTOMER_CLOUD]: `SELECT 1 FROM billing_addons WHERE id = $1 AND tenant_id = $2`,
+  [CatalogPriceTargetType.ADDON_FIRST_CUSTOMER_CLOUD]: `SELECT 1 FROM billing_addons WHERE id = $1 AND tenant_id = $2`,
 };
 
 /**

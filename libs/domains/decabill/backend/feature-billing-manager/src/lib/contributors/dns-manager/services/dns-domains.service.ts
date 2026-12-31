@@ -131,6 +131,11 @@ export interface DnsAdminZoneView extends DnsDomainDetailView {
   kind: DnsZoneEntity['kind'];
   ownerUserId: string | null;
   ownerEmail: string | null;
+  /** DNS provider the zone is kept at. */
+  providerName: string;
+  description: string | null;
+  isServiceHostnameZone: boolean;
+  allowCustomerSubdomains: boolean;
   subdomains: DnsAdminSubdomainView[];
 }
 
@@ -350,6 +355,10 @@ export class DnsDomainsService {
       kind: zone.kind,
       ownerUserId: zone.ownerUserId,
       ownerEmail: zone.ownerUserId ? (emails.get(zone.ownerUserId) ?? null) : null,
+      providerName: this.zonesService.requireProviderOrNull(zone.providerType)?.getDisplayName() ?? zone.providerType,
+      description: zone.description ?? null,
+      isServiceHostnameZone: zone.isServiceHostnameZone,
+      allowCustomerSubdomains: zone.allowCustomerSubdomains,
       subdomains: grants
         .filter((grant) => grant.scope === 'subdomain')
         .map((grant) => {

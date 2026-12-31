@@ -30,6 +30,7 @@ import {
   pickCustomerReferences,
   toCustomerReferencesPayload,
 } from '../../utils/customer-reference.utils';
+import { assertDomainOrderConfirmed } from '../../utils/domain-plan.utils';
 import { CartItemKind, CheckoutComponentKind, CheckoutComponentStatus } from '../constants/cart.constants';
 import type {
   CartResponseDto,
@@ -117,6 +118,11 @@ export class CheckoutService {
       await this.customerReferences?.assertOrderReferenceForCustomer(userId, references);
 
       const preview = await this.precheck(userId, items, cart.deliveryAddressId ?? null);
+
+      if (preview.items.some((line) => line.plan?.serviceKind === 'domain')) {
+        assertDomainOrderConfirmed(dto.confirmDomainOrder);
+      }
+
       const lostCodes = await this.unredeemableCodes(userId, items);
       const components: ComponentResult[] = [];
       const articleItems = items.filter((item) => item.kind === CartItemKind.ARTICLE);

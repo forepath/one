@@ -1,9 +1,13 @@
+import type { Translate } from '@forepath/shared/backend';
+
 import { TaxCategory } from '../../constants/tax-category.constants';
 import { resolveProjectPricing } from '../../projects/utils/project-pricing.utils';
+import { NO_START_RATES } from '../../services/start-rates.service';
 import type { LineItemInput } from '../../services/tax-calculation.service';
 import { withoutInternalPricing } from '../../utils/internal-pricing-visibility.util';
 import type { AdminOfferLineResponseDto, OfferProjectTemplateLineDto, OfferStandardLineDto } from '../dto/offer.dto';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
+import type { OfferStartPrices } from '../services/subscription-order-preparation.service';
 
 export function mapOfferStandardLineToTaxInput(payload: OfferStandardLineDto): LineItemInput {
   return {
@@ -104,4 +108,37 @@ export function mapOfferLineItemToResponse(
     customerCloud: line.customerCloud === true,
     recommendedCloudAccountId: line.recommendedCloudAccountId ?? null,
   };
+}
+
+/** Start prices frozen on a plan line; offers from before setup fees and first rates have none. */
+export function offerStartPricesOf(line: Pick<OfferLineItemEntity, 'pricingSnapshot'>): OfferStartPrices {
+  const stored = (line.pricingSnapshot ?? {}) as Partial<OfferStartPrices>;
+
+  return {
+    startRates: stored.startRates ?? { plan: { ...NO_START_RATES }, addons: {} },
+    setupNet: stored.setupNet ?? 0,
+    firstPeriodPriceNet: stored.firstPeriodPriceNet ?? null,
+  };
+}
+
+/** Sentences for the setup fee and the first price of a plan line, for documents; empty without both. */
+export function describeOfferStartPrices(
+  line: Pick<OfferLineItemEntity, 'pricingSnapshot' | 'unitPriceNet'>,
+  currency: string,
+  amount: (value: number) => string,
+  t: Translate,
+): string[] {
+  const { setupNet, firstPeriodPriceNet } = offerStartPricesOf(line);
+
+  return [
+    ...(setupNet > 0 ? [t('offer.pdf.setupFee', { amount: `${amount(setupNet)} ${currency}` })] : []),
+    ...(firstPeriodPriceNet !== null
+      ? [
+          t('offer.pdf.firstPrice', {
+            amount: `${amount(firstPeriodPriceNet)} ${currency}`,
+            regular: `${amount(Number(line.unitPriceNet))} ${currency}`,
+          }),
+        ]
+      : []),
+  ];
 }

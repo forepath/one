@@ -1,11 +1,10 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { FpcBadgeComponent } from '../badge/badge.component';
 import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
 
 /**
  * Title bar of one item collection (`fpc-list`, table or card grid) on a page with several
- * sections: the collection name, the item count and optional trailing controls. Shares the
+ * sections: the collection name and optional trailing controls (no item count: counters belong to the rows). Shares the
  * `fpc-lane-header` chrome so panels and board lanes read alike; put the collection's search
  * directly below it. Single-list pages do not repeat the page title: they keep only the page
  * header with the search under it. Sticky by default (inside the one lane / panel scroller, on the
@@ -15,10 +14,6 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
  * "Capacity", "System") are separated by `fpc-list-header` rows — they own the dividing line; no
  * `h3.h6` + manual `border-top`.
  *
- * - `count` alone renders a count chip `[12]` at the end of the title row (never "Title (12)"), in the bordered
- *   metadata badge look (`variant="info"`).
- * - `count` + `total` renders `[3 / 12]` when a search or filter hides items.
- *
  * Slots:
  * - `[fpcListHeaderTitle]` - rich content after the title (badges, hints)
  * - `[fpcListHeaderActions]` - trailing controls (usually `fpc-button size="sm"`)
@@ -27,7 +22,7 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
   selector: 'fpc-list-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FpcBadgeComponent, FpcLaneHeaderComponent],
+  imports: [FpcLaneHeaderComponent],
   host: {
     class: 'fpc-list-header',
     '[class.fpc-list-header--sticky]': 'sticky()',
@@ -37,20 +32,5 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
 })
 export class FpcListHeaderComponent {
   readonly title = input('');
-  /** Items shown (after search / filters); `null` hides the count. */
-  readonly count = input<number | null>(null);
-  /** Items loaded; shown as `count / total` when it differs from `count`. */
-  readonly total = input<number | null>(null);
   readonly sticky = input(true, { transform: booleanAttribute });
-
-  protected readonly countText = computed(() => {
-    const count = this.count();
-    const total = this.total();
-
-    if (count === null || count === undefined) {
-      return null;
-    }
-
-    return total !== null && total !== undefined && total !== count ? `${count} / ${total}` : `${count}`;
-  });
 }

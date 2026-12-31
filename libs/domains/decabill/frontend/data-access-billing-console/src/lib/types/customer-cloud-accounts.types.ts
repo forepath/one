@@ -1,4 +1,4 @@
-import type { ProviderEnvDefaultField } from './billing.types';
+import type { ProviderEnvDefaultField, ServiceKind } from './billing.types';
 
 /** Whether a plan lets customers run its services in their own cloud account. */
 export type CustomerCloudAccountMode = 'prohibited' | 'optional' | 'required';
@@ -22,6 +22,8 @@ export interface CustomerCloudAccount {
   name: string;
   providerId: string;
   providerName: string;
+  /** `domain`: a registrar account. */
+  serviceKind?: ServiceKind;
   status: CustomerCloudAccountStatus;
   lastVerifiedAt: string | null;
   /** Client-safe error code of the last failed verification. */
@@ -45,6 +47,8 @@ export interface CustomerCloudAccountListResponse {
 
 export interface CustomerCloudAccountListParams {
   search?: string;
+  /** Only server providers or only domain registrars. */
+  kind?: ServiceKind;
   limit?: number;
   offset?: number;
 }
@@ -52,6 +56,8 @@ export interface CustomerCloudAccountListParams {
 export interface CustomerCloudProviderOption {
   id: string;
   displayName: string;
+  /** `domain`: a registrar account. */
+  serviceKind?: ServiceKind;
   credentialFields: ProviderEnvDefaultField[];
 }
 
@@ -65,6 +71,8 @@ export interface CustomerCloudServiceTypeOption {
 export interface CustomerCloudAccountOptions {
   providers: CustomerCloudProviderOption[];
   serviceTypes: CustomerCloudServiceTypeOption[];
+  /** Our addresses, for registrars that only accept requests from allowed ones. */
+  outboundAddresses?: string[];
 }
 
 export interface CustomerCloudAccountChoice {

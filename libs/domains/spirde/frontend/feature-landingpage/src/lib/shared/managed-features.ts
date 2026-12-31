@@ -58,6 +58,13 @@ export const MANAGED_FEATURES = {
     title: $localize`:@@featureSpirde-feature-dns:DNS`,
     text: $localize`:@@featureSpirde-feature-dns-text:Manage the records of your services and your own domains in the same place as your servers, also in your own DNS account.`,
   },
+  domains: {
+    visual: 'domains',
+    serviceType: 'domain',
+    icon: 'globe2',
+    title: $localize`:@@featureSpirde-feature-domains:Domains`,
+    text: $localize`:@@featureSpirde-feature-domains-text:Register, transfer and renew domains in the same portal as your servers. The DNS zone is set up with them, and you can connect your own registrar account.`,
+  },
   interconnect: {
     visual: 'interconnect',
     addon: 'interconnect',

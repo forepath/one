@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, NotFoundException } from '@nest
 
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
+import { registerProviderKind } from '../utils/service-kind.utils';
 
 import { SubscriptionItemServerService } from './subscription-item-server.service';
 
@@ -644,6 +645,28 @@ describe('SubscriptionItemServerService', () => {
   });
 
   describe('power actions', () => {
+    it('refuses server info and power actions of a domain, which has no server', async () => {
+      registerProviderKind('test-registrar', 'domain');
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        id: 'item-1',
+        subscriptionId: 'sub-1',
+        provisioningStatus: ProvisioningStatus.ACTIVE,
+        providerReference: 'example.com',
+        configSnapshot: { provider: 'test-registrar' },
+      });
+
+      await expect(service.getServerInfo('sub-1', 'item-1', 'user-1')).rejects.toBeInstanceOf(BadRequestException);
+      await expect(service.stopServer('sub-1', 'item-1', 'user-1')).rejects.toBeInstanceOf(BadRequestException);
+      expect(provisioningService.getServerInfo).not.toHaveBeenCalled();
+      expect(provisioningService.stopServer).not.toHaveBeenCalled();
+
+      const detail = await service.getItemDetail('sub-1', 'item-1', 'user-1');
+
+      expect(detail).toMatchObject({ serviceKind: 'domain', tabs: [{ id: 'details' }] });
+      expect(detail.service).toBeUndefined();
+      expect(detail.serverInfo).toBeUndefined();
+    });
+
     const provisionedItem = {
       id: 'item-1',
       subscriptionId: 'sub-1',

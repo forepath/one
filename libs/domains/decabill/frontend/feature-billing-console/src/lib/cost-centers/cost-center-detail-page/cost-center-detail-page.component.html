@@ -189,7 +189,7 @@
             </table>
           }
         </fpc-panel>
-        <fpc-panel [title]="assignmentsTitle" data-testid="cost-center-assignments">
+        <fpc-panel [title]="assignmentsTitle" [flush]="c.assignments.length > 0" data-testid="cost-center-assignments">
           @if (!readOnly()) {
             <fpc-button
               fpcPanelActions
@@ -211,21 +211,21 @@
               message="Not the default of any master data yet."
             />
           } @else {
-            <ul class="list-unstyled mb-0">
+            <fpc-list [flush]="true" [ariaLabel]="assignmentsTitle">
               @for (assignment of c.assignments; track assignment.targetType) {
-                <li class="d-flex justify-content-between py-1 border-bottom">
+                <fpc-list-item [count]="assignment.count">
                   <a
+                    fpcListItemTitle
                     routerLink="/administration/cost-centers/assignments"
                     [queryParams]="assignmentsLink(assignment.targetType)"
                     >{{ targetLabel(assignment.targetType) }}</a
                   >
-                  <span class="text-body-secondary">{{ assignment.count }}</span>
-                </li>
+                </fpc-list-item>
               }
-            </ul>
+            </fpc-list>
           }
         </fpc-panel>
-        <fpc-panel [title]="childrenTitle">
+        <fpc-panel [title]="childrenTitle" [flush]="c.children.length > 0">
           @if (c.children.length === 0) {
             <fpc-empty-state
               size="sm"
@@ -234,21 +234,21 @@
               message="No sub cost centers yet."
             />
           } @else {
-            <ul class="list-unstyled mb-0">
+            <fpc-list [flush]="true" [ariaLabel]="childrenTitle">
               @for (child of c.children; track child.id) {
-                <li class="py-1 border-bottom">
-                  <a role="button" tabindex="0" (click)="openChild(child.id)" (keydown.enter)="openChild(child.id)">
-                    <span class="font-monospace me-2">{{ child.number }}</span
-                    >{{ child.name }}
-                  </a>
+                <fpc-list-item [clickable]="true" (selected)="openChild(child.id)">
+                  <span fpcListItemTitle
+                    ><span class="font-monospace me-2">{{ child.number }}</span
+                    >{{ child.name }}</span
+                  >
                   @if (!child.active) {
-                    <fpc-badge class="ms-2" color="secondary" size="sm" i18n="@@featureCostCenters-inactive"
+                    <fpc-badge fpcListItemActions color="secondary" size="sm" i18n="@@featureCostCenters-inactive"
                       >Inactive</fpc-badge
                     >
                   }
-                </li>
+                </fpc-list-item>
               }
-            </ul>
+            </fpc-list>
           }
         </fpc-panel>
 

@@ -24,6 +24,7 @@ import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } fro
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { loadOfferPdfTemplate } from '../templates/offer-pdf-template.loader';
+import { describeOfferStartPrices } from '../utils/map-offer-line-items.util';
 
 import type { OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
 import { buildOfferPdfPresentation } from './offer-pdf-presentation.util';
@@ -137,7 +138,7 @@ export class OfferPdfTemplateService {
       buyer: this.buildBuyerAddress(buyer, offer, lang),
       lineItems: lineItems.map((line) => ({
         position: line.position + 1,
-        description: line.description,
+        description: [line.description, ...describeOfferStartPrices(line, offer.currency, amount, t)].join('. '),
         quantity: amount(line.quantity),
         unitPriceNet: amount(line.unitPriceNet),
         taxRate: amount(line.taxRate),

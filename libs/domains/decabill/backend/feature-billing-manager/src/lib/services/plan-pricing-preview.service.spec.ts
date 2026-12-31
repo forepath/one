@@ -121,13 +121,15 @@ describe('PlanPricingPreviewService base price', () => {
       planPrices: { monthlyBase },
     });
 
-    await expect(service.infrastructureBase(plan, { serverType: ' cx33 ', region: 'sin' })).resolves.toBe(6);
+    await expect(service.infrastructurePrice(plan, { serverType: ' cx33 ', region: 'sin' })).resolves.toMatchObject({
+      regular: 6,
+    });
     expect(monthlyBase).toHaveBeenLastCalledWith(
       expect.objectContaining({ provider: 'hetzner', region: 'sin', serverType: 'cx33' }),
     );
 
     // Choices the plan does not allow are not priced: the plan's own selection is.
-    await service.infrastructureBase(
+    await service.infrastructurePrice(
       { ...plan, allowCustomerLocationSelection: false, allowCustomerServerTypeSelection: false },
       { serverType: 'cx33', region: 'sin' },
     );

@@ -564,35 +564,29 @@
             <fpc-alert [flush]="true" variant="info" [message]="installingText" data-testid="antivirus-setup-running" />
           }
           @for (group of groups(); track group.key) {
-            <fpc-list-header
-              [title]="group.title"
-              [count]="group.rows.length"
-              [total]="searchQuery().trim() && group.key === 'scans' ? group.total : null"
-              [attr.data-testid]="'antivirus-group-' + group.key"
-            />
+            <fpc-list-header [title]="group.title" [attr.data-testid]="'antivirus-group-' + group.key" />
             @if (group.rows.length === 0) {
-              <p class="small text-body-secondary mb-0 px-3 py-2" i18n="@@featureAntivirus-noScans">No scans yet.</p>
+              <p class="small text-body-secondary mb-0 px-3 py-2 border-bottom" i18n="@@featureAntivirus-noScans">
+                No scans yet.
+              </p>
             } @else {
               <fpc-list [flush]="true">
                 @for (row of group.rows; track row.testId + (row.selection.type === 'scan' ? row.selection.id : '')) {
                   <fpc-list-item
+                    nowrap
                     [clickable]="true"
                     [active]="isActive(row.selection)"
                     (selected)="open(row.selection)"
+                    [count]="row.count"
                     [attr.data-testid]="row.testId"
                   >
-                    <span fpcListItemTitle class="antivirus-tab__row-title">{{ row.title }}</span>
+                    <span fpcListItemTitle fpcTruncateTitle class="antivirus-tab__row-title">{{ row.title }}</span>
                     @if (row.meta) {
-                      <span fpcListItemMeta class="antivirus-tab__row-meta">{{ row.meta }}</span>
+                      <span fpcListItemMeta fpcTruncateTitle class="antivirus-tab__row-meta">{{ row.meta }}</span>
                     }
                     <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
-                      @if (row.aside) {
-                        <fpc-badge variant="info" color="light" size="sm" [attr.data-testid]="row.testId + '-count'">{{
-                          row.aside
-                        }}</fpc-badge>
-                      }
                       @if (row.state; as state) {
-                        <fpc-badge size="sm" [tone]="state.tone">{{ state.label }}</fpc-badge>
+                        <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
                       }
                     </span>
                   </fpc-list-item>

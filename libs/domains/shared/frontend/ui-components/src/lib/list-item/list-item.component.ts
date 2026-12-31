@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, HostListener, booleanAttribute, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  booleanAttribute,
+  computed,
+  input,
+  output,
+} from '@angular/core';
 
 export type FpcListItemVariant = 'default' | 'condensed';
 export type FpcListItemRole = 'listitem' | 'option';
@@ -12,6 +20,9 @@ export type FpcListItemRole = 'listitem' | 'option';
  * Action buttons: danger for delete (trash icon), warning for edit (pencil icon),
  * secondary for every other action.
  *
+ * `count` shows a counter as small muted digits at the end of the row (never a badge). Badges stay for
+ * states; `fpc-list-header` has no count.
+ *
  * `variant="condensed"` tightens vertical padding for dense panels (e.g. search rows).
  */
 @Component({
@@ -24,6 +35,7 @@ export type FpcListItemRole = 'listitem' | 'option';
     '[class.active]': 'active()',
     '[class.disabled]': 'disabled()',
     '[class.fpc-list-item--condensed]': 'variant() === "condensed"',
+    '[class.fpc-list-item--nowrap]': 'nowrap()',
     '[attr.role]': 'role()',
     '[attr.tabindex]': 'clickable() && !disabled() ? 0 : null',
     '[attr.aria-current]': 'role() === "listitem" && active() ? "true" : null',
@@ -40,8 +52,26 @@ export class FpcListItemComponent {
   /** Unsaved / drifted highlight on the title/actions row (not nested content). */
   readonly dirty = input(false, { transform: booleanAttribute });
   readonly variant = input<FpcListItemVariant>('default');
+  /**
+   * Keeps title and actions on one line at any width; title and meta are cut off with an ellipsis. For rows whose
+   * actions are small (icons, a counter), not for button clusters.
+   */
+  readonly nowrap = input(false, { transform: booleanAttribute });
   /** `option` inside `fpc-list role="listbox"`: `active` becomes `aria-selected` instead of `aria-current`. */
   readonly role = input<FpcListItemRole>('listitem');
+
+  /** Counter at the end of the row (e.g. `3` or `2 / 5`); `null` hides it, `0` is shown. */
+  readonly count = input<number | string | null>(null);
+  /** `warning` marks counters that need attention (e.g. pending security updates). */
+  readonly countTone = input<'warning' | null>(null);
+  /** Tooltip that says what is counted. */
+  readonly countLabel = input<string | null>(null);
+
+  protected readonly hasCount = computed(() => {
+    const count = this.count();
+
+    return count !== null && count !== undefined && count !== '';
+  });
 
   readonly selected = output<void>();
 

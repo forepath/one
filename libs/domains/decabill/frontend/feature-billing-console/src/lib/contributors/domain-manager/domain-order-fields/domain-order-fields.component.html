@@ -1,0 +1,337 @@
+@if (error(); as message) {
+  <fpc-alert class="d-block mb-3" flush variant="danger" [message]="message" data-testid="domain-order-error" />
+}
+@if (loading()) {
+  <fpc-empty-state size="sm" loading />
+} @else if (accountMissing()) {
+  <fpc-alert variant="warning" data-testid="domain-order-account-missing">
+    <span i18n="@@featureDomains-accountRequired"
+      >This plan manages domains in your own registrar account. Add the account first.</span
+    >
+    <a class="ms-1" routerLink="/cloud-accounts/domains" target="_blank" rel="noopener"
+      ><span i18n="@@featureDomains-addAccount">Add domain account</span></a
+    >
+  </fpc-alert>
+} @else {
+  <fpc-item-card class="d-block mb-3" title="Domain" i18n-title="@@featureDomains-colDomain">
+    @if (accounts().length > 0) {
+      <fpc-form-field forId="domainOrderAccount" i18n-label="@@featureDomains-orderAt" label="Order at" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="domainOrderAccount"
+          name="domainOrderAccount"
+          [ngModel]="form().accountId"
+          (ngModelChange)="chooseAccount($event)"
+          data-testid="domain-order-account"
+        >
+          @if (accountMode() !== 'required') {
+            <option value="" i18n="@@featureDomains-orderAtOurs">Our registrar</option>
+          }
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    }
+    @if (actions().length > 1) {
+      <div class="mb-3">
+        <fpc-form-check-group legendId="domainOrderAction" i18n-label="@@featureDomains-orderAction" label="Order">
+          @for (action of actions(); track action) {
+            <fpc-form-check
+              type="radio"
+              name="domainOrderAction"
+              [checkId]="'domainOrderAction_' + action"
+              [value]="action"
+              [checked]="form().action === action"
+              (valueSelect)="chooseAction(action)"
+              [label]="actionLabel(action)"
+              [attr.data-testid]="'domain-order-action-' + action"
+            />
+          }
+        </fpc-form-check-group>
+      </div>
+    }
+    @if (form().action === 'connect') {
+      <fpc-form-field
+        forId="domainOrderConnect"
+        i18n-label="@@featureDomains-connectName"
+        label="Domain in the account"
+        required
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="domainOrderConnect"
+          name="domainOrderConnect"
+          [disabled]="checking()"
+          [ngModel]="form().name"
+          (ngModelChange)="set({ name: $event })"
+          data-testid="domain-order-connect"
+        >
+          <option value="" disabled i18n="@@featureDomains-choose">Please choose</option>
+          @if (form().name && !checking() && connectable().length === 0) {
+            <option [value]="form().name">{{ form().name }}</option>
+          }
+          @for (domain of connectable(); track domain.name) {
+            <option [value]="domain.name">{{ domain.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureDomains-connectNote">
+        The domain stays in your account and keeps its nameservers and settings. We renew it there from now on, so
+        automatic renewal at the registrar is switched off.
+      </p>
+    } @else {
+      <fpc-form-field forId="domainOrderName" i18n-label="@@featureDomains-name" label="Domain name" required>
+        <fpc-input-group>
+          <fpc-form-control
+            controlId="domainOrderName"
+            name="domainOrderName"
+            autocomplete="off"
+            [placeholder]="searchPlaceholder"
+            [maxLength]="253"
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event)"
+            (keydown.enter)="$event.preventDefault(); check()"
+            data-testid="domain-order-name"
+          />
+          <fpc-button
+            fpcInputGroupSuffix
+            variant="secondary"
+            [disabled]="checking() || !query().trim()"
+            [loading]="checking()"
+            (clicked)="check()"
+            data-testid="domain-order-check"
+            ><span i18n="@@featureDomains-check">Check</span></fpc-button
+          >
+        </fpc-input-group>
+      </fpc-form-field>
+      @if (results().length > 0) {
+        <div class="d-flex flex-column gap-2" role="radiogroup" data-testid="domain-order-results">
+          @for (result of results(); track result.name) {
+            <div class="d-flex align-items-center justify-content-between gap-3">
+              <fpc-form-check
+                type="radio"
+                name="domainOrderResult"
+                [checkId]="'domainOrderResult_' + result.name"
+                [value]="result.name"
+                [checked]="form().name === result.name"
+                [disabled]="!orderable(result)"
+                (valueSelect)="set({ name: result.name })"
+                [label]="result.displayName"
+              />
+              <fpc-badge size="sm" [tone]="orderable(result) ? 'success' : 'neutral'">{{
+                availabilityLabel(result.availability)
+              }}</fpc-badge>
+            </div>
+          }
+        </div>
+      } @else if (form().name) {
+        <p class="mb-0 fw-medium" data-testid="domain-order-current">{{ form().name }}</p>
+      }
+      @if (form().action === 'transfer') {
+        <fpc-form-field
+          class="d-block mt-3"
+          forId="domainOrderAuthCode"
+          i18n-label="@@featureDomains-authCodeInput"
+          label="Transfer code (auth code)"
+          required
+          i18n-hint="@@featureDomains-authCodeHint"
+          hint="You get it from the current registrar. Switch off the transfer lock there first."
+        >
+          <fpc-form-control
+            controlId="domainOrderAuthCode"
+            name="domainOrderAuthCode"
+            [inputType]="authCodeStored() ? 'password' : 'text'"
+            autocomplete="off"
+            [maxLength]="255"
+            [ngModel]="form().authCode"
+            (ngModelChange)="set({ authCode: $event })"
+            data-testid="domain-order-auth-code"
+          />
+        </fpc-form-field>
+      }
+    }
+  </fpc-item-card>
+
+  @if (form().action !== 'connect') {
+    <fpc-item-card class="d-block mb-3" title="Contacts" i18n-title="@@featureDomains-tabContacts">
+      <fpc-form-field forId="domainOrderOwner" i18n-label="@@featureDomains-roleOwner" label="Owner" required>
+        <fpc-input-group>
+          <fpc-form-control
+            controlType="select"
+            controlId="domainOrderOwner"
+            name="domainOrderOwner"
+            [ngModel]="form().owner"
+            (ngModelChange)="set({ owner: $event })"
+            data-testid="domain-order-owner"
+          >
+            <option value="" disabled i18n="@@featureDomains-choose">Please choose</option>
+            @for (contact of contacts(); track contact.id) {
+              <option [value]="contact.id">{{ contact.label }}</option>
+            }
+          </fpc-form-control>
+          <fpc-button
+            fpcInputGroupSuffix
+            variant="secondary"
+            (clicked)="openContact('owner', null)"
+            data-testid="domain-order-new-contact"
+            ><span i18n="@@featureDomains-addContact">Add contact</span></fpc-button
+          >
+        </fpc-input-group>
+      </fpc-form-field>
+      @if (missingFields().length > 0) {
+        <fpc-alert class="d-block mb-3" variant="warning" data-testid="domain-order-contact-incomplete">
+          <span i18n="@@featureDomains-contactIncomplete">This domain ending needs more details of the owner.</span>
+          <fpc-button fpcAlertActions size="sm" variant="secondary" (clicked)="editOwner()"
+            ><span i18n="@@featureDomains-completeContact">Complete contact</span></fpc-button
+          >
+        </fpc-alert>
+      }
+      <fpc-form-switch
+        switchId="domainOrderOtherContacts"
+        i18n-label="@@featureDomains-otherContacts"
+        label="Other contacts for administration, technology or billing"
+        [checked]="otherContacts()"
+        (checkedChange)="toggleOtherContacts($event)"
+      />
+      @if (otherContacts()) {
+        <div class="row g-3 mt-1">
+          @for (role of roleFields; track role.key) {
+            <div class="col-md-4">
+              <fpc-form-field [forId]="'domainOrderRole' + role.key" [label]="role.label">
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="'domainOrderRole' + role.key"
+                  [name]="'domainOrderRole' + role.key"
+                  [ngModel]="form()[role.key]"
+                  (ngModelChange)="setRole(role.key, $event)"
+                >
+                  <option value="" i18n="@@featureDomains-sameAsOwner">Same as owner</option>
+                  @for (contact of contacts(); track contact.id) {
+                    <option [value]="contact.id">{{ contact.label }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      }
+      @if (privacyOffered()) {
+        <fpc-form-switch
+          class="d-block mt-3"
+          switchId="domainOrderPrivacy"
+          i18n-label="@@featureDomains-privacy"
+          label="WHOIS privacy"
+          i18n-hint="@@featureDomains-privacyHint"
+          hint="Hides the contact details in public domain directories."
+          [checked]="form().privacy"
+          (checkedChange)="set({ privacy: $event })"
+        />
+      }
+    </fpc-item-card>
+  }
+
+  <fpc-item-card class="d-block" title="DNS" i18n-title="@@featureDomains-dnsTitle">
+    <div class="mb-3">
+      <fpc-form-check-group legendId="domainOrderDns" i18n-label="@@featureDomains-nameservers" label="Nameservers">
+        <fpc-form-check
+          type="radio"
+          name="domainOrderDns"
+          checkId="domainOrderDnsZone"
+          value="zone"
+          [checked]="form().nameserverMode === 'zone'"
+          (valueSelect)="set({ nameserverMode: 'zone' })"
+          i18n-label="@@featureDomains-dnsModeZone"
+          label="Manage DNS here"
+        />
+        <fpc-form-check
+          type="radio"
+          name="domainOrderDns"
+          checkId="domainOrderDnsExternal"
+          value="external"
+          [checked]="form().nameserverMode === 'external'"
+          (valueSelect)="set({ nameserverMode: 'external' })"
+          i18n-label="@@featureDomains-dnsModeExternal"
+          label="Use other nameservers"
+        />
+      </fpc-form-check-group>
+    </div>
+    @if (form().nameserverMode === 'external') {
+      <fpc-form-field
+        forId="domainOrderNameservers"
+        i18n-label="@@featureDomains-nameserversOwn"
+        label="Own nameservers (one per line)"
+        required
+        i18n-hint="@@featureDomains-orderNameserversHint"
+        hint="2 to 8 names, for example ns1.example.com"
+      >
+        <fpc-form-control
+          controlType="textarea"
+          [rows]="3"
+          controlId="domainOrderNameservers"
+          name="domainOrderNameservers"
+          [invalid]="nameserversInvalid()"
+          [ngModel]="form().nameservers"
+          (ngModelChange)="set({ nameservers: $event })"
+          data-testid="domain-order-nameservers"
+        />
+      </fpc-form-field>
+    } @else {
+      @if (dnsAccountMissing()) {
+        <fpc-alert class="d-block mb-3" variant="warning">
+          <span i18n="@@featureDomains-dnsAccountRequired"
+            >This plan manages DNS in your own DNS account. Add the account first or use other nameservers.</span
+          >
+          <a class="ms-1" routerLink="/cloud-accounts/dns" target="_blank" rel="noopener"
+            ><span i18n="@@featureDomains-addDnsAccount">Add DNS account</span></a
+          >
+        </fpc-alert>
+      } @else if (dnsAccounts().length > 0) {
+        <fpc-form-field
+          forId="domainOrderDnsAccount"
+          i18n-label="@@featureDomains-dnsAccount"
+          label="DNS zone at"
+          required
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="domainOrderDnsAccount"
+            name="domainOrderDnsAccount"
+            [ngModel]="form().dnsAccountId"
+            (ngModelChange)="set({ dnsAccountId: $event })"
+          >
+            @if (dnsAccountMode() !== 'required') {
+              <option value="" i18n="@@featureDomains-dnsAccountOurs">Our DNS</option>
+            }
+            @for (account of dnsAccounts(); track account.id) {
+              <option [value]="account.id">{{ account.name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      }
+      <p class="form-text fpc-form-text--wrap mb-0">
+        @if (form().action === 'register') {
+          <span i18n="@@featureDomains-zoneRegisterNote"
+            >A DNS zone is created and connected to the domain automatically.</span
+          >
+        } @else {
+          <span i18n="@@featureDomains-zoneTransferNote"
+            >A DNS zone is created, but the domain keeps its current nameservers until you switch, so your website and
+            email are not interrupted.</span
+          >
+        }
+      </p>
+    }
+  </fpc-item-card>
+}
+
+<!-- Rendered next to the wizard (context.dialogHost). -->
+<ng-template #contactDialog>
+  <framework-domain-contact-modal
+    [open]="contactOpen()"
+    (openChange)="onContactOpenChange($event)"
+    [contact]="editingContact()"
+    [fields]="contactFields()"
+    (saved)="onContactSaved($event)"
+  />
+</ng-template>

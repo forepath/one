@@ -24,7 +24,16 @@ export type CatalogPriceTargetType =
   | 'addon_customer_cloud'
   | 'service_plan_meter_customer_cloud'
   | 'service_type_meter_customer_cloud'
-  | 'addon_meter_customer_cloud';
+  | 'addon_meter_customer_cloud'
+  // Setup fee and price of the first interval (both price sets).
+  | 'service_plan_setup'
+  | 'service_plan_first'
+  | 'addon_setup'
+  | 'addon_first'
+  | 'service_plan_setup_customer_cloud'
+  | 'service_plan_first_customer_cloud'
+  | 'addon_setup_customer_cloud'
+  | 'addon_first_customer_cloud';
 
 /** Rates of projects and employees: edited like catalog prices, never previewed (no catalog items). */
 export const RATE_PRICE_TARGET_TYPES: ReadonlySet<CatalogPriceTargetType> = new Set<CatalogPriceTargetType>([
@@ -62,4 +71,27 @@ export interface CatalogPricePreviewParams {
 export interface CatalogPricePreview {
   eurAmount: number;
   items: CatalogCurrencyPrice[];
+}
+
+/**
+ * Setup fee and first rate of a plan or add-on in its base currency; null removes one. The first rate is a base price
+ * (plans: margins apply on top), its explicit amounts in other currencies are customer prices like `prices`.
+ */
+export interface StartRatesInput {
+  setupFee?: string | null;
+  firstBasePrice?: string | null;
+  setupFeePrices?: CatalogPrice[];
+  firstPrices?: CatalogPrice[];
+  customerCloudSetupFee?: string | null;
+  customerCloudFirstBasePrice?: string | null;
+  customerCloudSetupFeePrices?: CatalogPrice[];
+  customerCloudFirstPrices?: CatalogPrice[];
+}
+
+/** Stored values in EUR plus the entered amounts of a base currency other than EUR (`…BaseCurrency…`). */
+export interface StartRatesResponse extends StartRatesInput {
+  baseCurrencySetupFee?: string | null;
+  baseCurrencyFirstBasePrice?: string | null;
+  customerCloudBaseCurrencySetupFee?: string | null;
+  customerCloudBaseCurrencyFirstBasePrice?: string | null;
 }

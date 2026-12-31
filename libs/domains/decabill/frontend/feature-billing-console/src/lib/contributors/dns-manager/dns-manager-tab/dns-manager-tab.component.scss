@@ -13,6 +13,13 @@
   border-bottom: var(--bs-border-width) solid var(--bs-border-color);
 }
 
+// The records keep most of the height on small screens.
+.dns-manager-tab__details {
+  flex-shrink: 0;
+  max-height: 35vh;
+  overflow: auto;
+}
+
 .dns-manager-tab__grant-select {
   width: 20rem;
   max-width: 50vw;

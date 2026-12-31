@@ -539,6 +539,17 @@
             [disabled]="(creating$ | async) === true"
           />
         </div>
+        @if (!isOnceInterval('create')) {
+          <framework-start-rates-fields
+            owner="service_plan"
+            idPrefix="createPlanStart"
+            [baseCurrency]="planBaseCurrency('create')"
+            [estimate]="firstPriceEstimates.create"
+            [rates]="startRates.create.standard"
+            (ratesChange)="startRates.create.standard = $event"
+            [disabled]="(creating$ | async) === true"
+          />
+        }
       </fpc-item-card>
       <ng-container
         *ngTemplateOutlet="
@@ -594,12 +605,9 @@
                 onAllowCustomerProviderSelectionChange('create', data.serviceTypes, data.providerDetails)
               "
               [disabled]="(creating$ | async) === true"
-              i18n-label="@@featureServicePlans-allowCustomerProviderSelection"
-              label="Allow provider selection"
+              [label]="providerSelectionLabel('create')"
             >
-              <div class="form-text" i18n="@@featureServicePlans-allowCustomerProviderSelectionHelp">
-                Customers can pick a provider from the selected options.
-              </div>
+              <div class="form-text">{{ providerSelectionHint('create') }}</div>
             </fpc-form-check>
             @if (createForm.allowCustomerProviderSelection === true) {
               <fpc-form-field
@@ -805,8 +813,8 @@
         >
           @for (key of getServerProviderConfigKeys(schema); track key) {
             @if (!(needsPerProviderGeographyDefaults('create') && isGeographyConfigKey(key))) {
-              <fpc-form-field [forId]="'createProviderConfig_' + key" [label]="key">
-                @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+              <fpc-form-field [forId]="'createProviderConfig_' + key" [label]="providerConfigKeyLabel(key)">
+                @if (providerConfigKeyHint(schema, key); as desc) {
                   <div fpcFormFieldHint>{{ desc }}</div>
                 }
                 @if (
@@ -1200,16 +1208,18 @@
           *ngTemplateOutlet="planDnsZonesSection; context: { mode: 'create', disabled: (creating$ | async) === true }"
         ></ng-container>
       }
-      <ng-container
-        *ngTemplateOutlet="
-          planMetersSection;
-          context: {
-            mode: 'create',
-            billInAdvance: createForm.billInAdvance,
-            disabled: (creating$ | async) === true,
-          }
-        "
-      ></ng-container>
+      @if (!isDomainPlanForm('create')) {
+        <ng-container
+          *ngTemplateOutlet="
+            planMetersSection;
+            context: {
+              mode: 'create',
+              billInAdvance: createForm.billInAdvance,
+              disabled: (creating$ | async) === true,
+            }
+          "
+        ></ng-container>
+      }
     }
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
@@ -1662,6 +1672,17 @@
             [disabled]="(updating$ | async) === true"
           />
         </div>
+        @if (!isOnceInterval('edit')) {
+          <framework-start-rates-fields
+            owner="service_plan"
+            idPrefix="editPlanStart"
+            [baseCurrency]="planBaseCurrency('edit')"
+            [estimate]="firstPriceEstimates.edit"
+            [rates]="startRates.edit.standard"
+            (ratesChange)="startRates.edit.standard = $event"
+            [disabled]="(updating$ | async) === true"
+          />
+        }
       </fpc-item-card>
       <ng-container
         *ngTemplateOutlet="planCustomerCloudPricing; context: { mode: 'edit', disabled: (updating$ | async) === true }"
@@ -1713,12 +1734,9 @@
               [(ngModel)]="editForm.allowCustomerProviderSelection"
               (ngModelChange)="onAllowCustomerProviderSelectionChange('edit', data.serviceTypes, data.providerDetails)"
               [disabled]="(updating$ | async) === true"
-              i18n-label="@@featureServicePlans-allowCustomerProviderSelection"
-              label="Allow provider selection"
+              [label]="providerSelectionLabel('edit')"
             >
-              <div class="form-text" i18n="@@featureServicePlans-allowCustomerProviderSelectionHelp">
-                Customers can pick a provider from the selected options.
-              </div>
+              <div class="form-text">{{ providerSelectionHint('edit') }}</div>
             </fpc-form-check>
             @if (editForm.allowCustomerProviderSelection === true) {
               <fpc-form-field
@@ -1929,8 +1947,8 @@
         >
           @for (key of getServerProviderConfigKeys(schema); track key) {
             @if (!(needsPerProviderGeographyDefaults('edit') && isGeographyConfigKey(key))) {
-              <fpc-form-field [forId]="'editProviderConfig_' + key" [label]="key">
-                @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+              <fpc-form-field [forId]="'editProviderConfig_' + key" [label]="providerConfigKeyLabel(key)">
+                @if (providerConfigKeyHint(schema, key); as desc) {
                   <div fpcFormFieldHint>{{ desc }}</div>
                 }
                 @if (
@@ -2333,12 +2351,14 @@
           *ngTemplateOutlet="planDnsZonesSection; context: { mode: 'edit', disabled: (updating$ | async) === true }"
         ></ng-container>
       }
-      <ng-container
-        *ngTemplateOutlet="
-          planMetersSection;
-          context: { mode: 'edit', billInAdvance: editForm.billInAdvance, disabled: (updating$ | async) === true }
-        "
-      ></ng-container>
+      @if (!isDomainPlanForm('edit')) {
+        <ng-container
+          *ngTemplateOutlet="
+            planMetersSection;
+            context: { mode: 'edit', billInAdvance: editForm.billInAdvance, disabled: (updating$ | async) === true }
+          "
+        ></ng-container>
+      }
     }
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
@@ -2412,7 +2432,7 @@
       domains of these services must be in such an account. Subdomains of your zones are not affected.
     </div>
   </fpc-item-card>
-  @if (dnsZoneOffers.zones().length > 0) {
+  @if (dnsZoneOffers.zones().length > 0 && !isDomainPlanForm(mode)) {
     <fpc-item-card
       class="d-block mb-3"
       title="Customer-selectable DNS zones"
@@ -2784,14 +2804,30 @@
           }
         </fpc-form-check-group>
         @if (customerCloudCustomPricing(mode)) {
-          <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-customerCloudPricingCustomHelp">
-            Server type prices are never added: the customer pays their provider directly. Add-ons, cloud-init
-            configurations and usage meters keep their standard prices unless overridden in their own settings.
+          <div class="form-text fpc-form-text--wrap">
+            @if (isDomainPlanForm(mode)) {
+              <ng-container i18n="@@featureServicePlans-domainAccountPricingCustomHelp"
+                >Registrar prices are never added: the customer pays their registrar directly.</ng-container
+              >
+            } @else {
+              <ng-container i18n="@@featureServicePlans-customerCloudPricingCustomHelp">
+                Server type prices are never added: the customer pays their provider directly. Add-ons, cloud-init
+                configurations and usage meters keep their standard prices unless overridden in their own settings.
+              </ng-container>
+            }
           </div>
         } @else {
           <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-customerCloudPricingStandardHelp">
             The same prices as on platform infrastructure apply, including add-ons and usage meters.
           </div>
+          @if (isDomainPlanForm(mode)) {
+            <fpc-alert class="d-block mt-2" variant="warning" data-testid="plan-domain-same-price">
+              <span i18n="@@featureServicePlans-domainSamePriceWarning"
+                >Customers with their own registrar account pay the registrar for the domain themselves. With the same
+                prices they pay for the registration twice.</span
+              >
+            </fpc-alert>
+          }
         }
       </div>
       @if (customerCloudCustomPricing(mode)) {
@@ -2869,6 +2905,18 @@
           (rowsChange)="setCustomerCloudPriceRows(mode, $event)"
           [disabled]="disabled"
         />
+        @if (!isOnceInterval(mode)) {
+          <framework-start-rates-fields
+            owner="service_plan"
+            customerCloud
+            [idPrefix]="mode + 'PlanCloudStart'"
+            [baseCurrency]="planBaseCurrency(mode)"
+            [estimate]="customerCloudFirstEstimates[startRateMode(mode)]"
+            [rates]="startRates[startRateMode(mode)].customerCloud"
+            (ratesChange)="startRates[startRateMode(mode)].customerCloud = $event"
+            [disabled]="disabled"
+          />
+        }
       }
     </fpc-collapsible-card>
   }

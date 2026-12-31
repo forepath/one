@@ -32,6 +32,7 @@ import { OfferLineItemsRepository } from '../repositories/offer-line-items.repos
 import { OfferNumberSequencesRepository } from '../repositories/offer-number-sequences.repository';
 import { OffersRepository } from '../repositories/offers.repository';
 import { mapOfferLineItemToResponse } from '../utils/map-offer-line-items.util';
+import { offerStartPricesOf } from '../utils/map-offer-line-items.util';
 import {
   assertOfferHasPdf,
   isOfferPastExpiry,
@@ -315,7 +316,8 @@ export class OfferArchiveService {
 
       await this.offerLineItemsRepository.update(line.id, {
         unitPriceNet: prepared.periodUnitPriceNet,
-        pricingSnapshot: prepared.pricingSnapshot,
+        // The (negotiated) start prices of the draft stay.
+        pricingSnapshot: { ...prepared.pricingSnapshot, ...offerStartPricesOf(line) },
         planNameSnapshot: prepared.planName,
         availabilityCheckedAt: prepared.availabilityCheckedAt,
         effectiveConfigSnapshot: prepared.effectiveConfig,

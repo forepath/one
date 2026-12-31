@@ -1,9 +1,13 @@
+import { addonModuleKindsOf, providerKindOf } from './service-kind.utils';
+
 export interface AddonProviderCompatibility {
   compatibleProviders: string[];
+  moduleKey?: string | null;
 }
 
 /**
- * Empty compatibleProviders means the addon works with all addon-capable providers.
+ * Add-ons work with the service kinds of their module (scripts: servers); an empty `compatibleProviders` means all
+ * addon-capable providers of those kinds.
  */
 export function isAddonCompatibleWithProvider(
   addon: AddonProviderCompatibility,
@@ -15,7 +19,10 @@ export function isAddonCompatibleWithProvider(
     return addon.compatibleProviders.length === 0;
   }
 
-  return addon.compatibleProviders.length === 0 || addon.compatibleProviders.includes(trimmed);
+  return (
+    addonModuleKindsOf(addon.moduleKey).includes(providerKindOf(trimmed)) &&
+    (addon.compatibleProviders.length === 0 || addon.compatibleProviders.includes(trimmed))
+  );
 }
 
 export function partitionAddonsByProviderCompatibility<T extends AddonProviderCompatibility>(

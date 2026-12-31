@@ -213,6 +213,8 @@ export class PublicPlanBuilderService {
         totalGross: result.totalGross,
         ...('priceUnavailable' in result && result.priceUnavailable ? { priceUnavailable: true } : {}),
         ...(result.firstPeriod ? { firstPeriod: result.firstPeriod } : {}),
+        ...(result.setup ? { setup: result.setup } : {}),
+        ...(result.firstRate ? { firstRate: result.firstRate } : {}),
       };
     } catch (error) {
       if (isCatalogProblem(error)) {

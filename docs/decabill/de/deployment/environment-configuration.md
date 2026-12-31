@@ -465,6 +465,21 @@ Ist `BILLING_PUBLIC_API_URL` leer, bleiben alle Skripte wie bisher in den User-D
 
 Siehe [Node-Agent](../features/node-agent.md).
 
+### Registrare für Domains
+
+Alle sind Mandanteneinstellungen unter **Administration → Einstellungen** und gelten ohne Neustart. Zugangsdaten lassen sich auch am Servicetyp oder in einem Kundenkonto hinterlegen, siehe [Domains](../features/domains.md#registrare).
+
+| Variable                                                            | Beschreibung                                                                                                                  |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `OPENSRS_USERNAME`, `OPENSRS_API_KEY`                               | Reseller-Konto und privater Schlüssel bei OpenSRS. Die Adresse der Installation muss bei OpenSRS freigegeben sein             |
+| `DYNADOT_API_KEY`, `DYNADOT_API_SECRET`                             | API-Schlüssel und Secret bei Dynadot                                                                                          |
+| `RESELLERINTERFACE_USERNAME`, `RESELLERINTERFACE_PASSWORD`          | API-Benutzer bei ResellerInterface                                                                                            |
+| `CLOUDFLARE_REGISTRAR_API_TOKEN`, `CLOUDFLARE_REGISTRAR_ACCOUNT_ID` | Token und Konto bei Cloudflare für den Registrar (getrennt vom DNS-Token)                                                     |
+| `OPENSRS_SANDBOX`, `DYNADOT_SANDBOX`, `RESELLERINTERFACE_SANDBOX`   | `true`: Testsystem des Registrars (Standard `false`)                                                                          |
+| `BILLING_DOMAIN_RENEWAL_LEAD_DAYS`                                  | Tage vor dem Ablauf, an denen eine Domain verlängert wird (Standard `14`, 2 bis 60)                                           |
+| `BILLING_DOMAIN_MIN_BALANCE`                                        | Aufgabe für das Team unter diesem Guthaben bei einem Registrar (Standard `0`: nie)                                            |
+| `BILLING_OUTBOUND_ADDRESSES`                                        | Adressen, von denen die Anfragen kommen, durch Kommas getrennt; für Kunden, deren Registrar nur freigegebene Adressen annimmt |
+
 ### Scheduler-Intervalle (BullMQ-Koordinatoren)
 
 Diese Variablen steuern die Wiederholungsintervalle der **Koordinatoren** in Millisekunden:

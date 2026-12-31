@@ -1,7 +1,7 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
-import type { SubscriptionEntity } from '../entities/subscription.entity';
+import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -91,6 +91,10 @@ export class SubscriptionPeriodChargeService {
         currentPeriodStart: next.currentPeriodStart,
         currentPeriodEnd: next.currentPeriodEnd,
         nextBillingAt: next.nextBillingAt ?? undefined,
+        // Cancelled while this period was paid at the provider already: it is the last one.
+        ...(current.cancelEffectiveAt && current.cancelEffectiveAt <= next.currentPeriodEnd
+          ? { status: SubscriptionStatus.PENDING_CANCEL }
+          : {}),
       });
       due = next.currentPeriodEnd;
     }

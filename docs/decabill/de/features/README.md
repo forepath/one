@@ -40,6 +40,7 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **Server-Bereitstellung** Bereitstellung gebündelter Produkt-Stacks per Cloud-init für geeignete Tarife
 - **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Image je Bestellung: Standard im Tarif, Kundenwahl aus erlaubten Images, Kompatibilität von Skripten, Add-ons und Stacks
 - **[DNS](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS für Einträge der Kunden
+- **[Domains](./domains.md)** Domains über OpenSRS, Dynadot, ResellerInterface und Cloudflare Registrar: registrieren, übertragen, verbinden, verlängern, mit einem Abonnement je Domain
 - **[Container](./container-manager.md)** Docker-Ressourcen, Compose-Projekte, Logs und Aktionen eines Services
 - **[Antivirus](./antivirus.md)** ClamAV auf dem Server: Signaturdatenbank, Scans auf Abruf und nach Zeitplan, Quarantäne
 - **[Updates](./update-manager.md)** Paketverwaltungen des Servers: ausstehende Updates, Upgrades, Sperren, automatische Updates und Neustarts
@@ -443,6 +444,17 @@ Betriebssystem-Image je bereitgestelltem Server, ermittelt bei der Bestellung.
 - Standard-Image im Tarif, optionale Kundenwahl aus erlaubten Images (`allowCustomerOsImageSelection`, `allowedOsImages`)
 - `compatibleOsImages` an Skripten, Add-ons und integrierten Stacks (IDs, Globs, Versionsvergleiche); inkompatible Bestellungen werden abgelehnt
 - Image nach der Bestellung fest; Add-ons bei Konfigurationsänderungen berücksichtigen es; Webhook `service_plan.allowed_os_images_changed`
+
+### [Domains](./domains.md)
+
+Domains, die über Tarife verkauft und von einem Registrar geliefert werden.
+
+**Wichtige Funktionen**:
+
+- Registrare OpenSRS, Dynadot, ResellerInterface und Cloudflare Registrar, im Konto des Betreibers oder im eigenen Konto des Kunden
+- Einrichtungsgebühr, Erstpreis und Verlängerungspreis; der Verlängerungspreis steht immer neben einem abweichenden Erstpreis
+- Kontakte, Transfersperre, WHOIS-Datenschutz, DNSSEC, Nameserver und Transfercode, je nach Registrar und Endung
+- DNS-Zone zu jeder Domain, Verlängerung vor dem Ablauf; PAT-Scopes `domains:*` und `domain_contacts:*`; Webhooks `domain.*`
 
 ### [DNS](./dns-manager.md)
 

@@ -476,43 +476,33 @@
           />
         } @else if (overview()) {
           @for (group of groups(); track group.type) {
-            <fpc-list-header
-              [title]="group.title"
-              [count]="group.rows.length"
-              [total]="searchQuery().trim() ? group.total : null"
-              [attr.data-testid]="'update-manager-group-' + group.type"
-            />
+            <fpc-list-header [title]="group.title" [attr.data-testid]="'update-manager-group-' + group.type" />
             @if (group.rows.length === 0) {
-              <p class="small text-body-secondary mb-0 px-3 py-2" i18n="@@featureUpdateManager-noManagers">
+              <p
+                class="small text-body-secondary mb-0 px-3 py-2 border-bottom"
+                i18n="@@featureUpdateManager-noManagers"
+              >
                 No supported package manager was found.
               </p>
             } @else {
               <fpc-list [flush]="true">
                 @for (row of group.rows; track row.ref.type + ':' + row.ref.id) {
                   <fpc-list-item
+                    nowrap
                     [clickable]="true"
                     [active]="isActive(row.ref)"
                     (selected)="open(row.ref)"
+                    [count]="row.counter?.label ?? null"
+                    [countTone]="row.counter?.tone ?? null"
                     [attr.data-testid]="'update-manager-row-' + row.ref.type"
                   >
-                    <span fpcListItemTitle class="update-manager-tab__row-title">{{ row.title }}</span>
+                    <span fpcListItemTitle fpcTruncateTitle class="update-manager-tab__row-title">{{ row.title }}</span>
                     @if (row.meta) {
-                      <span fpcListItemMeta class="update-manager-tab__row-meta">{{ row.meta }}</span>
+                      <span fpcListItemMeta fpcTruncateTitle class="update-manager-tab__row-meta">{{ row.meta }}</span>
                     }
                     <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
-                      @if (row.counter; as counter) {
-                        @if (counter.tone) {
-                          <fpc-badge size="sm" [tone]="counter.tone" data-testid="update-manager-row-counter">{{
-                            counter.label
-                          }}</fpc-badge>
-                        } @else {
-                          <fpc-badge variant="info" color="light" size="sm" data-testid="update-manager-row-counter">{{
-                            counter.label
-                          }}</fpc-badge>
-                        }
-                      }
                       @if (row.state; as state) {
-                        <fpc-badge size="sm" [tone]="state.tone">{{ state.label }}</fpc-badge>
+                        <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
                       }
                     </span>
                   </fpc-list-item>

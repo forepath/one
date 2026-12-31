@@ -6,6 +6,12 @@
 {{#if periodEndDate}}
 {{{t "email.subscriptionCreated.periodEnds" date=periodEndDate}}}
 {{/if}}
+{{#if setupFee}}
+{{{t "email.subscriptionCreated.setupFee" price=setupFee}}}
+{{/if}}
+{{#if firstPrice}}
+{{{t "email.subscriptionCreated.firstPrice" price=firstPrice date=firstPeriodEndDate renewal=renewalPrice}}}
+{{/if}}
 {{#if billInAdvance}}
 {{{t "email.subscriptionCreated.billedInAdvance"}}}
 {{else}}

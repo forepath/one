@@ -28,6 +28,7 @@ import {
   hasCustomerReferences,
   pickCustomerReferences,
 } from '../utils/customer-reference.utils';
+import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../utils/line-text.util';
 import {
   earliestBillFrom,
@@ -146,6 +147,7 @@ export class InvoiceCreationService {
       pricing.totalPrice,
       { from: earliestBillFrom(waiting), until: billUntil },
       now,
+      [{ regularNet: pricing.totalPrice, rate: subscriptionFirstRate(plan, subscription) }],
     );
 
     if (!chargePeriod) {
@@ -174,7 +176,15 @@ export class InvoiceCreationService {
     const meterTotal = meterLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
     const taxCategory = resolvePlanTaxCategory(plan);
     const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(subscriptionId);
-    const addonChargeLines = this.buildAddonChargeLines(billableAddons, chargePeriod, taxCategory, currency, language);
+    const addonChargeLines = this.buildAddonChargeLines(
+      subscription,
+      plan,
+      billableAddons,
+      chargePeriod,
+      taxCategory,
+      currency,
+      language,
+    );
     const addonTotal = addonChargeLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
     const total = chargePeriod.baseAmount + usageCost + addonTotal + meterTotal;
 
@@ -444,6 +454,8 @@ export class InvoiceCreationService {
       const taxCategory = resolvePlanTaxCategory(plan);
       const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(group.subscriptionId);
       const addonChargeLines = this.buildAddonChargeLines(
+        subscription,
+        plan,
         billableAddons,
         chargePeriod,
         taxCategory,
@@ -731,6 +743,11 @@ export class InvoiceCreationService {
       plan,
       pricing.totalPrice + addonsFullPeriod,
       { from: group.billFrom, until: group.billUntil },
+      undefined,
+      [
+        { regularNet: pricing.totalPrice, rate: subscriptionFirstRate(plan, subscription) },
+        ...billableAddons.map((row) => addonRatedPrice(plan, subscription, row)),
+      ],
     );
 
     if (!chargePeriod) {
@@ -772,6 +789,8 @@ export class InvoiceCreationService {
 
   /** Prorated addon lines of a charge period (frozen addon prices, already in the subscription currency). */
   private buildAddonChargeLines(
+    subscription: SubscriptionEntity,
+    plan: ServicePlanEntity,
     billableAddons: Awaited<ReturnType<SubscriptionAddonsRepository['findBillableBySubscriptionId']>>,
     chargePeriod: ChargePeriodResult,
     taxCategory: ReturnType<typeof resolvePlanTaxCategory>,
@@ -782,13 +801,10 @@ export class InvoiceCreationService {
 
     return billableAddons
       .map((row) => {
-        const fullAddonPrice = Number(row.unitPriceSnapshot ?? 0);
-
-        if (!Number.isFinite(fullAddonPrice) || fullAddonPrice <= 0) {
-          return null;
-        }
-
-        const prorated = fullAddonPrice * chargePeriod.units;
+        const { regularNet, rate } = addonRatedPrice(plan, subscription, row);
+        const prorated =
+          regularNet * chargePeriod.units +
+          firstRateAdjustment(plan, subscription, rate, regularNet, chargePeriod.periodStart, chargePeriod.periodEnd);
 
         if (prorated < minBillable) {
           return null;

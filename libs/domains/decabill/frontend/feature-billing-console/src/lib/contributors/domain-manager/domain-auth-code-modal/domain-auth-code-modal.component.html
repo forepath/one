@@ -1,0 +1,76 @@
+<fpc-modal [(open)]="open" [title]="title" [guardClose]="busy()" data-testid="domain-auth-code-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="domain-auth-code-error" />
+  }
+  @if (authCode(); as value) {
+    <p i18n="@@featureDomains-authCodeIntro">
+      Enter this code at the new registrar to move the domain there. Whoever has it can take over the domain, so keep it
+      secret.
+    </p>
+    <div class="d-flex align-items-center gap-2">
+      <code class="fs-5 text-break" data-testid="domain-auth-code-value">{{ value }}</code>
+      <fpc-button
+        variant="secondary"
+        size="sm"
+        iconOnly
+        i18n-title="@@featureDomains-authCodeCopy"
+        title="Copy transfer code"
+        i18n-ariaLabel="@@featureDomains-authCodeCopy"
+        ariaLabel="Copy transfer code"
+        (clicked)="copy()"
+      >
+        <i class="bi bi-clipboard" aria-hidden="true"></i>
+      </fpc-button>
+    </div>
+    @if (domain().transferLock) {
+      <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureDomains-authCodeLocked">
+        The transfer lock is on. Switch it off before you start the transfer.
+      </p>
+    }
+  } @else {
+    <p class="form-text fpc-form-text--wrap mt-0" i18n="@@featureDomains-authCodeStepUp">
+      Enter your account password to confirm that it is you. Accounts without a password continue directly.
+    </p>
+    <fpc-item-card class="d-block" title="Identity" i18n-title="@@featureDomains-identityCard">
+      <fpc-form-field forId="domainAuthCodePassword" i18n-label="@@featureDomains-password" label="Password">
+        <fpc-form-control
+          controlId="domainAuthCodePassword"
+          name="domainAuthCodePassword"
+          inputType="password"
+          autocomplete="current-password"
+          [disabled]="busy()"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          (keydown.enter)="submit()"
+        />
+      </fpc-form-field>
+      @if (challenge(); as c) {
+        <identity-auth-second-factor-prompt
+          idPrefix="domainAuthCode"
+          [methods]="c.methods"
+          [webauthnOptions]="c.webauthn"
+          [autoStart]="true"
+          [disabled]="busy()"
+          [method]="method()"
+          (methodChange)="method.set($event)"
+          [code]="code()"
+          (codeChange)="code.set($event)"
+          (assertion)="onAssertion($event)"
+        />
+      }
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    @if (!authCode()) {
+      <fpc-button
+        variant="primary"
+        [disabled]="busy()"
+        [loading]="busy()"
+        (clicked)="submit()"
+        data-testid="domain-auth-code-submit"
+      >
+        <span i18n="@@featureDomains-authCodeShow">Show code</span>
+      </fpc-button>
+    }
+  </div>
+</fpc-modal>

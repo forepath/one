@@ -546,6 +546,15 @@
           />
         </div>
       }
+      <div class="col-12">
+        <framework-start-rates-fields
+          owner="addon"
+          [idPrefix]="prefix + 'AddonStart'"
+          [baseCurrency]="addonBaseCurrency(form)"
+          [(rates)]="form.startRates.standard"
+          [disabled]="disabled === true"
+        />
+      </div>
     </div>
   </fpc-item-card>
   <!-- Price set on customer cloud subscriptions (services in the customer's own cloud account). -->
@@ -613,6 +622,16 @@
             />
           </div>
         }
+        <div class="col-12">
+          <framework-start-rates-fields
+            owner="addon"
+            customerCloud
+            [idPrefix]="prefix + 'AddonCloudStart'"
+            [baseCurrency]="addonBaseCurrency(form)"
+            [(rates)]="form.startRates.customerCloud"
+            [disabled]="disabled === true"
+          />
+        </div>
       </div>
     }
   </fpc-collapsible-card>

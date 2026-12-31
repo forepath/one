@@ -164,7 +164,7 @@
               <dl class="cart-panel__prices small mb-0">
                 <div>
                   <dt i18n="@@featureCart-nowNet">Now (net)</dt>
-                  <dd>{{ amount(item.dueNowNet, item.currency) }}</dd>
+                  <dd>{{ amount(lineNowNet(item), item.currency) }}</dd>
                 </div>
                 @if (item.discountNet > 0) {
                   <div data-testid="cart-line-discount">
@@ -175,6 +175,12 @@
                       }
                     </dt>
                     <dd>{{ amount(-item.discountNet, item.currency) }}</dd>
+                  </div>
+                }
+                @for (row of startPriceRows(item); track row.key) {
+                  <div [attr.data-testid]="'cart-line-' + row.key">
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ amount(row.amount, item.currency) }}</dd>
                   </div>
                 }
                 @if (firstPeriodLabel(item); as firstLabel) {

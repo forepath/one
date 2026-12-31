@@ -2,6 +2,10 @@
   @if (url(); as src) {
     <img [src]="src" [alt]="alt()" />
   } @else {
-    <i class="bi bi-hdd-stack fs-3" aria-hidden="true"></i>
+    <i
+      class="bi fs-3"
+      [class]="plan().serviceKind === 'domain' ? 'bi-link-45deg' : 'bi-hdd-stack'"
+      aria-hidden="true"
+    ></i>
   }
 </div>

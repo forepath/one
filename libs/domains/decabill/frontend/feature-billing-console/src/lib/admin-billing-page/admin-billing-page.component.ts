@@ -693,6 +693,7 @@ export class AdminBillingPageComponent implements OnInit {
   readonly supplierInvoices$ = this.supplierInvoiceManagerFacade.invoices$;
 
   readonly users = toSignal(this.authFacade.users$, { initialValue: [] as UserResponseDto[] });
+  readonly summary = toSignal(this.summary$, { initialValue: null });
   readonly statisticsSummary = toSignal(this.statisticsSummary$, { initialValue: null });
   readonly statisticsByProduct = toSignal(this.statisticsByProduct$, { initialValue: null });
   readonly statisticsByCountry = toSignal(this.statisticsByCountry$, { initialValue: null });
@@ -1063,11 +1064,16 @@ export class AdminBillingPageComponent implements OnInit {
     return this.buildDunningLevelDonutChart(dunning?.byLevel ?? [], dunning?.currency);
   });
   /**
-   * Amounts the statistics column left out for lack of an exchange rate. Turnover (summary, product and country share
-   * one list) and the dunning figures can contain the same invoices: per currency the largest amount.
+   * Amounts left out for lack of an exchange rate, in one notice above the lanes. The summary cards, the turnover
+   * (summary, product and country share one list) and the dunning figures can contain the same invoices: per currency
+   * the largest amount.
    */
-  readonly statisticsUnconverted = computed(() =>
-    largestUnconvertedPerCurrency(this.statisticsSummary()?.unconverted, this.statisticsDunning()?.unconverted),
+  readonly customerUnconverted = computed(() =>
+    largestUnconvertedPerCurrency(
+      this.summary()?.unconverted,
+      this.statisticsSummary()?.unconverted,
+      this.statisticsDunning()?.unconverted,
+    ),
   );
 
   createUserId = '';

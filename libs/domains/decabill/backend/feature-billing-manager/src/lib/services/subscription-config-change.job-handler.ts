@@ -27,6 +27,7 @@ import { AddonLifecycleService } from './addon-lifecycle.service';
 import { DISK_SIZE_CONFIG_KEY, PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { SubscriptionConfigChangeBillingService } from './subscription-config-change-billing.service';
+import { SubscriptionSetupFeeService } from './subscription-setup-fee.service';
 
 /** Step keys recorded in `applied_steps`; retries skip everything already listed there. */
 const SERVER_TYPE_STEP = 'serverType';
@@ -69,6 +70,7 @@ export class SubscriptionConfigChangeJobHandler {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly setupFees?: SubscriptionSetupFeeService,
   ) {}
 
   async findPendingConfigChangeIds(): Promise<string[]> {
@@ -217,6 +219,8 @@ export class SubscriptionConfigChangeJobHandler {
       return 'deferred';
     }
 
+    await this.setupFees?.record(subscription);
+
     return await this.configChangeBillingService.apply({
       subscription,
       plan,
@@ -334,6 +338,12 @@ export class SubscriptionConfigChangeJobHandler {
 
     // Never write type and price for a claim that was given up in the meantime.
     await this.assertOwnsProcessingClaim(change.id, claimGeneration);
+
+    const firstPeriodNet = change.billingDisclaimerSnapshot?.firstPeriodNet;
+
+    if (firstPeriodNet !== undefined) {
+      await this.subscriptionsRepository.update(params.subscription.id, { firstPeriodNet: firstPeriodNet.toFixed(4) });
+    }
 
     await this.subscriptionItemsRepository.updateConfigSnapshot(item.id, {
       ...(item.configSnapshot ?? {}),

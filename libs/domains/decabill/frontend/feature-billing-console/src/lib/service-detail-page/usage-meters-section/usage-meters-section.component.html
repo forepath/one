@@ -1,0 +1,36 @@
+<!-- Same shape as Monitoring: one panel, the charts as nested panels in two columns. -->
+<fpc-panel
+  class="chart-section"
+  title="Usage meters"
+  i18n-title="@@featureServiceDetail-usageMetersTitle"
+  flush
+  data-testid="usage-meters"
+>
+  <div fpcPanelActions class="d-flex align-items-center gap-2">
+    @if (loading()) {
+      <fpc-spinner size="sm" />
+    }
+    <framework-metric-range-selector [ranges]="ranges" [range]="range()" (rangeChange)="setRange($event)" />
+  </div>
+
+  <fpc-panel-grid [columns]="2">
+    @for (chart of charts(); track chart.trackKey) {
+      <fpc-panel [title]="chart.title" data-testid="usage-meter-chart">
+        <fpc-badge fpcPanelTitlePrefix size="sm" color="secondary">{{ chart.sourceLabel }}</fpc-badge>
+        <apx-chart
+          class="chart-section__chart"
+          [series]="chart.series"
+          [chart]="chart.chart"
+          [colors]="chart.colors"
+          [stroke]="chart.stroke"
+          [fill]="chart.fill"
+          [dataLabels]="chart.dataLabels"
+          [xaxis]="chart.xaxis"
+          [yaxis]="chart.yaxis"
+          [grid]="chart.grid"
+          [responsive]="chart.responsive"
+        ></apx-chart>
+      </fpc-panel>
+    }
+  </fpc-panel-grid>
+</fpc-panel>

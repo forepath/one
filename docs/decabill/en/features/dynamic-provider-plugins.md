@@ -301,6 +301,10 @@ Provider metadata may opt into customer cloud accounts (customers run services i
 
 See [Customer cloud accounts](./customer-cloud-accounts.md).
 
+## Registrars
+
+A provider with `kind: 'domain'` in its metadata is a registrar: it sells [domains](./domains.md) instead of servers. The runtime module then exports a `registrar` client instead of the server hooks. The client reports what a registrar and an ending can do (`capabilities`) and works on one domain per call. Paid calls must be identifiable afterwards: the host looks a domain up before it repeats a request whose answer was lost, and `transient`, `rejected` and `unclear` failures must be told apart. Registrars never set prices, invoices or subscription states.
+
 ## Billing Provider Metadata
 
 `DYNAMIC_BILLING_PROVIDER_METADATA` adds entries to `GET /service-types/providers` for admin UI dropdowns and config schema rendering without implementing full provisioning in the same package.

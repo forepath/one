@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 
-import type { DnsGrantAccess } from '../../../dns/constants/dns.constants';
+import type { DnsGrantAccess, DnsZoneCreator } from '../../../dns/constants/dns.constants';
 import type { CustomerDnsAccountEntity } from '../../../dns/entities/customer-dns-account.entity';
 import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
 import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';
@@ -126,7 +126,14 @@ export class DnsOwnDomainsService {
   async create(
     userId: string,
     rawName: string,
-    options: { asAdmin: boolean; account?: CustomerDnsAccountEntity },
+    options: {
+      asAdmin: boolean;
+      account?: CustomerDnsAccountEntity;
+      /** Zones of registered domains: made without the limits, but the customer's own like any added by them. */
+      createdBy?: DnsZoneCreator;
+      /** The caller knows that a zone found in the operator's account belongs to this domain. */
+      adoptExisting?: boolean;
+    },
   ): Promise<DnsZoneEntity> {
     const { account } = options;
     const hosting = account ? 'account' : 'operator';
@@ -144,16 +151,18 @@ export class DnsOwnDomainsService {
 
     await this.assertNotManaged(name, userId);
 
-    if (!account) await this.assertNewAtOperator(name);
+    const requireNew = !account && options.adoptExisting !== true;
+
+    if (requireNew) await this.assertNewAtOperator(name);
 
     const zone = await this.zonesService.create({
       name,
       kind: 'customer',
       ...(account ? { customerDnsAccount: account } : { providerType: this.zonesService.defaultProviderType() }),
       createAtProvider: true,
-      requireNew: !account,
+      requireNew,
       ownerUserId: userId,
-      createdBy: options.asAdmin ? 'admin' : 'customer',
+      createdBy: options.createdBy ?? (options.asAdmin ? 'admin' : 'customer'),
     });
 
     // Parallel requests pass the check above together: whoever ends up over the limit is taken back.

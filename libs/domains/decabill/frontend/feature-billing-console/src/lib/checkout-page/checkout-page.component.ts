@@ -52,6 +52,8 @@ import {
   cartLineTitle,
   cartPromotionText,
   cartFirstPeriodLabel,
+  cartLineNowNet,
+  cartStartPriceRows,
   cartRecurringDueLabel,
   cartRecurringGroups,
   cartTotalDueNowLabel,
@@ -70,6 +72,7 @@ import {
   isCustomerReferencesFormValid,
 } from '../customer-references/customer-references.util';
 import { PlanOrderTermsComponent } from '../document-terms/plan-order-terms/plan-order-terms.component';
+import { isDomainPlan } from '../domain-plan.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import type {
   PricingTotalsLeadingRow,
@@ -219,6 +222,9 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
 
   readonly customerNote = signal('');
   readonly acceptLegal = signal(false);
+  /** Registrations and transfers cannot be undone: confirmed on their own. */
+  readonly confirmDomainOrder = signal(false);
+  readonly hasDomains = computed(() => this.items().some((item) => isDomainPlan(item.plan)));
   readonly promotionCode = signal('');
   /** Lines that carry another code (dialog: keep the current codes or use the new one). */
   readonly promotionConflicts = signal<CartPromotionConflict[]>([]);
@@ -236,6 +242,7 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
       this.deliveryAddressReady() &&
       this.isCustomerProfileComplete() &&
       this.acceptLegal() &&
+      (!this.hasDomains() || this.confirmDomainOrder()) &&
       this.customerReferencesValid() &&
       !this.checkingOut() &&
       !this.mutating(),
@@ -341,6 +348,7 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
 
     this.cartFacade.checkoutCompleted$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.acceptLegal.set(false);
+      this.confirmDomainOrder.set(false);
     });
   }
 
@@ -374,6 +382,9 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
   badges(item: CartItem): CartBadge[] {
     return cartLineBadges(item);
   }
+
+  readonly startPriceRows = cartStartPriceRows;
+  readonly lineNowNet = cartLineNowNet;
 
   /** "Monthly (net)", ... for plan lines with a recurring price (shown with `recurringNet`). */
   firstPeriodLabel(item: CartItem): string | null {
@@ -506,6 +517,7 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
     this.cartFacade.checkout({
       revision: cart.revision,
       acceptLegal: true,
+      ...(this.hasDomains() ? { confirmDomainOrder: this.confirmDomainOrder() } : {}),
       termsUrl: absoluteUrl(this.termsUrl),
       privacyUrl: absoluteUrl(this.privacyUrl),
     });

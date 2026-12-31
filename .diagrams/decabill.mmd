@@ -9,7 +9,8 @@ flowchart TB
   Stripe(["Stripe<br/>Checkout, setup sessions, off-session charges, refunds"])
   PaymentPlugins(["Dynamic payment processors<br/>DYNAMIC_PAYMENT_PROCESSORS"])
   CloudProviders(["Server providers<br/>Hetzner, DigitalOcean, Vultr, Akamai (Linode),<br/>AWS, Azure, dataforest, provider plugins<br/>(platform account or customer cloud accounts)"])
-  Cloudflare(["DNS provider (Cloudflare, plugins)<br/>host names, subdomains and customer domains<br/>(platform account or customer DNS accounts)"])
+  Registrars(["Domain registrars<br/>OpenSRS, Dynadot, ResellerInterface, Cloudflare Registrar<br/>(platform account or customer domain accounts)"])
+  Cloudflare(["DNS provider (Cloudflare, registrar DNS, plugins)<br/>host names, subdomains and customer domains<br/>(platform account or customer DNS accounts)"])
   Vies(["EU VIES<br/>VAT id validation"])
   GitHubReleases(["GitHub Releases<br/>update checks"])
   TemplateRepos(["Application template repositories<br/>Git over SSH or https, Ed25519-signed index"])
@@ -21,7 +22,7 @@ flowchart TB
   SpirdeFrontends(["Spirde landing page (:4400) + billing console build (:4401), tenant spirde<br/>cloud builder with live prices, public application list, provider list + location map"])
 
   subgraph Frontends["Frontends (Angular SSR, Express)"]
-    Console["Billing console (:4202)<br/>dashboard + server control, plan order wizard, subscriptions,<br/>service details (contributor tabs), invoices, offers, projects + board,<br/>promotions, usage, customer profile + auto-billing, cloud + DNS accounts (own provider credentials), domains, /withdrawal (public);<br/>administration: catalog, meters, addons, cloud-init configs, billing,<br/>customer + supplier profiles, supplier invoices, DATEV, file explorer, updates"]
+    Console["Billing console (:4202)<br/>dashboard + server control, plan order wizard, subscriptions,<br/>service details (contributor tabs), invoices, offers, projects + board,<br/>promotions, usage, customer profile + auto-billing, cloud, DNS + domain accounts (own provider credentials), domains, /withdrawal (public);<br/>administration: catalog, meters, addons, cloud-init configs, billing,<br/>customer + supplier profiles, supplier invoices, DATEV, file explorer, updates"]
     Landing["Landing page (:4200)<br/>home, pricing, comparisons, legal, portal"]
     Docs["Docs (:4201)<br/>markdown + OpenAPI / AsyncAPI renderers"]
   end
@@ -53,7 +54,7 @@ flowchart TB
     Search["Search<br/>OpenSearch indexes, SQL ILIKE fallback"]
     Notify["Notifications + updates<br/>email templates, webhooks, release checks,<br/>in-app relay (rules, add-on notice sink, staff preference),<br/>stored history per user (30 days, read state, /in-app-notifications)"]
     Contributors["Contributor host<br/>provider, addon, integrated stack and cloud-init module registries;<br/>dynamic plugins via DYNAMIC_* env, contributor jobs + migrations"]
-    BuiltIn["First-party contributors<br/>providers: Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS,<br/>Azure, dataforest (OS image catalogs);<br/>integrated stacks (self-contained, kept as integrated scripts):<br/>Agenstra controller, Agenstra manager, Decabill billing;<br/>addons: Containers, DNS, Antivirus, Updates,<br/>Network, Interconnect, Application Store, Backups"]
+    BuiltIn["First-party contributors<br/>providers: Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS,<br/>Azure, dataforest (OS image catalogs);<br/>registrars: OpenSRS, Dynadot, ResellerInterface, Cloudflare;<br/>integrated stacks (self-contained, kept as integrated scripts):<br/>Agenstra controller, Agenstra manager, Decabill billing;<br/>addons: Containers, DNS, Domain, Antivirus, Updates,<br/>Network, Interconnect, Application Store, Backups"]
     Ssh["SSH executor<br/>docker compose pull / update, container stats + logs"]
     Queue["BullMQ queue billing (coordinator + unit jobs)<br/>subscription billing, provisioning, item update, config change,<br/>expiration, instant cancel, withdrawal, renewal reminder,<br/>invoice overdue, auto-payment, open-position invoice, bill now,<br/>backorder retry, server deletion retry, meter + contributor collect, price recalc<br/>(plans with it on: price variants per provider, region + server type),<br/>plan price migrate, offer expiration + fulfillment,<br/>VAT id validation, DATEV export, search reindex"]
     BPg[("Postgres<br/>tenants, users, catalog, plan price variants, subscriptions + items, invoices,<br/>open positions, payments, offers, projects, suppliers,<br/>usage records, container stats, DATEV, audit log")]
@@ -104,6 +105,7 @@ flowchart TB
   Notify --> Smtp
   Notify -.release feed.-> GitHubReleases
   Provisioning -.DNS records.-> Cloudflare
+  BuiltIn -.register, transfer, renew, sync domains.-> Registrars
   Manager -.metrics + traces.-> Otel
 
   subgraph Provisioned["Provisioned customer server (one per subscription item)"]

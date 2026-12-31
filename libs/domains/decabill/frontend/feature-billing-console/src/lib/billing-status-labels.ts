@@ -9,7 +9,7 @@ import type {
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from './billing-country-options';
-import { billingLocale, formatBillingMoney } from './billing-format';
+import { billingLocale, formatBillingDate, formatBillingMoney } from './billing-format';
 import { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
 
 export { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
@@ -848,6 +848,7 @@ export function formatSubscriptionPriceCell(
   interval: { value?: number | null; type?: BillingIntervalType | string | null } | null,
   hasUsageMeters: boolean,
   formatAmount: (amount: number) => string,
+  first?: { firstPeriodTotalPrice?: number; firstPeriodEndsAt?: string },
 ): string {
   if (totalPrice == null || !Number.isFinite(totalPrice)) {
     return hasUsageMeters ? $localize`:@@featureBilling-priceUsageBased:Usage-based` : '-';
@@ -859,7 +860,18 @@ export function formatSubscriptionPriceCell(
     return price;
   }
 
-  return `${price} / ${getBillingIntervalLabel(interval.value, interval.type as BillingIntervalType)}`;
+  const later = `${price} / ${getBillingIntervalLabel(interval.value, interval.type as BillingIntervalType)}`;
+
+  // The later price always stands next to a different first one.
+  if (
+    first?.firstPeriodTotalPrice !== undefined &&
+    first.firstPeriodEndsAt &&
+    new Date(first.firstPeriodEndsAt).getTime() > Date.now()
+  ) {
+    return $localize`:@@featureBilling-priceFirstThenLater:${formatAmount(first.firstPeriodTotalPrice)}:firstPrice: until ${formatBillingDate(first.firstPeriodEndsAt)}:date:, then ${later}:laterPrice:`;
+  }
+
+  return later;
 }
 
 export function getProviderDisplayName(

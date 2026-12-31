@@ -18,6 +18,7 @@ import { SpirdeCloudComponent } from './cloud/cloud.component';
 import { SpirdeCompareComponent } from './compare/compare.component';
 import { SpirdeContainerComponent } from './container/container.component';
 import { SpirdeDataCentersComponent } from './data-centers/data-centers.component';
+import { SpirdeDomainsComponent } from './domains/domains.component';
 import { SpirdeFeaturesComponent } from './features/features.component';
 import { SpirdeHomeComponent } from './home/home.component';
 import { SpirdeHowItWorksComponent } from './how-it-works/how-it-works.component';
@@ -44,6 +45,7 @@ export const portalRoutes: Route[] = [
       { path: 'cloud', component: SpirdeCloudComponent },
       { path: 'features', component: SpirdeFeaturesComponent },
       { path: 'apps', component: SpirdeAppsComponent },
+      { path: 'domains', component: SpirdeDomainsComponent },
       { path: 'locations', component: SpirdeLocationsComponent },
       { path: 'providers', component: SpirdeProvidersComponent },
       { path: 'data-centers', component: SpirdeDataCentersComponent },

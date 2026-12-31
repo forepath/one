@@ -59,6 +59,7 @@ class BillingWorld {
       },
       createUniqueBySourceRef: async (dto: any) => ({ entity: await openPositions.create(dto), created: true }),
       findBySourceRef: async (ref: string) => this.positions.find((position) => position.sourceRef === ref) ?? null,
+      findSetupFees: async () => [],
       findUnbilledPeriodCharges: async (id: string) =>
         this.positions
           .filter((position) => position.subscriptionId === id && !position.invoiceRefId && isCharge(position))

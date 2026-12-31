@@ -11,6 +11,7 @@ import {
 } from 'class-validator';
 
 import type { ProviderEnvDefaultField } from '../../dto/provider-detail.dto';
+import type { ServiceKind } from '../../utils/service-kind.utils';
 import {
   CUSTOMER_CLOUD_ACCOUNT_NAME_MAX_LENGTH,
   type CustomerCloudAccountStatus,
@@ -83,6 +84,8 @@ export interface CustomerCloudAccountResponseDto {
   name: string;
   providerId: string;
   providerName: string;
+  /** `domain`: a registrar account. */
+  serviceKind: ServiceKind;
   status: CustomerCloudAccountStatus;
   lastVerifiedAt: string | null;
   /** Client-safe error code (`CustomerCloudVerificationError`) of the last failed verification. */
@@ -109,6 +112,8 @@ export interface CustomerCloudAccountListResponseDto {
 export interface CustomerCloudProviderOptionDto {
   id: string;
   displayName: string;
+  /** `domain`: a registrar account. */
+  serviceKind: ServiceKind;
   credentialFields: ProviderEnvDefaultField[];
 }
 
@@ -124,6 +129,8 @@ export interface CustomerCloudServiceTypeOptionDto {
 export interface CustomerCloudAccountOptionsResponseDto {
   providers: CustomerCloudProviderOptionDto[];
   serviceTypes: CustomerCloudServiceTypeOptionDto[];
+  /** Our addresses, for registrars that only accept requests from allowed ones. */
+  outboundAddresses: string[];
 }
 
 /** Account choice at order time: names only. */

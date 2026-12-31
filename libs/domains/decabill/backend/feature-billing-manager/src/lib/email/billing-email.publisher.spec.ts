@@ -443,6 +443,36 @@ describe('BillingEmailPublisher', () => {
     );
   });
 
+  it('shows the setup fee and the first price next to the renewal price', async () => {
+    const context = async (startPrices?: object) => {
+      emailDispatcher.publish.mockClear();
+      await publisher.publishSubscriptionCreated({ userId: 'user-1', number: 'SUB-42' } as never, 'Pro Plan', {
+        startPrices,
+      });
+
+      return emailDispatcher.publish.mock.calls[0][0].templateContext;
+    };
+
+    expect(
+      await context({
+        setupFee: 11.9,
+        firstPrice: 1.19,
+        firstPeriodEndsAt: new Date('2027-10-01T12:00:00Z'),
+        renewalPrice: 23.8,
+      }),
+    ).toMatchObject({
+      setupFee: '11.90 EUR',
+      firstPrice: '1.19 EUR',
+      firstPeriodEndDate: expect.any(String),
+      renewalPrice: '23.80 EUR',
+    });
+
+    const plain = await context();
+
+    expect(plain).not.toHaveProperty('setupFee');
+    expect(plain).not.toHaveProperty('firstPrice');
+  });
+
   it('publishes withdrawal completed email', async () => {
     await publisher.publishSubscriptionWithdrawn(
       {

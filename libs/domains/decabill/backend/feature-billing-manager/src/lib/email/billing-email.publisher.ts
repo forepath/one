@@ -528,6 +528,8 @@ export class BillingEmailPublisher {
     options?: {
       billInAdvance?: boolean;
       addons?: Array<{ name: string; periodPrice?: number }>;
+      /** Gross prices of the plan, when it has a setup fee or its own price for the first period. */
+      startPrices?: { setupFee?: number; firstPrice?: number; firstPeriodEndsAt?: Date; renewalPrice?: number };
     },
   ): Promise<void> {
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
@@ -541,6 +543,8 @@ export class BillingEmailPublisher {
 
     const language = this.profileLanguage(profile);
     const periodEndDate = this.formatDate(subscription.currentPeriodEnd, language);
+    const start = options?.startPrices;
+    const price = (value: number) => this.formatAmount(value, subscription.currency || 'EUR', language);
 
     await this.emailDispatcher.publish({
       eventType: 'subscription.created',
@@ -552,6 +556,14 @@ export class BillingEmailPublisher {
         ...this.greeting(profile, language),
         planName,
         billInAdvance: options?.billInAdvance === true,
+        ...(start?.setupFee ? { setupFee: price(start.setupFee) } : {}),
+        ...(start?.firstPrice !== undefined && start.renewalPrice !== undefined
+          ? {
+              firstPrice: price(start.firstPrice),
+              firstPeriodEndDate: this.formatDate(start.firstPeriodEndsAt, language),
+              renewalPrice: price(start.renewalPrice),
+            }
+          : {}),
         ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
         ...(periodEndDate ? { periodEndDate } : {}),
         // Add-on prices are in the subscription currency (EUR by default), formatted in the email's language.
@@ -910,6 +922,40 @@ export class BillingEmailPublisher {
         planName: details.planName,
         ...(details.errorCode ? { reason: backupErrorLabel(details.errorCode, language) } : {}),
         ...(lastSuccessAt ? { lastSuccessAt } : {}),
+      },
+    });
+  }
+
+  /** News about a registered domain; one template, the texts depend on the event. */
+  async publishDomainEvent(
+    eventType: Extract<RoutableEmailEventType, `domain.${string}`>,
+    userId: string,
+    details: { name: string; expiresAt: Date | null; errorCode: string | null },
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipient(eventType, userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+    const expiresAt = this.formatDate(details.expiresAt, language);
+    const key = eventType.slice('domain.'.length);
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey: 'domain-event',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        domainName: details.name,
+        ...(expiresAt ? { expiresAt } : {}),
+        [camelCase(key)]: true,
       },
     });
   }
@@ -1721,6 +1767,10 @@ function appOperationLabel(operation: string, language: string): string {
   const label = APP_OPERATION_LABELS[operation] ?? APP_OPERATION_LABELS['install']!;
 
   return language.toLowerCase().startsWith('de') ? label.de : label.en;
+}
+
+function camelCase(value: string): string {
+  return value.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
 
 function backupErrorLabel(code: BackupErrorCode, language: string): string {

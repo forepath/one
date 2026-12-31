@@ -1,6 +1,6 @@
 /** Persisted cart and unified checkout (customer). Mirrors the billing API's cart DTOs. */
 
-import type { BillingIntervalType } from './billing.types';
+import type { BillingIntervalType, ServiceKind } from './billing.types';
 import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type { ShopStockStatus } from './shop.types';
 
@@ -76,6 +76,8 @@ export interface CheckoutCartDto {
   acceptLegal: true;
   termsUrl?: string;
   privacyUrl?: string;
+  /** Required when the cart holds a domain: registrations and transfers cannot be undone. */
+  confirmDomainOrder?: boolean;
 }
 
 // ---- Responses ----
@@ -117,6 +119,12 @@ export interface CartPlanLine {
   firstPeriod?: { endsAt: string; days: number; fullDays: number; totalNet: number } | null;
   /** Cover picture of the plan (`articleId`: one of an included article), null without pictures. */
   image?: { id: string; articleId?: string } | null;
+  /** Domain plans: the order needs `confirmDomainOrder`. */
+  serviceKind?: ServiceKind;
+  /** Setup fees of the plan and its add-ons (net), charged once. */
+  setupNet?: number;
+  /** Price per period (net) until `endsAt`, when it differs from the regular price afterwards. */
+  firstRate?: { totalNet: number; endsAt: string } | null;
 }
 
 export interface CartItem {
@@ -129,6 +137,8 @@ export interface CartItem {
   plan?: CartPlanLine;
   /** Net charged with the order (articles: the line; plans: the first period if billed in advance / one time). */
   dueNowNet: number | null;
+  /** Setup fees (net) of a plan line, due with the order on top of `dueNowNet` and never discounted. */
+  setupNet?: number;
   /** Plans: net per billing interval (incl. add-ons); null for articles and one-time plans. */
   recurringNet: number | null;
   /** Discount of the line's promotion code on `dueNowNet` (estimate). */
@@ -153,6 +163,8 @@ export interface CartItem {
 export interface CartTotals {
   currency: string;
   subtotalNet: number;
+  /** Setup fees in `subtotalNet`. */
+  setupNet?: number;
   discountNet: number;
   /** Shipping charged with the order (taxed like the goods); 0 when free or not configured. */
   shippingNet?: number;

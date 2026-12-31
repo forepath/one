@@ -8,6 +8,8 @@ export const OFFER_MESSAGES: LanguageMessageCatalogs = {
     'offer.pdf.title.confirmation': 'Order confirmation',
     'offer.pdf.numberLabel.confirmation': 'Confirmation number',
     'offer.pdf.issueDate': 'Issue date',
+    'offer.pdf.setupFee': 'Plus a one-time setup fee of {amount} net',
+    'offer.pdf.firstPrice': 'First billing interval: {amount} net, then {regular} net',
     'offer.pdf.validUntil': 'Valid until',
     'offer.confirmation.offer': 'Offer',
     'offer.confirmation.offerOf': '{offerNumber} of {offerDate}',
@@ -34,6 +36,8 @@ export const OFFER_MESSAGES: LanguageMessageCatalogs = {
     'offer.status.revoked': 'Revoked',
   },
   de: {
+    'offer.pdf.setupFee': 'Zuzüglich einmaliger Einrichtungsgebühr von {amount} netto',
+    'offer.pdf.firstPrice': 'Erstes Abrechnungsintervall: {amount} netto, danach {regular} netto',
     'offer.pdf.title.offer': 'Angebot',
     'offer.pdf.numberLabel.offer': 'Angebotsnummer',
     'offer.pdf.title.confirmation': 'Auftragsbestätigung',

@@ -191,6 +191,23 @@ describe('buildPromotionAdjustedOrderPricing', () => {
     );
   });
 
+  it('reduces the first price while it applies and always shows the later one', () => {
+    const firstRate = { totalNet: 5, taxTotal: 0.95, totalGross: 5.95, endsAt: '2027-01-30T00:00:00.000Z' };
+    const result = buildPromotionAdjustedOrderPricing(basePreview, { ...pricing, firstRate });
+
+    expect(result?.duringBenefit).toMatchObject({ discountNet: 5, subtotalNet: 0, totalGross: 0 });
+    expect(result?.afterBenefit.totalGross).toBe(29.75);
+    expect(result?.showAfterBenefit).toBe(true);
+
+    // A free first period has nothing left to reduce.
+    const free = buildPromotionAdjustedOrderPricing(basePreview, {
+      ...pricing,
+      firstRate: { ...firstRate, totalNet: 0, taxTotal: 0, totalGross: 0 },
+    });
+
+    expect(free?.duringBenefit).toMatchObject({ subtotalNet: 0, totalGross: 0 });
+  });
+
   it('prorates free-day promotion discount in order pricing preview', () => {
     const periodStart = new Date('2024-01-01T00:00:00Z');
     const result = buildPromotionAdjustedOrderPricing(

@@ -1,4 +1,5 @@
 @use '../../../styles/contours' as *;
+@use '../../../styles/counter';
 
 :host {
   display: flex;
@@ -299,6 +300,13 @@
     justify-content: flex-start;
     padding-left: 0.75rem;
     text-align: left;
+  }
+
+  // Counts of a vertical rail sit at the end of the row, like in lists.
+  .fpc-tab-group__count {
+    @include counter.counter;
+    margin-inline-start: auto;
+    padding-inline-start: 0.5rem;
   }
 }
 

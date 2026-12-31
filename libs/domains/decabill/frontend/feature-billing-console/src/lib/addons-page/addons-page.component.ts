@@ -117,6 +117,13 @@ import {
   osImagePatternsToInput,
 } from '../shared/os-image-patterns-field/os-image-patterns-field.component';
 import { dbPagedList } from '../shared/paged-list-loader';
+import { StartRatesFieldsComponent } from '../shared/start-rates-fields/start-rates-fields.component';
+import {
+  emptyStartRatesForm,
+  startRatesForm,
+  startRatesPayload,
+  type StartRatesForm,
+} from '../shared/start-rates-fields/start-rates.util';
 import { activeState } from '../shared/table-states';
 
 import {
@@ -160,6 +167,8 @@ interface AddonForm extends AddonCustomerCloudForm {
   moduleDefaultValues: Record<string, string>;
   /** Explicit base prices in other currencies. */
   prices: CatalogPriceRow[];
+  /** Setup fee and first price, per price set. */
+  startRates: StartRatesForm;
   /** Admin-managed child addons (module-declared children are not part of it). */
   childAddons: ChildAddonSelection;
   /** Children declared by the loaded addon's module (edit form; read-only). */
@@ -198,6 +207,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
     CatalogCurrencyPricesComponent,
+    StartRatesFieldsComponent,
     CurrencySelectComponent,
     ChildAddonsPickerComponent,
     OsImagePatternsFieldComponent,
@@ -444,6 +454,7 @@ export class AddonsPageComponent implements OnInit {
               ? (detail.baseCurrencyBasePrice ?? detail.basePrice)
               : detail.basePrice) ?? '',
           prices: catalogPriceRows(detail.prices),
+          startRates: startRatesForm(detail.startRates, this.addonBaseCurrencyOf(detail)),
           ...addonCustomerCloudFormFields(detail, this.addonBaseCurrencyOf(detail)),
           priceIntervalType: detail.priceIntervalType ?? 'month',
           priceIntervalValue: detail.priceIntervalValue ?? 1,
@@ -1068,6 +1079,10 @@ export class AddonsPageComponent implements OnInit {
       isActive: form.isActive,
       prices: catalogPricesPayload(form.prices, this.addonBaseCurrency(form)),
       ...addonCustomerCloudPayload(form, this.addonBaseCurrency(form)),
+      startRates: startRatesPayload(form.startRates, this.addonBaseCurrency(form), {
+        recurring: true,
+        customPricing: form.customerCloudPricingMode === 'custom',
+      }),
     };
 
     this.applyConfigPayload(dto, form);
@@ -1106,6 +1121,7 @@ export class AddonsPageComponent implements OnInit {
       customerCloudPricingMode: createDto.customerCloudPricingMode,
       customerCloudBasePrice: createDto.customerCloudBasePrice,
       customerCloudPrices: createDto.customerCloudPrices,
+      startRates: createDto.startRates,
     };
   }
 
@@ -1210,6 +1226,7 @@ export class AddonsPageComponent implements OnInit {
       basePrice: '',
       baseCurrency: DEFAULT_CURRENCY,
       prices: [],
+      startRates: emptyStartRatesForm(),
       priceIntervalType: 'month',
       priceIntervalValue: 1,
       isActive: true,
