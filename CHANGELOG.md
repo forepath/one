@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.4.0](https://github.com/forepath/one/compare/v6.3.0...v6.4.0) (2027-01-01)
+
+
+### Features
+
+* **decabill:** alerts, intrusion prevention, swarms and improved ui ([#872](https://github.com/forepath/one/issues/872)) ([c56c82f](https://github.com/forepath/one/commit/c56c82f46d19962dd6acc1a0bbb26c9e1cb9ea7a))
+* **decabill:** domain plans and management addon ([#871](https://github.com/forepath/one/issues/871)) ([14b0956](https://github.com/forepath/one/commit/14b09567960301369bb6180cb6330a293d069be1))
+* **shared:** remote mcp servers ([#868](https://github.com/forepath/one/issues/868)) ([0fc32d3](https://github.com/forepath/one/commit/0fc32d33683e974e209f7103c4a2cc4b55765f7f))
+
+
+### Bug Fixes
+
+* **spirde:** section headline ([#867](https://github.com/forepath/one/issues/867)) ([6286e54](https://github.com/forepath/one/commit/6286e54cd54cc36005b7c764b30d3e58b40a066b))
+
+
+### Chores
+
+* **shared:** cookie consent integration ([#869](https://github.com/forepath/one/issues/869)) ([5b91178](https://github.com/forepath/one/commit/5b91178cbe29f090c40c6f9a7cb17a49500c8998))
+
 ## [6.3.0](https://github.com/forepath/one/compare/v6.2.0...v6.3.0) (2026-12-30)
 
 
