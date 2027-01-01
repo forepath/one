@@ -1,0 +1,368 @@
+{
+  "libs/domains/agenstra/backend/feature-agent-controller": {
+    "circle": 6,
+    "constant outside constants/": 92,
+    "enum": 30,
+    "environment variable": 87,
+    "file too long": 36,
+    "helper not named .utils.ts": 10,
+    "missing test": 55
+  },
+  "libs/domains/agenstra/backend/feature-agent-manager": {
+    "constant outside constants/": 69,
+    "enum": 3,
+    "environment variable": 85,
+    "file too long": 18,
+    "missing test": 26
+  },
+  "libs/domains/agenstra/backend/feature-isolation-lab": {
+    "constant outside constants/": 15,
+    "environment variable": 4
+  },
+  "libs/domains/agenstra/backend/util-microvm-bridge": {
+    "constant outside constants/": 22,
+    "enum": 2,
+    "environment variable": 2
+  },
+  "libs/domains/agenstra/frontend/data-access-agent-console": {
+    "constant outside constants/": 19,
+    "enum": 2,
+    "file too long": 8,
+    "helper not named .utils.ts": 1,
+    "missing test": 20
+  },
+  "libs/domains/agenstra/frontend/data-access-portal": {
+    "constant outside constants/": 1
+  },
+  "libs/domains/agenstra/frontend/feature-agent-config": {
+    "constant outside constants/": 1,
+    "file too long": 2,
+    "helper not named .utils.ts": 5,
+    "missing test": 5
+  },
+  "libs/domains/agenstra/frontend/feature-agent-console": {
+    "constant outside constants/": 59,
+    "file too long": 34,
+    "helper not named .utils.ts": 12,
+    "missing test": 24,
+    "old @Input or @Output": 23
+  },
+  "libs/domains/agenstra/frontend/feature-landingpage": {
+    "constant outside constants/": 10,
+    "file too long": 3,
+    "helper not named .utils.ts": 1,
+    "missing test": 26,
+    "old @Input or @Output": 3
+  },
+  "libs/domains/agenstra/shared/util-opencode-config": {
+    "constant outside constants/": 118,
+    "file too long": 4
+  },
+  "libs/domains/agenstra/shared/util-opencode-mcp-servers": {
+    "constant outside constants/": 1,
+    "file too long": 1
+  },
+  "libs/domains/decabill/backend/feature-billing-manager": {
+    "circle": 10,
+    "constant outside constants/": 659,
+    "enum": 130,
+    "environment variable": 248,
+    "file too long": 170,
+    "helper not named .utils.ts": 92,
+    "missing test": 423
+  },
+  "libs/domains/decabill/backend/feature-node-agent": {
+    "constant outside constants/": 5,
+    "environment variable": 4,
+    "missing test": 1
+  },
+  "libs/domains/decabill/frontend/data-access-billing-console": {
+    "constant outside constants/": 95,
+    "file too long": 9,
+    "helper not named .utils.ts": 5,
+    "missing test": 75
+  },
+  "libs/domains/decabill/frontend/data-access-portal": {
+    "constant outside constants/": 1
+  },
+  "libs/domains/decabill/frontend/feature-billing-console": {
+    "constant outside constants/": 258,
+    "file too long": 85,
+    "helper not named .utils.ts": 49,
+    "missing test": 178,
+    "old @Input or @Output": 85
+  },
+  "libs/domains/decabill/frontend/feature-landingpage": {
+    "constant outside constants/": 8,
+    "file too long": 3,
+    "helper not named .utils.ts": 1,
+    "missing test": 20,
+    "old @Input or @Output": 3
+  },
+  "libs/domains/decabill/shared/util-app-store": {
+    "constant outside constants/": 29,
+    "file too long": 2
+  },
+  "libs/domains/decabill/shared/util-node-agent-protocol": {
+    "constant outside constants/": 26
+  },
+  "libs/domains/forepath/backend/feature-communication-manager": {
+    "constant outside constants/": 2,
+    "environment variable": 8
+  },
+  "libs/domains/forepath/frontend/data-access-project-estimator": {
+    "circle": 1,
+    "constant outside constants/": 6,
+    "file too long": 1,
+    "missing test": 3
+  },
+  "libs/domains/forepath/frontend/feature-landingpage": {
+    "constant outside constants/": 10,
+    "file too long": 7,
+    "missing test": 26,
+    "old @Input or @Output": 1
+  },
+  "libs/domains/identity/backend/feature-auth": {
+    "constant outside constants/": 30,
+    "environment variable": 23,
+    "file too long": 2,
+    "helper not named .utils.ts": 6,
+    "missing test": 17
+  },
+  "libs/domains/identity/backend/feature-mcp": {
+    "constant outside constants/": 7,
+    "environment variable": 1,
+    "file too long": 1,
+    "missing test": 10
+  },
+  "libs/domains/identity/backend/util-auth": {
+    "constant outside constants/": 34,
+    "enum": 3,
+    "environment variable": 22,
+    "helper not named .utils.ts": 1
+  },
+  "libs/domains/identity/frontend/data-access-auth": {
+    "constant outside constants/": 1,
+    "file too long": 2,
+    "missing test": 7
+  },
+  "libs/domains/identity/frontend/feature-auth": {
+    "constant outside constants/": 12,
+    "file too long": 3,
+    "missing test": 11
+  },
+  "libs/domains/identity/frontend/util-auth": {
+    "constant outside constants/": 16,
+    "file too long": 2
+  },
+  "libs/domains/shared/backend/feature-action-center": {
+    "constant outside constants/": 2,
+    "environment variable": 6,
+    "missing test": 3
+  },
+  "libs/domains/shared/backend/feature-agent-harness": {
+    "constant outside constants/": 4,
+    "environment variable": 1,
+    "missing test": 1
+  },
+  "libs/domains/shared/backend/feature-notifications": {
+    "circle": 1,
+    "constant outside constants/": 5,
+    "enum": 2,
+    "environment variable": 5,
+    "missing test": 9
+  },
+  "libs/domains/shared/backend/feature-updates": {
+    "constant outside constants/": 1,
+    "environment variable": 11,
+    "missing test": 4
+  },
+  "libs/domains/shared/backend/util-cloud-providers": {
+    "constant outside constants/": 4,
+    "file too long": 4,
+    "helper not named .utils.ts": 1,
+    "missing test": 4
+  },
+  "libs/domains/shared/backend/util-container-runtime": {
+    "constant outside constants/": 8,
+    "file too long": 1
+  },
+  "libs/domains/shared/backend/util-crypto": {
+    "environment variable": 3
+  },
+  "libs/domains/shared/backend/util-dynamic-provider-registry": {
+    "constant outside constants/": 4,
+    "environment variable": 7
+  },
+  "libs/domains/shared/backend/util-email": {
+    "constant outside constants/": 1
+  },
+  "libs/domains/shared/backend/util-file-storage": {
+    "environment variable": 11,
+    "helper not named .utils.ts": 1
+  },
+  "libs/domains/shared/backend/util-http-context": {
+    "constant outside constants/": 11,
+    "environment variable": 8
+  },
+  "libs/domains/shared/backend/util-i18n": {
+    "constant outside constants/": 4
+  },
+  "libs/domains/shared/backend/util-opensearch": {
+    "constant outside constants/": 4,
+    "environment variable": 3,
+    "helper not named .utils.ts": 1
+  },
+  "libs/domains/shared/backend/util-otel": {
+    "constant outside constants/": 2,
+    "environment variable": 4,
+    "helper not named .utils.ts": 1
+  },
+  "libs/domains/shared/backend/util-provisioning-geography": {
+    "constant outside constants/": 8,
+    "environment variable": 1
+  },
+  "libs/domains/shared/backend/util-queue": {
+    "constant outside constants/": 6,
+    "environment variable": 15,
+    "helper not named .utils.ts": 1
+  },
+  "libs/domains/shared/backend/util-redis-cache": {
+    "constant outside constants/": 2,
+    "environment variable": 7
+  },
+  "libs/domains/shared/backend/util-security": {
+    "constant outside constants/": 4,
+    "environment variable": 6
+  },
+  "libs/domains/shared/backend/util-settings-overrides": {
+    "constant outside constants/": 2,
+    "environment variable": 8
+  },
+  "libs/domains/shared/backend/util-webhook": {
+    "constant outside constants/": 7,
+    "environment variable": 4,
+    "helper not named .utils.ts": 1
+  },
+  "libs/domains/shared/frontend/data-access-action-center": {
+    "constant outside constants/": 5,
+    "missing test": 3
+  },
+  "libs/domains/shared/frontend/data-access-agent-harness": {
+    "constant outside constants/": 4,
+    "missing test": 3
+  },
+  "libs/domains/shared/frontend/data-access-communication": {
+    "missing test": 4
+  },
+  "libs/domains/shared/frontend/data-access-notification-center": {
+    "constant outside constants/": 12,
+    "missing test": 7
+  },
+  "libs/domains/shared/frontend/data-access-notifications": {
+    "constant outside constants/": 2,
+    "enum": 2,
+    "missing test": 1
+  },
+  "libs/domains/shared/frontend/data-access-settings": {
+    "constant outside constants/": 1,
+    "missing test": 3
+  },
+  "libs/domains/shared/frontend/data-access-updates": {
+    "constant outside constants/": 1,
+    "missing test": 1
+  },
+  "libs/domains/shared/frontend/feature-action-center": {
+    "constant outside constants/": 3,
+    "missing test": 5
+  },
+  "libs/domains/shared/frontend/feature-docs": {
+    "constant outside constants/": 1,
+    "missing test": 10
+  },
+  "libs/domains/shared/frontend/feature-landingpage": {
+    "constant outside constants/": 12,
+    "missing test": 5
+  },
+  "libs/domains/shared/frontend/feature-notification-center": {
+    "constant outside constants/": 3,
+    "missing test": 4
+  },
+  "libs/domains/shared/frontend/feature-notifications": {
+    "constant outside constants/": 6,
+    "file too long": 4
+  },
+  "libs/domains/shared/frontend/feature-settings": {
+    "constant outside constants/": 2,
+    "file too long": 1
+  },
+  "libs/domains/shared/frontend/feature-updates": {
+    "constant outside constants/": 1,
+    "file too long": 1
+  },
+  "libs/domains/shared/frontend/ui-components": {
+    "constant outside constants/": 41,
+    "file too long": 2,
+    "missing test": 32
+  },
+  "libs/domains/shared/frontend/util-configuration": {
+    "constant outside constants/": 4,
+    "helper not named .utils.ts": 2
+  },
+  "libs/domains/shared/frontend/util-cookie-consent": {
+    "missing test": 3
+  },
+  "libs/domains/shared/frontend/util-docs-parser": {
+    "constant outside constants/": 2,
+    "missing test": 4
+  },
+  "libs/domains/shared/frontend/util-express-server": {
+    "constant outside constants/": 16,
+    "environment variable": 14,
+    "file too long": 1
+  },
+  "libs/domains/shared/frontend/util-loading-indicator": {
+    "missing test": 1
+  },
+  "libs/domains/shared/frontend/util-meta": {
+    "constant outside constants/": 4,
+    "helper not named .utils.ts": 3
+  },
+  "libs/domains/shared/frontend/util-provisioning-geography": {
+    "constant outside constants/": 9
+  },
+  "libs/domains/shared/shared/util-agent-harness": {
+    "constant outside constants/": 3,
+    "file too long": 1,
+    "missing test": 1
+  },
+  "libs/domains/shared/shared/util-barcode": {
+    "constant outside constants/": 5
+  },
+  "libs/domains/shared/shared/util-currency": {
+    "constant outside constants/": 3
+  },
+  "libs/domains/shared/shared/util-network-address": {
+    "environment variable": 2
+  },
+  "libs/domains/shared/shared/util-otel-core": {
+    "constant outside constants/": 4,
+    "environment variable": 7,
+    "helper not named .utils.ts": 1
+  },
+  "libs/domains/shared/shared/util-release-keys": {
+    "constant outside constants/": 4
+  },
+  "libs/domains/shared/shared/util-release-signing": {
+    "constant outside constants/": 4,
+    "environment variable": 1
+  },
+  "libs/domains/shared/shared/util-security": {
+    "constant outside constants/": 1
+  },
+  "libs/domains/spirde/frontend/feature-landingpage": {
+    "constant outside constants/": 16,
+    "file too long": 1,
+    "missing test": 30
+  }
+}

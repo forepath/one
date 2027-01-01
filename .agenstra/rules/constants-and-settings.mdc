@@ -1,0 +1,31 @@
+---
+id: constants-and-settings
+name: Constants and Settings
+description: Where constants, choices, settings and permissions belong
+globs: ["libs/domains/**/*.ts", "apps/**/*.ts"]
+alwaysApply: false
+---
+# Constants and Settings
+
+| What | Where | Form |
+| ---- | ----- | ---- |
+| Value that one file needs | At the top of the file, not exported | `const PAGE_SIZE = 50;` |
+| Value that several files need | `constants/<key>.constants.ts` | `export const OFFER_LIMIT = 50;` |
+| Value that several areas need | `api` part of the area that owns it | The same |
+| Fixed choices | `constants/<key>.constants.ts`, or the `api` part | List plus type, no enum |
+| Environment variables and settings | `constants/<key>.settings.ts` | `defineSettings` |
+| Permissions | `constants/<key>.scopes.ts` | `resource:read`, `resource:write`, `resource:admin` |
+
+```ts
+export const OFFER_STATUSES = ['draft', 'issued', 'accepted'] as const;
+export type OfferStatus = (typeof OFFER_STATUSES)[number];
+
+export const OFFER_SETTINGS = defineSettings('offers', {
+  validDays: { env: 'BILLING_OFFER_VALID_DAYS', type: 'integer', default: 30, description: 'How long an offer is valid.' },
+});
+```
+
+- `defineSettings` is in `libs/domains/shared/backend/util-settings-overrides`. Only code there reads `process.env`.
+- **A new variable** also belongs in the `.start-containers.env.example` file and the `docker-compose.yaml` of the application, and in `environment-configuration.md` in both languages.
+- **Names and defaults stay.** A variable that exists is not renamed, and its default only changes with a note for administrators.
+- Two limits that happen to be equal stay two constants.

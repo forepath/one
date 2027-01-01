@@ -1,0 +1,39 @@
+---
+id: queues-and-jobs
+name: Queues and Jobs
+description: Work outside of a request: which queue, what a job contains, and how it repeats
+globs: ["libs/domains/**/backend/**/*.ts", "libs/domains/**/jobs/**/*.ts", "apps/**/backend-*/**/*.ts"]
+alwaysApply: false
+---
+# Queues and Jobs
+
+Work that takes longer, talks to other systems or runs at an interval is a job. The building blocks are in `libs/domains/shared/backend/util-queue`, in the folder `jobs`.
+
+```ts
+/** Removes finished scans after the time that is set for them. */
+@Injectable()
+export class ScanCleanupRunner implements JobRunner {
+  constructor(private readonly scans: ScanService) {}
+
+  async run(): Promise<void> {
+    await this.scans.deleteExpired();
+  }
+}
+
+export const scanCleanupJob = defineJob({
+  name: 'scan-cleanup',
+  queue: 'maintenance',
+  schedule: { every: '1h' },
+  run: ScanCleanupRunner,
+  timeout: '10m',
+});
+```
+
+- **Queue:** choose by what the job waits for, so that slow work never blocks fast work. The lists are in `libs/domains/decabill/backend/feature-billing-manager/src/lib/queue/billing-queue.constants.ts` and `libs/domains/agenstra/backend/feature-agent-controller/src/lib/queue/controller-queues.ts`. Customers waiting for a result have their own queues.
+- **Only ids:** a job gets ids and loads the data itself, so it always works with the current state. Never put secrets or whole entities into it.
+- **Repeating does no harm:** every job can run twice. It checks first whether the work is already done, and its `id` prevents a second entry.
+- **One at a time:** jobs that change the same thing name it in `lock`.
+- **Tenant:** a job carries its tenant. Jobs run without a user.
+- **Time limit:** every job has a `timeout`. Long work is divided into one job per entry with `find`.
+- **No own timers:** no `setInterval` and no `@nestjs/schedule` in the application.
+- A name that exists is never changed, because jobs with this name may be waiting.

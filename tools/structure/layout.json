@@ -1,0 +1,328 @@
+{
+  "$comment": "The one description of how areas and contributors are built. Lint rules, the structure check, the generators and the rules in .agenstra read this file. Add a folder or ending here first, then use it.",
+  "limits": {
+    "fileLines": 500,
+    "componentLines": {
+      "warning": 400,
+      "error": 500
+    },
+    "templateLines": {
+      "warning": 300,
+      "error": 500
+    },
+    "folderFiles": 25
+  },
+  "parts": {
+    "backend": {
+      "scope": "backend",
+      "registration": {
+        "areas": "{key}.area.ts",
+        "contributors": "{key}.contributor.ts"
+      },
+      "folders": [
+        "clients",
+        "constants",
+        "contributions",
+        "controllers",
+        "dto",
+        "entities",
+        "events",
+        "guards",
+        "i18n",
+        "jobs",
+        "migrations",
+        "repositories",
+        "services",
+        "sockets",
+        "spec",
+        "templates",
+        "testing",
+        "types",
+        "utils",
+        "webhooks",
+        "workers"
+      ]
+    },
+    "console": {
+      "scope": "frontend",
+      "registration": {
+        "areas": "{key}.area-ui.ts",
+        "contributors": "{key}.contributor-ui.ts"
+      },
+      "folders": [
+        "components",
+        "constants",
+        "guards",
+        "i18n",
+        "labels",
+        "pages",
+        "services",
+        "state",
+        "testing",
+        "types",
+        "utils"
+      ]
+    },
+    "api": {
+      "scope": "shared",
+      "folders": ["constants", "types", "utils"],
+      "topLevel": ["{key}.api.ts"]
+    }
+  },
+  "partAliases": {
+    "controller": "backend",
+    "manager": "backend"
+  },
+  "folders": {
+    "clients": {
+      "contains": "HTTP or SDK clients of other systems",
+      "endings": [".client.ts"]
+    },
+    "components": {
+      "contains": "One folder per component, form or modal",
+      "endings": [
+        ".component.ts",
+        ".component.html",
+        ".component.scss",
+        ".store.ts",
+        ".stories.ts"
+      ],
+      "folderPerItem": true
+    },
+    "constants": {
+      "contains": "Values that several files need, fixed choices, settings, scopes, names for injection",
+      "endings": [".constants.ts", ".settings.ts", ".scopes.ts", ".tokens.ts"]
+    },
+    "contributions": {
+      "contains": "Classes behind the contribution types, such as antivirus.addon.ts",
+      "endings": [
+        ".action-source.ts",
+        ".addon.ts",
+        ".alerts.ts",
+        ".assistant.ts",
+        ".carrier.ts",
+        ".charts.ts",
+        ".collection.ts",
+        ".country-profile.ts",
+        ".customer-tasks.ts",
+        ".datasets.ts",
+        ".dns.ts",
+        ".filter.ts",
+        ".import.ts",
+        ".meters.ts",
+        ".payment.ts",
+        ".pipeline.ts",
+        ".postal.ts",
+        ".provider.ts",
+        ".quick-search.ts",
+        ".registrar.ts",
+        ".stack.ts",
+        ".summary.ts"
+      ]
+    },
+    "controllers": {
+      "contains": "One class per resource",
+      "endings": [".controller.ts"]
+    },
+    "dto": {
+      "contains": "Requests, responses and event payloads",
+      "endings": [".dto.ts"]
+    },
+    "entities": {
+      "contains": "Tables",
+      "endings": [".entity.ts"]
+    },
+    "events": {
+      "contains": "Events with their webhook, notice and email",
+      "endings": [".events.ts", ".listener.ts"]
+    },
+    "guards": {
+      "contains": "Only rules beyond sign-in and role",
+      "endings": [".guard.ts", ".access.ts"]
+    },
+    "i18n": {
+      "contains": "Texts per language",
+      "endings": [".json", ".xlf", ".texts.ts"]
+    },
+    "jobs": {
+      "contains": "One file per job, and own queues",
+      "endings": [".job.ts", ".queue.ts"]
+    },
+    "labels": {
+      "contains": "Names of states, settings, scopes, events and notices, with their colours",
+      "endings": [".labels.ts", ".notices.ts", ".quick-search.ts", ".tasks.ts"]
+    },
+    "migrations": {
+      "contains": "New migrations only, never with a test",
+      "endings": [".ts"],
+      "pattern": "^\\d{13}-[a-z0-9-]+\\.ts$",
+      "example": "1830000000000-create-offers.ts"
+    },
+    "pages": {
+      "contains": "One folder per routed page, and route files",
+      "endings": [
+        ".component.ts",
+        ".component.html",
+        ".component.scss",
+        ".routes.ts",
+        ".store.ts",
+        ".stories.ts"
+      ],
+      "folderPerItem": true
+    },
+    "repositories": {
+      "contains": "All queries of one entity",
+      "endings": [".repository.ts"]
+    },
+    "services": {
+      "contains": "One class per task",
+      "endings": [".service.ts"]
+    },
+    "sockets": {
+      "contains": "Live messages and their handlers",
+      "endings": [".socket.ts", ".handler.ts", ".gateway.ts"]
+    },
+    "spec": {
+      "contains": "This part's own API description",
+      "endings": [".yaml"]
+    },
+    "state": {
+      "contains": "One folder per NgRx state with the same five files",
+      "endings": [
+        ".actions.ts",
+        ".reducer.ts",
+        ".effects.ts",
+        ".selectors.ts",
+        ".facade.ts"
+      ],
+      "folderPerItem": true,
+      "completeSet": true
+    },
+    "templates": {
+      "contains": "Emails, documents and scripts",
+      "endings": [".hbs", ".html", ".txt", ".sh", ".template.ts"]
+    },
+    "testing": {
+      "contains": "Test data and fakes, never part of the built library",
+      "endings": [".testing.ts"]
+    },
+    "types": {
+      "contains": "Types that several files need",
+      "endings": [".types.ts"]
+    },
+    "utils": {
+      "contains": "Pure functions without injection",
+      "endings": [".utils.ts"]
+    },
+    "webhooks": {
+      "contains": "Handlers for incoming webhooks",
+      "endings": [".webhook.ts"]
+    },
+    "workers": {
+      "contains": "Worker threads",
+      "endings": [".worker.ts"]
+    }
+  },
+  "classFolders": [
+    "clients",
+    "components",
+    "contributions",
+    "controllers",
+    "entities",
+    "guards",
+    "pages",
+    "repositories",
+    "services",
+    "sockets",
+    "webhooks"
+  ],
+  "constantFolders": [
+    "constants",
+    "contributions",
+    "dto",
+    "entities",
+    "events",
+    "i18n",
+    "jobs",
+    "labels",
+    "pages",
+    "sockets",
+    "state",
+    "testing"
+  ],
+  "mayNotUse": {
+    "controllers": {
+      "folders": ["repositories", "entities"],
+      "why": "A controller checks the input and calls one service"
+    },
+    "repositories": {
+      "folders": ["controllers", "services"],
+      "why": "A repository only contains the queries of one entity"
+    },
+    "services": {
+      "folders": ["controllers"],
+      "names": ["InjectRepository", "Repository", "DataSource"],
+      "why": "A service reaches tables through a repository"
+    },
+    "entities": {
+      "folders": ["controllers", "dto", "repositories", "services"],
+      "why": "An entity only describes a table"
+    },
+    "dto": {
+      "folders": ["controllers", "entities", "repositories", "services"],
+      "why": "A DTO only describes a request or a response. The conversion is a function in utils/"
+    },
+    "utils": {
+      "folders": ["controllers", "repositories", "services", "state"],
+      "names": ["Injectable", "InjectRepository", "DataSource", "inject"],
+      "why": "Helpers get everything as parameters"
+    },
+    "types": {
+      "folders": ["controllers", "repositories", "services"],
+      "why": "Types do not depend on code"
+    },
+    "pages": {
+      "folders": ["services"],
+      "names": ["HttpClient", "Store"],
+      "why": "Pages and components load and change data through the facade"
+    },
+    "components": {
+      "folders": ["services"],
+      "names": ["HttpClient", "Store"],
+      "why": "Pages and components load and change data through the facade"
+    }
+  },
+  "methodNames": {
+    "emptyWords": ["do", "handle", "manage", "perform", "process"],
+    "allowedFolders": ["sockets", "webhooks", "workers", "contributions"],
+    "nullableWords": ["find"],
+    "nullableFolders": ["repositories", "services"]
+  },
+  "testedEndings": [
+    ".client.ts",
+    ".component.ts",
+    ".controller.ts",
+    ".effects.ts",
+    ".facade.ts",
+    ".gateway.ts",
+    ".guard.ts",
+    ".access.ts",
+    ".handler.ts",
+    ".job.ts",
+    ".listener.ts",
+    ".reducer.ts",
+    ".repository.ts",
+    ".selectors.ts",
+    ".service.ts",
+    ".store.ts",
+    ".utils.ts",
+    ".webhook.ts",
+    ".worker.ts"
+  ],
+  "testedFolders": ["contributions"],
+  "sharedLibraries": {
+    "flatFiles": 15
+  },
+  "packagesLoadedWhileRunning": {},
+  "exceptions": {}
+}

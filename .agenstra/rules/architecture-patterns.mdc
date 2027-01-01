@@ -1,78 +1,24 @@
 ---
 id: architecture-patterns
-name: Architecture and Design Patterns
-description: Guidance on choosing and implementing architecture patterns
+name: Architecture
+description: The parts of this repository and how they depend on each other
 globs: []
 alwaysApply: true
 ---
-# Architecture and Design Patterns
+# Architecture
 
-## Monorepo structure first
+| Kind | Contains | Place |
+| ---- | -------- | ----- |
+| Application | Start, configuration, list of areas and contributors. No business logic | `apps/<domain>/<app>` |
+| Area | One business topic that always belongs to the product | `libs/domains/<domain>/areas/<key>` |
+| Contributor | Something that can be added or left out | `libs/domains/<domain>/contributors/<key>` |
+| Shared library | One technical subject without business logic | `libs/domains/shared` |
 
-Before large refactors, cross-service changes, or architecture reviews in this Nx workspace, load **Knowledge Graph Skill** and query `graph/graph.json` (recipes R1, R4, R5). Prefer the knowledge graph over scanning the whole tree for project dependencies, API surfaces, and docs.
+- Each backend is **one application with one database**, divided into areas. They are not microservices.
+- **Downwards only:** applications use areas and contributors, areas use the `api` part of areas below them, everybody may use shared libraries. `eslint.dep-constraints.json` contains the rules, lint checks them.
+- **Front door:** an area says in its `api` part what others may use. Everything else can change at any time.
+- **Sockets and plugs:** an area describes what it needs, contributors deliver it. A new provider changes nothing in the area.
+- **Events for the way back:** whoever has news publishes it and does not know who listens.
+- **Stored names stay:** environment variables, routes, event names, scopes, job names and tables are used by customers.
 
-## Architectural Approaches
-
-### Monolithic Architecture
-
-**When to Use:**
-- Small to medium-sized applications
-- Single team or closely coordinated team
-- Consistent technology stack requirements
-- Simple initial development needs
-- Limited scalability requirements
-
-**Advantages:**
-- Simpler development and deployment initially
-- Easier debugging and testing
-- Better performance for tightly integrated features
-- Simpler deployment process
-
-**Disadvantages:**
-- Tight coupling makes changes risky
-- Scaling entire application required
-- Technology stack locked in
-- Large teams slow down development
-
-### Microservices Architecture
-
-**When to Use:**
-- Large, complex applications
-- Multiple independent teams
-- Varied technology requirements per service
-- Need for independent scaling
-- Continuous deployment required
-
-**Advantages:**
-- Independent scaling and deployment
-- Technology flexibility per service
-- Team autonomy
-- Fault isolation
-- Easier to understand individual services
-
-**Disadvantages:**
-- Increased operational complexity
-- Network communication overhead
-- Data consistency challenges
-- Testing complexity
-
-## Design Patterns
-
-- **Creational:** Factory, Builder, Singleton (use carefully), Prototype
-- **Structural:** Adapter, Decorator, Facade, Proxy, Bridge
-- **Behavioral:** Strategy, Command, Observer, State, Template Method, Visitor
-
-**General Guidance:**
-- Use patterns to solve real problems, not for theoretical elegance
-- Avoid over-engineering with excessive abstractions
-- Ensure patterns solve the current problem, not hypothetical future needs
-- YAGNI (You Aren't Gonna Need It) principle applies to patterns too
-
-## Modularity
-
-- **Clear Boundaries:** Define module boundaries and responsibilities explicitly
-- **Stable Interfaces:** Design stable APIs between modules
-- **Loose Coupling:** Minimize dependencies between modules
-- **High Cohesion:** Keep related functionality together
-- **Testability:** Design modules to be independently testable
-- **Discover coupling:** Use **Knowledge Graph Skill** (`depends_on`, `contains`, `implements`, `documents`) to verify real boundaries before introducing new abstractions
+Before a larger change, look up dependencies, routes and documentation in the **Knowledge Graph Skill** (`graph/graph.json`) instead of searching the whole repository. The details are in the rules `areas` and `contributors`. Most code has not been moved yet.

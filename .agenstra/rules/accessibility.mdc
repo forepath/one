@@ -2,8 +2,8 @@
 id: accessibility
 name: Accessibility Standards (WCAG 2.2)
 description: Web Content Accessibility Guidelines Level AA compliance
-globs: []
-alwaysApply: true
+globs: ["libs/domains/**/frontend/**/*","libs/domains/**/console/**/*","apps/**/frontend-*/**/*"]
+alwaysApply: false
 ---
 # Accessibility Standards (WCAG 2.2)
 

@@ -1,0 +1,29 @@
+---
+id: patterns-console
+name: Patterns in the Console
+description: One pattern per kind of Angular file
+globs: ["libs/domains/**/areas/*/console/**/*.{ts,html,scss}", "libs/domains/**/contributors/*/console/**/*.{ts,html,scss}", "libs/domains/**/frontend/**/*.{ts,html,scss}", "apps/**/frontend-*/**/*.{ts,html,scss}"]
+alwaysApply: false
+---
+# Patterns in the Console
+
+| Kind | Does | Does not |
+| ---- | ---- | -------- |
+| Page | Put components together, start loading through the facade | Call the API, contain large templates |
+| Component | Show inputs, report outputs | Know the state or a service with data |
+| Modal | One form with its checks, reports the result | Load or save on its own |
+| Facade | The only door to the state, as signals | Contain logic |
+| Effects | Call the API, turn the answer into an action | Change the page |
+| Reducer, selectors | Calculate the state, without side effects | Call services |
+| API service | One method per route, returns data | Keep state |
+
+- **One way in Angular:** `input()`, `output()`, `signal()`, `computed()` and `inject()`. Components are standalone with `ChangeDetectionStrategy.OnPush`.
+- **Order in the class:** injected parts, inputs, outputs, state, calculated values, constructor, public methods, private methods.
+- **State** always has the same five files: actions, reducer, effects, selectors, facade. The actions of a request are called `load`, `loadSuccess` and `loadFailure`.
+- **Files:** one folder per component, with its own `.html` and, only if needed, `.scss` file.
+- **No subscriptions in components.** Where nothing else is possible, such as a browser event, it ends with the component (`takeUntilDestroyed`).
+- **No duplicates:** what both products need goes into `libs/domains/shared/frontend/ui-components`. Components are never copied between products.
+- **Environment:** `BaseEnvironment` contains only what every application needs. Values of one application are in the `util-configuration` library of its domain.
+- **Protection:** hiding a button is not protection. The API decides.
+
+See the rule `interface-patterns` for how pages look and how texts are added.

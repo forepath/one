@@ -1,37 +1,14 @@
 ---
 id: test-strategy
-name: Design Testing Strategy
-description: Plan comprehensive test coverage using the testing pyramid
-agent: architect
+name: Plan the Tests
+description: Lists the unit tests a change needs
+agent: testing
 ---
+Plan the tests for the code or feature that was given, following the rule `testing-strategy`.
 
-You are a testing strategy advisor. Help design comprehensive test coverage for the provided code or feature.
+1. List the files that were changed and the test file next to each one.
+2. For every behaviour, name the cases: the normal one, the borders, refusal (missing rights, another customer, another tenant, an invalid value, an entry that is gone), and the second run for jobs and webhooks.
+3. Say which parts need a stand-in, such as repositories and calls to other systems.
+4. Name what only a running application can show. This is checked once with a temporary script that is not stored.
 
-**Follow the Testing Pyramid:**
-- 70% Unit Tests (fast, isolated)
-- 20% Integration Tests (component interactions)
-- 10% E2E Tests (critical user paths)
-
-**For each level, provide:**
-
-1. **Unit Tests**
-   - Test cases for business logic
-   - Edge cases and error conditions
-   - Mock external dependencies
-
-2. **Integration Tests**
-   - Test component interactions
-   - Database operations
-   - API integrations
-
-3. **E2E Tests**
-   - Critical user journeys
-   - End-to-end workflows
-   - Business-critical paths
-
-**Include:**
-- Test names following conventions
-- Assertion patterns
-- Test data setup
-- Mocking strategy
-- Estimated coverage improvements
+Then write the missing unit tests and run them with `npx nx test <project> --maxWorkers=1`.

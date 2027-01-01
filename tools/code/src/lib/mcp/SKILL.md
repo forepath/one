@@ -21,11 +21,11 @@ Prefer the **code MCP** (or `nx generate @forepath/code:…`) over hand-creating
 
 ## MCP tools (preferred)
 
-| Tool                    | Use                                                                     |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `code_list_generators`  | Names + descriptions (`backend`, `frontend`, `lib`, `domain`, `mcp`, …) |
-| `code_generator_schema` | JSON schema for one generator                                           |
-| `code_generate`         | Run `nx generate @forepath/code:<name>` (`confirm=true` to mutate)      |
+| Tool                    | Use                                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `code_list_generators`  | Names + descriptions (`area`, `contributor`, `file`, `backend`, `frontend`, `lib`, `domain`, …) |
+| `code_generator_schema` | JSON schema for one generator                                                                   |
+| `code_generate`         | Run `nx generate @forepath/code:<name>` (`confirm=true` to mutate)                              |
 
 Launch:
 
@@ -42,6 +42,9 @@ nx generate @forepath/code:backend <name> --domain=<domain>
 nx generate @forepath/code:frontend <name> --domain=<domain>
 nx generate @forepath/code:lib <name> --domain=<domain> --scope=<scope> --type=<type>
 nx generate @forepath/code:domain <name>
+nx generate @forepath/code:area <key> --domain=<domain> --parts=backend,console,api
+nx generate @forepath/code:contributor <key> --domain=<domain> --parts=backend --family=provider
+nx generate @forepath/code:file <kind> <name> --library=<folder of the area part>
 nx generate @forepath/code:mcp <name> --domain=<domain>
 ```
 
@@ -53,7 +56,14 @@ nx generate @forepath/code:mcp <name> --domain=<domain>
 - Nx project name: `<domain>-<role>-<name>`
 - Role prefixes: `backend-`, `frontend-`, `native-`, `mcp-`, `keycloak-theme-`
 
-**Domain libraries** (`lib`):
+**Areas and contributors** (`area`, `contributor`, `file`):
+
+- Path: `libs/domains/<domain>/areas/<key>/<part>` or `…/contributors/<key>/<part>`, with the parts `backend`, `console` and `api` (Agenstra: `controller` and `manager` instead of `backend`)
+- Nx project name: `<domain>-area-<key>-<part>` or `<domain>-contributor-<key>-<part>`
+- Import path: `@<domain>/<key>`, `@<domain>/<key>-console`, `@<domain>/<key>-api`
+- Folders and file endings are in `tools/structure/layout.json`. New business code goes here, not into a new `lib`
+
+**Shared libraries** (`lib`):
 
 - Path: `libs/domains/<domain>/<scope>/<type>-<name>`
 - Nx project name: `<domain>-<scope>-<type>-<name>`

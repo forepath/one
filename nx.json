@@ -104,12 +104,16 @@
     },
     "lint": {
       "cache": true,
+      "dependsOn": [{ "projects": ["structure"], "target": "check" }],
       "inputs": [
         "default",
         "^default",
         "{workspaceRoot}/eslint.config.mjs",
         "{workspaceRoot}/eslint.overrides.mjs",
         "{workspaceRoot}/eslint.dep-constraints.json",
+        "{workspaceRoot}/eslint.patterns.mjs",
+        "{workspaceRoot}/tools/structure/layout.json",
+        "{workspaceRoot}/tools/structure/lib/**/*",
         "{workspaceRoot}/tools/eslint-rules/**/*",
         {
           "externalDependencies": ["eslint"]

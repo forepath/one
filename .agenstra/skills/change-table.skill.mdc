@@ -1,0 +1,27 @@
+---
+id: change-table
+name: Change a Table
+description: Change a database table with a migration
+---
+# Change a Table
+
+1. **Ask whether it is necessary.** Could the value be calculated, or does it belong to another area?
+2. **Entity:** change or add the column. New tables of contributors start with the product and the key.
+3. **Migration** in `src/migrations/` of the application, or in `migrations/` of the area. The name starts with 13 digits that are higher than those of all others.
+   - Write `up` and `down`.
+   - Existing entries get a sensible value. A new column without one is `NULL` at first.
+   - Large tables: add the index without blocking, and do not change all rows in one step.
+   - **Never change a migration that was already released.**
+4. **Entity lists:** in the old libraries the entity is also listed in `src/typeorm.config.ts` of the application.
+5. **Repository and DTO:** both only if the value leaves the table.
+6. **Try it** on a copy of the database: up, down, up again.
+7. **No test file for the migration.** The application loads every file of that folder.
+8. **Old version next to the new one:** during an update both may run for a short time. Remove a column one release after nobody uses it.
+
+## Checks
+
+```bash
+npx nx run structure:check
+npx nx lint <project>
+npx nx test <project> --maxWorkers=1
+```

@@ -1,0 +1,48 @@
+---
+id: patterns-backend
+name: Patterns in the Backend
+description: One pattern per kind of backend file
+globs: ["libs/domains/**/areas/*/{backend,controller,manager}/**/*.ts", "libs/domains/**/contributors/*/{backend,controller,manager}/**/*.ts", "libs/domains/**/backend/**/*.ts"]
+alwaysApply: false
+---
+# Patterns in the Backend
+
+Everything here is an error in lint for areas and contributors. New files in old libraries follow it as well.
+
+| Kind | Does | Does not |
+| ---- | ---- | -------- |
+| Controller | Route, access, check the input, call one service | Use repositories, calculate, decide |
+| Service | One task with its rules, including who owns the record | Use tables directly, read environment variables, know HTTP requests |
+| Repository | All queries of one entity, always with the tenant | Contain business rules, call services |
+| Entity | Table and columns | Contain logic |
+| DTO | One request or response with its checks | Be stored or used as an entity |
+| Job | Load by id, call one service | Contain business rules |
+| Event | Name, fields, and who may receive it | Contain secrets or whole entities |
+| Utils | Functions that get everything as parameters | Use injection, the database, the clock |
+
+```ts
+/** Issues offers and makes them binding. */
+@Injectable()
+export class OfferIssueService {
+  private readonly logger = new Logger(OfferIssueService.name);
+
+  constructor(
+    private readonly offers: OffersRepository,
+    @Inject(OFFER_SETTINGS.token) private readonly settings: SettingsOf<typeof OFFER_SETTINGS>,
+  ) {}
+
+  async issue(offerId: string, actor: Actor): Promise<OfferDto> {
+    const offer = await this.getOwned(offerId, actor);
+
+    return toOfferDto(offer);
+  }
+}
+```
+
+- **Order in the class:** logger, constructor, public methods, private methods. In the constructor: own area, settings, other areas.
+- **First word of a method:** `get` (error if missing), `find` (or `null`), `list`, `create`, `update`, `delete`, `remove` (out of a group), `is`, `has`, `can`, `assert`, `on`, `to`. Business actions keep their word, such as `issue` or `cancel`. Never `handle`, `process`, `do`, `manage` or `perform`.
+- **Transactions** are opened by the service. Repositories take part in them.
+- **From entity to DTO:** one function per DTO in `utils/`, such as `toOfferDto`.
+- **Errors:** services use the error classes of NestJS. `new Error` is only for mistakes in the code itself.
+- **API description:** every route is in the OpenAPI file, every live message in the AsyncAPI file. Operation ids stay stable.
+- **Tables:** a change needs a migration with `up` and `down`. `synchronize` stays off, and migrations have no tests.

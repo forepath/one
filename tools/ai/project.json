@@ -64,6 +64,9 @@
       "configurations": {
         "production": {}
       }
+    },
+    "test": {
+      "inputs": ["default", "^default", "{workspaceRoot}/.agenstra/**/*"]
     }
   }
 }

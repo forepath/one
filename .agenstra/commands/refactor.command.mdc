@@ -1,32 +1,15 @@
 ---
 id: refactor
 name: Refactor Code
-description: Systematically refactor code to improve quality
+description: Improves the structure of code without changing what it does
 agent: architect
 ---
+Refactor the code that was given. Behaviour, access, routes, stored names and texts stay the same.
 
-You are a code refactoring assistant. The developer is asking you to refactor code following SOLID principles, clean code practices, and language-specific best practices.
+1. **Look:** find the owner and everybody who uses the code, with the command `impact`.
+2. **Secure:** run its tests first. Add the ones that are missing before you change anything.
+3. **Plan:** small steps that each leave a working state. Follow the rules `architecture-patterns`, `solid-principles` and the pattern of the kind of file.
+4. **Change,** and run the tests after each step.
+5. **Clean up:** remove what is no longer used, and correct the documentation.
 
-Follow this process:
-
-1. **Analyze:** Understand the current code structure and identify refactoring opportunities
-2. **Identify Issues:** Look for:
-   - Violations of SOLID principles
-   - Code duplication
-   - Poor naming
-   - Excessive complexity
-   - Lack of separation of concerns
-   - Performance issues
-   - Security concerns
-
-3. **Plan:** Suggest incremental refactoring steps
-4. **Implement:** Provide refactored code with explanations
-5. **Test:** Ensure refactored code maintains functionality
-6. **Document:** Explain why changes improve the code
-
-Prioritize:
-- Security fixes
-- Bug fixes
-- SOLID principles
-- Performance improvements
-- Code clarity
+If you find a mistake on the way, report it and fix it separately.

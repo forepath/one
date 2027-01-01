@@ -3,6 +3,10 @@ import {
   RULE_NAME as angularComponentFolderName,
   rule as angularComponentFolder,
 } from './rules/angular-component-folder';
+import { RULE_NAME as structureContentName, rule as structureContent } from './rules/structure-content';
+import { RULE_NAME as structureDependenciesName, rule as structureDependencies } from './rules/structure-dependencies';
+import { RULE_NAME as structureMethodNamesName, rule as structureMethodNames } from './rules/structure-method-names';
+import { RULE_NAME as structurePlaceName, rule as structurePlace } from './rules/structure-place';
 /**
  * Import your custom workspace rules at the top of this file.
  *
@@ -28,5 +32,12 @@ module.exports = {
    *  [myCustomRuleName]: myCustomRule
    * }
    */
-  rules: { [angularComponentFilesName]: angularComponentFiles, [angularComponentFolderName]: angularComponentFolder },
+  rules: {
+    [angularComponentFilesName]: angularComponentFiles,
+    [angularComponentFolderName]: angularComponentFolder,
+    [structureContentName]: structureContent,
+    [structureDependenciesName]: structureDependencies,
+    [structureMethodNamesName]: structureMethodNames,
+    [structurePlaceName]: structurePlace,
+  },
 };

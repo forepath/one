@@ -1,56 +1,21 @@
 ---
 id: error-handling
-name: Error Handling and Logging
-description: Comprehensive error handling and structured logging practices
-globs: []
-alwaysApply: true
+name: Errors and Logging
+description: How errors are reported, logged and repeated
+globs: ["libs/domains/**/*.ts", "apps/**/*.ts"]
+alwaysApply: false
 ---
-# Error Handling and Logging
+# Errors and Logging
 
-## Exception Handling
+- **No silent failures.** An error is handled with a result for the user, or passed on. An empty `catch` needs a comment that says why nothing has to happen.
+- **Services** throw the error classes of NestJS, such as `NotFoundException`. The global filter turns everything else into a general message.
+- **Messages for users** are helpful and general. Details, such as the answer of a provider, go into the log.
+- **When in doubt, refuse.** If a check fails to run, the answer is no.
+- **Repeating** is the task of the queue: a job throws, and its policy decides how often it runs again. No own loops with waiting times in services.
+- **Conflict:** if somebody else changed an entry in the meantime, nothing is saved, and the answer is 409 with the current state.
 
-- **Specific Exceptions:** Always catch specific exceptions, never generic `Exception` or `Throwable`
-- **Handle or Propagate:** Either handle meaningfully or propagate up; no silent failures
-- **Global Handlers:** Implement global exception handlers to catch unexpected errors
-- **Fail Safe/Closed:** Default to denying access or rolling back operations on errors
-- **User Messages:** Provide helpful, generic messages to users; log details internally
-- **Recovery:** Implement retry logic for transient failures (network timeouts)
-- **Logging:** Log the full exception context for debugging
+## Logging
 
-## Logging Best Practices
-
-### Log Levels (Use Consistently)
-
-- **DEBUG:** Detailed information for developers during debugging; only when explicitly enabled
-- **INFO:** Expected operations and state changes; informative and not alarming
-- **WARN:** Unexpected but recoverable situations; may need attention
-- **ERROR:** Error conditions that don't prevent application operation
-- **FATAL/CRITICAL:** Application cannot recover and must shut down
-
-### Structured Logging
-
-- **Format:** Use structured format (JSON) for easier parsing and analysis
-- **Correlation IDs:** Include request correlation IDs to trace across services
-- **Context:** Include user ID, request ID, operation name, and outcome
-- **Consistency:** Log context consistently across application
-
-### Security in Logging
-
-- **Sensitive Data:** NEVER log passwords, tokens, PII, or credit card numbers
-- **Masking:** Mask sensitive fields (show only last 4 digits of cards, first 2 chars of emails)
-- **Encryption:** Encrypt logs containing any sensitive information
-- **Access Control:** Restrict log file access to authorized personnel
-
-### Performance
-
-- **Async Logging:** Use asynchronous logging to avoid blocking request processing
-- **Sampling:** Sample repetitive logs (e.g., health checks) to reduce volume
-- **Ring Buffers:** Use ring buffers to capture debug info only when errors occur
-- **Log Rotation:** Implement log rotation to manage disk space
-
-## Monitoring and Alerting
-
-- **Key Metrics:** Monitor error rates, response times, and business metrics
-- **Alerting:** Set up alerts for critical errors and anomalies
-- **Dashboards:** Create dashboards for operational visibility
-- **SLOs/SLIs:** Define and track service level objectives
+- `new Logger(<Class>.name)` in each class that logs, no `console`.
+- `debug` for searching errors, `log` for expected changes, `warn` for something that solved itself, `error` for something a person has to look at.
+- Log ids, never names, addresses, tokens, passwords, keys or whole requests and entities.

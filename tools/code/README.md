@@ -8,6 +8,38 @@ Run any generator with `nx generate @forepath/code:GENERATOR_NAME [options]`. Al
 
 Application generators accept a **domain** option (for example `agenstra`, `forepath`, or `shared`). The domain selects the folder under `apps/` and the Nx project name prefix. Create new domains first with the `domain` generator when needed.
 
+### area and contributor
+
+Create the libraries of one area (a business topic that always belongs to the product) or one contributor (something that can be left out) in the fixed structure of `tools/structure/layout.json`, with registration, test setup, lint rules, README and license.
+
+**Options:**
+
+- **key** (required) – Lower case with hyphens, such as `offers`. It is stored at customers, so it never changes
+- **domain** (required) – Product domain. Contributors can also use `shared`
+- **parts** – Comma-separated: `backend`, `console`, `api`. In Agenstra `controller` and `manager` instead of `backend`
+- **family** – Contributors only: `provider`, `addon`, `integrated` or `script` (default: `addon`)
+- **license** – Name of a text in `tools/structure/licenses` (default: `AGPL-3.0`)
+- **description** – One sentence for the README
+
+```bash
+nx generate @forepath/code:area offers --domain=decabill --parts=backend,console,api
+nx generate @forepath/code:contributor antivirus --domain=decabill --family=addon
+```
+
+### file
+
+Creates one file of an area or contributor in its folder, with its test and the entry in the registration. Kinds: `client`, `component`, `controller`, `dto`, `entity`, `events`, `guard`, `job`, `listener`, `migration`, `page`, `repository`, `service`, `api-service`, `state`, `types`, `utils`, `webhook`, `worker`.
+
+**Options:**
+
+- **kind**, **name** (required) – Kind of file, and its name without ending
+- **library** (required) – Folder or Nx name of the library
+- **topic** – Subfolder that groups a topic, such as `bank-import`
+
+```bash
+nx generate @forepath/code:file service offer-issue --library=libs/domains/decabill/areas/offers/backend
+```
+
 ### backend
 
 Creates a new NestJS backend application at `apps/<domain>/backend-<name>`.
@@ -77,7 +109,7 @@ nx generate @forepath/code:domain payments --prefix=@forepath
 
 ### lib
 
-Creates a new domain library (feature, data-access, ui, or util) under a given domain and scope.
+Creates a new library (feature, data-access, ui, or util) under a given domain and scope. For business code use `area` or `contributor` instead.
 
 - **domain** (required) – Domain name
 - **scope** (required) – `frontend`, `backend`, `keycloak`, or `shared`

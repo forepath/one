@@ -23,7 +23,7 @@ Use this skill whenever you run Nx in this workspace: discovery, affected checks
 mkdir -p tmp/nx-agent
 ```
 
-Use stable, descriptive filenames: `<command>-<scope>.<ext>` (examples: `show-projects.json`, `affected-lint.log`, `run-backend-billing-manager-test.log`).
+Use stable, descriptive filenames: `<command>-<scope>.<ext>` (examples: `tmp/nx-agent/show-projects.json`, `affected-lint.log`, `run-backend-billing-manager-test.log`).
 
 ### 2. Capture command output
 
@@ -36,7 +36,7 @@ nx show projects --json > tmp/nx-agent/show-projects.json 2> tmp/nx-agent/show-p
 **Full combined log (build/test/lint):**
 
 ```bash
-nx run my-project:test 2>&1 | tee tmp/nx-agent/run-my-project-test.log; echo ${PIPESTATUS[0]} > tmp/nx-agent/run-my-project-test.exit
+nx run structure:test 2>&1 | tee tmp/nx-agent/run-my-project-test.log; echo ${PIPESTATUS[0]} > tmp/nx-agent/run-my-project-test.exit
 ```
 
 **Graph export:**
@@ -63,7 +63,7 @@ Run from repository root. Append buffer redirection from the workflow above.
 
 | Intent | Command | Buffer tip |
 |--------|---------|------------|
-| List all projects | `nx show projects` | `--json` → `show-projects.json` |
+| List all projects | `nx show projects` | `--json` → `tmp/nx-agent/show-projects.json` |
 | Project metadata | `nx show project <name> --json` | one file per project |
 | Affected projects | `nx show projects --affected --base=origin/main` | set explicit `--base` on feature branches |
 | Targets for a project | `nx show project <name> --json` | inspect `targets` in JSON |

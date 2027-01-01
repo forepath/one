@@ -1,0 +1,18 @@
+---
+id: live-updates
+name: Live Updates
+description: How changes appear on open pages without reloading
+globs: ["libs/domains/**/*.gateway.ts", "libs/domains/**/sockets/**/*.ts", "libs/domains/**/*socket*.ts"]
+alwaysApply: false
+---
+# Live Updates
+
+- **A notice carries only the area and the id.** The console then loads the entry through the normal route, so all access checks apply again.
+- **Streams** are only for progress, logs, measured values and chat. Each one names its fields, its permission and who may receive it.
+- **After saving:** a notice is sent only when the change is in the database.
+- **Everything also works through REST.** Every live message has a route that does the same. Route and message call the same service with the same checks.
+- **No new intervals** in the console that ask the server again.
+- **Names stay:** other systems may use existing namespaces and messages.
+- **Nothing jumps:** scroll position, selection and open dialogs stay, and a form that is being edited is never overwritten.
+
+Existing live parts still have their own connection code. The shared base follows, and this rule then names it.

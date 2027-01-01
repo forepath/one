@@ -1,96 +1,25 @@
 ---
 id: angular
-name: Angular Feature Implementation
-description: Checklist and conventions for frontend features in Forepath Angular apps
+name: Angular Applications
+description: Steps for a change in one of the consoles or websites
 globs: ["apps/**/frontend-*/**/*.{ts,html,scss}", "libs/domains/**/frontend/**/*.{ts,html,scss}"]
 alwaysApply: false
 ---
-# Angular Feature Implementation
+# Angular Applications
 
-Use this checklist when adding domain features to Angular apps (for example `apps/<domain>/frontend-<name>` with libraries under `libs/domains/<domain>/frontend/`).
+How the files look is in `patterns-console`, how the interface looks in `interface-patterns`.
 
-**Before coding:** When wiring to an existing backend API or shared lib, use **Knowledge Graph Skill** (R1 for the target project, R3 for endpoints, R4 for cross-app work) so HTTP services stay aligned with OpenAPI owners and docs.
+1. **Types and API service:** one method per route, with the types of the API description.
+2. **State:** the five files with their tests.
+3. **Page and components:** a page for each route, loaded when it is opened. Look in `libs/domains/shared/frontend/ui-components` before building anything new.
+4. **Route and navigation:** customer and admin pages have their own routes, with the guards of the neighbouring pages.
+5. **Texts** in both languages.
+6. **Tests:** state, services and components, including components from `ui-components`.
+7. **Check in the browser:** keyboard, narrow window, dark mode, empty list, error.
+8. **Documentation** in both languages.
 
-## Feature Implementation Checklist
+## In the old libraries
 
-1. **Types:** Add shared API types (for example `<feature>.types.ts`) in the data-access library.
-2. **HTTP services:** Add or extend services that call backend REST endpoints; keep URLs aligned with OpenAPI. Resolve owning `openapi` / `endpoint` nodes via **Knowledge Graph Skill** R3 when the contract is unclear.
-3. **NgRx state:** Add slices under `data-access-*/src/lib/state/<feature>/` (actions, reducer, effects, selectors, constants, and specs).
-4. **Realtime (if applicable):** Add a dedicated socket slice and effects; mirror reconnect and context-restore patterns from similar features (for example Agenstra tickets board socket).
-5. **Feature UI:** Build pages and components in `feature-*/src/lib/<feature>/`.
-6. **Routes:** Register customer and admin routes in the app routing module.
-7. **Navigation:** Add entries to the shell or container navigation where appropriate.
-8. **i18n:** Add translatable strings to `apps/<domain>/frontend-*/src/i18n/messages.xlf`.
-9. **Environment:** Extend the **domain** `util-configuration` app Environment (and shared section types only when truly cross-cutting). Keep `BaseEnvironment` shell-only.
-10. **Tests:** Unit test reducers, effects, selectors, and services; component tests only when they add meaningful coverage.
-11. **Build:** Run `nx run <domain>-frontend-<name>:build` (and data-access test targets) before finishing.
-12. **Documentation:** Update `docs/<domain>/` and app docs when the feature is user-facing.
+Until an area is moved, its state is in the `data-access-` library and its pages are in the `feature-` library of the domain. A `data-access-` library never imports a `feature-` library.
 
-## Library Layout
-
-| Layer | Path pattern | Responsibility |
-|-------|--------------|----------------|
-| Data access | `libs/domains/<domain>/frontend/data-access-*/` | NgRx, HTTP services, types, socket clients |
-| Feature | `libs/domains/<domain>/frontend/feature-*/` | Routable pages, smart components, facades |
-| UI | `libs/domains/<domain>/frontend/ui-*/` | Presentational components (when split) |
-| App | `apps/<domain>/frontend-*/` | Bootstrap, routes, i18n, environment wiring |
-
-Respect Nx module boundaries (`domain`, `scope`, `type` tags). Import across layers only in the allowed direction (data-access must not import feature UI).
-
-## NgRx Conventions
-
-- **One slice per aggregate:** For example `projects`, `projectTickets`, `projectMilestones`, `projectTimeEntries`, plus a separate slice for board socket state when realtime is involved.
-- **Effects:** Load data on route or user actions; map API errors to slice error state; avoid redundant fetches when selectors already hold fresh data.
-- **Selectors:** Compose list, detail, and board views in selectors; give explicit parameter types when inference becomes circular.
-- **Constants:** Keep board lanes, status enums, and filter defaults next to the slice (mirror backend enums and reference implementations in sibling domains).
-- **Facades (optional):** Expose a small facade service from feature components when it reduces boilerplate across pages.
-
-## Realtime and Live Boards
-
-When implementing live boards or dashboards:
-
-- **Reference parity:** Copy structural patterns from an existing board in the monorepo (for example Agenstra tickets board), adapted to the new scope (project instead of workspace).
-- **Socket lifecycle:** Connect on board entry, disconnect on leave, reconnect with restored context (`setProject` / `setClient` equivalent).
-- **Reducer updates:** Apply upsert and remove events from socket payloads; keep REST loads as source of truth on initial entry.
-- **Environment URL:** Add websocket endpoints on the **console** app env via `console.urls.websocket` (agent-console) or `billing.urls.websocket` (billing-console) (`string | { default, ... }`). Use `resolveApiWebsocketUrl`. Do not put sockets on landings/docs or on shared `BaseEnvironment`.
-
-## Components and Forms
-
-- **Smart vs dumb:** Pages dispatch actions and select state; presentational components receive inputs and emit outputs.
-- **Forms:** Type reactive forms explicitly (required fields in form group types); reset forms after successful modal close.
-- **Modals:** Use existing mutation modal helpers (for example `watchBillingMutationModalClose`) with **object argument syntax**, not positional parameters.
-- **Role-based UI:** Hide or disable admin-only actions in templates; never rely on UI alone for authorization (backend enforces access).
-
-## Reusing UI from Other Domains
-
-- **Copy, do not re-export:** When parity with another app is required (for example ticket editor), copy the component into the target feature library and adapt imports. Cross-domain re-exports break boundary rules and coupling.
-- **Adapt naming:** Match the target domain prefix, routes, and i18n keys after copying.
-
-## i18n
-
-- **Single catalog per app:** Add `<trans-unit>` entries to the app `messages.xlf`.
-- **Stable IDs:** Use descriptive unit IDs; keep source language text in the xlf file.
-- **Templates:** Use `$localize` or the project's i18n attribute pattern consistently with sibling pages.
-
-## Environment and Configuration
-
-- **Shared shell only:** `BaseEnvironment` = `application` + `authentication` + `cookieConsent` + `socialPreview`. Export named section types (`ApiConfig`, `LandingConfig`, `CommunicationConfig`, `DocsConfig`, …) from `@forepath/shared/frontend/util-configuration` — do not put product APIs/websockets on the base.
-- **Domain util-configuration:** Own brand values and **per-app** Environment compositions under `libs/domains/<domain>/frontend/util-configuration` (`environment.<app>.ts`). Billing console uses `billing`; landing uses `landing`; agent-console uses `console`. Apps must not carry unused sections “for completeness.”
-- **Shared consumers:** Prefer `BaseEnvironment & { communication }` / `& { docs }` / `& { landing }` (or dedicated tokens like `IDENTITY_AUTH_ENVIRONMENT`), not a domain mega-type inside shared libs.
-- **Per-app values:** Set concrete URLs in the domain util-configuration role file; document variables in `docs/<domain>/` environment sections.
-- **Regenerate agent tool configs:** Edit `.agenstra` rules/skills, then run `@forepath/ai` validate/transform — do not hand-edit generated `.cursor` / `AGENTS.md`.
-
-## Testing
-
-- **State tests:** Reducers and selectors are fast to test and should cover edge cases (empty lists, filtered board rows, error flags).
-- **Effects tests:** Use marbles or async patterns; mock HTTP and socket services.
-- **Avoid brittle tests:** Do not assert implementation details of components when state tests already cover behavior.
-
-## Common Mistakes to Avoid
-
-- Adding routes without navigation links or i18n strings
-- Forgetting socket URL configuration for realtime features
-- Using invalid type predicates on destructured effect values (prefer explicit types)
-- Omitting explicit form control types when strict template checking fails
-- Skipping the production build until late (catch template and import errors early)
-- Re-exporting components from another domain instead of copying and adapting
+For dialogs that save something, use the existing helpers, such as `watchBillingMutationModalClose`, which close them only after success.

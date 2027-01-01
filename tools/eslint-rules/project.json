@@ -5,6 +5,7 @@
   "sourceRoot": "tools/eslint-rules",
   "projectType": "library",
   "tags": [],
+  "implicitDependencies": ["structure"],
   "// targets": "to see all targets run: nx show project eslint-rules --web",
   "targets": {}
 }

@@ -1,0 +1,16 @@
+---
+id: working-here
+name: Working in This Repository
+description: Commands, limits and things to leave alone
+globs: []
+alwaysApply: true
+---
+# Working in This Repository
+
+- **Nx only:** start tests, lint and builds with `npx nx`, never with `jest`, `tsc` or `ng` directly. Without a terminal add `--output-style=static`.
+- **One heavy job at a time.** A full test run, a build or a browser takes several GB. Use `node tools/agent/run-job.mjs small -- <command>` or `heavy`, which waits for free memory. Add `--maxWorkers=1` to tests.
+- **First small, then large:** run the tests of the changed file, then the project, then `npx nx affected -t lint test build`.
+- **Environment files:** never open `.start-containers.env` or print its values, also not through Docker. The names of all variables are in `.start-containers.env.example`.
+- **Running programs:** applications and containers that you did not start belong to somebody else. Use them, but do not stop or restart them.
+- **Structure:** create files with the generators. `npx nx run structure:check` says what is in the wrong place.
+- **Finished means** that lint, types and tests pass, the documentation in both languages is correct, and this folder describes the change if it introduced a pattern.

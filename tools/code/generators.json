@@ -39,6 +39,21 @@
       "factory": "./src/generators/init/init.ts",
       "schema": "./src/generators/init/schema.json",
       "description": "init generator"
+    },
+    "area": {
+      "factory": "./src/generators/area/area.ts",
+      "schema": "./src/generators/area/schema.json",
+      "description": "Creates a new area with its parts"
+    },
+    "contributor": {
+      "factory": "./src/generators/contributor/contributor.ts",
+      "schema": "./src/generators/contributor/schema.json",
+      "description": "Creates a new contributor with its parts"
+    },
+    "file": {
+      "factory": "./src/generators/file/file.ts",
+      "schema": "./src/generators/file/schema.json",
+      "description": "Creates one file of an area or contributor with test and registration"
     }
   }
 }

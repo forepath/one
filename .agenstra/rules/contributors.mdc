@@ -1,0 +1,21 @@
+---
+id: contributors
+name: Contributors
+description: How optional parts such as providers and add-ons attach to the application
+globs: ["libs/domains/**/contributors/**/*"]
+alwaysApply: false
+---
+# Contributors
+
+A contributor is something that can be added or left out, such as a cloud provider or an add-on. It is in `libs/domains/<domain>/contributors/<key>/<part>`, with the same parts, folders and patterns as an area (rule `areas`). Contributors for several products are in `libs/domains/shared/contributors/<key>`.
+
+- **Root file:** `<key>.contributor.ts` declares everything the contributor brings. The loader does the rest.
+- **May use:** the host API, shared helpers and components, and the `api` part of another contributor. Never code of the application or of an area.
+- **Relations** are declared: `requires`, `optional` or an extension point. An optional one may be missing, so its API can be `null`.
+- **No names outside:** the application and the areas never mention a single contributor, not in a file name, a condition or a text. What is special about it is declared by the contributor.
+- **Names stay:** keys, scopes, event names and table names are stored at customers. They never change.
+- New tables start with the product and the key, for example `billing_antivirus_`.
+
+## State of the migration
+
+The ten add-ons and the other built-in contributors of Decabill are still in `libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors`.

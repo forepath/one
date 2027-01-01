@@ -13,6 +13,7 @@
     "@nx/angular": "23.3.2",
     "@nx/node": "23.3.2",
     "@nx/js": "23.3.2",
+    "typescript": "6.0.3",
     "zod": "4.6.7"
   },
   "generators": "./generators.json"

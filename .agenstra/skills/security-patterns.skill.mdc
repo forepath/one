@@ -1,126 +1,63 @@
 ---
 id: security-patterns
-name: Security Patterns and Practices
-description: Common security patterns and how to implement them
+name: Security Patterns
+description: How sign-in, ownership, secrets, webhooks and input are protected in this repository
 ---
-# Security Patterns and Implementation
+# Security Patterns
 
-## Authentication Patterns
+Use this skill for everything that touches sign-in, rights, personal data, payments or other systems. The rules are in `security-standards` and `access-and-saving`.
 
-### Password Hashing
+## Who owns the record
 
-**Pattern:** Never store plain passwords; hash and salt.
+Guards check sign-in, tenant and role. They cannot know the owner. The service does that, and answers the same way as for a missing entry:
 
-**Implementation:**
-- Use bcrypt, scrypt, or Argon2 (not MD5, SHA1)
-- Use random salt (framework handles this)
-- Verify with time-constant comparison
+```ts
+private async getOwned(offerId: string, actor: Actor): Promise<OfferEntity> {
+  const offer = await this.offers.findById(offerId);
 
-```java
-// Password hashing
-String hashedPassword = BCrypt.hashpw(plainPassword, BCrypt.gensalt());
-
-// Verification (always use constant-time comparison)
-boolean matches = BCrypt.checkpw(plainPassword, hashedPassword);
-```
-
-### Multi-Factor Authentication (MFA)
-
-**Pattern:** Require multiple verification factors.
-
-**Implementation:**
-- Time-based One-Time Password (TOTP)
-- SMS or email codes
-- Hardware tokens
-- Biometrics
-
-```javascript
-// TOTP Implementation using speakeasy
-const secret = speakeasy.generateSecret({ name: 'App (user@example.com)' });
-const token = speakeasy.totp({ secret: secret.base32 });
-const verified = speakeasy.totp.verify({
-  secret: secret.base32,
-  token: userProvidedToken,
-  window: 2 // Allow time drift
-});
-```
-
-## Data Protection Patterns
-
-### Encryption at Rest
-
-**Pattern:** Encrypt sensitive data stored in database.
-
-**Implementation:**
-- Use AES-256-GCM for symmetric encryption
-- Store encryption keys securely (vault, KMS)
-- Implement key rotation
-
-### Encryption in Transit
-
-**Pattern:** Encrypt data sent between systems.
-
-**Implementation:**
-- Use TLS 1.2+ for all connections
-- Use HTTPS, not HTTP
-- Use mutual TLS for service-to-service communication
-
-## Authorization Patterns
-
-### Role-Based Access Control (RBAC)
-
-**Pattern:** Grant permissions based on user roles.
-
-**Implementation:**
-- Define roles (Admin, User, Viewer)
-- Assign permissions to roles
-- Check role membership before granting access
-
-```java
-@RequireRole("ADMIN")
-public void deleteUser(String userId) { }
-
-// In authorization check
-public static void checkRole(User user, String requiredRole) {
-  if (!user.hasRole(requiredRole)) {
-    throw new AuthorizationException("Insufficient permissions");
+  if (!offer || (!actor.isAdmin && offer.userId !== actor.userId)) {
+    throw new NotFoundException('Offer not found');
   }
+
+  return offer;
 }
 ```
 
-### Attribute-Based Access Control (ABAC)
+Write a test with a second customer and one with a second tenant.
 
-**Pattern:** Grant permissions based on attributes.
+## Input
 
-**Implementation:**
-- Define attributes (department, location, resource type)
-- Create policies based on attributes
-- Evaluate policies at access time
+```ts
+export class CreateOfferDto {
+  @IsUUID()
+  customerId!: string;
 
-## Input Validation Patterns
-
-### Validation at Boundaries
-
-**Pattern:** Validate all input at system boundaries.
-
-**Implementation:**
-- Validate at controller/handler level
-- Use centralized validation service
-- Reject invalid data immediately
-- Log validation failures for security monitoring
-
-```typescript
-// At boundary (controller/API)
-@Post('/users')
-createUser(@Body() userData: any) {
-  // Validate at boundary
-  const validation = UserSchema.safeParse(userData);
-  if (!validation.success) {
-    throw new BadRequestError('Invalid user data');
-  }
-
-  // Pass validated data to service
-  const user = validation.data;
-  this.userService.create(user);
+  @IsString()
+  @MaxLength(200)
+  title!: string;
 }
 ```
+
+An id in a request is only a claim. Check that the customer it names belongs to the same tenant.
+
+## Secrets
+
+- Stored secrets are encrypted in the column. The API only says whether one is set, and never returns it.
+- Compare signatures and tokens with `timingSafeEqual`, not with `===`.
+- Access tokens and one-time codes are stored as a hash.
+
+## Incoming webhooks
+
+1. Limit the size.
+2. Read only what is needed to find the secret.
+3. Check the signature over the unchanged body.
+4. Refuse old and repeated messages.
+5. Only then store it, and do the work in a job.
+
+## Requests to addresses from users
+
+Resolve the name, refuse private and local networks, do not follow redirects to them, and set a time limit.
+
+## Scripts on servers
+
+Values never go into the text of a script. Pass them as quoted arguments or as a file, and test with quotes, spaces and line breaks.

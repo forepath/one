@@ -1,0 +1,21 @@
+{
+  "name": "structure",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "tools/structure",
+  "tags": ["type:tool", "scope:repo"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test \"tools/structure/lib/*.test.mjs\"",
+        "forwardAllArgs": false
+      }
+    },
+    "check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": { "command": "node tools/structure/check.mjs" }
+    }
+  }
+}

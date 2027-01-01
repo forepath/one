@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "Contributor",
+  "title": "Contributor Generator",
+  "description": "Creates the libraries of one contributor in the fixed structure, with registration, test setup, lint rules, README and license",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Key of the contributor in lower case with hyphens, such as antivirus",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "Which key?"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Product domain, such as decabill or agenstra, or shared for contributors of several products",
+      "x-prompt": "Which domain?"
+    },
+    "parts": {
+      "type": "string",
+      "description": "Comma-separated parts: backend, console, api. In Agenstra controller and manager instead of backend. Create only what is needed"
+    },
+    "license": {
+      "type": "string",
+      "default": "AGPL-3.0",
+      "description": "Name of a text in tools/structure/licenses. Anything but the default is a decision of the owners"
+    },
+    "description": {
+      "type": "string",
+      "description": "One sentence for the README: what it is for"
+    },
+    "family": {
+      "type": "string",
+      "enum": ["provider", "addon", "integrated", "script"],
+      "default": "addon",
+      "description": "Identity that is stored in job runs, migration names and routes"
+    }
+  },
+  "required": ["key", "domain"]
+}
