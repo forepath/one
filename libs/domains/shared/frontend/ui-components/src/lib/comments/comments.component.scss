@@ -1,0 +1,35 @@
+.fpc-comments__composer {
+  position: relative;
+}
+
+// The outer element has the border, the space at its bottom is for the button
+.fpc-comments__shell {
+  padding: 0.375rem 0 2.5rem;
+}
+
+.fpc-comments__field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.fpc-comments__send {
+  position: absolute;
+  right: 0.375rem;
+  bottom: 0.375rem;
+  z-index: 2;
+}
+
+.fpc-comments__author {
+  flex: 1 1 10rem;
+  min-width: 0;
+  max-width: 100%;
+}

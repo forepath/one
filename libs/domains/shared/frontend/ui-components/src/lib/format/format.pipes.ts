@@ -5,6 +5,7 @@ import {
   FpcDateRangeLabels,
   FpcDurationUnit,
   FpcMoneyOptions,
+  fpcFormatBytes,
   fpcFormatDate,
   fpcFormatDateRange,
   fpcFormatDateTime,
@@ -79,5 +80,15 @@ export class FpcDurationPipe implements PipeTransform {
 
   transform(count: number | null | undefined, unit: FpcDurationUnit, fallback = ''): string {
     return fpcFormatDuration(count, unit, this.locale, fallback);
+  }
+}
+
+/** `{{ size | fpcBytes }}` → `1.5 MB`. Second argument: fallback for empty values. */
+@Pipe({ name: 'fpcBytes', standalone: true })
+export class FpcBytesPipe implements PipeTransform {
+  private readonly locale = inject(LOCALE_ID);
+
+  transform(bytes: number | null | undefined, fallback = ''): string {
+    return fpcFormatBytes(bytes, this.locale, fallback);
   }
 }

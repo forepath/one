@@ -1,0 +1,11 @@
+<fpc-tab-group [activeId]="active()" (activeIdChange)="navigate($event)" [ariaLabel]="ariaLabel()">
+  @for (tab of tabs(); track tab.id) {
+    <fpc-tab
+      [id]="tab.id"
+      [label]="tab.label"
+      [icon]="tab.icon ?? null"
+      [badge]="tab.badge || null"
+      [badgeLabel]="tab.badgeLabel ?? null"
+    />
+  }
+</fpc-tab-group>

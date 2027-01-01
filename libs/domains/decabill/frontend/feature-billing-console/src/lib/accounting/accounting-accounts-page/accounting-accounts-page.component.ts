@@ -30,6 +30,7 @@ import { formatBillingDate, formatBillingDateRange } from '@forepath/decabill/fr
 import { DB_DL_DELETE, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -62,7 +63,6 @@ import {
 import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -119,7 +119,7 @@ interface TaxCodeForm {
   selector: 'framework-accounting-accounts-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,

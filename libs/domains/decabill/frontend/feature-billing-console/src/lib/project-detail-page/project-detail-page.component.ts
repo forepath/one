@@ -48,6 +48,11 @@ import {
   formatBillingMoney,
 } from '@forepath/decabill/frontend/ui-billing-format';
 import {
+  LineItemEndDirective,
+  LineItemsComponent,
+  LineItemStartDirective,
+} from '@forepath/decabill/frontend/ui-line-items';
+import {
   dbBulkSummary,
   dbCopyIdItem,
   DB_DL_EDIT,
@@ -167,6 +172,9 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
   selector: 'framework-project-detail-page',
   standalone: true,
   imports: [
+    LineItemsComponent,
+    LineItemStartDirective,
+    LineItemEndDirective,
     LinkedDocumentsComponent,
     VehicleTripFormComponent,
     VehicleVoidDialogComponent,
@@ -1114,10 +1122,6 @@ export class ProjectDetailPageComponent implements OnInit {
 
   addBillTimeLineItem(): void {
     this.billCustomLineItems = [...this.billCustomLineItems, this.emptyBillTimeLineItem()];
-  }
-
-  lineTitle(lineIndex: number): string {
-    return $localize`:@@featureAdminOffers-lineTitle:Line ${lineIndex + 1}:position:`;
   }
 
   onBillTimePositionTypeChange(line: BillTimeFormLineItem, positionType: InvoicePositionType): void {

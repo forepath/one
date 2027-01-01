@@ -1,7 +1,7 @@
 <div class="admin-file-explorer border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle">
     @if (showViewTabs$ | async) {
-      <framework-billing-tenant-switch
+      <decabill-tenant-switch
         fpcPageHeaderContext
         [options]="tenantSwitchOptions()"
         [activeId]="activeTabId() ?? homeTenantId"

@@ -3624,10 +3624,6 @@
         <source>Author email not available</source>
         <target>E-Mail des Autors nicht verfügbar</target>
       </trans-unit>
-      <trans-unit id="featureTicketsBoard-commentAuthorDash" datatype="html">
-        <source>-</source>
-        <target>-</target>
-      </trans-unit>
       <trans-unit id="featureTicketsBoard-activityHeading" datatype="html">
         <source>Activity</source>
         <target>Aktivität</target>
@@ -19043,6 +19039,18 @@
       <trans-unit id="conflictDialog-apply" datatype="html">
         <source>Apply my changes</source>
         <target>Meine Änderungen übernehmen</target>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-copied" datatype="html">
+        <source>Copied to the clipboard.</source>
+        <target>In die Zwischenablage kopiert.</target>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-failed" datatype="html">
+        <source>Could not copy to the clipboard.</source>
+        <target>Kopieren in die Zwischenablage ist fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="sharedDownload-failed" datatype="html">
+        <source>The file could not be downloaded. Please try again.</source>
+        <target>Die Datei konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
       </trans-unit>
     </body>
   </file>

@@ -21,6 +21,11 @@ import {
   type DeliveryAddressInput,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  AddressFormComponent,
+  type AddressValue,
+  isAddressComplete,
+} from '@forepath/decabill/frontend/ui-address-form';
+import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -49,16 +54,10 @@ import {
 import { DeliveryAddressLinesComponent } from '../delivery-address-lines/delivery-address-lines.component';
 
 /** Form model of one delivery address (strings, as the inputs bind them). */
-interface DeliveryAddressForm {
+interface DeliveryAddressForm extends AddressValue {
   label: string;
   recipientName: string;
   company: string;
-  addressLine1: string;
-  addressLine2: string;
-  postalCode: string;
-  city: string;
-  state: string;
-  country: string;
   phone: string;
   isDefault: boolean;
 }
@@ -98,6 +97,7 @@ function optionalText(value: string): string | null {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AddressFormComponent,
     FpcItemCardComponent,
     DeliveryAddressLinesComponent,
     AsyncPipe,
@@ -244,13 +244,11 @@ export class DeliveryAddressesModalComponent {
   }
 
   isFormValid(): boolean {
-    return Boolean(
-      this.form.recipientName.trim() &&
-        this.form.addressLine1.trim() &&
-        this.form.postalCode.trim() &&
-        this.form.city.trim() &&
-        this.form.country.trim(),
-    );
+    return this.form.recipientName.trim() !== '' && isAddressComplete(this.form);
+  }
+
+  patchAddress(address: AddressValue): void {
+    this.form = { ...this.form, ...address };
   }
 
   submit(): void {

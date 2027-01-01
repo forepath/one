@@ -23,12 +23,15 @@ describe('CloudAccountsNavComponent', () => {
   });
 
   it('switches between the sections', () => {
-    const nav = create('dns').componentInstance;
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const element = create('dns').nativeElement as HTMLElement;
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const [cloud, dns, domains] = Array.from(element.querySelectorAll<HTMLElement>('[role="tab"]'));
 
-    nav.navigate('dns');
+    dns.click();
     expect(navigate).not.toHaveBeenCalled();
-    nav.navigate('cloud');
-    expect(navigate).toHaveBeenCalledWith(['/cloud-accounts']);
+    cloud.click();
+    expect(navigate).toHaveBeenLastCalledWith('/cloud-accounts');
+    domains.click();
+    expect(navigate).toHaveBeenLastCalledWith('/cloud-accounts/domains');
   });
 });

@@ -21,6 +21,7 @@ import { FormsModule } from '@angular/forms';
 import type { MetricRange } from '@forepath/decabill/frontend/data-access-billing-console';
 import { BILLING_CHART_RESPONSIVE } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FPC_CHART_AREA_FILL,
   FPC_CHART_AXIS,
@@ -70,7 +71,6 @@ import type {
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { interval, type Subscription } from 'rxjs';
 
-import { EmptyChartComponent } from '../../../shared/empty-chart/empty-chart.component';
 import { highlightLogLine } from '../../../shared/log-output/log-highlight';
 import { MetricRangeSelectorComponent } from '../../../shared/metric-range-selector/metric-range-selector.component';
 import { ComposeDraftHandoffService } from '../../compose-draft-handoff.service';
@@ -152,7 +152,7 @@ const CONTAINER_STATE_ICONS: Record<ContainerStatusKind, string> = {
   selector: 'framework-container-manager-tab',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

@@ -47,8 +47,6 @@ import {
   type CustomerReferences,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
-  BILLING_CHART_RESPONSIVE,
-  billingChartTimeAxis,
   formatBillingDate,
   formatBillingDateRange,
   formatBillingMoney,
@@ -82,6 +80,12 @@ import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/f
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
+  type FpcChartFormat,
+  type FpcChartSlice,
+  FpcDonutChartComponent,
+  FpcLineChartComponent,
+} from '@forepath/shared/frontend/ui-charts';
+import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -114,16 +118,6 @@ import {
   FpcSummaryCardValueDirective,
   FpcTabComponent,
   FpcTabGroupComponent,
-  FPC_CHART_AREA_FILL,
-  FPC_CHART_LINE_STROKE,
-  FPC_CHART_GRID,
-  FPC_CHART_SLICE_LABELS,
-  FPC_CHART_SLICE_TOOLTIP,
-  fpcChart,
-  fpcChartCategorical,
-  fpcChartValueAxis,
-  FPC_CHART_LEGEND_SCROLL,
-  fpcChartColor,
   type FpcBadgeTone,
   FpcBoardLaneComponent,
   FpcSectionRowComponent,
@@ -133,20 +127,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { saveFile } from '@forepath/shared/frontend/util-download';
 import { hideModal, showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
-import { ThemeService } from '@forepath/shared/frontend/util-theme';
-import type {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexFill,
-  ApexLegend,
-  ApexNonAxisChartSeries,
-  ApexStroke,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
-} from 'ng-apexcharts';
-import { NgApexchartsModule } from 'ng-apexcharts';
 import { filter, finalize, firstValueFrom, Observable, pairwise, Subscription } from 'rxjs';
 
 import { BillingAdminSubscriptionSelectComponent } from '../billing-admin-subscription-select/billing-admin-subscription-select.component';
@@ -204,7 +184,6 @@ import {
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
 import { billingDownloadErrorMessage } from '../shared/download-error';
-import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
@@ -295,7 +274,8 @@ type AdminBillingPerspective = 'customer' | 'supplier';
   selector: 'framework-admin-billing-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcDonutChartComponent,
+    FpcLineChartComponent,
     SupplierOrderReferencesFieldsComponent,
     SupplierSupportingDocumentsComponent,
     CustomerReferencesFieldsComponent,
@@ -314,7 +294,6 @@ type AdminBillingPerspective = 'customer' | 'supplier';
     CommonModule,
     FormsModule,
     RouterLink,
-    NgApexchartsModule,
     BillingAdminUserSelectComponent,
     BillingAdminSubscriptionSelectComponent,
     BillingAdminSupplierSelectComponent,
@@ -389,7 +368,6 @@ export class AdminBillingPageComponent implements OnInit {
 
   private readonly adminBillingFacade = inject(AdminBillingFacade);
   private readonly notify = inject(NotifyService);
-  private readonly themeService = inject(ThemeService);
   readonly invoiceManagerFacade = inject(AdminInvoiceManagerFacade);
   readonly supplierInvoiceManagerFacade = inject(AdminSupplierInvoiceManagerFacade);
   private readonly adminBillingService = inject(AdminBillingService);
@@ -1046,20 +1024,25 @@ export class AdminBillingPageComponent implements OnInit {
   readonly donutChartOptions = computed(() => {
     const byProduct = this.statisticsByProduct();
 
-    return this.buildDonutChart(byProduct?.items ?? [], byProduct?.currency);
+    return this.buildTurnoverDonutChart(
+      (byProduct?.items ?? []).map((item) => ({ label: item.planName, value: item.totalGross })),
+      byProduct?.currency,
+    );
   });
   readonly countryDonutChartOptions = computed(() => {
     const byCountry = this.statisticsByCountry();
 
-    return this.buildCountryDonutChart(byCountry?.items ?? [], byCountry?.currency);
+    return this.buildTurnoverDonutChart(
+      (byCountry?.items ?? []).map((item) => ({ label: item.countryName, value: item.totalGross })),
+      byCountry?.currency,
+    );
   });
-  /** Dunning money flows over the period; null when nothing happened (all totals 0). */
+  /** Dunning money flows over the period; empty when nothing happened (all totals 0). */
   readonly dunningChartOptions = computed(() => {
     const dunning = this.statisticsDunning();
+    const hasValues = Object.values(dunning?.totals ?? {}).some(Boolean);
 
-    if (!dunning?.totals || Object.values(dunning.totals).every((value) => !value)) return null;
-
-    return this.buildDunningSeriesChart(dunning.series, dunning.currency);
+    return this.buildDunningSeriesChart(hasValues ? (dunning?.series ?? []) : [], dunning?.currency);
   });
   /** Today's open receivables per dunning state (snapshot; customer filter only). */
   readonly dunningLevelChartOptions = computed(() => {
@@ -2834,24 +2817,22 @@ export class AdminBillingPageComponent implements OnInit {
       totalGross: 0,
     }));
 
-    if (filled.length === 0) {
-      return null;
-    }
-
-    const seriesName = seriesLabel ?? $localize`:@@featureAdminBilling-chartTurnoverSeries:Turnover`;
-
     return {
-      series: [{ name: seriesName, data: filled.map((p) => p.totalGross) }] as ApexAxisChartSeries,
-      chart: fpcChart('area', 240) as ApexChart,
-      colors: [fpcChartColor(0)],
-      stroke: FPC_CHART_LINE_STROKE as ApexStroke,
-      fill: FPC_CHART_AREA_FILL as ApexFill,
-      dataLabels: { enabled: false } as ApexDataLabels,
-      // DB-17: thinned unrotated date ticks, compact currency ticks (`€25K`).
-      xaxis: billingChartTimeAxis(filled.map((p) => this.formatChartPeriodLabel(p.period))) as ApexXAxis,
-      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, currency, { compact: true })) as ApexYAxis,
-      grid: FPC_CHART_GRID,
-      responsive: BILLING_CHART_RESPONSIVE,
+      categories: filled.map((point) => this.formatChartPeriodLabel(point.period)),
+      series: [
+        {
+          name: seriesLabel ?? $localize`:@@featureAdminBilling-chartTurnoverSeries:Turnover`,
+          data: filled.map((point) => point.totalGross),
+        },
+      ],
+      ...this.chartMoney(currency),
+    };
+  }
+
+  private chartMoney(currency: string | undefined): { valueFormat: FpcChartFormat; axisFormat: FpcChartFormat } {
+    return {
+      valueFormat: (value) => formatBillingMoney(value, currency),
+      axisFormat: (value) => formatBillingMoney(value, currency, { compact: true }),
     };
   }
 
@@ -2872,11 +2853,6 @@ export class AdminBillingPageComponent implements OnInit {
       collectionRecovered: 0,
       collectionWrittenOff: 0,
     }));
-
-    if (filled.length === 0) {
-      return null;
-    }
-
     const lines: Array<{ name: string; value: (point: BillingDunningStatisticsSeriesPoint) => number }> = [
       {
         name: $localize`:@@featureAdminBilling-chartDunningInterest:Default interest collected`,
@@ -2897,27 +2873,15 @@ export class AdminBillingPageComponent implements OnInit {
     ];
 
     return {
-      series: lines.map((line) => ({ name: line.name, data: filled.map(line.value) })) as ApexAxisChartSeries,
-      chart: fpcChart('area', 240) as ApexChart,
-      colors: fpcChartCategorical(lines.length, this.themeService.isDarkMode()),
-      stroke: FPC_CHART_LINE_STROKE as ApexStroke,
-      fill: FPC_CHART_AREA_FILL as ApexFill,
-      dataLabels: { enabled: false } as ApexDataLabels,
-      xaxis: billingChartTimeAxis(filled.map((p) => this.formatChartPeriodLabel(p.period))) as ApexXAxis,
-      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, currency, { compact: true })) as ApexYAxis,
-      grid: FPC_CHART_GRID,
-      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
-      tooltip: { y: { formatter: (value: number) => formatBillingMoney(value, currency) } } as ApexTooltip,
-      responsive: BILLING_CHART_RESPONSIVE,
+      categories: filled.map((point) => this.formatChartPeriodLabel(point.period)),
+      series: lines.map(({ name, value }) => ({ name, data: filled.map(value) })),
+      ...this.chartMoney(currency),
     };
   }
 
   /** Open receivables per dunning state: amount slices, tooltip with amount and invoice count. */
   private buildDunningLevelDonutChart(buckets: BillingDunningLevelBucket[], currency?: string) {
     const items = buckets.filter((bucket) => bucket.amount > 0 || bucket.count > 0);
-
-    if (items.length === 0) return null;
-
     const label = (bucket: BillingDunningLevelBucket): string => {
       switch (bucket.key) {
         case 'overdue':
@@ -2930,8 +2894,7 @@ export class AdminBillingPageComponent implements OnInit {
           return $localize`:@@featureAdminBilling-dunningBucketLevel:Level ${bucket.level ?? 0}:level:`;
       }
     };
-    const tooltipValue = (index: number): string => {
-      const bucket = items[index];
+    const tooltip = (bucket: BillingDunningLevelBucket): string => {
       const amount = formatBillingMoney(bucket.amount, currency);
 
       return bucket.count === 1
@@ -2940,68 +2903,13 @@ export class AdminBillingPageComponent implements OnInit {
     };
 
     return {
-      series: items.map((bucket) => bucket.amount) as ApexNonAxisChartSeries,
-      chart: fpcChart('donut', 240) as ApexChart,
-      labels: items.map(label),
-      colors: fpcChartCategorical(items.length, this.themeService.isDarkMode()),
-      dataLabels: {
-        ...FPC_CHART_SLICE_LABELS,
-        enabled: true,
-        formatter: (percent: number) => `${percent.toFixed(1)}%`,
-        style: { ...FPC_CHART_SLICE_LABELS.style, fontSize: '10px' },
-      } as ApexDataLabels,
-      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
-      responsive: BILLING_CHART_RESPONSIVE,
-      tooltip: {
-        ...FPC_CHART_SLICE_TOOLTIP,
-        y: {
-          formatter: (_value: number, options: { seriesIndex: number }) => tooltipValue(options.seriesIndex),
-        },
-      } as ApexTooltip,
+      slices: items.map((bucket) => ({ label: label(bucket), value: bucket.amount, tooltip: tooltip(bucket) })),
+      ...this.chartMoney(currency),
     };
   }
 
-  private buildDonutChart(items: { planName: string; totalGross: number }[], currency?: string) {
-    return this.buildTurnoverDonutChart(
-      items.map((i) => ({ label: i.planName, totalGross: i.totalGross })),
-      currency,
-    );
-  }
-
-  private buildCountryDonutChart(items: { countryName: string; totalGross: number }[], currency?: string) {
-    return this.buildTurnoverDonutChart(
-      items.map((i) => ({ label: i.countryName, totalGross: i.totalGross })),
-      currency,
-    );
-  }
-
-  private buildTurnoverDonutChart(items: { label: string; totalGross: number }[], currency?: string) {
-    if (items.length === 0) return null;
-
-    const series = items.map((i) => i.totalGross);
-    const formatAmount = (value: number): string => formatBillingMoney(value, currency);
-
-    return {
-      series: series as ApexNonAxisChartSeries,
-      chart: fpcChart('donut', 240) as ApexChart,
-      labels: items.map((i) => i.label),
-      // Distinct categorical hues (the brand palette repeats green: primary = success).
-      colors: fpcChartCategorical(items.length, this.themeService.isDarkMode()),
-      dataLabels: {
-        ...FPC_CHART_SLICE_LABELS,
-        enabled: true,
-        formatter: (percent: number) => `${percent.toFixed(1)}%`,
-        style: { ...FPC_CHART_SLICE_LABELS.style, fontSize: '10px' },
-      } as ApexDataLabels,
-      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
-      responsive: BILLING_CHART_RESPONSIVE,
-      tooltip: {
-        ...FPC_CHART_SLICE_TOOLTIP,
-        y: {
-          formatter: (value: number) => formatAmount(value),
-        },
-      } as ApexTooltip,
-    };
+  private buildTurnoverDonutChart(slices: FpcChartSlice[], currency?: string) {
+    return { slices, ...this.chartMoney(currency) };
   }
 
   private mapCustomerPreview(detail: ManualInvoiceDetailResponse): InvoicePreviewView {

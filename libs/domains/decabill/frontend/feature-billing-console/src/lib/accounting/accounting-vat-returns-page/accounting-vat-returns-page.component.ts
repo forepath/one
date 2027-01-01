@@ -32,6 +32,7 @@ import {
 } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -62,7 +63,6 @@ import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/ut
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { firstValueFrom } from 'rxjs';
 
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import {
   accountingMoney,
@@ -100,7 +100,7 @@ export function vatPeriodBounds(
   selector: 'framework-accounting-vat-returns-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

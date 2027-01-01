@@ -697,7 +697,7 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     component.toDate.set('2026-11-30');
     component.groupBy.set('month');
 
-    const series = component.dunningChartOptions()?.series as Array<{ name: string }>;
+    const series = component.dunningChartOptions().series;
 
     expect(series.map((line) => line.name)).toEqual([
       'Default interest collected',
@@ -708,13 +708,9 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
 
     const donut = component.dunningLevelChartOptions();
 
-    expect(donut?.labels).toEqual(['Overdue (no notice)', 'Level 2']);
-    expect(donut?.series).toEqual([100, 50]);
-    expect(
-      (donut?.tooltip as { y: { formatter: (v: number, o: { seriesIndex: number }) => string } }).y.formatter(50, {
-        seriesIndex: 1,
-      }),
-    ).toContain('in 1 invoice');
+    expect(donut.slices.map(({ label }) => label)).toEqual(['Overdue (no notice)', 'Level 2']);
+    expect(donut.slices.map(({ value }) => value)).toEqual([100, 50]);
+    expect(donut.slices[1].tooltip).toContain('in 1 invoice');
   });
 
   it('invoice actions: failures stay in the open dialog, success closes it with a toast', () => {

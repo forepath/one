@@ -21,6 +21,10 @@ import {
   isQueuedDatevExportEntry,
   resolveBillingTenantDisplayName,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  BillingTenantSwitchComponent,
+  type BillingTenantSwitchOption,
+} from '@forepath/decabill/frontend/feature-tenant-switch';
 import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { dbBulkSummary, dbCopyIdItem, DB_DL_DOWNLOAD } from '@forepath/decabill/frontend/ui-texts';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
@@ -58,10 +62,6 @@ import {
 } from '../billing-status-labels';
 import { resolveBillingAdminUserLabel } from '../billing-user-select';
 import { dbServerPaging } from '../shared/server-paging';
-import {
-  BillingTenantSwitchComponent,
-  type BillingTenantSwitchOption,
-} from '../shared/tenant-switch/tenant-switch.component';
 
 @Component({
   selector: 'framework-admin-datev-exports-page',

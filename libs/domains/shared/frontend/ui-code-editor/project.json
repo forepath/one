@@ -1,0 +1,9 @@
+{
+  "name": "shared-frontend-ui-code-editor",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/frontend/ui-code-editor/src",
+  "prefix": "fpc",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:frontend", "type:ui", "license:agpl"],
+  "targets": {}
+}

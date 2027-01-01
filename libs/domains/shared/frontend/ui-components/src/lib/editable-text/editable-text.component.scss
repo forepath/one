@@ -1,0 +1,9 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fpc-editable-text__open {
+  cursor: pointer;
+}

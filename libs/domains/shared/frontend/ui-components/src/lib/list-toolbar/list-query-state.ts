@@ -45,6 +45,8 @@ export interface FpcListQueryStateOptions<F extends FpcFilterValues> {
    * Clear all / chip removal restore and what counts as not applied. Read on use, so relative dates stay current.
    */
   defaults?: () => Partial<NoInfer<F>>;
+  /** Filters that count as one, such as the start and end of a period: `{ from: 'period', to: 'period' }`. */
+  countAs?: Partial<Record<keyof F, string>>;
 }
 
 /** Applied filters, the drawer's draft and the URL of one list (3.38 R12). */
@@ -347,7 +349,7 @@ export function fpcListQueryState<F extends FpcFilterValues>(
     draft: draft.asReadonly(),
     applied,
     activeKeys,
-    activeCount: computed(() => activeKeys().length),
+    activeCount: computed(() => new Set(activeKeys().map((key) => options.countAs?.[key] ?? key)).size),
     patch: (values) => {
       draft.update((current) => ({ ...current, ...values }));
       cancelApply();

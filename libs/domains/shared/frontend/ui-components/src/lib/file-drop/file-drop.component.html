@@ -1,0 +1,18 @@
+<input
+  #field
+  type="file"
+  class="d-none"
+  [accept]="accept()"
+  [multiple]="multiple()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.data-testid]="testId()"
+  (change)="onChosen()"
+/>
+<ng-content />
+@if (progress() !== null) {
+  <fpc-progress class="d-block mt-2" [value]="progress()!" />
+}
+@if (error(); as message) {
+  <fpc-alert flush variant="danger" [message]="message" />
+}

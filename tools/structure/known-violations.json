@@ -44,7 +44,7 @@
     "constant outside constants/": 39,
     "file too long": 34,
     "helper not named .utils.ts": 11,
-    "missing test": 24,
+    "missing test": 22,
     "old @Input or @Output": 23
   },
   "libs/domains/agenstra/frontend/feature-landingpage": {
@@ -86,7 +86,7 @@
     "constant outside constants/": 1
   },
   "libs/domains/decabill/frontend/feature-billing-console": {
-    "constant outside constants/": 215,
+    "constant outside constants/": 209,
     "file too long": 85,
     "helper not named .utils.ts": 47,
     "missing test": 177,

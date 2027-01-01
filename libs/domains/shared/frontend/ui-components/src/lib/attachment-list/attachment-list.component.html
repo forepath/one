@@ -1,0 +1,44 @@
+<fpc-file-drop
+  #files
+  multiple
+  [accept]="accept()"
+  [maxBytes]="maxBytes()"
+  [disabled]="!editable()"
+  (picked)="add.emit($event)"
+  (rejected)="rejected.emit($event)"
+>
+  <fpc-list-editor
+    class="d-block"
+    layout="rows"
+    emptyIcon="paperclip"
+    [label]="label()"
+    [addLabel]="addLabel()"
+    [emptyText]="emptyText()"
+    [itemLabel]="itemLabel"
+    [disabled]="!editable()"
+    [items]="items()"
+    (add)="files.browse()"
+    (remove)="remove.emit(items()[$event])"
+  >
+    <ng-template fpcListEditorItem [fpcListEditorItemOf]="items()" let-item>
+      <div class="d-flex align-items-center gap-2 small">
+        <i class="bi bi-paperclip text-body-secondary" aria-hidden="true"></i>
+        <span class="text-truncate" [title]="item.fileName">{{ item.fileName }}</span>
+        <span class="ms-auto text-body-secondary text-nowrap">{{ item.byteSize | fpcBytes }}</span>
+      </div>
+    </ng-template>
+    <ng-template fpcListEditorItemActions [fpcListEditorItemActionsOf]="items()" let-item>
+      <fpc-button
+        variant="dark"
+        size="sm"
+        iconOnly
+        [title]="downloadLabel()"
+        [ariaLabel]="downloadLabel()"
+        (clicked)="download.emit(item)"
+        data-testid="fpc-attachment-download"
+      >
+        <i class="bi bi-download" aria-hidden="true"></i>
+      </fpc-button>
+    </ng-template>
+  </fpc-list-editor>
+</fpc-file-drop>

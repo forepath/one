@@ -146,6 +146,7 @@ import {
   FpcItemCardComponent,
   FpcInputGroupComponent,
   FpcCollapsibleCardComponent,
+  FpcStepsComponent,
 } from '@forepath/shared/frontend/ui-components';
 import {
   MODAL_TRANSITION_MS,
@@ -433,6 +434,7 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     DeliveryPreferenceFieldComponent,
     BillingCurrencyFieldComponent,
     FpcFormTextDirective,
+    FpcStepsComponent,
     FpcStepStripComponent,
     FpcStepStripDirective,
     CommonModule,
@@ -4741,14 +4743,6 @@ export class SubscriptionsComponent implements OnInit {
 
   getActiveConfigChangeStepId(): ConfigChangeWizardStepId {
     return this.getConfigChangeWizardSteps()[this.configChangeWizardStepIndex()]?.id ?? 'summary';
-  }
-
-  isConfigChangeStepActive(stepIndex: number): boolean {
-    return !this.configChangeComplete() && stepIndex === this.configChangeWizardStepIndex();
-  }
-
-  isConfigChangeStepComplete(stepIndex: number): boolean {
-    return this.configChangeComplete() || stepIndex < this.configChangeWizardStepIndex();
   }
 
   showConfigChangeBackButton(): boolean {

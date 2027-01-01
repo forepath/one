@@ -17,6 +17,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate, formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -48,7 +49,6 @@ import {
 import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import {
@@ -85,7 +85,7 @@ const PLAN_PREVIEW_ROWS = 60;
   selector: 'framework-accounting-assets-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,

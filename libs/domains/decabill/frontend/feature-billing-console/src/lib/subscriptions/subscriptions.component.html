@@ -2109,29 +2109,16 @@
         } @else {
           <div class="row g-4 order-wizard__layout">
             <div class="col-lg-8 order-wizard__main">
-              <nav
-                class="order-stepper"
-                aria-label="Configuration change steps"
-                i18n-aria-label="@@featureSubscriptions-configChangeStepsAria"
-              >
-                <fpc-step-strip>
-                  <ol class="order-stepper__steps px-3" fpcStepStrip>
-                    @for (step of getConfigChangeWizardSteps(); track step.id; let stepIndex = $index) {
-                      <li class="order-stepper__step">
-                        <span
-                          class="order-stepper__step-button"
-                          [class.order-stepper__step-button--active]="isConfigChangeStepActive(stepIndex)"
-                          [class.order-stepper__step-button--complete]="isConfigChangeStepComplete(stepIndex)"
-                          [attr.aria-current]="isConfigChangeStepActive(stepIndex) ? 'step' : null"
-                        >
-                          <span class="order-stepper__step-indicator">{{ stepIndex + 1 }}</span>
-                          <span class="order-stepper__step-label">{{ step.label }}</span>
-                        </span>
-                      </li>
-                    }
-                  </ol>
-                </fpc-step-strip>
-              </nav>
+              <div class="order-stepper">
+                <fpc-steps
+                  class="px-3"
+                  prominent
+                  [steps]="getConfigChangeWizardSteps()"
+                  [active]="configChangeWizardStepIndex()"
+                  i18n-ariaLabel="@@featureSubscriptions-configChangeStepsAria"
+                  ariaLabel="Configuration change steps"
+                />
+              </div>
 
               @switch (getActiveConfigChangeStepId()) {
                 @case ('serverType') {

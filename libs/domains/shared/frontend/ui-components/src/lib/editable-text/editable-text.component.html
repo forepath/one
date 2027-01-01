@@ -1,0 +1,24 @@
+@if (isEditing()) {
+  <div #field class="flex-grow-1 min-width-0" (focusout)="onLeave()">
+    <fpc-form-control
+      controlClass="w-100"
+      [ngModel]="draft()"
+      (ngModelChange)="draft.set($event)"
+      [disabled]="saving()"
+      [ariaLabel]="ariaLabel()"
+    />
+  </div>
+} @else if (editable()) {
+  <span
+    class="text-truncate min-width-0 fpc-editable-text__open"
+    role="button"
+    tabindex="0"
+    [attr.title]="value()"
+    (click)="edit()"
+    (keydown.enter)="edit()"
+    (keydown.space)="$event.preventDefault(); edit()"
+    >{{ value() }}</span
+  >
+} @else {
+  <span class="text-truncate min-width-0" [attr.title]="value()">{{ value() }}</span>
+}

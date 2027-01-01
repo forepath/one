@@ -1,7 +1,7 @@
 <div class="admin-overview border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-overview-page">
   <fpc-page-header [title]="pageTitle">
     @if (tenantSwitchVisible()) {
-      <framework-billing-tenant-switch
+      <decabill-tenant-switch
         fpcPageHeaderContext
         [options]="tenantSwitchOptions()"
         [activeId]="activeTenantSwitchId()"
@@ -161,7 +161,7 @@
               [responsive]="chart.responsive"
             ></apx-chart>
           } @else {
-            <framework-empty-chart
+            <fpc-empty-chart
               message="No revenue or expenses in this period."
               i18n-message="@@featureAdminOverview-noCashflow"
             />

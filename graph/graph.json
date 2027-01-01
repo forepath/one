@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T22:48:34.877Z",
+  "generatedAt": "2027-01-01T23:41:04.986Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -499,6 +499,28 @@
         "domain": "agenstra",
         "context": "shared",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:decabill-frontend-feature-tenant-switch",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-frontend-feature-tenant-switch",
+        "root": "libs/domains/decabill/frontend/feature-tenant-switch",
+        "tags": [
+          "domain:decabill",
+          "scope:frontend",
+          "type:feature",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "feature"
       }
     },
     {
@@ -1370,6 +1392,28 @@
       }
     },
     {
+      "id": "project:decabill-frontend-ui-address-form",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-frontend-ui-address-form",
+        "root": "libs/domains/decabill/frontend/ui-address-form",
+        "tags": [
+          "domain:decabill",
+          "scope:frontend",
+          "type:ui",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "ui"
+      }
+    },
+    {
       "id": "project:shared-backend-feature-monitoring",
       "type": "lib",
       "attrs": {
@@ -1567,6 +1611,28 @@
         "domain": "shared",
         "context": "shared",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:decabill-frontend-ui-line-items",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-frontend-ui-line-items",
+        "root": "libs/domains/decabill/frontend/ui-line-items",
+        "tags": [
+          "domain:decabill",
+          "scope:frontend",
+          "type:ui",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "ui"
       }
     },
     {
@@ -1769,6 +1835,28 @@
         "domain": "shared",
         "context": "backend",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-frontend-ui-code-editor",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-ui-code-editor",
+        "root": "libs/domains/shared/frontend/ui-code-editor",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:ui",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "ui"
       }
     },
     {
@@ -2566,6 +2654,28 @@
         "domain": "shared",
         "context": "backend",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-frontend-ui-charts",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-ui-charts",
+        "root": "libs/domains/shared/frontend/ui-charts",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:ui",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "ui"
       }
     },
     {
@@ -4524,6 +4634,24 @@
       "attrs": {
         "path": "libs/domains/shared/frontend/data-access-notification-center/README.md",
         "languageOrKind": "md",
+        "projectName": "shared-frontend-data-access-notification-center"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/clipboard.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/data-access-notification-center/src/lib/services/clipboard.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-data-access-notification-center"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/download.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/data-access-notification-center/src/lib/services/download.service.ts",
+        "languageOrKind": "ts",
         "projectName": "shared-frontend-data-access-notification-center"
       }
     },
@@ -20632,6 +20760,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/feature-tenant-switch/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/feature-tenant-switch/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-frontend-feature-tenant-switch"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/README.md",
       "type": "readme",
       "attrs": {
@@ -22902,6 +23039,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/ui-address-form/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/ui-address-form/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-frontend-ui-address-form"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/feature-monitoring/README.md",
       "type": "readme",
       "attrs": {
@@ -23088,6 +23234,15 @@
         "path": "libs/domains/shared/shared/util-agent-harness/README.md",
         "languageOrKind": "md",
         "projectName": "shared-shared-util-agent-harness"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/ui-line-items/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/ui-line-items/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-frontend-ui-line-items"
       }
     },
     {
@@ -23331,6 +23486,15 @@
         "path": "libs/domains/shared/backend/util-opensearch/src/lib/opensearch.service.ts",
         "languageOrKind": "ts",
         "projectName": "shared-backend-util-opensearch"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/ui-code-editor/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/ui-code-editor/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-ui-code-editor"
       }
     },
     {
@@ -24833,6 +24997,15 @@
         "path": "libs/domains/shared/backend/util-queue/src/lib/queue.module.ts",
         "languageOrKind": "ts",
         "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/ui-charts/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/ui-charts/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-ui-charts"
       }
     },
     {
@@ -80535,6 +80708,11 @@
   ],
   "edges": [
     {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "project:shared-frontend-util-download",
+      "type": "depends_on"
+    },
+    {
       "from": "project:forepath-backend-feature-communication-manager",
       "to": "project:shared-backend-util-access",
       "type": "depends_on"
@@ -80761,6 +80939,11 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-ui-charts",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
@@ -80782,6 +80965,11 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-shared-util-currency",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:decabill-frontend-feature-tenant-switch",
       "type": "depends_on"
     },
     {
@@ -80841,7 +81029,22 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-ui-code-editor",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:decabill-frontend-ui-line-items",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-util-provisioning-geography",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:decabill-frontend-ui-address-form",
       "type": "depends_on"
     },
     {
@@ -81127,6 +81330,21 @@
     {
       "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:shared-frontend-data-access-notifications",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-tenant-switch",
+      "to": "project:decabill-frontend-data-access-billing-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-tenant-switch",
+      "to": "project:decabill-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-tenant-switch",
+      "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
     {
@@ -81595,6 +81813,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-frontend-ui-address-form",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
       "from": "project:shared-backend-feature-monitoring",
       "to": "project:identity-backend-util-auth",
       "type": "depends_on"
@@ -81621,6 +81844,11 @@
     },
     {
       "from": "project:shared-frontend-feature-settings",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-ui-line-items",
       "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
@@ -81722,6 +81950,16 @@
     {
       "from": "project:shared-backend-feature-updates",
       "to": "project:shared-backend-util-redis-cache",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-ui-code-editor",
+      "to": "project:shared-frontend-util-theme",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-ui-code-editor",
+      "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
     {
@@ -82207,6 +82445,16 @@
     {
       "from": "project:shared-backend-util-queue",
       "to": "project:shared-backend-util-redis-cache",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-ui-charts",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-ui-charts",
+      "to": "project:shared-frontend-util-theme",
       "type": "depends_on"
     },
     {
@@ -85897,6 +86145,16 @@
     {
       "from": "project:shared-frontend-data-access-notification-center",
       "to": "file:libs/domains/shared/frontend/data-access-notification-center/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/clipboard.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/download.service.ts",
       "type": "contains"
     },
     {
@@ -94430,6 +94688,11 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-frontend-feature-tenant-switch",
+      "to": "file:libs/domains/decabill/frontend/feature-tenant-switch/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/README.md",
       "type": "contains"
@@ -95655,6 +95918,11 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-frontend-ui-address-form",
+      "to": "file:libs/domains/decabill/frontend/ui-address-form/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-feature-monitoring",
       "to": "file:libs/domains/shared/backend/feature-monitoring/README.md",
       "type": "contains"
@@ -95757,6 +96025,11 @@
     {
       "from": "project:shared-shared-util-agent-harness",
       "to": "file:libs/domains/shared/shared/util-agent-harness/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-ui-line-items",
+      "to": "file:libs/domains/decabill/frontend/ui-line-items/README.md",
       "type": "contains"
     },
     {
@@ -95892,6 +96165,11 @@
     {
       "from": "project:shared-backend-util-opensearch",
       "to": "file:libs/domains/shared/backend/util-opensearch/src/lib/opensearch.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-ui-code-editor",
+      "to": "file:libs/domains/shared/frontend/ui-code-editor/README.md",
       "type": "contains"
     },
     {
@@ -96722,6 +97000,11 @@
     {
       "from": "project:shared-backend-util-queue",
       "to": "file:libs/domains/shared/backend/util-queue/src/lib/queue.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-ui-charts",
+      "to": "file:libs/domains/shared/frontend/ui-charts/README.md",
       "type": "contains"
     },
     {
@@ -216105,6 +216388,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:decabill-frontend-feature-tenant-switch",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-feature-tenant-switch",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-feature-tenant-switch",
+      "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -216690,6 +216988,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:decabill-frontend-ui-address-form",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-address-form",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-address-form",
+      "to": "feature-group:ui",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-feature-monitoring",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -216822,6 +217135,21 @@
     {
       "from": "project:shared-shared-util-agent-harness",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-line-items",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-line-items",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-line-items",
+      "to": "feature-group:ui",
       "type": "belongs_to"
     },
     {
@@ -216957,6 +217285,21 @@
     {
       "from": "project:shared-backend-util-opensearch",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-ui-code-editor",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-ui-code-editor",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-ui-code-editor",
+      "to": "feature-group:ui",
       "type": "belongs_to"
     },
     {
@@ -217452,6 +217795,21 @@
     {
       "from": "project:shared-backend-util-queue",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-ui-charts",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-ui-charts",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-ui-charts",
+      "to": "feature-group:ui",
       "type": "belongs_to"
     },
     {

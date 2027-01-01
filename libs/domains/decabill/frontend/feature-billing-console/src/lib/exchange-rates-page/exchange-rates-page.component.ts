@@ -1,22 +1,11 @@
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  computed,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AdminExchangeRatesService,
   type ExchangeRate,
-  type ExchangeRateListParams,
   type ExchangeRatesOverview,
-  type ExchangeRatesPage,
   normalizeAccountingError,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { billingLocale, formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
@@ -34,6 +23,7 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
+  fpcServerList,
   FpcSummaryBarComponent,
   FpcSummaryCardComponent,
   FpcTableCellDirective,
@@ -43,18 +33,10 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import type { Subscription } from 'rxjs';
 
 import { accountingToday } from '../accounting/accounting-ui';
 import { knownCurrencyOptions } from '../shared/currency-options';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import { dbServerPaging } from '../shared/server-paging';
-
-interface RateFilters {
-  currency?: string;
-  from?: string;
-  to?: string;
-}
 
 export interface ExchangeRateForm {
   currency: string;
@@ -178,28 +160,23 @@ export class ExchangeRatesPageComponent implements OnInit {
 
   // ---- Rates (server-paged) ----
 
-  readonly filters = signal<RateFilters>({});
   readonly filtersOpen = signal(false);
-  readonly filtersActive = computed(() => Object.values(this.filters()).filter((v) => !!v).length);
-  draft: Required<Record<keyof RateFilters, string>> = { currency: '', from: '', to: '' };
-
-  readonly rates = signal<{ data: ExchangeRatesPage | null; loading: boolean; error: string | null }>({
-    data: null,
-    loading: false,
-    error: null,
-  });
-  private ratesRequest?: Subscription;
-
-  readonly paging = dbServerPaging(
-    (query) =>
-      this.loadRates({
-        ...untracked(this.filters),
-        ...exchangeRateSearch(query.search),
-        limit: query.pageSize,
-        offset: (query.page - 1) * query.pageSize,
+  readonly rates = fpcServerList({
+    fetch: ({ search, limit, offset, filters }) =>
+      this.service.list({
+        ...exchangeRateSearch(search),
+        currency: normalizeCurrency(filters.currency, '') || undefined,
+        from: filters.from || undefined,
+        to: filters.to || undefined,
+        limit,
+        offset,
       }),
-    { url: 'fx-', filters: () => this.filters() },
-  );
+    counted: true,
+    fields: { currency: signal<string>(''), from: signal<string>(''), to: signal<string>('') },
+    filtersOpen: this.filtersOpen,
+    errorMessage: normalizeAccountingError,
+    url: 'fx-',
+  });
 
   readonly columns: FpcTableColumn<ExchangeRate>[] = [
     {
@@ -256,38 +233,9 @@ export class ExchangeRatesPageComponent implements OnInit {
       });
   }
 
-  private loadRates(params: ExchangeRateListParams): void {
-    this.ratesRequest?.unsubscribe();
-    this.rates.update((s) => ({ ...s, loading: true, error: null }));
-    this.ratesRequest = this.service
-      .list(params)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (data) => this.rates.set({ data, loading: false, error: null }),
-        error: (error: unknown) =>
-          this.rates.update((s) => ({ ...s, loading: false, error: normalizeAccountingError(error) })),
-      });
-  }
-
   reload(): void {
     this.loadOverview();
-    this.paging.reload();
-  }
-
-  applyFilters(): void {
-    const d = this.draft;
-
-    this.filters.set({
-      currency: normalizeCurrency(d.currency, '') || undefined,
-      from: d.from || undefined,
-      to: d.to || undefined,
-    });
-    this.filtersOpen.set(false);
-  }
-
-  clearFilters(): void {
-    this.draft = { currency: '', from: '', to: '' };
-    this.filters.set({});
+    this.rates.reload();
   }
 
   onRowAction(row: ExchangeRate, action: string): void {

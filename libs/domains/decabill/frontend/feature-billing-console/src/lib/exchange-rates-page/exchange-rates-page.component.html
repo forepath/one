@@ -37,24 +37,24 @@
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
     [columns]="columns"
-    [rows]="rates().data?.items ?? []"
+    [rows]="rates.rows()"
     paging="server"
-    [total]="rates().data?.total ?? 0"
-    [(page)]="paging.page"
-    [(pageSize)]="paging.pageSize"
-    [(query)]="paging.search"
+    [total]="rates.total() ?? 0"
+    [(page)]="rates.page"
+    [(pageSize)]="rates.pageSize"
+    [(query)]="rates.search"
     [searchPlaceholder]="searchPlaceholder"
     [clientSort]="false"
     persistKey="decabill-exchange-rates"
     showFilterButton
     [(filtersOpen)]="filtersOpen"
-    [filtersActive]="filtersActive()"
-    (filtersApplied)="applyFilters()"
-    (filtersCleared)="clearFilters()"
-    [loading]="rates().loading"
+    [filtersActive]="rates.query.activeCount()"
+    (filtersApplied)="rates.query.apply()"
+    (filtersCleared)="rates.query.clear()"
+    [loading]="rates.loading()"
     refreshable
     (refresh)="reload()"
-    [error]="rates().error"
+    [error]="rates.error()"
     [rowMenu]="rowMenu"
     (rowAction)="onRowAction($event.row, $event.item.id)"
     emptyIcon="currency-exchange"
@@ -96,13 +96,30 @@
       i18n-label="@@featureExchangeRates-currency"
       label="Currency"
     >
-      <framework-currency-select inputId="fxFilterCurrency" [allowEmpty]="true" [(currency)]="draft.currency" />
+      <framework-currency-select
+        inputId="fxFilterCurrency"
+        [allowEmpty]="true"
+        [currency]="rates.query.draft().currency"
+        (currencyChange)="rates.query.patch({ currency: $event })"
+      />
     </fpc-form-field>
     <fpc-form-field fpcDataTableFilters forId="fxFilterFrom" i18n-label="@@featureExchangeRates-from" label="From">
-      <fpc-form-control controlId="fxFilterFrom" inputType="date" [(ngModel)]="draft.from" name="fxFilterFrom" />
+      <fpc-form-control
+        controlId="fxFilterFrom"
+        inputType="date"
+        [ngModel]="rates.query.draft().from"
+        (ngModelChange)="rates.query.patch({ from: $event })"
+        name="fxFilterFrom"
+      />
     </fpc-form-field>
     <fpc-form-field fpcDataTableFilters forId="fxFilterTo" i18n-label="@@featureExchangeRates-to" label="To">
-      <fpc-form-control controlId="fxFilterTo" inputType="date" [(ngModel)]="draft.to" name="fxFilterTo" />
+      <fpc-form-control
+        controlId="fxFilterTo"
+        inputType="date"
+        [ngModel]="rates.query.draft().to"
+        (ngModelChange)="rates.query.patch({ to: $event })"
+        name="fxFilterTo"
+      />
     </fpc-form-field>
 
     <ng-template fpcTableCell="source" let-row>

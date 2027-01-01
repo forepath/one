@@ -1,0 +1,76 @@
+<fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="selectedLane()" (activeIdChange)="selectLane($event)">
+  @for (lane of lanes(); track lane.id) {
+    <fpc-tab [id]="lane.id" [label]="lane.label" />
+  }
+</fpc-tab-group>
+
+<!-- Like a table: names, then one search for all lanes, then the cards. Only the cards scroll. -->
+<div class="d-flex flex-column flex-grow-1 min-h-0" [attr.data-testid]="testId() + '-lanes-view'">
+  <fpc-section-row
+    class="fpc-lane-board__heads d-none d-md-flex"
+    [nowrap]="true"
+    [attr.data-testid]="testId() + '-lane-heads'"
+  >
+    @for (lane of lanes(); track lane.id) {
+      <fpc-section-column>
+        <fpc-lane-header flush [title]="lane.label" />
+      </fpc-section-column>
+    }
+  </fpc-section-row>
+
+  <div class="fpc-lane-board__toolbar flex-shrink-0">
+    <ng-content select="[fpcLaneBoardToolbar]" />
+  </div>
+
+  @if (loading()) {
+    <div class="d-flex justify-content-center py-5">
+      <fpc-spinner variant="primary" [label]="loadingLabel()" />
+    </div>
+  } @else if (rows(); as byLane) {
+    <fpc-section-row class="flex-grow-1" [nowrap]="true" [attr.data-testid]="testId() + '-lanes'">
+      @for (lane of lanes(); track lane.id) {
+        <fpc-section-column class="d-md-flex" [class.d-none]="selectedLane() !== lane.id">
+          <fpc-board-lane class="h-100" [scrollBody]="false" [ariaLabel]="lane.label">
+            <!-- The whole body of a lane takes a dropped card, also an empty one -->
+            <fpc-data-table
+              class="flex-grow-1 min-h-0"
+              [ariaLabel]="lane.label"
+              [columns]="columns()"
+              [rows]="byLane[lane.id] ?? []"
+              [rowId]="rowId()"
+              [activeRowId]="activeRowId()"
+              stacked
+              [searchable]="false"
+              [showColumnChooser]="false"
+              [clientSort]="false"
+              [filtered]="false"
+              [virtualThreshold]="neverVirtual"
+              [rowMenu]="rowMenu()"
+              (rowAction)="rowAction.emit($event)"
+              (rowActivate)="rowActivate.emit($event)"
+              [dropGroup]="dropGroup()"
+              [dropData]="lane.id"
+              [rowDraggable]="rowDraggable()"
+              (rowDrop)="move($event)"
+              [attr.data-lane]="lane.id"
+              [attr.data-testid]="testId() + '-lane-table'"
+            >
+              <div fpcDataTableEmpty class="fpc-lane-board__empty">
+                @if (filteredLanes().includes(lane.id)) {
+                  <fpc-empty-state size="sm" icon="search" [message]="noMatchText()" />
+                } @else {
+                  <fpc-empty-state size="sm" icon="arrow-down-circle" [message]="emptyText()" />
+                }
+              </div>
+              @for (cell of cells(); track cell.column()) {
+                <ng-template [fpcTableCell]="cell.column()" let-row let-value="value">
+                  <ng-container *ngTemplateOutlet="cell.template; context: { $implicit: row, value }" />
+                </ng-template>
+              }
+            </fpc-data-table>
+          </fpc-board-lane>
+        </fpc-section-column>
+      }
+    </fpc-section-row>
+  }
+</div>

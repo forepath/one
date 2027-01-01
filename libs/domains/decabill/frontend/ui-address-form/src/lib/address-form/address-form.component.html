@@ -1,0 +1,93 @@
+<fpc-form-field
+  [forId]="idPrefix() + 'Line1'"
+  i18n-label="@@featureSubscriptions-addressLine1"
+  label="Address line 1"
+  [required]="required()"
+>
+  <fpc-form-control
+    [controlId]="idPrefix() + 'Line1'"
+    [name]="idPrefix() + 'Line1'"
+    [ngModel]="value().addressLine1"
+    (ngModelChange)="patch({ addressLine1: $event })"
+    [disabled]="disabled()"
+    [required]="required()"
+  />
+</fpc-form-field>
+<fpc-form-field [forId]="idPrefix() + 'Line2'" i18n-label="@@featureSubscriptions-addressLine2" label="Address line 2">
+  <fpc-form-control
+    [controlId]="idPrefix() + 'Line2'"
+    [name]="idPrefix() + 'Line2'"
+    [ngModel]="value().addressLine2"
+    (ngModelChange)="patch({ addressLine2: $event })"
+    [disabled]="disabled()"
+  />
+</fpc-form-field>
+<div class="row g-3">
+  <div class="col-md-4">
+    <fpc-form-field
+      [forId]="idPrefix() + 'PostalCode'"
+      i18n-label="@@featureSubscriptions-postalCode"
+      label="Postal code"
+      [required]="required()"
+      [hint]="postalCodeHint()"
+    >
+      <fpc-form-control
+        [controlId]="idPrefix() + 'PostalCode'"
+        [name]="idPrefix() + 'PostalCode'"
+        [ngModel]="value().postalCode"
+        (ngModelChange)="patch({ postalCode: $event })"
+        [disabled]="disabled()"
+        [required]="required()"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-4">
+    <fpc-form-field
+      [forId]="idPrefix() + 'City'"
+      i18n-label="@@featureSubscriptions-city"
+      label="City"
+      [required]="required()"
+    >
+      <fpc-form-control
+        [controlId]="idPrefix() + 'City'"
+        [name]="idPrefix() + 'City'"
+        [ngModel]="value().city"
+        (ngModelChange)="patch({ city: $event })"
+        [disabled]="disabled()"
+        [required]="required()"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-4">
+    <fpc-form-field [forId]="idPrefix() + 'State'" i18n-label="@@featureSubscriptions-state" label="State / region">
+      <fpc-form-control
+        [controlId]="idPrefix() + 'State'"
+        [name]="idPrefix() + 'State'"
+        [ngModel]="value().state"
+        (ngModelChange)="patch({ state: $event })"
+        [disabled]="disabled()"
+      />
+    </fpc-form-field>
+  </div>
+</div>
+<fpc-form-field
+  [forId]="idPrefix() + 'Country'"
+  i18n-label="@@featureSubscriptions-country"
+  label="Country"
+  [required]="required()"
+>
+  <fpc-form-control
+    controlType="select"
+    [controlId]="idPrefix() + 'Country'"
+    [name]="idPrefix() + 'Country'"
+    [ngModel]="value().country"
+    (ngModelChange)="patch({ country: $event })"
+    [disabled]="disabled()"
+    [required]="required()"
+  >
+    <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+    @for (country of countries(); track country.code) {
+      <option [value]="country.code">{{ country.name }}</option>
+    }
+  </fpc-form-control>
+</fpc-form-field>

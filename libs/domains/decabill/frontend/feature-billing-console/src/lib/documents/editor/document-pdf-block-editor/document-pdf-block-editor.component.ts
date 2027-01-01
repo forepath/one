@@ -7,7 +7,13 @@ import {
   type PdfFieldDefinition,
   type TemplateBlock,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { FpcAlertComponent, FpcButtonComponent, FpcSpinnerComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcAlertComponent,
+  FpcButtonComponent,
+  FpcFileDropComponent,
+  type FpcFileRejection,
+  FpcSpinnerComponent,
+} from '@forepath/shared/frontend/ui-components';
 
 import { documentLanguageLabel, newEditorId } from '../document-editor.model';
 import type { DocumentEditorRoleOption } from '../document-text-editor/document-text-editor.component';
@@ -23,7 +29,13 @@ type PdfBlock = Extract<TemplateBlock, { type: 'pdf' }>;
   selector: 'framework-document-pdf-block-editor',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FpcAlertComponent, FpcButtonComponent, FpcSpinnerComponent, DocumentPdfFieldsEditorComponent],
+  imports: [
+    FpcAlertComponent,
+    FpcButtonComponent,
+    FpcFileDropComponent,
+    FpcSpinnerComponent,
+    DocumentPdfFieldsEditorComponent,
+  ],
   templateUrl: './document-pdf-block-editor.component.html',
 })
 export class DocumentPdfBlockEditorComponent {
@@ -35,6 +47,7 @@ export class DocumentPdfBlockEditorComponent {
   readonly disabled = input(false);
   readonly blockChange = output<TemplateBlock>();
 
+  readonly maxBytes = DOCUMENT_UPLOAD_MAX_BYTES;
   readonly uploading = signal(false);
   readonly error = signal<string | null>(null);
   readonly bytes = signal<ArrayBuffer | null>(null);
@@ -80,29 +93,12 @@ export class DocumentPdfBlockEditorComponent {
     return $localize`:@@featureDocumentsEditor-pdfMissingLanguage:No PDF for ${documentLanguageLabel(this.language())}:language: yet.`;
   }
 
-  onFileSelected(event: Event): void {
-    const inputElement = event.target as HTMLInputElement;
-    const file = inputElement.files?.[0];
-
-    inputElement.value = '';
-
-    if (file) this.upload(file);
+  onRejected({ reason }: FpcFileRejection): void {
+    this.error.set(reason === 'size' ? this.tooLargeText : this.notPdfText);
   }
 
   upload(file: File): void {
     this.error.set(null);
-
-    if (file.size > DOCUMENT_UPLOAD_MAX_BYTES) {
-      this.error.set(this.tooLargeText);
-
-      return;
-    }
-
-    if (file.type && file.type !== 'application/pdf') {
-      this.error.set(this.notPdfText);
-
-      return;
-    }
 
     this.uploading.set(true);
     this.sources.upload(file).subscribe({

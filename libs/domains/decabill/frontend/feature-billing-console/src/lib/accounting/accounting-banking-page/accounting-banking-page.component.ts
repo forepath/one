@@ -47,6 +47,7 @@ import {
 import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -90,7 +91,6 @@ import { firstValueFrom } from 'rxjs';
 
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
@@ -227,7 +227,7 @@ export function buildMatchInput(targets: readonly BankingMatchTargetForm[], lear
   selector: 'framework-accounting-banking-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     CurrencySelectComponent,

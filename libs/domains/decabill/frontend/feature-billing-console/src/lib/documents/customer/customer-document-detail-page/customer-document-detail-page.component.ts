@@ -9,7 +9,7 @@ import {
   type DocumentSigningTarget,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
-import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { DownloadService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -24,7 +24,6 @@ import {
   type FpcKeyValueItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import { saveFile } from '@forepath/shared/frontend/util-download';
 import { distinctUntilChanged, filter, map } from 'rxjs';
 
 import { DocumentSigningComponent } from '../../document-signing/document-signing.component';
@@ -67,7 +66,7 @@ export class CustomerDocumentDetailPageComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly notify = inject(NotifyService);
+  private readonly downloads = inject(DownloadService);
 
   readonly documentId = toSignal<string | null, null>(
     this.route.paramMap.pipe(
@@ -191,14 +190,11 @@ export class CustomerDocumentDetailPageComponent implements OnDestroy {
 
     if (!detail) return;
 
-    const request$ = kind === 'final' ? this.service.downloadFinal(detail.id) : this.service.downloadContent(detail.id);
+    const request = kind === 'final' ? this.service.downloadFinal(detail.id) : this.service.downloadContent(detail.id);
 
-    request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (blob) => saveFile(blob, kind === 'final' ? `${detail.number}-signed.pdf` : `${detail.number}.pdf`),
-      error: () =>
-        this.notify.error(
-          $localize`:@@featureDocuments-downloadFailedGeneric:The document could not be downloaded. Please try again.`,
-        ),
-    });
+    void this.downloads.save(
+      request.pipe(takeUntilDestroyed(this.destroyRef)),
+      kind === 'final' ? `${detail.number}-signed.pdf` : `${detail.number}.pdf`,
+    );
   }
 }

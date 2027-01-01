@@ -2,6 +2,8 @@ export * from './lib/types/notification-center.types';
 export * from './lib/tokens/notification-center-environment';
 export * from './lib/utils/notification-entry.utils';
 export * from './lib/services/notify.service';
+export * from './lib/services/clipboard.service';
+export * from './lib/services/download.service';
 export * from './lib/services/notification-history.service';
 export * from './lib/state/notification-center/notification-center.actions';
 export * from './lib/state/notification-center/notification-center.reducer';

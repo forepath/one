@@ -1,4 +1,3 @@
-import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +9,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
   OpencodeLayerFilesService,
   type OpencodeLayerFileDto,
@@ -22,13 +20,20 @@ import {
   FpcButtonComponent,
   FpcButtonGroupComponent,
   FpcConfirmDialogComponent,
-  FpcFormControlComponent,
+  FpcContextMenuComponent,
   FpcSpinnerComponent,
+  FpcTreeActionsDirective,
+  FpcTreeComponent,
+  type FpcMenuItem,
+  type FpcTreeCommand,
+  type FpcTreeContextMenuEvent,
+  type FpcTreeDraft,
+  type FpcTreeNode,
 } from '@forepath/shared/frontend/ui-components';
 import { Observable, lastValueFrom, of } from 'rxjs';
 import { catchError, map, take } from 'rxjs/operators';
 
-import { fileIconClassForName } from '../../file-editor/file-icon.util';
+import { fileIconNameForName } from '../../file-editor/file-icon.util';
 import {
   buildClipboardEntries,
   getClipboardModeForPath,
@@ -38,24 +43,25 @@ import {
   type FileTreeClipboardState,
 } from '../../file-editor/file-tree/file-tree-clipboard.util';
 import {
-  applyFileTreeSelectionGesture,
-  flattenVisibleTreeNodes,
   getParentPath,
   getPathBasename,
   getTopmostSelectedPaths,
   joinFileTreePath,
-  pruneSelectionAfterCollapse,
-  type FileTreeSelectableNode,
-  type FileTreeSelectionGesture,
 } from '../../file-editor/file-tree/file-tree-selection.util';
 
-export interface LayerTreeNode extends FileTreeSelectableNode {
+export interface LayerTreeNode {
   name: string;
   path: string;
   type: 'file' | 'directory';
   children?: LayerTreeNode[];
   expanded?: boolean;
   loading?: boolean;
+}
+
+const CLIPBOARD_TONE = { copy: 'success', cut: 'warning' } as const;
+
+function collectExpandedPaths(nodes: readonly LayerTreeNode[]): string[] {
+  return nodes.flatMap((node) => (node.expanded ? [node.path, ...collectExpandedPaths(node.children ?? [])] : []));
 }
 
 /**
@@ -67,14 +73,13 @@ export interface LayerTreeNode extends FileTreeSelectableNode {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CommonModule,
-    FormsModule,
-    NgTemplateOutlet,
     FpcButtonComponent,
     FpcButtonGroupComponent,
     FpcConfirmDialogComponent,
-    FpcFormControlComponent,
+    FpcContextMenuComponent,
     FpcSpinnerComponent,
+    FpcTreeActionsDirective,
+    FpcTreeComponent,
   ],
   templateUrl: './layer-file-tree.component.html',
   styleUrl: './layer-file-tree.component.scss',
@@ -99,21 +104,71 @@ export class LayerFileTreeComponent implements OnInit {
 
   readonly loading = signal(true);
   readonly treeNodes = signal<LayerTreeNode[]>([]);
-  readonly selectedPaths = signal<Set<string>>(new Set());
-  readonly selectionAnchorPath = signal<string | null>(null);
+  readonly selectedPaths = signal<readonly string[]>([]);
   readonly clipboard = signal<FileTreeClipboardState | null>(null);
   readonly creatingItem = signal<{ parentPath: string; type: 'file' | 'directory' } | null>(null);
-  readonly newItemName = signal('');
-  readonly contextMenuPath = signal<string | null>(null);
-  readonly contextMenuPosition = signal<{ x: number; y: number } | null>(null);
+  /** Entry whose menu is open, and where. */
+  readonly contextMenu = signal<FpcTreeContextMenuEvent | null>(null);
   readonly deleteModalOpen = signal(false);
   readonly pendingDeletePaths = signal<string[]>([]);
   readonly busy = signal(false);
 
-  readonly contextMenuNode = computed(() => {
-    const path = this.contextMenuPath();
+  protected readonly commands: readonly FpcTreeCommand[] = ['copy', 'cut', 'paste', 'delete'];
+  protected readonly nodes = computed(() => this.treeNodes().map((node) => this.toTreeNode(node)));
+  protected readonly expandedPaths = computed(() => collectExpandedPaths(this.treeNodes()));
+  protected readonly draft = computed<FpcTreeDraft | null>(() => {
+    const creating = this.creatingItem();
 
-    return path ? this.findNode(path) : null;
+    return creating
+      ? {
+          parentId: creating.parentPath === this.treeRoot() ? null : creating.parentPath,
+          icon: creating.type === 'directory' ? 'folder' : 'file-earmark',
+          placeholder: creating.type === 'directory' ? 'Directory name' : 'File name',
+        }
+      : null;
+  });
+  protected readonly menuItems = computed<FpcMenuItem[]>(() => {
+    const node = this.contextMenu()?.node;
+
+    return [
+      {
+        id: 'new-file',
+        icon: 'file-earmark-plus',
+        label: $localize`:@@featureFileTree-contextNewFile:New File`,
+      },
+      {
+        id: 'new-directory',
+        icon: 'folder-plus',
+        label: $localize`:@@featureFileTree-contextNewDirectory:New Directory`,
+      },
+      ...(node?.hasChildren
+        ? [
+            {
+              id: 'refresh',
+              icon: 'arrow-clockwise',
+              label: $localize`:@@featureFileTree-contextRefresh:Refresh`,
+              dividerBefore: true,
+            },
+          ]
+        : []),
+      {
+        id: 'copy',
+        icon: 'clipboard',
+        label: $localize`:@@featureFileTree-contextCopy:Copy`,
+        dividerBefore: true,
+      },
+      { id: 'cut', icon: 'scissors', label: $localize`:@@featureFileTree-contextCut:Cut` },
+      ...(this.clipboard()
+        ? [{ id: 'paste', icon: 'clipboard-check', label: $localize`:@@featureFileTree-contextPaste:Paste` }]
+        : []),
+      {
+        id: 'delete',
+        icon: 'trash',
+        label: $localize`:@@featureFileTree-contextDelete:Delete`,
+        danger: true,
+        dividerBefore: true,
+      },
+    ];
   });
 
   constructor() {
@@ -126,144 +181,49 @@ export class LayerFileTreeComponent implements OnInit {
     void this.bootstrap();
   }
 
-  fileIcon(name: string): string {
-    return fileIconClassForName(name);
+  protected onNodeActivate(node: FpcTreeNode): void {
+    if (!node.hasChildren) this.fileSelect.emit(node.id);
   }
 
-  levelArray(level: number): number[] {
-    return Array.from({ length: level }, (_, i) => i);
-  }
+  protected onExpandedChange(paths: readonly string[]): void {
+    const before = new Set(this.expandedPaths());
+    const after = new Set(paths);
 
-  isPathSelected(path: string): boolean {
-    return this.selectedPaths().has(path);
-  }
+    for (const path of before) {
+      const node = after.has(path) ? null : this.findNode(path);
 
-  isPathOpen(path: string): boolean {
-    return this.openPath() === path;
-  }
-
-  clipboardModeFor(path: string): 'copy' | 'cut' | null {
-    return getClipboardModeForPath(this.clipboard(), path);
-  }
-
-  createPlaceholder(): string {
-    return this.creatingItem()?.type === 'directory' ? 'Directory name' : 'File name';
-  }
-
-  contextCreateParent(): string {
-    const path = this.contextMenuPath();
-    const node = path ? this.findNode(path) : null;
-
-    if (!path || path === this.treeRoot()) {
-      return this.treeRoot();
+      if (node) this.collapseDirectory(node);
     }
 
-    if (node?.type === 'directory') {
-      return path;
-    }
+    for (const path of after) {
+      const node = before.has(path) ? null : this.findNode(path);
 
-    return getParentPath(path);
+      if (node) void this.expandDirectory(node);
+    }
   }
 
-  onTreeBackgroundClick(event: MouseEvent): void {
-    const target = event.target as HTMLElement | null;
-
-    if (target?.closest('.tree-node') || target?.closest('.create-item-input')) {
-      return;
-    }
-
-    this.selectedPaths.set(new Set());
-    this.selectionAnchorPath.set(null);
+  protected onCommand(command: FpcTreeCommand): void {
+    if (command === 'copy') this.copySelection();
+    else if (command === 'cut') this.cutSelection();
+    else if (command === 'paste') void this.pasteSelection();
+    else if (command === 'delete') this.requestDelete();
   }
 
-  onNodeClick(node: LayerTreeNode, event: MouseEvent): void {
-    event.stopPropagation();
-    this.closeContextMenu();
+  protected onMenuItem(item: FpcMenuItem): void {
+    const node = this.contextMenu()?.node;
 
-    const gesture: FileTreeSelectionGesture = event.shiftKey
-      ? 'shift'
-      : event.ctrlKey || event.metaKey
-        ? 'ctrl'
-        : 'plain';
-    const visible = flattenVisibleTreeNodes(this.treeNodes()) as LayerTreeNode[];
-    const result = applyFileTreeSelectionGesture({
-      gesture,
-      node,
-      visibleNodes: visible,
-      previousSelected: this.selectedPaths(),
-      selectionAnchorPath: this.selectionAnchorPath(),
-    });
+    if (!node) return;
 
-    this.selectedPaths.set(result.selectedPaths);
-    this.selectionAnchorPath.set(result.selectionAnchorPath);
+    const directory = node.hasChildren ? node.id : this.parentOf(node.id);
 
-    if (gesture !== 'plain') {
-      return;
-    }
-
-    if (node.type === 'directory') {
-      void this.toggleDirectory(node);
-
-      return;
-    }
-
-    this.fileSelect.emit(node.path);
-  }
-
-  onContextMenu(event: MouseEvent, node: LayerTreeNode): void {
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (!this.selectedPaths().has(node.path)) {
-      this.selectedPaths.set(new Set([node.path]));
-      this.selectionAnchorPath.set(node.path);
-    }
-
-    this.contextMenuPath.set(node.path);
-    this.contextMenuPosition.set({ x: event.clientX, y: event.clientY });
-  }
-
-  closeContextMenu(): void {
-    this.contextMenuPath.set(null);
-    this.contextMenuPosition.set(null);
-  }
-
-  onTreeKeydown(event: KeyboardEvent): void {
-    const meta = event.ctrlKey || event.metaKey;
-
-    if (meta && event.key.toLowerCase() === 'c') {
-      event.preventDefault();
-      this.copySelection();
-
-      return;
-    }
-
-    if (meta && event.key.toLowerCase() === 'x') {
-      event.preventDefault();
-      this.cutSelection();
-
-      return;
-    }
-
-    if (meta && event.key.toLowerCase() === 'v') {
-      event.preventDefault();
-      void this.pasteSelection();
-
-      return;
-    }
-
-    if (event.key === 'Delete' || event.key === 'Backspace') {
-      if (this.selectedPaths().size === 0) {
-        return;
-      }
-
-      event.preventDefault();
-      this.requestDelete();
-    }
+    if (item.id === 'new-file') this.startCreate('file', directory);
+    else if (item.id === 'new-directory') this.startCreate('directory', directory);
+    else if (item.id === 'refresh') void this.refreshFolder(node.id);
+    else if (item.id === 'delete') this.requestDelete(node.id);
+    else this.onCommand(item.id as FpcTreeCommand);
   }
 
   startCreate(type: 'file' | 'directory', parentPath: string): void {
-    this.closeContextMenu();
     const parent = parentPath || this.treeRoot();
 
     if (parent !== this.treeRoot()) {
@@ -275,17 +235,14 @@ export class LayerFileTreeComponent implements OnInit {
     }
 
     this.creatingItem.set({ parentPath: parent, type });
-    this.newItemName.set('');
   }
 
   cancelCreate(): void {
     this.creatingItem.set(null);
-    this.newItemName.set('');
   }
 
-  confirmCreate(): void {
+  confirmCreate(name: string): void {
     const creating = this.creatingItem();
-    const name = this.newItemName().trim();
 
     if (!creating || !name || name.includes('/') || name.includes('\\') || name === '..') {
       return;
@@ -303,7 +260,7 @@ export class LayerFileTreeComponent implements OnInit {
           await this.refreshFolder(creating.parentPath);
 
           if (dto.entryKind === 'file') {
-            this.selectedPaths.set(new Set([dto.path]));
+            this.selectedPaths.set([dto.path]);
             this.fileSelect.emit(dto.path);
           }
 
@@ -318,7 +275,7 @@ export class LayerFileTreeComponent implements OnInit {
 
   requestDelete(path?: string): void {
     const paths = path
-      ? getTopmostSelectedPaths(this.selectedPaths().has(path) ? this.selectedPaths() : new Set([path]))
+      ? getTopmostSelectedPaths(this.selectedPaths().includes(path) ? this.selectedPaths() : [path])
       : getTopmostSelectedPaths(this.selectedPaths());
 
     if (paths.length === 0) {
@@ -354,7 +311,7 @@ export class LayerFileTreeComponent implements OnInit {
           this.openPathRemoved.emit(open);
         }
 
-        this.selectedPaths.set(new Set());
+        this.selectedPaths.set([]);
         await this.refreshAffectedParents(paths);
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
@@ -367,7 +324,7 @@ export class LayerFileTreeComponent implements OnInit {
   }
 
   copySelection(): void {
-    const entries = buildClipboardEntries(this.selectedPaths(), (path) => this.findNode(path)?.type ?? null);
+    const entries = buildClipboardEntries(new Set(this.selectedPaths()), (path) => this.findNode(path)?.type ?? null);
 
     if (entries.length === 0) {
       return;
@@ -377,7 +334,7 @@ export class LayerFileTreeComponent implements OnInit {
   }
 
   cutSelection(): void {
-    const entries = buildClipboardEntries(this.selectedPaths(), (path) => this.findNode(path)?.type ?? null);
+    const entries = buildClipboardEntries(new Set(this.selectedPaths()), (path) => this.findNode(path)?.type ?? null);
 
     if (entries.length === 0) {
       return;
@@ -393,7 +350,7 @@ export class LayerFileTreeComponent implements OnInit {
       return;
     }
 
-    const focus = [...this.selectedPaths()].at(-1) ?? this.selectionAnchorPath() ?? this.openPath() ?? this.treeRoot();
+    const focus = this.selectedPaths().at(-1) ?? this.openPath() ?? this.treeRoot();
     const target = resolvePasteTargetDirectory(focus, (path) => this.findNode(path)?.type ?? null);
 
     if (target !== this.treeRoot()) {
@@ -512,17 +469,10 @@ export class LayerFileTreeComponent implements OnInit {
     }
   }
 
-  private async toggleDirectory(node: LayerTreeNode): Promise<void> {
-    if (node.expanded) {
-      node.expanded = false;
-      node.children = undefined;
-      this.selectedPaths.update((selected) => pruneSelectionAfterCollapse(selected, node.path));
-      this.treeNodes.update((nodes) => [...nodes]);
-
-      return;
-    }
-
-    await this.expandDirectory(node);
+  private collapseDirectory(node: LayerTreeNode): void {
+    node.expanded = false;
+    node.children = undefined;
+    this.treeNodes.update((nodes) => [...nodes]);
   }
 
   private async expandDirectory(node: LayerTreeNode): Promise<void> {
@@ -578,13 +528,32 @@ export class LayerFileTreeComponent implements OnInit {
     }
   }
 
+  private toTreeNode(node: LayerTreeNode): FpcTreeNode {
+    const isDirectory = node.type === 'directory';
+    const clipboardMode = getClipboardModeForPath(this.clipboard(), node.path);
+
+    return {
+      id: node.path,
+      label: node.name,
+      icon: isDirectory ? (node.expanded ? 'folder2-open' : 'folder') : fileIconNameForName(node.name),
+      hasChildren: isDirectory,
+      children: node.children?.map((child) => this.toTreeNode(child)),
+      loading: node.loading,
+      tone: clipboardMode ? CLIPBOARD_TONE[clipboardMode] : this.openPath() === node.path ? 'info' : null,
+    };
+  }
+
+  private parentOf(path: string): string {
+    const parent = getParentPath(path);
+
+    return parent === '.' ? this.treeRoot() : parent;
+  }
+
   private async refreshAffectedParents(paths: string[]): Promise<void> {
     const parents = new Set<string>();
 
     for (const path of paths) {
-      const parent = getParentPath(path);
-
-      parents.add(parent === '.' ? this.treeRoot() : parent);
+      parents.add(this.parentOf(path));
     }
 
     for (const parent of parents) {

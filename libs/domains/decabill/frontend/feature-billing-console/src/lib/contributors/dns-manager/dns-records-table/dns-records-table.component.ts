@@ -12,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DB_DL_DELETE, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
-import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { ClipboardService, NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -79,6 +79,7 @@ export class DnsRecordsTableComponent {
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly notify = inject(NotifyService);
+  private readonly clipboard = inject(ClipboardService);
 
   readonly recordsLabel = $localize`:@@featureDnsManager-records:DNS records`;
   readonly addRecordLabel = $localize`:@@featureDnsManager-addRecord:Add record`;
@@ -183,7 +184,7 @@ export class DnsRecordsTableComponent {
 
   onRecordAction(record: DnsRecord, action: string): void {
     if (action === 'copy-name' || action === 'copy-content') {
-      void this.copyRecordValue(action === 'copy-name' ? record.name : record.content);
+      void this.clipboard.copy(action === 'copy-name' ? record.name : record.content);
     } else if (action === 'edit') {
       this.editingRecord.set(record);
       this.recordForm = {
@@ -244,18 +245,6 @@ export class DnsRecordsTableComponent {
       this.notify.success($localize`:@@featureDnsManager-recordDeleted:Record deleted.`);
       this.load();
     });
-  }
-
-  /** Copies a record's full name (FQDN) or content; a toast confirms what was copied. */
-  private async copyRecordValue(value: string): Promise<void> {
-    if (!value || !navigator.clipboard?.writeText) return;
-
-    try {
-      await navigator.clipboard.writeText(value);
-      this.notify.success($localize`:@@featureDnsManager-copiedValue:Copied: ${value}:value:`);
-    } catch {
-      this.notify.error($localize`:@@featureDnsManager-copyFailed:Could not copy to the clipboard.`);
-    }
   }
 
   private run(request: Observable<unknown>, done: () => void): void {

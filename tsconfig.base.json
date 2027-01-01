@@ -421,6 +421,21 @@
       ],
       "@forepath/agenstra/frontend/ui-texts": [
         "libs/domains/agenstra/frontend/ui-texts/src/index.ts"
+      ],
+      "@forepath/decabill/frontend/feature-tenant-switch": [
+        "libs/domains/decabill/frontend/feature-tenant-switch/src/index.ts"
+      ],
+      "@forepath/shared/frontend/ui-charts": [
+        "libs/domains/shared/frontend/ui-charts/src/index.ts"
+      ],
+      "@forepath/shared/frontend/ui-code-editor": [
+        "libs/domains/shared/frontend/ui-code-editor/src/index.ts"
+      ],
+      "@forepath/decabill/frontend/ui-address-form": [
+        "libs/domains/decabill/frontend/ui-address-form/src/index.ts"
+      ],
+      "@forepath/decabill/frontend/ui-line-items": [
+        "libs/domains/decabill/frontend/ui-line-items/src/index.ts"
       ]
     },
     "strict": false,

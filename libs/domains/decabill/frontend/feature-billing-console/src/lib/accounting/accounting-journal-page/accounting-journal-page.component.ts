@@ -23,6 +23,7 @@ import {
   spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate, formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -61,7 +62,6 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import { catchError, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 
 import { costCenterOptions$ } from '../../cost-centers/cost-center-select/cost-center-select.component';
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
@@ -123,7 +123,7 @@ function toAmount(value: number | string | null | undefined): number {
   selector: 'framework-accounting-journal-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,

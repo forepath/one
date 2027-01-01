@@ -2,6 +2,7 @@ import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
+  fpcFormatBytes,
   fpcFormatDate,
   fpcFormatDateRange,
   fpcFormatDateTime,
@@ -18,6 +19,23 @@ import { FpcDatePipe, FpcMoneyPipe } from './format.pipes';
 const norm = (text: string) => text.replace(/[\u00a0\u202f\u2009]/g, ' ');
 
 describe('fpc formats', () => {
+  it('formats sizes in steps of 1024, with a decimal place only for small numbers', () => {
+    const sizes = [0, 812, 1024, 1536, 25 * 1024 ** 2, 1.25 * 1024 ** 3, 5000 * 1024 ** 4, -3];
+
+    expect(sizes.map((size) => fpcFormatBytes(size, 'en-US'))).toEqual([
+      '0 B',
+      '812 B',
+      '1 KB',
+      '1.5 KB',
+      '25 MB',
+      '1.3 GB',
+      '5,000 TB',
+      '0 B',
+    ]);
+    expect(fpcFormatBytes(1536, 'de')).toBe('1,5 KB');
+    expect(fpcFormatBytes(null, 'en-US', '-')).toBe('-');
+  });
+
   it('formats money with grouping, 2 decimals and the locale symbol position', () => {
     expect(fpcFormatMoney(65059.45, 'EUR', 'en-US')).toBe('€65,059.45');
     expect(norm(fpcFormatMoney(65059.45, 'eur', 'de'))).toBe('65.059,45 €');

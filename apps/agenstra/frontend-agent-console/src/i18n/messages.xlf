@@ -4983,9 +4983,6 @@
       <trans-unit id="featureTicketsBoard-commentAuthorUnknownTitle" datatype="html">
         <source>Author email not available</source>
         </trans-unit>
-      <trans-unit id="featureTicketsBoard-commentAuthorDash" datatype="html">
-        <source>-</source>
-        </trans-unit>
       <trans-unit id="featureTicketsBoard-activityHeading" datatype="html">
         <source>Activity</source>
         </trans-unit>
@@ -14482,6 +14479,15 @@
       <trans-unit id="conflictDialog-apply" datatype="html">
         <source>Apply my changes</source>
         </trans-unit>
+      <trans-unit id="sharedClipboard-copied" datatype="html">
+        <source>Copied to the clipboard.</source>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-failed" datatype="html">
+        <source>Could not copy to the clipboard.</source>
+      </trans-unit>
+      <trans-unit id="sharedDownload-failed" datatype="html">
+        <source>The file could not be downloaded. Please try again.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,27 +1,8 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model, output } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
-import { FpcStepStripComponent } from '../step-strip/step-strip.component';
-import { FpcStepStripDirective } from '../step-strip/step-strip.directive';
-
-/** One step of `fpc-stepper`. */
-export interface FpcStep {
-  id: string;
-  label: string;
-  description?: string;
-  /** The step's input is incomplete / invalid: a linear stepper does not move past it. */
-  invalid?: boolean;
-  optional?: boolean;
-  disabled?: boolean;
-}
-
-/** Whether a stepper at `active` may jump to `target` (back always; forward only over valid, enabled steps when linear). */
-export function fpcStepReachable(steps: readonly FpcStep[], active: number, target: number, linear: boolean): boolean {
-  if (target < 0 || target >= steps.length || steps[target].disabled) return false;
-
-  if (target <= active || !linear) return true;
-
-  return steps.slice(0, target).every((step) => step.disabled || !step.invalid);
-}
+import { FpcSpinnerComponent } from '../spinner/spinner.component';
+import { FpcStepsComponent } from '../steps/steps.component';
+import { fpcNextStep, type FpcStep, fpcStepReachable } from '../steps/steps.utils';
 
 /**
  * Wizard steps (horizontal header, vertical on narrow hosts) with Back / Next / Finish. The
@@ -34,8 +15,9 @@ export function fpcStepReachable(steps: readonly FpcStep[], active: number, targ
 @Component({
   selector: 'fpc-stepper',
   standalone: true,
-  imports: [FpcStepStripComponent, FpcStepStripDirective],
+  imports: [FpcSpinnerComponent, FpcStepsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  exportAs: 'fpcStepper',
   host: { class: 'fpc-stepper' },
   templateUrl: './stepper.component.html',
   styleUrl: './stepper.component.scss',
@@ -45,25 +27,40 @@ export class FpcStepperComponent {
   readonly active = model(0);
   readonly linear = input(true, { transform: booleanAttribute });
   readonly showNavigation = input(true, { transform: booleanAttribute });
+  /** Something is running: no button works, and the one on the right shows it. */
   readonly busy = input(false, { transform: booleanAttribute });
+  /** See `fpc-steps`. */
+  readonly prominent = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input('Steps');
   readonly backLabel = input('Back');
   readonly nextLabel = input('Next');
   readonly finishLabel = input('Finish');
   readonly optionalLabel = input('optional');
+  /** With it, the first step has a button that leaves the wizard (`exited`). */
+  readonly exitLabel = input<string | null>(null);
 
   readonly finished = output<void>();
+  readonly exited = output<void>();
 
   protected readonly current = computed(() => this.steps()[this.active()] ?? null);
-  protected readonly isLast = computed(() => this.active() >= this.steps().length - 1);
-  protected readonly canFinish = computed(() => this.steps().every((step) => step.disabled || !step.invalid));
+  private readonly nextIndex = computed(() => fpcNextStep(this.steps(), this.active(), 1));
+  private readonly previousIndex = computed(() => fpcNextStep(this.steps(), this.active(), -1));
+
+  readonly isFirst = computed(() => this.previousIndex() === null);
+  readonly isLast = computed(() => this.nextIndex() === null);
+  readonly canNext = computed(() => {
+    const index = this.nextIndex();
+
+    return !this.busy() && index !== null && this.reachable(index);
+  });
+  readonly canFinish = computed(() => !this.busy() && this.steps().every((step) => step.disabled || !step.invalid));
 
   reachable(index: number): boolean {
     return fpcStepReachable(this.steps(), this.active(), index, this.linear());
   }
 
   goTo(index: number): boolean {
-    if (!this.reachable(index)) return false;
+    if (this.busy() || !this.reachable(index)) return false;
 
     this.active.set(index);
 
@@ -71,18 +68,14 @@ export class FpcStepperComponent {
   }
 
   next(): boolean {
-    for (let index = this.active() + 1; index < this.steps().length; index++) {
-      if (!this.steps()[index].disabled) return this.goTo(index);
-    }
+    const index = this.nextIndex();
 
-    return false;
+    return index !== null && this.goTo(index);
   }
 
   previous(): boolean {
-    for (let index = this.active() - 1; index >= 0; index--) {
-      if (!this.steps()[index].disabled) return this.goTo(index);
-    }
+    const index = this.previousIndex();
 
-    return false;
+    return index !== null && this.goTo(index);
   }
 }

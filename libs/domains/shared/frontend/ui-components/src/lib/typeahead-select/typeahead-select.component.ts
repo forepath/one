@@ -79,6 +79,8 @@ export class FpcTypeaheadSelectComponent implements OnDestroy {
   readonly clearAriaLabel = input('Clear selection');
   readonly inputId = input<string | null>(null);
   readonly listboxId = input('fpc-typeahead-select-listbox');
+  /** Id of the suggestion that the arrow keys have reached. The consumer handles these keys. */
+  readonly activeOptionId = input<string | null>(null);
   readonly disabled = input(false);
   readonly loading = input(false);
   readonly clearable = input(true);

@@ -275,6 +275,8 @@ Whoever changes these parts and offers them to others, also over a network, has 
 - [`libs/domains/shared/frontend/feature-notifications`](./libs/domains/shared/frontend/feature-notifications/) ([LICENSE](./libs/domains/shared/frontend/feature-notifications/LICENSE))
 - [`libs/domains/shared/frontend/feature-settings`](./libs/domains/shared/frontend/feature-settings/) ([LICENSE](./libs/domains/shared/frontend/feature-settings/LICENSE))
 - [`libs/domains/shared/frontend/feature-updates`](./libs/domains/shared/frontend/feature-updates/) ([LICENSE](./libs/domains/shared/frontend/feature-updates/LICENSE))
+- [`libs/domains/shared/frontend/ui-charts`](./libs/domains/shared/frontend/ui-charts/) ([LICENSE](./libs/domains/shared/frontend/ui-charts/LICENSE))
+- [`libs/domains/shared/frontend/ui-code-editor`](./libs/domains/shared/frontend/ui-code-editor/) ([LICENSE](./libs/domains/shared/frontend/ui-code-editor/LICENSE))
 - [`libs/domains/shared/frontend/ui-components`](./libs/domains/shared/frontend/ui-components/) ([LICENSE](./libs/domains/shared/frontend/ui-components/LICENSE))
 - [`libs/domains/shared/frontend/util-access`](./libs/domains/shared/frontend/util-access/) ([LICENSE](./libs/domains/shared/frontend/util-access/LICENSE))
 - [`libs/domains/shared/frontend/util-configuration`](./libs/domains/shared/frontend/util-configuration/) ([LICENSE](./libs/domains/shared/frontend/util-configuration/LICENSE))
@@ -335,7 +337,10 @@ Free in production for companies with total finances up to €2,000,000 per year
 - [`libs/domains/decabill/backend/feature-node-agent`](./libs/domains/decabill/backend/feature-node-agent/) ([LICENSE](./libs/domains/decabill/backend/feature-node-agent/LICENSE))
 - [`libs/domains/decabill/frontend/data-access-billing-console`](./libs/domains/decabill/frontend/data-access-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/data-access-billing-console/LICENSE))
 - [`libs/domains/decabill/frontend/feature-billing-console`](./libs/domains/decabill/frontend/feature-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/feature-billing-console/LICENSE))
+- [`libs/domains/decabill/frontend/feature-tenant-switch`](./libs/domains/decabill/frontend/feature-tenant-switch/) ([LICENSE](./libs/domains/decabill/frontend/feature-tenant-switch/LICENSE))
+- [`libs/domains/decabill/frontend/ui-address-form`](./libs/domains/decabill/frontend/ui-address-form/) ([LICENSE](./libs/domains/decabill/frontend/ui-address-form/LICENSE))
 - [`libs/domains/decabill/frontend/ui-billing-format`](./libs/domains/decabill/frontend/ui-billing-format/) ([LICENSE](./libs/domains/decabill/frontend/ui-billing-format/LICENSE))
+- [`libs/domains/decabill/frontend/ui-line-items`](./libs/domains/decabill/frontend/ui-line-items/) ([LICENSE](./libs/domains/decabill/frontend/ui-line-items/LICENSE))
 - [`libs/domains/decabill/frontend/ui-texts`](./libs/domains/decabill/frontend/ui-texts/) ([LICENSE](./libs/domains/decabill/frontend/ui-texts/LICENSE))
 
 </details>

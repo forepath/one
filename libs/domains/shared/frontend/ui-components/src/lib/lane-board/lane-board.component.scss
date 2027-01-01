@@ -1,0 +1,16 @@
+.fpc-lane-board__heads {
+  flex: 0 0 auto;
+}
+
+.fpc-lane-board__toolbar {
+  position: sticky;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+  left: 0;
+  z-index: 1;
+}
+
+// A card dragged over the hint reaches the lane behind it
+.fpc-lane-board__empty {
+  pointer-events: none;
+  user-select: none;
+}

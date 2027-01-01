@@ -1,0 +1,107 @@
+.fpc-steps__list {
+  display: flex;
+  gap: 0.5rem 1rem;
+  // Block padding keeps focus rings inside the clipped strip; the negative margin keeps the layout.
+  padding: 0.25rem 0;
+  margin: -0.25rem 0;
+}
+
+.fpc-steps__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+  text-align: left;
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+.fpc-steps__number {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.fpc-steps__item--active {
+  .fpc-steps__step {
+    color: var(--bs-emphasis-color);
+    font-weight: 600;
+  }
+
+  .fpc-steps__number {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: var(--fpc-primary-contrast, #fff);
+  }
+}
+
+.fpc-steps__item--done .fpc-steps__number {
+  border-color: var(--bs-success);
+  color: var(--bs-success);
+}
+
+.fpc-steps__item--faulty .fpc-steps__number {
+  border-color: var(--bs-danger);
+  color: var(--bs-danger);
+}
+
+:host(.fpc-steps--prominent) {
+  .fpc-steps__item {
+    flex: 1 0 auto;
+  }
+
+  .fpc-steps__step {
+    width: 100%;
+    padding: 0;
+  }
+
+  .fpc-steps__number {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.875rem;
+    transition:
+      color 0.15s ease-in-out,
+      background-color 0.15s ease-in-out,
+      border-color 0.15s ease-in-out;
+  }
+
+  .fpc-steps__label {
+    line-height: 1.2;
+  }
+
+  .fpc-steps__item--active {
+    .fpc-steps__step {
+      color: var(--bs-body-color);
+    }
+
+    .fpc-steps__number {
+      color: var(--bs-primary);
+      background: rgba(var(--bs-primary-rgb), 0.05);
+    }
+  }
+
+  .fpc-steps__item--done .fpc-steps__number {
+    color: var(--fpc-primary-contrast, #fff);
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+  }
+}
+
+@media (max-width: 575.98px) {
+  :host(:not(.fpc-steps--prominent)) .fpc-steps__list {
+    flex-direction: column;
+  }
+}

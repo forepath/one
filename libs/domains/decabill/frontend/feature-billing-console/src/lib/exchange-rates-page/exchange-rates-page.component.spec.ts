@@ -76,6 +76,26 @@ describe('ExchangeRatesPageComponent feedback', () => {
     jest.spyOn(component, 'reload').mockImplementation(() => undefined);
   });
 
+  it('asks the server with search, filters and page', () => {
+    TestBed.tick();
+    expect(service['list']).toHaveBeenLastCalledWith({
+      currency: undefined,
+      from: undefined,
+      to: undefined,
+      limit: 25,
+      offset: 0,
+    });
+
+    component.rates.query.patch({ currency: 'usd', from: '2026-12-01' });
+    TestBed.tick();
+    expect(service['list']).toHaveBeenLastCalledWith(expect.objectContaining({ currency: 'USD', from: '2026-12-01' }));
+    expect(component.rates.query.activeCount()).toBe(2);
+
+    service['list'].mockReturnValue(throwError(() => new Error('Down')));
+    component.rates.reload();
+    expect(component.rates.error()).toBe('Down');
+  });
+
   it('toasts the ECB fetch result and its failure', () => {
     component.fetchEcb();
     expect(notify.success).toHaveBeenCalledWith('ECB reference rates fetched: 3 rates stored.');

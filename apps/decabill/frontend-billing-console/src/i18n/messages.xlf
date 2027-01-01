@@ -1804,12 +1804,6 @@
       <trans-unit id="featureAccountingStatements-downloadFailed" datatype="html">
         <source>The export could not be created. Check the period and try again.</source>
         </trans-unit>
-      <trans-unit id="featureAccountingTenantTabs-all" datatype="html">
-        <source>All tenants</source>
-        </trans-unit>
-      <trans-unit id="featureAccountingTenantSwitch-home" datatype="html">
-        <source>Home tenant</source>
-        </trans-unit>
       <trans-unit id="featureAccountingTenantSwitch-allNote" datatype="html">
         <source>Entity-wide view across all tenants</source>
         </trans-unit>
@@ -6663,9 +6657,6 @@
         </trans-unit>
       <trans-unit id="featureProjectBoard-addComment" datatype="html">
         <source>Add</source>
-        </trans-unit>
-      <trans-unit id="featureProjectBoard-commentAuthorDash" datatype="html">
-        <source>-</source>
         </trans-unit>
       <trans-unit id="featureProjectBoard-activityHeading" datatype="html">
         <source>Activity</source>
@@ -13979,13 +13970,13 @@
       <trans-unit id="featureContainer-adminExchangeRates" datatype="html">
         <source>Exchange rates</source>
       </trans-unit>
-      <trans-unit id="featureCostCentersTenantSwitch-home" datatype="html">
+      <trans-unit id="featureBillingTenantSwitch-home" datatype="html">
         <source>Home tenant</source>
       </trans-unit>
-      <trans-unit id="featureCostCentersTenantSwitch-all" datatype="html">
+      <trans-unit id="featureBillingTenantSwitch-all" datatype="html">
         <source>All tenants</source>
       </trans-unit>
-      <trans-unit id="featureCostCentersTenantSwitch-allNote" datatype="html">
+      <trans-unit id="featureBillingTenantSwitch-allNote" datatype="html">
         <source>Read-only aggregation across all tenants</source>
       </trans-unit>
       <trans-unit id="featureCostCenters-kindPrimary" datatype="html">
@@ -22762,20 +22753,6 @@
           <context context-type="linenumber">146</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="featureDnsManager-copiedValue" datatype="html">
-        <source>Copied: <x id="value" equiv-text="value"/></source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/service-detail-page/tabs/dns-manager-tab/dns-manager-tab.component.ts</context>
-          <context context-type="linenumber">437</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="featureDnsManager-copyFailed" datatype="html">
-        <source>Could not copy to the clipboard.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/service-detail-page/tabs/dns-manager-tab/dns-manager-tab.component.ts</context>
-          <context context-type="linenumber">439</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="featureDnsManager-copyRecordContent" datatype="html">
         <source>Copy content</source>
         <context-group purpose="location">
@@ -26083,9 +26060,6 @@
       </trans-unit>
       <trans-unit id="featureDocuments-back" datatype="html">
         <source>Back to documents</source>
-      </trans-unit>
-      <trans-unit id="featureDocuments-downloadFailedGeneric" datatype="html">
-        <source>The document could not be downloaded. Please try again.</source>
       </trans-unit>
       <trans-unit id="featureDocuments-emptyToSign" datatype="html">
         <source>No documents are waiting for your signature.</source>
@@ -39191,6 +39165,18 @@
       <trans-unit id="conflictDialog-apply" datatype="html">
         <source>Apply my changes</source>
         </trans-unit>
+      <trans-unit id="sharedClipboard-copied" datatype="html">
+        <source>Copied to the clipboard.</source>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-failed" datatype="html">
+        <source>Could not copy to the clipboard.</source>
+      </trans-unit>
+      <trans-unit id="sharedDownload-failed" datatype="html">
+        <source>The file could not be downloaded. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="addressForm-postalCodeHint" datatype="html">
+        <source>This does not look like a postal code of this country, for example <x id="example" equiv-text="example"/>.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

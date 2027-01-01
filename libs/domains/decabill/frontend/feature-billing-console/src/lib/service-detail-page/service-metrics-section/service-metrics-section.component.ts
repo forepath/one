@@ -20,6 +20,7 @@ import {
   type ServiceMetricsSource,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { BILLING_CHART_RESPONSIVE } from '@forepath/decabill/frontend/ui-billing-format';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcBadgeComponent,
   FPC_CHART_AXIS,
@@ -47,7 +48,6 @@ import type {
 import { NgApexchartsModule } from 'ng-apexcharts';
 import type { Subscription } from 'rxjs';
 
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
 import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
 import {
@@ -150,7 +150,7 @@ export function renderMetricChart(
   selector: 'framework-service-metrics-section',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     CommonModule,
     NgApexchartsModule,
     FpcBadgeComponent,

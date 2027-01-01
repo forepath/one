@@ -1,8 +1,1 @@
-@if (visible()) {
-  <framework-billing-tenant-switch
-    [options]="options()"
-    [activeId]="activeId()"
-    (selectTenant)="select($event)"
-    data-testid="cost-centers-tenant-switch"
-  />
-}
+<decabill-area-tenant-switch [view]="facade" data-testid="cost-centers-tenant-switch" />

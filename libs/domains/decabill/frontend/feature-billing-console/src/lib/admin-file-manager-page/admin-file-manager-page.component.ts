@@ -19,6 +19,10 @@ import {
   type AdminFileManagerView,
   type AdminFileVerifyResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  BillingTenantSwitchComponent,
+  type BillingTenantSwitchOption,
+} from '@forepath/decabill/frontend/feature-tenant-switch';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
@@ -39,11 +43,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { combineLatest, map } from 'rxjs';
-
-import {
-  BillingTenantSwitchComponent,
-  type BillingTenantSwitchOption,
-} from '../shared/tenant-switch/tenant-switch.component';
 
 interface TreeNodeView {
   entry: AdminFileManagerEntry;

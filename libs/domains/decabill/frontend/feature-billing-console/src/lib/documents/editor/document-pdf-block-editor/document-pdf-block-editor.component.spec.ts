@@ -61,16 +61,22 @@ describe('DocumentPdfBlockEditorComponent', () => {
     );
   });
 
-  it('rejects files that are not PDFs or too large', () => {
-    const { fixture } = create({ id: 'b1', type: 'pdf', files: {}, fields: [] });
-
-    fixture.componentInstance.upload(new File(['x'], 'a.png', { type: 'image/png' }));
-    expect(fixture.componentInstance.error()).toBeTruthy();
-
+  it('rejects files that are not PDFs or too large, with the reason', () => {
+    const { fixture, element } = create({ id: 'b1', type: 'pdf', files: {}, fields: [] });
+    const component = fixture.componentInstance;
     const big = new File(['x'], 'big.pdf', { type: 'application/pdf' });
+    const drop = (file: File): void => {
+      const event = Object.assign(new Event('drop', { cancelable: true }), { dataTransfer: { files: [file] } });
+
+      element.querySelector('fpc-file-drop')?.dispatchEvent(event);
+    };
 
     Object.defineProperty(big, 'size', { value: 16 * 1024 * 1024 });
-    fixture.componentInstance.upload(big);
+    drop(new File(['x'], 'a.png', { type: 'image/png' }));
+    expect(component.error()).toBe(component.notPdfText);
+
+    drop(big);
+    expect(component.error()).toBe(component.tooLargeText);
     expect(sources.upload).not.toHaveBeenCalled();
   });
 

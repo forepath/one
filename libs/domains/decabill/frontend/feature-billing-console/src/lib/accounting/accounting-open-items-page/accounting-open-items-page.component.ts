@@ -12,6 +12,7 @@ import {
   billingTenantDisplayName,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -36,7 +37,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -78,7 +78,7 @@ export function openItemState(row: Pick<AccountingOpenItemRow, 'daysOverdue'>): 
   selector: 'framework-accounting-open-items-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

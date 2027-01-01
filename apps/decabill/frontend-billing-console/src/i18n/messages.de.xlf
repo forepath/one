@@ -4606,10 +4606,6 @@
         <source>Add</source>
         <target>Hinzufügen</target>
       </trans-unit>
-      <trans-unit id="featureProjectBoard-commentAuthorDash" datatype="html">
-        <source>-</source>
-        <target>-</target>
-      </trans-unit>
       <trans-unit id="featureProjectBoard-activityHeading" datatype="html">
         <source>Activity</source>
         <target>Aktivität</target>
@@ -13090,10 +13086,6 @@
         <source>Note</source>
         <target>Hinweis</target>
       </trans-unit>
-      <trans-unit id="featureAccountingTenantSwitch-home" datatype="html">
-        <source>Home tenant</source>
-        <target>Stammmandant</target>
-      </trans-unit>
       <trans-unit id="featureAccountingTenantSwitch-allNote" datatype="html">
         <source>Entity-wide view across all tenants</source>
         <target>Unternehmensweite Sicht über alle Mandanten</target>
@@ -13105,10 +13097,6 @@
       <trans-unit id="featureAdminFileExplorer-unifiedNote" datatype="html">
         <source>Files of all tenants</source>
         <target>Dateien aller Mandanten</target>
-      </trans-unit>
-      <trans-unit id="featureAccountingTenantTabs-all" datatype="html">
-        <source>All tenants</source>
-        <target>Alle Mandanten</target>
       </trans-unit>
       <trans-unit id="featureAccounting-typeAsset" datatype="html">
         <source>Asset</source>
@@ -18818,15 +18806,15 @@
         <source>Exchange rates</source>
         <target>Wechselkurse</target>
       </trans-unit>
-      <trans-unit id="featureCostCentersTenantSwitch-home" datatype="html">
+      <trans-unit id="featureBillingTenantSwitch-home" datatype="html">
         <source>Home tenant</source>
         <target>Heimatmandant</target>
       </trans-unit>
-      <trans-unit id="featureCostCentersTenantSwitch-all" datatype="html">
+      <trans-unit id="featureBillingTenantSwitch-all" datatype="html">
         <source>All tenants</source>
         <target>Alle Mandanten</target>
       </trans-unit>
-      <trans-unit id="featureCostCentersTenantSwitch-allNote" datatype="html">
+      <trans-unit id="featureBillingTenantSwitch-allNote" datatype="html">
         <source>Read-only aggregation across all tenants</source>
         <target>Nur lesende Gesamtsicht über alle Mandanten</target>
       </trans-unit>
@@ -29676,14 +29664,6 @@
         <source>Copy domain</source>
         <target>Domain kopieren</target>
       </trans-unit>
-      <trans-unit id="featureDnsManager-copiedValue" datatype="html">
-        <source>Copied: <x id="value" equiv-text="value"/></source>
-        <target>Kopiert: <x id="value" equiv-text="value"/></target>
-      </trans-unit>
-      <trans-unit id="featureDnsManager-copyFailed" datatype="html">
-        <source>Could not copy to the clipboard.</source>
-        <target>Kopieren in die Zwischenablage ist fehlgeschlagen.</target>
-      </trans-unit>
       <trans-unit id="featureDnsManager-copyRecordContent" datatype="html">
         <source>Copy content</source>
         <target>Inhalt kopieren</target>
@@ -33815,10 +33795,6 @@
       <trans-unit id="featureDocuments-back" datatype="html">
         <source>Back to documents</source>
         <target>Zurück zu den Dokumenten</target>
-      </trans-unit>
-      <trans-unit id="featureDocuments-downloadFailedGeneric" datatype="html">
-        <source>The document could not be downloaded. Please try again.</source>
-        <target>Das Dokument konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
       </trans-unit>
       <trans-unit id="featureDocuments-emptyToSign" datatype="html">
         <source>No documents are waiting for your signature.</source>
@@ -51291,6 +51267,22 @@
       <trans-unit id="conflictDialog-apply" datatype="html">
         <source>Apply my changes</source>
         <target>Meine Änderungen übernehmen</target>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-copied" datatype="html">
+        <source>Copied to the clipboard.</source>
+        <target>In die Zwischenablage kopiert.</target>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-failed" datatype="html">
+        <source>Could not copy to the clipboard.</source>
+        <target>Kopieren in die Zwischenablage ist fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="sharedDownload-failed" datatype="html">
+        <source>The file could not be downloaded. Please try again.</source>
+        <target>Die Datei konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="addressForm-postalCodeHint" datatype="html">
+        <source>This does not look like a postal code of this country, for example <x id="example" equiv-text="example"/>.</source>
+        <target>Das sieht nicht nach einer Postleitzahl dieses Landes aus, zum Beispiel <x id="example" equiv-text="example"/>.</target>
       </trans-unit>
     </body>
   </file>

@@ -11,6 +11,8 @@
     "../src/**/*.stories.jsx",
     "../src/**/*.stories.tsx",
     "../src/**/*.stories.mdx",
+    "../../ui-charts/src/**/*.stories.ts",
+    "../../ui-code-editor/src/**/*.stories.ts",
     "../**/*.mdx",
     "./docs/**/*.mdx",
     "*.js",

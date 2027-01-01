@@ -1,0 +1,51 @@
+<ng-template #content let-step let-index="index">
+  <span class="fpc-steps__number" aria-hidden="true">
+    @if (step.isDone && !prominent()) {
+      <i class="bi bi-check-lg"></i>
+    } @else if (step.isFaulty) {
+      <i class="bi bi-exclamation-lg"></i>
+    } @else {
+      {{ index + 1 }}
+    }
+  </span>
+  <span class="fpc-steps__label">
+    {{ step.label }}
+    @if (step.optional && optionalLabel()) {
+      <small class="text-body-secondary">({{ optionalLabel() }})</small>
+    }
+  </span>
+</ng-template>
+
+<fpc-step-strip>
+  <ol class="fpc-steps__list list-unstyled" fpcStepStrip [attr.aria-label]="ariaLabel()">
+    @for (step of items(); track step.id; let index = $index) {
+      <li
+        class="fpc-steps__item"
+        [class.fpc-steps__item--active]="step.isActive"
+        [class.fpc-steps__item--done]="step.isDone"
+        [class.fpc-steps__item--faulty]="step.isFaulty"
+      >
+        @if (selectable()) {
+          <button
+            type="button"
+            class="fpc-steps__step"
+            [disabled]="!step.isReachable"
+            [attr.aria-current]="step.isActive ? 'step' : null"
+            [attr.data-step-id]="step.id"
+            (click)="chosen.emit(index)"
+          >
+            <ng-container *ngTemplateOutlet="content; context: { $implicit: step, index }" />
+          </button>
+        } @else {
+          <span
+            class="fpc-steps__step"
+            [attr.aria-current]="step.isActive ? 'step' : null"
+            [attr.data-step-id]="step.id"
+          >
+            <ng-container *ngTemplateOutlet="content; context: { $implicit: step, index }" />
+          </span>
+        }
+      </li>
+    }
+  </ol>
+</fpc-step-strip>

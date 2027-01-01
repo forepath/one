@@ -2592,22 +2592,12 @@
     <div *fpcModalFooter class="d-flex align-items-center justify-content-end gap-3 w-100">
       @if ((agentsCreating$ | async) === true) {
         @if (addAgentProgress$ | async; as progress) {
-          <div class="flex-grow-1 min-w-0 small my-2" role="status" aria-live="polite">
-            <div class="d-flex justify-content-between gap-2 mb-1">
-              <span class="text-truncate"
-                >{{ environmentProgressOperationLabel(progress) }}:
-                {{ environmentProgressStepLabel(progress.step) }}</span
-              >
-              <span class="flex-shrink-0">{{ progress.progress }}%</span>
-            </div>
-            <fpc-progress
-              height="0.375rem"
-              [value]="progress.progress"
-              [striped]="true"
-              [animated]="true"
-              [ariaLabel]="environmentProgressStepLabel(progress.step)"
-            />
-          </div>
+          <fpc-progress-row
+            class="flex-grow-1 min-w-0 my-2"
+            [value]="progress.progress"
+            [label]="environmentProgressOperationLabel(progress) + ': ' + environmentProgressStepLabel(progress.step)"
+            [ariaLabel]="environmentProgressStepLabel(progress.step)"
+          />
         }
       }
       <fpc-button
@@ -2968,22 +2958,12 @@
     <div *fpcModalFooter class="d-flex align-items-center justify-content-end gap-3 w-100">
       @if ((agentsUpdating$ | async) === true) {
         @if (updateAgentProgress$ | async; as progress) {
-          <div class="flex-grow-1 min-w-0 small my-2" role="status" aria-live="polite">
-            <div class="d-flex justify-content-between gap-2 mb-1">
-              <span class="text-truncate"
-                >{{ environmentProgressOperationLabel(progress) }}:
-                {{ environmentProgressStepLabel(progress.step) }}</span
-              >
-              <span class="flex-shrink-0">{{ progress.progress }}%</span>
-            </div>
-            <fpc-progress
-              height="0.375rem"
-              [value]="progress.progress"
-              [striped]="true"
-              [animated]="true"
-              [ariaLabel]="environmentProgressStepLabel(progress.step)"
-            />
-          </div>
+          <fpc-progress-row
+            class="flex-grow-1 min-w-0 my-2"
+            [value]="progress.progress"
+            [label]="environmentProgressOperationLabel(progress) + ': ' + environmentProgressStepLabel(progress.step)"
+            [ariaLabel]="environmentProgressStepLabel(progress.step)"
+          />
         }
       }
       <fpc-button

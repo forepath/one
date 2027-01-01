@@ -22,14 +22,6 @@
   overflow: hidden;
 }
 
-// Lanes view (Table | Lanes switch): one stacked `fpc-data-table` per lane, cards drag between lanes (the table's
-// `dropGroup`: drop zone frame, placeholder and drag image live in the shared table). The lane empty hint lets drags
-// pass through to the table body (the drop zone).
-.tickets-board__empty-lane {
-  pointer-events: none;
-  user-select: none;
-}
-
 // Subtask rows of the tickets table: indented under their parent ticket.
 // The title truncates with an ellipsis inside its cell; it never runs into the Priority badge (AG-10).
 .tickets-board__ticket-cell {
@@ -76,53 +68,6 @@
   overflow: auto;
 }
 
-.tickets-board__scroll {
-  overflow-y: auto;
-}
-
-.tickets-board__activity-actor {
-  flex: 1 1 10rem;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.tickets-board__comment-author-unknown {
-  flex: 0 0 auto;
-}
-
-.tickets-board__comment-composer {
-  position: relative;
-}
-
-// Outer control owns the border; bottom padding is the send-button strip (same as chat).
-.tickets-board__comment-shell {
-  padding-top: 0.375rem;
-  padding-right: 0;
-  padding-bottom: 2.5rem;
-  padding-left: 0;
-}
-
-.tickets-board__comment-textarea {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0 0.5rem;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  box-shadow: none;
-  background-color: transparent;
-  line-height: 1.5;
-  resize: vertical;
-}
-
-.tickets-board__comment-send {
-  position: absolute;
-  right: 0.375rem;
-  bottom: 0.375rem;
-  z-index: 2;
-}
-
 .tickets-board__relation-chip-clear {
   width: 0.5rem;
   height: 0.5rem;
@@ -137,11 +82,6 @@
   }
 }
 
-// Chips use `fpc-badge variant="info"`; modifiers add a light semantic tint.
-.tickets-board__activity-line fpc-badge {
-  margin-top: 0;
-}
-
 .min-width-0 {
   min-width: 0;
 }
@@ -149,10 +89,6 @@
 .tickets-board__automation-branch-badge {
   max-width: min(14rem, 42vw);
   vertical-align: middle;
-}
-
-.tickets-board__detail-title-clickable {
-  cursor: pointer;
 }
 
 .tickets-board__ticket-detail-modal {
@@ -238,18 +174,4 @@
   .tickets-board__ticket-detail-modal ::ng-deep fpc-breadcrumb-item {
     max-width: 45vw;
   }
-}
-
-// Lanes view (user): lane names, then one full-width search / filter strip, then the lane bodies. Only the bodies
-// scroll vertically; names and strip stay visible. The lanes shrink to the width (no horizontal scroll), so the name
-// row and the bodies keep the same columns.
-.tickets-board__lane-heads {
-  flex: 0 0 auto;
-}
-
-.tickets-board__lanes-toolbar {
-  position: sticky;
-  border-top: var(--bs-border-width) solid var(--bs-border-color);
-  left: 0;
-  z-index: 1;
 }

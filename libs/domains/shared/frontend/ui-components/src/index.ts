@@ -39,6 +39,7 @@ export type { FpcChartType } from './lib/chart-theme/chart-theme';
 
 // Display formats (money, dates, ranges, relative time, plural units; X-04)
 export {
+  fpcFormatBytes,
   fpcFormatDate,
   fpcFormatDateRange,
   fpcFormatDateTime,
@@ -51,7 +52,7 @@ export {
   fpcToDate,
 } from './lib/format/format';
 export type { FpcDateInput, FpcDateRangeLabels, FpcDurationUnit, FpcMoneyOptions } from './lib/format/format';
-export { FpcDatePipe, FpcDateRangePipe, FpcDurationPipe, FpcMoneyPipe } from './lib/format/format.pipes';
+export { FpcBytesPipe, FpcDatePipe, FpcDateRangePipe, FpcDurationPipe, FpcMoneyPipe } from './lib/format/format.pipes';
 
 // Data display
 export { FpcAccordionComponent } from './lib/accordion/accordion.component';
@@ -126,7 +127,15 @@ export {
   fpcTreePath,
   fpcVirtualWindow,
 } from './lib/tree/tree.model';
-export type { FpcTreeNode, FpcTreeRow, FpcTreeStatus } from './lib/tree/tree.model';
+export { FpcTreeActionsDirective } from './lib/tree/tree-actions.directive';
+export type {
+  FpcTreeCommand,
+  FpcTreeDraft,
+  FpcTreeNode,
+  FpcTreeRow,
+  FpcTreeStatus,
+  FpcTreeTone,
+} from './lib/tree/tree.model';
 export { FpcIconComponent } from './lib/icon/icon.component';
 export type { FpcIconSize } from './lib/icon/icon.component';
 export { FpcListComponent } from './lib/list/list.component';
@@ -194,8 +203,9 @@ export {
 export type { FpcMapEditorLabels, FpcMapValue } from './lib/map-editor/map-editor.component';
 export { FpcFilterChipsComponent, fpcFilterChipText } from './lib/filter-chips/filter-chips.component';
 export type { FpcFilterChip } from './lib/filter-chips/filter-chips.component';
-export { FpcStepperComponent, fpcStepReachable } from './lib/stepper/stepper.component';
-export type { FpcStep } from './lib/stepper/stepper.component';
+export { FpcStepperComponent } from './lib/stepper/stepper.component';
+export { FpcStepsComponent } from './lib/steps/steps.component';
+export { fpcNextStep, type FpcStep, fpcStepReachable } from './lib/steps/steps.utils';
 export {
   FPC_SCROLL_CHEVRONS_LABELS,
   FpcScrollChevronsComponent,
@@ -252,6 +262,28 @@ export type { FpcToastPlacement } from './lib/toast-container/toast-container.co
 
 // Layout
 export { FpcBoardLaneComponent } from './lib/board-lane/board-lane.component';
+export {
+  FpcRecordChipDirective,
+  FpcRecordOptionDirective,
+  FpcRecordSelectComponent,
+} from './lib/record-select/record-select.component';
+export type { FpcRecordSource } from './lib/record-select/record-select.types';
+export {
+  checkFiles,
+  type FpcFileLimits,
+  type FpcFileRejection,
+  type FpcFileRejectionReason,
+  isAcceptedFile,
+} from './lib/file-drop/file-check.utils';
+export { FpcFileDropComponent } from './lib/file-drop/file-drop.component';
+export { type FpcActivity, FpcActivityListComponent } from './lib/activity-list/activity-list.component';
+export { type FpcAttachment, FpcAttachmentListComponent } from './lib/attachment-list/attachment-list.component';
+export { FpcCommentsComponent } from './lib/comments/comments.component';
+export type { FpcComment } from './lib/comments/comments.types';
+export { FpcEditableTextComponent } from './lib/editable-text/editable-text.component';
+export { type FpcSectionTab, FpcSectionTabsComponent } from './lib/section-tabs/section-tabs.component';
+export { FpcLaneBoardComponent } from './lib/lane-board/lane-board.component';
+export type { FpcLane, FpcLaneMoveEvent } from './lib/lane-board/lane-board.types';
 export {
   FPC_LIST_TOOLBAR_LABELS,
   FpcListToolbarComponent,
@@ -353,3 +385,12 @@ export { FPC_MODAL_TRANSITION_MS, FpcModalSwap } from './lib/modal/modal-swap';
 export { FPC_OVERLAY_PORTAL, FpcBodyPortal, provideFpcOverlayPortal } from './lib/overlay/body-portal';
 export type { FpcTooltipAppearance, FpcTooltipPlacement } from './lib/tooltip/tooltip.component';
 export { FpcTooltipComponent } from './lib/tooltip/tooltip.component';
+export {
+  type FpcCountedPage,
+  type FpcListRequest,
+  fpcRequestErrorMessage,
+  fpcServerList,
+  type FpcServerListOptions,
+} from './lib/server-list/server-list';
+export { type FpcPageQuery, fpcServerPaging, type FpcServerPagingOptions } from './lib/server-list/server-paging';
+export { type FpcPeriod, FpcStatisticsLaneComponent } from './lib/statistics-lane/statistics-lane.component';

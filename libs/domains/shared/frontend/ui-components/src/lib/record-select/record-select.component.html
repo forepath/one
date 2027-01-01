@@ -1,0 +1,64 @@
+@if (selected(); as record) {
+  <fpc-badge variant="info" color="secondary" class="fpc-record-select__chip" [disabled]="disabled()">
+    <span class="text-truncate">
+      @if (chipTemplate(); as chip) {
+        <ng-container *ngTemplateOutlet="chip.template; context: { $implicit: record }" />
+      } @else {
+        {{ source().label(record) }}
+      }
+    </span>
+    <button
+      type="button"
+      class="btn-close fpc-record-select__clear"
+      [disabled]="disabled()"
+      [attr.aria-label]="clearLabel()"
+      (click)="clear()"
+    ></button>
+  </fpc-badge>
+} @else {
+  <fpc-typeahead-select
+    [inputId]="inputId()"
+    [listboxId]="inputId() + '-listbox'"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [required]="required()"
+    [loading]="loading()"
+    [openOnFocus]="openOnFocus()"
+    [activeOptionId]="activeOptionId()"
+    [query]="query()"
+    (queryChange)="onQuery($event)"
+    [open]="open()"
+    (openChange)="open.set($event)"
+    (cleared)="reset()"
+    (keydown)="onKeydown($event)"
+  >
+    <div fpcTypeaheadSuggestions>
+      @for (record of results(); track source().id(record); let index = $index) {
+        <button
+          type="button"
+          role="option"
+          tabindex="-1"
+          class="dropdown-item py-2 text-start"
+          [id]="optionId(index)"
+          [class.active]="index === activeIndex()"
+          [attr.aria-selected]="index === activeIndex()"
+          (mousedown)="pick(record, $event)"
+          data-testid="fpc-record-select-option"
+        >
+          @if (optionTemplate(); as option) {
+            <ng-container *ngTemplateOutlet="option.template; context: { $implicit: record }" />
+          } @else {
+            <span class="d-block small fw-medium text-truncate">{{ source().label(record) }}</span>
+            @if (source().detail?.(record); as detail) {
+              <span class="d-block text-body-secondary small text-truncate">{{ detail }}</span>
+            }
+          }
+        </button>
+      } @empty {
+        @if (term() && !loading()) {
+          <span class="dropdown-item-text text-body-secondary small">{{ emptyText() }}</span>
+        }
+      }
+    </div>
+  </fpc-typeahead-select>
+}
