@@ -1,0 +1,16 @@
+{
+  "name": "agent-tools",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "tools/agent",
+  "tags": ["type:tool", "scope:repo"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --test \"tools/agent/lib/*.test.mjs\"",
+        "forwardAllArgs": false
+      }
+    }
+  }
+}
