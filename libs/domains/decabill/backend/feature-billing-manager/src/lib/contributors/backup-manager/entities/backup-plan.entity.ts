@@ -76,6 +76,14 @@ export class BackupPlanEntity {
   @Column({ type: 'boolean', name: 'stop_containers', default: false })
   stopContainers!: boolean;
 
+  /** Pause containers for a consistent copy. Never together with `stopContainers`. */
+  @Column({ type: 'boolean', name: 'pause_containers', default: false })
+  pauseContainers!: boolean;
+
+  /** Longest pause in seconds. */
+  @Column({ type: 'smallint', name: 'max_pause_seconds', default: 60 })
+  maxPauseSeconds!: number;
+
   @Column({ type: 'timestamptz', name: 'next_run_at', nullable: true })
   nextRunAt!: Date | null;
 

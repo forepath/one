@@ -1,0 +1,117 @@
+<div class="d-flex flex-column gap-3" data-testid="network-ips-fields">
+  @if (!allowlistOnly()) {
+    <fpc-form-field forId="nmIpsMode" [label]="t.mode" [hint]="form().mode === 'block' ? t.blockHint : t.detectHint">
+      <fpc-form-control
+        controlType="select"
+        controlId="nmIpsMode"
+        name="nmIpsMode"
+        [disabled]="readOnly()"
+        [(ngModel)]="form().mode"
+        data-testid="network-ips-mode"
+      >
+        <option value="detect">{{ modes.detect }}</option>
+        <option value="block">{{ modes.block }}</option>
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-list-editor
+      layout="rows"
+      [label]="t.protections"
+      [hint]="t.protectionsHint"
+      [addLabel]="t.addProtection"
+      [emptyText]="t.noProtections"
+      emptyIcon="shield"
+      [itemLabel]="protectionLabel"
+      [max]="keys.length"
+      [newItem]="nextProtection"
+      [disabled]="readOnly()"
+      [(items)]="form().protections"
+      data-testid="network-ips-protections"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="form().protections" let-row let-index="index">
+        <div class="row g-2">
+          <div class="col-md-5">
+            <fpc-form-field [forId]="'nmIpsKey' + index" [label]="t.protection">
+              <fpc-form-control
+                controlType="select"
+                [controlId]="'nmIpsKey' + index"
+                [name]="'nmIpsKey' + index"
+                [disabled]="readOnly()"
+                [ngModel]="row.key"
+                (ngModelChange)="changeKey(row, $event)"
+              >
+                @for (key of choices(row); track key) {
+                  <option [value]="key" [selected]="key === row.key">{{ optionLabel(key) }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          <div class="col-4 col-md-2">
+            <fpc-form-field [forId]="'nmIpsRetries' + index" [label]="t.maxRetries">
+              <fpc-form-control
+                [controlId]="'nmIpsRetries' + index"
+                [name]="'nmIpsRetries' + index"
+                inputType="number"
+                [min]="1"
+                [max]="1000"
+                [disabled]="readOnly()"
+                [(ngModel)]="row.maxRetries"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-4 col-md-2">
+            <fpc-form-field [forId]="'nmIpsFind' + index" [label]="t.findMinutes">
+              <fpc-form-control
+                [controlId]="'nmIpsFind' + index"
+                [name]="'nmIpsFind' + index"
+                inputType="number"
+                [min]="1"
+                step="any"
+                [disabled]="readOnly()"
+                [(ngModel)]="row.findMinutes"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-4 col-md-3">
+            <fpc-form-field [forId]="'nmIpsBan' + index" [label]="t.banMinutes">
+              <fpc-form-control
+                [controlId]="'nmIpsBan' + index"
+                [name]="'nmIpsBan' + index"
+                inputType="number"
+                [min]="1"
+                step="any"
+                [placeholder]="untilUnblocked"
+                [disabled]="readOnly()"
+                [(ngModel)]="row.banMinutes"
+              />
+            </fpc-form-field>
+          </div>
+        </div>
+      </ng-template>
+    </fpc-list-editor>
+  }
+  <fpc-list-editor
+    layout="rows"
+    [label]="t.allowlist"
+    [hint]="t.allowlistHint"
+    [addLabel]="t.addAllowed"
+    [emptyText]="t.noAllowed"
+    emptyIcon="check2-circle"
+    [itemLabel]="allowedLabel"
+    [max]="maxAllowlist"
+    [newItem]="newAllowed"
+    [disabled]="readOnly()"
+    [(items)]="form().allowlist"
+    data-testid="network-ips-allowlist"
+  >
+    <ng-template fpcListEditorItem [fpcListEditorItemOf]="form().allowlist" let-row let-index="index">
+      <fpc-form-control
+        [controlId]="'nmIpsAllowed' + index"
+        [name]="'nmIpsAllowed' + index"
+        [ariaLabel]="t.allowlist"
+        placeholder="203.0.113.0/24"
+        [disabled]="readOnly()"
+        [(ngModel)]="row.value"
+      />
+    </ng-template>
+  </fpc-list-editor>
+</div>

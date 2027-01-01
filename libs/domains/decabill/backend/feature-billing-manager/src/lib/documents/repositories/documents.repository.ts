@@ -160,7 +160,7 @@ export class DocumentsRepository {
    * Customer visibility: never drafts; the customer is a signing party that was invited (or later), a copy recipient
    * of a completed document, or the document is shared with the customer it belongs to.
    */
-  private customerQuery(userId: string): SelectQueryBuilder<DocumentEntity> {
+  customerQuery(userId: string): SelectQueryBuilder<DocumentEntity> {
     return this.repository
       .createQueryBuilder('document')
       .where('document.tenant_id = :tenantId', { tenantId: getTenantIdOrDefault() })

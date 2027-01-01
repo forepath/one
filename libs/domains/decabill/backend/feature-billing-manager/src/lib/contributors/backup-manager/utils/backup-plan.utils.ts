@@ -1,7 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 
-import type { BackupContents, BackupSchedule } from '../constants/backup-manager.constants';
-import type { BackupPlanState } from '../dto/backup-manager.dto';
+import {
+  BACKUP_PAUSE_DEFAULT_SECONDS,
+  type BackupContents,
+  type BackupSchedule,
+} from '../constants/backup-manager.constants';
+import type { BackupPlanInputDto, BackupPlanState } from '../dto/backup-manager.dto';
 import type { BackupPlanEntity } from '../entities/backup-plan.entity';
 import type { BackupRunEntity } from '../entities/backup-run.entity';
 import type { BackupTargetEntity } from '../entities/backup-target.entity';
@@ -51,6 +55,22 @@ export function normalizeSchedule(input: BackupSchedule): BackupSchedule {
     ...(input.frequency === 'hourly' ? { everyHours: input.everyHours ?? 6 } : {}),
     ...(input.frequency === 'weekly' ? { weekday: input.weekday ?? 1 } : {}),
     ...(input.frequency === 'monthly' ? { dayOfMonth: input.dayOfMonth ?? 1 } : {}),
+  };
+}
+
+/** What happens to containers during the copy. Stopping and pausing exclude each other. */
+export function normalizeContainerHandling(
+  input: Pick<BackupPlanInputDto, 'stopContainers' | 'pauseContainers' | 'maxPauseSeconds'>,
+  stored: Pick<BackupPlanEntity, 'pauseContainers' | 'maxPauseSeconds'> | null,
+): Pick<BackupPlanEntity, 'stopContainers' | 'pauseContainers' | 'maxPauseSeconds'> {
+  if (input.stopContainers && input.pauseContainers) {
+    throw new BadRequestException('Containers are either stopped or paused during a backup, not both');
+  }
+
+  return {
+    stopContainers: input.stopContainers,
+    pauseContainers: !input.stopContainers && (input.pauseContainers ?? stored?.pauseContainers ?? false),
+    maxPauseSeconds: input.maxPauseSeconds ?? stored?.maxPauseSeconds ?? BACKUP_PAUSE_DEFAULT_SECONDS,
   };
 }
 

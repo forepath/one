@@ -1363,7 +1363,7 @@ export class SubscriptionService {
         periodStart: subscription.currentPeriodStart,
         periodEnd: subscription.currentPeriodEnd,
       }),
-      items: items.map((item) => mapSubscriptionItemToResponse(item, stackLabels)),
+      items: items.map((item) => mapSubscriptionItemToResponse(item, stackLabels, plan?.name)),
       createdAt: subscription.createdAt,
       updatedAt: subscription.updatedAt,
     };

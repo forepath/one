@@ -20,6 +20,14 @@ module.exports = {
       target: 'node',
       compiler: 'tsc',
       main: './src/main.ts',
+      // Worker threads: loaded from the folder of main.js at run time.
+      additionalEntryPoints: [
+        {
+          entryName: 'container-compose.worker',
+          entryPath:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/workers/container-compose.worker.ts',
+        },
+      ],
       tsConfig: './tsconfig.app.json',
       assets: [
         './src/assets',

@@ -1,15 +1,19 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { AddonGuardContext, AddonGuardResult } from '../../../services/addon-module-registry.service';
+import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
+import { inBackground, inParallel, JobRuns } from '../../container-manager/utils/background-work.utils';
 import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import { APP_STORE_ERROR_CODES, APP_STORE_MODULE_KEY } from '../constants/application-store.constants';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
+import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
 
 import { AppStoreOperationsService } from './app-store-operations.service';
 import { AppStorePlannerService } from './app-store-planner.service';
 import { AppStoreSyncService } from './app-store-sync.service';
+import { AppStoreWebEntryService } from './app-store-web-entry.service';
 
 /**
  * Add-on lifecycle of the Application Store: activation starts a repository sync (nothing on the host: the Container
@@ -19,6 +23,7 @@ import { AppStoreSyncService } from './app-store-sync.service';
 @Injectable()
 export class AppStoreLifecycleService {
   private readonly logger = new Logger(AppStoreLifecycleService.name);
+  private readonly jobs = new JobRuns();
 
   constructor(
     private readonly installations: AppStoreInstallationsRepository,
@@ -28,6 +33,8 @@ export class AppStoreLifecycleService {
     private readonly planner: AppStorePlannerService,
     @Optional() private readonly dnsApi?: DnsManagerModuleApi,
     @Optional() private readonly networkApi?: NetworkManagerModuleApi,
+    @Optional() private readonly webEntries?: AppStoreWebEntriesRepository,
+    @Optional() private readonly webEntry?: AppStoreWebEntryService,
   ) {}
 
   async provision(): Promise<void> {
@@ -47,6 +54,14 @@ export class AppStoreLifecycleService {
         (!ctx.subscriptionItemId || installation.subscriptionItemId === ctx.subscriptionItemId),
     );
 
+    if (apps.length === 0 && (await this.isWebEntry(ctx.subscriptionId, ctx.subscriptionItemId))) {
+      return {
+        allowed: false,
+        code: APP_STORE_ERROR_CODES.dependencyInUse,
+        message: 'This server receives the web addresses of a swarm: choose another server for them first',
+      };
+    }
+
     return apps.length === 0
       ? { allowed: true }
       : {
@@ -57,6 +72,12 @@ export class AppStoreLifecycleService {
             .map((installation) => installation.name)
             .join(', ')})`,
         };
+  }
+
+  private async isWebEntry(subscriptionId: string, itemId?: string): Promise<boolean> {
+    return ((await this.webEntries?.findAll()) ?? []).some(({ servers }) =>
+      servers.some((server) => server.subscriptionId === subscriptionId && (!itemId || server.itemId === itemId)),
+    );
   }
 
   async teardown(params: {
@@ -103,9 +124,20 @@ export class AppStoreLifecycleService {
         );
     }
 
+    const namesGone =
+      params.reason !== 'subscription-teardown' ||
+      ((await this.webEntry?.serverGoes(params.subscriptionId, params.itemId).catch((error: unknown) => {
+        this.logger.warn(`Web addresses of swarms not taken from the server: ${(error as Error).message}`);
+
+        return false;
+      })) ??
+        true);
+
     for (const itemId of itemIds) {
       await this.containerManager.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
-      await this.dnsApi?.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
+
+      // Needed to repeat what did not work.
+      if (namesGone) await this.dnsApi?.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
 
       if (params.reason === 'subscription-teardown') {
         await this.networkApi
@@ -130,12 +162,20 @@ export class AppStoreLifecycleService {
 
   /** Collect job: refreshes the container status of settled installations. */
   async collectTenant(): Promise<void> {
-    for (const row of await this.installations.findByStatuses(['running', 'degraded', 'stopped'])) {
-      await this.runner
-        .refreshStatus(row)
-        .catch((error: unknown) =>
-          this.logger.debug(`Status of ${row.project} not collected: ${(error as Error).message}`),
-        );
-    }
+    await this.jobs.run(getRequiredTenantId(), async () => {
+      await inBackground(
+        async () =>
+          await inParallel(
+            await this.installations.findByStatuses(['running', 'degraded', 'stopped']),
+            ({ subscriptionItemId }) => subscriptionItemId,
+            async (row) =>
+              await this.runner
+                .refreshStatus(row)
+                .catch((error: unknown) =>
+                  this.logger.debug(`Status of ${row.project} not collected: ${(error as Error).message}`),
+                ),
+          ),
+      );
+    });
   }
 }

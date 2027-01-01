@@ -1,0 +1,17 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="changes()"
+  [loading]="loading()"
+  [error]="error()"
+  paging="client"
+  persistKey="decabill-container-swarm-history"
+  emptyIcon="clock-history"
+  data-testid="container-swarm-history"
+>
+  <ng-template fpcTableCell="createdAt" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="clock-history" [message]="empty" />
+  </span>
+</fpc-data-table>

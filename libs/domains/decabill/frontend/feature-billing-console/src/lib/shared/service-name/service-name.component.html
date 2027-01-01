@@ -1,0 +1,4 @@
+<span class="text-truncate" [class.fw-semibold]="strong()">{{ name() }}</span>
+@if (secondary(); as plan) {
+  <span class="small text-body-secondary text-truncate fs-6" data-testid="service-default-name">{{ plan }}</span>
+}

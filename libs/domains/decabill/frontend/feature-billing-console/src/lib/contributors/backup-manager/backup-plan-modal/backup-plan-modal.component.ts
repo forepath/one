@@ -65,8 +65,12 @@ export interface BackupPlanForm {
   daily: string | number;
   weekly: string | number;
   monthly: string | number;
-  stopContainers: boolean;
+  containers: BackupContainerHandling;
+  maxPause: string | number;
 }
+
+/** What happens to containers during the copy: one choice, so stopping and pausing cannot be combined. */
+export type BackupContainerHandling = 'run' | 'pause' | 'stop';
 
 const rowsOf = (values: readonly string[]) => values.map((value) => ({ value }));
 const valuesOf = (rows: ReadonlyArray<{ value: string }>) => rows.map((row) => row.value.trim()).filter(Boolean);
@@ -95,7 +99,8 @@ export function planForm(plan: BackupPlan | null): BackupPlanForm {
     daily: plan?.retention.daily ?? 7,
     weekly: plan?.retention.weekly ?? 4,
     monthly: plan?.retention.monthly ?? 3,
-    stopContainers: plan?.stopContainers ?? false,
+    containers: plan?.stopContainers ? 'stop' : plan?.pauseContainers ? 'pause' : 'run',
+    maxPause: plan?.maxPauseSeconds ?? 60,
   };
 }
 
@@ -125,7 +130,9 @@ export function planInput(form: BackupPlanForm): BackupPlanInput {
       applications: entireServer ? [] : form.applications,
     },
     retention: { daily: Number(form.daily), weekly: Number(form.weekly), monthly: Number(form.monthly) },
-    stopContainers: form.stopContainers,
+    stopContainers: form.containers === 'stop',
+    pauseContainers: form.containers === 'pause',
+    maxPauseSeconds: Number(form.maxPause),
   };
 }
 
@@ -198,8 +205,11 @@ export class BackupPlanModalComponent {
     volumes: $localize`:@@featureBackups-volumes:Docker volumes`,
     noVolumes: $localize`:@@featureBackups-noVolumes:No Docker volumes on this server.`,
     optionsUnavailable: $localize`:@@featureBackups-optionsUnavailable:Projects and volumes cannot be read from the server right now.`,
-    stopContainers: $localize`:@@featureBackups-stopContainers:Stop containers while their files are copied`,
-    stopHint: $localize`:@@featureBackups-stopContainersHint:Databases are exported live either way. Stopping is only needed for applications that keep other files open.`,
+    containers: $localize`:@@featureBackups-containers:Containers during the copy`,
+    containersRun: $localize`:@@featureBackups-containersRun:Keep running`,
+    containersPause: $localize`:@@featureBackups-containersPause:Pause containers for a consistent copy`,
+    containersStop: $localize`:@@featureBackups-containersStop:Stop until everything is uploaded`,
+    maxPause: $localize`:@@featureBackups-maxPause:Longest pause (seconds)`,
     schedule: $localize`:@@featureBackups-schedule:Schedule`,
     frequency: $localize`:@@featureBackups-frequency:Frequency`,
     hourly: $localize`:@@featureBackups-hourly:Every few hours`,
@@ -219,9 +229,14 @@ export class BackupPlanModalComponent {
     keepDaily: $localize`:@@featureBackups-keepDaily:Daily backups to keep`,
     keepWeekly: $localize`:@@featureBackups-keepWeekly:Weekly backups to keep`,
     keepMonthly: $localize`:@@featureBackups-keepMonthly:Monthly backups to keep`,
-    cancel: $localize`:@@featureBackups-cancel:Cancel`,
     save: $localize`:@@featureBackups-save:Save`,
     savedText: $localize`:@@featureBackups-planSaved:The backup plan was saved.`,
+  };
+  /** Explains the chosen handling of containers. */
+  readonly containerHints: Record<BackupContainerHandling, string> = {
+    run: $localize`:@@featureBackups-containersRunHint:Databases are exported while they run. Other files that change during the copy may not match each other.`,
+    pause: $localize`:@@featureBackups-containersPauseHint:Containers stand still for a moment, usually seconds. The copy is like the state after a power cut; the database exports remain the main backup of databases. Needs free disk space for a second copy of the data.`,
+    stop: $localize`:@@featureBackups-containersStopHint:Containers are not available until the backup is uploaded. Services of a Docker swarm keep running.`,
   };
   readonly weekdays = weekdayNames(inject(LOCALE_ID));
   readonly hourSteps = [1, 2, 3, 4, 6, 8, 12];

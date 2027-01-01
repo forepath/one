@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { AuthService } from '@forepath/identity/frontend';
 import { of } from 'rxjs';
 
@@ -71,6 +71,27 @@ describe('AppStoreInstallationsPageComponent', () => {
     expect(service.installations).toHaveBeenCalledWith(false, null);
     expect(fixture.componentInstance.rows()).toEqual([INSTALLATION]);
     expect(fixture.componentInstance.t.title).toBe('My applications');
+  });
+
+  it('opens the applications of the swarm for installations in one', () => {
+    const { fixture } = setup(false);
+    const page = fixture.componentInstance;
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    page.openService({
+      ...INSTALLATION,
+      swarm: { id: 'swarm-1', name: 'production', stackId: null, openVolumes: 0, uncheckedServers: [] },
+    });
+    expect(navigate).toHaveBeenCalledWith(['/addons', 'swarms', 'swarm-1'], { queryParams: { tab: 'applications' } });
+    page.openService(INSTALLATION);
+    expect(navigate).toHaveBeenLastCalledWith([
+      '/',
+      'subscriptions',
+      'sub-1',
+      'services',
+      'item-1',
+      'application-store',
+    ]);
   });
 
   it('admins: customer filter in the table filter panel (apply and reset)', () => {

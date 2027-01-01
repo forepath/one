@@ -1,4 +1,13 @@
-<fpc-modal size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()" data-testid="app-install-modal">
+<!-- Steps aside while the dialog about local data or earlier passwords is open. -->
+<fpc-modal
+  size="lg"
+  [open]="open() && !questions.current() && !keptData()"
+  (openChange)="open.set($event)"
+  [title]="t.title"
+  [closable]="!busy()"
+  [guardClose]="busy()"
+  data-testid="app-install-modal"
+>
   @if (error(); as message) {
     <fpc-alert variant="danger" [message]="message" class="d-block mb-3" data-testid="app-install-error" />
   }
@@ -124,6 +133,9 @@
                       <span class="fw-medium">{{ text(current.title, current.name) }}</span>
                       <small class="text-body-secondary">{{ text(current.summary) }}</small>
                       <small class="text-body-secondary">{{ t.license }}: {{ current.license }}</small>
+                      <small class="text-body-secondary" data-testid="app-install-runs-on"
+                        >{{ t.runsOn }}: {{ targetsText(current) }}</small
+                      >
                     </div>
                   </div>
                 }
@@ -139,7 +151,10 @@
                       data-testid="app-install-version"
                     >
                       @for (candidate of current.versions; track candidate.version) {
-                        <option [value]="candidate.version" [disabled]="!candidate.installable">
+                        <option
+                          [value]="candidate.version"
+                          [disabled]="!candidate.installable || !versionFits(candidate)"
+                        >
                           {{ candidate.version }} ({{ candidate.appVersion }}){{
                             candidate.channel === 'beta' ? ' ' + t.beta : ''
                           }}
@@ -151,10 +166,14 @@
               }
               @if (!target()) {
                 <div class="col-md-6">
-                  @if (targets().length === 0) {
+                  @if (targets().length === 0 && swarmTargets().length === 0) {
                     <fpc-alert class="mb-0" variant="info" [message]="t.noServices" />
                   } @else {
-                    <fpc-form-field forId="appInstallService" [label]="t.service" required>
+                    <fpc-form-field
+                      forId="appInstallService"
+                      [label]="swarmTargets().length > 0 ? t.installOn : t.service"
+                      required
+                    >
                       <fpc-form-control
                         controlType="select"
                         controlId="appInstallService"
@@ -164,14 +183,29 @@
                         [disabled]="loading()"
                         data-testid="app-install-service"
                       >
-                        <option value="" disabled>{{ t.chooseService }}</option>
-                        @for (candidate of targets(); track candidate.itemId) {
-                          <option
-                            [value]="candidate.subscriptionId + '/' + candidate.itemId"
-                            [disabled]="!candidate.compatible"
-                          >
-                            {{ candidate.label }}{{ candidate.compatible ? '' : ' (' + t.incompatible + ')' }}
-                          </option>
+                        <option value="" disabled>
+                          {{ swarmTargets().length > 0 ? t.chooseTarget : t.chooseService }}
+                        </option>
+                        @if (swarmTargets().length > 0) {
+                          @if (targets().length > 0) {
+                            <optgroup [label]="t.servers">
+                              <ng-container *ngTemplateOutlet="serverOptions" />
+                            </optgroup>
+                          }
+                          <optgroup [label]="t.swarms">
+                            @for (candidate of swarmTargets(); track candidate.swarmId) {
+                              @let key = 'swarm/' + candidate.swarmId;
+                              <option
+                                [value]="key"
+                                [selected]="key === targetKey()"
+                                [disabled]="!candidate.compatible || !candidate.available"
+                              >
+                                {{ candidate.name }}{{ swarmHint(candidate) }}
+                              </option>
+                            }
+                          </optgroup>
+                        } @else {
+                          <ng-container *ngTemplateOutlet="serverOptions" />
                         }
                       </fpc-form-control>
                     </fpc-form-field>
@@ -182,7 +216,7 @@
                 <fpc-form-field
                   forId="appInstallName"
                   [label]="t.name"
-                  [hint]="t.nameHint"
+                  [hint]="inSwarm() ? t.nameHintSwarm : t.nameHint"
                   required
                   [error]="name && !nameValid() ? t.invalidName : null"
                 >
@@ -202,17 +236,24 @@
 
           <fpc-alert class="mb-0" [message]="t.imageNotice" data-testid="app-install-image-notice" />
 
+          @if (blockedText(); as text) {
+            <fpc-alert class="mb-0" variant="warning" [message]="text" data-testid="app-install-blocked" />
+          } @else if (swarmWaits()) {
+            <fpc-alert class="mb-0" variant="info" [message]="t.waits" data-testid="app-install-waits" />
+          }
           @if (template(); as current) {
+            @if (unsupported() && !loading()) {
+              <fpc-alert
+                class="mb-0"
+                variant="danger"
+                [message]="t.unsupported"
+                data-testid="app-install-unsupported"
+              />
+            }
             @if (!current.installable) {
               <fpc-alert class="mb-0" variant="danger" [message]="t.notInstallable" />
             }
-            @if (missingModules().length > 0) {
-              <fpc-alert class="mb-0" variant="warning" [message]="t.missingModule">
-                @for (module of missingModules(); track module) {
-                  <fpc-badge size="sm" tone="warning" class="me-1">{{ modules[module] ?? module }}</fpc-badge>
-                }
-              </fpc-alert>
-            }
+            <ng-container *ngTemplateOutlet="missing" />
           }
         </div>
       }
@@ -221,19 +262,43 @@
           <framework-app-install-form
             section="settings"
             [template]="current"
-            [overview]="overview()"
+            [overview]="access()"
+            [swarm]="inSwarm()"
             [values]="values"
             [bindings]="bindings"
+            [openAdvanced]="openAdvanced()"
+            (changed)="changed()"
+          />
+          <framework-app-install-form
+            class="d-block mt-3"
+            section="resources"
+            [template]="current"
+            [hostOptions]="hostOptions()"
+            [values]="values"
+            [bindings]="bindings"
+            [limits]="limits"
             (changed)="changed()"
           />
         }
       }
       @case ('access') {
         @if (template(); as current) {
+          @if (inSwarm() && current.http.length > 0 && swarm(); as target) {
+            <framework-app-entry-server-card
+              class="d-block mb-3"
+              [overview]="target"
+              [adminMode]="adminMode()"
+              [(busy)]="busy"
+              (chosen)="entryChosen($event)"
+            />
+            <ng-container *ngTemplateOutlet="missing" />
+          }
           <framework-app-install-form
             section="access"
+            [entryServer]="entryServer()"
             [template]="current"
-            [overview]="overview()"
+            [overview]="access()"
+            [swarm]="inSwarm()"
             [hostOptions]="hostOptions()"
             [values]="values"
             [bindings]="bindings"
@@ -249,3 +314,58 @@
     }
   </fpc-stepper>
 </fpc-modal>
+
+<fpc-confirm-dialog
+  [open]="!!keptData()"
+  (openChange)="!$event && keptData.set(null)"
+  [title]="t.keptTitle"
+  [message]="t.keptText"
+  [confirmLabel]="t.installAnyway"
+  [alternativeLabel]="t.enterPasswords"
+  warning
+  (confirmed)="installAnyway()"
+  (alternative)="enterPasswords()"
+  data-testid="app-install-kept-data"
+>
+  <ul class="my-3">
+    @for (field of keptData()?.fields ?? []; track field.key) {
+      <li>{{ text(field.label, field.key) }}</li>
+    }
+  </ul>
+  <p class="mb-0">{{ t.keptHint }}</p>
+</fpc-confirm-dialog>
+
+<framework-swarm-stack-volumes-modal
+  [open]="!!questions.current()"
+  (openChange)="!$event && questions.close()"
+  [volumes]="questions.current()?.volumes ?? []"
+  [nodes]="questions.current()?.nodes ?? []"
+  [saveLabel]="t.install"
+  [saving]="busy()"
+  [error]="error()"
+  (confirmed)="submit($event)"
+/>
+
+<ng-template #serverOptions>
+  @for (candidate of targets(); track candidate.itemId) {
+    @let key = candidate.subscriptionId + '/' + candidate.itemId;
+    <option [value]="key" [selected]="key === targetKey()" [disabled]="!candidate.compatible">
+      {{ candidate.label }}{{ candidate.compatible ? '' : ' (' + t.incompatible + ')' }}
+    </option>
+  }
+</ng-template>
+
+<ng-template #missing>
+  @if (missingModules().length > 0) {
+    <fpc-alert
+      class="d-block mb-3"
+      variant="warning"
+      [message]="inSwarm() ? t.missingModuleSwarm : t.missingModule"
+      data-testid="app-install-missing-modules"
+    >
+      @for (module of missingModules(); track module) {
+        <fpc-badge size="sm" tone="warning" class="me-1">{{ modules[module] ?? module }}</fpc-badge>
+      }
+    </fpc-alert>
+  }
+</ng-template>

@@ -233,7 +233,7 @@ describe('serviceDetailEffects', () => {
       if (emitted.length === 2) {
         expect(emitted).toEqual([
           updateDisplayNameSuccess({ subscriptionId: 'sub-1', itemId: 'item-1', displayName: 'Renamed' }),
-          setSubscriptionItemDisplayName({ subscriptionId: 'sub-1', displayName: 'Renamed' }),
+          setSubscriptionItemDisplayName({ subscriptionId: 'sub-1', itemId: 'item-1', displayName: 'Renamed' }),
         ]);
         done();
       }

@@ -291,6 +291,45 @@ describe('InterconnectNetworksService', () => {
       expect(events.networkDeleted).toHaveBeenCalled();
     });
 
+    it('keeps networks and members another add-on uses', async () => {
+      Object.assign(service, {
+        usesRepository: {
+          findByNetworkIds: async () => [
+            {
+              moduleKey: 'container-manager',
+              label: 'Swarm shop',
+              memberIds: ['m1'],
+              ports: [
+                { protocol: 'tcp', portFrom: 2377, portTo: 2377 },
+                { protocol: 'udp', portFrom: 5000, portTo: 5010 },
+              ],
+            },
+          ],
+        },
+      });
+      members.findByIdAndNetworkId.mockResolvedValue(member('m1'));
+
+      for (const attempt of [
+        service.deleteNetwork(NETWORK_ID, customer),
+        service.removeMember(NETWORK_ID, 'm1', customer),
+      ]) {
+        await expect(attempt).rejects.toMatchObject({
+          response: { code: 'INTERCONNECT_IN_USE', usedBy: 'Swarm shop' },
+        });
+      }
+
+      expect(networks.deleteById).not.toHaveBeenCalled();
+      expect(members.deleteById).not.toHaveBeenCalled();
+      expect((await service.getPolicy(NETWORK_ID, customer)).uses).toEqual([
+        {
+          module: 'container-manager',
+          label: 'Swarm shop',
+          memberIds: ['m1'],
+          ports: ['2377/tcp', '5000-5010/udp'],
+        },
+      ]);
+    });
+
     it('re-links and reconciles after a transport change', async () => {
       await service.updateNetwork(NETWORK_ID, { defaultTransport: 'vxlan' }, customer);
 

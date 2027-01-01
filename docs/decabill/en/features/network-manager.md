@@ -2,12 +2,12 @@
 
 # Network
 
-First-party Decabill add-on module that manages the firewall, interfaces, addresses, routes, forwarding and NAT of a service's server on the [service details](./service-details.md) page. Every change is applied with an **automatic rollback**: if Decabill cannot reach the server again afterwards, the server restores the previous state by itself.
+First-party Decabill add-on module that manages the firewall, attack detection (IDS / IPS), interfaces, addresses, routes, forwarding and NAT of a service's server on the [service details](./service-details.md) page. Every change is applied with an **automatic rollback**: if Decabill cannot reach the server again afterwards, the server restores the previous state by itself.
 
 The Network add-on is a **self-contained first-party contributor**:
 
 - **Backend** (`contributors/network-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, settings, `getServiceSummary`).
-- **Console** (`contributors/network-manager`): the `networkManagerContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
+- **Console** (`contributors/network-manager`): the `networkManagerContributorUi` module with the service tab, the pages for firewall and IDS / IPS presets, its NgRx store, HTTP services, types and the labels of its settings.
 
 ## Overview
 
@@ -35,15 +35,15 @@ The values are read from the live catalog add-on (admin defaults; `true`, `1` an
 
 ## The tab
 
-| Area         | Content                                                                                                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Left column  | One list grouped into **Firewall** (rules, listening ports), **Interfaces**, **Routes** (routing table, policy rules), **Forwarding / NAT** and **History**; one search across all groups; refresh |
-| Firewall     | Active firewall, incoming default, installed firewalls, protected ports, network configuration and operating system; rules table; enable or disable the firewall                                   |
-| Interface    | State, MAC address, MTU, traffic; addresses with their origin (DHCP / SLAAC, server, Decabill); add and remove addresses; bring a secondary interface up or down                                   |
-| Bonds, VLANs | Bonds and VLANs of the server (System, read-only) and the ones created through Decabill (create, edit, remove); see [Bonds and VLANs](#bonds-and-vlans)                                            |
-| Routes       | Routing table (IPv4 and IPv6, main table) with add and remove; policy rules (read-only)                                                                                                            |
-| Forwarding   | IPv4 and IPv6 forwarding switches; NAT (masquerade) rules per source network and outgoing interface                                                                                                |
-| History      | The last changes with their outcome (applied, not confirmed, rolled back, failed)                                                                                                                  |
+| Area         | Content                                                                                                                                                                                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Left column  | One list grouped into **Firewall** (rules, listening ports), **IDS / IPS** (attack detection, blocked addresses, allowed addresses), **Interfaces**, **Routes** (routing table, policy rules), **Forwarding / NAT** and **History**; one search across all groups; refresh |
+| Firewall     | Active firewall, incoming default, installed firewalls, protected ports, network configuration and operating system; rules table; enable or disable the firewall                                                                                                           |
+| Interface    | State, MAC address, MTU, traffic; addresses with their origin (DHCP / SLAAC, server, Decabill); add and remove addresses; bring a secondary interface up or down                                                                                                           |
+| Bonds, VLANs | Bonds and VLANs of the server (System, read-only) and the ones created through Decabill (create, edit, remove); see [Bonds and VLANs](#bonds-and-vlans)                                                                                                                    |
+| Routes       | Routing table (IPv4 and IPv6, main table) with add and remove; policy rules (read-only)                                                                                                                                                                                    |
+| Forwarding   | IPv4 and IPv6 forwarding switches; NAT (masquerade) rules per source network and outgoing interface                                                                                                                                                                        |
+| History      | The last changes with their outcome (applied, not confirmed, rolled back, failed)                                                                                                                                                                                          |
 
 Without the tooling the tab shows **Install**. Read-only access (see the configuration above) hides every change. Actions in the content headers are icon buttons (their name shows as tooltip). The tooling cannot be removed while the add-on is active: it is removed only when the add-on leaves the service and `NETWORK_UNINSTALL_ON_DEACTIVATION` is set.
 
@@ -90,6 +90,78 @@ Owned rules can use more than customer rules: the forward chain (traffic routed 
 | nftables  | `iifname` / `oifname` (wildcards as `"dic-*"`); forward rules go to a `forward` chain of the Decabill table with policy accept (never drop, so Docker and other routing keep working), created only while there are forward rules                                  |
 | ufw       | `allow in on dic-+`, forward rules as `ufw route allow in on <in> out on <out> …`                                                                                                                                                                                  |
 | firewalld | Interfaces are bound to the Decabill zone `decabill-ic` (target ACCEPT; exact names only, firewalld has no wildcards), forward rules become rich rules of the policies `decabill-ic-fwd` (from the zone to any zone) and `decabill-ic-rev` (from any zone into it) |
+
+### IDS / IPS
+
+IDS / IPS watches the logs of the server for attacks such as password guessing and blocks the addresses they come from. It is based on Fail2Ban and is **off** until it is turned on for a service (**Turn on IDS / IPS**). Decabill then installs Fail2Ban when it is missing (on Enterprise Linux from EPEL) and sets up its own rules in the background.
+
+| Mode             | Effect                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Detect only      | Attacks are counted and shown, nothing is blocked automatically (addresses blocked by hand stay blocked). Preselected when IDS / IPS is turned on |
+| Detect and block | Addresses with too many failures cannot reach the server until their time is over                                                                 |
+
+Each protection has its own limits: the number of **failures**, the time **within** which they have to happen, and how long an address is **blocked for** (left empty: until it is unblocked).
+
+| Protection       | Watches                                                           | Default                        |
+| ---------------- | ----------------------------------------------------------------- | ------------------------------ |
+| SSH logins       | OpenSSH                                                           | On (5 in 10 minutes, 1 hour)   |
+| Repeat offenders | Addresses that were blocked again and again                       | On (5 in 1 day, 7 days)        |
+| Mail sending     | Postfix, Exim                                                     | Off                            |
+| Mailbox logins   | Dovecot                                                           | Off                            |
+| Web logins       | Logins protected by nginx or Apache itself (basic authentication) | Off                            |
+| Web scanners     | nginx or Apache: requests for scripts and files that do not exist | Off (10 in 10 minutes, 1 hour) |
+| FTP logins       | vsftpd, ProFTPD, Pure-FTPd                                        | Off                            |
+
+A protection whose software is not on the server has no effect and is marked in the list. Only software installed on the server itself is watched: logs inside containers are not read. Own search patterns cannot be entered.
+
+**Blocked addresses** are read live from the server and are never stored in Decabill; at most 500 per protection are listed, the count is always complete. Addresses can be unblocked there, and single addresses can be blocked by hand (also in the mode **Detect only**; they stay blocked until they are unblocked).
+
+**Allowed addresses** are never blocked. Besides the own entries (up to 100 addresses or networks) the list shows what Decabill always allows: the server itself, the address Decabill manages the server from, the server's own addresses and gateways, its private networks, container networks and Interconnect networks. An address on this list cannot be blocked by hand either. The tunnels of Interconnect always pass: when another server of the customer gets blocked after failed logins, its logins stay blocked, but the private network between both keeps working.
+
+Blocks work in their own nftables table `inet decabill_ips`, independent of the firewall in use:
+
+- They stay in place when the firewall is switched on, off or changed, and they are restored after a reboot
+- They also cover ports published by containers, because packets are checked before Docker forwards them
+- They count per server: in a [Docker swarm](./container-manager.md), an address blocked on one server still reaches published ports over the other servers
+- Only incoming connections are blocked. Connections the server opens itself, such as the one of the [node agent](./node-agent.md), keep working
+
+**An existing Fail2Ban setup** keeps its own rules: Decabill only writes its own files, names the rules it found, and removes only what it installed itself. Decabill checks the setup with every periodic collection, loads a missing table again and starts a stopped Fail2Ban; if that does not help, the next attempt follows after 6 hours and the service gets a notice.
+
+**Turn off IDS / IPS** removes Decabill's rules, all its blocks, and Fail2Ban if Decabill installed it (the EPEL package source stays). An IDS / IPS preset is removed from the service.
+
+### Presets
+
+Presets hold firewall rules or IDS / IPS settings for several services. They have their own pages in the sidebar, **Firewall presets** and **IDS / IPS presets**, and can be prepared before there is a service to use them on. A service can have several firewall presets and one IDS / IPS preset.
+
+| Preset          | Who can change it | Who can use it                                                                       |
+| --------------- | ----------------- | ------------------------------------------------------------------------------------ |
+| Own preset      | The customer      | The customer                                                                         |
+| Provided preset | Admins            | Every customer (admins create a preset without a customer to provide it to everyone) |
+
+A preset is applied from its page (**Services**) or in the Network tab (**Apply preset** above the firewall rules, or in the IDS / IPS view). It stays **linked** to the service:
+
+- Its rules are listed with a lock and the name of the preset and cannot be removed one by one. Rules added by hand stay as they are
+- Single rules or protections can be switched on or off for one service (**Rules on this server**). They then differ from the preset on this service only
+- **Remove preset** keeps the rules or settings on the service as its own. It is refused while a change is running on the server or IDS / IPS is being set up (`409`)
+
+When a preset is changed, the change is applied to its services on its own, one after another, each with the automatic rollback. A service with switched rules is not changed without asking: it shows **Update available** until the update is applied there; its switches are kept. If a service fails, the rollout **stops there**, the service gets a notice, and the customer's services after it wait until someone goes on (**Go on with the rollout**).
+
+A preset provided to every customer stops only for the customer whose service failed; the services of other customers are updated as usual. Customers can go on with the rollout to their own services, although they cannot change the preset (read-only services are left out). After a failure they have to wait 15 minutes before a service can be queued for this preset again (`409` with the code `NETWORK_PRESET_COOLDOWN` and `retryAfterSeconds`). Administrators go on for all customers at once, at any time. Customers only see the state and the numbers of their own services. Changing the preset again starts the rollout anew for everyone.
+
+Up to four customers are updated at the same time, one server each; the customer whose last turn is longest ago comes first. A slow or unreachable server therefore does not hold up the services of other customers.
+
+If another change is running on a server, the rollout tries it again every minute; after 15 tries in a row the service counts as failed. While IDS / IPS is still being set up there, it simply waits. Setting up IDS / IPS through a provided preset may take up to 15 minutes per server. An installation that lost its API process (for example by a restart) is taken over after five minutes.
+
+| State                 | Meaning                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| In sync               | The service has the current version of the preset                                                |
+| Waiting to be applied | The rollout has not reached the service yet, or the service is suspended or busy                 |
+| Update available      | The preset changed and the service needs a confirmation (switched rules, or a read-only service) |
+| Failed                | The last attempt failed; the server kept its previous rules                                      |
+
+What has no effect on a server is reported there instead of failing the preset: the same rule exists already, the firewall of the server does not support it, it would block SSH or the node agent, its interface does not exist, the software is not installed, or the server has the highest possible number of rules.
+
+A preset can only be deleted when no service uses it. When the add-on leaves a service, its presets are removed from it and the rules stay; IDS / IPS stays on the server as well unless `NETWORK_UNINSTALL_ON_DEACTIVATION` is set.
 
 ## Bonds and VLANs
 
@@ -160,6 +232,9 @@ Docker publishes container ports through its own iptables rules, which bypass uf
 | `decabill-firewall.service`, `firewall.nft`                                    | Loads the Decabill nftables table at boot (nftables firewall only)                                  |
 | `decabill-network-recover.service`, `/usr/local/sbin/decabill-network-recover` | Rolls back unconfirmed changes at boot                                                              |
 | `/etc/decabill/network/pending`                                                | Rollback scripts and markers of changes (`<changeId>.pending` while unconfirmed)                    |
+| `/etc/decabill/ips`, `/usr/local/sbin/decabill-ips-apply`                      | IDS / IPS only: the table of blocks and the program that loads it                                   |
+| `decabill-ips.service`                                                         | IDS / IPS only: loads the table at boot, before Fail2Ban restores its blocks                        |
+| `/etc/fail2ban/jail.d/decabill.local`                                          | IDS / IPS only: Decabill's own rules (`decabill-*`), next to one action and one filter file         |
 | `/etc/decabill/network/links`                                                  | Bonds and VLANs the apply program created: only these are ever changed or removed by it             |
 
 The install adds `nftables` and `iproute2` / `iproute` when missing, plus the distribution's firewall (ufw on Ubuntu, firewalld on Enterprise Linux) **without enabling it** (a newly installed firewalld is disabled again). It waits for cloud-init, shares the package lock of the other add-ons and logs to `/var/log/decabill-network-install.log`. Servers installed before the recover step existed show **Install** again; installing adds it.
@@ -183,7 +258,24 @@ Requires an **active** subscription add-on with `moduleKey: network-manager` and
 | Customer | POST   | `bonds`, `vlans`                                                                 | `network:write` |
 | Customer | PATCH  | `bonds/{entryId}`, `vlans/{entryId}` (Decabill bonds and VLANs only)             | `network:write` |
 | Customer | DELETE | `bonds/{entryId}`, `vlans/{entryId}` (refused while in use)                      | `network:write` |
+| Customer | GET    | `ips`, `presets`                                                                 | `network:read`  |
+| Customer | POST   | `ips/enable` (`mode`), `ips/disable` (background, 202)                           | `network:write` |
+| Customer | PUT    | `ips/settings` (`mode`, `protections`, `allowlist`)                              | `network:write` |
+| Customer | POST   | `ips/block`, `ips/unblock` (`address`)                                           | `network:write` |
+| Customer | POST   | `presets` (`presetId`), `presets/{assignmentId}/update`                          | `network:write` |
+| Customer | PUT    | `presets/{assignmentId}/overrides`                                               | `network:write` |
+| Customer | DELETE | `presets/{assignmentId}` (rules and settings stay)                               | `network:write` |
 | Admin    | same   | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/…` | `network:admin` |
+
+The preset pages use these routes (admins: below `/admin/billing`, scope `network:admin`):
+
+| Method           | Path (`/contributor/addon/network-manager/…`) | Purpose                                                                                   |
+| ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| GET              | `services`                                    | Services presets can be applied to (admins: `userId` required)                            |
+| GET, POST        | `presets` (`kind`: `firewall` or `ips`)       | List and create (admins without `userId`: provided to every customer)                     |
+| GET, PUT, DELETE | `presets/{id}`                                | One preset with its services; `PUT` needs the `version` the change is based on (else 409) |
+| POST             | `presets/{id}/services`                       | Apply to services (background, 202)                                                       |
+| POST             | `presets/{id}/rollout`                        | Go on with a stopped rollout (customers: own services; admins: all)                       |
 
 The overview's `firewall.rulesBackend` names the firewall whose rules are listed and managed (also while `firewall.active` is null); each rule carries `inEffect`, `chain` (`input` or `forward`), `inInterface`, `outInterface`, `destination` and `owner` (`{ module, label }` for rows of another add-on, else null). Interfaces, addresses, routes and NAT rules carry `owner` too, and `forwardingOwners` names the add-on that needs forwarding per family. Customer rules accept `inInterface` (exact name of a detected interface) and `destination`; the forward chain, outgoing interfaces and wildcards are reserved for add-ons. Changes answer `{ changeId, status }` with `applied`, `rollback_pending` or `rolled_back`; a change that fails on the server answers `409` with the reason the server gave (one line; not for changes that carry secrets). Writes are limited to 30 per minute. A host without the tooling answers changes with `409` and `code: NETWORK_TOOLING_MISSING`. The item detail carries `addonSummaries['network-manager']` (`toolingInstalled`, `firewallBackend`, `ruleCount`, `interfaceCount`, `lastCollectedAt`).
 
@@ -219,7 +311,9 @@ An owned change uses the same pipeline as a customer change: the per-service loc
 
 ## Periodic collection
 
-The contributor job `collect-network` refreshes the summary, records changes the server rolled back by itself and deletes old history.
+The contributor job `collect-network` refreshes the summary, records changes the server rolled back by itself, counts the attacks and blocks of IDS / IPS for the charts and deletes old history. The job `preset-rollout` runs every minute and goes on with rollouts that were interrupted, for example by a restart.
+
+Services with IDS / IPS have two charts in the **Monitoring** section: blocked addresses, and attack attempts and new blocks. Only counts are stored. With the [Alerts add-on](./alerts.md) they can raise alerts, as can a stopped IDS / IPS and a preset that could not be applied.
 
 | Setting                                         | Default  | Meaning                                                                                                      |
 | ----------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
@@ -243,14 +337,15 @@ With a connected [node agent](./node-agent.md) every command runs through the ag
 
 ## Notifications
 
-| Event                        | Channel            | When                                                        |
-| ---------------------------- | ------------------ | ----------------------------------------------------------- |
-| `firewall_rule.created`      | Webhook (no email) | A rule was added and confirmed (`ruleId`, `backend`)        |
-| `firewall_rule.deleted`      | Webhook (no email) | A rule was removed (`ruleId`, `backend`)                    |
-| `network_change.applied`     | Webhook (no email) | A change was confirmed (`changeId`, `kind`)                 |
-| `network_change.rolled_back` | Webhook (no email) | The server restored the previous state (`changeId`, `kind`) |
-| `addon.action_performed`     | Webhook (no email) | Every change and the tooling install                        |
-| `addon.collection_failed`    | Webhook (no email) | Reading the setup or installing the tooling failed          |
+| Event                        | Channel            | When                                                                                                                                                                                                     |
+| ---------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `firewall_rule.created`      | Webhook (no email) | A rule was added and confirmed (`ruleId`, `backend`)                                                                                                                                                     |
+| `firewall_rule.deleted`      | Webhook (no email) | A rule was removed (`ruleId`, `backend`)                                                                                                                                                                 |
+| `network_change.applied`     | Webhook (no email) | A change was confirmed (`changeId`, `kind`)                                                                                                                                                              |
+| `network_change.rolled_back` | Webhook (no email) | The server restored the previous state (`changeId`, `kind`)                                                                                                                                              |
+| `addon.action_performed`     | Webhook (no email) | Every change and the tooling install                                                                                                                                                                     |
+| `addon.notice`               | Webhook, console   | IDS / IPS stopped or could not be set up (`network_manager.ips_inactive`, `network_manager.ips_setup_failed`), a preset could not be applied (`network_manager.preset_failed`), and the recovery of each |
+| `addon.collection_failed`    | Webhook (no email) | Reading the setup or installing the tooling failed                                                                                                                                                       |
 
 All carry `subscriptionId` and `itemId`. See [Webhooks](./webhooks.md).
 

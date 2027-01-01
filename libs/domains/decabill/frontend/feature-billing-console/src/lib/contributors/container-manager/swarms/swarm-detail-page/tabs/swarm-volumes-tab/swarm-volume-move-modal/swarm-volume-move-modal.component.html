@@ -1,0 +1,110 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="t.title"
+  [guardClose]="saving()"
+  data-testid="container-swarm-volume-move"
+>
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="container-swarm-volume-move-error" />
+  }
+  @if (volume(); as volume) {
+    <p>{{ t.text }}</p>
+    <fpc-item-card class="d-block" [title]="volume.key">
+      <fpc-form-field
+        forId="swarmVolumeMoveServer"
+        [label]="t.server"
+        [hint]="servers().length === 0 ? t.noServer : null"
+        required
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="swarmVolumeMoveServer"
+          name="swarmVolumeMoveServer"
+          [ngModel]="itemId()"
+          (ngModelChange)="choose($event, data())"
+          data-testid="container-swarm-volume-move-server"
+        >
+          <option value="" disabled>{{ t.choose }}</option>
+          @for (server of servers(); track server.itemId) {
+            <option [value]="server.itemId">{{ server.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      <fpc-form-field forId="swarmVolumeMoveData" [label]="t.data" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="swarmVolumeMoveData"
+          name="swarmVolumeMoveData"
+          [ngModel]="data()"
+          (ngModelChange)="choose(itemId(), $event)"
+          data-testid="container-swarm-volume-move-data"
+        >
+          <option value="" disabled>{{ t.choose }}</option>
+          <option value="restored">{{ t.restored }}</option>
+          <option value="empty">{{ t.empty }}</option>
+        </fpc-form-control>
+      </fpc-form-field>
+      @if (data() === 'empty') {
+        <fpc-alert
+          class="d-block mb-3"
+          variant="warning"
+          [message]="t.emptyWarning"
+          data-testid="container-swarm-volume-move-empty"
+        />
+      }
+      @if (asksServerOff()) {
+        <fpc-form-check
+          class="d-block"
+          checkId="swarmVolumeMoveOff"
+          name="swarmVolumeMoveOff"
+          [label]="t.serverOff"
+          [hint]="t.serverOffHint"
+          [ngModel]="serverOff()"
+          (ngModelChange)="serverOff.set($event)"
+          data-testid="container-swarm-volume-move-off"
+        />
+        @if (oldServerLink(); as link) {
+          <a class="small" [routerLink]="link" data-testid="container-swarm-volume-move-old">{{ t.openServer }}</a>
+        }
+      }
+      @if (asksOlder()) {
+        <fpc-form-check
+          class="d-block mt-2"
+          checkId="swarmVolumeMoveOlder"
+          name="swarmVolumeMoveOlder"
+          [label]="t.acceptOlder"
+          [ngModel]="acceptOlder()"
+          (ngModelChange)="acceptOlder.set($event)"
+          data-testid="container-swarm-volume-move-older"
+        />
+      }
+      @if (restored(); as restored) {
+        <fpc-alert class="d-block mt-2 mb-0" variant="warning" [message]="t.checkRestored" />
+        <ul class="small mt-2 mb-0" data-testid="container-swarm-volume-move-restored">
+          @for (entry of restored.volumes; track entry.id) {
+            <li class="text-break">
+              {{ entry.key }}: {{ t.restoredAt }} {{ entry.restoredAt | fpcDate: 'datetime' }},
+              @if (entry.backupAt) {
+                {{ t.backup }} {{ entry.backupAt | fpcDate: 'datetime' }}
+              } @else {
+                {{ t.backupUnknown }}
+              }
+            </li>
+          }
+        </ul>
+      }
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      [variant]="data() === 'empty' ? 'danger' : 'primary'"
+      [disabled]="!valid() || saving()"
+      [loading]="saving()"
+      (clicked)="save()"
+      data-testid="container-swarm-volume-move-save"
+    >
+      {{ restored() ? t.confirm : t.save }}
+    </fpc-button>
+  </div>
+</fpc-modal>

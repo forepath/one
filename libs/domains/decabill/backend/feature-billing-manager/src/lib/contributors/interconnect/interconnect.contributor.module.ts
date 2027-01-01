@@ -24,6 +24,7 @@ import type { RegisteredContributorNestModule } from '../../utils/contributor-ne
 import { NetworkManagerContributorModule } from '../network-manager/network-manager.contributor.module';
 import { registerNetworkInterfaceOwner } from '../network-manager/utils/network-manager-interface-owners.utils';
 import { registerHostPortClaims } from '../network-manager/utils/network-manager-port-claims.utils';
+import { registerHostTunnels } from '../network-manager/utils/network-manager-tunnels.utils';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import {
@@ -43,6 +44,7 @@ import { InterconnectCollectService } from './services/interconnect-collect.serv
 import { InterconnectEventsService } from './services/interconnect-events.service';
 import { InterconnectHostService } from './services/interconnect-host.service';
 import { InterconnectLifecycleService } from './services/interconnect-lifecycle.service';
+import { InterconnectModuleApi } from './services/interconnect-module-api.service';
 import { InterconnectNetworksService } from './services/interconnect-networks.service';
 import { InterconnectPeeringsService } from './services/interconnect-peerings.service';
 import { InterconnectReconcilerService } from './services/interconnect-reconciler.service';
@@ -104,8 +106,9 @@ export const INTERCONNECT_CONTRIBUTOR_KEY = INTERCONNECT_MODULE_KEY;
     InterconnectCollectService,
     InterconnectServiceOverviewService,
     InterconnectLifecycleService,
+    InterconnectModuleApi,
   ],
-  exports: [InterconnectNetworksService, InterconnectReconcilerService],
+  exports: [InterconnectModuleApi, InterconnectNetworksService, InterconnectReconcilerService],
 })
 export class InterconnectContributorModule implements OnModuleInit {
   constructor(
@@ -121,6 +124,7 @@ export class InterconnectContributorModule implements OnModuleInit {
     // dic-* interfaces are listed with their owner in the Network Manager tab (no hard import there).
     registerNetworkInterfaceOwner(INTERCONNECT_INTERFACE_PREFIX, INTERCONNECT_MODULE_KEY, INTERCONNECT_DISPLAY_NAME);
     registerHostPortClaims(INTERCONNECT_MODULE_KEY, async (itemId) => await this.topology.portClaims(itemId));
+    registerHostTunnels(INTERCONNECT_MODULE_KEY, async (itemId) => await this.topology.tunnels(itemId));
 
     for (const module of createBuiltinAddonModules({
       lifecycle: this.lifecycle,

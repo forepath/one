@@ -122,7 +122,7 @@ describe('AntivirusTabComponent', () => {
 
     expect(update?.textContent?.trim()).toBe('');
     expect(update?.querySelector('button')?.getAttribute('aria-label')).toBe('Update signatures');
-    expect(update?.querySelector('button')?.className).toContain('btn-dark');
+    expect(update?.querySelector('button')?.className).toContain('btn-secondary');
   });
 
   it('renders a scan with findings, the quarantine and the schedule', () => {

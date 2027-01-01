@@ -27,6 +27,7 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **[Aufgabenzentrale](./action-center.md)** Live-Seitenleiste mit Aufgaben für Admins und Manager: nicht versendete Dokumente, überfällige Posten, unvollständige Profile, Buchungen und Einrichtungsvorschläge, mit Stummschaltung
 - **[Benachrichtigungen](./notifications.md)** Toasts für jedes Ergebnis und Live-Ereignis, eine Benachrichtigungszentrale hinter der Glocke (nur im Tab), optionale Desktop-Benachrichtigungen und Kundenereignisse für das Personal
 - **[MCP-Server](./mcp-server.md)** Eingebauter MCP-Server: KI-Clients wie Claude oder Cursor arbeiten mit den Rechten eines Zugriffstokens, mit Zugriffsregeln und Aktivitätsliste für Administratoren
+- **[Schnellsuche](./quick-search.md)** Eine Suche in der oberen Leiste für Seiten, Dienste und Einträge, im Kundenbereich und in der Administration
 - **Kundenprofile** Abrechnungsdaten, die Kunden selbst oder Admins pflegen und die für Bestellungen erforderlich sind
 - **[Mitarbeiterprofile](./employee-profiles.md)** Nur für Admins sichtbare Personaldaten von Admins und Managern mit `EMP-`-Nummern, im Admin-Modus in der oberen Leiste angezeigt, mit einer Detailseite zu den Datensätzen und dem Konto des Mitarbeiters
 - **Umsatzsteuerliche Behandlung** EU-Modi für den Leistungsort, Prüfung der USt-IdNr. über VIES, OSS-Schwelle, Reverse Charge
@@ -41,13 +42,14 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Image je Bestellung: Standard im Tarif, Kundenwahl aus erlaubten Images, Kompatibilität von Skripten, Add-ons und Stacks
 - **[DNS](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS für Einträge der Kunden
 - **[Domains](./domains.md)** Domains über OpenSRS, Dynadot, ResellerInterface und Cloudflare Registrar: registrieren, übertragen, verbinden, verlängern, mit einem Abonnement je Domain
-- **[Container](./container-manager.md)** Docker-Ressourcen, Compose-Projekte, Logs und Aktionen eines Services
+- **[Container](./container-manager.md)** Docker-Ressourcen, Compose-Projekte, Limits, Logs und Aktionen eines Services; Docker-Swarms über mehrere Server
 - **[Antivirus](./antivirus.md)** ClamAV auf dem Server: Signaturdatenbank, Scans auf Abruf und nach Zeitplan, Quarantäne
 - **[Updates](./update-manager.md)** Paketverwaltungen des Servers: ausstehende Updates, Upgrades, Sperren, automatische Updates und Neustarts
-- **[Netzwerk](./network-manager.md)** Firewall-Regeln, Schnittstellen, Adressen, Routen und NAT des Servers mit automatischem Zurücksetzen
+- **[Netzwerk](./network-manager.md)** Firewall-Regeln, IDS / IPS (Fail2Ban), Vorlagen für mehrere Dienste, Schnittstellen, Adressen, Routen und NAT des Servers mit automatischem Zurücksetzen
 - **[Interconnect](./interconnect.md)** Private Netze über die Server und Geräte eines Kunden: WireGuard-Mesh oder Hub and Spoke, dynamisches Routing, Peering zwischen Kunden
 - **[Application Store](./application-store.md)** Fertige Anwendungen aus signierten Vorlagen-Repositories: erzeugte Geheimnisse, Hostnamen, Ports, Abhängigkeiten, Updates mit Wiederherstellung
 - **[Backups](./backups.md)** Verschlüsselte nächtliche Backups auf eigenen Speicher des Kunden (S3, SFTP, FTPS, FTP, WebDAV) mit Wiederherstellung
+- **[Alarme](./alerts.md)** Alarme auf Serverwerte, Verbrauch und Zustände von Add-ons per E-Mail, Webhook, Slack, Discord und Microsoft Teams
 - **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
 - **[Node-Agent](./node-agent.md)** Agent auf bereitgestellten Servern: Skripte und spätere Vorgänge über eine ausgehende, Ende-zu-Ende verschlüsselte Verbindung statt cloud-init und SSH
 - **Skripte** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
@@ -475,6 +477,8 @@ Einblick in den Docker-Host eines Services.
 
 - Compose-Projekte, Container, Images, Volumes und Netzwerke mit Nutzungsverlauf und Logs
 - Container starten, stoppen und neu starten, ungenutzte Images, Volumes und Netzwerke entfernen; Compose-Deployments
+- Limits für CPU, Arbeitsspeicher und Prozesse je Container und Compose-Service
+- Docker-Swarms über die Server eines Interconnect-Netzes: festlegen, beitreten, verlassen, Nodes, Stacks und Services
 - Installiert Docker, wenn es fehlt; integriertes Add-on (`container-manager`)
 
 ### [Antivirus](./antivirus.md)
@@ -540,6 +544,17 @@ Verschlüsselte Backups von Servern, Ordnern, Compose-Projekten, Volumes und Anw
 - Mehrere Pläne je Service: inkrementell oder vollständig, Zeitplan, Aufbewahrung, Datenbankexporte im laufenden Betrieb
 - Wiederherstellung von Dateien, Volumes, Projekten oder des gesamten Servers auf denselben oder einen anderen Service, vorher mit Sicherheits-Backup
 - Funktioniert bei jedem Provider; Wiederherstellungspaket, um Backups ohne Decabill zu öffnen; Webhooks `backup.*`, `backup_restore.*` und `backup_target.*`; Scopes `backups:*`
+
+### [Alarme](./alerts.md)
+
+Alarme auf die Werte und Zustände eines Services.
+
+**Wichtigste Funktionen**:
+
+- Alarme auf Monitoring-Diagramme, Container und Verbrauch mit Schwelle, Dauer, Schweregrad und Erinnerungen; vordefinierte Alarme von Providern und Add-ons
+- Kanäle: E-Mail, signierter Webhook, Slack, Discord und Microsoft Teams, jeweils mit Testnachricht
+- Vorlagen für mehrere Services, von Administratoren bereitgestellt oder von Kunden angelegt
+- Webhooks `alert.triggered` und `alert.resolved`; Scopes `alerts:*`
 
 ### [Service-Metriken](./service-metrics.md)
 

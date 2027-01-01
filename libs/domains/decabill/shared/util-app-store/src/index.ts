@@ -7,3 +7,7 @@ export * from './lib/env-file';
 export * from './lib/values';
 export * from './lib/lint';
 export * from './lib/render';
+export * from './lib/render-swarm';
+export * from './lib/swarm';
+export * from './lib/web-gateway';
+export * from './lib/resources';

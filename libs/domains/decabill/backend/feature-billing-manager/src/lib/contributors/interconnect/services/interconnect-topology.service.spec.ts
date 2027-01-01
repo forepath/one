@@ -103,6 +103,21 @@ describe('InterconnectTopologyService', () => {
     }
   });
 
+  it('reports its tunnels: WireGuard for any address, VXLAN and GRE only for the other server', async () => {
+    saved.push(
+      link('l1', 'a', 'b', { transport: 'wireguard', portA: 51820, portB: 51830, endpointB: '203.0.113.2' }),
+      link('l2', 'b', 'a', { transport: 'vxlan', portA: 4789, portB: 4790, endpointA: '203.0.113.2' }),
+      link('l3', 'a', 'c', { transport: 'gre', portA: null, portB: null, endpointB: '203.0.113.3' }),
+      link('l4', 'a', 'c', { transport: 'vxlan', portA: 4791, portB: 4791, endpointB: null }),
+    );
+
+    expect(await service.tunnels(ITEM_ID)).toEqual([
+      { protocol: 'udp', port: 51820, peer: null },
+      { protocol: 'udp', port: 4790, peer: '203.0.113.2' },
+      { protocol: 'gre', peer: '203.0.113.3' },
+    ]);
+  });
+
   it('creates a full mesh with unique interface names and ports per host, private underlay when shared', async () => {
     const change = await service.syncNetwork(NETWORK_ID);
 

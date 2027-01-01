@@ -1,5 +1,6 @@
 {
   "name": "backend-node-agent",
   "version": "0.0.0",
+  "license": "BUSL-1.1-or-later",
   "private": true
 }

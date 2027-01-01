@@ -17,8 +17,10 @@ export interface SubscriptionItemResponseDto {
   provisioningStatus: 'pending' | 'active' | 'failed';
   /** Single-level subdomain when provisioned (e.g. awesome-armadillo-abc12) */
   hostname?: string;
-  /** Customer-defined label; null when unset. */
+  /** Alias set by the customer or an admin; null when unset. */
   displayName: string | null;
+  /** Name without an alias (plan name, or the domain of a domain service); shown below the alias. */
+  defaultName?: string;
   /**
    * Provisioning service from the config snapshot: the key of the integrated stack (e.g. agenstra-controller,
    * agenstra-manager, decabill-billing or an externally loaded stack), `custom` (admin script) or `none` (bare server).

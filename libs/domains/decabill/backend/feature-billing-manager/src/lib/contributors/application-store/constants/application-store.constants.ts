@@ -49,10 +49,16 @@ export const APP_STORE_ERROR_CODES = {
   ingressConflict: 'APP_STORE_INGRESS_CONFLICT',
   updateNotAllowed: 'APP_STORE_UPDATE_NOT_ALLOWED',
   confirmName: 'APP_STORE_CONFIRM_NAME',
+  targetUnsupported: 'APP_STORE_TARGET_UNSUPPORTED',
+  swarmStoreMissing: 'APP_STORE_SWARM_STORE_MISSING',
+  swarmEntryMissing: 'APP_STORE_SWARM_ENTRY_MISSING',
+  swarmEntryInvalid: 'APP_STORE_SWARM_ENTRY_INVALID',
+  swarmEntryNames: 'APP_STORE_SWARM_ENTRY_NAMES',
 } as const;
 
-/** Customer-facing statuses of an installation. */
+/** Customer-facing statuses of an installation; `waiting`: for its swarm, a server or a decision. */
 export const APP_INSTALLATION_STATUSES = [
+  'waiting',
   'queued',
   'installing',
   'running',
@@ -67,8 +73,47 @@ export type AppInstallationStatus = (typeof APP_INSTALLATION_STATUSES)[number];
 export const APP_OPERATION_KINDS = ['install', 'update', 'reconfigure', 'redeploy', 'uninstall'] as const;
 export type AppOperationKind = (typeof APP_OPERATION_KINDS)[number];
 
-export const APP_OPERATION_STATUSES = ['queued', 'running', 'succeeded', 'failed'] as const;
+export const APP_OPERATION_STATUSES = ['queued', 'waiting', 'running', 'succeeded', 'failed'] as const;
 export type AppOperationStatus = (typeof APP_OPERATION_STATUSES)[number];
+
+/** Reason next to the message of a status, for translations. */
+export const APP_INSTALLATION_STATUS_CODES = [
+  'waiting_swarm',
+  'waiting_store',
+  'waiting_suspended',
+  'waiting_volumes',
+  'waiting_server',
+  'waiting_deploy',
+  'services_missing',
+  'services_down',
+  'web_entry_missing',
+  'web_entry_problem',
+  'deploy_failed',
+  'step_failed',
+  'rolled_back',
+  'rollback_failed',
+  'data_not_deleted',
+  'failed',
+] as const;
+export type AppInstallationStatusCode = (typeof APP_INSTALLATION_STATUS_CODES)[number];
+
+/** `single`: one server takes all web addresses of a swarm. */
+export const APP_STORE_WEB_ENTRY_MODES = ['single'] as const;
+export type AppStoreWebEntryMode = (typeof APP_STORE_WEB_ENTRY_MODES)[number];
+
+export type AppStoreSwarmBlocker = 'store_missing' | 'suspended' | 'dissolving';
+
+/** Why a server cannot take the web addresses of its swarm. */
+export type AppStoreEntryProblem =
+  | 'left_swarm'
+  | 'server_gone'
+  | 'store_missing'
+  | 'suspended'
+  | 'drained'
+  /** It is switched off or not connected. */
+  | 'unreachable'
+  | 'no_address'
+  | 'failed';
 
 export const APP_REPOSITORY_STATUSES = ['pending', 'ok', 'error', 'untrusted', 'disabled'] as const;
 export type AppRepositoryStatus = (typeof APP_REPOSITORY_STATUSES)[number];

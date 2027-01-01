@@ -790,9 +790,6 @@
       <trans-unit id="featureAccountingBanking-qifAuto" datatype="html">
         <source>Automatic</source>
         </trans-unit>
-      <trans-unit id="featureAccountingBanking-close" datatype="html">
-        <source>Close</source>
-        </trans-unit>
       <trans-unit id="featureAccountingBanking-uploadSubmit" datatype="html">
         <source>Upload</source>
         </trans-unit>
@@ -23795,9 +23792,6 @@
       <trans-unit id="featureCustomerReferences-byAdmin" datatype="html">
         <source>Recorded by us</source>
         </trans-unit>
-      <trans-unit id="featureCustomerReferences-cancel" datatype="html">
-        <source>Cancel</source>
-        </trans-unit>
       <trans-unit id="featureCustomerReferences-contractReference" datatype="html">
         <source>Contract reference</source>
         </trans-unit>
@@ -23920,9 +23914,6 @@
         </trans-unit>
       <trans-unit id="featureCustomerReferences-valueLabel" datatype="html">
         <source>Reference</source>
-        </trans-unit>
-      <trans-unit id="featureOffers-acceptDialogCancel" datatype="html">
-        <source>Cancel</source>
         </trans-unit>
       <trans-unit id="featureOffers-acceptDialogConfirm" datatype="html">
         <source>Accept offer</source>
@@ -25433,9 +25424,6 @@
       <trans-unit id="featureDocumentsEditor-buildingBlock" datatype="html">
         <source>Building block</source>
       </trans-unit>
-      <trans-unit id="featureDocumentsEditor-cancelAdd" datatype="html">
-        <source>Cancel</source>
-      </trans-unit>
       <trans-unit id="featureDocumentsEditor-chooseBuildingBlock" datatype="html">
         <source>Choose a building block</source>
       </trans-unit>
@@ -25786,9 +25774,6 @@
       </trans-unit>
       <trans-unit id="featureDocumentSigning-padHint" datatype="html">
         <source> The same signature is used for all your signature fields of this document. </source>
-      </trans-unit>
-      <trans-unit id="featureDocumentSigning-cancel" datatype="html">
-        <source>Cancel</source>
       </trans-unit>
       <trans-unit id="featureDocumentSigning-apply" datatype="html">
         <source>Apply</source>
@@ -31476,7 +31461,7 @@
         <source>Hostname</source>
       </trans-unit>
       <trans-unit id="featureAppStore-customHostnameHint" datatype="html">
-        <source>Point its A record to the server; the certificate is issued once it resolves.</source>
+        <source>Point its A record to the server.</source>
       </trans-unit>
       <trans-unit id="featureAppStore-serviceHostnameTaken" datatype="html">
         <source>The service's hostname is used by another application.</source>
@@ -31604,9 +31589,6 @@
       <trans-unit id="featureAppStore-reveal" datatype="html">
         <source>Show secrets</source>
       </trans-unit>
-      <trans-unit id="featureAppStore-close" datatype="html">
-        <source>Close</source>
-      </trans-unit>
       <trans-unit id="featureAppStore-noHistory" datatype="html">
         <source>No changes yet.</source>
       </trans-unit>
@@ -31648,9 +31630,6 @@
       </trans-unit>
       <trans-unit id="featureAppStore-deleteDataWarning" datatype="html">
         <source>The data cannot be restored afterwards.</source>
-      </trans-unit>
-      <trans-unit id="featureAppStore-cancel" datatype="html">
-        <source>Cancel</source>
       </trans-unit>
       <trans-unit id="featureAppStore-removeAction" datatype="html">
         <source>Remove</source>
@@ -32170,6 +32149,12 @@
       </trans-unit>
       <trans-unit id="featureContainerManager-ownedTitle" datatype="html">
         <source>Managed by <x id="module" equiv-text="owner.label"/>. Change it there.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-leftOverTitle" datatype="html">
+        <source>Left over from <x id="module" equiv-text="owner.label"/>, which does not know this project on this server any more. You can only remove it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-leftOverRemoveText" datatype="html">
+        <source> This project is left over from <x id="INTERPOLATION" equiv-text="{{ owner.label }}"/>. It may still be running. If you keep the volumes and want to install the application again, note the passwords from its .env file first. </source>
       </trans-unit>
       <trans-unit id="featureContainerManager-originTitle" datatype="html">
         <source>Prefilled from the template <x id="template" equiv-text="template"/>. Once saved, this is a normal compose project of the Containers add-on: the store does not update or manage it.</source>
@@ -32807,17 +32792,11 @@
       <trans-unit id="featureBackups-bucket" datatype="html">
         <source>Bucket</source>
       </trans-unit>
-      <trans-unit id="featureBackups-cancel" datatype="html">
-        <source>Cancel</source>
-      </trans-unit>
       <trans-unit id="featureBackups-cancelBackup" datatype="html">
         <source>Cancel backup</source>
       </trans-unit>
       <trans-unit id="featureBackups-cancelRestore" datatype="html">
         <source>Cancel restore</source>
-      </trans-unit>
-      <trans-unit id="featureBackups-close" datatype="html">
-        <source>Close</source>
       </trans-unit>
       <trans-unit id="featureBackups-confirmAccount" datatype="html">
         <source>Confirm it is you</source>
@@ -33427,12 +33406,6 @@
       </trans-unit>
       <trans-unit id="featureBackups-statusWarning" datatype="html">
         <source>Completed with notes</source>
-      </trans-unit>
-      <trans-unit id="featureBackups-stopContainers" datatype="html">
-        <source>Stop containers while their files are copied</source>
-      </trans-unit>
-      <trans-unit id="featureBackups-stopContainersHint" datatype="html">
-        <source>Databases are exported live either way. Stopping is only needed for applications that keep other files open.</source>
       </trans-unit>
       <trans-unit id="featureBackups-suspended" datatype="html">
         <source>The service is suspended. Backups are paused until it is active again.</source>
@@ -35482,6 +35455,3477 @@
       </trans-unit>
       <trans-unit id="featureOverview-noMatchingModules" datatype="html">
         <source>No matching modules</source>
+      </trans-unit>
+      <trans-unit id="featureServices-rename" datatype="html">
+        <source>Rename</source>
+      </trans-unit>
+      <trans-unit id="featureServices-renameTitle" datatype="html">
+        <source>Rename service</source>
+      </trans-unit>
+      <trans-unit id="featureServices-alias" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureServices-aliasHint" datatype="html">
+        <source> Only used in the console, not on invoices or contracts. Leave it empty to show the plan name again. </source>
+      </trans-unit>
+      <trans-unit id="featureServices-renameSave" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-previousServices" datatype="html">
+        <source>Previous services</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-nextServices" datatype="html">
+        <source>Next services</source>
+      </trans-unit>
+      <trans-unit id="featureServices-renameCardTitle" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsDetectHint" datatype="html">
+        <source>Attacks are counted and shown, nothing is blocked automatically. Addresses you block yourself stay blocked.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsBlockHint" datatype="html">
+        <source>Addresses with too many failures cannot reach the server until their time is over.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsProtections" datatype="html">
+        <source>Protections</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsProtectionsHint" datatype="html">
+        <source>A protection without its software on the server has no effect.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsProtection" datatype="html">
+        <source>Protection</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsAddProtection" datatype="html">
+        <source>Add protection</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsNoProtections" datatype="html">
+        <source>No protections.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsMaxRetries" datatype="html">
+        <source>Failures</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsFindMinutes" datatype="html">
+        <source>Within (min)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsBanMinutes" datatype="html">
+        <source>Blocked for (min)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsAllowlist" datatype="html">
+        <source>Allowed addresses</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsAllowlistHint" datatype="html">
+        <source>Addresses and networks that are never blocked. The addresses Decabill needs are always included.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsNoAllowed" datatype="html">
+        <source>No own entries.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsNotInstalled" datatype="html">
+        <source><x id="protection"/>, not installed</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsSettings" datatype="html">
+        <source>IDS / IPS settings</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-settings" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsPresetNote" datatype="html">
+        <source>Mode and protections come from the preset <x id="preset"/>. Switch single protections in the list of presets.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsEnable" datatype="html">
+        <source>Turn on IDS / IPS</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsEnableHint" datatype="html">
+        <source>Fail2Ban is installed on the server if it is missing. An existing Fail2Ban setup keeps its own rules. SSH logins and repeat offenders are watched first; more protections can be added afterwards.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsDisable" datatype="html">
+        <source>Turn off IDS / IPS</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsDisableText" datatype="html">
+        <source>Attacks are no longer detected, every blocked address can reach the server again, and an IDS / IPS preset is removed from the service.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsBlocked" datatype="html">
+        <source>Blocked addresses</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsNoBlocked" datatype="html">
+        <source>No address is blocked.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsNoLive" datatype="html">
+        <source>The addresses cannot be read from the server right now.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsOffText" datatype="html">
+        <source>IDS / IPS is off. Nothing watches for attacks on this server.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsInstallingText" datatype="html">
+        <source>IDS / IPS is being set up. This can take a few minutes; the view refreshes on its own.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsRemovingText" datatype="html">
+        <source>IDS / IPS is being removed.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsStoppedText" datatype="html">
+        <source>Fail2Ban is not running on the server. Decabill tries to start it again on its own.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsFailedText" datatype="html">
+        <source>IDS / IPS could not be set up.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsBlock" datatype="html">
+        <source>Block address</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsUnblock" datatype="html">
+        <source>Unblock</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsAllow" datatype="html">
+        <source>Allow address</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsBlockAddressHint" datatype="html">
+        <source>Blocked until you unblock it, also in the mode "Detect only".</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsAllowAddressHint" datatype="html">
+        <source>An address or a network that is never blocked.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsFindTime" datatype="html">
+        <source>Within</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsBanTime" datatype="html">
+        <source>Blocked for</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsSince" datatype="html">
+        <source>Since</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsUntil" datatype="html">
+        <source>Until</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsOwnEntry" datatype="html">
+        <source>Own entry</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-preset" datatype="html">
+        <source>Preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsVersion" datatype="html">
+        <source>Fail2Ban version</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsOff" datatype="html">
+        <source>Off</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-issueServiceMissing" datatype="html">
+        <source>The software is not installed on this server</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsBlockedOk" datatype="html">
+        <source>The address is blocked.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsUnblockedOk" datatype="html">
+        <source>The address is no longer blocked.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsForeign" datatype="html">
+        <source>This server already had its own Fail2Ban rules. They are left as they are: <x id="jails"/></source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsMoreBlocked" datatype="html">
+        <source><x id="shown"/> of <x id="total"/> blocked addresses are listed.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewIps" datatype="html">
+        <source>Attack detection</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetRuleTitle" datatype="html">
+        <source>From the preset <x id="preset"/></source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindPresetApply" datatype="html">
+        <source>Preset applied</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindIpsUpdate" datatype="html">
+        <source>IDS / IPS settings changed</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindIpsRepair" datatype="html">
+        <source>IDS / IPS restored</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetSwitches" datatype="html">
+        <source>Rules on this server</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-navFirewallPresets" datatype="html">
+        <source>Firewall presets</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-navFirewallPresetsTitle" datatype="html">
+        <source>Firewall rules for several services</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-navAdminFirewallPresetsTitle" datatype="html">
+        <source>Firewall presets of all customers</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-navIpsPresets" datatype="html">
+        <source>IDS / IPS presets</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-navIpsPresetsTitle" datatype="html">
+        <source>IDS / IPS settings for several services</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-navAdminIpsPresetsTitle" datatype="html">
+        <source>IDS / IPS presets of all customers</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsInactiveTitle" datatype="html">
+        <source>IDS / IPS stopped</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsInactiveMessage" datatype="html">
+        <source>Attacks on this server are no longer detected: Fail2Ban is not running.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsFailedTitle" datatype="html">
+        <source>IDS / IPS not set up</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsFailedMessage" datatype="html">
+        <source>IDS / IPS could not be set up or removed on this server.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkPresetFailedTitle" datatype="html">
+        <source>Preset not applied</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkPresetFailedMessage" datatype="html">
+        <source>The preset <x id="preset"/> could not be applied to this server. The rollout stopped here.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsActiveTitle" datatype="html">
+        <source>IDS / IPS running again</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsActiveMessage" datatype="html">
+        <source>Attacks on this server are detected again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsReadyTitle" datatype="html">
+        <source>IDS / IPS set up</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkIpsReadyMessage" datatype="html">
+        <source>The earlier problem with IDS / IPS on this server is solved.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkPresetAppliedTitle" datatype="html">
+        <source>Preset applied</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-networkPresetAppliedMessage" datatype="html">
+        <source>The preset could be applied to this server now.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-createPreset" datatype="html">
+        <source>Create preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-editPreset" datatype="html">
+        <source>Edit preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-general" datatype="html">
+        <source>General</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-description" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-customer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetCustomerHint" datatype="html">
+        <source>Leave empty to provide the preset to every customer. Customers can use it, but not change it.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetReadOnly" datatype="html">
+        <source>This preset is provided for you. You can use it, but not change it.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetRulesHint" datatype="html">
+        <source>SSH and the node agent stay reachable whatever the rules say.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ruleEnabled" datatype="html">
+        <source>Switched on</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetRolloutHint" datatype="html">
+        <source>Changes are applied to the services with this preset one after another. Services with switched rules wait for a confirmation.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetServices" datatype="html">
+        <source>Services of the preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetAssigned" datatype="html">
+        <source>Applied to</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetAssign" datatype="html">
+        <source>Apply to services</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetNoServices" datatype="html">
+        <source>There is no further service this preset can be applied to.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetHalted" datatype="html">
+        <source>The rollout stopped at a service it could not be applied to. Your services after it wait until you go on.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetResume" datatype="html">
+        <source>Go on</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetResumed" datatype="html">
+        <source>The rollout goes on.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apply" datatype="html">
+        <source>Apply</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetSwitchedCount" datatype="html">
+        <source>Switched on this server: <x id="count"/></source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetAssignedCount" datatype="html">
+        <source>The preset is being applied to the chosen services.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetSkippedCount" datatype="html">
+        <source>Services left out because they have this or another IDS / IPS preset: <x id="count"/></source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noIpsPresets" datatype="html">
+        <source>No presets yet. A preset holds IDS / IPS settings for several services.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noFirewallPresets" datatype="html">
+        <source>No presets yet. A preset holds firewall rules for several services.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-view" datatype="html">
+        <source>View</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetServicesMenu" datatype="html">
+        <source>Services</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetResumeRollout" datatype="html">
+        <source>Go on with the rollout</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-deletePreset" datatype="html">
+        <source>Delete preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-deletePresetText" datatype="html">
+        <source>The preset is deleted for good.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetDeleted" datatype="html">
+        <source>The preset was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetSaved" datatype="html">
+        <source>The preset was saved.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetProvidedBy" datatype="html">
+        <source>Available to</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetEveryone" datatype="html">
+        <source>Every customer</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetOneCustomer" datatype="html">
+        <source>One customer</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetProvided" datatype="html">
+        <source>Provided</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetOwn" datatype="html">
+        <source>Own preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetUnused" datatype="html">
+        <source>Not applied to a service</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetRolling" datatype="html">
+        <source>Being applied</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetHaltedState" datatype="html">
+        <source>Rollout stopped</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsModeDetect" datatype="html">
+        <source>Detect only</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsModeBlock" datatype="html">
+        <source>Detect and block</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsInstalling" datatype="html">
+        <source>Being set up</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsRemoving" datatype="html">
+        <source>Being removed</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsSshd" datatype="html">
+        <source>SSH logins</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsRecidive" datatype="html">
+        <source>Repeat offenders</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsMailSending" datatype="html">
+        <source>Mail sending (<x id="server"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsMailbox" datatype="html">
+        <source>Mailbox logins (<x id="server"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsWebLogins" datatype="html">
+        <source>Web logins (<x id="server"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsWebScans" datatype="html">
+        <source>Web scanners (<x id="server"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsFtp" datatype="html">
+        <source>FTP logins (<x id="server"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsManual" datatype="html">
+        <source>Blocked by hand</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsReasonLocal" datatype="html">
+        <source>The server itself</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsReasonDecabill" datatype="html">
+        <source>Management connection</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsReasonServer" datatype="html">
+        <source>Address of the server</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsReasonContainers" datatype="html">
+        <source>Containers</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsReasonPrivate" datatype="html">
+        <source>Private network of the server</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ipsUntilUnblocked" datatype="html">
+        <source>Until unblocked</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetSync" datatype="html">
+        <source>In sync</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetPending" datatype="html">
+        <source>Waiting to be applied</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetUpdateAvailable" datatype="html">
+        <source>Update available</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-issueDuplicate" datatype="html">
+        <source>The same rule exists on this server already</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-issueUnsupported" datatype="html">
+        <source>Not supported by the firewall of this server</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-issueProtectedPort" datatype="html">
+        <source>Would block SSH or the node agent</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-issueInterfaceMissing" datatype="html">
+        <source>The interface does not exist on this server</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-issueLimit" datatype="html">
+        <source>The server has the highest possible number of rules</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiIpsNotEnabled" datatype="html">
+        <source>IDS / IPS is off on this server. Turn it on first.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiIpsBusy" datatype="html">
+        <source>IDS / IPS is being set up or removed. Try again in a few minutes.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiIpsPreset" datatype="html">
+        <source>The mode and the protections come from the preset of this service.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiIpsProtected" datatype="html">
+        <source>This address cannot be blocked: it is on the allowlist or needed to reach the server.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiPresetInUse" datatype="html">
+        <source>Services use this preset. Remove it from them first.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiPresetReadOnly" datatype="html">
+        <source>Provided presets cannot be changed.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiPresetName" datatype="html">
+        <source>There is already a preset with this name.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiPresetAssigned" datatype="html">
+        <source>The service already has this preset or another IDS / IPS preset.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presets" datatype="html">
+        <source>Presets</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noServicePresets" datatype="html">
+        <source>No preset is applied to this service.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addPreset" datatype="html">
+        <source>Apply preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addPresetHint" datatype="html">
+        <source>The rules of the preset are added to the server and follow its changes. The rules you added yourself stay.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addIpsPresetHint" datatype="html">
+        <source>Mode and protections follow the preset. IDS / IPS is turned on if it is off. Your own allowed addresses stay.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetSwitchesHint" datatype="html">
+        <source>Rules switched here differ from the preset on this server only. Later changes of the preset then wait for your confirmation.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetNoRules" datatype="html">
+        <source>The preset has no rules.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetUpdate" datatype="html">
+        <source>Apply update</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetRetry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetDetach" datatype="html">
+        <source>Remove preset</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetDetachText" datatype="html">
+        <source>The rules stay on the server as your own rules and no longer follow the preset.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetDetachIpsText" datatype="html">
+        <source>The settings stay on the server and no longer follow the preset.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetApplied" datatype="html">
+        <source>The preset was applied.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetDetached" datatype="html">
+        <source>The preset was removed from the service.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetFailed" datatype="html">
+        <source>The preset could not be applied.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetSwitched" datatype="html">
+        <source>Switched here</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetNotes" datatype="html">
+        <source>Without effect</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetVersion" datatype="html">
+        <source>Version</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-presetHaltedAdmin" datatype="html">
+        <source>The rollout stopped for customers with a service it could not be applied to. Their services after it wait until the customer or you go on; other customers are not affected.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-alertResolvedMessage" datatype="html">
+        <source>The alert on <x id="service" equiv-text="service(event)"/> is over.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-alertTriggeredMessage" datatype="html">
+        <source>Alert on <x id="service" equiv-text="service(event)"/>.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-alertTriggeredValue" datatype="html">
+        <source>Alert on <x id="service" equiv-text="service(event)"/>, value <x id="value" equiv-text="value"/>.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-sourceAlerts" datatype="html">
+        <source>Alerts</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-address" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-addressConfirmed" datatype="html">
+        <source>The address is confirmed.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-aggregation" datatype="html">
+        <source>Evaluate as</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-aggregationAvg" datatype="html">
+        <source>Average</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-aggregationLast" datatype="html">
+        <source>Latest value</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-aggregationMax" datatype="html">
+        <source>Highest value</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-aggregationMin" datatype="html">
+        <source>Lowest value</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-alert" datatype="html">
+        <source>Alert</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-all" datatype="html">
+        <source>All</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiAddressRefused" datatype="html">
+        <source>This address cannot be reached from the internet.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiCodeExpired" datatype="html">
+        <source>The code is no longer valid. Request a new one.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiCodeInvalid" datatype="html">
+        <source>The code is not correct.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiCodeRecent" datatype="html">
+        <source>A code was sent just now. Try again in a moment.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiInvalidEmail" datatype="html">
+        <source>Enter a valid email address.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiInvalidUrl" datatype="html">
+        <source>Enter a valid address that starts with https://.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiLoginChannel" datatype="html">
+        <source>The login email cannot be deleted. Switch it off instead.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiRuleLocked" datatype="html">
+        <source>This alert is predefined and can only be switched on or off.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiTooManyChannels" datatype="html">
+        <source>You have reached the maximum number of channels.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiTooManyPresets" datatype="html">
+        <source>You have reached the maximum number of presets.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiTooManyRules" datatype="html">
+        <source>The maximum number of alerts on a service would be exceeded.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiUnconfirmed" datatype="html">
+        <source>Confirm the email address first.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-applyUpdate" datatype="html">
+        <source>Apply update</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-atOnce" datatype="html">
+        <source>At once</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-audience" datatype="html">
+        <source>For</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-audienceCustomer" datatype="html">
+        <source>One customer</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-audienceEveryone" datatype="html">
+        <source>All customers</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-channel" datatype="html">
+        <source>Channel</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-channelDeleted" datatype="html">
+        <source>The channel was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-channelReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-channelSaved" datatype="html">
+        <source>The channel was saved.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-channelUnconfirmed" datatype="html">
+        <source>Waiting for confirmation</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-channels" datatype="html">
+        <source>Channels</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-chooseServices" datatype="html">
+        <source>Choose services</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-code" datatype="html">
+        <source>Code</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-codeSent" datatype="html">
+        <source>A code was sent. It is valid for 15 minutes.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-comparator" datatype="html">
+        <source>Alert when</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-comparatorGt" datatype="html">
+        <source>above</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-comparatorGte" datatype="html">
+        <source>at or above</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-comparatorLt" datatype="html">
+        <source>below</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-comparatorLte" datatype="html">
+        <source>at or below</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-condition" datatype="html">
+        <source>Condition</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-confirm" datatype="html">
+        <source>Confirm</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-confirmAddress" datatype="html">
+        <source>Confirm address</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-confirmText" datatype="html">
+        <source>Enter the code that was sent to this address:</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-copied" datatype="html">
+        <source>Copied to the clipboard.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-copy" datatype="html">
+        <source>Copy</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-createChannel" datatype="html">
+        <source>Add channel</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-createPreset" datatype="html">
+        <source>Add preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-createRule" datatype="html">
+        <source>Add alert</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-currentValue" datatype="html">
+        <source>Current value</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-customer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-dataset" datatype="html">
+        <source>Value to watch</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-days" datatype="html">
+        <source><x id="count" equiv-text="days"/> days</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-default" datatype="html">
+        <source>Default</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-defaultSet" datatype="html">
+        <source>The default channel was changed.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-deleteChannel" datatype="html">
+        <source>Delete channel</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-deleteChannelText" datatype="html">
+        <source>Alerts that only use this channel are sent to the default channel from now on.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-deletePreset" datatype="html">
+        <source>Delete preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-deletePresetText" datatype="html">
+        <source>Should the services that use this preset keep its alerts as their own?</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-deletePresetUnusedText" datatype="html">
+        <source>No service uses this preset.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-deleteRule" datatype="html">
+        <source>Delete alert</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-deleteRuleText" datatype="html">
+        <source>The alert is deleted from this service. Its history is kept.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-description" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-detach" datatype="html">
+        <source>Remove from this service</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-detachText" datatype="html">
+        <source>Should the alerts of the preset stay on this service as its own alerts?</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-discardRules" datatype="html">
+        <source>Delete the alerts</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-duration" datatype="html">
+        <source>For at least</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-edit" datatype="html">
+        <source>Edit</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-editChannel" datatype="html">
+        <source>Edit channel</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-editPreset" datatype="html">
+        <source>Edit preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-editRule" datatype="html">
+        <source>Edit alert</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-emailAddress" datatype="html">
+        <source>Email address</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-emailHint" datatype="html">
+        <source>A code is sent to this address. The channel is used once the code is entered here.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-enabled" datatype="html">
+        <source>Switched on</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-endChanged" datatype="html">
+        <source>Alert changed</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-endDeleted" datatype="html">
+        <source>Alert deleted</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-endDisabled" datatype="html">
+        <source>Alert switched off</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-endReason" datatype="html">
+        <source>Reason for the end</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-endRecovered" datatype="html">
+        <source>Back to normal</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-endService" datatype="html">
+        <source>Alerts switched off on the service</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-endUnavailable" datatype="html">
+        <source>Add-on removed</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-ended" datatype="html">
+        <source>Ended at</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorDisabled" datatype="html">
+        <source>The channel is switched off</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorInternal" datatype="html">
+        <source>The message could not be sent</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorNoAddress" datatype="html">
+        <source>No address</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorRateLimited" datatype="html">
+        <source>Too many messages within an hour</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorRefused" datatype="html">
+        <source>The address is not reachable from the internet</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorRejected" datatype="html">
+        <source>The receiver rejected the message</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorTimeout" datatype="html">
+        <source>The receiver did not answer in time</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorUnconfirmed" datatype="html">
+        <source>The address is not confirmed</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorUnreachable" datatype="html">
+        <source>The receiver could not be reached</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-every" datatype="html">
+        <source>Every</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-exampleHint" datatype="html">
+        <source>Services differ in what they report. Alerts on a value that a service does not have stay quiet there.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-exampleNone" datatype="html">
+        <source>Any server (general values)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-exampleService" datatype="html">
+        <source>Offer values of</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-groupServer" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-groupUnavailable" datatype="html">
+        <source>Currently without values</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-groupUsage" datatype="html">
+        <source>Usage</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-history" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-hours" datatype="html">
+        <source><x id="count" equiv-text="hours"/> hours</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-incidentResolved" datatype="html">
+        <source>Ended</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-includedPercent" datatype="html">
+        <source><x id="meter" equiv-text="label"/> (share of the included usage)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-keepOnRemoved" datatype="html">
+        <source>Keep the alerts on services that are removed here</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-keepRules" datatype="html">
+        <source>Keep the alerts</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-kind" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-kindEmail" datatype="html">
+        <source>Email</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-kindLoginEmail" datatype="html">
+        <source>Login email</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-kindWebhook" datatype="html">
+        <source>Webhook</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-lastSent" datatype="html">
+        <source>Last message</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-lockedPredefined" datatype="html">
+        <source>This alert is predefined. You can switch it on or off for this service, but not change it.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-lockedPreset" datatype="html">
+        <source>This alert comes from a preset and is changed there. You can switch it on or off for this service.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-loginEmailText" datatype="html">
+        <source>Messages go to the login email of the account. If it changes, this channel follows.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-makeDefault" datatype="html">
+        <source>Use as default</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-messages" datatype="html">
+        <source>Messages</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-messagesNone" datatype="html">
+        <source>Not sent</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-messagesQueued" datatype="html">
+        <source>Being sent</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-messagesSent" datatype="html">
+        <source>Sent</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-minutes" datatype="html">
+        <source><x id="count" equiv-text="minutes"/> minutes</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-mute" datatype="html">
+        <source>Mute</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-muteFor" datatype="html">
+        <source>Mute for</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-muteText" datatype="html">
+        <source>The alert is still checked and listed in the history, but no messages are sent.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-mutedUntil" datatype="html">
+        <source>Muted until</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-navAdminChannelsTitle" datatype="html">
+        <source>Alert channels and history of all customers</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-navAdminPresetsTitle" datatype="html">
+        <source>Alert presets of customers, and presets for everyone</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-navChannels" datatype="html">
+        <source>Alert channels</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-navChannelsTitle" datatype="html">
+        <source>Where alerts are sent, and their history</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-navPresets" datatype="html">
+        <source>Alert presets</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-navPresetsTitle" datatype="html">
+        <source>Sets of alerts for several services</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-never" datatype="html">
+        <source>Never</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noChannels" datatype="html">
+        <source>No channels yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noData" datatype="html">
+        <source>Without values</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noDataAlert" datatype="html">
+        <source>Alert</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noDataIgnore" datatype="html">
+        <source>Keep the state</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noHistory" datatype="html">
+        <source>No alerts so far.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noHostValues" datatype="html">
+        <source>There are no server values yet. The first ones arrive a few minutes after the add-on was activated.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noPresets" datatype="html">
+        <source>No presets yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noPresetsLeft" datatype="html">
+        <source>There is no other preset. Presets are created on the page Alert presets.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noRules" datatype="html">
+        <source>No alerts yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noServicePresets" datatype="html">
+        <source>This service does not use a preset.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noServices" datatype="html">
+        <source>There is no service with the Alerts add-on.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noticeCondition" datatype="html">
+        <source>Reported by the add-on</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-noticeText" datatype="html">
+        <source>The add-on reports this condition itself. The alert starts and ends with its report.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-oneDay" datatype="html">
+        <source>1 day</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-oneHour" datatype="html">
+        <source>1 hour</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-originOwn" datatype="html">
+        <source>Own</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-originPredefined" datatype="html">
+        <source>Predefined</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-originPredefinedBy" datatype="html">
+        <source>Predefined (<x id="name" equiv-text="name"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-originPreset" datatype="html">
+        <source>Preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-originPresetOf" datatype="html">
+        <source>Preset (<x id="name" equiv-text="name"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-overrides" datatype="html">
+        <source>Own switches</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-ownPreset" datatype="html">
+        <source>Own preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-preset" datatype="html">
+        <source>Preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetAssigned" datatype="html">
+        <source>The preset is now used on this service.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetCurrent" datatype="html">
+        <source>Up to date</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetDeleted" datatype="html">
+        <source>The preset was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetDetached" datatype="html">
+        <source>The preset is no longer used on this service.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetReadOnly" datatype="html">
+        <source>This preset is provided for you. You can use it on your services, but not change it.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetRollout" datatype="html">
+        <source>Changes are applied to all services with this preset. Services on which single alerts were switched on or off wait for your confirmation.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetSaved" datatype="html">
+        <source>The preset was saved.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetServices" datatype="html">
+        <source>Services of the preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetServicesSaved" datatype="html">
+        <source>The services of the preset were saved.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presetUnused" datatype="html">
+        <source>Not in use</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-presets" datatype="html">
+        <source>Presets</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-provided" datatype="html">
+        <source>Provided for you</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-receivers" datatype="html">
+        <source>Send to</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-receiversDefault" datatype="html">
+        <source>Default channel</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-receiversNone" datatype="html">
+        <source>Nobody (only show it in the console)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-receiversNoneShort" datatype="html">
+        <source>Nobody</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-receiversSelected" datatype="html">
+        <source>Selected channels</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-recovery" datatype="html">
+        <source>Ends at</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-recoveryHint" datatype="html">
+        <source>Empty: at the threshold. A distance avoids alerts that start and end again and again.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-recoveryInvalid" datatype="html">
+        <source>This value must be on the normal side of the threshold.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-reminder" datatype="html">
+        <source>Remind while active</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-resendCode" datatype="html">
+        <source>Send a new code</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-rotateSecret" datatype="html">
+        <source>New signing secret</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-rotateSecretText" datatype="html">
+        <source>The current secret ends at once. Your receiver has to know the new one before it accepts messages again.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-ruleDeleted" datatype="html">
+        <source>The alert was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-ruleMuted" datatype="html">
+        <source>The alert is muted.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-ruleSaved" datatype="html">
+        <source>The alert was saved.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-ruleUnmuted" datatype="html">
+        <source>The alert is no longer muted.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-sendResolved" datatype="html">
+        <source>Also report when an alert is over</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-service" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-serviceSuspended" datatype="html">
+        <source>Suspended</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-services" datatype="html">
+        <source>Services</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-severity" datatype="html">
+        <source>Severity</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-severityDanger" datatype="html">
+        <source>Critical</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-severityInfo" datatype="html">
+        <source>Notice</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-severityWarning" datatype="html">
+        <source>Warning</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalCpu" datatype="html">
+        <source>CPU usage</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalDisk" datatype="html">
+        <source>Disk usage</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalLoad1" datatype="html">
+        <source>Load (1 minute)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalLoad15" datatype="html">
+        <source>Load (15 minutes)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalLoad5" datatype="html">
+        <source>Load (5 minutes)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalMemory" datatype="html">
+        <source>Memory usage</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalNetworkIn" datatype="html">
+        <source>Incoming traffic</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signalNetworkOut" datatype="html">
+        <source>Outgoing traffic</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signingSecret" datatype="html">
+        <source>Signing secret</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-signingSecretText" datatype="html">
+        <source>Your receiver checks with this secret that a message comes from us. It is shown only now.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-source" datatype="html">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-started" datatype="html">
+        <source>Started</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-stateFiring" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-stateFiringMuted" datatype="html">
+        <source>Active, muted</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-stateMuted" datatype="html">
+        <source>Muted</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-stateNoValue" datatype="html">
+        <source>No values yet</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-stateOff" datatype="html">
+        <source>Switched off</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-stateOk" datatype="html">
+        <source>Everything in order</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-statePaused" datatype="html">
+        <source>Paused</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-statePending" datatype="html">
+        <source>Threshold reached, waiting for the duration</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-status" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-suspended" datatype="html">
+        <source>The service is suspended. Alerts are paused until it is active again.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-taskFiring" datatype="html">
+        <source>Check the alert "<x id="alert" equiv-text="alert"/>" on <x id="service" equiv-text="service"/></source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-testChannel" datatype="html">
+        <source>Send test message</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-testQueued" datatype="html">
+        <source>The test message is being sent. The status of the channel shows the result.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-threshold" datatype="html">
+        <source>Threshold</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-unmute" datatype="html">
+        <source>End mute</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-updateApplied" datatype="html">
+        <source>The preset was updated on this service.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-updateAvailable" datatype="html">
+        <source>Update available</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-updateText" datatype="html">
+        <source>A preset was changed. Because alerts were switched on or off on this service, the change is only applied after your confirmation. Your switches are kept.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-updateWaiting" datatype="html">
+        <source>On these services alerts were switched on or off by hand. The changed preset is applied after your confirmation, the switches are kept.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-updatedAt" datatype="html">
+        <source>Changed</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-url" datatype="html">
+        <source>Address (https)</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-urlHintChat" datatype="html">
+        <source>The address of an incoming webhook of the chat.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-urlHintWebhook" datatype="html">
+        <source>Every alert is sent as a signed JSON request.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-urlStored" datatype="html">
+        <source>Stored, leave empty to keep it</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-usePreset" datatype="html">
+        <source>Use a preset</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-value" datatype="html">
+        <source>Value</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-view" datatype="html">
+        <source>Show</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-viewRule" datatype="html">
+        <source>Alert</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-window" datatype="html">
+        <source>Within the last</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_CONCURRENCY" datatype="html">
+        <source>Applies to checking alerts and to collecting server metrics.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_HISTORY_DAYS" datatype="html">
+        <source>Resolved alerts and sent messages older than this are deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_MAX_CHANNELS" datatype="html">
+        <source>How many notification channels a customer can add besides the login email.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_MAX_PRESETS" datatype="html">
+        <source>How many alert presets a customer can create.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_MAX_RULES" datatype="html">
+        <source>How many own alerts and alerts of presets a service can have.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_MESSAGES_PER_HOUR" datatype="html">
+        <source>More messages to the same channel are left out and listed as not sent.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_PROVIDER_CALLS" datatype="html">
+        <source>Requests to providers for metrics in one minute; every period that is read counts. Services over the limit wait for the next one.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_CONCURRENCY" datatype="html">
+        <source>Services checked in parallel</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_HISTORY_DAYS" datatype="html">
+        <source>History: retention (days)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_MAX_CHANNELS" datatype="html">
+        <source>Channels per customer</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_MAX_PRESETS" datatype="html">
+        <source>Presets per customer</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_MAX_RULES" datatype="html">
+        <source>Alerts per service</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_MESSAGES_PER_HOUR" datatype="html">
+        <source>Messages per channel and hour</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_PROVIDER_CALLS" datatype="html">
+        <source>Provider requests per minute</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-alerts-label" datatype="html">
+        <source>Alerts</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-alerts-description" datatype="html">
+        <source>Alerts, channels, presets and history of services (Alerts add-on)</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-triggered-label" datatype="html">
+        <source>Alert started</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-triggered-description" datatype="html">
+        <source>Sent when an alert of a service starts.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-resolved-label" datatype="html">
+        <source>Alert ended</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-resolved-description" datatype="html">
+        <source>Sent when an alert of a service ends.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAlertsActiveTitle" datatype="html">
+        <source>Services with critical alerts</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAlertsActiveDescription" datatype="html">
+        <source>Critical alerts of these services are active. Check the Alerts tab of the service.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-limitsTitle" datatype="html">
+        <source>Resource limits</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-limitsCard" datatype="html">
+        <source>Limits</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-limitsRedeployHint" datatype="html">
+        <source>The limits are written to the compose file. Changed services are recreated and briefly unavailable.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-limitsEmpty" datatype="html">
+        <source>The compose file has no services.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-limitsDynamic" datatype="html">
+        <source>Set by a variable: change it in the compose file</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-limitsSaved" datatype="html">
+        <source>The limits were saved.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-overcommit" datatype="html">
+        <source>The memory limits of the running containers add up to more than the server has. If they are used up, the server ends processes.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-noLimit" datatype="html">
+        <source>no limit</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-groupSwarm" datatype="html">
+        <source>Swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-foreignRow" datatype="html">
+        <source>Set up outside of the console</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noneRow" datatype="html">
+        <source>Not in a swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-hostLimits" datatype="html">
+        <source>Memory limits: <x id="limited"/> of <x id="total"/></source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-hostUnlimited" datatype="html">
+        <source>without a limit: <x id="count"/></source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorTask" datatype="html">
+        <source>This container belongs to a swarm. Change its service there.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-limitValue" datatype="html">
+        <source>limit <x id="value"/></source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-factService" datatype="html">
+        <source>Service of the swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-factAttachable" datatype="html">
+        <source>Single containers can join</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colStack" datatype="html">
+        <source>Stack</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-pageTitle" datatype="html">
+        <source>Swarms</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-navTitle" datatype="html">
+        <source>Docker swarms across your servers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-navAdminTitle" datatype="html">
+        <source>Docker swarms of all customers (Containers)</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmStartedTitle" datatype="html">
+        <source>Swarm started</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmStartedMessage" datatype="html">
+        <source>The swarm <x id="swarm"/> is running. Prepared stacks are being deployed.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmNodeTitle" datatype="html">
+        <source>Problem with a server of a swarm</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmNodeMessage" datatype="html">
+        <source><x id="server"/> in the swarm <x id="swarm"/> needs attention. Its page shows the reason.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmStackTitle" datatype="html">
+        <source>Problem with a stack</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmStackMessage" datatype="html">
+        <source>The stack <x id="stack"/> could not be deployed to the swarm <x id="swarm"/>.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmUnreachableTitle" datatype="html">
+        <source>Swarm unreachable</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmUnreachableMessage" datatype="html">
+        <source>No manager of the swarm <x id="swarm"/> answers.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmMajorityTitle" datatype="html">
+        <source>Swarm close to losing its majority</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmMajorityMessage" datatype="html">
+        <source>If one more manager of the swarm <x id="swarm"/> fails, it cannot be managed any more.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmNodeResolvedTitle" datatype="html">
+        <source>Server is back in its swarm</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmNodeResolvedMessage" datatype="html">
+        <source>The problem with a server of a swarm is over.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmStackResolvedTitle" datatype="html">
+        <source>Problem with a stack is over</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmStackResolvedMessage" datatype="html">
+        <source>The stack is deployed, or its old containers have stopped.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmUnreachableResolvedTitle" datatype="html">
+        <source>Swarm reachable again</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmUnreachableResolvedMessage" datatype="html">
+        <source>A manager of the swarm answers again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmMajorityResolvedTitle" datatype="html">
+        <source>Swarm has enough managers again</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmMajorityResolvedMessage" datatype="html">
+        <source>The swarm tolerates the failure of a manager again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-serverNone" datatype="html">
+        <source>This server is not in a swarm. A swarm spreads the containers of its stacks over several servers.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonForeign" datatype="html">
+        <source>The server is in a swarm that was set up outside of the console</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noneJoinable" datatype="html">
+        <source>There is no swarm this server could join</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-create" datatype="html">
+        <source>Create swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-join" datatype="html">
+        <source>Join swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colRole" datatype="html">
+        <source>Role</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-details" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-addHint" datatype="html">
+        <source>Servers join on their own as soon as they are ready.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-actions" datatype="html">
+        <source>Swarm actions</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-availabilityActive" datatype="html">
+        <source>Takes containers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-availabilityDrain" datatype="html">
+        <source>Drained</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-swarmState" datatype="html">
+        <source>State of the swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-serverState" datatype="html">
+        <source>State of this server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colAvailability" datatype="html">
+        <source>Availability</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-tasksHere" datatype="html">
+        <source>Containers here</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-network" datatype="html">
+        <source>Network</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colAddress" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-statePlanned" datatype="html">
+        <source>Planned</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stateStarting" datatype="html">
+        <source>Starting</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stateActive" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stateDegraded" datatype="html">
+        <source>A server is missing</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stateUnreachable" datatype="html">
+        <source>Unreachable</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stateFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stateDissolving" datatype="html">
+        <source>Being dissolved</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-nodeWaiting" datatype="html">
+        <source>Waiting</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-nodeJoining" datatype="html">
+        <source>Joining</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-nodeReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-nodeLeaving" datatype="html">
+        <source>Leaving</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackPending" datatype="html">
+        <source>Waiting</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackDeploying" datatype="html">
+        <source>Being deployed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackDeployed" datatype="html">
+        <source>Deployed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackRemoving" datatype="html">
+        <source>Being removed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-serviceJob" datatype="html">
+        <source>One-time job</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-serviceStopped" datatype="html">
+        <source>Scaled to 0</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-serviceRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-servicePartly" datatype="html">
+        <source>Partly running</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-serviceDown" datatype="html">
+        <source>Not running</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-roleManager" datatype="html">
+        <source>Manager</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-roleWorker" datatype="html">
+        <source>Worker</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonProvisioning" datatype="html">
+        <source>The server is still being set up</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonSuspended" datatype="html">
+        <source>The service is suspended</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonContainers" datatype="html">
+        <source>The Containers add-on is missing</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonInterconnect" datatype="html">
+        <source>The Interconnect add-on is missing</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonNodes" datatype="html">
+        <source>Two servers must be ready, one of them a manager</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonNotMember" datatype="html">
+        <source>The server is not in the network of the swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonMemberPending" datatype="html">
+        <source>The server is still joining the network</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonServerUnreachable" datatype="html">
+        <source>The server does not answer</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonDocker" datatype="html">
+        <source>Docker does not run on the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonNftables" datatype="html">
+        <source>Docker uses its nftables backend, which does not support swarms</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonLiveRestore" datatype="html">
+        <source>Docker's live restore is on, which does not work with swarms</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonPorts" datatype="html">
+        <source>Ports 2377, 7946 or 4789 are used by another program</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonAddress" datatype="html">
+        <source>The addresses of the swarm are already used on the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonJoinFailed" datatype="html">
+        <source>Joining failed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonLeaveFailed" datatype="html">
+        <source>Leaving failed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonChangeFailed" datatype="html">
+        <source>The change could not be applied</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonNodeDown" datatype="html">
+        <source>The other servers do not reach this one</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-warnSingleManager" datatype="html">
+        <source>The swarm has only one manager: without it nothing can be changed. <x id="count"/> managers are recommended.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-warnEvenManagers" datatype="html">
+        <source>An even number of managers tolerates no more failures than one less. <x id="count"/> managers are recommended.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-warnMajorityAtRisk" datatype="html">
+        <source>If one more manager fails, the swarm cannot be managed any more.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-warnMajorityLost" datatype="html">
+        <source>The managers have lost their majority. Containers keep running, but nothing can be changed, and containers that fail are not started on another server.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-warnLastManagerEnding" datatype="html">
+        <source>The service of the last manager was cancelled. Make another server a manager.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-hintIgnored" datatype="html">
+        <source><x id="service"/>: swarms ignore <x id="option"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-hintBuild" datatype="html">
+        <source><x id="service"/>: images are not built, use one from a registry.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindSwarmCreate" datatype="html">
+        <source>Swarm defined</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindSwarmUpdate" datatype="html">
+        <source>Swarm edited</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindSwarmDissolve" datatype="html">
+        <source>Dissolving requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindSwarmStart" datatype="html">
+        <source>Swarm started</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindSwarmUnreachable" datatype="html">
+        <source>Swarm unreachable</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeJoin" datatype="html">
+        <source>Server added</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeJoined" datatype="html">
+        <source>Server joined</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeUpdate" datatype="html">
+        <source>Server change requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeChanged" datatype="html">
+        <source>Server changed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeLeave" datatype="html">
+        <source>Leaving requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeLeft" datatype="html">
+        <source>Server left</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeFailed" datatype="html">
+        <source>Server has a problem</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeReady" datatype="html">
+        <source>Server is back</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeUnreachable" datatype="html">
+        <source>Server unreachable</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackCreate" datatype="html">
+        <source>Stack added</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackUpdate" datatype="html">
+        <source>Stack edited</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackLimits" datatype="html">
+        <source>Limits of a stack changed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackRedeploy" datatype="html">
+        <source>Redeployment requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackRemove" datatype="html">
+        <source>Removal of a stack requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackDeployed" datatype="html">
+        <source>Stack deployed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackRemoved" datatype="html">
+        <source>Stack removed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindServiceScale" datatype="html">
+        <source>Service scaled</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindServiceRestart" datatype="html">
+        <source>Service restarted</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorInUse" datatype="html">
+        <source>This is the only server of the swarm. Dissolve the swarm instead.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorNotRunning" datatype="html">
+        <source>No manager of the swarm answers.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorLastManager" datatype="html">
+        <source>This is the last manager. Make another server a manager first.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorServiceTaken" datatype="html">
+        <source>A server is already in a swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorLimitReached" datatype="html">
+        <source>The limit for this has been reached.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorComposeContainer" datatype="html">
+        <source>This container belongs to a compose project. Change its limits there.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorUnexpected" datatype="html">
+        <source>The request failed. Try again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-back" datatype="html">
+        <source>Back to swarms</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-edit" datatype="html">
+        <source>Edit swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-retry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-retried" datatype="html">
+        <source>The swarm is being checked.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-dissolve" datatype="html">
+        <source>Dissolve swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-dissolveStarted" datatype="html">
+        <source>The swarm is being dissolved.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-dissolveText" datatype="html">
+        <source>All stacks and their containers are removed and every server leaves the swarm. Volumes stay on the servers.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-dissolvePlanned" datatype="html">
+        <source>The swarm has not started: only its definition is deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-dissolveForce" datatype="html">
+        <source>Also when servers do not answer (they keep their part of the swarm)</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-plannedInfo" datatype="html">
+        <source>Nothing has changed on the servers yet. The swarm starts once two servers are ready, one of them a manager.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-routingInfo" datatype="html">
+        <source>Published ports are reachable on every server of the swarm, and Docker opens them past the server's firewall.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-servers" datatype="html">
+        <source>Servers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-tabStacks" datatype="html">
+        <source>Stacks</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-tabServices" datatype="html">
+        <source>Services</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-tabHistory" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noHistory" datatype="html">
+        <source>No changes yet.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-bySystem" datatype="html">
+        <source>System</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-byAdmin" datatype="html">
+        <source>Administrator</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-customer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colState" datatype="html">
+        <source>State</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-changeDone" datatype="html">
+        <source>Done</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colChange" datatype="html">
+        <source>Change</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colSubject" datatype="html">
+        <source>Affected</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colBy" datatype="html">
+        <source>By</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colError" datatype="html">
+        <source>Error</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-addServers" datatype="html">
+        <source>Add servers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noNodes" datatype="html">
+        <source>No servers yet.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-openServer" datatype="html">
+        <source>Open server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-leader" datatype="html">
+        <source>leader</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colServer" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colTasks" datatype="html">
+        <source>Containers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noServices" datatype="html">
+        <source>No services run in this swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-showTasks" datatype="html">
+        <source>Show containers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noTasks" datatype="html">
+        <source>No containers.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-scale" datatype="html">
+        <source>Scale service</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-replicas" datatype="html">
+        <source>Number of containers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-scaleHint" datatype="html">
+        <source>Deploying the stack again sets the number from its compose file.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-restart" datatype="html">
+        <source>Restart service</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-restarted" datatype="html">
+        <source>The service is being restarted.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-logs" datatype="html">
+        <source>Show logs</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-logsTitle" datatype="html">
+        <source>Logs</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-restartText" datatype="html">
+        <source>The containers of <x id="service"/> are recreated one after another.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-addStack" datatype="html">
+        <source>Add stack</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-editStack" datatype="html">
+        <source>Edit stack</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-redeployStack" datatype="html">
+        <source>Redeploy</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackRedeployed" datatype="html">
+        <source>The stack is being deployed again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-removeStack" datatype="html">
+        <source>Remove stack</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noStacks" datatype="html">
+        <source>No stacks yet.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackName" datatype="html">
+        <source>Stack name</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackNameHint" datatype="html">
+        <source>Lower-case letters, digits, - and _.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackSaved" datatype="html">
+        <source>The stack was saved and is being deployed.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackPrepared" datatype="html">
+        <source>The stack was saved. It is deployed once the swarm runs.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumesInfo" datatype="html">
+        <source>A service with local data stays on one server and waits while that server is down.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-sharedNetwork" datatype="html">
+        <source>Stacks reach each other over the network <x id="network"/>; add it to the compose file as an external network.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-removeStackText" datatype="html">
+        <source>The services and networks of <x id="stack"/> are removed from all servers. Volumes stay on the servers.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colDeployed" datatype="html">
+        <source>Last deployed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-invalidName" datatype="html">
+        <source>Letters, digits, spaces and . , : ( ) / + - _ only.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-description" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-networkHint" datatype="html">
+        <source>The servers talk to each other over this Interconnect network. It cannot be changed later.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noNetworks" datatype="html">
+        <source>A swarm needs an Interconnect network. Create one under Networks first.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-plannedHint" datatype="html">
+        <source>The swarm starts on its own once two servers are ready, one of them a manager. You can add servers and stacks now or later.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-promote" datatype="html">
+        <source>Make manager</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-demote" datatype="html">
+        <source>Make worker</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-drain" datatype="html">
+        <source>Drain server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-activate" datatype="html">
+        <source>Let server take containers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-leave" datatype="html">
+        <source>Leave swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-forceRemove" datatype="html">
+        <source>Remove without the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-oneManagerLeft" datatype="html">
+        <source>Only one manager is left then: if it fails, nothing can be changed.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-drainText" datatype="html">
+        <source>The containers of <x id="server"/> move to other servers and it takes no new ones. Services with local data stop until it takes containers again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-leaveText" datatype="html">
+        <source>The containers of <x id="server"/> move to other servers, then it leaves the swarm. Services with local data stop, and their data stays on it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-forceRemoveText" datatype="html">
+        <source><x id="server"/> does not answer. It is removed from the swarm without cleaning it up and keeps its part of the swarm. Only do this when it does not come back.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-add" datatype="html">
+        <source>Add</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-managers" datatype="html">
+        <source>Managers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-searchServers" datatype="html">
+        <source>Search servers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noServers" datatype="html">
+        <source>No server is left that could join.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-managersHint" datatype="html">
+        <source>Managers control the swarm; one, three or five are recommended.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-managerMissing" datatype="html">
+        <source>The swarm starts once it has a manager.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noSwarms" datatype="html">
+        <source>No swarms yet.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-open" datatype="html">
+        <source>Open</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colNodesReady" datatype="html">
+        <source>Servers ready</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-pids" datatype="html">
+        <source>Processes</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-sectionResources" datatype="html">
+        <source>Resource limits</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-resourcesHint" datatype="html">
+        <source>Suggested by the template. An application that needs more memory than its limit is restarted.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-resourcesNone" datatype="html">
+        <source>This application was installed without limits. It keeps running without until you set some.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyUses" datatype="html">
+        <source>Opened by add-ons</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyUsesHint" datatype="html">
+        <source>Applied between these members before the rules; cannot be changed here.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorInUse" datatype="html">
+        <source>A swarm runs on this network. Let the server leave the swarm first, or dissolve the swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureResourceLimits-cpus" datatype="html">
+        <source>CPU cores</source>
+      </trans-unit>
+      <trans-unit id="featureResourceLimits-memory" datatype="html">
+        <source>Memory (MB)</source>
+      </trans-unit>
+      <trans-unit id="featureResourceLimits-pids" datatype="html">
+        <source>Processes</source>
+      </trans-unit>
+      <trans-unit id="featureResourceLimits-unlimited" datatype="html">
+        <source>No limit</source>
+      </trans-unit>
+      <trans-unit id="featureResourceLimits-overcommit" datatype="html">
+        <source>The memory limits on this server add up to <x id="limits"/>, it has <x id="total"/>. It can run out of memory although every container stays within its limit.</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-tabHome" datatype="html">
+        <source>Overview</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-statusPage" datatype="html">
+        <source>Service status</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-tasks" datatype="html">
+        <source>Today's tasks</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-posture" datatype="html">
+        <source>Your account</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-refreshTasks" datatype="html">
+        <source>Refresh tasks</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskCheckFailed" datatype="html">
+        <source>The task could not be changed.</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-noTasks" datatype="html">
+        <source>Nothing to do right now</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-tasksFailed" datatype="html">
+        <source>Tasks could not be loaded</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-postureTwoFactor" datatype="html">
+        <source>Two-factor authentication</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-postureOff" datatype="html">
+        <source>Off</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-postureTwoFactorEmail" datatype="html">
+        <source>Email codes only</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-postureNoBackupCodes" datatype="html">
+        <source>On, no backup codes left</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskUrgent" datatype="html">
+        <source>Urgent</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskImportant" datatype="html">
+        <source>Important</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskNormal" datatype="html">
+        <source>Normal</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskExpires" datatype="html">
+        <source>Expires <x id="date" equiv-text="expiresAt"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskInvoiceOverdue" datatype="html">
+        <source>Pay overdue invoice <x id="number" equiv-text="text(task, &#x27;number&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskInvoiceDue" datatype="html">
+        <source>Pay invoice <x id="number" equiv-text="text(task, &#x27;number&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskOffer" datatype="html">
+        <source>Decide on offer <x id="number" equiv-text="text(task, &#x27;number&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskDocument" datatype="html">
+        <source>Sign <x id="title" equiv-text="text(task, &#x27;title&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskDomainOwner" datatype="html">
+        <source>Confirm the owner of <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskDomainNameservers" datatype="html">
+        <source>Set nameservers for <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskCloudAccount" datatype="html">
+        <source>Update the credentials of cloud account <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskDnsAccount" datatype="html">
+        <source>Update the credentials of DNS account <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskThreats" datatype="html">
+        <source>Review malware findings on <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskScannerDown" datatype="html">
+        <source>Check the stopped antivirus scanner on <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskSignatures" datatype="html">
+        <source>Update antivirus signatures on <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskReboot" datatype="html">
+        <source>Restart <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/> to finish its updates</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskSecurityUpdates" datatype="html">
+        <source>Install security updates on <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskLinkDown" datatype="html">
+        <source>Check the interrupted Interconnect links of <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskApps" datatype="html">
+        <source>Check applications that are not running on <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskBackupsFailed" datatype="html">
+        <source>Check failed backups of <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskBackupsOverdue" datatype="html">
+        <source>Check overdue backups of <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskBackupsNoTarget" datatype="html">
+        <source>Choose where backups of <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/> are stored</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-taskOther" datatype="html">
+        <source>Check <x id="name" equiv-text="text(task, &#x27;name&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-supplierInvoices" datatype="html">
+        <source>Supplier invoices</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-tickets" datatype="html">
+        <source>Tickets</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-placeholder" datatype="html">
+        <source>Search pages and records</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-triggerTitle" datatype="html">
+        <source>Search pages and records (Ctrl / ⌘ + K)</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-title" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-pages" datatype="html">
+        <source>Pages</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-areaCustomer" datatype="html">
+        <source>Customer area</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-areaAdministration" datatype="html">
+        <source>Administration</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-typeToSearch" datatype="html">
+        <source>Type to find pages, services, invoices and more.</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-searching" datatype="html">
+        <source>Searching…</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-noResults" datatype="html">
+        <source>Nothing found.</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-limited" datatype="html">
+        <source>Too many searches in a short time. Try again in a minute.</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-failed" datatype="html">
+        <source>Records could not be searched. Try again.</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-found" datatype="html">
+        <source>Results: <x id="count" equiv-text="count"/></source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwDashboard" datatype="html">
+        <source>home, start, overview, services, status, tasks</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwOrders" datatype="html">
+        <source>order, buy, book, new service, plan, contract</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwShipments" datatype="html">
+        <source>parcel, tracking, delivery, shipping</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwCheckout" datatype="html">
+        <source>cart, basket, place order</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwPromotions" datatype="html">
+        <source>voucher, coupon, discount, code</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwOffers" datatype="html">
+        <source>quote, proposal, estimate</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwInvoices" datatype="html">
+        <source>invoice, bill, pay, payment, credit note, direct debit</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwDocuments" datatype="html">
+        <source>sign, signature, contract, PDF</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwProjects" datatype="html">
+        <source>ticket, board, milestone, time</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwSecurity" datatype="html">
+        <source>password, two-factor, 2FA, passkey, security key, sessions, email</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwTokens" datatype="html">
+        <source>API key, personal access token, PAT</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwAuthorizedApps" datatype="html">
+        <source>connected apps, OAuth, access</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwCloudAccounts" datatype="html">
+        <source>own provider, credentials, API token, bring your own cloud</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwAdminOverview" datatype="html">
+        <source>home, start, overview, revenue, key figures</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwCustomers" datatype="html">
+        <source>client, account, billing profile, address</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwSubscriptions" datatype="html">
+        <source>service, server, contract, cancel</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwGoods" datatype="html">
+        <source>order, article, shop</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwAdminBilling" datatype="html">
+        <source>invoice, credit note, supplier invoice, payment, revenue</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwDunning" datatype="html">
+        <source>reminder, overdue, debt collection, late payment</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-dunningCases" datatype="html">
+        <source>Dunning cases</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-dunningLevels" datatype="html">
+        <source>Dunning levels</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwAccounting" datatype="html">
+        <source>bookkeeping, ledger, balance sheet, profit and loss</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwBanking" datatype="html">
+        <source>bank account, transactions, statement import, reconciliation</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwCostCenters" datatype="html">
+        <source>controlling, budget, allocation</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwExchangeRates" datatype="html">
+        <source>currency, ECB, FX</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwDatev" datatype="html">
+        <source>tax advisor, bookkeeping export</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwSuppliers" datatype="html">
+        <source>vendor, creditor, purchase</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwInventory" datatype="html">
+        <source>warehouse, stock, article, compartment</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwVehicles" datatype="html">
+        <source>car, fleet, logbook, trip, fuel</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwFiles" datatype="html">
+        <source>storage, PDF, archive</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwSpooler" datatype="html">
+        <source>print, printer, letter, queue</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwPlans" datatype="html">
+        <source>product, price, tariff, package</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwProviders" datatype="html">
+        <source>cloud, Hetzner, credentials, server type, registrar</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwScripts" datatype="html">
+        <source>cloud-init, setup, automation</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwAddons" datatype="html">
+        <source>module, extension, option</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwMeters" datatype="html">
+        <source>usage, traffic, consumption</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwEmployees" datatype="html">
+        <source>staff, team, HR, hourly rate</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwUsers" datatype="html">
+        <source>account, login, role, lock, manager, admin</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwApps" datatype="html">
+        <source>OAuth, OpenID Connect, client, single sign-on</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwMcp" datatype="html">
+        <source>AI, Claude, assistant, tools</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwWebhooks" datatype="html">
+        <source>events, notification, integration, API</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwUpdates" datatype="html">
+        <source>version, release, upgrade</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwSettings" datatype="html">
+        <source>configuration, issuer, tax, email, numbering, branding, terms</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-search-label" datatype="html">
+        <source>Quick search</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-search-description" datatype="html">
+        <source>Search across all kinds of records; finds only what the other scopes of the token cover</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiPresetCooldown" datatype="html">
+        <source>The rollout of this preset failed a short time ago. You can go on in <x id="minutes"/> min.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-errorPaused" datatype="html">
+        <source>The channel is paused because several messages in a row failed</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-channelPaused" datatype="html">
+        <source>Paused until <x id="time" equiv-text="time"/> because several messages in a row failed</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiCodeLimit" datatype="html">
+        <source>Too many codes were requested. Try again later.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiInvalidName" datatype="html">
+        <source>Enter a name without line breaks and control characters.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ALERTS_CUSTOMER_MESSAGES_PER_HOUR" datatype="html">
+        <source>Messages per customer and hour</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ALERTS_CUSTOMER_MESSAGES_PER_HOUR" datatype="html">
+        <source>Applies to all channels of a customer together. Further messages are listed as not sent.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorTooManyPorts" datatype="html">
+        <source>The stacks of a swarm can publish 500 ports together at most.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonPolicyPending" datatype="html">
+        <source>The servers are taking over the traffic rules of the network</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errSwarmTaskRunning" datatype="html">
+        <source>Running swarm tasks use this data. Scale their services to 0 and restore again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errSwarmMember" datatype="html">
+        <source>The destination is a member of a Docker swarm. Remove it from the swarm and restore again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmNotStopped" datatype="html">
+        <source>Swarm service <x id="name" equiv-text="detail"/>: its tasks were not stopped and were copied while running.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmRunning" datatype="html">
+        <source>Swarm service that uses this data: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmNoTask" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because none of its tasks runs on this server. It is in /var/lib/decabill/backup-manager/exports.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmImport" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported. The database holds its earlier data. The export and, if the import had begun, a copy of the earlier data are in /var/lib/decabill/backup-manager/exports.</source>
+      </trans-unit>
+      <trans-unit id="featureAlerts-apiAddressCheckBusy" datatype="html">
+        <source>Other addresses are being checked. Try again in a moment.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-apiChangeRunning" datatype="html">
+        <source>Another change is still running on this server. Try again in a few minutes.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-errorComposeTooLarge" datatype="html">
+        <source>The compose file or the .env file is too large.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-errorComposeTooComplex" datatype="html">
+        <source>The compose file is too complex. Use fewer YAML references, services or list entries.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-errorComposeBusy" datatype="html">
+        <source>Too many compose files are being read at the moment. Try again shortly.</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actions" datatype="html">
+        <source>Actions of the node agent</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-actions" datatype="html">
+        <source>Actions of the domain</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-areaAuthentication" datatype="html">
+        <source>Authentication</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingActionNeeded" datatype="html">
+        <source>Action needed</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingNeedsAttention" datatype="html">
+        <source>Needs attention</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingGood" datatype="html">
+        <source>Good</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingVeryGood" datatype="html">
+        <source>Very good</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingOk" datatype="html">
+        <source>In order</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingRecommended" datatype="html">
+        <source>Recommended</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingEmail" datatype="html">
+        <source>Email address</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingVatId" datatype="html">
+        <source>VAT ID</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingInvoices" datatype="html">
+        <source>Invoices</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingIncomplete" datatype="html">
+        <source>Not complete yet</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingMissing" datatype="html">
+        <source>Not added yet</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingUnconfirmed" datatype="html">
+        <source>Not confirmed yet</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingInvalid" datatype="html">
+        <source>Could not be confirmed</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingPending" datatype="html">
+        <source>Being checked</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingOverdue" datatype="html">
+        <source><x id="count" equiv-text="count"/> overdue</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingReminded" datatype="html">
+        <source><x id="count" equiv-text="count"/> with a payment reminder</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingInCollection" datatype="html">
+        <source><x id="count" equiv-text="count"/> with a collection agency</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingNoPaymentMethod" datatype="html">
+        <source>No payment method</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingNotCollected" datatype="html">
+        <source><x id="count" equiv-text="count"/> not collected</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingActionOne" datatype="html">
+        <source>1 item needs your action</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingActionMany" datatype="html">
+        <source><x id="count" equiv-text="action"/> items need your action</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingAttentionOne" datatype="html">
+        <source>1 item to check</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingAttentionMany" datatype="html">
+        <source><x id="count" equiv-text="attention"/> items to check</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingRecommendedOne" datatype="html">
+        <source>1 recommendation</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingRecommendedMany" datatype="html">
+        <source><x id="count" equiv-text="recommended"/> recommendations</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingAllOk" datatype="html">
+        <source>Nothing to do</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-standingFailed" datatype="html">
+        <source>Your account could not be checked</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-containers" datatype="html">
+        <source>Containers during the copy</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-containersRun" datatype="html">
+        <source>Keep running</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-containersPause" datatype="html">
+        <source>Pause containers for a consistent copy</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-containersStop" datatype="html">
+        <source>Stop until everything is uploaded</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-maxPause" datatype="html">
+        <source>Longest pause (seconds)</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-containersRunHint" datatype="html">
+        <source>Databases are exported while they run. Other files that change during the copy may not match each other.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-containersPauseHint" datatype="html">
+        <source>Containers stand still for a moment, usually seconds. The copy is like the state after a power cut; the database exports remain the main backup of databases. Needs free disk space for a second copy of the data.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-containersStopHint" datatype="html">
+        <source>Containers are not available until the backup is uploaded. Services of a Docker swarm keep running.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-paused" datatype="html">
+        <source>Containers paused</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-seconds" datatype="html">
+        <source><x id="count" equiv-text="${seconds}"/> s</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errVolumeConflict" datatype="html">
+        <source>The destination has another volume with the name of a locked swarm volume. Remove it and restore again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnVolumeEmpty" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> was used, but its folder is empty now. It is not part of this backup; restore it from an earlier one.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnVolumeBlocked" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> is blocked on this server, for example because its data is outdated. It was copied as it is.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnVolumeNotMounted" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> is on a disk that is only attached while a container uses it. It is not part of this backup.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnVolumeNotRestored" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> could not be restored and stays blocked. Restore it on its own.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPauseTimeout" datatype="html">
+        <source>The copy is not consistent: it was not complete after <x id="seconds" equiv-text="${detail}"/> s, and the containers had to go on. Allow a longer pause.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPauseInterrupted" datatype="html">
+        <source>The copy is not consistent: <x id="name" equiv-text="${detail}"/> did not stay paused, for example because it was updated or replaced.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPauseNoSpace" datatype="html">
+        <source>The copy is not consistent: the containers were not paused, because <x id="size" equiv-text="${detail}"/> MiB of free disk space are missing for a second copy of the data.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPauseNotCovered" datatype="html">
+        <source>The copy is not consistent for this folder; it was read while containers could write to it: <x id="name" equiv-text="${detail}"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPauseFailed" datatype="html">
+        <source>The copy is not consistent: pausing the containers or copying their data did not work. The log shows the details.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeWaitingTitle" datatype="html">
+        <source>Service waits for its server</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeWaitingMessage" datatype="html">
+        <source><x id="services"/> waits for the server <x id="server"/>: its data is there.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeMissingTitle" datatype="html">
+        <source>Data of a service is missing</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeMissingMessage" datatype="html">
+        <source><x id="services"/> stays stopped: its data on the server <x id="server"/> is missing. The swarm shows what can be done.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeOutdatedTitle" datatype="html">
+        <source>Data of a service is outdated</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeOutdatedMessage" datatype="html">
+        <source><x id="services"/> stays stopped: its data on the server <x id="server"/> is older than before.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeWaitingResolvedTitle" datatype="html">
+        <source>Server with the data is back</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeWaitingResolvedMessage" datatype="html">
+        <source>The services that waited for it can start again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeMissingResolvedTitle" datatype="html">
+        <source>Missing data is no longer reported</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeMissingResolvedMessage" datatype="html">
+        <source>The data is there again, or an empty start was confirmed.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeOutdatedResolvedTitle" datatype="html">
+        <source>Outdated data is no longer reported</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmVolumeOutdatedResolvedMessage" datatype="html">
+        <source>Newer data is there again, or the older data was confirmed.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumePlanned" datatype="html">
+        <source>No data yet</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeQuestion" datatype="html">
+        <source>Needs a decision</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeCopying" datatype="html">
+        <source>Data is being taken over</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoving" datatype="html">
+        <source>Being moved</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeWaiting" datatype="html">
+        <source>Waits for its server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMissing" datatype="html">
+        <source>Data is missing</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeOutdated" datatype="html">
+        <source>Data is outdated</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonFound" datatype="html">
+        <source>Earlier data was found: choose what the volume starts with</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonUnchecked" datatype="html">
+        <source>A server could not be searched for earlier data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonImage" datatype="html">
+        <source>The image keeps data in a folder that is new to Decabill</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonPerServer" datatype="html">
+        <source>The service runs on every server and keeps separate data on each</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonDown" datatype="html">
+        <source>The server with the data does not answer</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonDrained" datatype="html">
+        <source>The server with the data is drained</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonLeft" datatype="html">
+        <source>The server with the data is not in the swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonGone" datatype="html">
+        <source>The folder with the data is gone</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonEmpty" datatype="html">
+        <source>The folder with the data was emptied</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonOlder" datatype="html">
+        <source>The data is older than what was there before, for example after a restored snapshot</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonName" datatype="html">
+        <source>Docker has another volume with this name on the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonPath" datatype="html">
+        <source>The path does not exist on the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonGuard" datatype="html">
+        <source>The protection could not be set up on the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonCopy" datatype="html">
+        <source>Taking over the data failed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonCopyInUse" datatype="html">
+        <source>The earlier data is still in use. Stop the old service first (scale it to 0), then take the data over again</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonSpace" datatype="html">
+        <source>The server has too little free space for a copy</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonInUse" datatype="html">
+        <source>A container still uses the data on the old server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonRestoring" datatype="html">
+        <source>A backup is being restored</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeKindVolume" datatype="html">
+        <source>Volume</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeKindBind" datatype="html">
+        <source>Folder on the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeKindDevice" datatype="html">
+        <source>Volume on a folder of the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeKindPlugin" datatype="html">
+        <source>Volume of another driver</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-copyCreating" datatype="html">
+        <source>being created</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-copyReady" datatype="html">
+        <source>in use</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-copyMissing" datatype="html">
+        <source>missing</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-copyOutdated" datatype="html">
+        <source>outdated, does not start</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-copyRetired" datatype="html">
+        <source>outdated after a move, never starts</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-pinPerServer" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> keeps separate data on every server.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-pinOpen" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> gets a server once the swarm has one that fits.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-pinData" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> only runs on <x id="server"/>, its data is there.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-pinPlanned" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> only runs on <x id="server"/>, its data will be there.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeUnused" datatype="html">
+        <source>not used</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeFromImage" datatype="html">
+        <source><x id="path"/> (from the image)</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorLocalData" datatype="html">
+        <source>Services with local data are affected. Confirm the change to go on.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeQuestion" datatype="html">
+        <source>A volume needs a decision first. Save again to choose.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeReplicas" datatype="html">
+        <source>A service with local data can only run once: two containers on the same data would damage it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeNotReady" datatype="html">
+        <source>The data of the service is not ready. The Volumes tab shows the reason.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeInUse" datatype="html">
+        <source>The data is still in use. Scale its services to 0 first.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeServerOff" datatype="html">
+        <source>The old server does not answer and could still write to its data. Switch it off, then confirm it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeNotRestored" datatype="html">
+        <source>The data is not on this server. Restore it there from a backup first.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeOlder" datatype="html">
+        <source>The restored data is older than the last known state. Confirm that it should be used.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackBlocked" datatype="html">
+        <source>Waits for its data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-hintStopFirst" datatype="html">
+        <source><x id="service"/>: the old container stops before the new one starts, so that both never use the same data.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-hintShortGrace" datatype="html">
+        <source><x id="service"/>: a stop grace period of <x id="duration"/> may be too short to write all data. Two minutes are recommended.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-hintUnlockedVolume" datatype="html">
+        <source><x id="service"/>: the driver of <x id="volume"/> is unknown. The service stays on one server, but Decabill cannot check the data.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackBlocked" datatype="html">
+        <source>Stack waits for its data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeTakeOver" datatype="html">
+        <source>Taking over earlier data requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeStartEmpty" datatype="html">
+        <source>Empty start confirmed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeAccept" datatype="html">
+        <source>Outdated data confirmed</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeMove" datatype="html">
+        <source>Move of a volume requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeCreated" datatype="html">
+        <source>Volume created</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeAccepted" datatype="html">
+        <source>Outdated data is used</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeStartedEmpty" datatype="html">
+        <source>Volume started empty</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeTakenOver" datatype="html">
+        <source>Earlier data taken over</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeMoved" datatype="html">
+        <source>Volume moved</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeWaiting" datatype="html">
+        <source>Volume waits for its server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeMissing" datatype="html">
+        <source>Data of a volume is missing</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeOutdated" datatype="html">
+        <source>Data of a volume is outdated</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeFailed" datatype="html">
+        <source>Volume has a problem</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeQuestion" datatype="html">
+        <source>Volume needs a decision</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeReady" datatype="html">
+        <source>Volume is ready again</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-localDataTitle" datatype="html">
+        <source>Services with local data stop</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-localDataText" datatype="html">
+        <source>The data of these services is on one server and does not move. They do not start on another server, and stay stopped until this server is back and takes containers.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-localDataConfirm" datatype="html">
+        <source>Continue anyway</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackVolumesTitle" datatype="html">
+        <source>Local data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackVolumesText" datatype="html">
+        <source>These services keep data on one server and only run there. While this server is down they wait for it, instead of starting empty on another one.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackVolumeServerHint" datatype="html">
+        <source>Volumes of the same service must be on the same server.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeData" datatype="html">
+        <source>Data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeChoose" datatype="html">
+        <source>Please choose</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeStartEmpty" datatype="html">
+        <source>Start empty</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumePerServerConfirm" datatype="html">
+        <source>Keep separate data on every server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumePerServerHint" datatype="html">
+        <source>The service runs on every server. The servers do not share or copy the data.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeRenamedHint" datatype="html">
+        <source>The volume is new to this stack, but data of an earlier one was kept.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeContinue" datatype="html">
+        <source>Continue with <x id="volume"/> (<x id="server"/>)</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-tabVolumes" datatype="html">
+        <source>Volumes</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-noVolumes" datatype="html">
+        <source>No service keeps local data.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDecide" datatype="html">
+        <source>Choose data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeAccept" datatype="html">
+        <source>Use outdated data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeAcceptText" datatype="html">
+        <source>The services start with the older data. Everything that was written after it is lost, unless a backup has it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMove" datatype="html">
+        <source>Move to another server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDecisionSaved" datatype="html">
+        <source>The volume is being prepared.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeEveryServer" datatype="html">
+        <source>every server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeFolder" datatype="html">
+        <source>Folder on the server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeSeen" datatype="html">
+        <source>last seen</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-colKind" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeCopyHint" datatype="html">
+        <source>Earlier data is copied and checked. The original stays where it is.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeEmptyWarning" datatype="html">
+        <source>The service starts without its data. If a backup exists, restore it instead: the service then starts on its own.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDecisionSave" datatype="html">
+        <source>Use this data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveText" datatype="html">
+        <source>Data is not transferred. Scale the services to 0, create a backup, restore it as a volume on the new server and then move the volume here. The old data stays on the old server and never starts again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveServer" datatype="html">
+        <source>New server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveNoServer" datatype="html">
+        <source>No other server of the swarm is ready.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveRestored" datatype="html">
+        <source>Restored there from a backup</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveOff" datatype="html">
+        <source>The old server is switched off</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveOffHint" datatype="html">
+        <source>It does not answer and could still write to its data. Switching it off stops everything else on it as well.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveEmptyWarning" datatype="html">
+        <source>The service starts without its data. The old data stays on the old server and never starts again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveOlder" datatype="html">
+        <source>Use the restored data although it is older than the last known state</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveSave" datatype="html">
+        <source>Move volume</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveSaved" datatype="html">
+        <source>The volume is being moved.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-unprotected" datatype="html">
+        <source>Not protected: <x id="services"/> keeps local data, but was not deployed as a stack here. It can start without its data on another server.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errVolumeIncomplete" datatype="html">
+        <source>The files belong to a swarm volume that is missing or blocked on the destination. Restore the entire volume.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-errDatabaseClosed" datatype="html">
+        <source>A database could not be imported, and its earlier data could not be put back. It stays closed. Scale the service to 0 and restore its volume again.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmHostNetwork" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because the service uses the network of the server and other connections cannot be kept out. The export is in /var/lib/decabill/backup-manager/exports.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmDatabaseClosed" datatype="html">
+        <source>The database of the swarm service <x id="name" equiv-text="detail"/> stays closed: neither the export nor its earlier data could be imported. Scale the service to 0 and restore its volume again. Both exports are in /var/lib/decabill/backup-manager/exports.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonKept" datatype="html">
+        <source>Data of an earlier volume was kept: choose what the volume starts with</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeChanged" datatype="html">
+        <source>The volume has changed in the meantime. Check it and decide again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorVolumeRestored" datatype="html">
+        <source>Check what was restored, then confirm the move.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stackStopped" datatype="html">
+        <source><x id="services"/> failed as often as max_attempts allows and stays stopped. Redeploy the stack to start it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindStackRemoving" datatype="html">
+        <source>Removal waits for containers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-localDataChanged" datatype="html">
+        <source>The affected services have changed in the meantime. Check the list again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeRestored" datatype="html">
+        <source>restored</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeBackup" datatype="html">
+        <source>backup of</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveCheck" datatype="html">
+        <source>The services go on with this data. Anything written after the backup is not in it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeBackupUnknown" datatype="html">
+        <source>date of the backup is not known</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveConfirm" datatype="html">
+        <source>Move with this data</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmStackWaitingMessage" datatype="html">
+        <source>The stack <x id="stack"/> in the swarm <x id="swarm"/> waits for containers that do not stop. Its page shows more about it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptInUse" datatype="html">
+        <source>It is still used</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptRestoring" datatype="html">
+        <source>A backup is being restored into it</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptChanging" datatype="html">
+        <source>It is being changed, try again shortly</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptUnreachable" datatype="html">
+        <source>The server or its Docker does not answer</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptOutside" datatype="html">
+        <source>A link or a mount in its folder leads outside of it</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptFailed" datatype="html">
+        <source>The server could not delete all of it</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-notDeleted" datatype="html">
+        <source>Nothing was reported as deleted. <x id="reason"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeDelete" datatype="html">
+        <source>Data of a volume deleted</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDelete" datatype="html">
+        <source>Delete data</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleted" datatype="html">
+        <source>The data was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleteCopies" datatype="html">
+        <source>Only the old data on these servers is deleted, the data in use stays.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleteBackup" datatype="html">
+        <source>This cannot be undone. Only a backup brings the data back.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeletePlugin" datatype="html">
+        <source>Only the entry in Decabill goes. The volume stays with its driver.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleteChanged" datatype="html">
+        <source>Something has changed in the meantime. Check it again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeLastUsed" datatype="html">
+        <source>last used</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeNeverUsed" datatype="html">
+        <source>never used</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleteNoServer" datatype="html">
+        <source>Decabill keeps no data for this volume. Only the entry goes.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeletePath" datatype="html">
+        <source>Only the entry in Decabill goes. Your folder <x id="path"/> and everything in it stays.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleteText" datatype="html">
+        <source>The data of <x id="volume"/> is deleted for good.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonDeleting" datatype="html">
+        <source>The data is being deleted</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-copyDeleting" datatype="html">
+        <source>being deleted</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeUnusable" datatype="html">
+        <source>This data was kept, but the volume cannot continue with it as it is: <x id="data"/>. If you start empty, it stays where it is.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptBackup" datatype="html">
+        <source>A backup or restore is running on the server, try again when it is done</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeMoveCancel" datatype="html">
+        <source>Move of a volume cancelled</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindVolumeDeleted" datatype="html">
+        <source>Large data of a volume deleted completely</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveCancel" datatype="html">
+        <source>Cancel move</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeMoveCancelled" datatype="html">
+        <source>The move was cancelled. The data stays on its server.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleting" datatype="html">
+        <source>The data is large and is being deleted in the background.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeServerGone" datatype="html">
+        <source>The server was deleted, and the data with it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeOnlyEntry" datatype="html">
+        <source>Only the entry in Decabill goes.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmHealthCheck" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because its health check logs in to the database, which is closed meanwhile: the swarm would replace the container. The database holds its earlier data. To use the backup, scale the service to 0 and restore its volume. The export is in /var/lib/decabill/backup-manager/exports.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmPassword" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was imported. The passwords in the database are now those of the backup, and the one in the settings of the service no longer works. Change one of them so that they match.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnLoginLeft" datatype="html">
+        <source>The temporary database login of a restore could not be removed: <x id="name" equiv-text="detail"/>. Remove the user decabill_restore from the database.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeReasonSearching" datatype="html">
+        <source>Earlier data is still being looked for</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeUncheckedServers" datatype="html">
+        <source>These servers do not answer and may have data of this volume, also newer data: <x id="servers"/>. If one is back before the first start, Decabill looks there and asks again. After that it does not.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptDeleting" datatype="html">
+        <source>It is being deleted already. If its server does not answer, this goes on when it is back</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptUnconfirmed" datatype="html">
+        <source>The connection ended while the server was deleting. The data may be gone, the state of the volume shows it</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptSuspended" datatype="html">
+        <source>The service of the server is suspended</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptLastCopy" datatype="html">
+        <source>The data in use is missing, empty or cannot be checked now, so this may be the only copy left</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptUnclear" datatype="html">
+        <source>Docker could not say what uses it, so nothing was deleted. Try again</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-keptSetAside" datatype="html">
+        <source>Its folder was made again in the meantime. The data was not deleted and is in another folder now</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleteParent" datatype="html">
+        <source>A container that mounts a folder above it does not prevent this and loses these files.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPathThroughLink" datatype="html">
+        <source>Not part of this backup, because a link in a folder that containers can write to leads there. Choose the folder it leads to if you need it: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnSwarmNoSpace" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because the server has too little disk space for a copy of the earlier data. The database holds its earlier data. Free up space and restore again. The export is in /var/lib/decabill/backup-manager/exports.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-volumeDeleteSkipped" datatype="html">
+        <source>These servers do not answer or are suspended, and an unfinished copy may stay there in the folder <x id="directory"/>: <x id="servers"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnPathNoAnswer" datatype="html">
+        <source>Left out, because the network drive does not answer: <x id="name" equiv-text="detail"/></source>
+      </trans-unit>
+      <trans-unit id="featureBackups-warnProjectStopped" datatype="html">
+        <source>The project <x id="name" equiv-text="detail"/> is stopped, because its files were restored only partly. Restore it again, or start it in Containers as it is.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-viewStack" datatype="html">
+        <source>Show files</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-backToStacks" datatype="html">
+        <source>Back</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appUninstalledSwarmMessage" datatype="html">
+        <source>An application was removed from the swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-statusWaiting" datatype="html">
+        <source>Waiting</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-targetServer" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-targetSwarm" datatype="html">
+        <source>Swarm</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-openVolume" datatype="html">
+        <source>Decide about a volume</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-openVolumes" datatype="html">
+        <source>Decide about <x id="count" equiv-text="count"/> volumes</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-blockerStoreMissing" datatype="html">
+        <source>No server of the swarm has the Application Store. Add it to one of them to install or change applications.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-blockerSuspended" datatype="html">
+        <source>The services with the Application Store are suspended. Applications keep running, but cannot be installed or changed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-blockerDissolving" datatype="html">
+        <source>The swarm is being dissolved.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-hintStoreMissing" datatype="html">
+        <source>no server with the Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-hintSuspended" datatype="html">
+        <source>suspended</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-hintDissolving" datatype="html">
+        <source>being dissolved</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryLeftSwarm" datatype="html">
+        <source>not in the swarm any more</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryServerGone" datatype="html">
+        <source>the server no longer exists</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryStoreMissing" datatype="html">
+        <source>without the Application Store</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryDrained" datatype="html">
+        <source>takes no containers</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNoAddress" datatype="html">
+        <source>without a public IPv4 address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryFailed" datatype="html">
+        <source>could not be set up</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryChangeService" datatype="html">
+        <source>Changes to the hostname of the new server.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryChangeCustom" datatype="html">
+        <source>Not reachable until you point its DNS record to the new server.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryChangeDns" datatype="html">
+        <source>Stays the same. Its DNS record is changed automatically.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portSwarmPrivate" datatype="html">
+        <source>Private (not published)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-portSwarmPublic" datatype="html">
+        <source>Public (every server of the swarm)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-errorTarget" datatype="html">
+        <source>This version of the application cannot run there.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-errorEntryMissing" datatype="html">
+        <source>The swarm has no entry server for web addresses yet. Choose one first.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-errorEntryInvalid" datatype="html">
+        <source>This server cannot be the entry server.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-errorEntryNames" datatype="html">
+        <source>These web addresses cannot move to the new server:</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-runsOn" datatype="html">
+        <source>Runs on</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-allTargets" datatype="html">
+        <source>Servers and swarms</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-bothTargets" datatype="html">
+        <source>Server and swarm</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-openSwarm" datatype="html">
+        <source>Open swarm</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryServer" datatype="html">
+        <source>Entry server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-stack" datatype="html">
+        <source>Stack</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-managedHintSwarm" datatype="html">
+        <source>The store manages this stack: it is read-only on the page of the swarm, and its DNS records are read-only in the DNS add-on.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryModalText" datatype="html">
+        <source>Web addresses of this swarm lead to one server, which passes the requests on to the applications. While it is down, they are not reachable.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryAddresses" datatype="html">
+        <source>Web addresses</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNoAddresses" datatype="html">
+        <source>No web address leads to it yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entrySave" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entrySaved" datatype="html">
+        <source>The entry server was changed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installOn" datatype="html">
+        <source>Install on</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-chooseTarget" datatype="html">
+        <source>Choose a server or a swarm</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-targetServers" datatype="html">
+        <source>Servers</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-targetSwarms" datatype="html">
+        <source>Swarms</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-targetPlanned" datatype="html">
+        <source>not started yet</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installWaits" datatype="html">
+        <source>The swarm has not started yet. The installation is saved now and starts together with the swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installWaiting" datatype="html">
+        <source>The installation is saved. It starts as soon as the swarm runs.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-nameHintSwarm" datatype="html">
+        <source>Lower-case letters, digits and -. Unique in the swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-deleteDataWarningSwarm" datatype="html">
+        <source>The data cannot be restored afterwards. If a server does not answer, the removal fails and can be repeated later.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-removeTextSwarm" datatype="html">
+        <source><x id="name" equiv-text="name"/> is stopped and removed from the swarm, with its DNS records and web addresses. Its data stays on the servers unless you delete it. An application installed later under the same name continues with it; for that, note down its passwords first.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryServerHint" datatype="html">
+        <source>Needs the Application Store and a public IPv4 address.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryChoose" datatype="html">
+        <source>Choose a server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNone" datatype="html">
+        <source>No entry server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryText" datatype="html">
+        <source>Web addresses of this swarm lead to one server, which passes the requests on to the applications. Choose it once; you can change it later on the page of the swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryUse" datatype="html">
+        <source>Use this server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNoServers" datatype="html">
+        <source>None of the servers can be the entry server. It needs the Application Store and a public IPv4 address.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryCurrent" datatype="html">
+        <source>Web addresses of this swarm lead to <x id="server" equiv-text="server"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-hostPortSwarm" datatype="html">
+        <source>Port on the servers</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-kindServiceSwarm" datatype="html">
+        <source>The hostname of the entry server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-customHostnameHintEntry" datatype="html">
+        <source>Point its A record to <x id="address" equiv-text="address"/> (entry server).</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-customHostnameHintSwarm" datatype="html">
+        <source>Point its A record to the entry server.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-serviceHostnameTakenSwarm" datatype="html">
+        <source>The hostname of the entry server is used by another application.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-depInstalledSwarm" datatype="html">
+        <source>An installed application of this swarm</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-depNoneInstalledSwarm" datatype="html">
+        <source>No matching application is installed in this swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-networkMissingSwarm" datatype="html">
+        <source>Not found in the swarm</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-limitReachedSwarm" datatype="html">
+        <source>This swarm has reached the maximum number of applications.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-swarmWaits" datatype="html">
+        <source>The swarm has not started yet. Applications you install now start together with it.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryPending" datatype="html">
+        <source>The entry server is being set up.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryProblem" datatype="html">
+        <source>Web addresses may not be reachable. Entry server <x id="server" equiv-text="server"/>: <x id="reason" equiv-text="reason"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonWaitingSwarm" datatype="html">
+        <source>Waits until the swarm runs.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonWaitingStore" datatype="html">
+        <source>Waits for a server with the Application Store.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonWaitingSuspended" datatype="html">
+        <source>Waits because the servers with the Application Store are suspended.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonWaitingVolumes" datatype="html">
+        <source>Waits for your decision about a volume.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonWaitingServer" datatype="html">
+        <source>Waits for the server that has its data.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonWaitingDeploy" datatype="html">
+        <source>Is about to be deployed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonServicesMissing" datatype="html">
+        <source>Only <x id="running" equiv-text="running"/> of <x id="wanted" equiv-text="wanted"/> containers run.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonServicesDown" datatype="html">
+        <source>No container runs.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonEntryMissing" datatype="html">
+        <source>Runs, but its web address is not reachable: the swarm has no entry server.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonEntryProblem" datatype="html">
+        <source>Runs, but its web address may not be reachable: the entry server has a problem.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonDeployFailed" datatype="html">
+        <source>Could not be deployed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonStepFailed" datatype="html">
+        <source>A step of the change failed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonRolledBack" datatype="html">
+        <source>The update failed. The previous version runs again.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonRollbackFailed" datatype="html">
+        <source>The update failed, and the previous version could not be restored.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonDataNotDeleted" datatype="html">
+        <source>Was removed, but its data could not be deleted. Remove it again.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonFailed" datatype="html">
+        <source>The change failed.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonReplaced" datatype="html">
+        <source>Was replaced by a newer change before it was finished.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNameInUse" datatype="html">
+        <source>already used by an application of the new server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryDomainMissing" datatype="html">
+        <source>the domain is not available on the new server (DNS add-on)</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNoHostname" datatype="html">
+        <source>the new server has no hostname</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNameNoAddress" datatype="html">
+        <source>the new server has no public IPv4 address</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryNeeded" datatype="html">
+        <source>needs an entry server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-errorBusy" datatype="html">
+        <source>An application is being changed right now. Try again once that is finished.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-missingModuleSwarm" datatype="html">
+        <source>This application needs add-ons the swarm does not have: DNS on the entry server, others on every server.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-keptDataTitle" datatype="html">
+        <source>The application continues with its earlier data</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-keptDataText" datatype="html">
+        <source>The swarm still has the data of an earlier installation with this name. You left these fields empty:</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-keptDataHint" datatype="html">
+        <source>Empty fields get new random values. The earlier data may still expect the previous ones, and the application may then fail to start. Enter the previous values if you have them.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-enterPasswords" datatype="html">
+        <source>Enter passwords</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-installAnyway" datatype="html">
+        <source>Install anyway</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryUnreachable" datatype="html">
+        <source>switched off or not connected</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entrySettingUp" datatype="html">
+        <source>Being set up</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryStateUnreachable" datatype="html">
+        <source>Unreachable</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryUnreachableText" datatype="html">
+        <source>The web addresses of this swarm are not reachable: the entry server <x id="server" equiv-text="server"/> is switched off or not connected. Start it again, or choose another entry server.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-entryChooseOther" datatype="html">
+        <source>Choose an entry server</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-settlingRemove" datatype="html">
+        <source>The application is still starting. Removing it ends the running attempt.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-settlingUpdate" datatype="html">
+        <source>The update is still running and waits for its containers. Saving ends this attempt and starts the update again with the new settings.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-settlingChange" datatype="html">
+        <source>The application is still starting. This change ends the running attempt and starts a new one.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-settlingEntry" datatype="html">
+        <source>Still starting: <x id="names" equiv-text="names"/>. Changing the entry server ends the running attempt and starts a new one.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-appFailedSwarmMessage" datatype="html">
+        <source>A change of an application in the swarm failed, or it no longer runs as it should. The Applications tab of the swarm shows why.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-stateRecovering" datatype="html">
+        <source>Being recovered</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonNoMajority" datatype="html">
+        <source>The server answers, but the managers have no majority</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonRecovering" datatype="html">
+        <source>The swarm is being started again with this server</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonRejoin" datatype="html">
+        <source>The swarm was recovered without this server: it joins again as soon as it answers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-warnNoManager" datatype="html">
+        <source>No manager answers, so nothing can be changed. Containers on servers that are on keep running. Check the managers and start those that are off.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindSwarmRecover" datatype="html">
+        <source>Recovery requested</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindSwarmRecovered" datatype="html">
+        <source>Swarm recovered</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-kindNodeRejoins" datatype="html">
+        <source>Former manager joins again</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryWorking" datatype="html">
+        <source>The managers reach each other again. The swarm goes on by itself shortly.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryEnough" datatype="html">
+        <source>Enough managers answer to go on together, but they do not reach each other. Check their network connection.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryNoManager" datatype="html">
+        <source>No manager answers that could start the swarm again. Start at least one of them.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryRunning" datatype="html">
+        <source>The swarm is being recovered.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorMajority" datatype="html">
+        <source>Without this manager, the others would have no majority. Wait until all managers answer and role changes are done.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorManagerDown" datatype="html">
+        <source>This manager does not answer. Wait until it is back, and remove it without the server only if it never comes back.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorRecovering" datatype="html">
+        <source>The swarm is being recovered. Try again when that is done.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorRecoveryRefused" datatype="html">
+        <source>The swarm cannot be recovered with this server now.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorRecoveryConfirm" datatype="html">
+        <source>The state of the managers has changed. Check it and confirm again.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-demoting" datatype="html">
+        <source>still a manager</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recover" datatype="html">
+        <source>Recover swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveringInfo" datatype="html">
+        <source>The swarm is being started again with one manager. Nothing can be changed until that is done.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryAsking" datatype="html">
+        <source>The servers are being asked.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryManagers" datatype="html">
+        <source>Managers</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryNode" datatype="html">
+        <source>Start again with</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoverySilent" datatype="html">
+        <source>These managers do not answer and are given up:</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryLost" datatype="html">
+        <source>This manager becomes the only one. Changes it did not get before the others were lost may be missing. All stacks are deployed again as they are saved here.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryRestart" datatype="html">
+        <source>Docker on this server restarts, and with it all its containers, also those outside the swarm. They are off for up to about a minute. Volumes stay, and services with local data wait for the server that has it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryRejoin" datatype="html">
+        <source>The other managers join again as soon as they answer.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryLast" datatype="html">
+        <source>If you can start the missing managers, do that instead: the swarm then goes on without losing anything.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryConfirmed" datatype="html">
+        <source>The managers that do not answer are off or lost, not only cut off from the network</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-recoveryStarted" datatype="html">
+        <source>The swarm is being recovered.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmMajorityLostMessage" datatype="html">
+        <source>The managers of the swarm <x id="swarm"/> have lost their majority. Containers keep running, but nothing can be changed.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmRecoveredTitle" datatype="html">
+        <source>Swarm recovered</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-swarmRecoveredMessage" datatype="html">
+        <source>The swarm <x id="swarm"/> runs again with the manager <x id="node"/>. The other managers join again as soon as they answer.</source>
+      </trans-unit>
+      <trans-unit id="featureAppStore-reasonWaitingVolumesServers" datatype="html">
+        <source>Waits for your decision about a volume, because <x id="servers"/> could not be searched for earlier data. Start the server, or decide without it.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-reasonRecoveryUnfinished" datatype="html">
+        <source>A recovery did not finish: the server joins again once it reaches the swarm</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-errorFormerManager" datatype="html">
+        <source>This manager is from before a recovery of the swarm. Removed now, it could go on as a second swarm.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-formerManagerHint" datatype="html">
+        <source>This manager is from before the recovery. It joins again on its own once it answers.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-removeFormer" datatype="html">
+        <source>Remove former manager</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-removeFormerText" datatype="html">
+        <source><x id="server"/> is a manager from before the recovery and joins again on its own once it answers. If you remove it now and it comes back, it can go on as a second swarm together with other former managers: the same services then run twice, and Decabill cannot stop them. Only do this when the server was deleted or installed anew.</source>
+      </trans-unit>
+      <trans-unit id="featureContainerSwarm-warnManagersRejoining" datatype="html">
+        <source>The swarm was recovered and works. Managers from before are still missing. They join again as soon as they answer.</source>
       </trans-unit>
     </body>
   </file>

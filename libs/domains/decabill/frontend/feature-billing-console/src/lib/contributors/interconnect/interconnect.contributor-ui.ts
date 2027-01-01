@@ -17,6 +17,7 @@ import {
   interconnectNotificationPresenters,
   interconnectNotificationSources,
 } from './interconnect.notifications';
+import { interconnectQuickSearchKinds } from './interconnect.quick-search';
 import {
   loadInterconnectNetwork$,
   loadInterconnectNetworkOnOpen$,
@@ -44,6 +45,7 @@ const adminTitle = $localize`:@@featureInterconnect-navAdminNetworksTitle:Privat
  * about Interconnect.
  */
 export const interconnectContributorUi: ContributorUiModule = {
+  quickSearchKinds: interconnectQuickSearchKinds,
   tabComponents: {
     [INTERCONNECT_TAB_ID]: InterconnectTabComponent,
   },

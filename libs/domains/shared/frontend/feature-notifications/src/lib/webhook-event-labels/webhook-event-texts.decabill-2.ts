@@ -159,6 +159,14 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-backup_target-missing-label:Backup target missing`,
       description: $localize`:@@webhookEvent-backup_target-missing-description:Sent when a service has backups enabled but its customer has no backup target.`,
     },
+    'alert.triggered': {
+      label: $localize`:@@webhookEvent-alert-triggered-label:Alert started`,
+      description: $localize`:@@webhookEvent-alert-triggered-description:Sent when an alert of a service starts.`,
+    },
+    'alert.resolved': {
+      label: $localize`:@@webhookEvent-alert-resolved-label:Alert ended`,
+      description: $localize`:@@webhookEvent-alert-resolved-description:Sent when an alert of a service ends.`,
+    },
     'oss.threshold_exceeded': {
       label: $localize`:@@webhookEvent-oss-threshold_exceeded-label:OSS threshold exceeded`,
       description: $localize`:@@webhookEvent-oss-threshold_exceeded-description:Sent when cross-border B2C sales in the EU exceed the OSS delivery threshold for the calendar year.`,

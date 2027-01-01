@@ -13,17 +13,21 @@ Customer and admin views for a provisioned subscription item (cloud service inst
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `domain`, `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` or `backups`). Unknown tabs fall back to `details`.
+Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `domain`, `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store`, `backups` or `alert-manager`). Unknown tabs fall back to `details`.
 
 Customer deep links also come from the dashboard cloud-instances lane. Admin entry is from the Subscriptions list (`/administration/subscriptions`) nested services subsection; the admin dashboard does not link to individual services. Live provisioned items remain open while removal is only planned (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, and other non-terminal live statuses). Items on **canceled** subscriptions, failed items, and active items without a live provider show as **Removed** (or **Removing** while teardown is queued but the provider reference still exists) and **cannot** open this page once the instance is gone (UI hides the action; API returns 404). The customer dashboard keeps listing the same live instances until deprovisioned.
 
 ## Display name
 
-Each subscription item may store an optional `displayName` override (`billing_subscription_items.display_name`).
+Every service can carry an alias (`displayName`, stored in `billing_subscription_items.display_name`).
 
-- Default label: catalog `serviceTypeName` (or integrated service kind).
-- Override is shown anywhere that label appears (dashboard, subscriptions / contracts subsections, detail header, websocket status payloads).
-- Does **not** change the subscription reference (`SUB-*`).
+- Without an alias a service is shown with its plan name; domain services with their domain (`defaultName`).
+- With an alias, the alias comes first and the plan name (or domain) follows below it in smaller type: in the sidebar, on the dashboard, in the subscription lists and on the service page. The subscription search finds aliases too.
+- Up to 255 characters. Line breaks and control characters are refused.
+- Services can be named as soon as they exist, also while they are set up or after a failed setup. Ended services keep their last name.
+- Customers name their own services (`subscriptions:write`), but not while a service is suspended. Admins and managers can name every service of the tenant.
+- The alias never appears on invoices, offers or contracts and does **not** change the subscription reference (`SUB-*`).
+- Each change publishes the webhook `subscription.service.renamed` and an audit log entry.
 
 ### API
 
@@ -39,7 +43,15 @@ Send `null` or an empty/whitespace string to clear the override.
 
 ### UI
 
-Inline rename follows the project-ticket pattern: click the title → input → blur commits. A trashcan clears the draft; blur with an empty draft resets to the default name.
+On the service page, the pencil next to the title (or a click on the title) turns it into an input; leaving the input saves. The trashcan removes the name right away, and leaving the input empty does the same: the default name is shown again. In the lists, **Rename** in the row menu of a service opens a dialog (customers and admins).
+
+## Services in the sidebar
+
+Below the fixed pages, the customer sidebar lists the customer's **Services** and, below them, all **Modules** (the add-on areas that also appear in the dashboard's Modules tab). Empty sections are hidden, and administration mode does not show them.
+
+- Up to five services are visible at a time, sorted by name. With more than five, previous and next buttons with the position (`2 / 4`) appear below them. The list opens on the page of the open service, otherwise on the page shown last.
+- Each entry shows the name, below an alias the plan or domain, and an icon for the state: running, stopped, being set up, failed or suspended.
+- The sidebar uses one small request, `GET /subscriptions/services` (`subscriptions:read`), with the last known states from the database. States older than five minutes are refreshed in the background, only for the services shown.
 
 ## Detail API
 
@@ -77,8 +89,8 @@ The provider's optional `suspendServer` / `unsuspendServer` hooks do the work at
 ### What a suspension blocks
 
 - Customers see the service as suspended with its cause: `suspensionCause` is `payment` (dunning) or `administrative` (admin); the admin's reason text is never shown to them.
-- Every customer service action is rejected with 403 ("This service is suspended. Please contact support."): power actions (start, stop, restart), rename, revealing the SSH key, Containers, DNS, Antivirus, Updates, Network, Interconnect, Application Store, Backups, and on the whole subscription resuming a scheduled cancellation and configuration changes. Cancelling and withdrawing stay possible: they are contract rights (cancellation button, statutory withdrawal), not service actions.
-- Admins keep full access through the admin routes (power, rename, Containers, DNS, Antivirus, Updates, Network, Interconnect, Application Store, Backups, cancel).
+- Every customer service action is rejected with 403 ("This service is suspended. Please contact support."): power actions (start, stop, restart), rename, revealing the SSH key, Containers, DNS, Antivirus, Updates, Network, Interconnect, Application Store, Backups, Alerts, and on the whole subscription resuming a scheduled cancellation and configuration changes. Cancelling and withdrawing stay possible: they are contract rights (cancellation button, statutory withdrawal), not service actions.
+- Admins keep full access through the admin routes (power, rename, Containers, DNS, Antivirus, Updates, Network, Interconnect, Application Store, Backups, Alerts, cancel).
 - Background jobs that reach the server over SSH (integrated stack updates, Containers, Antivirus, Updates and Network collection) skip suspended services. Interconnect keeps the mesh links of a suspended service up and marks its members `unreachable` until the suspension is lifted.
 
 ### Sources and lifting

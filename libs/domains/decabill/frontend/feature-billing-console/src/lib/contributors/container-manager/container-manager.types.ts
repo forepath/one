@@ -1,5 +1,7 @@
 /** Container Manager API types (owned by the Container Manager console module). */
 
+import type { ContainerLimits } from './swarms/container-swarms.types';
+
 export interface ContainerManagerResourceStats {
   cpuPercent: number | null;
   memoryUsageBytes: number | null;
@@ -9,6 +11,15 @@ export interface ContainerManagerResourceStats {
   blockWriteBytes: number | null;
   networkRxBytes: number | null;
   networkTxBytes: number | null;
+  /** Processes and threads. */
+  pids?: number | null;
+}
+
+/** Service of a swarm a container belongs to: changed there, not on this server. */
+export interface ContainerManagerSwarmTask {
+  stack: string | null;
+  service: string;
+  task: string;
 }
 
 export interface ContainerManagerPort {
@@ -43,6 +54,8 @@ export interface ContainerManagerContainer {
   networks?: string[];
   ports?: ContainerManagerPort[];
   mounts?: ContainerManagerMount[];
+  limits?: ContainerLimits;
+  swarm?: ContainerManagerSwarmTask | null;
   owner?: ContainerManagerOwner | null;
 }
 
@@ -101,6 +114,10 @@ export interface ContainerManagerNetwork {
   scope: string;
   internal: boolean;
   builtin: boolean;
+  /** Single containers can join. */
+  attachable?: boolean;
+  /** Stack of a swarm the network belongs to. */
+  stack?: string | null;
   subnets: string[];
   gateways: string[];
   composeProject: string | null;
@@ -112,6 +129,8 @@ export interface ContainerManagerNetwork {
 export interface ContainerManagerOwner {
   module: string;
   label: string;
+  /** Compose projects only: the add-on does not know the project here any more. It can only be removed. */
+  leftOver?: true;
 }
 
 export interface ContainerManagerComposeProject {
@@ -126,12 +145,25 @@ export interface ContainerManagerComposeProject {
   owner?: ContainerManagerOwner | null;
 }
 
+/** What the server has and what the limits of its running containers add up to. */
+export interface ContainerManagerHost {
+  cpus: number;
+  memoryBytes: number;
+  limitedCpus: number;
+  limitedMemoryBytes: number;
+  unlimitedCount: number;
+  memoryOvercommitted: boolean;
+}
+
 export interface ContainerManagerResourcesResponse {
   composeProjects: ContainerManagerComposeProject[];
   containers: ContainerManagerContainer[];
   images: ContainerManagerImage[];
   volumes: ContainerManagerVolume[];
   networks: ContainerManagerNetwork[];
+  host?: ContainerManagerHost | null;
+  /** `foreign`: set up on the server outside of the console. */
+  swarm?: 'none' | 'decabill' | 'foreign';
   collectedAt: string;
 }
 
@@ -146,7 +178,7 @@ export interface ContainerManagerResourceRef {
 }
 
 export interface ContainerManagerActionResponse {
-  action: ContainerManagerContainerAction | 'remove' | 'create' | 'update' | 'redeploy';
+  action: ContainerManagerContainerAction | 'remove' | 'create' | 'update' | 'redeploy' | 'limits';
   resourceType: 'container' | 'compose' | ContainerManagerRemovableType;
   resourceId: string;
   performedAt: string;

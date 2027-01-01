@@ -39,7 +39,10 @@ export const SPIRDE_CELLS: Record<CompareDimension, CompareCell> = {
     rating: 'good',
     text: $localize`:@@featureSpirde-compare-spirde-updates:Automatic updates, scans and firewall, in your plan or as add-ons`,
   },
-  monitoring: { rating: 'good', text: $localize`:@@featureSpirde-compare-spirde-monitoring:Built in for every server` },
+  monitoring: {
+    rating: 'good',
+    text: $localize`:@@featureSpirde-compare-spirde-monitoring:Built in for every server, alerts as an add-on`,
+  },
   place: {
     rating: 'good',
     text: $localize`:@@featureSpirde-compare-spirde-place:Our cloud or your own account, several providers`,

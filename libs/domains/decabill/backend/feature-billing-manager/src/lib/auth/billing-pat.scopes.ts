@@ -72,6 +72,11 @@ export const BILLING_PAT_SCOPES = [
   'backups:read',
   'backups:write',
   'backups:admin',
+  // Alerts: read = alerts, channels (addresses shortened, never their secrets), presets and history, write = change
+  // them and send test messages, admin = alerts of every customer and presets for everyone
+  'alerts:read',
+  'alerts:write',
+  'alerts:admin',
   // Domains: read = own domains, availability and endings, write = change settings (nameservers, lock, DNSSEC,
   // contacts of a domain), renew and retry; the transfer code is only shown in a signed-in session. Admin = domains of
   // every customer
@@ -146,6 +151,8 @@ export const BILLING_PAT_SCOPES = [
   // remove and clear
   'notifications:read',
   'notifications:write',
+  // Quick search over all kinds of records; finds only kinds whose list scope the token also has
+  'search:read',
   // Stored billing documents of all domains (admin file manager): invoices, offers, notices, fleet and project files
   'files:admin',
   'datev:admin',

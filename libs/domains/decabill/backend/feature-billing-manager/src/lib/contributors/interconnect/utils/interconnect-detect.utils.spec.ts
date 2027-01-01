@@ -84,6 +84,13 @@ describe('interconnect-detect.utils', () => {
     ]);
   });
 
+  it('filters the dump without an interval expression, which mawk of Debian 12 does not know', () => {
+    const line = INTERCONNECT_DETECT_SCRIPT.split('\n').find((entry) => entry.startsWith('echo @@wgdump'));
+
+    expect(line).toContain('length($1) == 12');
+    expect(line).not.toMatch(/\{\d+\}/);
+  });
+
   it('splits sections and ignores unknown ones', () => {
     const sections = splitInterconnectDetectSections('@@tooling\ninstalled\n@@bogus\nx\n@@wg\nyes\n@@end');
 

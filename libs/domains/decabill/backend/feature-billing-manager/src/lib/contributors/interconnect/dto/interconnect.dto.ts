@@ -194,6 +194,8 @@ export interface InterconnectNetworkDetailDto extends InterconnectNetworkDto {
   members: InterconnectMemberDto[];
   links: InterconnectLinkDto[];
   subnets: InterconnectSubnetDto[];
+  /** What other add-ons run on the network: it cannot be deleted and these members cannot leave. */
+  uses: InterconnectNetworkUseDto[];
   /** Topology hints (e.g. external members without a hub or gateway). */
   warnings: InterconnectWarning[];
 }
@@ -210,8 +212,20 @@ export interface InterconnectPolicyRuleDto {
   comment: string;
 }
 
+/** Ports another add-on uses in the network: open between its servers, closed for everybody else. */
+export interface InterconnectNetworkUseDto {
+  /** Add-on (module key). */
+  module: string;
+  label: string;
+  memberIds: string[];
+  /** `2377/tcp`. */
+  ports: string[];
+}
+
 export interface InterconnectPolicyDto {
   defaultPolicy: InterconnectPolicyDefault;
+  /** Applied before the rules; cannot be changed here. */
+  uses: InterconnectNetworkUseDto[];
   rules: InterconnectPolicyRuleDto[];
 }
 

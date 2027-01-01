@@ -1,3 +1,5 @@
+import { gzipSync } from 'node:zlib';
+
 import { buildHostPackageLockScript, buildHostPackageManagerScript } from '../../../utils/scripts/host-bootstrap.utils';
 import {
   buildDetachedRunStartScript,
@@ -6,18 +8,21 @@ import {
   DETACHED_RUN_ID_PATTERN,
 } from '../../../utils/scripts/host-detached-run.utils';
 import {
+  BACKUP_COPY_DIR,
+  BACKUP_LOCK_PATH,
   BACKUP_RCLONE_VERSION,
   BACKUP_RESTIC_VERSION,
   BACKUP_RUN_MODULE,
   BACKUP_SECRETS_DIR,
   BACKUP_STATE_DIR,
+  BACKUP_TMPFILES_PATH,
   BACKUP_TOOL_DOWNLOADS,
   BACKUP_TOOLS_DIR,
   backupExitCode,
 } from '../constants/backup-manager.constants';
 
 import { BACKUP_HOST_PATHS } from './backup-restore-script.utils';
-import { BACKUP_LOCK_PATH, buildBackupPrelude, buildBackupToolsScript, quoteExact } from './backup-shell.utils';
+import { buildBackupPrelude, buildBackupToolsScript, quoteExact } from './backup-shell.utils';
 
 export const BACKUP_READY_MARKER = 'DECABILL_BACKUP_READY';
 export const BACKUP_REMOVED_MARKER = 'DECABILL_BACKUP_REMOVED';
@@ -72,8 +77,21 @@ export function buildBackupUninstallScript(): string {
   return `exec 8>${BACKUP_LOCK_PATH}
 flock -w 600 8 || exit ${backupExitCode('server_busy')}
 rm -rf ${BACKUP_HOST_PATHS.join(' ')} ${BACKUP_SECRETS_DIR}
-rm -f ${BACKUP_LOCK_PATH}
+rm -f ${BACKUP_LOCK_PATH} ${BACKUP_TMPFILES_PATH}
 echo ${BACKUP_REMOVED_MARKER}`;
+}
+
+/**
+ * The script of a run, compressed. The start command reaches the server as one argument, which Linux limits to 128 KiB:
+ * a server restore is larger than that. It unpacks itself in its place (bash goes on reading the old file) and begins
+ * again as the same process, so its name and path stay what the status and stop scripts look for.
+ */
+function packScript(script: string): string {
+  const payload = gzipSync(`set -o pipefail\n${script}\n`, { level: 9 }).toString('base64');
+
+  return `(umask 077; printf '%s' ${payload} | base64 -d | gzip -dc > "$0.new") && mv -f "$0.new" "$0" && exec bash "$0"
+echo "ERROR: the script could not be unpacked"
+exit ${backupExitCode('tools_missing')}`;
 }
 
 /** Starts a detached run; the credentials (stdin) go to the run's tmpfs folder, never into the script. */
@@ -86,7 +104,7 @@ export function buildBackupStartScript(runId: string, script: string): string {
 mkdir -p ${dir} && chmod 700 ${BACKUP_SECRETS_DIR} ${dir} && cat > ${dir}/env || exit 1
 rm -f ${BACKUP_STATE_DIR}/runs/${runId}.result ${BACKUP_STATE_DIR}/runs/${runId}.finished
 (
-${buildDetachedRunStartScript({ module: BACKUP_RUN_MODULE, runId, script })}
+${buildDetachedRunStartScript({ module: BACKUP_RUN_MODULE, runId, script: packScript(script) })}
 ) || { rm -rf ${dir}; exit 1; }`;
 }
 
@@ -99,11 +117,12 @@ export function buildBackupStatusScript(runId: string): string {
   return `${buildDetachedRunStatusScript({ module: BACKUP_RUN_MODULE, runIds: [runId], logTailBytes: LOG_TAIL_BYTES })}
 if [ -f ${base}.finished ]; then echo "@@finished $(tr -dc 0-9 < ${base}.finished)"; fi
 if [ -f ${base}.progress ]; then echo "@@progress $(tail -c 4000 ${base}.progress | grep -a '"message_type":"status"' | tail -n 1 | base64 -w0)"; fi
+if [ -s ${base}.left ]; then head -n 50 ${base}.left | while IFS= read -r l; do echo "@left :$(printf '%s' "$l" | base64 -w0)"; done; fi
 if [ -f ${base}.result ]; then head -c ${RESULT_LIMIT_BYTES} ${base}.result; fi
 exit 0`;
 }
 
-/** Stops a run; containers it had stopped start again (its own exit handler does that, this is the safety net). */
+/** Stops a run; containers it had stopped or paused go on (its own exit handler does that, this is the safety net). */
 export function buildBackupStopScript(runId: string): string {
   assertRunId(runId);
 
@@ -111,13 +130,22 @@ export function buildBackupStopScript(runId: string): string {
 ${buildBackupRecoverScript(runId)}`;
 }
 
-/** After a lost run (restart, crash): removes its credentials and starts containers it had stopped. */
+/** After a lost run (restart, crash): removes its credentials and undoes what it had done to containers. */
 export function buildBackupRecoverScript(runId: string): string {
   assertRunId(runId);
 
-  const stopped = `${BACKUP_STATE_DIR}/runs/${runId}.stopped`;
+  const base = `${BACKUP_STATE_DIR}/runs/${runId}`;
+  const stopped = `${base}.stopped`;
 
-  return `if [ -s ${stopped} ]; then while read -r c; do docker start "$c" > /dev/null 2>&1; done < ${stopped}; rm -f ${stopped}; fi
+  // First the undo script: it gives volumes back that a stopped container needs for its start. It waits for the lock of
+  // the server and does nothing without it, so it never opens a database that is still being imported; then it stays for
+  // the next run (see `buildBackupLockScript`). The guard of these volumes looks at them again within 30 seconds and
+  // only then lets a container start.
+  return `if [ -f ${base}.undo ]; then bash ${base}.undo > /dev/null 2>&1; [ -e ${base}.closed ] || [ -e ${base}.held ] || rm -f ${base}.undo; rm -f ${base}.alive; fi
+if [ -s ${stopped} ]; then left=35; while read -r c; do until docker start "$c" > /dev/null 2>&1; do docker inspect "$c" > /dev/null 2>&1 && [ $left -gt 0 ] || break; left=$((left - 1)); sleep 1; done; done < ${stopped}; rm -f ${stopped}; fi
+[ -s ${base}.held ] || rm -f ${base}.held
+systemctl stop decabill-backup-resume-${runId}.timer decabill-backup-watch-${runId}.service > /dev/null 2>&1
+rm -rf ${BACKUP_COPY_DIR}/${runId}
 rm -rf ${BACKUP_SECRETS_DIR}/${runId}
 exit 0`;
 }

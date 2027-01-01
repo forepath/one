@@ -31,6 +31,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { ServerInfo } from '../utils/provisioning.utils';
 import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
@@ -43,6 +44,7 @@ import {
   type ResolvedServiceDetailTab,
 } from '../utils/service-detail-tabs.utils';
 import { isDomainProvider } from '../utils/service-kind.utils';
+import { domainNameOfItem, normalizeServiceAlias } from '../utils/service-name.utils';
 import {
   mapServerInfoSnapshotToResponse,
   mapServerInfoToResponse,
@@ -53,6 +55,7 @@ import {
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { BillingAuditLogService } from './billing-audit-log.service';
 import { IntegratedScriptCatalogService, type IntegratedStackLabelResolver } from './integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
@@ -87,6 +90,8 @@ export class SubscriptionItemServerService {
     @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly auditLog?: BillingAuditLogService,
+    @Optional() private readonly searchIndex?: BillingSearchIndexService,
   ) {}
 
   /** Stack lookup for item responses; display names follow the tenant's integrated script names. */
@@ -94,16 +99,21 @@ export class SubscriptionItemServerService {
     return (await this.integratedScriptCatalog?.labelResolver()) ?? this.integratedStackRegistry;
   }
 
+  /** Plan name for the service's default name; missing plans never break a response. */
+  private async planName(planId: string): Promise<string | null> {
+    return (await this.servicePlansRepository.findByIdOrThrow(planId).catch(() => null))?.name ?? null;
+  }
+
   /**
    * Lists subscription items for a subscription. Ensures the subscription belongs to the user.
    */
   async listItems(subscriptionId: string, userId: string): Promise<SubscriptionItemResponseDto[]> {
-    await this.subscriptionService.getSubscription(subscriptionId, userId);
-
+    const subscription = await this.subscriptionService.getSubscription(subscriptionId, userId);
+    const planName = await this.planName(subscription.planId);
     const items = await this.subscriptionItemsRepository.findBySubscription(subscriptionId);
     const stacks = await this.stackLabels();
 
-    return items.map((item) => mapSubscriptionItemToResponse(item, stacks));
+    return items.map((item) => mapSubscriptionItemToResponse(item, stacks, planName));
   }
 
   /**
@@ -128,8 +138,8 @@ export class SubscriptionItemServerService {
   }
 
   /**
-   * Updates the customer-defined display name for a subscription item.
-   * Empty or null clears the name. Non-detail-eligible items (removed or not active) return 404.
+   * Updates the alias of a service. Empty or null clears it (the plan name is shown again). Services that are still
+   * being set up or failed can be named too; ended services return 404.
    */
   async updateDisplayName(
     subscriptionId: string,
@@ -140,7 +150,7 @@ export class SubscriptionItemServerService {
     await this.subscriptionService.getSubscription(subscriptionId, userId);
     await this.serviceSuspension.assertItemNotSuspended(subscriptionId, itemId);
 
-    return await this.updateDisplayNameInternal(subscriptionId, itemId, displayName);
+    return await this.updateDisplayNameInternal(subscriptionId, itemId, displayName, userId);
   }
 
   /** Admin path: subscription ownership is not checked; caller must enforce admin role. */
@@ -148,10 +158,11 @@ export class SubscriptionItemServerService {
     subscriptionId: string,
     itemId: string,
     displayName: string | null,
+    actorUserId?: string,
   ): Promise<SubscriptionItemResponseDto> {
     await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
 
-    return await this.updateDisplayNameInternal(subscriptionId, itemId, displayName);
+    return await this.updateDisplayNameInternal(subscriptionId, itemId, displayName, actorUserId);
   }
 
   /**
@@ -337,7 +348,7 @@ export class SubscriptionItemServerService {
     }
 
     const response: SubscriptionItemDetailResponseDto = {
-      ...mapSubscriptionItemToResponse(item, await this.stackLabels()),
+      ...mapSubscriptionItemToResponse(item, await this.stackLabels(), await this.planName(subscription.planId)),
       tabs: [createDetailsTab()],
       activeAddons: [],
     };
@@ -471,6 +482,7 @@ export class SubscriptionItemServerService {
     subscriptionId: string,
     itemId: string,
     displayName: string | null,
+    actorUserId?: string,
   ): Promise<SubscriptionItemResponseDto> {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
 
@@ -480,11 +492,12 @@ export class SubscriptionItemServerService {
 
     const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);
 
-    if (!item || !this.isDetailEligible(item.providerReference, item.provisioningStatus)) {
+    if (!item || !this.isNameable(item.providerReference, item.provisioningStatus)) {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
-    const normalized = this.normalizeDisplayName(displayName);
+    // Domain services always carry a name (other lists show it): clearing the alias restores the domain.
+    const normalized = normalizeServiceAlias(displayName) ?? domainNameOfItem(item);
 
     await this.subscriptionItemsRepository.updateDisplayName(itemId, normalized);
 
@@ -497,6 +510,20 @@ export class SubscriptionItemServerService {
       },
       subscription.userId,
     );
+    await this.auditLog?.log({
+      process: 'subscription.service_rename',
+      level: 'info',
+      message: 'Renamed a service',
+      userId: subscription.userId,
+      context: {
+        subscriptionId,
+        itemId,
+        actorUserId: actorUserId ?? null,
+        previousName: item.displayName ?? null,
+        displayName: normalized,
+      },
+    });
+    this.searchIndex?.scheduleSubscriptionRefresh(subscriptionId);
 
     const refreshed = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);
 
@@ -504,7 +531,7 @@ export class SubscriptionItemServerService {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
-    return mapSubscriptionItemToResponse(refreshed, await this.stackLabels());
+    return mapSubscriptionItemToResponse(refreshed, await this.stackLabels(), await this.planName(subscription.planId));
   }
 
   private async fetchServerInfoForItem(subscriptionId: string, itemId: string): Promise<ServerInfo> {
@@ -523,6 +550,11 @@ export class SubscriptionItemServerService {
     }
 
     return info;
+  }
+
+  /** Updates the cached state from the provider (background refresh of lists; no access checks). */
+  async refreshServerInfoSnapshot(item: SubscriptionItemEntity): Promise<void> {
+    await this.fetchLiveServerInfo(item);
   }
 
   private async fetchLiveServerInfo(
@@ -558,22 +590,9 @@ export class SubscriptionItemServerService {
     return { ...info, metadata, hostname, hostnameFqdn };
   }
 
-  private normalizeDisplayName(displayName: string | null): string | null {
-    if (displayName == null) {
-      return null;
-    }
-
-    const trimmed = displayName.trim();
-
-    if (trimmed === '') {
-      return null;
-    }
-
-    if (trimmed.length > 255) {
-      throw new BadRequestException('Display name must be at most 255 characters');
-    }
-
-    return trimmed;
+  /** Everything but ended services: setting up, failed, or active with a live reference. */
+  private isNameable(providerReference: string | null | undefined, status: ProvisioningStatus): boolean {
+    return status !== ProvisioningStatus.ACTIVE || !!providerReference;
   }
 
   private isDetailEligible(providerReference: string | undefined, status: ProvisioningStatus): boolean {

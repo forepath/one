@@ -24,6 +24,8 @@ import {
   BACKUP_MAX_ENTRIES,
   BACKUP_MODES,
   BACKUP_PATH_MAX_LENGTH,
+  BACKUP_PAUSE_MAX_SECONDS,
+  BACKUP_PAUSE_MIN_SECONDS,
   BACKUP_RESTORE_SCOPES,
   BACKUP_RUN_STATUSES,
   BACKUP_TARGET_TYPES,
@@ -148,6 +150,9 @@ export class BackupPlanInputDto {
   @ValidateNested() @Type(() => BackupContentsDto) contents!: BackupContentsDto;
   @ValidateNested() @Type(() => BackupRetentionDto) retention!: BackupRetentionDto;
   @IsBoolean() stopContainers!: boolean;
+  /** Not together with `stopContainers`. Omitted: stays as it is. */
+  @IsOptional() @IsBoolean() pauseContainers?: boolean;
+  @IsOptional() @IsInt() @Min(BACKUP_PAUSE_MIN_SECONDS) @Max(BACKUP_PAUSE_MAX_SECONDS) maxPauseSeconds?: number;
 }
 
 export class BackupListQueryDto {
@@ -249,6 +254,8 @@ export interface BackupPlanDto {
   contents: BackupContents;
   retention: BackupRetention;
   stopContainers: boolean;
+  pauseContainers: boolean;
+  maxPauseSeconds: number;
   state: BackupPlanState;
   nextRunAt: string | null;
   lastRunAt: string | null;
@@ -310,8 +317,12 @@ export interface BackupRunDetailDto extends BackupRunDto {
   log: string | null;
   system: { id: string | null; version: string | null; arch: string | null } | null;
   containersStopped: boolean;
+  /** How long containers were paused for the copy (null: not at all). */
+  pausedSeconds: number | null;
   projects: Array<{ name: string; volumes: string[] }>;
   volumes: string[];
+  /** Readable names of locked swarm volumes, by volume name. */
+  volumeLabels: Record<string, string>;
   looseContainers: string[];
   dumps: Array<{ id: string; engine: string; container: string | null; project: string | null; file: string }>;
 }

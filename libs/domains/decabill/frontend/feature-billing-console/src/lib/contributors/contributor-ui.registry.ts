@@ -15,6 +15,7 @@ import type {
   ContributorNavItem,
   ContributorNgrxRegistration,
   ContributorPage,
+  ContributorPageTab,
   ContributorUiModule,
   OfferPlanFieldsComponent,
   OrderPlanFields,
@@ -139,6 +140,21 @@ export function collectContributorPages(modules: readonly ContributorUiModule[])
   }
 
   return pages;
+}
+
+/** Tabs modules add to detail pages of other modules, by page id (a tab id counts once per page, first wins). */
+export function collectContributorPageTabs(
+  modules: readonly ContributorUiModule[],
+): Record<string, readonly ContributorPageTab[]> {
+  const tabs: Record<string, ContributorPageTab[]> = {};
+
+  for (const [pageId, entries] of modules.flatMap((module) => Object.entries(module.pageTabs ?? {}))) {
+    const page = (tabs[pageId] ??= []);
+
+    page.push(...entries.filter(({ id }) => !page.some((tab) => tab.id === id)));
+  }
+
+  return tabs;
 }
 
 /**

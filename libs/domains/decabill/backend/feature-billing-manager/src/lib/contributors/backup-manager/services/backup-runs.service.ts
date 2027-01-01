@@ -82,8 +82,12 @@ export class BackupRunsService {
       log: run.log,
       system: manifest ? { id: manifest.osId, version: manifest.osVersion, arch: manifest.arch } : null,
       containersStopped: manifest?.containersStopped ?? false,
+      pausedSeconds: manifest?.pausedSeconds ?? null,
       projects: (manifest?.projects ?? []).map(({ name, volumes }) => ({ name, volumes })),
       volumes: (manifest?.volumes ?? []).map((volume) => volume.name),
+      volumeLabels: Object.fromEntries(
+        (manifest?.volumes ?? []).flatMap(({ name, label }) => (label ? [[name, label]] : [])),
+      ),
       looseContainers: manifest?.looseContainers ?? [],
       dumps: run.snapshots
         .filter((snapshot) => snapshot.kind === 'dump')

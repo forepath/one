@@ -1,0 +1,211 @@
+@let rule = form();
+@let id = idPrefix();
+<div class="row g-3" data-testid="alert-rule-fields">
+  <div class="col-md-8">
+    <fpc-form-field [forId]="id + 'Name'" [label]="t.name" required>
+      <fpc-form-control
+        [controlId]="id + 'Name'"
+        [name]="id + 'Name'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.name"
+        data-testid="alert-rule-name"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-4">
+    <fpc-form-field [forId]="id + 'Severity'" [label]="t.severity">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'Severity'"
+        [name]="id + 'Severity'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.severity"
+      >
+        @for (option of severities; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-12">
+    <fpc-form-field [forId]="id + 'Dataset'" [label]="t.dataset">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'Dataset'"
+        [name]="id + 'Dataset'"
+        [disabled]="disabled()"
+        [ngModel]="selectedDataset()"
+        (ngModelChange)="setDataset($event)"
+        data-testid="alert-rule-dataset"
+      >
+        @for (group of groups(); track group.label) {
+          <optgroup [label]="group.label">
+            @for (option of group.options; track option.key) {
+              <option [value]="option.key" [selected]="option.key === selectedDataset()">{{ option.label }}</option>
+            }
+          </optgroup>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field [forId]="id + 'Aggregation'" [label]="t.aggregation">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'Aggregation'"
+        [name]="id + 'Aggregation'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.aggregation"
+      >
+        @for (option of aggregations; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field [forId]="id + 'Window'" [label]="t.window">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'Window'"
+        [name]="id + 'Window'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.windowMinutes"
+      >
+        @for (minutes of windows(); track minutes) {
+          <option [value]="minutes" [selected]="same(minutes, rule.windowMinutes)">{{ duration(minutes) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-4">
+    <fpc-form-field [forId]="id + 'Comparator'" [label]="t.comparator">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'Comparator'"
+        [name]="id + 'Comparator'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.comparator"
+      >
+        @for (option of comparators; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-4">
+    <fpc-form-field [forId]="id + 'Threshold'" [label]="withUnit(t.threshold)" required>
+      <fpc-form-control
+        [controlId]="id + 'Threshold'"
+        [name]="id + 'Threshold'"
+        inputType="number"
+        step="any"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.threshold"
+        data-testid="alert-rule-threshold"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-4">
+    <fpc-form-field [forId]="id + 'For'" [label]="t.duration">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'For'"
+        [name]="id + 'For'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.forMinutes"
+      >
+        @for (minutes of durations(); track minutes) {
+          <option [value]="minutes" [selected]="same(minutes, rule.forMinutes)">
+            {{ minutes === 0 ? t.atOnce : duration(minutes) }}
+          </option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field
+      [forId]="id + 'Recovery'"
+      [label]="withUnit(t.recovery)"
+      [hint]="recoveryValid() ? t.recoveryHint : t.recoveryInvalid"
+    >
+      <fpc-form-control
+        [controlId]="id + 'Recovery'"
+        [name]="id + 'Recovery'"
+        inputType="number"
+        step="any"
+        [invalid]="!recoveryValid()"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.recoveryThreshold"
+        data-testid="alert-rule-recovery"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field [forId]="id + 'NoData'" [label]="t.noData">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'NoData'"
+        [name]="id + 'NoData'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.noData"
+      >
+        <option value="ignore">{{ t.noDataIgnore }}</option>
+        <option value="alert">{{ t.noDataAlert }}</option>
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field [forId]="id + 'Receivers'" [label]="t.receivers">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'Receivers'"
+        [name]="id + 'Receivers'"
+        [disabled]="disabled()"
+        [ngModel]="rule.receivers"
+        (ngModelChange)="setReceivers($event)"
+        data-testid="alert-rule-receivers"
+      >
+        <option value="default">{{ t.receiversDefault }}</option>
+        @if (chooseChannels()) {
+          <option value="selected" [selected]="rule.receivers === 'selected'">{{ t.receiversSelected }}</option>
+        }
+        <option value="none">{{ t.receiversNone }}</option>
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field [forId]="id + 'Reminder'" [label]="t.reminder">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="id + 'Reminder'"
+        [name]="id + 'Reminder'"
+        [disabled]="disabled()"
+        [(ngModel)]="rule.reminderMinutes"
+      >
+        <option value="">{{ t.never }}</option>
+        @for (minutes of reminders(); track minutes) {
+          <option [value]="minutes" [selected]="same(minutes, rule.reminderMinutes)">
+            {{ t.every }} {{ duration(minutes) }}
+          </option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  @if (chooseChannels() && rule.receivers === 'selected') {
+    <div class="col-12">
+      <fpc-label [forId]="id + 'Channels'">{{ t.channels }}</fpc-label>
+      <fpc-check-picker
+        [idPrefix]="id + 'Channels'"
+        maxHeight="14rem"
+        [items]="channelItems()"
+        [selected]="rule.channelIds"
+        (selectedChange)="rule.channelIds = $event"
+        [disabled]="disabled()"
+        [emptyText]="t.noChannels"
+        emptyIcon="bell"
+        data-testid="alert-rule-channels"
+      />
+    </div>
+  }
+</div>

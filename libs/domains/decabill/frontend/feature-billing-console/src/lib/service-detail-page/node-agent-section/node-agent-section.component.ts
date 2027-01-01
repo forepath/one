@@ -21,6 +21,7 @@ import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
+  FpcButtonGroupComponent,
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
   FpcKeyValueDirective,
@@ -118,6 +119,7 @@ export function nodeActionPurposeLabel(purpose: string): string {
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
+    FpcButtonGroupComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcKeyValueDirective,
@@ -163,6 +165,14 @@ export class NodeAgentSectionComponent implements OnChanges {
   /** Admin: operation whose output is shown under its row. */
   readonly expandedId = signal<string | null>(null);
 
+  readonly labels = {
+    actions: $localize`:@@featureNodeAgent-actions:Actions of the node agent`,
+    probe: $localize`:@@featureNodeAgent-probe:Check listener`,
+    update: $localize`:@@featureNodeAgent-update:Update agent`,
+    install: $localize`:@@featureNodeAgent-install:Install agent`,
+    reinstall: $localize`:@@featureNodeAgent-reinstall:Reinstall agent`,
+    revoke: $localize`:@@featureNodeAgent-revoke:Revoke`,
+  };
   readonly historyLabel = $localize`:@@featureNodeAgent-historyAria:Recent operations of the node agent`;
   readonly searchPlaceholder = $localize`:@@featureNodeAgent-searchOperations:Search operations`;
   readonly tableLabels: Partial<FpcDataTableLabels> = {

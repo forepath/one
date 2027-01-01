@@ -10,7 +10,7 @@ const P1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
 interface RecordedQuery {
   where: { sql: string; params?: Record<string, unknown> }[];
-  joins: { table: string; alias: string; on: string; kind: 'inner' | 'left' }[];
+  joins: { table: string; alias: string; on: string; kind: 'inner' }[];
   limit?: number;
 }
 
@@ -36,11 +36,6 @@ function createUsersRepository(results: { id: string }[][]) {
       }),
       innerJoin: jest.fn((table: string, alias: string, on: string) => {
         query.joins.push({ table, alias, on, kind: 'inner' });
-
-        return builder;
-      }),
-      leftJoin: jest.fn((table: string, alias: string, on: string) => {
-        query.joins.push({ table, alias, on, kind: 'left' });
 
         return builder;
       }),
@@ -106,7 +101,7 @@ describe('BillingInAppRecipientsResolver', () => {
     expect(queries[0].limit).toBe(BILLING_IN_APP_MAX_RECIPIENTS);
   });
 
-  it('maps staff:customer-events to staff with the preference on (no row = default on)', async () => {
+  it('maps staff:customer-events to staff with the preference on (no row = default off)', async () => {
     const { repository, queries } = createUsersRepository([[{ id: U3 }]]);
     const resolver = new BillingInAppRecipientsResolver(repository);
 
@@ -116,11 +111,11 @@ describe('BillingInAppRecipientsResolver', () => {
         table: 'billing_user_notification_preferences',
         alias: 'pref',
         on: 'pref.tenant_id = u.tenant_id AND pref.user_id = u.id',
-        kind: 'left',
+        kind: 'inner',
       },
     ]);
     expect(whereSql(queries[0])).toContain('u.locked_at IS NULL');
-    expect(whereSql(queries[0])).toContain('(pref.user_id IS NULL OR pref.customer_events = true)');
+    expect(whereSql(queries[0])).toContain('pref.customer_events = true');
   });
 
   it('resolves both staff rooms with the admins query only', async () => {

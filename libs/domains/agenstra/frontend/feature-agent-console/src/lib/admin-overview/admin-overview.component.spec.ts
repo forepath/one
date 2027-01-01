@@ -1,5 +1,6 @@
-import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router, RouterLink } from '@angular/router';
 import {
   AdminOverviewFacade,
   ClientsFacade,
@@ -98,6 +99,14 @@ function overview(scope: 'all' | 'workspace' = 'all'): AdminOverviewResponse {
   };
 }
 
+/** Target of the icon button in a section's header. */
+function pageLink(fixture: ComponentFixture<unknown>, section: string): string | undefined {
+  return fixture.debugElement
+    .query(By.css(`${section} fpc-button`))
+    ?.injector.get(RouterLink)
+    .urlTree?.toString();
+}
+
 describe('AdminOverviewComponent', () => {
   let overview$: BehaviorSubject<AdminOverviewResponse | null>;
   let error$: BehaviorSubject<string | null>;
@@ -180,30 +189,26 @@ describe('AdminOverviewComponent', () => {
   });
 
   it('renders the combined key figures, the area panels and the workspace table', () => {
-    const { el } = render();
+    const { el, fixture } = render();
 
     expect(el.querySelector('[data-testid="admin-overview-kpi-workspaces"]')?.textContent?.trim()).toBe('2');
     expect(el.querySelector('[data-testid="admin-overview-kpi-cost"]')?.textContent?.trim()).toBe('$0.50');
     expect(el.querySelectorAll('[data-testid^="admin-overview-section-"]')).toHaveLength(4);
-    expect(el.querySelector('[data-testid="admin-overview-section-tickets"] a')?.getAttribute('href')).toBe('/tickets');
+    expect(pageLink(fixture, '[data-testid="admin-overview-section-tickets"]')).toBe('/tickets');
     expect(el.querySelector('[data-testid="admin-overview-workspaces-table"]')).not.toBeNull();
   });
 
   it('links the area pages to the selected workspace and hides the workspace table', () => {
     overview$.next(overview('workspace'));
 
-    const { el, page } = render('c1');
+    const { el, fixture, page } = render('c1');
 
     expect(facade.load).toHaveBeenCalledWith(expect.objectContaining({ clientId: 'c1' }));
     expect(page.workspaceChipLabel()).toBe('Alpha');
     expect(el.querySelector('[data-testid="admin-overview-workspace-chip"] i')?.className).toMatch(/bi-building(\s|$)/);
 
-    expect(el.querySelector('[data-testid="admin-overview-section-tickets"] a')?.getAttribute('href')).toBe(
-      '/tickets/c1',
-    );
-    expect(el.querySelector('[data-testid="admin-overview-section-deployments"] a')?.getAttribute('href')).toBe(
-      '/pipelines/c1',
-    );
+    expect(pageLink(fixture, '[data-testid="admin-overview-section-tickets"]')).toBe('/tickets/c1');
+    expect(pageLink(fixture, '[data-testid="admin-overview-section-deployments"]')).toBe('/pipelines/c1');
     expect(el.querySelector('[data-testid="admin-overview-workspaces-table"]')).toBeNull();
   });
 

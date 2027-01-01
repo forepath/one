@@ -1,9 +1,20 @@
+import {
+  fromLimitsRow,
+  limitsProblems,
+  memoryLimitSum,
+  NO_RESOURCE_LIMITS,
+  sameLimits,
+  toLimitsRow,
+  type HostResources,
+  type ResourceLimits,
+  type ResourceLimitsRow,
+} from '../../../shared/resource-limits-fields/resource-limits.util';
 import type {
   AppBindingsRequest,
   AppEnvField,
   AppInstallation,
   AppStoreHostOptions,
-  AppStoreServiceOverview,
+  AppStoreAccessOverview,
   AppTemplate,
 } from '../application-store.types';
 
@@ -42,13 +53,22 @@ export function missingRequiredFields(template: AppTemplate, values: Record<stri
     .map((field) => field.key);
 }
 
+/** Passwords the customer could enter but left empty: new ones are generated. */
+export function emptyGeneratedSecrets(template: AppTemplate, values: Record<string, string>): AppEnvField[] {
+  const { store, advanced } = visibleEnvFields(template, values);
+
+  return [...store, ...advanced].filter(
+    (field) => field.generated && field.secret && !(values[field.key] ?? '').trim(),
+  );
+}
+
 /** `5060` or `10000-10099`. */
 export function portNumbers(port: Pick<AppTemplate['ports'][number], 'target' | 'count'>, first = port.target): string {
   return port.count > 1 ? `${first}-${first + port.count - 1}` : String(first);
 }
 
 /** Default bindings of a template (what the server would choose), editable in the form. */
-export function defaultBindings(template: AppTemplate, overview: AppStoreServiceOverview | null): AppBindingsRequest {
+export function defaultBindings(template: AppTemplate, overview: AppStoreAccessOverview | null): AppBindingsRequest {
   const serviceFree = !!overview?.serviceFqdn && !overview.serviceHostnameUsedBy;
 
   return {
@@ -82,6 +102,36 @@ export function defaultBindings(template: AppTemplate, overview: AppStoreService
     ),
     networks: [],
   };
+}
+
+/**
+ * Better choices after the entry server of a swarm was chosen (its hostname, domains, random addresses). Web addresses
+ * the customer entered stay as they are.
+ */
+export function refreshWebDefaults(
+  template: AppTemplate,
+  bindings: AppBindingsRequest,
+  overview: AppStoreAccessOverview,
+): void {
+  const defaults = defaultBindings(template, overview).http ?? {};
+  const http = (bindings.http ??= {});
+
+  for (const [name, fallback] of Object.entries(defaults)) {
+    const binding = http[name];
+    const entered =
+      binding?.kind === 'custom'
+        ? !!binding.fqdn?.trim()
+        : binding?.kind === 'dns'
+          ? overview.dnsGrants.some(({ id }) => id === binding.grantId)
+          : !!binding?.kind;
+
+    if (!entered) http[name] = { ...fallback, enabled: binding?.enabled ?? true };
+  }
+}
+
+/** A web address is wanted. */
+export function usesWebAddress(template: AppTemplate, bindings: AppBindingsRequest): boolean {
+  return template.http.some(({ name }) => bindings.http?.[name]?.enabled !== false);
 }
 
 /** Bindings of an installation in request shape (settings change). */
@@ -148,4 +198,79 @@ export function enteredValues(
   return Object.fromEntries(
     Object.entries(values).filter(([key, value]) => value !== '' && value !== '••••••••' && value !== initial[key]),
   );
+}
+
+type LimitsTemplate = Pick<AppTemplate, 'limits'>;
+type LimitsInstallation = Pick<AppInstallation, 'bindings'> | null;
+
+/**
+ * Limits in effect: the suggestions for a new installation, with its own changes for an existing one. Applications
+ * installed before limits existed have none.
+ */
+function currentLimits(template: LimitsTemplate, installation: LimitsInstallation): Map<string, ResourceLimits> {
+  return new Map(
+    (template.limits ?? []).map(({ service, cpus, memoryBytes, pids }) => {
+      const suggestion = { cpus, memoryBytes, pids };
+
+      if (!installation) return [service, suggestion];
+
+      const own = installation.bindings.limits;
+
+      return [service, own ? (own[service] ?? suggestion) : NO_RESOURCE_LIMITS];
+    }),
+  );
+}
+
+export function limitRowsOf(template: LimitsTemplate, installation: LimitsInstallation = null): ResourceLimitsRow[] {
+  return [...currentLimits(template, installation)].map(([service, limits]) => toLimitsRow(service, limits));
+}
+
+/** Limits to send; undefined: nothing to change (an existing application without limits stays without). */
+export function limitsRequest(
+  template: LimitsTemplate,
+  rows: readonly ResourceLimitsRow[],
+  installation: LimitsInstallation = null,
+): Record<string, ResourceLimits> | undefined {
+  const current = currentLimits(template, installation);
+  const entries = rows.map((row): [string, ResourceLimits] => [row.name, fromLimitsRow(row, current.get(row.name))]);
+
+  if (entries.length === 0) return undefined;
+
+  return installation && entries.every(([name, limits]) => sameLimits(limits, current.get(name) ?? NO_RESOURCE_LIMITS))
+    ? undefined
+    : Object.fromEntries(entries);
+}
+
+export function limitRowsValid(rows: readonly ResourceLimitsRow[]): boolean {
+  return rows.every((row) => limitsProblems(row).length === 0);
+}
+
+/** Services that run: those of a bundled dependency do not when an installed application is used. */
+export function activeLimitRows(
+  template: Pick<AppTemplate, 'dependencies'>,
+  bindings: AppBindingsRequest,
+  rows: readonly ResourceLimitsRow[],
+): ResourceLimitsRow[] {
+  const left = new Set(
+    template.dependencies.flatMap(({ name, bundledServices }) =>
+      bindings.dependencies?.[name]?.mode === 'app' ? (bundledServices ?? []) : [],
+    ),
+  );
+
+  return rows.filter(({ name }) => !left.has(name));
+}
+
+/** The server without the installation that is being changed. */
+export function hostWithout(
+  options: AppStoreHostOptions | null,
+  template: LimitsTemplate,
+  installation: LimitsInstallation,
+): HostResources | null {
+  const host = options?.resources;
+
+  if (!host) return null;
+
+  const own = installation ? memoryLimitSum([...currentLimits(template, installation).values()]) : 0;
+
+  return { memoryBytes: host.memoryBytes, limitedMemoryBytes: Math.max(0, host.limitedMemoryBytes - own) };
 }

@@ -1,6 +1,10 @@
 import { type DetachedRunState, parseDetachedRunStatus } from '../../../utils/scripts/host-detached-run.utils';
 import { BACKUP_EXIT_CODES, type BackupErrorCode } from '../constants/backup-manager.constants';
-import type { BackupManifest, BackupSnapshotRef } from '../entities/backup-run.entity';
+import type { BackupManifest, BackupSnapshotRef, BackupVolumeRef } from '../entities/backup-run.entity';
+
+import { isVolumeSystemPath } from './backup-path.utils';
+import { parseVolumeLabels } from './backup-volume-labels.utils';
+import { isLockedVolumeData, LOCKED_VOLUME_ID } from './backup-volume.utils';
 
 /**
  * Parsers of what a server reports. The customer is root there: every value is bounded and checked before it is
@@ -10,11 +14,21 @@ import type { BackupManifest, BackupSnapshotRef } from '../entities/backup-run.e
 const MAX_ITEMS = 500;
 const SNAPSHOT_ID = /^[a-f0-9]{64}$/;
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/;
+
+/** The server of an SFTP target: pinned host keys belong to it, whatever the folder or login. */
+export interface BackupSftpServer {
+  host: string;
+  port: number;
+}
+
 const HOST_KEY = /^(ssh-(rsa|ed25519|dss)|ecdsa-sha2-nistp(256|384|521)|sk-[a-z0-9@.-]+) [A-Za-z0-9+/]{16,2048}={0,3}$/;
 const WARNING_CODES = [
   'volume_missing',
   'project_missing',
   'path_missing',
+  'path_through_link',
+  'path_no_answer',
+  'project_stopped',
   'dump_failed',
   'files_unreadable',
   'container_not_started',
@@ -25,6 +39,25 @@ const WARNING_CODES = [
   'mounts_not_restored',
   'finish_not_scheduled',
   'docker_not_running',
+  'swarm_task_not_stopped',
+  'swarm_task_running',
+  'swarm_service_not_running',
+  'swarm_import_failed',
+  'swarm_import_host_network',
+  'swarm_database_closed',
+  'swarm_import_health_check',
+  'swarm_import_no_space',
+  'swarm_password_changed',
+  'restore_login_left',
+  'volume_empty',
+  'volume_blocked',
+  'volume_not_mounted',
+  'volume_not_restored',
+  'pause_timeout',
+  'pause_interrupted',
+  'pause_no_space',
+  'pause_not_covered',
+  'pause_failed',
 ];
 
 export interface BackupHostResult {
@@ -37,10 +70,14 @@ export interface BackupHostResult {
   progress: number | null;
   initialized: boolean;
   checked: boolean;
+  /** SFTP: the host keys the server showed at the first connection, and the address they belong to. */
   hostKeys: string[];
+  hostKeyServer: BackupSftpServer | null;
   snapshots: BackupSnapshotRef[];
   manifest: BackupManifest;
   warnings: string[];
+  /** What stays stopped when a restore ends without its last words (same codes as `warnings`). */
+  left: string[];
   filesTotal: number | null;
   bytesTotal: number | null;
   bytesAdded: number | null;
@@ -112,6 +149,7 @@ export function parseBackupHostResult(stdout: string | undefined, runId: string)
     initialized: false,
     checked: false,
     hostKeys: [],
+    hostKeyServer: null,
     snapshots: [],
     manifest: {
       osId: null,
@@ -121,8 +159,10 @@ export function parseBackupHostResult(stdout: string | undefined, runId: string)
       volumes: [],
       looseContainers: [],
       containersStopped: false,
+      pausedSeconds: null,
     },
     warnings: [],
+    left: [],
     filesTotal: null,
     bytesTotal: null,
     bytesAdded: null,
@@ -164,8 +204,13 @@ export function parseBackupHostResult(stdout: string | undefined, runId: string)
       case 'stopped':
         manifest.containersStopped = true;
         break;
+      case 'paused':
+        manifest.pausedSeconds = count(Number(fields[0] || NaN));
+        break;
       case 'hostkeys':
         result.hostKeys = parseHostKeys(fields[0] ?? '');
+        result.hostKeyServer =
+          fields[1] && /^\d{1,5}$/.test(fields[2] ?? '') ? { host: fields[1], port: Number(fields[2]) } : null;
         break;
       case 'os':
         [manifest.osId, manifest.osVersion, manifest.arch] = [0, 1, 2].map((index) =>
@@ -179,11 +224,14 @@ export function parseBackupHostResult(stdout: string | undefined, runId: string)
 
         break;
 
+      case 'left':
+
       case 'warning': {
         const [code, ...rest] = (fields[0] ?? '').split(':');
+        const into = match[1] === 'left' ? result.left : result.warnings;
 
-        if (WARNING_CODES.includes(code) && result.warnings.length < 50) {
-          result.warnings.push(`${code}:${sanitizeBackupLog(rest.join(':'), 200).replace(/\s+/g, ' ')}`);
+        if (WARNING_CODES.includes(code) && into.length < 50) {
+          into.push(`${code}:${sanitizeBackupLog(rest.join(':'), 200).replace(/\s+/g, ' ')}`);
         }
 
         break;
@@ -191,7 +239,9 @@ export function parseBackupHostResult(stdout: string | undefined, runId: string)
 
       case 'volume':
         if (NAME.test(fields[0] ?? '') && isSafeBackupPath(fields[1] ?? '') && manifest.volumes.length < MAX_ITEMS) {
-          manifest.volumes.push({ name: fields[0], mountpoint: fields[1] });
+          const volume = volumeRef(fields);
+
+          if (volume) manifest.volumes.push(volume);
         }
 
         break;
@@ -233,6 +283,9 @@ export function parseBackupHostResult(stdout: string | undefined, runId: string)
             container: NAME.test(fields[3] ?? '') ? fields[3] : null,
             project: NAME.test(fields[4] ?? '') ? fields[4] : null,
             file: fields[5],
+            ...(NAME.test(fields[6] ?? '') ? { service: fields[6] } : {}),
+            ...(NAME.test(fields[7] ?? '') ? { volume: fields[7] } : {}),
+            ...(count(summary['total_bytes_processed']) ? { size: count(summary['total_bytes_processed']) ?? 0 } : {}),
           });
         } else {
           break;
@@ -249,6 +302,23 @@ export function parseBackupHostResult(stdout: string | undefined, runId: string)
   }
 
   return result;
+}
+
+/** Id, start counter and label only for volumes that really lie where Decabill keeps locked ones. */
+/** A locked volume can stand for a path of the customer; one that a restore must not replace is left out here. */
+function volumeRef([name, mountpoint, id, starts, meta, labels]: string[]): BackupVolumeRef | null {
+  if (!LOCKED_VOLUME_ID.test(id ?? '')) {
+    return { name, mountpoint, ...(labels === undefined ? {} : { labels: parseVolumeLabels(labels) }) };
+  }
+
+  if (!isLockedVolumeData(id, mountpoint) && (mountpoint.includes('|') || isVolumeSystemPath(mountpoint))) return null;
+
+  const details = json(meta ?? '');
+  const part = (...keys: string[]) =>
+    keys.map((key) => details[key]).find((value): value is string => typeof value === 'string' && NAME.test(value));
+  const label = [part('stack'), part('volume', 'volumeKey', 'key') ?? part('service')].filter(Boolean).join('_');
+
+  return { name, mountpoint, id, count: count(Number(starts || NaN)), ...(label ? { label } : {}) };
 }
 
 /** A project folder that a restore may replace: never a top-level or system folder. */

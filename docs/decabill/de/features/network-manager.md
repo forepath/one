@@ -2,12 +2,12 @@
 
 # Netzwerk
 
-Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-details.md) Firewall, Schnittstellen, Adressen, Routen, Weiterleitung und NAT des Servers eines Service verwaltet. Jede Änderung wird mit **automatischer Rücknahme** angewendet: Erreicht Decabill den Server danach nicht wieder, stellt der Server den vorherigen Zustand selbst wieder her.
+Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-details.md) Firewall, Angriffserkennung (IDS / IPS), Schnittstellen, Adressen, Routen, Weiterleitung und NAT des Servers eines Service verwaltet. Jede Änderung wird mit **automatischer Rücknahme** angewendet: Erreicht Decabill den Server danach nicht wieder, stellt der Server den vorherigen Zustand selbst wieder her.
 
 Das Add-on Netzwerk ist ein **in sich geschlossener eigener Contributor**:
 
 - **Backend** (`contributors/network-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Einstellungen, `getServiceSummary`).
-- **Konsole** (`contributors/network-manager`): das Modul `networkManagerContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
+- **Konsole** (`contributors/network-manager`): das Modul `networkManagerContributorUi` mit Service-Tab, den Seiten für Firewall- und IDS-/IPS-Vorlagen, NgRx-Store, HTTP-Services, Typen und den Bezeichnungen seiner Einstellungen.
 
 ## Übersicht
 
@@ -35,15 +35,15 @@ Die Werte kommen aus dem aktuellen Katalog-Add-on (Standardwerte des Admins; `tr
 
 ## Der Tab
 
-| Bereich       | Inhalt                                                                                                                                                                                                                |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linke Spalte  | Eine Liste mit den Gruppen **Firewall** (Regeln, offene Ports), **Schnittstellen**, **Routen** (Routing-Tabelle, Policy-Regeln), **Weiterleitung / NAT** und **Verlauf**; eine Suche über alle Gruppen; Aktualisieren |
-| Firewall      | Aktive Firewall, Standard für eingehenden Verkehr, installierte Firewalls, geschützte Ports, Netzwerkkonfiguration und Betriebssystem; Regeltabelle; Firewall ein- oder ausschalten                                   |
-| Schnittstelle | Status, MAC-Adresse, MTU, Datenverkehr; Adressen mit Herkunft (DHCP / SLAAC, Server, Decabill); Adressen hinzufügen und entfernen; eine weitere Schnittstelle aktivieren oder deaktivieren                            |
-| Bonds, VLANs  | Bonds und VLANs des Servers (System, nur lesend) und die über Decabill angelegten (anlegen, bearbeiten, entfernen); siehe [Bonds und VLANs](#bonds-und-vlans)                                                         |
-| Routen        | Routing-Tabelle (IPv4 und IPv6, Haupttabelle) mit Hinzufügen und Entfernen; Policy-Regeln (nur lesend)                                                                                                                |
-| Weiterleitung | Schalter für IPv4- und IPv6-Weiterleitung; NAT-Regeln (Masquerade) je Quellnetz und ausgehender Schnittstelle                                                                                                         |
-| Verlauf       | Die letzten Änderungen mit Ergebnis (angewendet, nicht bestätigt, zurückgenommen, fehlgeschlagen)                                                                                                                     |
+| Bereich       | Inhalt                                                                                                                                                                                                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linke Spalte  | Eine Liste mit den Gruppen **Firewall** (Regeln, offene Ports), **IDS / IPS** (Angriffserkennung, gesperrte Adressen, erlaubte Adressen), **Schnittstellen**, **Routen** (Routing-Tabelle, Policy-Regeln), **Weiterleitung / NAT** und **Verlauf**; eine Suche über alle Gruppen; Aktualisieren |
+| Firewall      | Aktive Firewall, Standard für eingehenden Verkehr, installierte Firewalls, geschützte Ports, Netzwerkkonfiguration und Betriebssystem; Regeltabelle; Firewall ein- oder ausschalten                                                                                                             |
+| Schnittstelle | Status, MAC-Adresse, MTU, Datenverkehr; Adressen mit Herkunft (DHCP / SLAAC, Server, Decabill); Adressen hinzufügen und entfernen; eine weitere Schnittstelle aktivieren oder deaktivieren                                                                                                      |
+| Bonds, VLANs  | Bonds und VLANs des Servers (System, nur lesend) und die über Decabill angelegten (anlegen, bearbeiten, entfernen); siehe [Bonds und VLANs](#bonds-und-vlans)                                                                                                                                   |
+| Routen        | Routing-Tabelle (IPv4 und IPv6, Haupttabelle) mit Hinzufügen und Entfernen; Policy-Regeln (nur lesend)                                                                                                                                                                                          |
+| Weiterleitung | Schalter für IPv4- und IPv6-Weiterleitung; NAT-Regeln (Masquerade) je Quellnetz und ausgehender Schnittstelle                                                                                                                                                                                   |
+| Verlauf       | Die letzten Änderungen mit Ergebnis (angewendet, nicht bestätigt, zurückgenommen, fehlgeschlagen)                                                                                                                                                                                               |
 
 Ohne Werkzeuge zeigt der Tab **Installieren**. Lesender Zugriff (siehe Konfiguration) blendet alle Änderungen aus. Aktionen in den Kopfzeilen des Inhalts sind Symbol-Schaltflächen (ihr Name erscheint als Tooltip). Solange das Add-on aktiv ist, lassen sich die Werkzeuge nicht entfernen: Sie werden nur entfernt, wenn das Add-on den Service verlässt und `NETWORK_UNINSTALL_ON_DEACTIVATION` gesetzt ist.
 
@@ -90,6 +90,78 @@ Eigene Regeln eines Add-ons können mehr als Kundenregeln: die Forward-Kette (ü
 | nftables  | `iifname` / `oifname` (Platzhalter als `"dic-*"`); Forward-Regeln stehen in einer `forward`-Kette der Decabill-Tabelle mit Policy accept (nie drop, Docker und anderes Routing laufen weiter), die nur existiert, solange es Forward-Regeln gibt                                      |
 | ufw       | `allow in on dic-+`, Forward-Regeln als `ufw route allow in on <ein> out on <aus> …`                                                                                                                                                                                                  |
 | firewalld | Schnittstellen werden der Decabill-Zone `decabill-ic` zugeordnet (Ziel ACCEPT; nur genaue Namen, firewalld kennt keine Platzhalter), Forward-Regeln werden Rich-Rules der Policies `decabill-ic-fwd` (aus der Zone in jede Zone) und `decabill-ic-rev` (aus jeder Zone in sie hinein) |
+
+### IDS / IPS
+
+IDS / IPS achtet in den Protokollen des Servers auf Angriffe wie das Durchprobieren von Passwörtern und sperrt die Adressen, von denen sie kommen. Die Grundlage ist Fail2Ban. IDS / IPS ist **aus**, bis es für einen Service eingeschaltet wird (**IDS / IPS einschalten**). Decabill installiert dann Fail2Ban, falls es fehlt (unter Enterprise Linux aus EPEL), und richtet im Hintergrund eigene Regeln ein.
+
+| Modus                | Wirkung                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Nur erkennen         | Angriffe werden gezählt und angezeigt, nichts wird automatisch gesperrt (von Hand gesperrte Adressen bleiben gesperrt). Beim Einschalten vorausgewählt |
+| Erkennen und sperren | Adressen mit zu vielen Fehlversuchen erreichen den Server nicht mehr, bis ihre Sperrzeit abgelaufen ist                                                |
+
+Jeder Schutz hat eigene Grenzen: die Zahl der **Fehlversuche**, der Zeitraum, **innerhalb** dessen sie auftreten müssen, und wie lange eine Adresse **gesperrt** bleibt (leer: bis sie entsperrt wird).
+
+| Schutz               | Überwacht                                                                 | Standard                         |
+| -------------------- | ------------------------------------------------------------------------- | -------------------------------- |
+| SSH-Anmeldungen      | OpenSSH                                                                   | An (5 in 10 Minuten, 1 Stunde)   |
+| Wiederholungstäter   | Adressen, die immer wieder gesperrt wurden                                | An (5 an 1 Tag, 7 Tage)          |
+| Mailversand          | Postfix, Exim                                                             | Aus                              |
+| Postfach-Anmeldungen | Dovecot                                                                   | Aus                              |
+| Web-Anmeldungen      | Anmeldungen, die nginx oder Apache selbst schützen (Basic Authentication) | Aus                              |
+| Web-Scanner          | nginx oder Apache: Anfragen nach nicht vorhandenen Skripten und Dateien   | Aus (10 in 10 Minuten, 1 Stunde) |
+| FTP-Anmeldungen      | vsftpd, ProFTPD, Pure-FTPd                                                | Aus                              |
+
+Ein Schutz, dessen Software auf dem Server fehlt, hat keine Wirkung und ist in der Liste markiert. Überwacht wird nur Software, die direkt auf dem Server installiert ist: Protokolle in Containern werden nicht gelesen. Eigene Suchmuster lassen sich nicht eingeben.
+
+**Gesperrte Adressen** werden live vom Server gelesen und nie in Decabill gespeichert; aufgeführt werden höchstens 500 je Schutz, die Anzahl ist immer vollständig. Adressen lassen sich dort entsperren, und einzelne Adressen lassen sich von Hand sperren (auch im Modus **Nur erkennen**; sie bleiben gesperrt, bis sie entsperrt werden).
+
+**Erlaubte Adressen** werden nie gesperrt. Neben den eigenen Einträgen (bis zu 100 Adressen oder Netze) zeigt die Liste, was Decabill immer erlaubt: den Server selbst, die Adresse, von der aus Decabill den Server verwaltet, die eigenen Adressen und Gateways des Servers, seine privaten Netze, Containernetze und Interconnect-Netze. Eine Adresse aus dieser Liste lässt sich auch nicht von Hand sperren. Die Tunnel von Interconnect bleiben immer offen: Wird ein anderer Server des Kunden nach fehlgeschlagenen Anmeldungen gesperrt, bleiben seine Anmeldungen gesperrt, aber das private Netzwerk zwischen beiden funktioniert weiter.
+
+Die Sperren stehen in einer eigenen nftables-Tabelle `inet decabill_ips`, unabhängig von der genutzten Firewall:
+
+- Sie bleiben bestehen, wenn die Firewall ein- oder ausgeschaltet oder gewechselt wird, und werden nach einem Neustart wiederhergestellt
+- Sie gelten auch für Ports, die Container veröffentlichen, denn Pakete werden geprüft, bevor Docker sie weiterleitet
+- Sie gelten je Server: In einem [Docker Swarm](./container-manager.md) erreicht eine Adresse, die auf einem Server gesperrt ist, veröffentlichte Ports weiter über die anderen Server
+- Gesperrt werden nur eingehende Verbindungen. Verbindungen, die der Server selbst aufbaut, etwa die des [Node-Agenten](./node-agent.md), funktionieren weiter
+
+**Eine vorhandene Fail2Ban-Einrichtung** behält ihre eigenen Regeln: Decabill schreibt nur eigene Dateien, nennt die gefundenen Regeln und entfernt nur, was es selbst installiert hat. Decabill prüft die Einrichtung bei jeder regelmäßigen Erfassung, lädt eine fehlende Tabelle neu und startet ein gestopptes Fail2Ban; hilft das nicht, folgt der nächste Versuch nach 6 Stunden und der Service erhält einen Hinweis.
+
+**IDS / IPS ausschalten** entfernt die Regeln von Decabill, alle Sperren und Fail2Ban, falls Decabill es installiert hat (die Paketquelle EPEL bleibt). Eine IDS-/IPS-Vorlage wird vom Service entfernt.
+
+### Vorlagen
+
+Vorlagen enthalten Firewall-Regeln oder IDS-/IPS-Einstellungen für mehrere Services. Sie haben eigene Seiten in der Seitenleiste, **Firewall-Vorlagen** und **IDS-/IPS-Vorlagen**, und lassen sich vorbereiten, bevor es einen passenden Service gibt. Ein Service kann mehrere Firewall-Vorlagen und eine IDS-/IPS-Vorlage haben.
+
+| Vorlage                 | Wer sie ändern kann | Wer sie nutzen kann                                                                         |
+| ----------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
+| Eigene Vorlage          | Der Kunde           | Der Kunde                                                                                   |
+| Bereitgestellte Vorlage | Admins              | Alle Kunden (Admins legen eine Vorlage ohne Kunden an, um sie allen Kunden bereitzustellen) |
+
+Eine Vorlage wird auf ihrer Seite (**Dienste**) oder im Tab Netzwerk angewendet (**Vorlage anwenden** über den Firewall-Regeln oder in der Ansicht IDS / IPS). Sie bleibt mit dem Service **verknüpft**:
+
+- Ihre Regeln erscheinen mit Schloss und dem Namen der Vorlage und lassen sich nicht einzeln entfernen. Von Hand angelegte Regeln bleiben unverändert
+- Einzelne Regeln oder Schutzfunktionen lassen sich für einen Service ein- oder ausschalten (**Regeln auf diesem Server**). Sie weichen dann nur auf diesem Service von der Vorlage ab
+- **Vorlage entfernen** behält die Regeln oder Einstellungen als eigene auf dem Service. Solange auf dem Server eine Änderung läuft oder IDS / IPS eingerichtet wird, wird das Entfernen abgelehnt (`409`)
+
+Wird eine Vorlage geändert, wird die Änderung von selbst auf ihre Services angewendet, nacheinander und jeweils mit automatischer Rücknahme. Ein Service mit umgeschalteten Regeln wird nicht ungefragt geändert: Er zeigt **Update verfügbar**, bis das Update dort angewendet wird; seine Umschaltungen bleiben erhalten. Schlägt ein Service fehl, **stoppt die Verteilung dort**, der Service erhält einen Hinweis, und die folgenden Services des Kunden warten, bis jemand sie fortsetzt (**Verteilung fortsetzen**).
+
+Eine allen Kunden bereitgestellte Vorlage stoppt nur für den Kunden, dessen Service fehlgeschlagen ist; die Services anderer Kunden werden wie gewohnt aktualisiert. Kunden können die Verteilung auf ihre eigenen Services fortsetzen, obwohl sie die Vorlage nicht ändern können (Services mit nur lesendem Zugriff bleiben außen vor). Nach einem Fehlschlag müssen sie 15 Minuten warten, bis sich wieder ein Service für diese Vorlage einreihen lässt (`409` mit dem Code `NETWORK_PRESET_COOLDOWN` und `retryAfterSeconds`). Administratoren setzen sie jederzeit für alle Kunden auf einmal fort. Kunden sehen nur Status und Anzahl ihrer eigenen Services. Eine erneute Änderung der Vorlage startet die Verteilung für alle neu.
+
+Bis zu vier Kunden werden gleichzeitig aktualisiert, mit je einem Server; zuerst kommt der Kunde, der am längsten nicht an der Reihe war. Ein langsamer oder nicht erreichbarer Server hält die Services anderer Kunden daher nicht auf.
+
+Läuft auf einem Server gerade eine andere Änderung, versucht es die Verteilung jede Minute erneut; nach 15 Versuchen in Folge gilt der Service als fehlgeschlagen. Wird IDS / IPS dort noch eingerichtet, wartet sie einfach. Die Einrichtung von IDS / IPS über eine bereitgestellte Vorlage darf bis zu 15 Minuten je Server dauern. Eine Installation, die ihren API-Prozess verloren hat (zum Beispiel durch einen Neustart), wird nach fünf Minuten übernommen.
+
+| Status               | Bedeutung                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Aktuell              | Der Service hat die aktuelle Version der Vorlage                                                                     |
+| Wartet auf Anwendung | Die Verteilung hat den Service noch nicht erreicht, oder der Service ist gesperrt oder beschäftigt                   |
+| Update verfügbar     | Die Vorlage wurde geändert und der Service braucht eine Bestätigung (umgeschaltete Regeln oder nur lesender Zugriff) |
+| Fehlgeschlagen       | Der letzte Versuch ist fehlgeschlagen; der Server hat seine bisherigen Regeln behalten                               |
+
+Was auf einem Server keine Wirkung hat, wird dort gemeldet, statt die Vorlage scheitern zu lassen: Die gleiche Regel gibt es schon, die Firewall des Servers unterstützt sie nicht, sie würde SSH oder den Node-Agenten sperren, ihre Schnittstelle fehlt, die Software ist nicht installiert, oder der Server hat die höchste mögliche Zahl an Regeln.
+
+Eine Vorlage lässt sich nur löschen, wenn kein Service sie nutzt. Verlässt das Add-on einen Service, werden dessen Vorlagen entfernt und die Regeln bleiben; auch IDS / IPS bleibt auf dem Server, außer `NETWORK_UNINSTALL_ON_DEACTIVATION` ist gesetzt.
 
 ## Bonds und VLANs
 
@@ -160,6 +232,9 @@ Docker veröffentlicht Container-Ports über eigene iptables-Regeln, die ufw und
 | `decabill-firewall.service`, `firewall.nft`                                    | Lädt die nftables-Tabelle von Decabill beim Start (nur bei nftables-Firewall)                            |
 | `decabill-network-recover.service`, `/usr/local/sbin/decabill-network-recover` | Nimmt unbestätigte Änderungen beim Start zurück                                                          |
 | `/etc/decabill/network/pending`                                                | Rücknahme-Skripte und Markierungen von Änderungen (`<changeId>.pending`, solange unbestätigt)            |
+| `/etc/decabill/ips`, `/usr/local/sbin/decabill-ips-apply`                      | Nur IDS / IPS: die Tabelle mit den Sperren und das Programm, das sie lädt                                |
+| `decabill-ips.service`                                                         | Nur IDS / IPS: lädt die Tabelle beim Start, bevor Fail2Ban seine Sperren wiederherstellt                 |
+| `/etc/fail2ban/jail.d/decabill.local`                                          | Nur IDS / IPS: eigene Regeln von Decabill (`decabill-*`), dazu je eine Aktions- und Filterdatei          |
 | `/etc/decabill/network/links`                                                  | Vom Anwendungsprogramm angelegte Bonds und VLANs: nur diese ändert oder entfernt es jemals               |
 
 Die Installation ergänzt fehlende Pakete `nftables` und `iproute2` / `iproute` sowie die Firewall der Distribution (ufw unter Ubuntu, firewalld unter Enterprise Linux), **ohne sie einzuschalten** (ein neu installiertes firewalld wird wieder deaktiviert). Sie wartet auf cloud-init, nutzt die Paketsperre der anderen Add-ons und protokolliert nach `/var/log/decabill-network-install.log`. Server, die vor dem Rücknahme-Schritt eingerichtet wurden, zeigen wieder **Installieren**; die Installation ergänzt ihn.
@@ -183,7 +258,24 @@ Setzt ein **aktives** Abonnement-Add-on mit `moduleKey: network-manager` und ein
 | Kunde      | POST    | `bonds`, `vlans`                                                                 | `network:write` |
 | Kunde      | PATCH   | `bonds/{entryId}`, `vlans/{entryId}` (nur Decabill-Bonds und -VLANs)             | `network:write` |
 | Kunde      | DELETE  | `bonds/{entryId}`, `vlans/{entryId}` (abgelehnt, solange in Verwendung)          | `network:write` |
+| Kunde      | GET     | `ips`, `presets`                                                                 | `network:read`  |
+| Kunde      | POST    | `ips/enable` (`mode`), `ips/disable` (im Hintergrund, 202)                       | `network:write` |
+| Kunde      | PUT     | `ips/settings` (`mode`, `protections`, `allowlist`)                              | `network:write` |
+| Kunde      | POST    | `ips/block`, `ips/unblock` (`address`)                                           | `network:write` |
+| Kunde      | POST    | `presets` (`presetId`), `presets/{assignmentId}/update`                          | `network:write` |
+| Kunde      | PUT     | `presets/{assignmentId}/overrides`                                               | `network:write` |
+| Kunde      | DELETE  | `presets/{assignmentId}` (Regeln und Einstellungen bleiben)                      | `network:write` |
 | Admin      | gleich  | `/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/…` | `network:admin` |
+
+Die Seiten für Vorlagen nutzen diese Routen (Admins: unter `/admin/billing`, Berechtigung `network:admin`):
+
+| Methode          | Pfad (`/contributor/addon/network-manager/…`) | Zweck                                                                                                 |
+| ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| GET              | `services`                                    | Services, auf die Vorlagen angewendet werden können (Admins: `userId` erforderlich)                   |
+| GET, POST        | `presets` (`kind`: `firewall` oder `ips`)     | Auflisten und anlegen (Admins ohne `userId`: allen Kunden bereitgestellt)                             |
+| GET, PUT, DELETE | `presets/{id}`                                | Eine Vorlage mit ihren Services; `PUT` braucht die `version`, auf der die Änderung beruht (sonst 409) |
+| POST             | `presets/{id}/services`                       | Auf Services anwenden (im Hintergrund, 202)                                                           |
+| POST             | `presets/{id}/rollout`                        | Eine gestoppte Verteilung fortsetzen (Kunden: eigene Services; Admins: alle)                          |
 
 `firewall.rulesBackend` der Übersicht nennt die Firewall, deren Regeln aufgeführt und verwaltet werden (auch wenn `firewall.active` null ist); jede Regel trägt `inEffect`, `chain` (`input` oder `forward`), `inInterface`, `outInterface`, `destination` und `owner` (`{ module, label }` bei Einträgen eines anderen Add-ons, sonst null). Schnittstellen, Adressen, Routen und NAT-Regeln tragen ebenfalls `owner`, `forwardingOwners` nennt je Familie das Add-on, das die Weiterleitung braucht. Kundenregeln akzeptieren `inInterface` (genauer Name einer erkannten Schnittstelle) und `destination`; Forward-Kette, ausgehende Schnittstellen und Platzhalter sind Add-ons vorbehalten. Änderungen antworten mit `{ changeId, status }` und `applied`, `rollback_pending` oder `rolled_back`; eine auf dem Server fehlgeschlagene Änderung antwortet `409` mit dem Grund, den der Server nennt (eine Zeile; nicht bei Änderungen mit Geheimnissen). Schreibzugriffe sind auf 30 pro Minute begrenzt. Ein Server ohne Werkzeuge beantwortet Änderungen mit `409` und `code: NETWORK_TOOLING_MISSING`. Die Service-Details enthalten `addonSummaries['network-manager']` (`toolingInstalled`, `firewallBackend`, `ruleCount`, `interfaceCount`, `lastCollectedAt`).
 
@@ -219,7 +311,9 @@ Eine solche Änderung durchläuft dieselbe Pipeline wie eine Kundenänderung: Sp
 
 ## Regelmäßige Abfrage
 
-Der Contributor-Job `collect-network` aktualisiert die Zusammenfassung, vermerkt vom Server selbst zurückgenommene Änderungen und löscht alten Verlauf.
+Der Contributor-Job `collect-network` aktualisiert die Zusammenfassung, vermerkt vom Server selbst zurückgenommene Änderungen, zählt Angriffe und Sperren von IDS / IPS für die Diagramme und löscht alten Verlauf. Der Job `preset-rollout` läuft jede Minute und setzt unterbrochene Verteilungen fort, zum Beispiel nach einem Neustart.
+
+Services mit IDS / IPS haben im Bereich **Monitoring** zwei Diagramme: gesperrte Adressen sowie Angriffsversuche und neue Sperren. Gespeichert werden nur Anzahlen. Mit dem Add-on [Alarme](./alerts.md) können sie Alarme auslösen, ebenso ein gestopptes IDS / IPS und eine Vorlage, die nicht angewendet werden konnte.
 
 | Einstellung                                     | Standard | Bedeutung                                                                                                             |
 | ----------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -243,14 +337,15 @@ Mit verbundenem [Node-Agenten](./node-agent.md) laufen alle Befehle über den Ag
 
 ## Benachrichtigungen
 
-| Ereignis                     | Kanal                | Wann                                                                   |
-| ---------------------------- | -------------------- | ---------------------------------------------------------------------- |
-| `firewall_rule.created`      | Webhook (keine Mail) | Eine Regel wurde hinzugefügt und bestätigt (`ruleId`, `backend`)       |
-| `firewall_rule.deleted`      | Webhook (keine Mail) | Eine Regel wurde entfernt (`ruleId`, `backend`)                        |
-| `network_change.applied`     | Webhook (keine Mail) | Eine Änderung wurde bestätigt (`changeId`, `kind`)                     |
-| `network_change.rolled_back` | Webhook (keine Mail) | Der Server hat den vorherigen Zustand hergestellt (`changeId`, `kind`) |
-| `addon.action_performed`     | Webhook (keine Mail) | Jede Änderung und die Installation der Werkzeuge                       |
-| `addon.collection_failed`    | Webhook (keine Mail) | Lesen der Einrichtung oder Installation der Werkzeuge fehlgeschlagen   |
+| Ereignis                     | Kanal                | Wann                                                                                                                                                                                                       |
+| ---------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `firewall_rule.created`      | Webhook (keine Mail) | Eine Regel wurde hinzugefügt und bestätigt (`ruleId`, `backend`)                                                                                                                                           |
+| `firewall_rule.deleted`      | Webhook (keine Mail) | Eine Regel wurde entfernt (`ruleId`, `backend`)                                                                                                                                                            |
+| `network_change.applied`     | Webhook (keine Mail) | Eine Änderung wurde bestätigt (`changeId`, `kind`)                                                                                                                                                         |
+| `network_change.rolled_back` | Webhook (keine Mail) | Der Server hat den vorherigen Zustand hergestellt (`changeId`, `kind`)                                                                                                                                     |
+| `addon.action_performed`     | Webhook (keine Mail) | Jede Änderung und die Installation der Werkzeuge                                                                                                                                                           |
+| `addon.notice`               | Webhook, Konsole     | IDS / IPS gestoppt oder nicht eingerichtet (`network_manager.ips_inactive`, `network_manager.ips_setup_failed`), eine Vorlage nicht angewendet (`network_manager.preset_failed`), und jeweils die Behebung |
+| `addon.collection_failed`    | Webhook (keine Mail) | Lesen der Einrichtung oder Installation der Werkzeuge fehlgeschlagen                                                                                                                                       |
 
 Alle enthalten `subscriptionId` und `itemId`. Siehe [Webhooks](./webhooks.md).
 

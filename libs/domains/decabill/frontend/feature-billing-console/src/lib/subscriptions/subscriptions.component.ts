@@ -13,6 +13,7 @@ import {
   ViewChild,
   ViewContainerRef,
   ChangeDetectionStrategy,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -111,6 +112,7 @@ import {
   FpcSearchFieldComponent,
   FpcSectionContainerComponent,
   FpcTableRowDetailDirective,
+  FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
   FpcSpinnerComponent,
@@ -277,6 +279,12 @@ import {
 } from '../shared/data-list';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagerTotal, dbServerPaging } from '../shared/server-paging';
+import { ServiceNameComponent } from '../shared/service-name/service-name.component';
+import {
+  canRenameService,
+  renameServiceMenuItem,
+  ServiceRenameComponent,
+} from '../shared/service-rename/service-rename.component';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 import { backorderState, provisioningState, subscriptionState } from '../shared/table-states';
 import { CustomerShipmentsTabComponent } from '../shipments/customer-shipments-tab/customer-shipments-tab.component';
@@ -404,6 +412,9 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   selector: 'framework-billing-subscriptions',
   standalone: true,
   imports: [
+    FpcTableCellDirective,
+    ServiceNameComponent,
+    ServiceRenameComponent,
     OutputLanguageFieldComponent,
     FpcInputGroupComponent,
     CustomerReferencesSummaryComponent,
@@ -546,15 +557,18 @@ export class SubscriptionsComponent implements OnInit {
   private readonly shipmentsFacade = inject(ShipmentsFacade);
   private readonly shopService = inject(ShopService);
   /** Search + page + page size → `GET /subscriptions?limit&offset&search` (replace-page; the API has no total). */
-  readonly paging = dbServerPaging((query) => {
-    if (untracked(this.mobilePanel) !== 'subscriptions') return;
+  readonly paging = dbServerPaging(
+    (query) => {
+      if (untracked(this.mobilePanel) !== 'subscriptions') return;
 
-    this.subscriptionsFacade.loadSubscriptions({
-      search: query.search,
-      limit: query.pageSize,
-      offset: (query.page - 1) * query.pageSize,
-    });
-  });
+      this.subscriptionsFacade.loadSubscriptions({
+        search: query.search,
+        limit: query.pageSize,
+        offset: (query.page - 1) * query.pageSize,
+      });
+    },
+    { url: 'sub-' },
+  );
   /** Article orders tab → `GET /article-orders?limit&offset&search` (replace-page with total). */
   readonly articleOrdersPaging = dbServerPaging(
     (query) => {
@@ -1705,6 +1719,26 @@ export class SubscriptionsComponent implements OnInit {
     return columns;
   }
 
+  serviceRowMenu(sub: SubscriptionResponse): (item: SubscriptionItemResponse) => FpcMenuItem[] {
+    let menu = this.serviceRowMenuCache.get(sub);
+
+    if (!menu) {
+      menu = (item) =>
+        canRenameService(item, sub.status)
+          ? [renameServiceMenuItem(item.suspended ? suspendedServiceMessage(item.suspensionCause) : null)]
+          : [];
+      this.serviceRowMenuCache.set(sub, menu);
+    }
+
+    return menu;
+  }
+
+  onServiceAction(sub: SubscriptionResponse, item: SubscriptionItemResponse, action: string): void {
+    if (action === 'rename' && !item.suspended) {
+      this.serviceRename()?.open({ ...item, subscriptionId: sub.id, itemId: item.id });
+    }
+  }
+
   serviceLinkFor(sub: SubscriptionResponse): (item: SubscriptionItemResponse) => string | null {
     let link = this.serviceLinkCache.get(sub);
 
@@ -1722,6 +1756,11 @@ export class SubscriptionsComponent implements OnInit {
   private readonly serviceColumnsCache = new WeakMap<
     SubscriptionResponse,
     FpcTableColumn<SubscriptionItemResponse>[]
+  >();
+  private readonly serviceRename = viewChild(ServiceRenameComponent);
+  private readonly serviceRowMenuCache = new WeakMap<
+    SubscriptionResponse,
+    (item: SubscriptionItemResponse) => FpcMenuItem[]
   >();
   private readonly serviceLinkCache = new WeakMap<
     SubscriptionResponse,

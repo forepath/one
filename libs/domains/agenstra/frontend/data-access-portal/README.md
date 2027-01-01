@@ -28,3 +28,7 @@ nx test agenstra-frontend-data-access-portal
 ```bash
 nx lint agenstra-frontend-data-access-portal
 ```
+
+## License
+
+Source-available. See [LICENSE](./LICENSE).

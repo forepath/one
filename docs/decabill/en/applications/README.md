@@ -21,6 +21,8 @@ All applications live under `apps/decabill/` and delegate feature logic to domai
 | ------------------------------------------------------------ | -------------------- | ---------------------------------------------------------------------------------------- |
 | [Backend Billing Manager](./backend-billing-manager.md)      | **AGPL-3.0**         | Open Source tier; network use triggers source-sharing obligations                        |
 | [Frontend Billing Console](./frontend-billing-console.md)    | **BUSL-1.1**         | Startup tier and above with Additional Use Grant; converts to AGPL after the Change Date |
+| [Decabill Desktop](./native-billing-console.md)              | **BUSL-1.1**         | Electron client with Additional Use Grant; see the LICENSE file in the app directory     |
+| [Node agent](../features/node-agent.md)                      | **BUSL-1.1**         | Runs on customer servers; Additional Use Grant                                           |
 | Frontend Landing Page (`apps/decabill/frontend-landingpage`) | **Source-available** | Viewing only; see the LICENSE file in the landing page app directory                     |
 
 ---

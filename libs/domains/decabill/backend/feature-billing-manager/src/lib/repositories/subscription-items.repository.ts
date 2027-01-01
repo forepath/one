@@ -160,9 +160,64 @@ export class SubscriptionItemsRepository {
   async updateDisplayName(id: string, displayName: string | null): Promise<SubscriptionItemEntity> {
     const entity = await this.findByIdInTenant(id);
 
+    // Only this column: provisioning may write the same row at the same time (services can be named before they run).
+    await this.repository.update({ id: entity.id }, { displayName });
     entity.displayName = displayName;
 
-    return await this.repository.save(entity);
+    return entity;
+  }
+
+  /** The user's current services (live subscriptions, not torn down), sorted by the name they are shown with. */
+  async findServiceIdsOfUser(userId: string): Promise<string[]> {
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoin('item.subscription', 'sub')
+      .innerJoin('sub.plan', 'plan')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .select('item.id', 'id')
+      .where('sub.user_id = :userId', { userId })
+      .andWhere('sub.status IN (:...statuses)', { statuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
+      .andWhere("(item.provisioning_status <> 'active' OR coalesce(item.provider_reference, '') <> '')")
+      .orderBy("lower(coalesce(nullif(trim(item.display_name), ''), plan.name))", 'ASC')
+      .addOrderBy('item.created_at', 'ASC')
+      .addOrderBy('item.id', 'ASC');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return (await qb.getRawMany<{ id: string }>()).map((row) => row.id);
+  }
+
+  /** Items of the tenant with their subscription, whatever their state (any order). */
+  async findByIdsWithSubscription(ids: readonly string[]): Promise<SubscriptionItemEntity[]> {
+    if (ids.length === 0) return [];
+
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoinAndSelect('item.subscription', 'sub')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .where('item.id IN (:...ids)', { ids: [...new Set(ids)] });
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getMany();
+  }
+
+  /** Services of the user with subscription and plan (any order). */
+  async findServicesByIds(userId: string, ids: string[]): Promise<SubscriptionItemEntity[]> {
+    if (ids.length === 0) return [];
+
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoinAndSelect('item.subscription', 'sub')
+      .innerJoinAndSelect('sub.plan', 'plan')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .leftJoinAndSelect('item.serviceType', 'st')
+      .where('sub.user_id = :userId', { userId })
+      .andWhere('item.id IN (:...ids)', { ids });
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getMany();
   }
 
   async updateSshPrivateKey(id: string, privateKeyPlain: string): Promise<SubscriptionItemEntity> {

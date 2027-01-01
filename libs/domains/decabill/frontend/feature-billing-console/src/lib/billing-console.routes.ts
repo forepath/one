@@ -52,6 +52,12 @@ import {
   ContributorNavigationFacade,
   contributorNavigationReducer,
   loadContributorNavigation$,
+  CUSTOMER_SERVICES_FEATURE_KEY,
+  CustomerServicesFacade,
+  customerServicesReducer,
+  loadCustomerServices$,
+  refreshCustomerServices$,
+  refreshCustomerServicesOnChange$,
   refreshContributorNavigationOnServerEvent$,
   AdminOverviewFacade,
   adminOverviewReducer,
@@ -496,10 +502,12 @@ import {
   buildContributorPageRoutes,
   collectContributorNgrx,
   collectContributorPages,
+  collectContributorPageTabs,
   collectContributorRoutes,
   type ContributorPagesByArea,
   withContributorSettingLabels,
 } from './contributors/contributor-ui.registry';
+import { CONTRIBUTOR_PAGE_TABS } from './contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
 import {
   ADMIN_DOCUMENTS_SECTION_KEY,
@@ -684,8 +692,8 @@ export const billingConsoleRoutes: Route[] = [
               {
                 path: ':tab',
                 loadComponent: () =>
-                  import('./service-detail-page/service-detail-page.component').then(
-                    (m) => m.ServiceDetailPageComponent,
+                  import('./service-detail-page/service-detail-route/service-detail-route.component').then(
+                    (m) => m.ServiceDetailRouteComponent,
                   ),
                 data: { serviceViewMode: 'customer' },
                 title: () => buildPageTitle($localize`:@@featureContainer-serviceDetailPage:Service`),
@@ -1100,8 +1108,8 @@ export const billingConsoleRoutes: Route[] = [
                   {
                     path: ':tab',
                     loadComponent: () =>
-                      import('./service-detail-page/service-detail-page.component').then(
-                        (m) => m.ServiceDetailPageComponent,
+                      import('./service-detail-page/service-detail-route/service-detail-route.component').then(
+                        (m) => m.ServiceDetailRouteComponent,
                       ),
                     data: { serviceViewMode: 'admin' },
                     title: () => buildPageTitle($localize`:@@featureContainer-adminServiceDetailPage:Service`),
@@ -1530,6 +1538,7 @@ export const billingConsoleRoutes: Route[] = [
       // several times (e.g. three POSTs for one licence check).
       ...VEHICLE_STATE_PROVIDERS,
       ...INVENTORY_STATE_PROVIDERS,
+      { provide: CONTRIBUTOR_PAGE_TABS, useValue: collectContributorPageTabs(FIRST_PARTY_CONTRIBUTOR_UI_MODULES) },
       {
         provide: SETTINGS_ADMIN_LABELS,
         useValue: withContributorSettingLabels(BILLING_SETTINGS_LABELS, FIRST_PARTY_CONTRIBUTOR_UI_MODULES),
@@ -1552,6 +1561,7 @@ export const billingConsoleRoutes: Route[] = [
       AdminFileManagerFacade,
       BillingCapabilitiesFacade,
       ContributorNavigationFacade,
+      CustomerServicesFacade,
       AdminInvoiceManagerFacade,
       AdminCustomerProfilesFacade,
       AdminSupplierProfilesFacade,
@@ -1591,6 +1601,7 @@ export const billingConsoleRoutes: Route[] = [
       provideState('adminBilling', adminBillingReducer),
       provideState('billingCapabilities', billingCapabilitiesReducer),
       provideState(CONTRIBUTOR_NAVIGATION_FEATURE_KEY, contributorNavigationReducer),
+      provideState(CUSTOMER_SERVICES_FEATURE_KEY, customerServicesReducer),
       provideState('adminDatevExports', adminDatevExportsReducer),
       provideState('adminFileManager', adminFileManagerReducer),
       provideState('adminInvoiceManager', adminInvoiceManagerReducer),
@@ -1741,6 +1752,9 @@ export const billingConsoleRoutes: Route[] = [
         ...contributorNgrx.effects,
         loadContributorNavigation$,
         refreshContributorNavigationOnServerEvent$,
+        loadCustomerServices$,
+        refreshCustomerServices$,
+        refreshCustomerServicesOnChange$,
         subscribeBillingSubscriptionMeters$,
         unsubscribeBillingSubscriptionMeters$,
         loadServicePlans$,

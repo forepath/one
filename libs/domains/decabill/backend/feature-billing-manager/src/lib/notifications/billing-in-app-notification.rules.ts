@@ -78,6 +78,7 @@ export const BILLING_RESOLVE_KEYS = {
   systemUpdateFailed: keyed('system_update.failed', 'itemId', 'action'),
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
   backupProblem: keyed('backup.problem', 'planId'),
+  alert: keyed('alert', 'alertId'),
   domainProblem: keyed('domain.problem', 'domainId'),
   appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
   customerDnsAccountInvalid: keyed('customer_dns_account.verification_failed', 'customerDnsAccountId'),
@@ -107,8 +108,21 @@ const BACKUP_RESTORE: readonly BillingInAppParamSpec[] = [
   'serviceName',
   'scope',
 ];
+const ALERT: readonly BillingInAppParamSpec[] = [
+  ...SERVICE_ITEM,
+  'serviceName',
+  'alertId',
+  'ruleId',
+  'ruleName',
+  'ruleNameDe',
+  'value',
+  'threshold',
+  'unit',
+];
 const APP_INSTALLATION: readonly BillingInAppParamSpec[] = [
   ...SERVICE_ITEM,
+  // Instead of a service, for applications in swarms.
+  'swarmId',
   'installationId',
   'app',
   'name',
@@ -206,7 +220,8 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   },
   'network_change.applied': {
     audience: 'customer',
-    severity: 'success',
+    // IDS / IPS put back by itself, for example after a restart of the server: nobody has changed anything.
+    severity: (data) => (data['kind'] === 'ips.repair' ? null : 'success'),
     params: [...SERVICE_ITEM, 'changeId', 'kind'],
   },
   'network_change.rolled_back': {
@@ -307,6 +322,19 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   'backup_restore.completed': { audience: 'customer', severity: 'success', params: BACKUP_RESTORE },
   'backup_restore.failed': { audience: 'customer', severity: 'danger', params: [...BACKUP_RESTORE, 'errorCode'] },
   'backup_target.missing': { audience: 'customer', severity: 'warning', params: [...SERVICE_ITEM, 'serviceName'] },
+  // Alerts on a notice of an add-on stay quiet: the notice itself already shows.
+  'alert.triggered': {
+    audience: 'customer',
+    severity: (data) => (data['noticeCode'] ? null : (data['severity'] as InAppNotificationSeverity)),
+    params: ALERT,
+    resolveKey: BILLING_RESOLVE_KEYS.alert,
+  },
+  'alert.resolved': {
+    audience: 'customer',
+    severity: (data) => (!data['noticeCode'] && data['reason'] === 'recovered' ? 'success' : null),
+    params: ALERT,
+    resolves: BILLING_RESOLVE_KEYS.alert,
+  },
   // Domains of customers (name only); adding, changing and deleting is confirmed by the console itself.
   'dns_zone.activated': { audience: 'customer', severity: 'success', params: [['zoneId', 'id'], 'name'] },
   'dns_zone.expiring': { audience: 'customer', severity: 'warning', params: [['zoneId', 'id'], 'name', 'removalAt'] },

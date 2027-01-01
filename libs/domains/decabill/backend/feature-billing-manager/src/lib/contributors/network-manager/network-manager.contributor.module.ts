@@ -7,6 +7,8 @@ import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { SubscriptionAddonEntity } from '../../entities/subscription-addon.entity';
 import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../../entities/subscription.entity';
+import { AddonMetricSampleEntity } from '../../metrics/addon-metric-sample.entity';
+import { AddonMetricSamplesRepository } from '../../metrics/addon-metric-samples.repository';
 import { AddonsRepository } from '../../repositories/addons.repository';
 import { BillingAuditLogsRepository } from '../../repositories/billing-audit-logs.repository';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
@@ -20,18 +22,32 @@ import type { RegisteredContributorNestModule } from '../../utils/contributor-ne
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import { NETWORK_MANAGER_MODULE_KEY } from './constants/network-manager.constants';
 import { AdminNetworkManagerController } from './controllers/admin-network-manager.controller';
+import { AdminNetworkPresetsController } from './controllers/admin-network-presets.controller';
 import { NetworkManagerController } from './controllers/network-manager.controller';
+import { NetworkPresetsController } from './controllers/network-presets.controller';
 import { NetworkManagerChangeEntity } from './entities/network-manager-change.entity';
 import { NetworkManagerEntryEntity } from './entities/network-manager-entry.entity';
+import { NetworkManagerIpsEntity } from './entities/network-manager-ips.entity';
+import { NetworkManagerPresetAssignmentEntity } from './entities/network-manager-preset-assignment.entity';
+import { NetworkManagerPresetRolloutEntity } from './entities/network-manager-preset-rollout.entity';
+import { NetworkManagerPresetEntity } from './entities/network-manager-preset.entity';
 import { NetworkManagerRuleEntity } from './entities/network-manager-rule.entity';
 import { NetworkManagerSummaryEntity } from './entities/network-manager-summary.entity';
 import { NetworkManagerChangesRepository } from './repositories/network-manager-changes.repository';
 import { NetworkManagerEntriesRepository } from './repositories/network-manager-entries.repository';
+import { NetworkManagerIpsRepository } from './repositories/network-manager-ips.repository';
+import { NetworkManagerPresetAssignmentsRepository } from './repositories/network-manager-preset-assignments.repository';
+import { NetworkManagerPresetRolloutsRepository } from './repositories/network-manager-preset-rollouts.repository';
+import { NetworkManagerPresetsRepository } from './repositories/network-manager-presets.repository';
 import { NetworkManagerRulesRepository } from './repositories/network-manager-rules.repository';
 import { NetworkManagerSummariesRepository } from './repositories/network-manager-summaries.repository';
 import { NetworkManagerCollectService } from './services/network-manager-collect.service';
 import { NetworkManagerHostService } from './services/network-manager-host.service';
+import { NetworkManagerIpsService } from './services/network-manager-ips.service';
 import { NetworkManagerModuleApi } from './services/network-manager-module-api.service';
+import { NetworkManagerPresetApplyService } from './services/network-manager-preset-apply.service';
+import { NetworkManagerPresetRolloutService } from './services/network-manager-preset-rollout.service';
+import { NetworkManagerPresetsService } from './services/network-manager-presets.service';
 import { NetworkManagerService } from './services/network-manager.service';
 
 export const NETWORK_MANAGER_CONTRIBUTOR_KEY = NETWORK_MANAGER_MODULE_KEY;
@@ -54,9 +70,19 @@ export const NETWORK_MANAGER_CONTRIBUTOR_KEY = NETWORK_MANAGER_MODULE_KEY;
       NetworkManagerRuleEntity,
       NetworkManagerEntryEntity,
       NetworkManagerChangeEntity,
+      NetworkManagerPresetEntity,
+      NetworkManagerPresetAssignmentEntity,
+      NetworkManagerPresetRolloutEntity,
+      NetworkManagerIpsEntity,
+      AddonMetricSampleEntity,
     ]),
   ],
-  controllers: [NetworkManagerController, AdminNetworkManagerController],
+  controllers: [
+    NetworkManagerController,
+    AdminNetworkManagerController,
+    NetworkPresetsController,
+    AdminNetworkPresetsController,
+  ],
   providers: [
     SubscriptionsRepository,
     SubscriptionItemsRepository,
@@ -69,8 +95,17 @@ export const NETWORK_MANAGER_CONTRIBUTOR_KEY = NETWORK_MANAGER_MODULE_KEY;
     NetworkManagerRulesRepository,
     NetworkManagerEntriesRepository,
     NetworkManagerChangesRepository,
+    NetworkManagerPresetsRepository,
+    NetworkManagerPresetAssignmentsRepository,
+    NetworkManagerPresetRolloutsRepository,
+    NetworkManagerIpsRepository,
+    AddonMetricSamplesRepository,
     NetworkManagerHostService,
     NetworkManagerService,
+    NetworkManagerIpsService,
+    NetworkManagerPresetApplyService,
+    NetworkManagerPresetRolloutService,
+    NetworkManagerPresetsService,
     NetworkManagerCollectService,
     NetworkManagerModuleApi,
   ],
@@ -82,6 +117,8 @@ export class NetworkManagerContributorModule implements OnModuleInit {
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly networkManager: NetworkManagerService,
     private readonly collectService: NetworkManagerCollectService,
+    private readonly ips: NetworkManagerIpsService,
+    private readonly rollout: NetworkManagerPresetRolloutService,
     private readonly summariesRepository: NetworkManagerSummariesRepository,
     private readonly addonsRepository: AddonsRepository,
   ) {}
@@ -90,6 +127,8 @@ export class NetworkManagerContributorModule implements OnModuleInit {
     const deps = {
       networkManager: this.networkManager,
       collectService: this.collectService,
+      ips: this.ips,
+      rollout: this.rollout,
       summariesRepository: this.summariesRepository,
       readConfigDefaults: async (addonId: string) =>
         (await this.addonsRepository.findById(addonId))?.configDefaultValues ?? null,

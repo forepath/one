@@ -1,10 +1,15 @@
 import type { AppTemplate } from '../application-store.types';
 
 import {
+  activeLimitRows,
   addressOptionsFor,
   bindingProblems,
   defaultBindings,
   enteredValues,
+  hostWithout,
+  limitRowsOf,
+  limitRowsValid,
+  limitsRequest,
   missingRequiredFields,
   visibleEnvFields,
 } from './app-install-form.utils';
@@ -101,5 +106,74 @@ describe('install form utils', () => {
     expect(bindingProblems(template, { http: { web: { enabled: true, kind: 'custom', fqdn: '' } } })).toEqual(['web']);
     expect(bindingProblems(template, { dependencies: { db: { mode: 'app' } } })).toEqual(['db']);
     expect(enteredValues({ A: 'x', B: '', C: '••••••••', D: 'same' }, { D: 'same' })).toEqual({ A: 'x' });
+  });
+
+  describe('resource limits', () => {
+    const MIB = 1024 ** 2;
+    const limited = {
+      dependencies: [{ name: 'db', bundledServices: ['postgres'] }],
+      limits: [
+        { service: 'web', cpus: null, memoryBytes: 512 * MIB, pids: null },
+        { service: 'postgres', cpus: null, memoryBytes: 256 * MIB, pids: null },
+      ],
+    } as unknown as AppTemplate;
+    const installed = (limits?: object) => ({ bindings: { limits } }) as never;
+
+    it('starts with the suggestions and sends them for a new installation', () => {
+      const rows = limitRowsOf(limited);
+
+      expect(rows.map(({ name, memory }) => [name, memory])).toEqual([
+        ['web', '512'],
+        ['postgres', '256'],
+      ]);
+      expect(limitsRequest(limited, rows)?.['web']).toEqual({ cpus: null, memoryBytes: 512 * MIB, pids: null });
+      rows[0].memory = '';
+      expect(limitsRequest(limited, rows)?.['web']?.memoryBytes).toBeNull();
+      rows[0].memory = '1';
+      expect(limitRowsValid(rows)).toBe(false);
+      // Templates (or an API) without suggestions: nothing to send.
+      expect(limitsRequest({}, limitRowsOf({}))).toBeUndefined();
+    });
+
+    it('keeps an application without limits as it is until some are set', () => {
+      const rows = limitRowsOf(limited, installed());
+
+      expect(rows.map(({ memory }) => memory)).toEqual(['', '']);
+      expect(limitsRequest(limited, rows, installed())).toBeUndefined();
+      rows[0].memory = '1024';
+      expect(limitsRequest(limited, rows, installed())?.['web']?.memoryBytes).toBe(1024 * MIB);
+    });
+
+    it('shows own changes over the suggestions and sends only edits', () => {
+      const own = installed({ web: { cpus: 1, memoryBytes: null, pids: null } });
+      const rows = limitRowsOf(limited, own);
+
+      expect(rows.map(({ cpus, memory }) => [cpus, memory])).toEqual([
+        ['1', ''],
+        ['', '256'],
+      ]);
+      expect(limitsRequest(limited, rows, own)).toBeUndefined();
+    });
+
+    it('leaves out the services of a dependency that is not bundled', () => {
+      const rows = limitRowsOf(limited);
+
+      expect(activeLimitRows(limited, { dependencies: { db: { mode: 'app' } } }, rows)).toHaveLength(1);
+      expect(activeLimitRows(limited, { dependencies: { db: { mode: 'bundled' } } }, rows)).toHaveLength(2);
+    });
+
+    it('does not count the changed installation twice', () => {
+      const options = {
+        addresses: null,
+        networks: null,
+        suggestedName: '',
+        resources: { cpus: 2, memoryBytes: 4096 * MIB, limitedMemoryBytes: 1000 * MIB },
+      };
+
+      expect(hostWithout(options, limited, null)?.limitedMemoryBytes).toBe(1000 * MIB);
+      expect(hostWithout(options, limited, installed({}))?.limitedMemoryBytes).toBe(232 * MIB);
+      expect(hostWithout(options, limited, installed())?.limitedMemoryBytes).toBe(1000 * MIB);
+      expect(hostWithout({ ...options, resources: null }, limited, null)).toBeNull();
+    });
   });
 });

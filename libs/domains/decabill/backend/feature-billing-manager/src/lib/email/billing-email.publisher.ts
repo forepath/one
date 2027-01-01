@@ -859,7 +859,15 @@ export class BillingEmailPublisher {
    */
   async publishAppInstallationFailed(
     userId: string,
-    details: { appTitle: string; installationName: string; serviceName: string; operation: string },
+    details: {
+      appTitle: string;
+      /** Several ones separated by commas, when they have a problem together. */
+      installationName: string;
+      /** Name of the swarm for applications in one. */
+      serviceName: string;
+      operation: string;
+      inSwarm?: boolean;
+    },
   ): Promise<void> {
     const eventType = 'app_installation.failed';
     const profile = await this.customerProfilesRepository.findByUserId(userId);
@@ -885,6 +893,9 @@ export class BillingEmailPublisher {
         installationName: details.installationName,
         serviceName: details.serviceName,
         operation: appOperationLabel(details.operation, language),
+        inSwarm: details.inSwarm === true,
+        // Nothing was changed: what ran has a problem.
+        hasProblem: details.operation === 'status',
       },
     });
   }

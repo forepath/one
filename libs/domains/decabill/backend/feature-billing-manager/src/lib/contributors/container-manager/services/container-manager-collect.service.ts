@@ -1,16 +1,14 @@
-import { isIP } from 'node:net';
-
 import { Injectable } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
-import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
+import { NodeExecutionService } from '../../../services/node-execution.service';
 import type { ContributorJobContext } from '../../../utils/contributor-job.types';
-import { CONTAINER_MANAGER_MODULE_KEY } from '../constants/container-manager.constants';
 import { DOCKER_CONTAINER_ID_PATTERN } from '../constants/container-manager.constants';
 import type { ContainerManagerContainersResponseDto } from '../dto/container-manager.dto';
+import { ContainerServicesRepository } from '../repositories/container-services.repository';
 import { ContainerStatsSamplesRepository } from '../repositories/container-stats-samples.repository';
 import { ContainerStatsSummariesRepository } from '../repositories/container-stats-summaries.repository';
+import { inBackground, inParallel, JobRuns, ServerNotAskedError } from '../utils/background-work.utils';
 
 import { ContainerManagerService } from './container-manager.service';
 
@@ -19,73 +17,41 @@ const MAX_SSH_CONCURRENCY = 16;
 
 @Injectable()
 export class ContainerManagerCollectService {
+  private readonly jobs = new JobRuns();
+
   constructor(
-    private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
-    private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
+    private readonly servicesRepository: ContainerServicesRepository,
+    private readonly nodeExecution: NodeExecutionService,
     private readonly samplesRepository: ContainerStatsSamplesRepository,
     private readonly summariesRepository: ContainerStatsSummariesRepository,
     private readonly containerManagerService: ContainerManagerService,
   ) {}
 
-  async collectTenant(ctx: ContributorJobContext): Promise<void> {
-    void ctx;
-    const items = await this.subscriptionItemsRepository.findLiveProvisionedWithSshKey();
-    const eligible = await this.filterEligible(items);
+  async collectTenant({ tenantId }: ContributorJobContext): Promise<void> {
+    await this.jobs.run(tenantId, async () => await inBackground(async () => await this.collect()));
+  }
 
-    await mapWithConcurrency(eligible, parseSshConcurrency(), async (item) => {
+  private async collect(): Promise<void> {
+    const eligible: SubscriptionItemEntity[] = [];
+
+    for (const item of await this.servicesRepository.findCollectable()) {
+      if (await this.nodeExecution.canExecute(item)) eligible.push(item);
+    }
+
+    const collectItem = async (item: SubscriptionItemEntity) => {
       try {
         const snapshot = await this.containerManagerService.collectLiveContainersForItem(item);
 
         await this.persistSnapshot(item, snapshot);
       } catch (error: unknown) {
+        // Reported when it was asked.
+        if (error instanceof ServerNotAskedError) return;
+
         await this.containerManagerService.notifyCollectionFailed(item.subscriptionId, item.id, error);
       }
-    });
-  }
+    };
 
-  private async filterEligible(items: SubscriptionItemEntity[]): Promise<SubscriptionItemEntity[]> {
-    const addonBySubscription = new Map<string, boolean>();
-    const eligible: SubscriptionItemEntity[] = [];
-
-    for (const item of items) {
-      if (!item.providerReference?.trim() || !item.sshPrivateKey) {
-        continue;
-      }
-
-      if (!tryResolvePublicIp(item.serverInfoSnapshot)) {
-        continue;
-      }
-
-      const hasAddon = await this.hasActiveContainerManagerAddon(item.subscriptionId, addonBySubscription);
-
-      if (!hasAddon) {
-        continue;
-      }
-
-      eligible.push(item);
-    }
-
-    return eligible;
-  }
-
-  private async hasActiveContainerManagerAddon(subscriptionId: string, cache: Map<string, boolean>): Promise<boolean> {
-    const cached = cache.get(subscriptionId);
-
-    if (cached !== undefined) {
-      return cached;
-    }
-
-    const rows = await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscriptionId);
-    const hasAddon = rows.some(
-      (row) =>
-        row.status === 'active' &&
-        row.addon?.implementationType === 'module' &&
-        row.addon.moduleKey === CONTAINER_MANAGER_MODULE_KEY,
-    );
-
-    cache.set(subscriptionId, hasAddon);
-
-    return hasAddon;
+    await inParallel(eligible, ({ id }) => id, collectItem, parseSshConcurrency());
   }
 
   private async persistSnapshot(
@@ -137,16 +103,6 @@ export class ContainerManagerCollectService {
   }
 }
 
-function tryResolvePublicIp(snapshot: Record<string, unknown> | null | undefined): string | null {
-  const ip = snapshot && typeof snapshot['publicIp'] === 'string' ? snapshot['publicIp'].trim() : '';
-
-  if (!ip || isIP(ip) === 0) {
-    return null;
-  }
-
-  return ip;
-}
-
 function parseSshConcurrency(): number {
   const raw = process.env.BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY?.trim();
   const parsed = raw ? Number.parseInt(raw, 10) : DEFAULT_SSH_CONCURRENCY;
@@ -156,26 +112,6 @@ function parseSshConcurrency(): number {
   }
 
   return Math.min(Math.trunc(parsed), MAX_SSH_CONCURRENCY);
-}
-
-async function mapWithConcurrency<T>(items: T[], limit: number, worker: (item: T) => Promise<void>): Promise<void> {
-  if (items.length === 0) {
-    return;
-  }
-
-  let next = 0;
-  const n = Math.max(1, Math.min(limit, items.length));
-
-  await Promise.all(
-    Array.from({ length: n }, async () => {
-      while (next < items.length) {
-        const current = next;
-
-        next += 1;
-        await worker(items[current]);
-      }
-    }),
-  );
 }
 
 const DEFAULT_STATS_RETENTION_DAYS = 30;

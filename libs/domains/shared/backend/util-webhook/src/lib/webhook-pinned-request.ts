@@ -15,6 +15,8 @@ export interface PinnedWebhookRequest {
   body?: string;
   signal: AbortSignal;
   maxResponseBytes: number;
+  /** Addresses resolved before; the connection goes only to these. Without them the host is resolved on connect. */
+  addresses?: LookupAddress[];
 }
 
 export interface PinnedWebhookResponse {
@@ -71,6 +73,24 @@ export function createPublicAddressLookup(): LookupFunction {
   }) as unknown as LookupFunction;
 }
 
+/** Lookup that answers with addresses resolved before (checked once more), without asking a name server again. */
+export function createFixedAddressLookup(addresses: readonly LookupAddress[]): LookupFunction {
+  return ((hostname: string, options: LookupOptions, callback: LookupCallback) => {
+    try {
+      assertWebhookAddressesArePublic(addresses);
+    } catch (error) {
+      callback(error as NodeJS.ErrnoException, []);
+
+      return;
+    }
+
+    const [first] = addresses;
+
+    if (options.all) callback(null, [...addresses]);
+    else callback(null, first?.address ?? '', first?.family);
+  }) as unknown as LookupFunction;
+}
+
 /**
  * Sends one webhook request over `node:http(s)` with {@link createPublicAddressLookup} (DNS pinned to validated public
  * addresses), never following redirects, and reads at most `maxResponseBytes` of the response body.
@@ -89,7 +109,7 @@ export function sendPinnedWebhookRequest(request: PinnedWebhookRequest): Promise
       {
         method: request.method,
         headers,
-        lookup: createPublicAddressLookup(),
+        lookup: request.addresses ? createFixedAddressLookup(request.addresses) : createPublicAddressLookup(),
         signal: request.signal,
         // A fresh connection per delivery: a pooled socket could outlive the validated resolution.
         agent: false,

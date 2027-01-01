@@ -15,25 +15,30 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { BillingAdminUserSelectComponent } from '../../../billing-admin-user-select/billing-admin-user-select.component';
+import { swarmTabLink } from '../../container-manager/swarms/container-swarms.links';
 import { contributorPageLink } from '../../contributor-ui.registry';
 import {
   APP_STORE_ADMIN_ROUTE_DATA_KEY,
   APP_STORE_CATALOG_PAGE_ID,
+  APP_STORE_SWARM_TAB_ID,
   APP_STORE_TAB_ID,
 } from '../application-store.constants';
 import {
   appStoreErrorMessage,
   appText,
+  installationPlaceText,
+  installationState,
   installationStatusLabels,
-  installationStatusTone,
-  isBusyStatus,
+  installationReason,
+  openVolumesText,
 } from '../application-store.labels';
 import { ApplicationStoreService } from '../application-store.service';
 import type { AppInstallation } from '../application-store.types';
 
 /**
  * Installed applications across services (customer `/addons/applications`: own; admin
- * `/administration/extensions/applications`: every customer). Rows open the service's Applications tab.
+ * `/administration/extensions/applications`: every customer). Rows open the Applications tab of the service or
+ * swarm.
  */
 @Component({
   selector: 'framework-app-store-installations-page',
@@ -72,6 +77,8 @@ export class AppStoreInstallationsPageComponent implements OnInit {
     empty: $localize`:@@featureAppStore-noInstallations:No applications installed yet.`,
     store: $localize`:@@featureAppStore-openStore:Open the Application Store`,
     open: $localize`:@@featureAppStore-openService:Open service`,
+    openSwarm: $localize`:@@featureAppStore-openSwarm:Open swarm`,
+    colTarget: $localize`:@@featureAppStore-runsOn:Runs on`,
     colName: $localize`:@@featureAppStore-colName:Name`,
     colApp: $localize`:@@featureAppStore-colApp:Application`,
     colVersion: $localize`:@@featureAppStore-colVersion:Version`,
@@ -98,12 +105,9 @@ export class AppStoreInstallationsPageComponent implements OnInit {
       label: this.t.colStatus,
       type: 'state',
       value: (row) => this.statusLabels[row.status],
-      state: (row) => ({
-        label: this.statusLabels[row.status],
-        tone: installationStatusTone(row.status),
-        ...(isBusyStatus(row.status) ? { icon: 'hourglass-split' } : {}),
-      }),
+      state: installationState,
     },
+    { id: 'target', label: this.t.colTarget, value: installationPlaceText, priority: 2 },
     {
       id: 'address',
       label: this.t.colAddress,
@@ -116,7 +120,11 @@ export class AppStoreInstallationsPageComponent implements OnInit {
     },
   ];
 
-  readonly rowMenu = (): FpcMenuItem[] => [{ id: 'open', label: this.t.open, icon: 'box-arrow-up-right' }];
+  readonly rowMenu = ({ swarm }: AppInstallation): FpcMenuItem[] => [
+    { id: 'open', label: swarm ? this.t.openSwarm : this.t.open, icon: 'box-arrow-up-right' },
+  ];
+  readonly openVolumesText = openVolumesText;
+  readonly reason = installationReason;
 
   ngOnInit(): void {
     this.reload();
@@ -159,7 +167,19 @@ export class AppStoreInstallationsPageComponent implements OnInit {
     this.reload();
   }
 
+  volumesLink(row: AppInstallation) {
+    return swarmTabLink(row.swarm?.id ?? '', 'volumes', this.adminMode);
+  }
+
   openService(row: AppInstallation): void {
+    if (row.swarm) {
+      const { commands, queryParams } = swarmTabLink(row.swarm.id, APP_STORE_SWARM_TAB_ID, this.adminMode);
+
+      void this.router.navigate(commands, { queryParams });
+
+      return;
+    }
+
     void this.router.navigate([
       ...(this.adminMode ? ['/administration'] : ['/']),
       'subscriptions',

@@ -1,14 +1,20 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import type { AddonReadiness } from '../../../services/addon-module-registry.service';
+import type {
+  AddonGuardContext,
+  AddonGuardResult,
+  AddonReadiness,
+} from '../../../services/addon-module-registry.service';
 import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
-import { INTERCONNECT_NM_OWNER_MODULE } from '../constants/interconnect.constants';
+import { INTERCONNECT_IN_USE_CODE, INTERCONNECT_NM_OWNER_MODULE } from '../constants/interconnect.constants';
 import { InterconnectLinksRepository } from '../repositories/interconnect-links.repository';
 import { InterconnectMembersRepository } from '../repositories/interconnect-members.repository';
+import { InterconnectNetworkUsesRepository } from '../repositories/interconnect-network-uses.repository';
 import { InterconnectSummariesRepository } from '../repositories/interconnect-summaries.repository';
 import { resolveInterconnectConfig } from '../utils/interconnect-config.utils';
 import { INTERCONNECT_APPLY_COMMAND, buildInterconnectTeardownFiles } from '../utils/interconnect-scripts.utils';
+import { releaseInterconnectUses } from '../utils/interconnect-use-release.utils';
 
 import { InterconnectHostService } from './interconnect-host.service';
 import { InterconnectNetworksService } from './interconnect-networks.service';
@@ -32,6 +38,7 @@ export class InterconnectLifecycleService {
     private readonly host: InterconnectHostService,
     private readonly networks: InterconnectNetworksService,
     private readonly reconciler: InterconnectReconcilerService,
+    @Optional() private readonly usesRepository?: InterconnectNetworkUsesRepository,
   ) {}
 
   /** Provisioning: returns at once; the join waits for the Network Manager in the background. */
@@ -48,6 +55,23 @@ export class InterconnectLifecycleService {
 
     await this.summariesRepository.upsert(itemId, subscriptionId, {});
     this.reconciler.scheduleJoin(subscriptionId, itemId);
+  }
+
+  /** Interconnect stays while another add-on uses the server's membership (e.g. the server is part of a swarm). */
+  async canDeactivate(ctx: AddonGuardContext): Promise<AddonGuardResult> {
+    const members = ctx.subscriptionItemId
+      ? await this.membersRepository.findByItemId(ctx.subscriptionItemId)
+      : ctx.subscriptionId
+        ? await this.membersRepository.findBySubscriptionId(ctx.subscriptionId)
+        : [];
+    const memberIds = new Set(members.map((member) => member.id));
+    const uses =
+      (await this.usesRepository?.findByNetworkIds([...new Set(members.map((member) => member.networkId))])) ?? [];
+    const use = uses.find((entry) => entry.memberIds.some((id) => memberIds.has(id)));
+
+    return use
+      ? { allowed: false, code: INTERCONNECT_IN_USE_CODE, message: `The server is used by ${use.label}` }
+      : { allowed: true };
   }
 
   async teardown(params: {
@@ -68,6 +92,8 @@ export class InterconnectLifecycleService {
 
     for (const itemId of itemIds) {
       this.reconciler.cancelJoin(itemId);
+
+      if (params.reason === 'subscription-teardown') await releaseInterconnectUses(itemId);
 
       const peers = await this.networks.leaveAllNetworks(itemId, params.reason ?? 'deactivation');
 

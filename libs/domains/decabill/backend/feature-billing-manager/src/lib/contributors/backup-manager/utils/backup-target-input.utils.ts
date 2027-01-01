@@ -6,7 +6,7 @@ import { BadRequestException } from '@nestjs/common';
 import type { BackupTargetType } from '../constants/backup-manager.constants';
 import type { BackupTargetConfig, BackupTargetCredentials } from '../entities/backup-target.entity';
 
-import { parseHostKeys } from './backup-parse.utils';
+import { type BackupSftpServer, parseHostKeys } from './backup-parse.utils';
 
 const HOST = /^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$|^[0-9A-Fa-f:]{2,45}$/;
 // eslint-disable-next-line no-control-regex
@@ -93,7 +93,7 @@ export function normalizeTargetConfig(type: BackupTargetType, input: BackupTarge
         username: text('username', input.username, true),
         path,
         ...(type === 'ftps' ? { implicitTls: input.implicitTls ?? false } : {}),
-        ...(type === 'sftp' ? { hostKeys: parseHostKeys((input.hostKeys ?? []).join('\n')) } : {}),
+        ...(type === 'sftp' ? { hostKeys: pinnedHostKeys(input.hostKeys) } : {}),
       });
     }
   }
@@ -153,9 +153,35 @@ export function normalizeTargetCredentials(
   }
 }
 
-/** Where a target points to: a change makes the pinned host key and the last check worthless. */
+/** Where a target points to: a change needs the login data again. */
 export function targetAddress(config: BackupTargetConfig): string {
   return JSON.stringify([config.host, config.port, config.endpoint, config.bucket, config.url, config.path]);
+}
+
+/** The server that the pinned host keys of an SFTP target belong to. */
+export function sftpServer(config: BackupTargetConfig): BackupSftpServer {
+  return { host: (config.host ?? '').toLowerCase(), port: config.port ?? 22 };
+}
+
+export function isSameSftpServer(a: BackupTargetConfig, b: BackupTargetConfig): boolean {
+  const [first, second] = [sftpServer(a), sftpServer(b)];
+
+  return first.host === second.host && first.port === second.port;
+}
+
+/** An entry that is no host key is refused: dropping it would pin whatever key the server shows first. */
+function pinnedHostKeys(input: readonly string[] = []): string[] {
+  const lines = input
+    .flatMap((entry) => entry.split('\n'))
+    .map((line) => line.trim().split(/\s+/).slice(0, 2).join(' '))
+    .filter(Boolean);
+  const keys = [...new Set(lines)];
+
+  if (keys.length > 10 || parseHostKeys(keys.join('\n')).length !== keys.length) {
+    fail('hostKeys', 'hostKeys must be lines with the type and the key, for example "ssh-ed25519 AAAA..."');
+  }
+
+  return keys;
 }
 
 export function hostKeyFingerprints(hostKeys: readonly string[] | undefined): string[] {

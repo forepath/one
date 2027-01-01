@@ -1,15 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
 import { portRange } from '@forepath/decabill/shared/util-app-store';
-import { HttpException, Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
+import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import {
   ContainerManagerModuleApi,
   type ComposeHostTarget,
 } from '../../container-manager/services/container-manager-module-api.service';
+import { PARALLEL_LIMIT, withinTime } from '../../container-manager/utils/background-work.utils';
 import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import {
@@ -17,10 +19,11 @@ import {
   INGRESS_INSTALLATION_NAME,
   type AppOperationKind,
 } from '../constants/application-store.constants';
-import type { AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
+import type { AppStoreInstallationEntity, AppStoreServerInstallation } from '../entities/app-store-installation.entity';
 import type { AppStoreOperationEntity } from '../entities/app-store-operation.entity';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
 import { AppStoreOperationsRepository } from '../repositories/app-store-operations.repository';
+import { errorMessage } from '../utils/app-store-errors.utils';
 import {
   COMPOSE_AVAILABLE_SCRIPT,
   HOST_ADDRESSES_SCRIPT,
@@ -37,7 +40,7 @@ import {
 } from '../utils/app-store-host.utils';
 
 import { AppStoreAccessService, type AppStoreServiceContext } from './app-store-access.service';
-import { AppStoreCatalogService } from './app-store-catalog.service';
+import { AppStoreCatalogService, notInstallableText } from './app-store-catalog.service';
 import { AppStoreEventsService } from './app-store-events.service';
 import { AppStorePlannerService } from './app-store-planner.service';
 
@@ -56,21 +59,10 @@ class OperationError extends Error {
   }
 }
 
-function errorMessage(error: unknown): string {
-  if (error instanceof HttpException) {
-    const response = error.getResponse();
-
-    if (typeof response === 'object' && response && 'message' in response) {
-      const message = (response as { message: unknown }).message;
-
-      return Array.isArray(message) ? message.join('; ') : String(message);
-    }
-
-    return error.message;
-  }
-
-  return error instanceof Error ? error.message : String(error);
-}
+/** Waiting operations that are looked at in one go. */
+const QUEUE_LIMIT = 200;
+/** The job does not wait longer for the queue, which goes on by itself: other tenants and swarms come next. */
+const QUEUE_WAIT_MS = 5_000;
 
 /**
  * Runs the queued operations of installations, one at a time per service, in the request process right after a
@@ -81,8 +73,8 @@ function errorMessage(error: unknown): string {
 @Injectable()
 export class AppStoreOperationsService {
   private readonly logger = new Logger(AppStoreOperationsService.name);
-  private draining = false;
-  private drainAgain = false;
+  /** Servers this process works on. */
+  private readonly working = new Map<string, { tenantId: string; done: Promise<void> }>();
 
   constructor(
     private readonly installations: AppStoreInstallationsRepository,
@@ -100,7 +92,7 @@ export class AppStoreOperationsService {
   ) {}
 
   async enqueue(
-    installation: AppStoreInstallationEntity,
+    installation: AppStoreServerInstallation,
     kind: AppOperationKind,
     params: AppStoreOperationEntity['params'],
     actor: { actorUserId?: string; asAdmin?: boolean },
@@ -116,14 +108,8 @@ export class AppStoreOperationsService {
     });
   }
 
-  /** Starts working through the queue in the background (no-op while it runs; runs again afterwards). */
+  /** Starts working through the queue in the background. */
   kick(): void {
-    if (this.draining) {
-      this.drainAgain = true;
-
-      return;
-    }
-
     void this.drain().catch((error: unknown) =>
       this.logger.warn(`Application Store queue failed: ${errorMessage(error)}`),
     );
@@ -135,37 +121,58 @@ export class AppStoreOperationsService {
 
     if (stale > 0) this.logger.warn(`${stale} interrupted Application Store operations marked failed`);
 
-    await this.drain();
+    await withinTime(this.drain(), QUEUE_WAIT_MS);
   }
 
+  /** The queue of the tenant until it is empty: servers beside each other, every one of them one after the other. */
   private async drain(): Promise<void> {
-    if (this.draining) {
-      this.drainAgain = true;
+    const tenantId = getRequiredTenantId();
+    /** Another process works on them, and goes on with the rest. */
+    const elsewhere = new Set<string>();
+    const working = () => [...this.working.values()].filter((entry) => entry.tenantId === tenantId);
 
-      return;
+    for (;;) {
+      for (const operation of await this.operations.findQueued(QUEUE_LIMIT)) {
+        const server = operation.subscriptionItemId;
+
+        if (working().length >= PARALLEL_LIMIT) break;
+
+        if (this.working.has(server) || elsewhere.has(server)) continue;
+
+        const done = this.take(operation)
+          .then((taken) => void (taken || elsewhere.add(server)))
+          .catch((error: unknown) => {
+            elsewhere.add(server);
+            this.logger.warn(`Application Store queue of server ${server} failed: ${errorMessage(error)}`);
+          })
+          .finally(() => this.working.delete(server));
+
+        this.working.set(server, { tenantId, done });
+      }
+
+      const open = working();
+
+      if (open.length === 0) return;
+
+      await Promise.race(open.map(({ done }) => done));
     }
+  }
 
-    this.draining = true;
+  /** False: another process works on the server or was faster. */
+  private async take(operation: AppStoreOperationEntity & { subscriptionItemId: string }): Promise<boolean> {
+    if (await this.operations.findRunningByItem(operation.subscriptionItemId)) return false;
 
-    try {
-      do {
-        this.drainAgain = false;
+    if (!(await this.operations.claim(operation.id))) return false;
 
-        for (const operation of await this.operations.findQueued(20)) {
-          if (await this.operations.findRunningByItem(operation.subscriptionItemId)) continue;
+    await this.execute(operation);
 
-          if (!(await this.operations.claim(operation.id))) continue;
-
-          await this.execute(operation);
-        }
-      } while (this.drainAgain);
-    } finally {
-      this.draining = false;
-    }
+    return true;
   }
 
   private async execute(operation: AppStoreOperationEntity): Promise<void> {
-    const installation = await this.installations.findById(operation.installationId);
+    const installation = (await this.installations.findById(
+      operation.installationId,
+    )) as AppStoreServerInstallation | null;
     const log: string[] = [];
 
     if (!installation) {
@@ -188,7 +195,7 @@ export class AppStoreOperationsService {
       this.logger.warn(`Application Store ${operation.kind} of ${installation.project} failed: ${message}`);
       await this.operations.finish(operation.id, { status: 'failed', error: message, log: logTail(log.join('\n')) });
 
-      const current = await this.installations.findById(installation.id);
+      const current = (await this.installations.findById(installation.id)) as AppStoreServerInstallation | null;
 
       if (current) {
         // A failed update stays on the previous version (rolled back) unless nothing ran before.
@@ -209,7 +216,7 @@ export class AppStoreOperationsService {
   // ---- Deploy (install, update, reconfigure, redeploy) ----
 
   private async deploy(
-    installation: AppStoreInstallationEntity,
+    installation: AppStoreServerInstallation,
     operation: AppStoreOperationEntity,
     log: string[],
   ): Promise<void> {
@@ -225,8 +232,7 @@ export class AppStoreOperationsService {
 
     const template = await this.catalog.requireVersion(installation.repositoryId, installation.app, targetVersion);
 
-    if (!template.installable)
-      throw new OperationError(`Version ${targetVersion} cannot be installed (policy check failed)`);
+    if (!template.installable) throw new OperationError(notInstallableText(template));
 
     const service = await this.access.assertService(installation.subscriptionId, installation.subscriptionItemId, {
       asAdmin: true,
@@ -249,7 +255,7 @@ export class AppStoreOperationsService {
     const usesIngress =
       installation.role === 'app' && Object.values(installation.bindings.http).some((entry) => entry.enabled);
 
-    if (usesIngress) await this.ensureIngress(service, target, operation, log);
+    if (usesIngress) await this.ensureIngress(service, operation, log);
 
     await this.checkHost(target, installation, log);
 
@@ -291,7 +297,14 @@ export class AppStoreOperationsService {
       await this.containerManager.deployOwned(
         target,
         owner,
-        { name: installation.project, composeYaml: planned.composeYaml, env: planned.env, pull: true },
+        {
+          name: installation.project,
+          composeYaml: planned.composeYaml,
+          env: planned.env,
+          pull: true,
+          // The one of a former installation has the ports and the network every application needs.
+          ...(installation.role === 'ingress' ? { replaceLeftOver: true } : {}),
+        },
         { actorUserId: operation.actorUserId ?? undefined, asAdmin: operation.asAdmin },
       );
     } catch (error) {
@@ -312,7 +325,7 @@ export class AppStoreOperationsService {
       throw error;
     }
 
-    const fresh = (await this.installations.findById(installation.id)) ?? installation;
+    const fresh = ((await this.installations.findById(installation.id)) ?? installation) as AppStoreServerInstallation;
 
     fresh.version = template.version;
     fresh.appVersion = manifest.appVersion;
@@ -376,7 +389,7 @@ export class AppStoreOperationsService {
   /** Port conflicts with other processes, addresses and networks that must exist. */
   private async checkHost(
     target: ComposeHostTarget,
-    installation: AppStoreInstallationEntity,
+    installation: AppStoreServerInstallation,
     log: string[],
   ): Promise<void> {
     const published = Object.entries(installation.bindings.ports).filter(([, binding]) => binding.mode !== 'private');
@@ -446,7 +459,7 @@ export class AppStoreOperationsService {
 
   private async runSteps(
     target: ComposeHostTarget,
-    installation: AppStoreInstallationEntity,
+    installation: AppStoreServerInstallation,
     steps: Array<{ name: string; service: string; command: string[] }>,
     log: string[],
   ): Promise<void> {
@@ -467,21 +480,25 @@ export class AppStoreOperationsService {
   }
 
   /** The shared Traefik ingress of the service: installed once, before the first HTTP app. */
-  private async ensureIngress(
+  async ensureIngress(
     service: AppStoreServiceContext,
-    target: ComposeHostTarget,
-    operation: AppStoreOperationEntity,
+    operation: Pick<AppStoreOperationEntity, 'actorUserId' | 'asAdmin'>,
     log: string[],
   ): Promise<void> {
     const existing = await this.installations.findByItemAndName(service.item.id, INGRESS_INSTALLATION_NAME);
 
     if (existing?.status === 'running' || existing?.status === 'degraded') return;
 
+    const target = await this.containerManager.target(service.subscription.id, service.item.id);
     const listening = parseListeningPorts(
       (await this.containerManager.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '',
     );
 
-    if (!existing && [80, 443].some((port) => isPortInUse(listening, { protocol: 'tcp', port, address: '' }))) {
+    if (
+      !existing &&
+      [80, 443].some((port) => isPortInUse(listening, { protocol: 'tcp', port, address: '' })) &&
+      !(await this.containerManager.isLeftOver(target, this.planner.projectName(INGRESS_INSTALLATION_NAME)))
+    ) {
       throw new OperationError(
         'Ports 80 and 443 are used by another program on the server (e.g. an integrated stack): the shared ingress cannot start',
       );
@@ -568,10 +585,10 @@ export class AppStoreOperationsService {
   }
 
   /** DNS Manager records of `dns` hostnames (owned by the installation); stale ones are removed first. */
-  private async applyDns(
+  async applyDns(
     service: AppStoreServiceContext,
     installation: AppStoreInstallationEntity,
-    operation: AppStoreOperationEntity,
+    operation: Pick<AppStoreOperationEntity, 'asAdmin'>,
     log: string[],
   ): Promise<void> {
     const wanted = Object.values(installation.bindings.http).filter((entry) => entry.enabled && entry.kind === 'dns');
@@ -637,7 +654,7 @@ export class AppStoreOperationsService {
   /** Network Manager openings of public ports (owned rules; replaced on every deployment). */
   private async applyFirewall(
     service: AppStoreServiceContext,
-    installation: AppStoreInstallationEntity,
+    installation: AppStoreServerInstallation,
     log: string[],
   ): Promise<void> {
     if (!this.networkApi || !service.modules.networkManager) return;
@@ -721,7 +738,7 @@ export class AppStoreOperationsService {
   // ---- Uninstall ----
 
   private async uninstall(
-    installation: AppStoreInstallationEntity,
+    installation: AppStoreServerInstallation,
     operation: AppStoreOperationEntity,
     log: string[],
   ): Promise<void> {
@@ -773,7 +790,7 @@ export class AppStoreOperationsService {
   // ---- Status (collect job) ----
 
   /** Container status of every settled installation of a service. */
-  async refreshStatus(installation: AppStoreInstallationEntity): Promise<void> {
+  async refreshStatus(installation: AppStoreServerInstallation): Promise<void> {
     if (!['running', 'degraded', 'stopped'].includes(installation.status)) return;
 
     const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
@@ -810,29 +827,37 @@ export class AppStoreOperationsService {
   }
 
   /** Failure email to the owner (best effort; SERVICE routing group). */
-  private async sendFailureEmail(installation: AppStoreInstallationEntity, operation: string): Promise<void> {
+  async sendFailureEmail(
+    installation: AppStoreInstallationEntity,
+    /** What did not complete; `status`: an application that ran has a problem. */
+    operation: string,
+    swarm: { swarmName?: string; others?: readonly AppStoreInstallationEntity[] } = {},
+  ): Promise<void> {
     try {
       const app = installation.repositoryId
         ? await this.catalog.getApp(installation.repositoryId, installation.app).catch(() => null)
         : null;
-      const service = await this.access
-        .assertService(installation.subscriptionId, installation.subscriptionItemId, { asAdmin: true })
-        .catch(() => null);
+      const { subscriptionId, subscriptionItemId } = installation;
+      const service =
+        subscriptionId && subscriptionItemId
+          ? await this.access.assertService(subscriptionId, subscriptionItemId, { asAdmin: true }).catch(() => null)
+          : null;
 
       await this.emailPublisher?.publishAppInstallationFailed(installation.userId, {
         appTitle: app?.title.en ?? installation.app,
-        installationName: installation.name,
+        installationName: [installation, ...(swarm.others ?? [])].map(({ name }) => name).join(', '),
         serviceName: service
-          ? ((await this.access.serviceFqdn(service.item)) ?? service.item.hostname ?? installation.subscriptionItemId)
-          : installation.subscriptionItemId,
+          ? ((await this.access.serviceFqdn(service.item)) ?? service.item.hostname ?? service.item.id)
+          : (swarm.swarmName ?? subscriptionItemId ?? ''),
         operation,
+        inSwarm: !!installation.swarmId,
       });
     } catch (error) {
       this.logger.warn(`Application Store failure email not sent: ${errorMessage(error)}`);
     }
   }
 
-  private async audit(
+  async audit(
     installation: AppStoreInstallationEntity,
     operation: AppStoreOperationEntity,
     level: 'info' | 'warn',
@@ -841,6 +866,7 @@ export class AppStoreOperationsService {
     const event = {
       subscriptionId: installation.subscriptionId,
       itemId: installation.subscriptionItemId,
+      ...(installation.swarmId ? { swarmId: installation.swarmId } : {}),
       addonKey: APP_STORE_MODULE_KEY,
       moduleKey: APP_STORE_MODULE_KEY,
       action: operation.kind,

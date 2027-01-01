@@ -1,6 +1,9 @@
-import { APP_STORE_LIMITS, type LintExceptionRule } from './constants';
+import { APP_STORE_LIMITS, type LintExceptionRule, RESERVED_HOST_NAME, RESERVED_NETWORK_KEY } from './constants';
 import { checkExpressions, type ExpressionScope } from './expressions';
-import { parseYamlDocument, TemplateFormatError, type TemplateManifest } from './manifest';
+import { parseYamlDocument, TemplateFormatError, type TemplateManifest, templateTargets } from './manifest';
+import { hostNamesOf } from './render';
+import { suggestionProblems } from './resources';
+import { lintSwarmCompose } from './swarm';
 
 /**
  * Policy lint of a template version (compose file + manifest). Errors make a version not installable; warnings are
@@ -70,6 +73,116 @@ const REFUSED_SERVICE_KEYS: Record<string, string> = {
   cgroup_parent: 'cgroup_parent is not supported',
 };
 /**
+ * Every other key a service may have. A list of what is accepted: Compose gets new ways into the server with new
+ * versions (`use_api_socket`, `provider`, hooks that run privileged, ...), and an unknown key must not pass.
+ */
+const ALLOWED_SERVICE_KEYS: ReadonlySet<string> = new Set([
+  'attach',
+  'cap_add',
+  'cap_drop',
+  'cgroup',
+  'command',
+  'configs',
+  'cpu_percent',
+  'cpu_period',
+  'cpu_quota',
+  'cpu_shares',
+  'cpus',
+  'cpuset',
+  'depends_on',
+  'deploy',
+  'device_cgroup_rules',
+  'devices',
+  'dns',
+  'dns_opt',
+  'dns_search',
+  'domainname',
+  'entrypoint',
+  'env_file',
+  'environment',
+  'expose',
+  'extra_hosts',
+  'group_add',
+  'healthcheck',
+  'hostname',
+  'image',
+  'init',
+  'ipc',
+  'labels',
+  'logging',
+  'mac_address',
+  'mem_limit',
+  'mem_reservation',
+  'mem_swappiness',
+  'memswap_limit',
+  'network_mode',
+  'networks',
+  'oom_score_adj',
+  'pid',
+  'pids_limit',
+  'platform',
+  'privileged',
+  'pull_policy',
+  'read_only',
+  'restart',
+  'runtime',
+  'secrets',
+  'security_opt',
+  'shm_size',
+  'stdin_open',
+  'stop_grace_period',
+  'stop_signal',
+  'storage_opt',
+  'sysctls',
+  'tmpfs',
+  'tty',
+  'ulimits',
+  'user',
+  'userns_mode',
+  'uts',
+  'volumes',
+  'working_dir',
+]);
+const ALLOWED_DEPLOY_KEYS: ReadonlySet<string> = new Set([
+  'endpoint_mode',
+  'labels',
+  'mode',
+  'placement',
+  'replicas',
+  'resources',
+  'restart_policy',
+  'rollback_config',
+  'update_config',
+]);
+/** Keys of a service that must be a list: another form would pass the checks below unseen. */
+const LIST_SERVICE_KEYS = ['cap_add', 'devices', 'device_cgroup_rules', 'security_opt', 'volumes'] as const;
+const ALLOWED_VOLUME_TYPES = new Set(['bind', 'tmpfs', 'volume']);
+/** Own namespaces; everything else belongs to the server or to another container. */
+const OWN_NAMESPACES: Record<string, readonly string[]> = {
+  cgroup: ['private'],
+  ipc: ['none', 'private', 'shareable'],
+  network_mode: ['none'],
+  pid: [],
+  userns_mode: [],
+  uts: [],
+};
+const NO_NEW_PRIVILEGES = /^no-new-privileges(?:[:=]true)?$/;
+const BRIDGE_OPTIONS = new Set(['com.docker.network.driver.mtu', 'com.docker.network.bridge.enable_icc']);
+/** Logs stay on the server: other drivers send them somewhere, from the Docker daemon and not from the container. */
+const LOCAL_LOG_DRIVERS: ReadonlySet<string> = new Set(['journald', 'json-file', 'local', 'none']);
+const LOG_OPTIONS: ReadonlySet<string> = new Set([
+  'compress',
+  'env',
+  'env-regex',
+  'labels',
+  'labels-regex',
+  'max-buffer-size',
+  'max-file',
+  'max-size',
+  'mode',
+  'tag',
+]);
+/**
  * Service keys whose values may use compose interpolation. Compose resolves `${...}` before it applies a key, so a
  * variable anywhere else (privileged, network_mode, pid, volumes, security_opt, ...) would hide the value from the
  * checks below; those keys must be literal.
@@ -113,6 +226,57 @@ export function composeVariables(text: string): string[] {
   }
 
   return names;
+}
+
+/** Paths of `<<` keys that are left after reading: Compose would merge what the checks did not see. */
+function mergeKeys(value: unknown, path = '', depth = 0): string[] {
+  if (!value || typeof value !== 'object' || depth > 32) return [];
+
+  return Object.entries(value).flatMap(([key, entry]) => [
+    ...(key === '<<' ? [path || 'the file'] : []),
+    ...mergeKeys(entry, path ? `${path}.${key}` : key, depth + 1),
+  ]);
+}
+
+/** Names a service takes from the environment of the process that runs Compose. */
+function passedVariables(environment: unknown): string[] {
+  return Array.isArray(environment)
+    ? strings(environment).filter((entry) => !entry.includes('='))
+    : Object.entries(record(environment) ?? {}).flatMap(([key, value]) => (value === null ? [key] : []));
+}
+
+function labelKeysOf(labels: unknown): string[] {
+  return Array.isArray(labels)
+    ? strings(labels).map((label) => label.split('=')[0] ?? '')
+    : Object.keys(record(labels) ?? {});
+}
+
+/** Names in `extra_hosts`, a mapping or a list of `name=address` and `name:address`. */
+function extraHostsOf(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.map((entry) => String(entry).split(/[=:]/)[0] ?? '')
+    : Object.keys(record(value) ?? {});
+}
+
+function loggingProblems(value: unknown): string[] {
+  if (value === undefined || value === null) return [];
+
+  const logging = record(value);
+
+  if (!logging) return ['logging must be a mapping'];
+
+  const { driver, options, ...others } = logging;
+
+  return [
+    ...Object.keys(others).map((key) => `logging.${key} is not supported`),
+    ...(driver === undefined || LOCAL_LOG_DRIVERS.has(String(driver))
+      ? []
+      : [`logging driver ${String(driver)}: only ${[...LOCAL_LOG_DRIVERS].join(', ')} keep the logs on the server`]),
+    ...(options === undefined || options === null || record(options) ? [] : ['logging.options must be a mapping']),
+    ...Object.keys(record(options) ?? {})
+      .filter((key) => !LOG_OPTIONS.has(key))
+      .map((key) => `logging option ${key} is not supported`),
+  ];
 }
 
 function interpolates(value: unknown): boolean {
@@ -231,6 +395,16 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
     }
   }
 
+  for (const path of mergeKeys(root)) {
+    add({ rule: 'compose', severity: 'error', message: `${path}: this form of the merge key << is not supported` });
+  }
+
+  const envKeys = new Set(manifest.env.map((entry) => entry.key));
+  const undeclared = (name: string) => ({
+    rule: 'undeclared-variable',
+    severity: 'error' as const,
+    message: `\${${name}} is not an env entry of the manifest`,
+  });
   const services = record(root['services']);
 
   if (!services || Object.keys(services).length === 0) {
@@ -250,6 +424,10 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
       add({ rule: 'volumes', severity: 'error', message: `volume ${name}: external or fixed names are not supported` });
     }
 
+    if (volume['driver'] !== undefined && volume['driver'] !== 'local') {
+      add({ rule: 'volumes', severity: 'error', message: `volume ${name}: driver ${String(volume['driver'])}` });
+    }
+
     if (opts['device'] !== undefined || String(opts['o'] ?? '').includes('bind') || opts['type'] === 'none') {
       add({ rule: 'host-path', severity: 'error', message: `volume ${name}: bind-backed volumes are not supported` });
     }
@@ -266,7 +444,17 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
       });
     }
 
-    if (['host', 'macvlan', 'ipvlan'].includes(String(network['driver'] ?? ''))) {
+    if (RESERVED_NETWORK_KEY.test(name)) {
+      add({ rule: 'networks', severity: 'error', message: `network ${name}: the name is reserved for Decabill` });
+    }
+
+    for (const option of Object.keys(record(network['driver_opts']) ?? {})) {
+      if (!BRIDGE_OPTIONS.has(option)) {
+        add({ rule: 'networks', severity: 'error', message: `network ${name}: option ${option} is not supported` });
+      }
+    }
+
+    if (network['driver'] !== undefined && !['bridge', 'overlay'].includes(String(network['driver']))) {
       add({ rule: 'networks', severity: 'error', message: `network ${name}: driver ${String(network['driver'])}` });
     }
   }
@@ -281,6 +469,16 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
           severity: 'error',
           message: `${kind} ${name}: only content and environment sources are supported`,
         });
+      }
+
+      for (const key of Object.keys(entry)) {
+        if (!['content', 'environment', 'file', 'external', 'labels'].includes(key) && !key.startsWith('x-')) {
+          add({ rule: kind, severity: 'error', message: `${kind} ${name}: ${key} is not supported` });
+        }
+      }
+
+      if (entry['environment'] !== undefined && !envKeys.has(String(entry['environment']))) {
+        add(undeclared(String(entry['environment'])));
       }
     }
   }
@@ -298,26 +496,53 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
         add({ rule: key === 'ports' ? 'ports' : 'compose', severity: 'error', service, message });
     }
 
+    for (const key of Object.keys(definition)) {
+      if (!ALLOWED_SERVICE_KEYS.has(key) && !Object.hasOwn(REFUSED_SERVICE_KEYS, key) && !key.startsWith('x-')) {
+        add({ rule: 'compose', severity: 'error', service, message: `${key} is not supported` });
+      }
+    }
+
+    for (const key of LIST_SERVICE_KEYS) {
+      if (definition[key] !== undefined && definition[key] !== null && !Array.isArray(definition[key])) {
+        add({ rule: 'compose', severity: 'error', service, message: `${key} must be a list` });
+      }
+    }
+
     if (typeof definition['image'] !== 'string' || !definition['image'].trim()) {
       add({ rule: 'compose', severity: 'error', service, message: 'every service needs an image' });
     } else {
       issues.push(...imageIssues(definition['image'], service));
     }
 
-    if (definition['privileged'] === true) {
+    // Compose reads "true" and yes as true as well.
+    if (definition['privileged'] !== undefined && definition['privileged'] !== false) {
       add({ rule: 'privileged', severity: 'error', service, message: 'privileged containers are not allowed' });
     }
 
-    const networkMode = String(definition['network_mode'] ?? '');
-
-    if (networkMode === 'host' || networkMode.startsWith('container:')) {
-      add({ rule: 'host-network', severity: 'error', service, message: `network_mode ${networkMode} is not allowed` });
+    for (const message of suggestionProblems(definition)) {
+      add({ rule: 'resources', severity: 'error', service, message });
     }
 
-    for (const key of ['pid', 'ipc', 'userns_mode', 'uts', 'cgroup']) {
-      if (definition[key] === 'host') {
-        add({ rule: 'host-namespace', severity: 'error', service, message: `${key}: host is not allowed` });
-      }
+    for (const [key, own] of Object.entries(OWN_NAMESPACES)) {
+      const value = definition[key];
+
+      if (value === undefined || value === null || own.includes(String(value))) continue;
+
+      const neighbour = /^service:(.+)$/.exec(String(value))?.[1];
+
+      if (['ipc', 'network_mode', 'pid'].includes(key) && neighbour !== undefined && Object.hasOwn(services, neighbour))
+        continue;
+
+      add(
+        key === 'network_mode'
+          ? {
+              rule: 'host-network',
+              severity: 'error',
+              service,
+              message: `network_mode ${String(value)} is not allowed`,
+            }
+          : { rule: 'host-namespace', severity: 'error', service, message: `${key}: ${String(value)} is not allowed` },
+      );
     }
 
     const capabilities = strings(definition['cap_add']).map((cap) => cap.toUpperCase().replace(/^CAP_/, ''));
@@ -332,19 +557,31 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
     }
 
     if (
-      strings(definition['security_opt']).some((opt) => /unconfined|label[:=]disable/i.test(opt)) &&
+      strings(definition['security_opt']).some((opt) => !NO_NEW_PRIVILEGES.test(opt)) &&
       !waived('capabilities', service)
     ) {
       add({
         rule: 'capabilities',
         severity: 'error',
         service,
-        message: 'unconfined security options need an exception',
+        message: 'security options other than no-new-privileges need an exception',
       });
     }
 
+    const deploy = record(definition['deploy']) ?? {};
+    const reservations = record(record(deploy['resources'])?.['reservations']) ?? {};
+
+    for (const key of Object.keys(deploy)) {
+      if (!ALLOWED_DEPLOY_KEYS.has(key) && !key.startsWith('x-')) {
+        add({ rule: 'compose', severity: 'error', service, message: `deploy.${key} is not supported` });
+      }
+    }
+
     if (
-      (definition['devices'] !== undefined || definition['device_cgroup_rules'] !== undefined) &&
+      (definition['devices'] !== undefined ||
+        definition['device_cgroup_rules'] !== undefined ||
+        reservations['devices'] !== undefined ||
+        reservations['generic_resources'] !== undefined) &&
       !waived('devices', service)
     ) {
       add({ rule: 'devices', severity: 'error', service, message: 'host devices need an exception' });
@@ -360,6 +597,12 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
     }
 
     for (const volume of Array.isArray(definition['volumes']) ? definition['volumes'] : []) {
+      const type = record(volume)?.['type'];
+
+      if (type !== undefined && !ALLOWED_VOLUME_TYPES.has(String(type))) {
+        add({ rule: 'volumes', severity: 'error', service, message: `volumes of the type ${String(type)}` });
+      }
+
       const hostPath = hostPathOf(volume);
 
       if (hostPath !== null) {
@@ -385,6 +628,14 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
       }
     }
 
+    if (record(definition['env_file'])) {
+      add({ rule: 'env-file', severity: 'error', service, message: 'env_file must be a path or a list' });
+    }
+
+    for (const name of passedVariables(definition['environment'])) {
+      if (!envKeys.has(name) && composeVariables(name).length === 0) add({ ...undeclared(name), service });
+    }
+
     for (const file of strings(definition['env_file']).concat(
       Array.isArray(definition['env_file'])
         ? definition['env_file'].flatMap((entry) => (record(entry)?.['path'] ? [String(record(entry)?.['path'])] : []))
@@ -395,13 +646,9 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
       }
     }
 
-    const labels = record(definition['labels']) ?? {};
-    const labelKeys = Array.isArray(definition['labels'])
-      ? strings(definition['labels']).map((label) => label.split('=')[0] ?? '')
-      : Object.keys(labels);
-
-    for (const key of labelKeys) {
-      if (key.startsWith('io.decabill.') || key.startsWith('traefik.')) {
+    for (const key of [...labelKeysOf(definition['labels']), ...labelKeysOf(deploy['labels'])]) {
+      // Traefik does not care about upper and lower case.
+      if (/^(?:io\.decabill|traefik)\./i.test(key)) {
         add({ rule: 'reserved-label', severity: 'error', service, message: `label ${key} is set by Decabill` });
       }
     }
@@ -413,6 +660,36 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
     for (const network of serviceNetworks) {
       if (network !== 'default' && !(network in topNetworks)) {
         add({ rule: 'networks', severity: 'error', service, message: `network ${network} is not declared` });
+      }
+    }
+
+    for (const { key, name } of hostNamesOf(service, definition)) {
+      if (RESERVED_HOST_NAME.test(name)) {
+        add({
+          rule: 'networks',
+          severity: 'error',
+          service,
+          message: `${key} ${name}: names that begin with as- or decabill- are reserved for Decabill`,
+        });
+      } else if (name.includes('{{')) {
+        add({ rule: 'networks', severity: 'error', service, message: `${key} ${name}: templates are not supported` });
+      }
+    }
+
+    for (const host of extraHostsOf(definition['extra_hosts'])) {
+      if (RESERVED_HOST_NAME.test(host)) {
+        add({
+          rule: 'networks',
+          severity: 'error',
+          service,
+          message: `extra_hosts ${host}: names that begin with as- or decabill- are reserved for Decabill`,
+        });
+      }
+    }
+
+    if (!options.trusted) {
+      for (const message of loggingProblems(definition['logging'])) {
+        add({ rule: 'logging', severity: 'error', service, message });
       }
     }
   }
@@ -427,16 +704,8 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
   }
 
   // Variables: every compose interpolation must be a template env key.
-  const envKeys = new Set(manifest.env.map((entry) => entry.key));
-
   for (const name of new Set(collectStrings(root).flatMap(composeVariables))) {
-    if (!envKeys.has(name)) {
-      add({
-        rule: 'undeclared-variable',
-        severity: 'error',
-        message: `\${${name}} is not an env entry of the manifest`,
-      });
-    }
+    if (!envKeys.has(name)) add(undeclared(name));
   }
 
   // Manifest references into the compose file.
@@ -518,11 +787,14 @@ export function lintCompose(compose: unknown, manifest: TemplateManifest, option
   return issues;
 }
 
-/** Lints the raw compose text of a version (parse errors become a lint error). */
+/**
+ * Lints the raw compose text of a version (parse errors become a lint error). `composeSwarmYaml` is the optional
+ * `compose.swarm.yaml`: it has to pass the same rules, and the ones of a swarm.
+ */
 export function lintTemplateVersion(
   composeYaml: string,
   manifest: TemplateManifest,
-  options: LintOptions & { license: string },
+  options: LintOptions & { license: string; composeSwarmYaml?: string | null },
 ): LintIssue[] {
   const issues: LintIssue[] = [];
 
@@ -534,21 +806,52 @@ export function lintTemplateVersion(
     });
   }
 
-  let compose: unknown;
+  const read = (text: string, file: string): unknown => {
+    try {
+      return parseYamlDocument(text, file, APP_STORE_LIMITS.composeBytes);
+    } catch (error) {
+      issues.push({
+        rule: 'compose',
+        severity: 'error',
+        message: error instanceof TemplateFormatError ? error.message : `${file} could not be read`,
+      });
 
-  try {
-    compose = parseYamlDocument(composeYaml, 'compose.yaml', APP_STORE_LIMITS.composeBytes);
-  } catch (error) {
-    issues.push({
-      rule: 'compose',
-      severity: 'error',
-      message: error instanceof TemplateFormatError ? error.message : 'compose.yaml could not be read',
-    });
+      return undefined;
+    }
+  };
+  const compose = read(composeYaml, 'compose.yaml');
 
-    return issues;
+  if (compose !== undefined) issues.push(...lintCompose(compose, manifest, options));
+
+  const swarm = templateTargets(manifest).includes('swarm');
+  const file = options.composeSwarmYaml;
+
+  if (file && !swarm) {
+    issues.push({ rule: 'swarm', severity: 'error', message: 'compose.swarm.yaml needs swarm in the targets' });
   }
 
-  return issues.concat(lintCompose(compose, manifest, options));
+  if (!swarm) return issues;
+
+  const stack = file ? read(file, 'compose.swarm.yaml') : compose;
+
+  if (stack === undefined) return issues;
+
+  if (file) {
+    issues.push(
+      ...lintCompose(stack, manifest, options).map((issue) => ({
+        ...issue,
+        message: `compose.swarm.yaml: ${issue.message}`,
+      })),
+    );
+  }
+
+  return issues.concat(
+    lintSwarmCompose(stack, manifest, options.role).map((problem) => ({
+      rule: 'swarm',
+      severity: 'error' as const,
+      ...problem,
+    })),
+  );
 }
 
 /** True when no issue is an error. */

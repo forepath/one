@@ -283,7 +283,7 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
       expect(ids(ended)).toEqual(['retry-deletion', 'mark-deleted']);
       expect(ids(ended, { hasProviderReference: false })).toEqual([]);
       expect(ids(ended, { customerCloudAccountId: 'acc-1' })).toEqual([]);
-      expect(ids(sub('a1', 'active'))).toEqual([]);
+      expect(ids(sub('a1', 'active'))).toEqual(['rename']);
       expect(component.serviceColumns(ended)[0].state?.(item())).toEqual({
         label: 'Server not deleted',
         tone: 'danger',

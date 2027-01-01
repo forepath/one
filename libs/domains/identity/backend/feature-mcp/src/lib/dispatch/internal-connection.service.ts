@@ -33,7 +33,7 @@ export class McpInternalConnectionService {
 
     // Same address as the original request: address based limits and audit logs keep working.
     Object.defineProperty(server, 'remoteAddress', { value: principal.clientAddress });
-    markInternalMcpConnection(server, principal.userId);
+    markInternalMcpConnection(server, principal.userId, principal.blockedAreas);
     // A caller that goes away mid-request must not surface as an unhandled stream error.
     server.on('error', () => undefined);
     client.on('close', () => server.destroy());

@@ -11,6 +11,7 @@ import {
   DOMAIN_TAB_ID,
 } from './domain-manager.constants';
 import { domainManagerNotificationPresenters } from './domain-manager.notifications';
+import { domainQuickSearchKinds } from './domain-manager.quick-search';
 import { DomainOrderFieldsComponent } from './domain-order-fields/domain-order-fields.component';
 import { DomainTabComponent } from './domain-tab/domain-tab.component';
 import { OfferDomainFieldsComponent } from './offer-domain-fields/offer-domain-fields.component';
@@ -23,6 +24,7 @@ const adminData = { [DOMAINS_ADMIN_ROUTE_DATA_KEY]: true };
  * customers and administrators, and the domain step of the order wizard, independent of the registrar behind them.
  */
 export const domainManagerContributorUi: ContributorUiModule = {
+  quickSearchKinds: domainQuickSearchKinds,
   orderPlanFields: {
     domain: { component: DomainOrderFieldsComponent, stepLabel: $localize`:@@featureDomains-colDomain:Domain` },
   },

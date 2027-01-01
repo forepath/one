@@ -385,7 +385,7 @@ jobs:
           ELECTRON_FORGE_PLATFORM: linux
           RELEASE_VERSION: ${{ needs.publish.outputs.new_release_version }}
         run: |
-          xvfb-run -a npx nx run ${{ matrix.project }}:package --configuration=production-linux
+          xvfb-run -a npx nx run ${{ matrix.project }}:package --configuration=production-linux --parallel=3
 
       # The rpm is built from Forge's packaged Linux app by the shared desktop release pipeline (tools/desktop-release);
       # it is GPG-signed together with the repositories in "Publish Native Applications".
@@ -459,7 +459,7 @@ jobs:
           ELECTRON_FORGE_PLATFORM: win32
           RELEASE_VERSION: ${{ needs.publish.outputs.new_release_version }}
         run: |
-          xvfb-run -a npx nx run ${{ matrix.project }}:package --configuration=production-windows
+          xvfb-run -a npx nx run ${{ matrix.project }}:package --configuration=production-windows --parallel=3
 
       # The Windows zip is made from this bundle after Authenticode signing (Build Windows Installer).
       - name: Upload Windows Electron bundle

@@ -2,6 +2,7 @@ import { InterconnectBgpPeersRepository } from './interconnect-bgp-peers.reposit
 import { InterconnectChangesRepository } from './interconnect-changes.repository';
 import { InterconnectLinksRepository } from './interconnect-links.repository';
 import { InterconnectMembersRepository } from './interconnect-members.repository';
+import { InterconnectNetworkUsesRepository } from './interconnect-network-uses.repository';
 import { InterconnectNetworksRepository } from './interconnect-networks.repository';
 import { InterconnectPeeringsRepository } from './interconnect-peerings.repository';
 import { InterconnectPolicyRulesRepository } from './interconnect-policy-rules.repository';
@@ -16,6 +17,7 @@ export const INTERCONNECT_REPOSITORIES = [
   InterconnectLinksRepository,
   InterconnectSubnetsRepository,
   InterconnectPolicyRulesRepository,
+  InterconnectNetworkUsesRepository,
   InterconnectBgpPeersRepository,
   InterconnectPeeringsRepository,
   InterconnectChangesRepository,

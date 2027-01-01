@@ -34,8 +34,17 @@ import {
   type ContainerManagerResourcesResponseDto,
   type ContainerManagerStatsHistoryResponseDto,
 } from '../dto/container-manager.dto';
+import {
+  ComposeLimitsUpdateDto,
+  ContainerLimitsDto,
+  type ComposeLimitsDto,
+  type ServiceSwarmDto,
+} from '../dto/container-swarm.dto';
 import { ContainerManagerComposeService } from '../services/container-manager-compose.service';
 import { ContainerManagerService } from '../services/container-manager.service';
+import { ContainerSwarmsService } from '../services/container-swarms.service';
+
+import { customerActor, uuidPipe } from './container-controller.utils';
 
 /** Writes start SSH jobs on the host (deploys, Docker setup): same limit as the DNS Manager's writes. */
 export const CONTAINER_MANAGER_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_000 } };
@@ -52,6 +61,7 @@ export class ContainerManagerController {
   constructor(
     private readonly containerManagerService: ContainerManagerService,
     private readonly composeService: ContainerManagerComposeService,
+    private readonly swarmsService: ContainerSwarmsService,
   ) {}
 
   @RequireScopes('subscriptions:read')
@@ -282,6 +292,63 @@ export class ContainerManagerController {
       { volumes: volumes === 'true' },
       { userId: userInfo.userId },
     );
+  }
+
+  /** Swarm the server is in, or the swarms it could join. */
+  @RequireScopes('subscriptions:read')
+  @Get('swarm')
+  async getSwarm(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<ServiceSwarmDto> {
+    return await this.swarmsService.forService(subscriptionId, itemId, customerActor(req));
+  }
+
+  /** CPU, memory and process limits of a single container (applied while it runs). */
+  @RequireScopes('subscriptions:write')
+  @Throttle(CONTAINER_MANAGER_WRITE_THROTTLE)
+  @Put('containers/:containerId/limits')
+  async updateContainerLimits(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('containerId') containerId: string,
+    @Body() dto: ContainerLimitsDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<ContainerManagerActionResponseDto> {
+    return await this.containerManagerService.updateContainerLimits(
+      subscriptionId,
+      itemId,
+      containerId,
+      dto,
+      customerActor(req),
+    );
+  }
+
+  /** Limits of the services in the compose file. */
+  @RequireScopes('subscriptions:read')
+  @Get('compose/:name/limits')
+  async getComposeLimits(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('name') name: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<ComposeLimitsDto> {
+    return await this.composeService.getLimits(subscriptionId, itemId, name, customerActor(req));
+  }
+
+  /** Writes limits into the compose file and applies it. */
+  @RequireScopes('subscriptions:write')
+  @Throttle(CONTAINER_MANAGER_WRITE_THROTTLE)
+  @Put('compose/:name/limits')
+  async updateComposeLimits(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('name') name: string,
+    @Body() dto: ComposeLimitsUpdateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<ContainerManagerActionResponseDto> {
+    return await this.composeService.updateLimits(subscriptionId, itemId, name, dto, customerActor(req));
   }
 
   /** Remove an unused image, volume or network. */

@@ -137,6 +137,8 @@ describe('host reports', () => {
       warnings: ['dump_failed:db'],
     });
     expect(result.snapshots).toHaveLength(2);
+    // Compared before an import.
+    expect(result.snapshots[0]).toMatchObject({ kind: 'dump', size: 1000 });
     expect(result.manifest.volumes).toEqual([{ name: 'shop_db', mountpoint: '/var/lib/docker/volumes/shop_db/_data' }]);
     expect(result.manifest.projects).toEqual([
       {

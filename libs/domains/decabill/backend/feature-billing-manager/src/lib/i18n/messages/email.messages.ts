@@ -70,6 +70,12 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'The {operation} of {appTitle} ({installationName}) on {serviceName} did not complete. A failed update keeps the previous version running.',
     'email.appInstallationFailed.action':
       'Open the Applications tab of the service to see what went wrong, then retry or change the settings.',
+    'email.appInstallationFailed.actionSwarm':
+      'Open the Applications tab of the swarm to see what went wrong, then retry or change the settings.',
+    'email.appInstallationFailed.bodyProblem':
+      'Applications in the swarm {serviceName} have a problem at the moment: {installationName}',
+    'email.appInstallationFailed.actionProblem':
+      'The Applications tab of the swarm shows the reason. The applications continue on their own once it is resolved, for example when a server is back.',
     'email.domainActivated.subject': 'Domain active: {domainName}',
     'email.domainActivated.title': 'Your domain is active',
     'email.domainActivated.body': 'Your domain {domainName} is active now.',
@@ -121,6 +127,16 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.backupOverdue.last': 'Last completed backup: {lastSuccessAt}',
     'email.backupOverdue.never': 'This plan has no completed backup yet.',
     'email.backupOverdue.action': 'Open the Backups tab of the service to check the plan and its target.',
+    'email.alertMessage.subject': '{title}',
+    'email.alertMessage.test': 'This is a test. Alerts of your services arrive at this address.',
+    'email.alertMessage.resolved': 'The value is back to normal. There is nothing left to do.',
+    'email.alertMessage.action': 'Open the Alerts tab of the service to see the details.',
+    'email.alertMessage.hint': 'You receive this email because this address is an alert channel of your account.',
+    'email.alertChannelCode.subject': 'Confirm this address for alerts',
+    'email.alertChannelCode.title': 'Confirm this address',
+    'email.alertChannelCode.intro': 'Enter this code in the console, so that alerts can be sent to this address:',
+    'email.alertChannelCode.hint':
+      'The code is valid for {minutes} minutes. If you did not request it, you can ignore this email.',
     'email.customerCloudAccountLocked.subject': 'Your cloud account {accountName} was locked',
     'email.customerCloudAccountLocked.title': 'Cloud account locked',
     'email.customerCloudAccountLocked.body':
@@ -455,6 +471,12 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'Der Vorgang {operation} von {appTitle} ({installationName}) auf {serviceName} wurde nicht abgeschlossen. Nach einem fehlgeschlagenen Update läuft die vorherige Version weiter.',
     'email.appInstallationFailed.action':
       'Im Tab Anwendungen des Dienstes sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
+    'email.appInstallationFailed.actionSwarm':
+      'Im Tab Anwendungen des Swarms sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
+    'email.appInstallationFailed.bodyProblem':
+      'Anwendungen im Swarm {serviceName} haben zurzeit ein Problem: {installationName}',
+    'email.appInstallationFailed.actionProblem':
+      'Den Grund sehen Sie im Tab Anwendungen des Swarms. Ist er behoben, zum Beispiel weil ein Server wieder da ist, laufen die Anwendungen von selbst weiter.',
     'email.domainActivated.subject': 'Domain aktiv: {domainName}',
     'email.domainActivated.title': 'Ihre Domain ist aktiv',
     'email.domainActivated.body': 'Ihre Domain {domainName} ist jetzt aktiv.',
@@ -509,6 +531,17 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.backupOverdue.last': 'Letztes abgeschlossenes Backup: {lastSuccessAt}',
     'email.backupOverdue.never': 'Für diesen Plan gibt es noch kein abgeschlossenes Backup.',
     'email.backupOverdue.action': 'Prüfen Sie im Tab Backups des Dienstes den Plan und sein Ziel.',
+    'email.alertMessage.subject': '{title}',
+    'email.alertMessage.test': 'Dies ist ein Test. Alarme Ihrer Dienste kommen an dieser Adresse an.',
+    'email.alertMessage.resolved': 'Der Wert ist wieder normal. Es ist nichts weiter zu tun.',
+    'email.alertMessage.action': 'Im Tab Alarme des Dienstes finden Sie die Einzelheiten.',
+    'email.alertMessage.hint': 'Sie erhalten diese E-Mail, weil diese Adresse ein Alarmkanal Ihres Kontos ist.',
+    'email.alertChannelCode.subject': 'Bestätigen Sie diese Adresse für Alarme',
+    'email.alertChannelCode.title': 'Adresse bestätigen',
+    'email.alertChannelCode.intro':
+      'Geben Sie diesen Code in der Konsole ein, damit Alarme an diese Adresse gesendet werden können:',
+    'email.alertChannelCode.hint':
+      'Der Code ist {minutes} Minuten gültig. Wenn Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.',
     'email.customerCloudAccountLocked.subject': 'Ihr Cloud-Konto {accountName} wurde gesperrt',
     'email.customerCloudAccountLocked.title': 'Cloud-Konto gesperrt',
     'email.customerCloudAccountLocked.body':

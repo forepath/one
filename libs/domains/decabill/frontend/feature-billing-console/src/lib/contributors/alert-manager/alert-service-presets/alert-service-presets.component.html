@@ -1,0 +1,82 @@
+@if (hasUpdates()) {
+  <fpc-alert flush variant="warning" [message]="t.updateText" data-testid="alert-preset-update-available" />
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="t.presets"
+  [columns]="columns"
+  [rows]="overview()?.presets ?? []"
+  [rowId]="rowId"
+  paging="client"
+  persistKey="decabill-alert-service-presets"
+  [(query)]="query"
+  [loading]="loading() && !overview()"
+  refreshable
+  (refresh)="changed.emit()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  emptyIcon="ui-checks"
+  data-testid="alert-service-presets"
+>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [title]="t.add"
+    [ariaLabel]="t.add"
+    [disabled]="!overview() || !!overview()?.suspended"
+    (clicked)="openAdd()"
+    data-testid="alert-preset-use"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="ui-checks" [message]="t.empty" />
+  </span>
+</fpc-data-table>
+
+<fpc-modal [closable]="!busy()" [(open)]="addOpen" [title]="t.add" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (overview()?.availablePresets?.length) {
+      <fpc-form-field forId="alertUsePreset" [label]="t.preset">
+        <fpc-form-control
+          controlType="select"
+          controlId="alertUsePreset"
+          name="alertUsePreset"
+          [(ngModel)]="presetId"
+          data-testid="alert-preset-select"
+        >
+          @for (preset of overview()?.availablePresets; track preset.id) {
+            <option [value]="preset.id" [selected]="preset.id === presetId">{{ preset.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    } @else {
+      <p class="mb-0">{{ t.noneLeft }}</p>
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!presetId"
+      (clicked)="add()"
+      data-testid="alert-preset-use-confirm"
+      >{{ t.add }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="removeOpen"
+  [title]="t.remove"
+  [message]="t.removeText"
+  [confirmLabel]="t.keep"
+  [alternativeLabel]="t.discard"
+  (confirmed)="remove(true)"
+  (alternative)="remove(false)"
+  (cancelled)="removeOpen.set(false)"
+/>

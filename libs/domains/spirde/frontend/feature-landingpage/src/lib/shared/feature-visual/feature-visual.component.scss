@@ -70,6 +70,28 @@
     }
   }
 
+  &__limit {
+    fill: none;
+    stroke: var(--bs-emphasis-color);
+    stroke-dasharray: 6 5;
+    opacity: 0.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  // Sits above the part of the curve over the limit (x 300 of 400).
+  &__bell {
+    position: absolute;
+    top: 0.75rem;
+    left: 75%;
+    transform: translateX(-50%);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  &--alerts {
+    position: relative;
+  }
+
   &__bar {
     flex: 1;
     height: 0.25rem;

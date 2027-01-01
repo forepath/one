@@ -1,0 +1,36 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title()" [guardClose]="busy()" data-testid="container-limits-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="container-limits-error" />
+  }
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (rows().length > 0) {
+    <fpc-item-card class="d-block" [title]="t.card">
+      <framework-resource-limits-fields
+        idPrefix="cmLimits"
+        [rows]="rows()"
+        [replicas]="replicas()"
+        [host]="host()"
+        [showNames]="target()?.kind !== 'container'"
+        [disabled]="busy()"
+        (changed)="revision.set(revision() + 1)"
+      />
+    </fpc-item-card>
+    @if (target()?.kind !== 'container') {
+      <p class="small text-body-secondary mb-0 mt-3">{{ t.redeployHint }}</p>
+    }
+  } @else if (!error()) {
+    <fpc-empty-state size="sm" icon="box" [message]="t.empty" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="busy() || !valid()"
+      [loading]="busy()"
+      (clicked)="save()"
+      data-testid="container-limits-save"
+    >
+      {{ target()?.kind === 'container' ? t.save : t.saveDeploy }}
+    </fpc-button>
+  </div>
+</fpc-modal>

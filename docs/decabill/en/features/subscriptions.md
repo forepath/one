@@ -249,6 +249,7 @@ Subscriptions keep the customer's references of their order (checkout, accepted 
 | GET    | `/subscriptions/{subscriptionId}/config-change/eligibility`      | Config-change options                                                |
 | POST   | `/subscriptions/{subscriptionId}/config-change/preview`          | Advisory pricing delta                                               |
 | POST   | `/subscriptions/{subscriptionId}/config-change`                  | Submit config change                                                 |
+| GET    | `/subscriptions/services`                                        | The caller's services with their last known state (sidebar)          |
 | GET    | `/subscriptions/{subscriptionId}/items`                          | List subscription items (includes `sshAccessGranted`, `displayName`) |
 | GET    | `/subscriptions/{subscriptionId}/items/{itemId}`                 | Service detail (active items only; includes server info)             |
 | POST   | `/subscriptions/{subscriptionId}/items/{itemId}/display-name`    | Set or clear service display-name override                           |

@@ -2,7 +2,7 @@ import { UserEntity } from '@forepath/identity/backend';
 import { OpenSearchService } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 
 import { DocumentBuildingBlockEntity } from '../documents/entities/document-building-block.entity';
 import { DocumentTemplateEntity } from '../documents/entities/document-template.entity';
@@ -18,6 +18,7 @@ import { PromotionEntity } from '../entities/promotion.entity';
 import { ScriptEntity } from '../entities/script.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServiceTypeEntity } from '../entities/service-type.entity';
+import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
 import { OfferEntity } from '../offers/entities/offer.entity';
 import { ProjectMilestoneEntity } from '../projects/entities/project-milestone.entity';
@@ -113,6 +114,54 @@ export class BillingSearchIndexService {
     });
   }
 
+  /** Rebuilds the document of one subscription from the database (e.g. after a service was renamed). */
+  scheduleSubscriptionRefresh(subscriptionId: string): void {
+    if (!this.openSearch.isEnabled()) return;
+
+    void this.refreshSubscription(subscriptionId, getRequiredTenantId()).catch((error: unknown) => {
+      this.logger.warn(`Search refresh failed for subscriptions/${subscriptionId}: ${(error as Error).message}`);
+    });
+  }
+
+  private async refreshSubscription(subscriptionId: string, tenantId: string): Promise<void> {
+    const subscription = await this.subscriptionsRepository.findOne({
+      where: { id: subscriptionId },
+      relations: { plan: true },
+    });
+
+    if (!subscription) return;
+
+    const user = await this.usersRepository.findOne({ where: { id: subscription.userId, tenantId } });
+
+    if (!user) return;
+
+    await this.upsert(
+      'subscriptions',
+      mapSubscriptionToSearchDocument(subscription, tenantId, {
+        planName: subscription.plan?.name,
+        userEmail: user.email,
+      }),
+    );
+  }
+
+  /** Aliases of the services per subscription, joined for the search. */
+  private async serviceNames(subscriptionIds: string[]): Promise<Map<string, string>> {
+    if (subscriptionIds.length === 0 || !this.dataSource) return new Map();
+
+    const rows = await this.dataSource
+      .getRepository(SubscriptionItemEntity)
+      .find({ where: { subscriptionId: In(subscriptionIds) }, select: { subscriptionId: true, displayName: true } });
+    const names = new Map<string, string>();
+
+    for (const { subscriptionId, displayName } of rows) {
+      const name = displayName?.trim();
+
+      if (name) names.set(subscriptionId, [names.get(subscriptionId), name].filter(Boolean).join(' '));
+    }
+
+    return names;
+  }
+
   scheduleDelete(entityType: BillingSearchEntityType, id: string): void {
     void this.delete(entityType, id).catch((error: unknown) => {
       this.logger.warn(`Search delete failed for ${entityType}/${id}: ${(error as Error).message}`);
@@ -122,6 +171,13 @@ export class BillingSearchIndexService {
   async upsert(entityType: BillingSearchEntityType, document: BillingSearchDocument): Promise<void> {
     if (!this.openSearch.isEnabled()) {
       return;
+    }
+
+    // Every writer of subscription documents gets the aliases, so an update never drops them from the index.
+    if (entityType === 'subscriptions' && document['serviceNames'] === undefined) {
+      const serviceNames = (await this.serviceNames([document.id])).get(document.id);
+
+      if (serviceNames) document = { ...document, serviceNames };
     }
 
     const index = await this.ensureEntityIndex(entityType);
@@ -162,6 +218,8 @@ export class BillingSearchIndexService {
       limit?: number;
       offset?: number;
       extraFilters?: Record<string, string | string[] | number | boolean | null | undefined>;
+      /** Subset of the searchable fields (default: all of the entity). */
+      fields?: string[];
     },
   ): Promise<BillingSearchIdsLookup> {
     if (!this.openSearch.isEnabled()) {
@@ -175,7 +233,7 @@ export class BillingSearchIndexService {
       const result = await this.openSearch.search({
         index,
         query,
-        fields: BILLING_SEARCH_FIELDS[entityType],
+        fields: options?.fields ?? BILLING_SEARCH_FIELDS[entityType],
         filters: {
           tenantId,
           ...(options?.extraFilters ?? {}),
@@ -400,6 +458,7 @@ export class BillingSearchIndexService {
       .skip(offset)
       .take(limit)
       .getRawAndEntities();
+    const serviceNames = await this.serviceNames(rows.entities.map((subscription) => subscription.id));
 
     return rows.entities.map((subscription, index) => {
       const raw = rows.raw[index] as { userEmail?: string };
@@ -407,6 +466,7 @@ export class BillingSearchIndexService {
       return mapSubscriptionToSearchDocument(subscription, tenantId, {
         userEmail: raw?.userEmail,
         planName: subscription.plan?.name,
+        serviceNames: serviceNames.get(subscription.id),
       });
     });
   }

@@ -2,6 +2,7 @@ import type { Type } from '@nestjs/common';
 
 import { AGENSTRA_CONTROLLER_NEST_REGISTRATION } from '../contributors/agenstra-controller/agenstra-controller.contributor.module';
 import { AGENSTRA_MANAGER_NEST_REGISTRATION } from '../contributors/agenstra-manager/agenstra-manager.contributor.module';
+import { ALERT_MANAGER_NEST_REGISTRATION } from '../contributors/alert-manager/alert-manager.contributor.module';
 import { ANTIVIRUS_NEST_REGISTRATION } from '../contributors/antivirus/antivirus.contributor.module';
 import { APPLICATION_STORE_NEST_REGISTRATION } from '../contributors/application-store/application-store.contributor.module';
 import { AWS_NEST_REGISTRATION } from '../contributors/aws/aws.contributor.module';
@@ -47,6 +48,7 @@ const FIRST_PARTY_CONTRIBUTOR_NEST_REGISTRATIONS: RegisteredContributorNestModul
   INTERCONNECT_NEST_REGISTRATION,
   APPLICATION_STORE_NEST_REGISTRATION,
   BACKUP_MANAGER_NEST_REGISTRATION,
+  ALERT_MANAGER_NEST_REGISTRATION,
   AGENSTRA_CONTROLLER_NEST_REGISTRATION,
   AGENSTRA_MANAGER_NEST_REGISTRATION,
   DECABILL_BILLING_NEST_REGISTRATION,

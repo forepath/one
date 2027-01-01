@@ -7,58 +7,62 @@
     flush
   >
     @if (adminMode) {
-      <div fpcPanelActions class="d-flex flex-wrap gap-2">
+      <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="labels.actions">
         @if (detail()?.status === 'enrolled') {
           <fpc-button
-            size="sm"
-            variant="outline-secondary"
+            variant="secondary"
+            iconOnly
+            [title]="labels.probe"
+            [ariaLabel]="labels.probe"
             [loading]="busy() === 'probe'"
             [disabled]="!!busy()"
-            (click)="probe()"
+            (clicked)="probe()"
             data-testid="node-agent-probe"
-            i18n="@@featureNodeAgent-probe"
-            >Check listener</fpc-button
           >
+            <i class="bi bi-broadcast" aria-hidden="true"></i>
+          </fpc-button>
           @if (updateAvailable()) {
             <fpc-button
-              size="sm"
-              variant="outline-primary"
+              variant="primary"
+              iconOnly
+              [title]="labels.update"
+              [ariaLabel]="labels.update"
               [loading]="busy() === 'update'"
               [disabled]="!!busy()"
-              (click)="update()"
+              (clicked)="update()"
               data-testid="node-agent-update"
-              i18n="@@featureNodeAgent-update"
-              >Update agent</fpc-button
             >
+              <i class="bi bi-arrow-up-circle" aria-hidden="true"></i>
+            </fpc-button>
           }
         }
         <fpc-button
-          size="sm"
-          variant="outline-secondary"
+          variant="secondary"
+          iconOnly
+          [title]="detail() ? labels.reinstall : labels.install"
+          [ariaLabel]="detail() ? labels.reinstall : labels.install"
           [loading]="busy() === 'install'"
           [disabled]="!!busy()"
-          (click)="confirm.set('install')"
+          (clicked)="confirm.set('install')"
           data-testid="node-agent-install"
         >
-          @if (detail()) {
-            <span i18n="@@featureNodeAgent-reinstall">Reinstall agent</span>
-          } @else {
-            <span i18n="@@featureNodeAgent-install">Install agent</span>
-          }
+          <i class="bi bi-download" aria-hidden="true"></i>
         </fpc-button>
         @if (detail() && detail()?.status !== 'revoked') {
           <fpc-button
-            size="sm"
-            variant="outline-danger"
+            variant="danger"
+            iconOnly
+            [title]="labels.revoke"
+            [ariaLabel]="labels.revoke"
             [loading]="busy() === 'revoke'"
             [disabled]="!!busy()"
-            (click)="confirm.set('revoke')"
+            (clicked)="confirm.set('revoke')"
             data-testid="node-agent-revoke"
-            i18n="@@featureNodeAgent-revoke"
-            >Revoke</fpc-button
           >
+            <i class="bi bi-x-octagon" aria-hidden="true"></i>
+          </fpc-button>
         }
-      </div>
+      </fpc-button-group>
     }
 
     <!-- Facts in the padded body (the panel is flush); the operations follow below the panel. -->

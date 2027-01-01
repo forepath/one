@@ -63,6 +63,8 @@ export const serviceDetailReducer = createReducer(
     subscriptionId,
     itemId,
     adminMode: adminMode === true,
+    // A reload keeps what is shown; another service must never appear under this one's name.
+    ...(state.detail?.id === itemId ? {} : { detail: null, history: null }),
     loadingDetail: true,
     loadingHistory: true,
     error: null,
@@ -113,10 +115,10 @@ export const serviceDetailReducer = createReducer(
     renaming: true,
     mutationError: null,
   })),
-  on(updateDisplayNameSuccess, (state, { displayName }) => ({
+  on(updateDisplayNameSuccess, (state, { itemId, displayName }) => ({
     ...state,
     renaming: false,
-    detail: state.detail ? { ...state.detail, displayName } : state.detail,
+    detail: state.detail?.id === itemId ? { ...state.detail, displayName } : state.detail,
     mutationError: null,
   })),
   on(updateDisplayNameFailure, (state, { error }) => ({

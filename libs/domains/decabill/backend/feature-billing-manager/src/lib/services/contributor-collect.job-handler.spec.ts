@@ -4,6 +4,8 @@ import type { RegisteredContributorJob } from '../utils/contributor-job.types';
 
 import { ContributorCollectJobHandler } from './contributor-collect.job-handler';
 
+const OWNER = { source: 'addon', sourceKey: 'container-manager' } as const;
+
 describe('ContributorCollectJobHandler', () => {
   const run = jest.fn().mockResolvedValue(undefined);
   const jobRunsRepository = {
@@ -33,7 +35,7 @@ describe('ContributorCollectJobHandler', () => {
   });
 
   it('runs a due job and persists timestamps', async () => {
-    await runWithTenantId('default', () => handler.processTenant('default', new Date('2026-08-17T12:00:00.000Z')));
+    await runWithTenantId('default', () => handler.process('default', OWNER, new Date('2026-08-17T12:00:00.000Z')));
 
     expect(run).toHaveBeenCalledWith({
       tenantId: 'default',
@@ -58,7 +60,7 @@ describe('ContributorCollectJobHandler', () => {
       lastFinishedAt: new Date('2026-08-17T11:59:30.000Z'),
     });
 
-    await runWithTenantId('default', () => handler.processTenant('default', new Date('2026-08-17T12:00:00.000Z')));
+    await runWithTenantId('default', () => handler.process('default', OWNER, new Date('2026-08-17T12:00:00.000Z')));
 
     expect(run).not.toHaveBeenCalled();
     expect(jobRunsRepository.upsertRun).not.toHaveBeenCalled();
@@ -71,21 +73,37 @@ describe('ContributorCollectJobHandler', () => {
       registered({ run: jest.fn().mockRejectedValue(new Error('ssh boom')) }),
       {
         source: 'addon',
-        sourceKey: 'other',
+        sourceKey: 'container-manager',
         definition: { key: 'ping', intervalMs: 15_000, run: otherRun },
       },
     ]);
 
-    await runWithTenantId('default', () => handler.processTenant('default', new Date('2026-08-17T12:00:00.000Z')));
+    await runWithTenantId('default', () => handler.process('default', OWNER, new Date('2026-08-17T12:00:00.000Z')));
 
     expect(otherRun).toHaveBeenCalled();
     expect(jobRunsRepository.upsertRun).toHaveBeenCalledWith(expect.objectContaining({ lastError: 'Job failed' }));
   });
 
+  it('names everybody with an enabled job once and runs only the jobs of one of them', async () => {
+    const otherRun = jest.fn();
+
+    jobRegistry.list.mockReturnValue([
+      registered(),
+      registered({ key: 'second' }),
+      { source: 'addon', sourceKey: 'other', definition: { key: 'ping', intervalMs: 15_000, run: otherRun } },
+      { ...registered({ isEnabled: () => false }), sourceKey: 'disabled' },
+    ]);
+
+    expect(handler.owners()).toEqual([OWNER, { source: 'addon', sourceKey: 'other' }]);
+    await handler.process('default', OWNER);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(otherRun).not.toHaveBeenCalled();
+  });
+
   it('skips all jobs when contributor collect is disabled', async () => {
     process.env.BILLING_CONTRIBUTOR_COLLECT_ENABLED = 'false';
 
-    await runWithTenantId('default', () => handler.processTenant('default', new Date()));
+    await runWithTenantId('default', () => handler.process('default', OWNER, new Date()));
 
     expect(run).not.toHaveBeenCalled();
     expect(jobRegistry.list).not.toHaveBeenCalled();

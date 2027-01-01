@@ -6,8 +6,8 @@ import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 
 import { UserNotificationPreferenceEntity } from './user-notification-preference.entity';
 
-/** Defaults of accounts without a stored row. */
-export const DEFAULT_USER_NOTIFICATION_PREFERENCES = { customerEvents: true } as const;
+/** Defaults of accounts without a stored row: the events of all customers would flood admins of large tenants. */
+export const DEFAULT_USER_NOTIFICATION_PREFERENCES = { customerEvents: false } as const;
 
 export interface UserNotificationPreferences {
   customerEvents: boolean;

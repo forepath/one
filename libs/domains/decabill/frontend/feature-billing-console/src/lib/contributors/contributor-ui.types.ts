@@ -1,4 +1,4 @@
-import type { InputSignal, Type, ViewContainerRef } from '@angular/core';
+import { InjectionToken, type InputSignal, type Type, type ViewContainerRef } from '@angular/core';
 import type { Route } from '@angular/router';
 import type { ServiceKind, ServicePlanResponse } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { SettingLabel } from '@forepath/shared/frontend/feature-settings';
@@ -8,6 +8,8 @@ import type {
   DecabillNotificationContext,
   DecabillNotificationPresenters,
 } from '../notifications/decabill-notification.types';
+import type { CustomerTaskPresenters } from '../overview/dashboard-home/customer-task.types';
+import type { ModuleQuickSearchKinds } from '../quick-search/quick-search-kinds.types';
 
 /** Component contract for any contributor-registered service-detail tab. */
 export type ServiceDetailTabComponent = Type<{
@@ -41,6 +43,22 @@ export interface ContributorPage {
   /** Localized tooltip and page title (falls back to the label). */
   title?: string;
 }
+
+/**
+ * Tab a module adds to a detail page of another module (e.g. the applications of a swarm). The page passes the id of
+ * its record and shows the tab after its first own one; `?tab=<id>` opens it.
+ */
+export interface ContributorPageTab {
+  id: string;
+  label: string;
+  component: Type<{ recordId: InputSignal<string>; adminMode: InputSignal<boolean> }>;
+}
+
+/** Tabs of other modules by page id. Provided on the console root, so that pages do not import the module list. */
+export const CONTRIBUTOR_PAGE_TABS = new InjectionToken<Record<string, readonly ContributorPageTab[]>>(
+  'CONTRIBUTOR_PAGE_TABS',
+  { providedIn: 'root', factory: () => ({}) },
+);
 
 export interface ContributorNgrxRegistration {
   facades: Type<unknown>[];
@@ -107,6 +125,8 @@ export interface ContributorUiModule {
    * module declares in both areas (customer and admin) carries one page per area.
    */
   pages?: Record<string, ContributorPage | readonly ContributorPage[]>;
+  /** Tabs the module adds to detail pages of other modules, by the id of their page. */
+  pageTabs?: Record<string, readonly ContributorPageTab[]>;
   /** Localized labels of the settings the contributor declares (Administration → Settings), keyed by setting key. */
   settingLabels?: Record<string, SettingLabel>;
   /**
@@ -116,6 +136,16 @@ export interface ContributorUiModule {
   notificationPresenters?: (context: DecabillNotificationContext) => DecabillNotificationPresenters;
   /** Presenters of the contributor's module notices (`addon.notice`), keyed by notice code (`antivirus.daemon_inactive`). */
   noticePresenters?: (context: DecabillNotificationContext) => DecabillNotificationPresenters;
+  /**
+   * Words of the module's tasks on the customer dashboard, keyed by task type (`getCustomerTasks` of the backend
+   * module, e.g. `alert-manager.firing`). The factory runs after the locale is loaded.
+   */
+  customerTaskPresenters?: () => CustomerTaskPresenters;
+  /**
+   * Kinds of records the module adds to the quick search (`quickSearch` of the backend module, e.g.
+   * `interconnect.network`). The factory runs after the locale is loaded.
+   */
+  quickSearchKinds?: () => ModuleQuickSearchKinds;
   /** Display names of the contributor's notification sources (module keys), e.g. `{ antivirus: 'Antivirus' }`. */
   notificationSources?: () => Record<string, string>;
 }

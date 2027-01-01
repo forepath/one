@@ -161,7 +161,10 @@ describe('ActionCenterStackComponent', () => {
     const items = host().querySelectorAll('[data-testid="action-center-item"]');
 
     expect(host().classList).toContain('ac-stack--expanded');
-    expect(query('action-center-stack-toggle')?.querySelector('button')?.className).toContain('btn-secondary');
+    const toggle = query('action-center-stack-toggle')?.querySelector('button');
+
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle?.className).toContain('btn-link');
     expect(items).toHaveLength(2);
     (items[1] as HTMLElement).click();
     expect(navigate).toHaveBeenCalledWith({ commands: ['/administration/billing'], queryParams: { 'inv-q': 'R-2' } });

@@ -73,6 +73,21 @@ export function createBuiltinAddonModules(deps: AntivirusModuleDeps = {}): Billi
         },
       ],
       settings: ANTIVIRUS_SETTINGS,
+      // Follow the notices of the add-on; checked only on services with the Alerts add-on.
+      alertRules: [
+        {
+          key: 'daemon-inactive',
+          name: { en: 'Virus scanner not running', de: 'Virenscanner läuft nicht' },
+          severity: 'danger',
+          condition: { type: 'notice', code: 'antivirus.daemon_inactive' },
+        },
+        {
+          key: 'signatures-outdated',
+          name: { en: 'Virus signatures outdated', de: 'Virensignaturen veraltet' },
+          severity: 'warning',
+          condition: { type: 'notice', code: 'antivirus.signatures_outdated' },
+        },
+      ],
       serviceTabs: [{ id: ANTIVIRUS_TAB_ID, label: 'Antivirus', order: 120 }],
       jobs: collectService
         ? [

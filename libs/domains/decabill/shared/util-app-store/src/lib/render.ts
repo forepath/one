@@ -9,9 +9,12 @@ import {
   INGRESS_NETWORK_NAME,
   OWNER_LABEL,
   OWNER_REF_LABEL,
+  RESERVED_HOST_NAME,
+  RESERVED_NETWORK_KEY,
 } from './constants';
 import { formatEnvFile } from './env-file';
 import { parseYamlDocument, type TemplateManifest } from './manifest';
+import { type AppLimitOverrides, applyLimits, effectiveLimits, suggestedLimits } from './resources';
 import type { ValueContext } from './values';
 
 /**
@@ -26,6 +29,7 @@ import type { ValueContext } from './values';
  * - owner labels mark services, volumes and networks (managed projects; detached renders have none)
  * - services that mount config files carry a fingerprint of them (managed projects): Docker Compose does not notice
  *   changed inline configs, the label makes it recreate exactly these containers
+ * - resource limits: the template's suggestions, unless the installation overrides them or has none
  *
  * Values stay in the `.env` file; the compose file references them through Docker's own `${KEY}` interpolation.
  */
@@ -43,6 +47,8 @@ export interface RenderInput {
   attachNetworks: readonly string[];
   /** Network of the installation that satisfies each dependency in `app` mode (`<project>_default`). */
   dependencyNetworks: Readonly<Record<string, string>>;
+  /** Deviations from the suggested limits; left out: no limits at all (installed before they existed). */
+  limits?: AppLimitOverrides;
 }
 
 export interface RenderResult {
@@ -50,17 +56,17 @@ export interface RenderResult {
   env: string;
 }
 
-type Mapping = Record<string, unknown>;
+export type Mapping = Record<string, unknown>;
 
 /** Hostnames of HTTP endpoints (they end up in Traefik rules: nothing but labels and dots). */
-const HOSTNAME_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
+export const HOSTNAME_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
 
-function mapping(value: unknown): Mapping {
+export function mapping(value: unknown): Mapping {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Mapping) : {};
 }
 
 /** Labels as a mapping (compose allows a list of `key=value`). */
-function labelsOf(service: Mapping): Mapping {
+export function labelsOf(service: Mapping): Mapping {
   const labels = service['labels'];
 
   if (Array.isArray(labels)) {
@@ -81,7 +87,7 @@ function labelsOf(service: Mapping): Mapping {
 }
 
 /** Service networks as a mapping (compose allows a list of names). */
-function networksOf(service: Mapping): Mapping {
+export function networksOf(service: Mapping): Mapping {
   const networks = service['networks'];
 
   if (Array.isArray(networks)) {
@@ -91,12 +97,58 @@ function networksOf(service: Mapping): Mapping {
   return { ...mapping(networks) };
 }
 
-function joinNetwork(service: Mapping, network: string, extra: Mapping = {}): void {
+export function joinNetwork(service: Mapping, network: string, extra: Mapping = {}): void {
   const networks = networksOf(service);
   const current = mapping(networks[network]);
 
   networks[network] = { ...current, ...extra };
   service['networks'] = networks;
+}
+
+function texts(value: unknown): string[] {
+  return (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]).map(String);
+}
+
+/** Every name other containers can reach a service by, with the key it comes from. */
+export function hostNamesOf(name: string, service: Mapping): Array<{ key: string; name: string }> {
+  const aliases = Object.values(networksOf(service)).flatMap((network) => texts(mapping(network)['aliases']));
+
+  return [
+    { key: 'service', name },
+    ...texts(service['container_name']).map((value) => ({ key: 'container_name', name: value })),
+    ...texts(service['hostname']).map((value) => ({ key: 'hostname', name: value })),
+    ...texts(service['domainname']).map((value) => ({ key: 'domainname', name: value })),
+    ...aliases.map((value) => ({ key: 'alias', name: value })),
+  ];
+}
+
+/** Versions in the catalog may be older than the lint: a name of another application never gets on the server. */
+export function assertHostNames(services: Mapping): void {
+  for (const [service, raw] of Object.entries(services)) {
+    for (const { key, name } of hostNamesOf(service, mapping(raw))) {
+      if (RESERVED_HOST_NAME.test(name) || name.includes('{{')) {
+        throw new Error(
+          `Service ${service}: the ${key} ${name} is reserved for Decabill, like all names that begin with as- or decabill-. Change it in the template`,
+        );
+      }
+    }
+  }
+}
+
+/** Only Decabill declares and joins these networks (the lint refuses them, older versions in the catalog may have them). */
+export function dropReservedNetworks(services: Mapping, networks: Mapping): void {
+  const reserved = (name: string) => RESERVED_NETWORK_KEY.test(name);
+
+  for (const name of Object.keys(networks).filter(reserved)) delete networks[name];
+
+  for (const raw of Object.values(services)) {
+    const service = mapping(raw);
+    const joined = networksOf(service);
+
+    if (!Object.keys(joined).some(reserved)) continue;
+
+    service['networks'] = Object.fromEntries(Object.entries(joined).filter(([name]) => !reserved(name)));
+  }
 }
 
 function hostIp(mode: string, address: string): string | undefined {
@@ -131,18 +183,13 @@ function configsFingerprint(
   return scryptSync(input, salt, 16).toString('hex');
 }
 
-export function renderInstallation(input: RenderInput): RenderResult {
-  const { manifest, context } = input;
-  const compose = mapping(
-    structuredClone(parseYamlDocument(input.composeYaml, 'compose.yaml', APP_STORE_LIMITS.composeBytes)),
-  );
-  const services = mapping(compose['services']);
-  const volumes = mapping(compose['volumes']);
-  const networks = mapping(compose['networks']);
-  const configs = mapping(compose['configs']);
-  const values = new Map(input.values);
-  const project = context.install.project;
-  // Dependencies satisfied by another installation: drop the bundled services and volumes.
+/** Dependencies satisfied by another installation: drops the bundled services and volumes. Names of the services. */
+export function dropProvidedDependencies(
+  manifest: TemplateManifest,
+  context: ValueContext,
+  services: Mapping,
+  volumes: Mapping,
+): Set<string> {
   const removed = new Set<string>();
 
   for (const dependency of manifest.dependencies) {
@@ -155,6 +202,25 @@ export function renderInstallation(input: RenderInput): RenderResult {
 
     for (const volume of dependency.bundled.volumes) delete volumes[volume];
   }
+
+  return removed;
+}
+
+export function renderInstallation(input: RenderInput): RenderResult {
+  const { manifest, context } = input;
+  const compose = mapping(
+    structuredClone(parseYamlDocument(input.composeYaml, 'compose.yaml', APP_STORE_LIMITS.composeBytes)),
+  );
+  const services = mapping(compose['services']);
+  const volumes = mapping(compose['volumes']);
+  const networks = mapping(compose['networks']);
+  const configs = mapping(compose['configs']);
+  const values = new Map(input.values);
+  const project = context.install.project;
+  const removed = dropProvidedDependencies(manifest, context, services, volumes);
+
+  dropReservedNetworks(services, networks);
+  assertHostNames(services);
 
   for (const raw of Object.values(services)) {
     const service = mapping(raw);
@@ -208,6 +274,10 @@ export function renderInstallation(input: RenderInput): RenderResult {
         ...(fingerprint ? { [CONFIGS_LABEL]: fingerprint } : {}),
       };
     }
+  }
+
+  for (const { service, ...limits } of effectiveLimits(suggestedLimits(input.composeYaml), input.limits)) {
+    if (services[service]) applyLimits(mapping(services[service]), limits);
   }
 
   // Ports.

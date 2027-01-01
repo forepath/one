@@ -143,9 +143,18 @@ export interface InterconnectPolicyRule {
   comment: string;
 }
 
+/** Add-on that runs on the network: its members cannot leave, and its ports stay open between them. */
+export interface InterconnectNetworkUse {
+  module: string;
+  label: string;
+  memberIds: string[];
+  ports: string[];
+}
+
 export interface InterconnectPolicy {
   defaultPolicy: InterconnectPolicyDefault;
   rules: InterconnectPolicyRule[];
+  uses?: InterconnectNetworkUse[];
 }
 
 export interface InterconnectBgpPeer {

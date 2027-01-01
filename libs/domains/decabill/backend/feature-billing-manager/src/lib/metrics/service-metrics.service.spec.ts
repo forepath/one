@@ -123,6 +123,16 @@ describe('ServiceMetricsService', () => {
     );
   });
 
+  it('asks only the wanted sources', async () => {
+    const wants = jest.fn((type: string, key: string) => type === 'addon' && key === 'nginx-stats');
+    const result = await service.getMetrics('sub-1', 'item-1', { asAdmin: true }, '24h', wants);
+
+    expect(result.sources.map((source) => source.sourceKey)).toEqual(['nginx-stats']);
+    expect(wants).toHaveBeenCalledWith('provider', 'hetzner');
+    expect(providerModule.getServerMetrics).not.toHaveBeenCalled();
+    expect(addonModule.getMetrics).not.toHaveBeenCalled();
+  });
+
   it('caches provider metrics for a minute', async () => {
     await service.getMetrics('sub-1', 'item-1', { userId: 'user-1' }, '24h');
     await service.getMetrics('sub-1', 'item-1', { userId: 'user-1' }, '24h');

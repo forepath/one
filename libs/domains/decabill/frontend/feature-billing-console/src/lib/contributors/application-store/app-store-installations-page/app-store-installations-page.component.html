@@ -62,8 +62,21 @@
     <ng-template fpcTableCell="name" let-row>
       <div class="d-flex flex-column">
         <span class="fw-medium">{{ row.name }}</span>
-        @if (row.statusMessage) {
-          <small class="text-body-secondary text-truncate">{{ row.statusMessage }}</small>
+        @if (reason(row); as reason) {
+          <small class="text-body-secondary text-truncate" [title]="reason.detail ?? reason.text">{{
+            reason.text
+          }}</small>
+        }
+        @if (openVolumesText(row); as text) {
+          @let link = volumesLink(row);
+          <a
+            [routerLink]="link.commands"
+            [queryParams]="link.queryParams"
+            class="small text-decoration-none text-truncate"
+            (click)="$event.stopPropagation()"
+            data-testid="app-store-open-volumes"
+            >{{ text }}</a
+          >
         }
       </div>
     </ng-template>

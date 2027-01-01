@@ -11,7 +11,7 @@ Admins can review a trust score for every customer, supplier and employee profil
 - **REST API:** `/admin/billing/{customer|supplier|employee}-profiles/{id}/trust-score`
 - **Data source:** Internal Decabill billing, profile, account, time tracking and fleet data only
 
-Customer self-service routes do **not** expose trust score data.
+Customer self-service routes do **not** expose trust score data. Customers see how their account stands on their [dashboard](./dashboard-and-server-control.md#account-standing), calculated with its own rules, but never the score, its level or its factors.
 
 ## How scoring works
 

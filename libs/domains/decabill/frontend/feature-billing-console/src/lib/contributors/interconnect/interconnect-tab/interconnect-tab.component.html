@@ -42,7 +42,7 @@
         <fpc-panel [title]="t.title" [span]="2" data-testid="interconnect-summary">
           <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="t.actions">
             <fpc-button
-              variant="dark"
+              variant="secondary"
               iconOnly
               [title]="t.refresh"
               [ariaLabel]="t.refresh"
@@ -55,7 +55,7 @@
             </fpc-button>
             @if (!readOnly()) {
               <fpc-button
-                variant="dark"
+                variant="secondary"
                 iconOnly
                 [title]="t.retry"
                 [ariaLabel]="t.retry"
@@ -69,7 +69,7 @@
             }
             @if (!readOnly() && !adminMode) {
               <fpc-button
-                variant="dark"
+                variant="secondary"
                 iconOnly
                 [title]="t.join"
                 [ariaLabel]="t.join"

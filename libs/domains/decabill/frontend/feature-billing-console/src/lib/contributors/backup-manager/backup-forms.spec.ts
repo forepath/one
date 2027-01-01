@@ -18,6 +18,17 @@ import {
 } from './backup-targets-page/backup-target-form.utils';
 
 const CONTENTS = { entireServer: true, paths: [], excludes: [], projects: [], volumes: [], applications: [] };
+const PLAN = {
+  name: 'Data',
+  enabled: false,
+  targetId: 'target-1',
+  mode: 'full',
+  fullInterval: 'monthly',
+  schedule: { frequency: 'weekly', time: '03:15', weekday: 7, timezone: 'Europe/Berlin' },
+  contents: { ...CONTENTS, entireServer: false, paths: ['/srv'], volumes: ['data'] },
+  retention: { daily: 1, weekly: 0, monthly: 0 },
+  stopContainers: true,
+} as unknown as BackupPlan;
 
 describe('backup plan form', () => {
   it('starts with a nightly incremental backup of the entire server on the default target', () => {
@@ -37,18 +48,7 @@ describe('backup plan form', () => {
   });
 
   it('keeps the plan as it is and drops empty rows and fields of other schedules', () => {
-    const plan = {
-      name: 'Data',
-      enabled: false,
-      targetId: 'target-1',
-      mode: 'full',
-      fullInterval: 'monthly',
-      schedule: { frequency: 'weekly', time: '03:15', weekday: 7, timezone: 'Europe/Berlin' },
-      contents: { ...CONTENTS, entireServer: false, paths: ['/srv'], volumes: ['data'] },
-      retention: { daily: 1, weekly: 0, monthly: 0 },
-      stopContainers: true,
-    } as unknown as BackupPlan;
-    const form = planForm(plan);
+    const form = planForm(PLAN);
 
     form.paths = [...form.paths, { value: '  ' }];
 
@@ -63,7 +63,21 @@ describe('backup plan form', () => {
       contents: { ...CONTENTS, entireServer: false, paths: ['/srv'], volumes: ['data'] },
       retention: { daily: 1, weekly: 0, monthly: 0 },
       stopContainers: true,
+      pauseContainers: false,
+      maxPauseSeconds: 60,
     });
+  });
+
+  it('lets containers run, pauses or stops them, never two of it', () => {
+    const paused = planForm({ ...PLAN, stopContainers: false, pauseContainers: true, maxPauseSeconds: 90 });
+
+    expect(paused).toMatchObject({ containers: 'pause', maxPause: 90 });
+    expect(planInput(paused)).toMatchObject({ stopContainers: false, pauseContainers: true, maxPauseSeconds: 90 });
+    expect(planInput({ ...paused, containers: 'stop' })).toMatchObject({
+      stopContainers: true,
+      pauseContainers: false,
+    });
+    expect(planInput(planForm(null))).toMatchObject({ stopContainers: false, pauseContainers: false });
   });
 
   it('sends no selection with the entire server and keeps vanished entries selectable', () => {
@@ -127,6 +141,21 @@ describe('backup labels', () => {
     expect(backupReasonText(null)).toBe('');
     expect(backupReasonText('no_space')).toBe('There is not enough free space.');
     expect(backupWarningText('volume_missing:data')).toBe('Volume not found: data');
+    expect(backupReasonText('swarm_task_running')).toContain('Scale their services to 0');
+    expect(backupReasonText('swarm_member')).toContain('Remove it from the swarm');
+    expect(backupWarningText('swarm_task_not_stopped:shop_db')).toContain('Swarm service shop_db:');
+    expect(backupWarningText('swarm_task_running:shop_db')).toContain('shop_db');
+    expect(backupWarningText('swarm_service_not_running:shop_db')).toContain('none of its tasks runs on this server');
+    expect(backupWarningText('swarm_import_failed:shop_db')).toContain('copy of the earlier data');
+    expect(backupWarningText('swarm_import_host_network:shop_db')).toContain('uses the network of the server');
+    expect(backupWarningText('swarm_import_health_check:shop_db')).toContain(
+      'scale the service to 0 and restore its volume',
+    );
+    expect(backupWarningText('swarm_password_changed:shop_db')).toContain('no longer works');
+    expect(backupWarningText('restore_login_left:shop_db')).toContain('decabill_restore');
+    expect(backupWarningText('swarm_database_closed:shop_db')).toContain('shop_db stays closed');
+    expect(backupReasonText('volume_incomplete')).toContain('Restore the entire volume');
+    expect(backupReasonText('database_closed')).toContain('stays closed');
     expect(backupErrorMessage({ error: { code: 'target_in_use' } })).toContain('Backup plans use this target');
     expect(backupErrorMessage({ error: { message: ['a', 'b'] } })).toBe('a\nb');
     expect(backupErrorMessage(null)).toBe('The request failed. Please try again.');

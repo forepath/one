@@ -83,6 +83,12 @@ describe('NetworkManagerService', () => {
     upsertSummary: jest.fn().mockResolvedValue(undefined),
     deleteBySubscriptionId: jest.fn().mockResolvedValue(undefined),
   };
+  const assignmentsRepository = {
+    findByItemId: jest.fn().mockResolvedValue([]),
+    update: jest.fn().mockResolvedValue(true),
+    deleteBySubscriptionId: jest.fn().mockResolvedValue(undefined),
+  };
+  const presetsRepository = { findById: jest.fn().mockResolvedValue(null) };
   const service = new NetworkManagerService(
     subscriptionsRepository as never,
     subscriptionItemsRepository as never,
@@ -96,6 +102,9 @@ describe('NetworkManagerService', () => {
     entriesRepository as never,
     changesRepository as never,
     summariesRepository as never,
+    assignmentsRepository as never,
+    presetsRepository as never,
+    { findByItemId: jest.fn().mockResolvedValue(null) } as never,
   );
   const customer = { userId: 'user-1' };
   const admin = { asAdmin: true, actorUserId: 'admin-1' };

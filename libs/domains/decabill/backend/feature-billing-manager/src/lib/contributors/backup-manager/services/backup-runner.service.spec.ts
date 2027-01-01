@@ -96,6 +96,7 @@ function build(options: { stdout?: string; plan?: object; target?: object | null
     findById: jest.fn(async () => target),
     findDefault: jest.fn(async () => target),
     update: jest.fn(),
+    pinHostKeys: jest.fn(async () => true),
   };
   const sets = {
     findById: jest.fn(async () => set),
@@ -164,6 +165,17 @@ const status = (state: string, code: number | '-', extra: string[] = []) =>
 const files = `@snapshot ${b64('files')} ${b64(JSON.stringify({ snapshot_id: SNAPSHOT, total_bytes_processed: 10, data_added_packed: 4 }))}`;
 
 describe('BackupRunnerService', () => {
+  it('takes the longest pause of a plan over into its backups', async () => {
+    const { service, runs, plan } = build();
+
+    await service.queueDue(NOW);
+    Object.assign(plan, { pauseContainers: true, maxPauseSeconds: 90 });
+    await service.queueDue(NOW);
+
+    expect(runs.create).toHaveBeenNthCalledWith(1, expect.objectContaining({ pauseSeconds: null }));
+    expect(runs.create).toHaveBeenNthCalledWith(2, expect.objectContaining({ pauseSeconds: 90 }));
+  });
+
   it('queues a due plan once and moves its next start on', async () => {
     const { service, runs, plans } = build();
 
@@ -237,6 +249,25 @@ describe('BackupRunnerService', () => {
     expect(runs.markDeleting.mock.calls[0][0].length).toBeGreaterThan(0);
     expect(runs.markDeleting.mock.calls[0][0]).not.toContain('r0');
     expect(events.runFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it('pins the host key only for the server that the run used', async () => {
+    const key = `ssh-ed25519 ${'A'.repeat(68)}`;
+    const keys = (...fields: string[]) => `@hostkeys ${[key, ...fields].map(b64).join(' ')}`;
+    const named = build({ stdout: status('exited', 0, [keys('old.example.org', '2222'), files]) });
+
+    await named.service.followRunning(NOW);
+    expect(named.targets.pinHostKeys).toHaveBeenCalledWith('target', { host: 'old.example.org', port: 2222 }, [key]);
+    expect(named.targets.update).not.toHaveBeenCalledWith(
+      'target',
+      expect.objectContaining({ config: expect.anything() }),
+    );
+
+    // A run started before the update does not name its server.
+    const unnamed = build({ stdout: status('exited', 0, [keys(), files]) });
+
+    await unnamed.service.followRunning(NOW);
+    expect(unnamed.targets.pinHostKeys).not.toHaveBeenCalled();
   });
 
   it('reports a finished backup once when another process was faster', async () => {
@@ -325,6 +356,24 @@ describe('BackupRunnerService', () => {
     host.run.mockResolvedValue({ code: 0, stdout: `${status('exited', 0)}\n@@finished 0`, stderr: '' });
     await service.followRestores(NOW);
     expect(events.restoreFinished).toHaveBeenCalledTimes(1);
+  });
+
+  it('names what stays stopped after a restore that was cut off', async () => {
+    const { service, restores, host } = build();
+    const open = { id: RUN, status: 'running', subscriptionItemId: ITEM, startedAt: NOW, queuedAt: NOW };
+
+    restores.findOpen.mockResolvedValue([open]);
+    host.run.mockResolvedValue({
+      code: 0,
+      stdout: status('lost', '-', [`@left ${b64('project_stopped:shop')}`]),
+      stderr: '',
+    });
+    await service.followRestores(NOW);
+    expect(restores.transition).toHaveBeenCalledWith(
+      RUN,
+      'running',
+      expect.objectContaining({ status: 'failed', error: 'interrupted', warnings: ['project_stopped:shop'] }),
+    );
   });
 
   it('purges a set only when none of its backups stay, and never while a restore reads it', async () => {

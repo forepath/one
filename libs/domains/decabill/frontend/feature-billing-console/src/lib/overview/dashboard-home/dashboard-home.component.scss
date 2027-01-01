@@ -1,0 +1,116 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dashboard-home__panel {
+  min-height: 14rem;
+
+  // Side by side, the panels keep their size whatever they load: long lists scroll inside.
+  @media (min-width: 992px) {
+    contain: size;
+    min-height: 17rem;
+  }
+}
+
+// Same height while loading: the gauge keeps its size and the sentence its line.
+.dashboard-home__standing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem var(--fpc-edge-inset, 1rem) 0.75rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.dashboard-home__summary {
+  min-height: 1.5em;
+  color: var(--bs-secondary-color);
+  font-size: 0.875em;
+  text-align: center;
+}
+
+.dashboard-home__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.25rem var(--fpc-edge-inset, 1rem);
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+
+  &:hover {
+    background-color: var(--bs-tertiary-bg);
+  }
+
+  // Stay reachable above the row link (check box, tooltips of the states).
+  > :not(.dashboard-home__title) {
+    position: relative;
+    z-index: 1;
+  }
+
+  // Plain text beside the title belongs to the link.
+  > .dashboard-home__meta {
+    pointer-events: none;
+  }
+}
+
+.dashboard-home__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bs-body-color);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // The whole row is the link, as in tables: the row background is the hover cue, never an underline.
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--bs-primary);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.dashboard-home__meta {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--bs-secondary-color);
+  font-size: 0.875em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-home__severity {
+  color: var(--bs-secondary-color);
+}
+
+.dashboard-home__severity--warning {
+  color: var(--bs-warning-text-emphasis);
+}
+
+.dashboard-home__severity--danger {
+  color: var(--bs-danger-text-emphasis);
+}
+
+.dashboard-home__row--done .dashboard-home__title {
+  color: var(--bs-secondary-color);
+  text-decoration: line-through;
+}
+
+.dashboard-home__row--done .dashboard-home__severity {
+  opacity: 0.5;
+}

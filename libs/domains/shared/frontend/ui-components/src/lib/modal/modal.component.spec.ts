@@ -22,6 +22,39 @@ class ModalHostComponent {
   readonly open = signal(true);
 }
 
+describe('FpcModalComponent initial focus', () => {
+  @Component({
+    standalone: true,
+    imports: [FpcModalComponent],
+    template: `<fpc-modal [open]="true" title="Focus"
+      ><input class="first" /><input class="wanted" data-autofocus
+    /></fpc-modal>`,
+  })
+  class FocusHostComponent {}
+
+  const opened = () => new Promise((resolve) => setTimeout(resolve, 100));
+  const focused = () => (document.activeElement as HTMLElement).className;
+
+  it('goes to the marked element', async () => {
+    TestBed.createComponent(FocusHostComponent).detectChanges();
+    await opened();
+    expect(focused()).toBe('wanted');
+  });
+
+  it('stays where the content has set it meanwhile', async () => {
+    TestBed.createComponent(FocusHostComponent).detectChanges();
+    document.querySelector<HTMLElement>('.first')?.focus();
+    await opened();
+    expect(focused()).toBe('first');
+  });
+
+  it('goes to the dialog when nothing is marked', async () => {
+    TestBed.createComponent(ModalHostComponent).detectChanges();
+    await opened();
+    expect(document.activeElement?.getAttribute('role')).toBe('dialog');
+  });
+});
+
 describe('FpcModalComponent guardClose', () => {
   function setup(guard: boolean) {
     const fixture = TestBed.createComponent(FpcModalComponent);

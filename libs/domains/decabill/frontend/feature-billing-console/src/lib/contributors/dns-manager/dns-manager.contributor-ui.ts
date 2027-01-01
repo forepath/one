@@ -6,12 +6,14 @@ import { DNS_MANAGER_SETTING_LABELS } from './dns-manager-settings-labels';
 import { DnsManagerTabComponent } from './dns-manager-tab/dns-manager-tab.component';
 import { DNS_DOMAINS_PAGE_ID, DNS_MANAGER_TAB_ID } from './dns-manager.constants';
 import { dnsManagerNotificationPresenters } from './dns-manager.notifications';
+import { dnsQuickSearchKinds } from './dns-manager.quick-search';
 
 /**
  * DNS add-on: the "DNS" service tab and the customers' DNS page (signals + data-access services, no store state).
  * Admins have all zones under Administration → Providers → DNS; the entry under Extensions leads there.
  */
 export const dnsManagerContributorUi: ContributorUiModule = {
+  quickSearchKinds: dnsQuickSearchKinds,
   tabComponents: {
     [DNS_MANAGER_TAB_ID]: DnsManagerTabComponent,
   },

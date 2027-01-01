@@ -1,0 +1,85 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="t.title"
+  [guardClose]="saving()"
+  data-testid="container-swarm-stack-volumes"
+>
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="container-swarm-stack-volumes-error" />
+  }
+  <p>{{ t.text }}</p>
+  <div class="d-flex flex-column gap-3">
+    @for (row of rows(); track row.volume.key; let index = $index) {
+      <fpc-item-card class="d-block" [title]="row.title" data-testid="container-swarm-stack-volume">
+        <span fpcItemCardTitle class="small text-body-secondary text-truncate">{{
+          row.volume.services.join(', ')
+        }}</span>
+        @if (row.volume.question === 'renamed') {
+          <fpc-form-field [forId]="'swarmVolumeData' + index" [label]="t.data" [hint]="t.renamed" required>
+            <fpc-form-control
+              controlType="select"
+              [controlId]="'swarmVolumeData' + index"
+              [name]="'swarmVolumeData' + index"
+              [(ngModel)]="row.data"
+              (ngModelChange)="revision.set(revision() + 1)"
+              data-testid="container-swarm-stack-volume-data"
+            >
+              <option value="" disabled>{{ t.choose }}</option>
+              @for (kept of usableKept(row); track kept.volumeId) {
+                <option [value]="kept.volumeId">{{ keptLabel(kept) }}</option>
+              }
+              <option [value]="startEmpty">{{ t.empty }}</option>
+            </fpc-form-control>
+          </fpc-form-field>
+          @if (unusableText(row); as text) {
+            <fpc-alert
+              class="d-block mb-3"
+              variant="warning"
+              [message]="text"
+              data-testid="container-swarm-stack-volume-unusable"
+            />
+          }
+        }
+        @if (row.volume.perServer) {
+          <fpc-form-check
+            class="d-block"
+            [checkId]="'swarmVolumePerServer' + index"
+            [name]="'swarmVolumePerServer' + index"
+            [label]="t.perServer"
+            [hint]="t.perServerHint"
+            [(ngModel)]="row.perServer"
+            (ngModelChange)="revision.set(revision() + 1)"
+            data-testid="container-swarm-stack-volume-per-server"
+          />
+        } @else if (row.servers.length > 0) {
+          <fpc-form-field [forId]="'swarmVolumeServer' + index" [label]="t.server" [hint]="t.serverHint" required>
+            <fpc-form-control
+              controlType="select"
+              [controlId]="'swarmVolumeServer' + index"
+              [name]="'swarmVolumeServer' + index"
+              [(ngModel)]="row.itemId"
+              [disabled]="!choosesServer(row)"
+              data-testid="container-swarm-stack-volume-server"
+            >
+              @for (server of row.servers; track server.itemId) {
+                <option [value]="server.itemId">{{ server.name }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        }
+      </fpc-item-card>
+    }
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!valid() || saving()"
+      [loading]="saving()"
+      (clicked)="save()"
+      data-testid="container-swarm-stack-volumes-save"
+    >
+      {{ saveLabel() }}
+    </fpc-button>
+  </div>
+</fpc-modal>

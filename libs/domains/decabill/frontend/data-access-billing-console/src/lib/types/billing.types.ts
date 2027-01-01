@@ -1176,8 +1176,10 @@ export interface SubscriptionItemResponse {
   serviceTypeName?: string;
   /** Domains have no server: no server info and no power actions. */
   serviceKind?: ServiceKind;
-  /** Customer-defined label; null when unset. */
+  /** Alias; null when unset. */
   displayName?: string | null;
+  /** Name without an alias: plan name, or the domain of a domain service. */
+  defaultName?: string;
   provisioningStatus: ProvisioningStatus;
   provisionedAt?: string | null;
   hostname?: string | null;

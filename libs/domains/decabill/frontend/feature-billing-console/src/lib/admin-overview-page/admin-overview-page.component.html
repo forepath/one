@@ -169,7 +169,16 @@
         </fpc-panel>
         <!-- Instance meta (same for every tenant): health of the dependencies, versions and the update check. -->
         <fpc-panel [title]="systemTitle" data-testid="admin-overview-section-system">
-          <a fpcPanelActions class="small text-decoration-none" routerLink="/updates">{{ openLabel }}</a>
+          <fpc-button
+            fpcPanelActions
+            variant="secondary"
+            iconOnly
+            routerLink="/updates"
+            [title]="openLabel"
+            [ariaLabel]="openLabel"
+          >
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </fpc-button>
           <fpc-key-value-list [items]="systemItems()">
             <ng-template fpcKeyValue="health">
               <fpc-badge [tone]="systemHealthBadge().tone" data-testid="admin-overview-system-health">{{
@@ -203,7 +212,16 @@
         @for (section of sections(); track section.id) {
           <fpc-panel [title]="section.title" [attr.data-testid]="'admin-overview-section-' + section.id">
             @if (showPageLinks()) {
-              <a fpcPanelActions class="small text-decoration-none" [routerLink]="section.link">{{ openLabel }}</a>
+              <fpc-button
+                fpcPanelActions
+                variant="secondary"
+                iconOnly
+                [routerLink]="section.link"
+                [title]="openLabel"
+                [ariaLabel]="openLabel"
+              >
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </fpc-button>
             }
             <fpc-key-value-list [items]="section.items" />
           </fpc-panel>

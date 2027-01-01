@@ -411,9 +411,6 @@
       </div>
     }
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
-      <fpc-button variant="secondary" (clicked)="fieldDialogOpen.set(false)" i18n="@@featureDocumentSigning-cancel"
-        >Cancel</fpc-button
-      >
       <fpc-button
         variant="primary"
         [disabled]="(activeField()?.type === 'signature' || activeField()?.type === 'initials') && !fieldDraftImage()"
@@ -556,9 +553,6 @@
       </fpc-item-card>
     </div>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
-      <fpc-button variant="secondary" (clicked)="declineOpen.set(false)" i18n="@@featureDocumentSigning-cancel"
-        >Cancel</fpc-button
-      >
       <fpc-button
         variant="danger"
         [disabled]="!declineReason().trim()"
@@ -622,9 +616,6 @@
       </fpc-item-card>
     </div>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
-      <fpc-button variant="secondary" (clicked)="paperOpen.set(false)" i18n="@@featureDocumentSigning-cancel"
-        >Cancel</fpc-button
-      >
       <fpc-button
         variant="primary"
         [disabled]="!canSubmitPaper()"

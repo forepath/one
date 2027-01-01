@@ -5,8 +5,12 @@
   name=recipientName}}{{/if}}
 </p>
 <p>
-  {{t "email.appInstallationFailed.body" operation=operation appTitle=appTitle installationName=installationName
-  serviceName=serviceName}}
+  {{#if hasProblem}}{{t "email.appInstallationFailed.bodyProblem" installationName=installationName
+  serviceName=serviceName}}{{else}}{{t "email.appInstallationFailed.body" operation=operation appTitle=appTitle
+  installationName=installationName serviceName=serviceName}}{{/if}}
 </p>
-<p>{{t "email.appInstallationFailed.action"}}</p>
+<p>
+  {{#if hasProblem}}{{t "email.appInstallationFailed.actionProblem"}}{{else if inSwarm}}{{t
+  "email.appInstallationFailed.actionSwarm"}}{{else}}{{t "email.appInstallationFailed.action"}}{{/if}}
+</p>
 {{/email-layout}}

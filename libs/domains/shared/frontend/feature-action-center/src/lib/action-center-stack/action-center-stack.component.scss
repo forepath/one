@@ -1,6 +1,6 @@
 // A to-do type as a flat row of the panel list: rows are separated by a bottom border only (no card, no stacking).
-// Severity shows in the count badge only; setup suggestions (`--highlight`) get a faint primary tint so they stand out
-// at the top of the panel.
+// The count is a quiet number like the ones of the section titles; the filter of the panel knows the severity. Setup
+// suggestions (`--highlight`) get a faint primary tint so they stand out at the top of the panel.
 :host {
   display: flex;
   flex-direction: column;
@@ -51,6 +51,12 @@
 
 .ac-stack__count {
   flex: 0 0 auto;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  // On the line of the title.
+  line-height: 1.3rem;
 }
 
 // Shared look of the preview row and the item rows: a quiet, full-width button.

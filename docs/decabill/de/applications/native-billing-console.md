@@ -73,3 +73,11 @@ Die Einstellungen liegen in `config.json` im Benutzerdatenverzeichnis der App (`
 - **[Frontend Billing Console](./frontend-billing-console.md)** Die Console, die die Desktop-App hostet
 - **[Schwachstellenmeldung und Artefakte](../security/vulnerability-reporting-and-artifacts.md)** Prüfsummen, signierte Manifeste, Prüfung von Signaturen
 - **[Akzeptierte Risiken](../security/accepted-risks.md)** DR-007 (Signatur der Desktop-App)
+
+## Lizenz
+
+Diese Anwendung steht unter der **Business Source License 1.1 (BUSL-1.1)** mit einem Additional Use Grant.
+
+Copyright (c) 2025 IPvX UG (haftungsbeschränkt)
+
+Den vollständigen Text finden Sie in der LICENSE-Datei im Verzeichnis der Desktop-App; die Aufteilung der Lizenzen im Produkt beschreibt [Lizenzierung](../README.md#lizenzierung).

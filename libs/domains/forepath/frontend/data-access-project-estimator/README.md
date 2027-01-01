@@ -63,3 +63,7 @@ If capability checks fail, the UI falls back to a contact mailto action.
 ## Disclaimer
 
 Estimates are indicative only and exclude statutory VAT. Final pricing requires scope confirmation.
+
+## License
+
+Source-available. See [LICENSE](./LICENSE).

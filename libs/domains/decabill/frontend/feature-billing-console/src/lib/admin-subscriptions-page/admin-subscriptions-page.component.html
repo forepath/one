@@ -100,7 +100,9 @@
             (rowAction)="onServiceAction(row, $event.row, $event.item.id)"
             [searchable]="false"
             data-testid="admin-subscription-services"
-          />
+          >
+            <ng-template fpcTableCell="service" let-service><framework-service-name [service]="service" /></ng-template>
+          </fpc-data-table>
         }
         @if (hasSubscriptionMeters(row)) {
           <fpc-data-table
@@ -511,3 +513,5 @@
   [scope]="referencesScope()"
   (saved)="paging.reload()"
 />
+
+<framework-service-rename />

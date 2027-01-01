@@ -96,3 +96,5 @@ export const NETWORK_RULE_COMMENT_PATTERN = /^[\p{L}\p{N} _.,:()/+-]*$/u;
 
 /** Error code of the overview when the host has no usable tooling (the console offers "Install"). */
 export const NETWORK_TOOLING_MISSING_CODE = 'NETWORK_TOOLING_MISSING';
+/** Another change runs on the server, or a previous one still waits for its rollback. */
+export const NETWORK_CHANGE_RUNNING_CODE = 'NETWORK_CHANGE_RUNNING';

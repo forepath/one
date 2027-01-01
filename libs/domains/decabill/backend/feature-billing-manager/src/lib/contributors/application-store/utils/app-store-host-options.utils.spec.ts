@@ -46,6 +46,8 @@ describe('app store host options', () => {
       driver: 'bridge',
       scope: 'local',
       internal: false,
+      attachable: true,
+      stack: null,
       builtin: false,
       subnets: [],
       gateways: [],
@@ -63,10 +65,14 @@ describe('app store host options', () => {
         network('as-pg_default', { owner: { module: 'application-store', label: 'Application Store', ref: 'x' } }),
         network('mine_default', { composeProject: 'mine' }),
         network('backend'),
+        network('ingress', { builtin: true, driver: 'overlay', scope: 'swarm', attachable: false }),
+        network('shop_internal', { driver: 'overlay', scope: 'swarm', attachable: false, stack: 'shop' }),
+        network('swarm-shared', { builtin: true, driver: 'overlay', scope: 'swarm' }),
       ]).map((option) => [option.name, option.project]),
     ).toEqual([
       ['backend', null],
       ['mine_default', 'mine'],
+      ['swarm-shared', null],
     ]);
   });
 });

@@ -14,6 +14,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import type { NetworkIpsMode } from '../constants/network-ips.constants';
 import {
   MAX_NETWORK_BOND_MEMBERS,
   MAX_NETWORK_MTU,
@@ -25,6 +26,7 @@ import {
   type NetworkFirewallBackend,
 } from '../constants/network-manager.constants';
 import type { NetworkManagerChangeStatus } from '../entities/network-manager-change.entity';
+import type { NetworkIpsStatus } from '../entities/network-manager-ips.entity';
 
 // ---- responses ----
 
@@ -76,6 +78,8 @@ export interface NetworkFirewallRuleDto {
   inEffect: boolean;
   /** Owning module of a managed rule (not removable through the Network Manager); null otherwise. */
   owner: NetworkRowOwnerDto | null;
+  /** Preset the rule comes from: it can only be switched off there. Missing for own rules. */
+  preset?: { assignmentId: string; presetId: string; name: string; ruleId: string | null };
 }
 
 export interface NetworkAddressDto {
@@ -233,6 +237,8 @@ export interface NetworkManagerOverviewDto {
     /** Foreign nftables tables (listed only). */
     nftTables: string[];
   };
+  /** IDS / IPS of the service as stored (details: `.../ips`). */
+  ips: { status: NetworkIpsStatus; mode: NetworkIpsMode };
   networkStack: string[];
   primaryInterface: string | null;
   interfaces: NetworkInterfaceDto[];

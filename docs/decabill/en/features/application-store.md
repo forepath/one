@@ -58,6 +58,12 @@ Templates that allow it can also join existing Docker networks of the server (fo
 
 A template can use another application: bundled in its own compose file (for example Decabill's PostgreSQL) or an installed application of the same service (for example the PostgreSQL application). With an installed one, the bundled services and volumes are removed, the services join the other project's network and the values come from its outputs (`${dep.postgres.PASSWORD}`). An application others use cannot be removed.
 
+### Resource limits
+
+Templates suggest limits for memory, and where it makes sense for CPU and processes, for every service. The wizard shows them prefilled in **Resource limits**; an empty field means no limit. A warning appears when all memory limits on the server add up to more than it has.
+
+Only what differs from the suggestions is stored. Own values are kept across updates, everything else follows the suggestions of the installed version. Applications that were installed before this feature have no limits and keep running without until some are set in their settings.
+
 ### Advanced mode
 
 **Customize in Containers** renders the same choices as a **detached** compose project and opens the Containers add-on's new-project editor prefilled with the compose file and `.env` (generated secrets included). Once saved, it is a normal Containers project: the store does not manage or update it; the template it came from is shown for information (`origin`). DNS records are not created for detached projects.
@@ -74,6 +80,26 @@ The store owns what it creates:
 | Firewall rules                                  | Network    | Owned rules (`owner_module = application-store`)                                          |
 
 Composes saved in the Containers add-on may not set the `io.decabill.owner` labels.
+
+### Applications in swarms
+
+An application whose template supports it can also be installed in a [swarm](./container-manager.md) of the Containers add-on. It becomes a stack of the swarm that only the store changes: Containers shows it read-only. Installing on a single server works as before, and an installation cannot be moved between a server and a swarm.
+
+- **Add-on:** one server of the swarm with the Application Store is enough. If the last one is gone, the applications keep running and can be removed, but not installed or changed until a server has the add-on again.
+- **Planned swarms:** an application can be installed before the swarm runs. It waits (status **Waiting**) and follows as soon as the swarm has started. A change, a new deployment or the removal takes the place of what is still waiting.
+- **Web addresses:** one server of the swarm, the **entry server**, receives them. It needs the Application Store and a public IPv4 address. Its hostname, its domains of the DNS add-on and random addresses can be chosen. HTTPS comes from the shared ingress of that server. Beside it, every application with a web address has its own small gateway and its own network; the gateway passes requests on to the containers, on whichever server they run. Other servers of the swarm do not answer for these addresses, so they are down while the entry server is down.
+- **Memory of the entry server:** plan about 20 to 40 MB for every application with a web address; its gateway never gets more than 128 MB. Applications without one need no gateway.
+- **Another entry server:** DNS records, random addresses and routes move on their own. Addresses on the hostname of the server get the hostname of the new one, and your own domains have to be pointed to the new server by you. If a name cannot move, nothing is changed and the store names it. The former server is cleaned up, also later if it does not answer at the moment. An entry server that leaves the swarm is reported, never replaced on its own. So is one that is switched off or cannot be reached: after a few minutes its applications show **Needs attention** with the reason, and they continue on their own once it is back. Another entry server can be chosen in the meantime. Its store add-on cannot be removed while it has the role.
+- **While nobody can manage the swarm** (its managers have no majority, or it is being recovered): the applications go on running where their servers run, but the store cannot look at them. They show **Needs attention** with that reason, and no message about a failed application is sent, because the swarm reports the problem itself. Once the swarm can be managed again, the store looks at them every few moments for about three minutes, and after that reports what really does not run.
+- **Ports:** `private` (only inside the swarm) or `public` (on **every** server of the swarm). "This server only" and single addresses do not exist in a swarm; such ports are private there.
+- **Data:** volumes are kept and protected like those of every [stack](./container-manager.md): pinned to one server, never started empty without a decision. While that server is down, the application waits for it. Open decisions are in the **Volumes** of the swarm. If a server that is off could not be searched for earlier data, the message names it: start it, or decide without it.
+- **Other applications:** dependencies are bundled, or an installation in the **same** swarm. The network `swarm-shared` is the only one an application can join.
+- **Updates:** commands of an update run in the running container, on whichever server that is. After an interruption, for example a restart of Decabill, an operation goes on where it stopped; a command that was running at that moment can run a second time. If the new version does not get running within 15 minutes, the version before is restored, and the installation says so. Changes the new version already made to its data are not undone.
+- **Containers that end over and over:** many applications end with an error a few times until their database answers, so that alone is no failure. The store stops waiting when a service has ended with an error at least five times and has gone on like that for five minutes while everything else of the application runs. Two minutes are enough when everything else already ran before the change. An update then goes back to the version before, every other change shows **Needs attention** with the last message of Docker. As long as another service is still being downloaded or started, and for containers that Docker ends because of a failed health check, the 15 minutes apply.
+- **Changing your mind:** while an operation only waits for its containers to get ready, you can already change the settings, remove the application or choose another entry server. An update continues with the new settings. While something is handed to Docker or a command of an update runs, the store asks you to wait.
+- **Removal:** the data stays on its server, and an application installed under the same name goes on with it. Generated passwords are new then: reveal and note them before you remove the application, and enter them again. For another name the store asks whether to use the data. With **delete data** it is deleted too; if a server does not answer, the removal stops with the reason and can be repeated.
+
+Requirements of a template on other add-ons count as follows: DNS on the entry server, Network and Interconnect on every server of the swarm.
 
 ## Template repositories
 
@@ -92,7 +118,7 @@ Admins add further repositories under **Administration → Template repositories
 ```
 apps/<app>/app.yaml             title, summary, categories, licence (SPDX), homepage, source, role (app | ingress)
 apps/<app>/icon.svg             optional icon (served as an image only)
-apps/<app>/<version>/           manifest.yaml, compose.yaml, README.md, README.de.md
+apps/<app>/<version>/           manifest.yaml, compose.yaml, compose.swarm.yaml (optional), README.md, README.de.md
 ```
 
 Every version has its own folder (template version, semver) next to the application's version (`appVersion`). The manifest declares:
@@ -102,12 +128,23 @@ Every version has its own folder (template version, semver) next to the applicat
 - `requires.modules` (`dns-manager`, `network-manager`, `interconnect`) and `requires.host` (`vm-max-map-count`, `gvisor`)
 - `updates.from` (versions that may update to it) and `updates.steps` (commands before or after the deployment)
 - `compatibleOsImages`, `resources`, `channel`, `deprecated`
+- `targets` (`server`, `swarm`): where the version runs
+
+Suggested limits are the standard `deploy.resources.limits` of the services in `compose.yaml`. Decabill versions without this feature apply them as fixed limits.
 
 Values may reference `${env.KEY}`, `${install.project}`, `${service.fqdn}`, `${http.<name>.url}`, `${port.<name>.hostPort}`, `${host.<service>}`, `${dep.<name>.<KEY>}` and `${platform.acmeEmail}`; there are no functions and no code. Decabill writes the values into `.env` single-quoted (Docker Compose reads them literally) and adds ports, Traefik labels, owner labels, network aliases and networks to the compose tree itself, so a value can never inject structure.
 
+#### Templates for swarms
+
+`targets: [server, swarm]` in the manifest says where a version runs; without it, on single servers only. `compose.yaml` is always required. An optional `compose.swarm.yaml` (only with `swarm` in `targets`) replaces it in swarms and has the same service names for everything the manifest refers to. Decabill versions without this feature skip versions with `targets` and keep offering the one before. Never put `targets` into `index.yaml`: they refuse the whole repository then.
+
+Templates are written as before. For swarms Decabill translates `restart` to a restart policy, `restart: "no"` to a job that runs once per deployment, short `tmpfs` and `shm_size` to tmpfs mounts and the `content` of configs to Docker configs, leaves out `depends_on`, and keeps `no-new-privileges` (Docker 25 or later). Not possible with `swarm` in `targets`: `network_mode`, `devices`, `runtime`, `pid`, `ipc`, other `security_opt`, host paths, the Docker socket, `requires.host`, `role: ingress`, every other service key Docker Swarm does not know, several replicas with a volume, and names such as `PATH` or `DOCKER_*` in `env`.
+
+A template for swarms has to cope with services that start in **any order**: one that starts before its database, or before a one-time service has finished, waits or exits and is started again. Exiting with an error is fine for up to five minutes (see **Containers that end over and over**); an application that needs longer for its first start should wait inside the container. Services that share a volume run on one server.
+
 ### Policy check
 
-A version is installable only when its compose file passes the lint: images with a version tag (digest pinning recommended), no `build`, `ports`, `container_name`, `extends`, `profiles`, `links`, `volumes_from` or `cgroup_parent`, no privileged containers, host namespaces, host devices, extra capabilities, host paths or Docker socket (trusted repositories may declare exceptions with a reason), no external or fixed-name networks and volumes, no file-based `configs` / `secrets`, no `io.decabill.*` or `traefik.*` labels, every `${VAR}` declared in the manifest and used only in `environment`, `command`, `entrypoint`, `healthcheck` or config `content` (Compose resolves variables before it applies a key, so every other key must be literal), and an OSI-approved licence (source-available licences such as SSPL, BUSL, Elastic License or the Sustainable Use License are refused).
+A version is installable only when its compose file passes the lint: images with a version tag (digest pinning recommended), no `build`, `ports`, `container_name`, `extends`, `profiles`, `links`, `volumes_from` or `cgroup_parent`, no privileged containers, host namespaces, host devices, extra capabilities, host paths or Docker socket (trusted repositories may declare exceptions with a reason), no external or fixed-name networks and volumes, no file-based `configs` / `secrets`, no `io.decabill.*` or `traefik.*` labels, no service name, `hostname`, `domainname`, alias or `extra_hosts` name that begins with `as-` or `decabill-` (upper or lower case), only the log drivers `json-file`, `local`, `none` and `journald` (other drivers need a trusted repository), every `${VAR}` declared in the manifest and used only in `environment`, `command`, `entrypoint`, `healthcheck` or config `content` (Compose resolves variables before it applies a key, so every other key must be literal), and an OSI-approved licence (source-available licences such as SSPL, BUSL, Elastic License or the Sustainable Use License are refused).
 
 ## Official catalog
 
@@ -161,11 +198,12 @@ Environment only: `BILLING_APP_STORE_SSH_PRIVATE_KEY` (SSH key for clones, `\n` 
 ## API, scopes and events
 
 - Customer: `GET|POST /subscriptions/{subscriptionId}/items/{itemId}/application-store[/installations...]` and `GET /contributor/addon/application-store/{catalog,targets,installations}`; scopes `applications:read` (catalog, installations, status) and `applications:write` (install, change, update, redeploy, remove, reveal secrets, preview).
+- Swarms: `GET /contributor/addon/application-store/swarm-targets` and `GET|POST|PUT /contributor/addon/application-store/swarms/{swarmId}[/web-entry|/installations...]`, for admins under `/admin/billing/...`, with the same scopes. Events carry `swarmId`; `subscriptionId` and `itemId` are null.
 - Admin: the same service routes under `/admin/billing/...` and `/admin/billing/contributor/addon/application-store/{catalog,installations,repositories}`; scope `applications:admin`.
 - Public: `GET /contributor/addon/application-store/public-apps` (30 requests per minute and client), only for repositories with the public list switched on.
 - Webhooks (ids, names, versions and statuses only): `app_installation.installed`, `app_installation.updated`, `app_installation.uninstalled`, `app_installation.failed`, `app_installation.taken_down`, `app_repository.synced`, `app_repository.sync_failed`.
-- In-app notifications for installations (customer) and failed repository syncs (staff); an email for failed operations (routing group **Service**); the action center lists services with failing applications.
-- Errors: `APP_STORE_INVALID_VALUES` (with `issues`), `APP_STORE_TEMPLATE_NOT_INSTALLABLE`, `APP_STORE_NAME_TAKEN`, `APP_STORE_INSTALLATION_BUSY`, `APP_STORE_DEPENDENCY_IN_USE`, `APP_STORE_UPDATE_NOT_ALLOWED`, `APP_STORE_CONFIRM_NAME`.
+- In-app notifications for installations (customer) and failed repository syncs (staff); an email for failed operations (routing group **Service**), in swarms also one when applications that ran stop working, for example because a server is lost; the action center lists services with failing applications.
+- Errors: `APP_STORE_INVALID_VALUES` (with `issues`), `APP_STORE_TEMPLATE_NOT_INSTALLABLE`, `APP_STORE_NAME_TAKEN`, `APP_STORE_INSTALLATION_BUSY`, `APP_STORE_DEPENDENCY_IN_USE`, `APP_STORE_UPDATE_NOT_ALLOWED`, `APP_STORE_CONFIRM_NAME`; in swarms also `APP_STORE_TARGET_UNSUPPORTED`, `APP_STORE_SWARM_STORE_MISSING`, `APP_STORE_SWARM_ENTRY_MISSING`, `APP_STORE_SWARM_ENTRY_INVALID`, `APP_STORE_SWARM_ENTRY_NAMES` and the errors of [stacks](./container-manager.md). An installation in a swarm has the reason of its status as `statusCode`.
 
 ## Data and secrets
 
@@ -174,9 +212,15 @@ Customer values, generated secrets, outputs and the rendered files are stored AE
 ## Security
 
 - **Trust:** only repositories with configured Ed25519 keys are fetched; the index signature is verified before parsing and every file against its sha256; older indexes are refused. Keys inside a repository are never trusted by themselves. A compromised signing key of a trusted repository, or a malicious template of it, could still deploy containers with the rules that repository may waive (the shared ingress and the Agenstra worker mount the Docker socket).
-- **Templates:** the policy lint refuses privileged containers, host namespaces, devices, extra capabilities, host paths, the Docker socket, unpinned images, file-based configs, reserved labels, undeclared variables, variables in keys the check must read literally and source-available licences; only trusted repositories may waive a few rules, each with a reason. Values are written single-quoted into `.env`; structure is only added to the parsed compose tree. Template `pattern` checks run with a time limit on the server, so a pattern with catastrophic backtracking only fails the value.
+- **Templates:** the policy lint refuses privileged containers, host namespaces, devices, extra capabilities, host paths, the Docker socket, unpinned images, file-based configs, reserved labels and networks, names of other applications (service, host name and alias), log drivers that send logs away from the server, commands with extra rights when a container starts or stops, undeclared variables, variables in keys the check must read literally and source-available licences; only trusted repositories may waive a few rules, each with a reason. Values are written single-quoted into `.env`; structure is only added to the parsed compose tree. Template `pattern` checks run with a time limit on the server, so a pattern with catastrophic backtracking only fails the value.
+- **What is already there:** a name is only used when it is free. If the server already has a Compose project `as-<name>` the store did not deploy, a volume of that project or a folder `/opt/compose/as-<name>` with other files in it, or if a swarm already has a stack of that name, the installation is refused and nothing is changed. Removing the refused installation, also with **delete data**, leaves all of it alone. The store only removes what carries the labels of that one installation. Volumes you restore by hand for an application that is not installed count as foreign as well: install the application first, then restore them.
+- **Left over projects:** if the project `as-<name>` belongs to an installation that no longer exists on this server, the message says so. Remove the project in **Containers** first, or choose another name. The shared Traefik is the exception: the store replaces one that is left over by itself, keeps its certificates and reconnects the containers in its network. Web addresses do not answer for a few seconds.
+- **The folder of an application:** `/opt/compose/as-<name>` belongs to the application and is deleted with it, including files you put there.
+- **Failed attempts of older releases:** up to version 6.3.0, creating a project that failed could leave the folder `/opt/compose/<name>` behind. Creating it again is then refused because the folder is not empty. Move or delete the folder on the server, or choose another name.
+- **Services of somebody else:** if containers or services that do not belong to the application run under its project or stack, it is neither changed nor removed. The message says so. Remove them on the server or in the swarm; in a swarm, a removal then continues by itself.
 - **Images:** Applications run from container images of their distributors. The distributor of each image is responsible for its content and security; the policy check looks at the template, not at the software inside the images. The store and the install wizard show this notice.
 - **Ports:** ports are private by default; 22, 80 and 443 are reserved for SSH and the ingress. Docker publishes **public** ports itself (iptables), independent of the host firewall rules of the Network add-on: prefer "this server only" or one private address for databases and keep provider firewalls as an outer layer.
+- **Swarms:** every application with a web address has its own gateway and its own overlay network, so applications cannot reach each other or answer for each other there. A gateway has no Docker socket, no published port, no API and no extra rights, its file system is read-only, and its memory is limited. It answers only for the hostnames of its application and only to the shared ingress of the entry server; everything else gets a 404. Applications see the address the ingress reports for a visitor, and what a visitor claims about it is discarded. Names of networks that start with `decabill-` are reserved: neither templates nor your own stacks can create or join them.
 - **Fetching:** shallow clones without submodules, hooks, symlinks or local transports, pinned SSH host keys, size limits, https or SSH only (http and private addresses only with `BILLING_APP_STORE_ALLOW_INSECURE_SOURCES` in development). Repository hostnames are checked for public addresses before `git` runs; `git` resolves them again.
 - **Secrets:** encrypted at rest, masked in the console until revealed (write scope), never in webhooks, logs or the audit trail.
 - **Recommendations:** keep the signing key in CI secrets only and rotate it on suspicion; add third-party repositories only after review (they are never trusted); monitor `app_installation.failed` and `app_repository.sync_failed`.

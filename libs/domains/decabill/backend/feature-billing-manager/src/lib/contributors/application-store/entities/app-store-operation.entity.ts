@@ -1,6 +1,12 @@
+import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import type { AppOperationKind, AppOperationStatus } from '../constants/application-store.constants';
+import type {
+  AppInstallationStatusCode,
+  AppOperationKind,
+  AppOperationStatus,
+} from '../constants/application-store.constants';
+import type { SwarmOperationPlan, SwarmOperationProgress } from '../utils/app-store-swarm-operation.utils';
 
 import { AppStoreInstallationEntity } from './app-store-installation.entity';
 
@@ -11,6 +17,10 @@ import { AppStoreInstallationEntity } from './app-store-installation.entity';
 @Entity('billing_app_store_operations')
 @Index('idx_billing_app_store_operations_installation', ['installationId', 'queuedAt'])
 @Index('idx_billing_app_store_operations_status', ['tenantId', 'status'])
+@Index('uq_billing_app_store_operations_open', ['installationId'], {
+  unique: true,
+  where: `"swarm_id" IS NOT NULL AND "status" IN ('queued', 'waiting', 'running')`,
+})
 export class AppStoreOperationEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
   id!: string;
@@ -25,8 +35,12 @@ export class AppStoreOperationEntity {
   @JoinColumn({ name: 'installation_id' })
   installation?: AppStoreInstallationEntity;
 
-  @Column({ type: 'uuid', name: 'subscription_item_id' })
-  subscriptionItemId!: string;
+  /** Null in a swarm. */
+  @Column({ type: 'uuid', name: 'subscription_item_id', nullable: true })
+  subscriptionItemId!: string | null;
+
+  @Column({ type: 'uuid', name: 'swarm_id', nullable: true })
+  swarmId!: string | null;
 
   @Column({ type: 'varchar', length: 16, name: 'kind' })
   kind!: AppOperationKind;
@@ -45,6 +59,24 @@ export class AppStoreOperationEntity {
 
   @Column({ type: 'varchar', length: 2000, name: 'error', nullable: true })
   error!: string | null;
+
+  @Column({ type: 'varchar', length: 32, name: 'error_code', nullable: true })
+  errorCode!: AppInstallationStatusCode | 'replaced' | null;
+
+  /** Swarms: how far it is. A swarm works on its own, so an operation is a row of steps that any process continues. */
+  @Column({ type: 'jsonb', name: 'progress', default: () => "'{}'" })
+  progress!: SwarmOperationProgress;
+
+  /** Swarms: what is being rolled out; the installation keeps the running version until it runs. Without: empty. */
+  @Column({ type: 'text', name: 'planned', nullable: true, transformer: createJsonAes256GcmTransformer() })
+  planned!: SwarmOperationPlan | null;
+
+  /** Swarms: the process that works on it. */
+  @Column({ type: 'uuid', name: 'lease_token', nullable: true })
+  leaseToken!: string | null;
+
+  @Column({ type: 'timestamptz', name: 'leased_until', nullable: true })
+  leasedUntil!: Date | null;
 
   @Column({ type: 'text', name: 'log', nullable: true })
   log!: string | null;

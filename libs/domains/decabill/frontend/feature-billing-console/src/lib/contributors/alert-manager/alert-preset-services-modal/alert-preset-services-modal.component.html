@@ -1,0 +1,58 @@
+<fpc-modal [closable]="!busy()" [(open)]="open" [title]="t.title" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="alert-preset-services">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (waiting().length > 0) {
+      <fpc-item-card [title]="t.updateAvailable" data-testid="alert-preset-waiting">
+        <p>{{ t.updateText }}</p>
+        <div class="d-flex flex-column gap-2">
+          @for (service of waiting(); track service.itemId) {
+            <div class="d-flex align-items-center gap-2">
+              <span class="flex-grow-1 text-truncate" [title]="service.serviceName">{{ service.serviceName }}</span>
+              <fpc-button
+                size="sm"
+                variant="secondary"
+                [disabled]="busy()"
+                (clicked)="apply(service.itemId)"
+                data-testid="alert-preset-apply"
+                >{{ t.apply }}</fpc-button
+              >
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+    }
+    <div>
+      <fpc-label forId="alertPresetServices">{{ t.services }}</fpc-label>
+      <fpc-check-picker
+        idPrefix="alertPresetServices"
+        [items]="items()"
+        [selected]="selected()"
+        (selectedChange)="selected.set($event)"
+        [disabled]="busy() || loading()"
+        [emptyText]="t.empty"
+        emptyIcon="hdd"
+        data-testid="alert-preset-service-picker"
+      />
+    </div>
+    @if (removed().length > 0) {
+      <fpc-form-switch
+        switchId="alertPresetKeepRules"
+        [label]="t.keep"
+        [checked]="keepRules()"
+        (checkedChange)="keepRules.set($event)"
+      />
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="loading()"
+      (clicked)="save()"
+      data-testid="alert-preset-services-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

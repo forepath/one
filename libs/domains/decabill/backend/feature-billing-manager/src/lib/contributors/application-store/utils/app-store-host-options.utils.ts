@@ -1,5 +1,6 @@
 import { INGRESS_NETWORK_NAME } from '@forepath/decabill/shared/util-app-store';
 
+import { SWARM_DEFAULT_NETWORK } from '../../container-manager/constants/container-swarm.constants';
 import type { ContainerManagerNetworkDto } from '../../container-manager/dto/container-manager.dto';
 import type { BindableAddress } from '../../network-manager/utils/network-manager-detect.utils';
 
@@ -47,13 +48,14 @@ export function addressKindAllowed(kind: AppStoreAddressKind, portModes: readonl
 /**
  * Networks an installation may join: existing, user-managed Docker networks. Docker's own networks and networks an
  * add-on manages (owner label; e.g. other installations or the shared ingress, which have their own bindings) are
- * excluded.
+ * excluded, and so are networks of a swarm that single containers cannot join.
  */
 export function toNetworkOptions(networks: readonly ContainerManagerNetworkDto[]): AppStoreNetworkOption[] {
   return networks
     .filter(
       (network) =>
-        !network.builtin &&
+        (!network.builtin || network.name === SWARM_DEFAULT_NETWORK) &&
+        network.attachable &&
         !network.owner &&
         network.name !== INGRESS_NETWORK_NAME &&
         !UNJOINABLE_DRIVERS.has(network.driver),

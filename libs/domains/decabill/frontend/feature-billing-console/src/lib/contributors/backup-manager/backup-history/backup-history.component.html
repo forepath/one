@@ -51,7 +51,7 @@
   />
 }
 
-<fpc-modal [(open)]="deleteOpen" [title]="t.delete" [guardClose]="busy()">
+<fpc-modal [closable]="!busy()" [(open)]="deleteOpen" [title]="t.delete" [guardClose]="busy()">
   <div class="d-flex flex-column gap-3">
     @if (deleteError(); as message) {
       <fpc-alert flush variant="danger" [message]="message" />
@@ -66,7 +66,6 @@
     />
   </div>
   <ng-container *fpcModalFooter>
-    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="deleteOpen.set(false)">{{ t.cancel }}</fpc-button>
     <fpc-button variant="danger" [loading]="busy()" (clicked)="confirmDelete()" data-testid="backup-delete-confirm">{{
       t.delete
     }}</fpc-button>

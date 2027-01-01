@@ -48,7 +48,7 @@ Sofern nicht anders angegeben, werden alle Routen innerhalb von `BillingConsoleC
 | Pfad                   | Guard       | Komponente     | Beschreibung                                          |
 | ---------------------- | ----------- | -------------- | ----------------------------------------------------- |
 | `/`                    | keiner      | Weiterleitung  | Leitet zu `dashboard` weiter                          |
-| `/dashboard`           | `authGuard` | Übersicht      | Abonnementübersicht und Serversteuerung               |
+| `/dashboard`           | `authGuard` | Übersicht      | Aufgaben, Kontostatus, Dienste und Module             |
 | `/subscriptions`       | `authGuard` | Abonnements    | Liste der Tarife und Bestellung                       |
 | `/invoices`            | `authGuard` | Rechnungen     | Listen offen/überfällig und Verlauf, Zahlung, Details |
 | `/projects`            | `authGuard` | Projekte       | Liste der zugewiesenen Projekte                       |

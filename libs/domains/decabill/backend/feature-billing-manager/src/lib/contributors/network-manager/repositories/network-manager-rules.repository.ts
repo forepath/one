@@ -39,6 +39,8 @@ export class NetworkManagerRulesRepository {
     id?: string;
     ownerModule?: string | null;
     ownerRef?: string | null;
+    presetAssignmentId?: string | null;
+    presetRuleId?: string | null;
   }): NetworkManagerRuleEntity {
     return this.repository.create({
       ...(params.id ? { id: params.id } : {}),
@@ -50,12 +52,29 @@ export class NetworkManagerRulesRepository {
       isProtected: params.isProtected ?? false,
       ownerModule: params.ownerModule ?? null,
       ownerRef: params.ownerRef ?? null,
+      presetAssignmentId: params.presetAssignmentId ?? null,
+      presetRuleId: params.presetRuleId ?? null,
     });
+  }
+
+  /** Hands a rule over to a preset (it covers the same rule), or back to the service (null). */
+  async setPreset(id: string, preset: { assignmentId: string; ruleId: string } | null): Promise<void> {
+    await this.repository.update(
+      { id, tenantId: getRequiredTenantId() },
+      { presetAssignmentId: preset?.assignmentId ?? null, presetRuleId: preset?.ruleId ?? null },
+    );
   }
 
   async saveMany(rows: NetworkManagerRuleEntity[]): Promise<void> {
     if (rows.length > 0) {
       await this.repository.save(rows);
+    }
+  }
+
+  /** One after another: the order of the rules is the order of their creation times. */
+  async saveInOrder(rows: readonly NetworkManagerRuleEntity[]): Promise<void> {
+    for (const row of rows) {
+      await this.repository.save(row);
     }
   }
 

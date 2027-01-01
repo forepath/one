@@ -88,7 +88,11 @@ export class McpController {
 
     res.on('close', () => aborted.abort());
 
-    const response = await this.server.handle(toWebRequest(req, body, aborted.signal), principal, policy);
+    const response = await this.server.handle(
+      toWebRequest(req, body, aborted.signal),
+      { ...principal, blockedAreas: policy.disabledAreas },
+      policy,
+    );
 
     await sendWebResponse(response, res);
   }

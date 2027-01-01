@@ -15,8 +15,10 @@ import { BACKUP_TARGET_OK_MARKER, buildBackupTargetTestScript } from '../utils/b
 import { backupErrorOfExit, parseBackupHostResult } from '../utils/backup-parse.utils';
 import {
   hostKeyFingerprints,
+  isSameSftpServer,
   normalizeTargetConfig,
   normalizeTargetCredentials,
+  sftpServer,
   targetAddress,
 } from '../utils/backup-target-input.utils';
 import { buildTargetEnv, isUnencryptedTarget, targetLocation } from '../utils/backup-target.utils';
@@ -124,7 +126,7 @@ export class BackupTargetsService {
       }
 
       if (row.type === 'sftp' && !dto.config.hostKeys) {
-        config.hostKeys = targetAddress(config) === before ? row.config.hostKeys : [];
+        config.hostKeys = isSameSftpServer(config, row.config) ? row.config.hostKeys : [];
       }
 
       row.config = config;
@@ -210,7 +212,7 @@ export class BackupTargetsService {
       const { hostKeys } = parseBackupHostResult(result.stdout, runId);
 
       if (!error && hostKeys.length > 0 && row.type === 'sftp' && !row.config.hostKeys?.length) {
-        row.config = { ...row.config, hostKeys };
+        await this.targets.pinHostKeys(row.id, sftpServer(row.config), hostKeys);
       }
     } catch {
       error = 'server_unreachable';
@@ -225,13 +227,13 @@ export class BackupTargetsService {
         status: row.status,
         lastVerifiedAt: row.lastVerifiedAt,
         lastError: row.lastError,
-        config: row.config,
       });
     } else {
       throw backupConflict(error, 'The server could not run the connection test. Try again later.');
     }
 
-    return await this.toDto(row);
+    // Read again: the target may have been changed during the test.
+    return await this.toDto(await this.require(id, actor));
   }
 
   private async announceMissing(

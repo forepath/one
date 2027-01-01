@@ -15,3 +15,7 @@ See `docs/ticket-automation-state.mmd` for a high-level diagram.
 ## Running unit tests
 
 Run `nx test agenstra-frontend-data-access-agent-console` to execute the unit tests.
+
+## License
+
+This library is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.

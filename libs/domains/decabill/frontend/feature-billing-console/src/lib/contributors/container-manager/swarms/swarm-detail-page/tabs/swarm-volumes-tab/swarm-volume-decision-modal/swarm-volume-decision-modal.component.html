@@ -1,0 +1,63 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="t.title"
+  [guardClose]="busy()"
+  data-testid="container-swarm-volume-decision"
+>
+  @if (shown(); as volume) {
+    <fpc-item-card class="d-block" [title]="volume.key">
+      @if (reason(); as text) {
+        <p>{{ text }}</p>
+      }
+      <fpc-form-field forId="swarmVolumeDecision" [label]="t.data" [hint]="hasUsable() ? t.copyHint : null" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="swarmVolumeDecision"
+          name="swarmVolumeDecision"
+          [ngModel]="choice()"
+          (ngModelChange)="choice.set($event)"
+          data-testid="container-swarm-volume-decision-data"
+        >
+          <option value="" disabled>{{ t.choose }}</option>
+          @for (candidate of volume.candidates; track $index) {
+            @if (candidate.usable !== false) {
+              <option [value]="$index.toString()">{{ candidateLabel(candidate) }}</option>
+            }
+          }
+          <option [value]="startEmpty">{{ t.empty }}</option>
+        </fpc-form-control>
+      </fpc-form-field>
+      @if (unchecked(); as text) {
+        <fpc-alert
+          class="d-block mb-3"
+          variant="warning"
+          [message]="text"
+          data-testid="container-swarm-volume-decision-unchecked"
+        />
+      }
+      @if (unusable(); as text) {
+        <fpc-alert
+          class="d-block mb-3"
+          variant="warning"
+          [message]="text"
+          data-testid="container-swarm-volume-decision-unusable"
+        />
+      }
+      @if (choice() === startEmpty) {
+        <fpc-alert class="d-block mb-0" variant="warning" [message]="t.emptyWarning" />
+      }
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      [variant]="choice() === startEmpty ? 'danger' : 'primary'"
+      [disabled]="!choice() || busy()"
+      [loading]="busy()"
+      (clicked)="save()"
+      data-testid="container-swarm-volume-decision-save"
+    >
+      {{ choice() === startEmpty ? t.empty : t.save }}
+    </fpc-button>
+  </div>
+</fpc-modal>

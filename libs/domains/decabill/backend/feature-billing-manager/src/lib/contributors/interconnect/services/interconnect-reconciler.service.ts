@@ -18,13 +18,13 @@ import type {
   NetworkOwnedEntryInput,
   NetworkOwnedRuleInput,
 } from '../../network-manager/services/network-manager.service';
-import { sameRule } from '../../network-manager/services/network-manager.service';
 import type { NetworkHostState } from '../../network-manager/utils/network-manager-overview.utils';
 import {
   isValidationError,
   normalizeFirewallRule,
   type NetworkFirewallRuleSpec,
 } from '../../network-manager/utils/network-manager-validation.utils';
+import { sameRule } from '../../network-manager/utils/network-presets.utils';
 import {
   INTERCONNECT_MODULE_KEY,
   INTERCONNECT_NM_OWNER_MODULE,
@@ -44,6 +44,7 @@ import { InterconnectBgpPeersRepository } from '../repositories/interconnect-bgp
 import { InterconnectChangesRepository } from '../repositories/interconnect-changes.repository';
 import { InterconnectLinksRepository } from '../repositories/interconnect-links.repository';
 import { InterconnectMembersRepository } from '../repositories/interconnect-members.repository';
+import { InterconnectNetworkUsesRepository } from '../repositories/interconnect-network-uses.repository';
 import { InterconnectNetworksRepository } from '../repositories/interconnect-networks.repository';
 import { InterconnectPeeringsRepository } from '../repositories/interconnect-peerings.repository';
 import { InterconnectPolicyRulesRepository } from '../repositories/interconnect-policy-rules.repository';
@@ -134,6 +135,7 @@ export class InterconnectReconcilerService implements OnModuleDestroy {
     private readonly secrets: InterconnectTransitSecretsService,
     private readonly events: InterconnectEventsService,
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() private readonly usesRepository?: InterconnectNetworkUsesRepository,
   ) {}
 
   onModuleDestroy(): void {
@@ -481,6 +483,7 @@ export class InterconnectReconcilerService implements OnModuleDestroy {
           : null,
       })),
       policyRules,
+      networkUses: (await this.usesRepository?.findByNetworkIds(localNetworkIds)) ?? [],
       peerings,
       bgpPeers,
       underlayPrefixes: hostUnderlayPrefixes(summary),
@@ -507,6 +510,23 @@ export class InterconnectReconcilerService implements OnModuleDestroy {
       needsFrr,
       ownSubnets: subnets.filter((subnet) => localIdSet.has(subnet.memberId)),
     };
+  }
+
+  /**
+   * Whether the server runs exactly what the database wants now (links, traffic policy, openings): the last confirmed
+   * change is compared with the desired state, the server is not contacted.
+   */
+  async isApplied(itemId: string): Promise<boolean> {
+    const members = (await this.membersRepository.findByItemId(itemId)).filter((member) => member.kind === 'server');
+    const summary = await this.summariesRepository.findByItemId(itemId);
+    const subscriptionId = members[0]?.subscriptionId;
+
+    if (!subscriptionId || !summary?.appliedHash) return false;
+
+    const { state } = await this.desiredState(itemId, members, summary);
+    const owned = await this.networkManager.listOwned({ subscriptionId, itemId }, INTERCONNECT_NM_OWNER_MODULE);
+
+    return hostBundleHash(state, planOwnedRows(state, owned).desiredKeys) === summary.appliedHash;
   }
 
   private async apply(

@@ -15,11 +15,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FpcAlertComponent,
-  FpcButtonComponent,
   FpcItemCardComponent,
   FpcKeyValueListComponent,
   FpcModalComponent,
-  FpcModalFooterDirective,
   FpcProgressComponent,
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
@@ -33,6 +31,8 @@ import {
   backupReasonText,
   backupWarningText,
   contentsText,
+  pauseText,
+  volumeLabel,
   isOpenStatus,
   scopeLabels,
   statusLabels,
@@ -46,11 +46,9 @@ import type { BackupDetail, BackupRestore } from '../backup-manager.types';
   standalone: true,
   imports: [
     FpcAlertComponent,
-    FpcButtonComponent,
     FpcItemCardComponent,
     FpcKeyValueListComponent,
     FpcModalComponent,
-    FpcModalFooterDirective,
     FpcProgressComponent,
     LogOutputComponent,
   ],
@@ -89,6 +87,7 @@ export class BackupDetailsModalComponent {
     size: $localize`:@@featureBackups-size:Size`,
     added: $localize`:@@featureBackups-added:New data stored`,
     files: $localize`:@@featureBackups-files:Files`,
+    paused: $localize`:@@featureBackups-paused:Containers paused`,
     started: $localize`:@@featureBackups-started:Started`,
     finished: $localize`:@@featureBackups-finished:Finished`,
     system: $localize`:@@featureBackups-system:Operating system`,
@@ -98,7 +97,6 @@ export class BackupDetailsModalComponent {
     databases: $localize`:@@featureBackups-databases:Database exports`,
     notes: $localize`:@@featureBackups-notes:Notes`,
     log: $localize`:@@featureBackups-log:Log`,
-    close: $localize`:@@featureBackups-close:Close`,
   };
 
   readonly backup = signal<BackupDetail | null>(null);
@@ -144,6 +142,9 @@ export class BackupDetailsModalComponent {
             { key: 'size', label: this.t.size, value: bytes(backup.bytesTotal) },
             { key: 'added', label: this.t.added, value: bytes(backup.bytesAdded) },
             { key: 'files', label: this.t.files, value: backup.filesTotal?.toLocaleString(this.locale) ?? null },
+            ...(backup.pausedSeconds
+              ? [{ key: 'paused', label: this.t.paused, value: pauseText(backup.pausedSeconds) }]
+              : []),
             {
               key: 'system',
               label: this.t.system,
@@ -191,7 +192,11 @@ export class BackupDetailsModalComponent {
             this.t.projects,
             backup.projects.map((project) => project.name),
           ),
-          ...list('volumes', this.t.volumes, backup.volumes),
+          ...list(
+            'volumes',
+            this.t.volumes,
+            backup.volumes.map((name) => volumeLabel(backup, name)),
+          ),
           ...list(
             'dumps',
             this.t.databases,

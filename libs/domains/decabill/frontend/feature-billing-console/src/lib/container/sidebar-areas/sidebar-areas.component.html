@@ -1,0 +1,52 @@
+@if (loaded()) {
+  @if (services().length > 0) {
+    <fpc-sidebar-section
+      [label]="servicesLabel"
+      [page]="page().page"
+      [pageCount]="page().pageCount"
+      [pageSize]="pageSize"
+      [previousLabel]="previousLabel"
+      [nextLabel]="nextLabel"
+      (pageChange)="openPage($event)"
+      data-testid="sidebar-services"
+    >
+      @for (service of rows(); track service.itemId) {
+        <a
+          [routerLink]="service.link"
+          [queryParams]="service.queryParams"
+          class="sidebar__item"
+          [class.active]="service.itemId === openItemId()"
+          [attr.aria-current]="service.itemId === openItemId() ? 'page' : null"
+          [title]="service.title"
+          data-testid="sidebar-service"
+        >
+          <i class="bi bi-{{ service.icon }}" aria-hidden="true"></i>
+          <span class="fpc-sidebar__text">
+            <span>{{ service.name }}</span>
+            @if (service.secondary) {
+              <span>{{ service.secondary }}</span>
+            }
+          </span>
+          <span class="fpc-sidebar__state">
+            <fpc-badge [tone]="service.state.tone" [icon]="service.state.icon" iconOnly [label]="service.state.label" />
+          </span>
+        </a>
+      }
+    </fpc-sidebar-section>
+  }
+  @if (modules().length > 0) {
+    <fpc-sidebar-section [label]="modulesLabel" data-testid="sidebar-modules">
+      @for (module of modules(); track module.id) {
+        <a
+          [routerLink]="module.link"
+          routerLinkActive="active"
+          class="sidebar__item"
+          [title]="module.description || module.label"
+        >
+          <i class="bi {{ module.icon }}" aria-hidden="true"></i>
+          <span class="small">{{ module.label }}</span>
+        </a>
+      }
+    </fpc-sidebar-section>
+  }
+}

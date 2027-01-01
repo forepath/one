@@ -3,6 +3,8 @@ import { NotifyService } from '@forepath/shared/frontend/data-access-notificatio
 import { BehaviorSubject, of } from 'rxjs';
 
 import type { NetworkManagerOverview, NetworkManagerViewRef } from '../network-manager.types';
+import { NetworkPresetsService } from '../network-presets.service';
+import { IPS_STATE, SERVICE_PRESET } from '../network-presets.test-fixtures';
 import { NetworkManagerFacade } from '../state/network-manager.facade';
 import { LINKS_OVERVIEW, OVERVIEW, OWNED_OVERVIEW } from '../state/network-manager.test-fixtures';
 
@@ -34,6 +36,10 @@ describe('NetworkManagerTabComponent', () => {
     dismissNotice: jest.fn(),
     clear: jest.fn(),
   };
+  const presetsService = {
+    servicePresets: jest.fn(() => of({ assigned: [SERVICE_PRESET], available: [] })),
+    ips: jest.fn(() => of(IPS_STATE)),
+  };
   let consoleErrors: string[];
   let errorSpy: jest.SpyInstance;
 
@@ -53,6 +59,7 @@ describe('NetworkManagerTabComponent', () => {
       providers: [
         { provide: NetworkManagerFacade, useValue: facade },
         { provide: NotifyService, useValue: notify },
+        { provide: NetworkPresetsService, useValue: presetsService },
       ],
     });
   });
@@ -94,6 +101,35 @@ describe('NetworkManagerTabComponent', () => {
     expect(testId(el, 'network-manager-rollback-pending')).not.toBeNull();
   });
 
+  it('locks rules of a preset and opens the switches of the preset instead', () => {
+    const preset = { assignmentId: 'assignment-1', presetId: 'preset-1', name: 'Web server', ruleId: 'rule-web' };
+    const rules = OVERVIEW.firewall.rules.map((rule) => (rule.id === 'rule-2' ? { ...rule, preset } : rule));
+
+    overview$.next({ ...OVERVIEW, firewall: { ...OVERVIEW.firewall, rules } });
+
+    const { fixture, el } = render();
+    const rule = rules.find((candidate) => candidate.id === 'rule-2')!;
+
+    fixture.detectChanges();
+    expect(testId(el, 'network-manager-rule-preset')?.textContent).toContain('Web server');
+    expect(fixture.componentInstance.ruleMenu(rule).map((item) => item.id)).toEqual(['preset']);
+    fixture.componentInstance.onRuleAction(rule, 'preset');
+    fixture.detectChanges();
+    expect(document.querySelector('[data-testid="network-service-preset-switches"]')).not.toBeNull();
+    expect(facade.apply).not.toHaveBeenCalled();
+  });
+
+  it('shows the IDS / IPS views in place of the panels', () => {
+    selected$.next({ type: 'ips-blocked' });
+
+    const { fixture, el } = render();
+
+    fixture.detectChanges();
+    expect(presetsService.ips).toHaveBeenCalledWith({ subscriptionId: 'sub-1', itemId: 'item-1', adminMode: true });
+    expect(testId(el, 'network-ips-blocked')).not.toBeNull();
+    expect(testId(el, 'network-manager-panels')).toBeNull();
+  });
+
   it('enters the store and shows the firewall with the grouped list', () => {
     const { el } = render();
 
@@ -109,7 +145,7 @@ describe('NetworkManagerTabComponent', () => {
       expect(button.textContent?.trim()).toBe('');
     }
 
-    expect(el.querySelectorAll('[data-testid^="network-manager-group-"]')).toHaveLength(5);
+    expect(el.querySelectorAll('[data-testid^="network-manager-group-"]')).toHaveLength(6);
     expect(el.querySelectorAll('[data-testid="network-manager-row-interface"]')).toHaveLength(3);
     // Counters sit at the end of the row.
     expect(

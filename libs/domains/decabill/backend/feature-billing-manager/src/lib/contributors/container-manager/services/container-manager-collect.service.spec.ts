@@ -1,12 +1,8 @@
 import { ContainerManagerCollectService } from './container-manager-collect.service';
 
 describe('ContainerManagerCollectService', () => {
-  const subscriptionItemsRepository = {
-    findLiveProvisionedWithSshKey: jest.fn(),
-  };
-  const subscriptionAddonsRepository = {
-    findActiveBySubscriptionId: jest.fn(),
-  };
+  const servicesRepository = { findCollectable: jest.fn() };
+  const nodeExecution = { canExecute: jest.fn() };
   const samplesRepository = {
     insertSample: jest.fn().mockResolvedValue(undefined),
     deleteOlderThan: jest.fn().mockResolvedValue(undefined),
@@ -25,13 +21,9 @@ describe('ContainerManagerCollectService', () => {
     sshPrivateKey: 'KEY',
     serverInfoSnapshot: { publicIp: '1.2.3.4' },
   };
-  const activeAddon = {
-    status: 'active',
-    addon: { implementationType: 'module', moduleKey: 'container-manager' },
-  };
   const service = new ContainerManagerCollectService(
-    subscriptionItemsRepository as never,
-    subscriptionAddonsRepository as never,
+    servicesRepository as never,
+    nodeExecution as never,
     samplesRepository as never,
     summariesRepository as never,
     containerManagerService as never,
@@ -45,8 +37,8 @@ describe('ContainerManagerCollectService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    subscriptionItemsRepository.findLiveProvisionedWithSshKey.mockResolvedValue([eligibleItem]);
-    subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([activeAddon]);
+    servicesRepository.findCollectable.mockResolvedValue([eligibleItem]);
+    nodeExecution.canExecute.mockResolvedValue(true);
   });
 
   it('persists samples (with container name), applies the 30-day retention and updates the summary', async () => {
@@ -99,30 +91,27 @@ describe('ContainerManagerCollectService', () => {
     );
   });
 
-  it('skips items without an active container-manager addon', async () => {
-    subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([]);
-
-    await service.collectTenant(ctx);
-
-    expect(containerManagerService.collectLiveContainersForItem).not.toHaveBeenCalled();
-  });
-
-  it('skips items without a literal public IP', async () => {
-    subscriptionItemsRepository.findLiveProvisionedWithSshKey.mockResolvedValue([
-      { ...eligibleItem, serverInfoSnapshot: { publicIp: 'evil.example' } },
+  it('collects from servers that are only reachable through the node agent', async () => {
+    servicesRepository.findCollectable.mockResolvedValue([
+      { ...eligibleItem, sshPrivateKey: null, serverInfoSnapshot: null },
     ]);
+    containerManagerService.collectLiveContainersForItem.mockResolvedValue({
+      collectedAt: '2026-08-17T12:00:00.000Z',
+      containers: [],
+    });
 
     await service.collectTenant(ctx);
 
-    expect(containerManagerService.collectLiveContainersForItem).not.toHaveBeenCalled();
+    expect(summariesRepository.upsertSummary).toHaveBeenCalled();
   });
 
-  it('skips canceled subscriptions because they are not returned by the live query', async () => {
-    subscriptionItemsRepository.findLiveProvisionedWithSshKey.mockResolvedValue([]);
+  it('skips servers that cannot be reached at all', async () => {
+    nodeExecution.canExecute.mockResolvedValue(false);
 
     await service.collectTenant(ctx);
 
     expect(containerManagerService.collectLiveContainersForItem).not.toHaveBeenCalled();
+    expect(containerManagerService.notifyCollectionFailed).not.toHaveBeenCalled();
   });
 
   it('publishes a webhook and does not throw when SSH collection fails', async () => {

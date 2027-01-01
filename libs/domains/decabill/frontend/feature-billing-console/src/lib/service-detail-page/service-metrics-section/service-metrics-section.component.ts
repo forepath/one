@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   Input,
+  LOCALE_ID,
   OnChanges,
   computed,
   inject,
@@ -32,6 +33,7 @@ import {
   fpcChartColors,
 } from '@forepath/shared/frontend/ui-components';
 import type {
+  ApexAnnotations,
   ApexAxisChartSeries,
   ApexChart,
   ApexDataLabels,
@@ -47,6 +49,14 @@ import type { Subscription } from 'rxjs';
 import { BILLING_CHART_RESPONSIVE } from '../../billing-chart';
 import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
+import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
+import {
+  maxWithLines,
+  metricThresholdLines,
+  thresholdAnnotations,
+  type AlertThreshold,
+  type ThresholdLine,
+} from '../alert-thresholds/alert-thresholds.utils';
 
 import { formatMetricValue } from './service-metrics.format';
 
@@ -65,6 +75,8 @@ export interface RenderedMetricChart {
   yaxis: ApexYAxis;
   tooltip: ApexTooltip;
   legend: ApexLegend;
+  /** Thresholds of the Alerts add-on. */
+  annotations: ApexAnnotations;
   /** No sample in the time range yet: axes and legend only. */
   empty: boolean;
 }
@@ -76,6 +88,7 @@ export interface RenderedMetricChart {
 export function renderMetricChart(
   chart: MetricChart,
   window?: Pick<ServiceMetricsResponse, 'from' | 'to'>,
+  thresholds: readonly ThresholdLine[] = [],
 ): RenderedMetricChart {
   const empty = chart.series.every((s) => s.points.length === 0);
   const min = window ? Date.parse(window.from) : NaN;
@@ -113,7 +126,9 @@ export function renderMetricChart(
         ? { max: empty ? 100 : (max: number) => Math.max(100, Math.ceil(max)) }
         : empty
           ? { max: 4, tickAmount: 4 }
-          : {}),
+          : thresholds.length > 0
+            ? { max: (max: number) => maxWithLines(max, thresholds) }
+            : {}),
       labels: {
         style: FPC_CHART_LABEL_STYLE,
         // Only the zero line is labelled without data: other values would be made up.
@@ -122,6 +137,8 @@ export function renderMetricChart(
     } as ApexYAxis,
     tooltip: { enabled: !empty, x: { format: 'dd MMM HH:mm' }, y: { formatter: format } },
     legend: { show: chart.series.length > 1, position: 'bottom' },
+    // The axis of an empty chart is made up, so a line would have no meaning there.
+    annotations: thresholdAnnotations(empty && chart.unit !== 'percent' ? [] : thresholds),
   };
 }
 
@@ -159,6 +176,10 @@ export class ServiceMetricsSectionComponent implements OnChanges {
   private readonly service = inject(ServiceMetricsService);
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
+  private thresholdRequest?: Subscription;
+  private readonly thresholdService = inject(AlertThresholdsService);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly thresholds = signal<AlertThreshold[]>([]);
 
   readonly responsive = BILLING_CHART_RESPONSIVE;
   readonly chartHeight = CHART_HEIGHT;
@@ -171,6 +192,7 @@ export class ServiceMetricsSectionComponent implements OnChanges {
 
   ngOnChanges(): void {
     this.load();
+    this.loadThresholds();
   }
 
   setRange(range: MetricRange): void {
@@ -201,6 +223,15 @@ export class ServiceMetricsSectionComponent implements OnChanges {
       });
   }
 
+  private loadThresholds(): void {
+    this.thresholdRequest?.unsubscribe();
+    this.thresholds.set([]);
+    this.thresholdRequest = this.thresholdService
+      .thresholds(this.subscriptionId, this.itemId, this.adminMode)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((thresholds) => this.thresholds.set(thresholds));
+  }
+
   /** Sources that failed (shown as one-line notes with the reason). */
   readonly notes = computed<ServiceMetricsSource[]>(() =>
     (this.data()?.sources ?? []).filter((source) => source.status === 'unavailable'),
@@ -220,7 +251,11 @@ export class ServiceMetricsSectionComponent implements OnChanges {
       .filter((source) => source.status === 'ok')
       .flatMap((source) =>
         source.charts.map((chart) => ({
-          ...renderMetricChart(chart, this.data() ?? undefined),
+          ...renderMetricChart(
+            chart,
+            this.data() ?? undefined,
+            metricThresholdLines(this.thresholds(), source, chart, this.locale),
+          ),
           sourceLabel: this.sourceLabel(source),
           trackKey: `${source.sourceType}-${source.sourceKey}-${chart.key}`,
         })),

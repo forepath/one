@@ -19,6 +19,7 @@ import { ConfigChangeRequestDto } from '../dto/config-change-request.dto';
 import { ConfigChangeResponseDto } from '../dto/config-change-response.dto';
 import { CreateSubscriptionDto } from '../dto/create-subscription.dto';
 import { UpdateDocumentReferencesDto } from '../dto/customer-reference.dto';
+import { CustomerServiceListDto } from '../dto/customer-service.dto';
 import { SubscriptionMeterHistoryDto } from '../dto/meter-history.dto';
 import { SubscriptionMeterSummaryDto } from '../dto/meter-response.dto';
 import { ResumeSubscriptionDto } from '../dto/resume-subscription.dto';
@@ -28,6 +29,7 @@ import { SubscriptionsSummaryResponseDto } from '../dto/subscriptions-summary-re
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
 import { DunningOrderGateService } from '../dunning/services/dunning-order-gate.service';
 import { CustomerReferencesService } from '../services/customer-references.service';
+import { CustomerServicesService } from '../services/customer-services.service';
 import { MeterBillingService } from '../services/meter-billing.service';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SubscriptionConfigChangeService } from '../services/subscription-config-change.service';
@@ -48,6 +50,7 @@ export class SubscriptionsController {
     private readonly dunningOrderGate: DunningOrderGateService,
     private readonly subscriptionReferences: SubscriptionReferencesService,
     private readonly customerReferences: CustomerReferencesService,
+    private readonly customerServices: CustomerServicesService,
   ) {}
 
   /**
@@ -121,6 +124,24 @@ export class SubscriptionsController {
     }
 
     return await this.subscriptionService.getSubscriptionsSummary(userInfo.userId);
+  }
+
+  /** The caller's services with their last known state (console sidebar); never waits for a provider. */
+  @RequireScopes('subscriptions:read')
+  @Get('services')
+  async listServices(
+    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
+    @Query('offset', new ParseIntPipe({ optional: true })) offset?: number,
+    @Query('aroundItemId', new ParseUUIDPipe({ version: '4', optional: true })) aroundItemId?: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<CustomerServiceListDto> {
+    const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    return await this.customerServices.list(userInfo.userId, { limit, offset, aroundItemId });
   }
 
   @RequireScopes('subscriptions:read')

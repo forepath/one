@@ -32,7 +32,13 @@ import {
   INTERCONNECT_UNIT,
 } from '../constants/interconnect.constants';
 
-import type { HostDesiredState, HostFrrState, HostLinkState, HostPolicyRule } from './interconnect-desired-state.utils';
+import type {
+  HostDesiredState,
+  HostFrrState,
+  HostLinkState,
+  HostNetworkUse,
+  HostPolicyRule,
+} from './interconnect-desired-state.utils';
 import {
   cidrContains,
   cidrRange,
@@ -333,19 +339,59 @@ function addressMatchLines(match: string, cidrs: readonly string[], direction: '
 }
 
 /**
+ * Rules of what other add-ons run between members (e.g. a Docker swarm, whose data port is not authenticated and
+ * listens on every address). They come before peerings and policies: open for the members of the use through the
+ * interfaces of its network, then closed on every mesh interface (IPv4 and IPv6), whatever network it belongs to.
+ * Hosts that forward pass on the traffic between the members and drop everything else to these ports of them.
+ */
+function networkUseLines(uses: readonly HostNetworkUse[]): { input: string[]; forward: string[] } {
+  const input: string[] = [];
+  const closed: string[] = [];
+  const forward: string[] = [];
+  const forwardClosed: string[] = [];
+
+  for (const use of uses) {
+    const iface = nftInterfaces(use.interfaces);
+    const members = nftSet(splitFamilies(use.members).ipv4);
+    const comment = nftComment(use.module);
+
+    for (const port of use.ports) {
+      const match = protocolMatch(
+        { ...port, action: 'accept', sources: null, destinations: null, comment: '' },
+        null,
+      ) as string;
+
+      if (use.local) {
+        input.push(`iifname ${iface} ip saddr ${members} ${match} accept${comment}`);
+        closed.push(`iifname "dic-*" ${match} drop${comment}`);
+      }
+
+      if (use.forwards) {
+        forward.push(
+          `iifname ${iface} oifname ${iface} ip saddr ${members} ip daddr ${members} ${match} accept${comment}`,
+        );
+        forwardClosed.push(`ip daddr ${members} ${match} drop${comment}`);
+      }
+    }
+  }
+
+  return { input: [...input, ...new Set(closed)], forward: [...forward, ...new Set(forwardClosed)] };
+}
+
+/**
  * policy.nft: `table inet decabill_ic` (replaced atomically). Only traffic on `dic-*` interfaces is filtered:
- * established traffic passes, peering interfaces may only reach / be reached through their allowed prefixes, the
- * networks of one host are isolated from each other, then each network's ordered rules and its default policy (on
- * forwarding hosts also for traffic entering the mesh from the host's other interfaces, e.g. an announced LAN).
+ * established traffic passes, ports other add-ons use are open between their members and closed for everybody else,
+ * peering interfaces may only reach / be reached through their allowed prefixes, the networks of one host are isolated
+ * from each other, then each network's ordered rules and its default policy (on forwarding hosts also for traffic
+ * entering the mesh from the host's other interfaces, e.g. an announced LAN).
  * Null when the host has no links (the apply program deletes the table).
  */
 export function renderInterconnectPolicy(
-  state: Pick<HostDesiredState, 'policy' | 'peeringPolicy' | 'links'>,
+  state: Pick<HostDesiredState, 'policy' | 'peeringPolicy' | 'links'> & Partial<Pick<HostDesiredState, 'uses'>>,
 ): string | null {
   if (state.links.length === 0) return null;
 
-  const input: string[] = [];
-  const forward: string[] = [];
+  const { input, forward } = networkUseLines(state.uses ?? []);
 
   for (const peering of state.peeringPolicy) {
     const iface = nftInterfaces([peering.interface]);
@@ -631,9 +677,8 @@ export interface InterconnectTransitSecrets {
  * that are gone are removed by the apply program). Rolling back restores the previous files and re-applies.
  */
 export function buildInterconnectChangeFiles(
-  state: Pick<HostDesiredState, 'links' | 'addresses' | 'routes' | 'policy' | 'peeringPolicy' | 'frr'> & {
-    dockerForward?: boolean;
-  },
+  state: Pick<HostDesiredState, 'links' | 'addresses' | 'routes' | 'policy' | 'peeringPolicy' | 'frr'> &
+    Partial<Pick<HostDesiredState, 'uses' | 'dockerForward'>>,
   secrets: InterconnectTransitSecrets = {},
   options: { hostname?: string } = {},
 ): NetworkChangeFile[] {

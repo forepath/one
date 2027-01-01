@@ -4,6 +4,7 @@ import { In, Repository } from 'typeorm';
 
 import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { BackupTargetEntity } from '../entities/backup-target.entity';
+import type { BackupSftpServer } from '../utils/backup-parse.utils';
 
 /** Backup targets of the current tenant. */
 @Injectable()
@@ -55,6 +56,30 @@ export class BackupTargetsRepository {
 
   async update(id: string, data: Partial<BackupTargetEntity>): Promise<void> {
     await this.repository.update({ id, tenantId: getRequiredTenantId() }, data as never);
+  }
+
+  /**
+   * Pins the host keys of the first connection. One conditional update: never replaces pinned keys, and never pins for
+   * another server when the address was changed in the meantime.
+   */
+  async pinHostKeys(id: string, server: BackupSftpServer, hostKeys: readonly string[]): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update()
+      .set({ config: () => `jsonb_set(config, '{hostKeys}', CAST(:hostKeys AS jsonb))` })
+      .where(`id = :id AND tenant_id = :tenantId AND type = 'sftp'`)
+      .andWhere(`LOWER(config->>'host') = LOWER(:host) AND COALESCE(config->>'port', '22') = :port`)
+      .andWhere(`COALESCE(config->'hostKeys', '[]') IN ('[]', 'null')`)
+      .setParameters({
+        id,
+        tenantId: getRequiredTenantId(),
+        host: server.host,
+        port: String(server.port),
+        hostKeys: JSON.stringify(hostKeys),
+      })
+      .execute();
+
+    return (result.affected ?? 0) > 0;
   }
 
   /** Makes one target the only default of the customer. */

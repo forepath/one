@@ -16,6 +16,8 @@ export interface AppStoreHostOptions {
   addresses: AppStoreAddressOption[] | null;
   /** Joinable Docker networks (Container Manager); null when they could not be read. */
   networks: AppStoreNetworkOption[] | null;
+  /** What the server has (Container Manager); null when it could not be read. */
+  resources: { cpus: number; memoryBytes: number; limitedMemoryBytes: number } | null;
 }
 
 /**
@@ -38,12 +40,12 @@ export class AppStoreHostOptionsService {
   ): Promise<AppStoreHostOptions> {
     const wantAddresses = parts.addresses ?? true;
     const wantNetworks = parts.networks ?? true;
-    const [addresses, networks] = await Promise.all([
+    const [addresses, docker] = await Promise.all([
       wantAddresses ? this.addresses(service) : Promise.resolve(null),
-      wantNetworks ? this.networks(service) : Promise.resolve(null),
+      wantNetworks ? this.docker(service) : Promise.resolve(null),
     ]);
 
-    return { addresses, networks };
+    return { addresses, networks: docker?.networks ?? null, resources: docker?.resources ?? null };
   }
 
   private async addresses(service: AppStoreServiceContext): Promise<AppStoreAddressOption[] | null> {
@@ -60,13 +62,23 @@ export class AppStoreHostOptionsService {
     }
   }
 
-  private async networks(service: AppStoreServiceContext): Promise<AppStoreNetworkOption[] | null> {
+  private async docker(
+    service: AppStoreServiceContext,
+  ): Promise<{ networks: AppStoreNetworkOption[]; resources: AppStoreHostOptions['resources'] } | null> {
     try {
       const target = await this.containerManager.target(service.subscription.id, service.item.id);
+      const { networks, host } = await this.containerManager.hostOverview(target);
 
-      return toNetworkOptions(await this.containerManager.listNetworks(target));
+      return {
+        networks: toNetworkOptions(networks),
+        resources: host && {
+          cpus: host.cpus,
+          memoryBytes: host.memoryBytes,
+          limitedMemoryBytes: host.limitedMemoryBytes,
+        },
+      };
     } catch (error) {
-      this.logger.debug(`Networks of ${service.item.id} not read: ${(error as Error).message}`);
+      this.logger.debug(`Docker of ${service.item.id} not read: ${(error as Error).message}`);
 
       return null;
     }

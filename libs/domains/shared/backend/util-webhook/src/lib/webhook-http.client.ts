@@ -1,3 +1,5 @@
+import type { LookupAddress } from 'node:dns';
+
 import { Logger } from '@nestjs/common';
 
 import { applyWebhookAuth } from './webhook-auth-applicator';
@@ -7,6 +9,7 @@ import {
   WEBHOOK_DNS_RESOLUTION_FAILED_MESSAGE,
 } from './webhook-endpoint-security';
 import { type PinnedWebhookResponse, sendPinnedWebhookRequest } from './webhook-pinned-request';
+import { resolvePublicWebhookAddresses } from './webhook-resolver';
 import { WEBHOOK_MAX_RESPONSE_BODY_CHARS } from './webhook-response.util';
 import type { WebhookDeliveryRequest, WebhookDeliveryResult } from './webhook.types';
 
@@ -70,14 +73,24 @@ function flattenEnvelopeToQuery(body: Record<string, unknown>): Record<string, s
  */
 export class WebhookHttpClient {
   async deliver(request: WebhookDeliveryRequest): Promise<WebhookDeliveryResult> {
+    let addresses: LookupAddress[] | undefined;
+
     try {
-      await validateWebhookUrlWithDnsOrThrow(request.url);
+      if (request.signal) {
+        addresses = (await resolvePublicWebhookAddresses(request.url, request.signal)) ?? undefined;
+      } else {
+        await validateWebhookUrlWithDnsOrThrow(request.url);
+      }
     } catch (error) {
       return {
         httpStatus: null,
         responseBody: null,
         success: false,
-        errorMessage: error instanceof Error ? error.message : 'Webhook URL rejected',
+        errorMessage: request.signal?.aborted
+          ? toClientErrorMessage(error)
+          : error instanceof Error
+            ? error.message
+            : 'Webhook URL rejected',
       };
     }
 
@@ -96,6 +109,7 @@ export class WebhookHttpClient {
     };
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const signal = request.signal ? AbortSignal.any([controller.signal, request.signal]) : controller.signal;
 
     try {
       if (request.method === 'GET') {
@@ -109,7 +123,8 @@ export class WebhookHttpClient {
           url,
           method: 'GET',
           headers,
-          signal: controller.signal,
+          signal,
+          ...(addresses ? { addresses } : {}),
           maxResponseBytes: WEBHOOK_MAX_RESPONSE_BODY_BYTES,
         });
 
@@ -122,7 +137,8 @@ export class WebhookHttpClient {
         method: 'POST',
         headers,
         body: JSON.stringify(request.body ?? {}),
-        signal: controller.signal,
+        signal,
+        ...(addresses ? { addresses } : {}),
         maxResponseBytes: WEBHOOK_MAX_RESPONSE_BODY_BYTES,
       });
 

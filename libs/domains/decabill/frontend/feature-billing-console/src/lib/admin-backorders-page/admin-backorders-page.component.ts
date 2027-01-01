@@ -31,13 +31,13 @@ import {
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
 
-import { articleOrderState } from '../admin-article-orders-page/admin-article-orders-page.component';
 import { billingLocale, formatBillingDateTime } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getBackorderStatusLabel } from '../billing-status-labels';
 import { dbBulkSummary, dbCopyIdItem, type DbBulkResult } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { backorderState } from '../shared/table-states';
+import { articleOrderState } from '../shop/shop-labels';
 import { getArticleOrderStatusLabel } from '../shop/shop-labels';
 
 const BACKORDER_KINDS: readonly AdminBackorderKind[] = ['plan', 'article'];

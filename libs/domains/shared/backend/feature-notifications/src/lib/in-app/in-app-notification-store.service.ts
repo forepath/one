@@ -133,11 +133,12 @@ export class InAppNotificationStoreService implements OnModuleInit, OnModuleDest
         .values(userIds.map((userId) => ({ notificationId: event.id, userId, scopeKey, occurredAt, readAt: null })))
         .orIgnore()
         .execute();
-      await this.trim(scopeKey, userIds);
 
       if (event.resolveKey) {
         await this.applyEarlierResolution(scopeKey, event.resolveKey, event.id, occurredAt);
       }
+
+      await this.trim(scopeKey, userIds);
 
       return userIds.length;
     } catch (error) {
@@ -318,13 +319,20 @@ export class InAppNotificationStoreService implements OnModuleInit, OnModuleDest
     return ids.length;
   }
 
-  /** Keeps the newest `maxPerUser` notifications of each user. */
+  /**
+   * Keeps the newest `maxPerUser` notifications of each user. Events are stored concurrently: rows another process is
+   * already trimming are skipped instead of waited for (waiting for each other ended in deadlocks).
+   */
   private async trim(scopeKey: string, userIds: readonly string[]): Promise<void> {
     for (const userId of userIds) {
       await this.recipients.query(
         `DELETE FROM in_app_notification_recipients WHERE scope_key = $1 AND user_id = $2 AND notification_id IN (
-           SELECT notification_id FROM in_app_notification_recipients WHERE scope_key = $1 AND user_id = $2
-           ORDER BY occurred_at DESC, notification_id DESC OFFSET $3
+           SELECT notification_id FROM in_app_notification_recipients
+           WHERE scope_key = $1 AND user_id = $2 AND notification_id IN (
+             SELECT notification_id FROM in_app_notification_recipients WHERE scope_key = $1 AND user_id = $2
+             ORDER BY occurred_at DESC, notification_id DESC OFFSET $3
+           )
+           FOR UPDATE SKIP LOCKED
          )`,
         [scopeKey, userId, this.maxPerUser],
       );

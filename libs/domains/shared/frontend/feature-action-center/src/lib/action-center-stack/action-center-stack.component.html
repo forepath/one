@@ -7,9 +7,7 @@
     }
   </div>
   @if (!highlight()) {
-    <fpc-badge size="sm" [color]="badgeColor()" class="ac-stack__count" data-testid="action-center-stack-count">{{
-      group().openCount
-    }}</fpc-badge>
+    <span class="ac-stack__count" data-testid="action-center-stack-count">{{ group().openCount }}</span>
   }
 </div>
 
@@ -69,7 +67,7 @@
     <fpc-button
       size="sm"
       iconOnly
-      variant="primary"
+      variant="link"
       [title]="actionLabel()"
       [ariaLabel]="actionLabel()"
       (clicked)="open(link)"
@@ -82,7 +80,7 @@
     <fpc-button
       size="sm"
       iconOnly
-      [variant]="expanded() ? 'secondary' : 'outline-secondary'"
+      variant="link"
       [title]="expanded() ? collapseLabel : showListLabel"
       [ariaLabel]="expanded() ? collapseLabel : showListLabel"
       [ariaExpanded]="expanded()"

@@ -1,0 +1,90 @@
+@if (unprotectedText(); as text) {
+  <fpc-alert flush variant="warning" [message]="text" data-testid="container-swarm-unprotected" />
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="t.title"
+  [columns]="columns"
+  [rows]="services()"
+  paging="client"
+  persistKey="decabill-container-swarm-services"
+  refreshable
+  (refresh)="load()"
+  [loading]="loading()"
+  [error]="error()"
+  [expandedRowId]="expandedId()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="toggle($event)"
+  emptyIcon="box"
+  data-testid="container-swarm-services"
+>
+  <ng-template fpcTableRowDetail let-row>
+    @for (task of row.tasks; track task.id) {
+      <div class="row g-2 small py-1" data-testid="container-swarm-task">
+        <div class="col-md-3 text-truncate">{{ task.name }}</div>
+        <div class="col-md-3 text-truncate">{{ task.node || '-' }}</div>
+        <div class="col-md-2 text-truncate">{{ taskText(task) }}</div>
+        <div class="col-md-2 text-truncate text-body-secondary">{{ task.since }}</div>
+        @if (task.error) {
+          <div class="col-md-2 text-truncate text-danger" [title]="task.error">{{ task.error }}</div>
+        }
+      </div>
+    } @empty {
+      <span class="small text-body-secondary">{{ t.noTasks }}</span>
+    }
+  </ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="box" [message]="t.empty" />
+  </span>
+</fpc-data-table>
+
+<fpc-modal [(open)]="scaleOpen" [title]="t.scale" [guardClose]="busy()" data-testid="container-swarm-scale">
+  <fpc-item-card class="d-block" [title]="target()?.name ?? t.details">
+    <fpc-form-field forId="swarmReplicas" [label]="t.replicas" [hint]="t.scaleHint" required>
+      <fpc-form-control
+        inputType="number"
+        controlId="swarmReplicas"
+        name="swarmReplicas"
+        min="0"
+        [max]="maxReplicas"
+        [(ngModel)]="replicas"
+        data-testid="container-swarm-replicas"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!replicasValid() || busy()"
+      [loading]="busy()"
+      (clicked)="scale()"
+      data-testid="container-swarm-scale-save"
+    >
+      {{ t.scale }}
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal size="xl" [(open)]="logsOpen" [title]="logsTitle()" data-testid="container-swarm-logs">
+  @if (busy()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (logText()) {
+    <framework-log-output [text]="logText()" [ariaLabel]="logsTitle()" />
+  } @else {
+    <fpc-empty-state size="sm" icon="terminal" [message]="t.noLogs" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="loadLogs()">{{ t.refresh }}</fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="restartOpen"
+  [title]="t.restart"
+  [message]="restartText()"
+  [confirmLabel]="t.restart"
+  warning
+  (confirmed)="restart()"
+  data-testid="container-swarm-restart-confirm"
+/>

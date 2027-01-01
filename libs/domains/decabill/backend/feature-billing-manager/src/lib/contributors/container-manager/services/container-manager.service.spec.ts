@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { NodeExecutionService } from '../../../services/node-execution.service';
+import { inBackground } from '../utils/background-work.utils';
 
 import { ContainerManagerService } from './container-manager.service';
 
@@ -78,6 +79,24 @@ describe('ContainerManagerService', () => {
       provisioningStatus: 'active',
       serverInfoSnapshot: { publicIp: '1.2.3.4' },
     });
+  });
+
+  it('jobs ask a server that does not answer once, requests always', async () => {
+    const item = { id: 'item-off', sshPrivateKey: 'KEY', serverInfoSnapshot: { publicIp: '1.2.3.4' } } as never;
+    const ask = async () => await service.runOnHost(item, 'true');
+
+    sshExecutor.waitUntilReachable.mockRejectedValue(
+      new Error('Timed out waiting for SSH on 1.2.3.4:22 after 60000ms'),
+    );
+    await expect(inBackground(ask)).rejects.toThrow('Timed out');
+    await expect(inBackground(ask)).rejects.toThrow('does not answer');
+    expect(sshExecutor.waitUntilReachable).toHaveBeenCalledTimes(1);
+    await expect(ask()).rejects.toThrow('Timed out');
+    expect(sshExecutor.waitUntilReachable).toHaveBeenCalledTimes(2);
+    sshExecutor.waitUntilReachable.mockResolvedValue(undefined);
+    sshExecutor.exec.mockResolvedValueOnce({ code: 0, stdout: '', stderr: '' });
+    service.serverIsBack('item-off');
+    await expect(inBackground(ask)).resolves.toMatchObject({ code: 0 });
   });
 
   it('lists containers via SSH docker commands', async () => {
@@ -281,6 +300,50 @@ describe('ContainerManagerService', () => {
     expect(result.images[0]?.containerIds).toEqual(['a'.repeat(64)]);
   });
 
+  it('marks projects whose owner does not exist any more, and only those', async () => {
+    const container = (project: string, id: string, labels: object) => ({
+      Id: id.repeat(64),
+      Name: `/${project}-${id}`,
+      State: { Status: 'running' },
+      Config: { Image: 'x', Labels: { 'com.docker.compose.project': project, ...labels } },
+    });
+    const of = (ref: string, module = 'application-store') => ({
+      'io.decabill.owner': module,
+      'io.decabill.owner-ref': ref,
+    });
+
+    sshExecutor.exec.mockResolvedValue({
+      code: 0,
+      stdout: `@@inspect\n${JSON.stringify([
+        container('as-gone', '1', of('gone')),
+        container('as-here', '2', of('here')),
+        container('as-mixed', '3', of('gone')),
+        container('as-mixed', '4', {}),
+        container('other', '5', of('gone', 'other-addon')),
+        container('shop', '6', {}),
+      ])}\n@@volumes\n[]\n@@networks\n[]\n`,
+      stderr: '',
+    });
+
+    const leftOver = async () =>
+      (await service.listResources('sub-1', 'item-1', { userId: 'user-1' })).composeProjects
+        .filter(({ owner }) => owner?.leftOver)
+        .map(({ name }) => name);
+
+    // No add-on said how to ask it.
+    await expect(leftOver()).resolves.toEqual([]);
+
+    const lookup = jest.fn(async (_item: string, _project: string, refs: readonly string[]) => refs.includes('here'));
+
+    service.registerOwnerLookup('application-store', lookup);
+    await expect(leftOver()).resolves.toEqual(['as-gone']);
+    expect(lookup).toHaveBeenCalledWith('item-1', 'as-gone', ['gone']);
+
+    // In doubt it belongs to somebody.
+    lookup.mockRejectedValue(new Error('no database'));
+    await expect(leftOver()).resolves.toEqual([]);
+  });
+
   it('reports a host without Docker with its own code', async () => {
     sshExecutor.exec.mockResolvedValue({ code: 127, stdout: '@@ps\n', stderr: 'sh: 1: docker: not found' });
 
@@ -348,6 +411,46 @@ describe('ContainerManagerService', () => {
     });
     expect(billingNotificationPublisher.publish).not.toHaveBeenCalled();
     expect(auditLog.log).not.toHaveBeenCalled();
+  });
+
+  it('changes the limits of a container live, with the ownership and swarm checks on the host', async () => {
+    sshExecutor.exec.mockResolvedValueOnce({ code: 0, stdout: '', stderr: '' });
+
+    const result = await service.updateContainerLimits(
+      'sub-1',
+      'item-1',
+      'abcdef123456',
+      { cpus: 0.5, memoryBytes: 268435456, pids: null },
+      { userId: 'user-1' },
+    );
+    const command = String(sshExecutor.exec.mock.calls[0][4]);
+
+    expect(result).toMatchObject({ action: 'limits', resourceType: 'container', resourceId: 'abcdef123456' });
+    expect(command).toContain('docker update');
+    expect(command).toContain('io.decabill.owner');
+    expect(command).toContain('com.docker.swarm.service.name');
+  });
+
+  it('refuses limits Docker would refuse before any SSH call', async () => {
+    await expect(
+      service.updateContainerLimits(
+        'sub-1',
+        'item-1',
+        'abcdef123456',
+        { cpus: null, memoryBytes: 1024, pids: null },
+        { userId: 'user-1' },
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(sshExecutor.exec).not.toHaveBeenCalled();
+  });
+
+  it('never stops or removes containers a swarm manages', async () => {
+    sshExecutor.exec.mockResolvedValue({ code: 44, stdout: '', stderr: '' });
+
+    await expect(
+      service.runContainerAction('sub-1', 'item-1', 'abcdef123456', 'stop', { userId: 'user-1' }),
+    ).rejects.toMatchObject({ response: { code: 'CONTAINER_MANAGER_SWARM_TASK' } });
+    expect(billingNotificationPublisher.publish).not.toHaveBeenCalled();
   });
 
   it('passes Docker refusals on as conflicts and publishes nothing', async () => {

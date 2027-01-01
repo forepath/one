@@ -1,0 +1,124 @@
+<!-- Title bar: separates the tabs of the service from the tabs below. -->
+<fpc-lane-header class="flex-shrink-0 border-bottom" flush data-testid="alerts-tab-header">
+  <span fpcLaneHeaderTitle>{{ t.title }}</span>
+</fpc-lane-header>
+@if (error(); as message) {
+  <fpc-alert flush variant="danger" [message]="message" data-testid="alerts-tab-error" />
+}
+@if (overview(); as service) {
+  @if (service.suspended) {
+    <fpc-alert flush variant="info" [message]="t.suspended" />
+  } @else if (!service.hostMetrics) {
+    <fpc-alert flush variant="info" [message]="t.noValues" data-testid="alerts-no-values" />
+  }
+}
+
+<fpc-tab-group class="flex-shrink-0" [activeId]="view()" (activeIdChange)="setView($event ?? view())">
+  <fpc-tab id="rules" [label]="t.rules" />
+  <fpc-tab id="presets" [label]="t.presets" />
+  <fpc-tab id="history" [label]="t.history" />
+</fpc-tab-group>
+
+@switch (view()) {
+  @case ('rules') {
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="t.rules"
+      [columns]="columns"
+      [rows]="rules()"
+      paging="client"
+      persistKey="decabill-alert-rules"
+      [(query)]="searchQuery"
+      [searchPlaceholder]="t.search"
+      [loading]="loading() && !overview()"
+      refreshable
+      (refresh)="reload()"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openRule($event)"
+      emptyIcon="bell"
+      data-testid="alert-rules"
+    >
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [title]="t.create"
+        [ariaLabel]="t.create"
+        [disabled]="!overview() || suspended()"
+        (clicked)="openRule(null)"
+        data-testid="alert-rule-create"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <ng-template fpcTableCell="enabled" let-row>
+        <span fpcTableStop class="d-inline-flex">
+          <fpc-form-switch
+            [switchId]="'alertRuleSwitch-' + row.id"
+            [ariaLabel]="t.enabled + ': ' + name(row)"
+            [checked]="row.enabled"
+            [disabled]="suspended()"
+            (checkedChange)="setEnabled(row, $event)"
+            data-testid="alert-rule-switch"
+          />
+        </span>
+      </ng-template>
+      <span fpcDataTableEmpty>
+        <fpc-empty-state size="sm" icon="bell" [message]="t.empty" />
+      </span>
+    </fpc-data-table>
+  }
+  @case ('presets') {
+    <framework-alert-service-presets
+      [overview]="overview()"
+      [loading]="loading()"
+      [adminMode]="adminMode"
+      (changed)="reload()"
+    />
+  }
+  @case ('history') {
+    <framework-alert-history [itemId]="itemId" [adminMode]="adminMode" />
+  }
+}
+
+@if (overview(); as service) {
+  <framework-alert-rule-modal
+    [(open)]="ruleOpen"
+    [overview]="service"
+    [rule]="selected()"
+    [adminMode]="adminMode"
+    (saved)="reload()"
+  />
+}
+
+<fpc-modal [(open)]="muteOpen" [title]="t.mute">
+  <div class="d-flex flex-column gap-3">
+    <p class="mb-0">{{ t.muteText }}</p>
+    <fpc-form-field forId="alertMuteFor" [label]="t.muteFor">
+      <fpc-form-control
+        controlType="select"
+        controlId="alertMuteFor"
+        name="alertMuteFor"
+        [(ngModel)]="muteFor"
+        data-testid="alert-mute-for"
+      >
+        @for (minutes of muteMinutes; track minutes) {
+          <option [value]="minutes">{{ duration(minutes) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="primary" (clicked)="mute()" data-testid="alert-mute-confirm">{{ t.mute }}</fpc-button>
+  </ng-container>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="t.delete"
+  [message]="t.deleteText"
+  [confirmLabel]="t.delete"
+  danger
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteOpen.set(false)"
+/>

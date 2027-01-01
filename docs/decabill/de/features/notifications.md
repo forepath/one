@@ -19,7 +19,7 @@ Der Schalter **Desktop-Benachrichtigungen** unten in der Benachrichtigungszentra
 
 ## Kundenereignisse für Admins und Manager
 
-Admins und Manager sehen darunter einen zweiten Schalter, **Kundenereignisse**: Ist er an (Standard), erhalten sie zusätzlich die Live-Ereignisse aller Kunden des Mandanten (gefundene Bedrohungen, fehlgeschlagene Bereitstellungen, fehlgeschlagene Zahlungen, ...). Die Wahl wird pro Person gespeichert (`GET` / `PATCH /notification-preferences`, PAT-Scope `employee_profile:admin`) und gilt sofort für alle offenen Tabs. Die Empfänger stehen fest, wenn ein Ereignis gespeichert wird: Wer den Schalter später einschaltet, erhält vergangene Kundenereignisse nicht nachträglich im Verlauf.
+Admins und Manager sehen darunter einen zweiten Schalter, **Kundenereignisse**: Er ist standardmäßig aus. Ist er an, erhalten sie zusätzlich die Live-Ereignisse aller Kunden des Mandanten (gefundene Bedrohungen, fehlgeschlagene Bereitstellungen, fehlgeschlagene Zahlungen, ...). Die Wahl wird pro Person gespeichert (`GET` / `PATCH /notification-preferences`, PAT-Scope `employee_profile:admin`) und gilt sofort für alle offenen Tabs. Die Empfänger stehen fest, wenn ein Ereignis gespeichert wird: Wer den Schalter später einschaltet, erhält vergangene Kundenereignisse nicht nachträglich im Verlauf.
 
 ## Live-Ereignisse
 
@@ -35,6 +35,7 @@ Neben den Rückmeldungen der Konsole selbst sendet der Billing Manager Ereigniss
 | `app_installation.installed` / `.updated` / `.uninstalled` / `.failed` / `.taken_down`                                                                            | Erfolg, Erfolg, Info, Fehler, Warnung (failed endet mit dem nächsten erfolgreichen Vorgang)               | Kunde, Personal (Kundenereignisse)                          |
 | `app_repository.sync_failed`                                                                                                                                      | Warnung (endet mit dem nächsten erfolgreichen Abruf)                                                      | Personal                                                    |
 | `backup.failed` / `backup.overdue`, `backup_restore.completed` / `.failed`, `backup_target.missing`                                                               | Fehler, Warnung, Erfolg, Fehler, Warnung (failed und overdue enden mit dem nächsten erfolgreichen Backup) | Kunde, Personal (Kundenereignisse)                          |
+| `alert.triggered` / `alert.resolved`                                                                                                                              | Schweregrad des Alarms, Erfolg (endet mit dem Alarm; still bei Alarmen auf einen Add-on-Hinweis)          | Kunde, Personal (Kundenereignisse)                          |
 | `dns_zone.activated`, `dns_zone.expiring` / `.expired` / `.records_left`                                                                                          | Erfolg, Warnung                                                                                           | Kunde, Personal (Kundenereignisse)                          |
 | `domain.activated` / `.renewed`, `domain.failed` / `.renewal_failed` / `.expired`, `domain.expiring` / `.verification_required` / `.transfer_out`, `domain.ended` | Erfolg, Fehler, Warnung, Info                                                                             | Kunde, Personal (Kundenereignisse)                          |
 | `customer_dns_account.verification_failed`                                                                                                                        | Fehler (endet, sobald das Konto wieder erfolgreich geprüft ist)                                           | Kunde, Personal (Kundenereignisse)                          |
@@ -138,3 +139,15 @@ context.notify?.resolve?.({
 ```
 
 Offene Hinweise dieses Codes und Ziels werden für alle Empfänger als behoben markiert, und das Webhook-Ereignis `addon.notice_resolved` wird veröffentlicht. Mit `recovery` geht zusätzlich ein Erfolgshinweis `<code>.resolved` (z. B. `backup.failed.resolved`) an dieselben Empfänger. Beides geschieht nur, wenn ein Hinweis offen war. Die integrierten Add-ons beenden ihre Hinweise auf diese Weise (`antivirus.daemon_inactive`, `antivirus.signatures_outdated`, `update_manager.security_updates_pending`, `update_manager.reboot_required`).
+
+Hinweise von Container und Netzwerk:
+
+| Hinweis                                                                                                                                                              | Schweregrad |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `container_manager.swarm_started`, `container_manager.swarm_recovered`                                                                                               | Erfolg      |
+| `container_manager.swarm_node_problem`, `container_manager.swarm_stack_failed`, `container_manager.swarm_majority_at_risk`, `container_manager.swarm_volume_waiting` | Warnung     |
+| `container_manager.swarm_unreachable`, `container_manager.swarm_volume_missing`, `container_manager.swarm_volume_outdated`                                           | Fehler      |
+| `network_manager.ips_inactive`                                                                                                                                       | Fehler      |
+| `network_manager.ips_setup_failed`, `network_manager.preset_failed`                                                                                                  | Warnung     |
+
+Auf alle außer dem ersten folgt ein Entwarnungshinweis (`<code>.resolved`). Nachrichten der [Alarme](./alerts.md) nutzen nicht das Benachrichtigungs-Routing des Kunden, sondern gehen an die Alarmkanäle.

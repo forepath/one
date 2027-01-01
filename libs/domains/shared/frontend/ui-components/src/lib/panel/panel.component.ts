@@ -18,6 +18,9 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
  * `fpcPanelActions`). The body is padded for charts; use `flush` for edge-to-edge tables. Content
  * marked `fpcPanelFooter` renders in a bottom row (e.g. pagination); `fpcPanelTitlePrefix` goes before the title (e.g. a
  * source badge).
+ *
+ * Buttons in the title bar look the same everywhere: `iconOnly` with a title, filled, `secondary` for neutral actions,
+ * `primary` for the main one and `danger` for destructive ones; neighbours share an `fpc-button-group`.
  */
 @Component({
   selector: 'fpc-panel',

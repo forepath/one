@@ -712,12 +712,14 @@ components:
               recovery notices `<code>.resolved`; params: network, member and link ids, `interfaceName`); the
               `interconnect_member.*` and `interconnect_link.*` events are webhooks only. The Application Store relays
               `app_installation.installed` / `updated` / `uninstalled` / `failed` / `taken_down` to the customer (params:
-              `subscriptionId`, `itemId`, `installationId`, `app`, `name`, `version`, `previousVersion`, `operation`;
-              failed ends with the next successful operation) and `app_repository.sync_failed` to staff;
+              `subscriptionId`, `itemId`, `installationId`, `app`, `name`, `version`, `previousVersion`, `operation`; in a swarm
+              `swarmId`, with `subscriptionId` and `itemId` null; failed ends with the next successful operation) and `app_repository.sync_failed` to staff;
               `app_repository.synced` is a webhook only. Backups relays `backup.failed`, `backup.overdue`,
               `backup_restore.completed` / `failed` and `backup_target.missing` to the customer (params: `subscriptionId`,
               `itemId`, `serviceName`, plan, backup and restore ids, `errorCode`); the next completed backup of the plan
-              ends a failure; `backup.completed` is a webhook only. Domain relays `domain.activated`, `domain.failed`,
+              ends a failure; `backup.completed` is a webhook only. Alerts relays `alert.triggered` and `alert.resolved` to the
+              customer (params: `subscriptionId`, `itemId`, `serviceName`, `alertId`, `ruleId`, `ruleName`, `ruleNameDe`,
+              `value`, `threshold`, `unit`); alerts on a notice of an add-on are not relayed, the notice is. Domain relays `domain.activated`, `domain.failed`,
               `domain.renewed`, `domain.renewal_failed`, `domain.expiring`, `domain.expired`,
               `domain.verification_required`, `domain.transfer_out` and `domain.ended` to the customer (params:
               `subscriptionId`, `itemId`, `domainId`, `name`, `action`, `expiresAt`, `errorCode`)

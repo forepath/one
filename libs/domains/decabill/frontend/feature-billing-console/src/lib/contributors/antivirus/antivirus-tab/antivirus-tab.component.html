@@ -32,7 +32,7 @@
                     <div fpcPanelActions class="d-flex align-items-center gap-2">
                       <fpc-badge size="sm" [tone]="signatureBadge().tone">{{ signatureBadge().label }}</fpc-badge>
                       <fpc-button
-                        variant="dark"
+                        variant="secondary"
                         size="sm"
                         iconOnly
                         [title]="updateSignaturesLabel"
@@ -171,7 +171,7 @@
                       @if (sc.status === 'running') {
                         <fpc-button
                           size="sm"
-                          variant="outline-danger"
+                          variant="danger"
                           iconOnly
                           [title]="cancelScanLabel"
                           [ariaLabel]="cancelScanLabel"

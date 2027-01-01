@@ -5,6 +5,7 @@ import { ContainerManagerModuleApi } from '../../container-manager/services/cont
 import {
   BACKUP_DEFAULT_PLAN_NAME,
   BACKUP_MAX_PLANS_PER_SERVICE,
+  BACKUP_PAUSE_DEFAULT_SECONDS,
   type BackupSchedule,
   DEFAULT_BACKUP_RETENTION,
 } from '../constants/backup-manager.constants';
@@ -22,7 +23,12 @@ import { BackupPlansRepository } from '../repositories/backup-plans.repository';
 import { BackupRunsRepository } from '../repositories/backup-runs.repository';
 import { BackupSetsRepository } from '../repositories/backup-sets.repository';
 import { BackupTargetsRepository } from '../repositories/backup-targets.repository';
-import { normalizeContents, normalizeSchedule, planState } from '../utils/backup-plan.utils';
+import {
+  normalizeContainerHandling,
+  normalizeContents,
+  normalizeSchedule,
+  planState,
+} from '../utils/backup-plan.utils';
 import { nextBackupRun, staggeredNightTime } from '../utils/backup-schedule.utils';
 
 import {
@@ -234,6 +240,8 @@ export class BackupPlansService {
       contents: { entireServer: true, paths: [], excludes: [], projects: [], volumes: [], applications: [] },
       retention: DEFAULT_BACKUP_RETENTION,
       stopContainers: false,
+      pauseContainers: false,
+      maxPauseSeconds: BACKUP_PAUSE_DEFAULT_SECONDS,
       nextRunAt: nextBackupRun(schedule, new Date()),
       activeSince: new Date(),
     });
@@ -275,6 +283,8 @@ export class BackupPlansService {
         contents: plan.contents,
         retention: plan.retention,
         stopContainers: plan.stopContainers,
+        pauseContainers: plan.pauseContainers,
+        maxPauseSeconds: plan.maxPauseSeconds,
         state: planState(plan, target, open[index], last, success, new Date()),
         nextRunAt: plan.enabled && target ? (plan.nextRunAt?.toISOString() ?? null) : null,
         lastRunAt: (last?.finishedAt ?? last?.queuedAt)?.toISOString() ?? null,
@@ -312,7 +322,7 @@ export class BackupPlansService {
       schedule: normalizeSchedule(dto.schedule),
       contents: normalizeContents(dto.contents, context.modules, stored?.contents ?? null),
       retention: { ...dto.retention },
-      stopContainers: dto.stopContainers,
+      ...normalizeContainerHandling(dto, stored),
     };
   }
 

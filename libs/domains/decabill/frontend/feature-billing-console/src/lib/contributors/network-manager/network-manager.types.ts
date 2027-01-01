@@ -1,4 +1,5 @@
 /** Console copies of the Network Manager API types (`/network-manager`). */
+import type { NetworkIpsMode, NetworkIpsStatus } from './network-presets.types';
 
 export type NetworkFirewallBackend = 'ufw' | 'firewalld' | 'nftables';
 export type NetworkFamily = 'ipv4' | 'ipv6';
@@ -41,6 +42,8 @@ export interface NetworkFirewallRule {
   missing: boolean;
   /** False while the firewall is off: stored, takes effect when it is enabled. */
   inEffect: boolean;
+  /** The rule comes from a preset (switched or detached there, not removable here). */
+  preset?: { assignmentId: string; presetId: string; name: string; ruleId: string } | null;
   owner: NetworkRowOwner | null;
 }
 
@@ -223,6 +226,8 @@ export interface NetworkManagerOverview {
     rules: NetworkFirewallRule[];
     nftTables: string[];
   };
+  /** IDS / IPS of the service as stored (the details are loaded with the view). */
+  ips?: { status: NetworkIpsStatus; mode: NetworkIpsMode };
   networkStack: string[];
   primaryInterface: string | null;
   interfaces: NetworkInterface[];
@@ -288,6 +293,9 @@ export type NetworkChangeRequest =
 export type NetworkManagerViewType =
   | 'firewall'
   | 'ports'
+  | 'ips'
+  | 'ips-blocked'
+  | 'ips-allowlist'
   | 'interface'
   | 'links'
   | 'routes'

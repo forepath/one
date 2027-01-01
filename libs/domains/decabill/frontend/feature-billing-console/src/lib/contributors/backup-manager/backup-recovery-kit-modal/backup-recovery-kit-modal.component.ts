@@ -73,7 +73,6 @@ export class BackupRecoveryKitModalComponent {
     confirm: $localize`:@@featureBackups-confirmAccount:Confirm it is you`,
     password: $localize`:@@featureBackups-currentPassword:Current password`,
     download: $localize`:@@featureBackups-download:Download`,
-    cancel: $localize`:@@featureBackups-cancel:Cancel`,
     none: $localize`:@@featureBackups-kitEmpty:There are no backups yet. Download the kit after the first one.`,
   };
 

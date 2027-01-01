@@ -10,6 +10,7 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -47,6 +48,7 @@ import {
 
 import { toastContributorFeedback } from '../../contributor-feedback';
 import { NetworkBondModalComponent } from '../network-bond-modal/network-bond-modal.component';
+import { NetworkIpsComponent, type NetworkIpsView } from '../network-ips/network-ips.component';
 import type {
   NetworkAddress,
   NetworkBond,
@@ -65,6 +67,9 @@ import type {
   NetworkRuleProtocol,
   NetworkVlan,
 } from '../network-manager.types';
+import { ipsModeLabels, ipsStatusStates } from '../network-presets.labels';
+import type { NetworkServiceRef } from '../network-presets.service';
+import { NetworkServicePresetsComponent } from '../network-service-presets/network-service-presets.component';
 import { NetworkVlanModalComponent } from '../network-vlan-modal/network-vlan-modal.component';
 import { NetworkManagerFacade } from '../state/network-manager.facade';
 
@@ -122,6 +127,8 @@ interface PendingConfirmation {
     FpcPanelGridComponent,
     FpcTableCellDirective,
     NetworkBondModalComponent,
+    NetworkIpsComponent,
+    NetworkServicePresetsComponent,
     NetworkVlanModalComponent,
     FpcTruncateTitleDirective,
   ],
@@ -138,6 +145,10 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly notify = inject(NotifyService);
   private enteredKey = '';
+  private readonly firewallPresets = viewChild(NetworkServicePresetsComponent);
+
+  /** The service of the tab for the views that load on their own (IDS / IPS, presets). */
+  readonly serviceRef = signal<NetworkServiceRef>({ subscriptionId: '', itemId: '', adminMode: false });
 
   readonly formatBytes = formatBytes;
 
@@ -160,6 +171,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   readonly listLabels: NetworkListLabels = {
     groups: {
       firewall: $localize`:@@featureNetworkManager-groupFirewall:Firewall`,
+      ips: 'IDS / IPS',
       interfaces: $localize`:@@featureNetworkManager-groupInterfaces:Interfaces`,
       routes: $localize`:@@featureNetworkManager-groupRoutes:Routes`,
       forwarding: $localize`:@@featureNetworkManager-groupForwarding:Forwarding / NAT`,
@@ -168,6 +180,9 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     views: {
       firewall: $localize`:@@featureNetworkManager-viewFirewall:Firewall rules`,
       ports: $localize`:@@featureNetworkManager-viewPorts:Listening ports`,
+      ips: $localize`:@@featureNetworkManager-viewIps:Attack detection`,
+      'ips-blocked': $localize`:@@featureNetworkManager-ipsBlocked:Blocked addresses`,
+      'ips-allowlist': $localize`:@@featureNetworkManager-ipsAllowlist:Allowed addresses`,
       links: $localize`:@@featureNetworkManager-viewLinks:Bonds and VLANs`,
       routes: $localize`:@@featureNetworkManager-viewRoutes:Routing table`,
       policy: $localize`:@@featureNetworkManager-viewPolicy:Policy rules`,
@@ -182,6 +197,8 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     down: $localize`:@@featureNetworkManager-down:Down`,
     forwardingOn: $localize`:@@featureNetworkManager-forwardingOn:Forwarding on`,
     forwardingOff: $localize`:@@featureNetworkManager-forwardingOff:Forwarding off`,
+    ipsModes: ipsModeLabels(),
+    ipsStatuses: ipsStatusStates(),
     pendingRollback: $localize`:@@featureNetworkManager-pendingRollback:Rollback pending`,
     decabill: $localize`:@@featureNetworkManager-originDecabill:Decabill`,
   };
@@ -219,6 +236,11 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     return $localize`:@@featureNetworkManager-ownedTitle:Managed by ${owner.label}:module:`;
   }
 
+  /** Rules of a preset are switched or detached there. */
+  presetTitle(name: string): string {
+    return $localize`:@@featureNetworkManager-presetRuleTitle:From the preset ${name}:preset:`;
+  }
+
   readonly actionLabels: Record<string, string> = {
     allow: $localize`:@@featureNetworkManager-actionAllow:Allow`,
     deny: $localize`:@@featureNetworkManager-actionDeny:Deny`,
@@ -242,6 +264,9 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     'firewall.disable': $localize`:@@featureNetworkManager-kindFirewallDisable:Firewall disabled`,
     'firewall_rule.create': $localize`:@@featureNetworkManager-kindRuleCreate:Rule added`,
     'firewall_rule.delete': $localize`:@@featureNetworkManager-kindRuleDelete:Rule removed`,
+    'firewall_preset.apply': $localize`:@@featureNetworkManager-kindPresetApply:Preset applied`,
+    'ips.update': $localize`:@@featureNetworkManager-kindIpsUpdate:IDS / IPS settings changed`,
+    'ips.repair': $localize`:@@featureNetworkManager-kindIpsRepair:IDS / IPS restored`,
     'address.add': $localize`:@@featureNetworkManager-kindAddressAdd:Address added`,
     'address.remove': $localize`:@@featureNetworkManager-kindAddressRemove:Address removed`,
     'route.add': $localize`:@@featureNetworkManager-kindRouteAdd:Route added`,
@@ -294,6 +319,12 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
 
     return !!overview && (!overview.toolingInstalled || overview.toolingBusy);
   });
+  /** Open IDS / IPS view; null while another entry is open. */
+  readonly ipsView = computed<NetworkIpsView | null>(() => {
+    const type = this.selected()?.type;
+
+    return type === 'ips' || type === 'ips-blocked' || type === 'ips-allowlist' ? type : null;
+  });
   readonly readOnly = computed(() => this.overview()?.readOnly ?? false);
   readonly busy = computed(() => this.pendingChange() !== null);
   readonly selectedInterface = computed<NetworkInterface | null>(() => {
@@ -331,15 +362,17 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
             ? { label: this.notInEffectTitle, tone: 'neutral', icon: 'pause-circle' }
             : rule.owner
               ? { label: this.ownedTitle(rule.owner), tone: 'info', icon: 'lock' }
-              : rule.protected
-                ? { label: this.protectedTitle, tone: 'info', icon: 'lock' }
-                : rule.managed
-                  ? {
-                      label: $localize`:@@featureNetworkManager-managedTitle:Added through Decabill`,
-                      tone: 'success',
-                      icon: 'check2',
-                    }
-                  : { label: this.nativeTitle, tone: 'neutral', icon: 'hdd-network' },
+              : rule.preset
+                ? { label: this.presetTitle(rule.preset.name), tone: 'info', icon: 'lock' }
+                : rule.protected
+                  ? { label: this.protectedTitle, tone: 'info', icon: 'lock' }
+                  : rule.managed
+                    ? {
+                        label: $localize`:@@featureNetworkManager-managedTitle:Added through Decabill`,
+                        tone: 'success',
+                        icon: 'check2',
+                      }
+                    : { label: this.nativeTitle, tone: 'neutral', icon: 'hdd-network' },
     },
     {
       id: 'action',
@@ -374,7 +407,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     {
       id: 'owner',
       label: $localize`:@@featureNetworkManager-colManagedBy:Managed by`,
-      value: (rule) => rule.owner?.label ?? '',
+      value: (rule) => rule.owner?.label ?? rule.preset?.name ?? '',
       priority: 2,
     },
     {
@@ -410,10 +443,13 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       hidden: true,
     },
   ];
+  readonly presetSwitchesLabel = $localize`:@@featureNetworkManager-presetSwitches:Rules on this server`;
   readonly ruleMenu = (rule: NetworkFirewallRule): FpcMenuItem[] =>
-    this.writable() && rule.managed && !rule.protected && !rule.owner
-      ? [{ id: 'delete', label: this.removeLabel, icon: 'trash', danger: true }]
-      : [];
+    rule.preset
+      ? [{ id: 'preset', label: this.presetSwitchesLabel, icon: 'toggles' }]
+      : this.writable() && rule.managed && !rule.protected && !rule.owner
+        ? [{ id: 'delete', label: this.removeLabel, icon: 'trash', danger: true }]
+        : [];
 
   readonly portColumns: FpcTableColumn<NetworkListeningPort>[] = [
     {
@@ -792,6 +828,11 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     if (key === this.enteredKey) return;
 
     this.enteredKey = key;
+    this.serviceRef.set({
+      subscriptionId: this.subscriptionId,
+      itemId: this.itemId,
+      adminMode: this.adminMode,
+    });
     this.facade.enter(this.subscriptionId, this.itemId, this.adminMode);
   }
 
@@ -966,6 +1007,8 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   }
 
   onRuleAction(rule: NetworkFirewallRule, action: string): void {
+    if (action === 'preset' && rule.preset) this.firewallPresets()?.openSwitches(rule.preset.assignmentId);
+
     if (action !== 'delete') return;
 
     this.ask({

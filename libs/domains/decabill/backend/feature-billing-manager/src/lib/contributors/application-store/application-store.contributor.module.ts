@@ -27,6 +27,7 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import { HostnameReservationService } from '../../services/hostname-reservation.service';
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 import { ContainerManagerContributorModule } from '../container-manager/container-manager.contributor.module';
+import { ContainerManagerModuleApi } from '../container-manager/services/container-manager-module-api.service';
 import { DnsManagerContributorModule } from '../dns-manager/dns-manager.contributor.module';
 import { NetworkManagerContributorModule } from '../network-manager/network-manager.contributor.module';
 import { registerHostPortClaims } from '../network-manager/utils/network-manager-port-claims.utils';
@@ -41,7 +42,10 @@ import { APP_STORE_ENTITIES } from './entities/application-store.entities';
 import { AppStoreInstallationsRepository } from './repositories/app-store-installations.repository';
 import { AppStoreOperationsRepository } from './repositories/app-store-operations.repository';
 import { AppStoreRepositoriesRepository } from './repositories/app-store-repositories.repository';
+import { AppStoreSwarmChangesRepository } from './repositories/app-store-swarm-changes.repository';
 import { AppStoreTemplateVersionsRepository } from './repositories/app-store-template-versions.repository';
+import { AppStoreWebCleanupsRepository } from './repositories/app-store-web-cleanups.repository';
+import { AppStoreWebEntriesRepository } from './repositories/app-store-web-entries.repository';
 import { AppStoreAccessService } from './services/app-store-access.service';
 import { AppStoreCatalogService } from './services/app-store-catalog.service';
 import { AppStoreEventsService } from './services/app-store-events.service';
@@ -52,13 +56,17 @@ import { AppStoreLifecycleService } from './services/app-store-lifecycle.service
 import { AppStoreModuleApi } from './services/app-store-module-api.service';
 import { AppStoreOperationsService } from './services/app-store-operations.service';
 import { AppStorePlannerService } from './services/app-store-planner.service';
+import { AppStoreSwarmAccessService } from './services/app-store-swarm-access.service';
+import { AppStoreSwarmInstallationsService } from './services/app-store-swarm-installations.service';
+import { AppStoreSwarmOperationsService } from './services/app-store-swarm-operations.service';
 import { AppStoreSyncService } from './services/app-store-sync.service';
+import { AppStoreWebEntryService } from './services/app-store-web-entry.service';
 
 export const APP_STORE_CONTRIBUTOR_KEY = APP_STORE_MODULE_KEY;
 
 /**
  * Application Store add-on contributor: signed template repositories, the catalog, installations as Container
- * Manager compose projects owned by the store, and the add-on module. Builds on the Container Manager (required) and
+ * Manager compose projects or stacks owned by the store, and the add-on module. Builds on the Container Manager (required) and
  * uses the DNS Manager and Network Manager module APIs when they are active.
  */
 @Module({
@@ -105,6 +113,9 @@ export const APP_STORE_CONTRIBUTOR_KEY = APP_STORE_MODULE_KEY;
     AppStoreTemplateVersionsRepository,
     AppStoreInstallationsRepository,
     AppStoreOperationsRepository,
+    AppStoreWebEntriesRepository,
+    AppStoreWebCleanupsRepository,
+    AppStoreSwarmChangesRepository,
     AppStoreAccessService,
     AppStoreGitService,
     AppStoreEventsService,
@@ -114,6 +125,10 @@ export const APP_STORE_CONTRIBUTOR_KEY = APP_STORE_MODULE_KEY;
     AppStorePlannerService,
     AppStoreOperationsService,
     AppStoreInstallationsService,
+    AppStoreSwarmAccessService,
+    AppStoreWebEntryService,
+    AppStoreSwarmOperationsService,
+    AppStoreSwarmInstallationsService,
     AppStoreLifecycleService,
     AppStoreModuleApi,
   ],
@@ -125,16 +140,23 @@ export class ApplicationStoreContributorModule implements OnModuleInit {
     private readonly lifecycle: AppStoreLifecycleService,
     private readonly sync: AppStoreSyncService,
     private readonly runner: AppStoreOperationsService,
+    private readonly swarmRunner: AppStoreSwarmOperationsService,
     private readonly moduleApi: AppStoreModuleApi,
+    private readonly containerManager: ContainerManagerModuleApi,
   ) {}
 
   onModuleInit(): void {
     registerHostPortClaims(APP_STORE_MODULE_KEY, async (itemId) => await this.moduleApi.portClaims(itemId));
+    this.containerManager.registerOwnerLookup(
+      APP_STORE_MODULE_KEY,
+      async (itemId, project, refs) => await this.moduleApi.ownsProject(itemId, project, refs),
+    );
 
     for (const module of createBuiltinAddonModules({
       lifecycle: this.lifecycle,
       sync: this.sync,
       runner: this.runner,
+      swarmRunner: this.swarmRunner,
     })) {
       this.addonModuleRegistry.register(module);
     }

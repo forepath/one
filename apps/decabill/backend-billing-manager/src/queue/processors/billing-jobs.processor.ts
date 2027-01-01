@@ -26,6 +26,7 @@ import {
   OpenPositionInvoiceJobHandler,
   PriceRecalcJobHandler,
   MeterCollectJobHandler,
+  CONTRIBUTOR_COLLECT_QUEUE_NAME,
   ContributorCollectJobHandler,
   type PlanPriceMigrateUnitPayload,
   SearchReindexJobHandler,
@@ -100,6 +101,7 @@ export class BillingJobsProcessor extends WorkerHost {
 
   constructor(
     @InjectQueue(BILLING_QUEUE_NAME) private readonly billingQueue: Queue,
+    @InjectQueue(CONTRIBUTOR_COLLECT_QUEUE_NAME) private readonly contributorQueue: Queue,
     private readonly billingTenantService: BillingTenantService,
     private readonly subscriptionBilling: SubscriptionBillingJobHandler,
     private readonly subscriptionExpiration: SubscriptionExpirationJobHandler,
@@ -401,7 +403,7 @@ export class BillingJobsProcessor extends WorkerHost {
               await this.runMeterCollectUnit(job.data as { tenantId: string });
               break;
             case BillingJobName.CONTRIBUTOR_COLLECT_UNIT:
-              await this.runContributorCollectUnit(job.data as { tenantId: string });
+              // Queued by an earlier version: the units run in their own queue now (ContributorCollectProcessor).
               break;
             case BillingJobName.PLAN_PRICE_MIGRATE_UNIT:
               await this.priceRecalc.processPlanCommercialMigrate(job.data as PlanPriceMigrateUnitPayload);
@@ -1020,25 +1022,18 @@ export class BillingJobsProcessor extends WorkerHost {
       return;
     }
 
+    // One unit per add-on: an add-on that waits for an unreachable server does not hold up the others.
     await this.forEachConfiguredTenant(async (tenantId) => {
-      await this.enqueueBillingUnitJob({
-        queue: this.billingQueue,
-        jobName: BillingJobName.CONTRIBUTOR_COLLECT_UNIT,
-        payload: { tenantId },
-        jobIdNamespace: 'contributor-collect',
-        jobIdParts: ['tenant', tenantId],
-      });
+      for (const owner of this.contributorCollect.owners()) {
+        await this.enqueueBillingUnitJob({
+          queue: this.contributorQueue,
+          jobName: BillingJobName.CONTRIBUTOR_COLLECT_UNIT,
+          payload: { tenantId, ...owner },
+          jobIdNamespace: 'contributor-collect',
+          jobIdParts: [tenantId, owner.source, owner.sourceKey],
+        });
+      }
     });
-  }
-
-  private async runContributorCollectUnit(data: { tenantId: string }): Promise<void> {
-    if (!this.isContributorCollectEnabled()) {
-      this.logger.debug('Contributor collect disabled — skipping unit job');
-
-      return;
-    }
-
-    await this.contributorCollect.processTenant(data.tenantId);
   }
 
   private async runStoredFilesBackfillCoordinator(): Promise<void> {

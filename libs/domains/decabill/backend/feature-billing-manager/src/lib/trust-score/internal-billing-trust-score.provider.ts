@@ -10,6 +10,7 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { CustomerProfilesService } from '../services/customer-profiles.service';
+import { hasUsablePaymentMethod } from '../utils/payment-method.utils';
 
 import type { TrustScoreProvider } from './trust-score-provider.interface';
 import { CUSTOMER_TRUST_SCORE_FACTOR_CONFIG } from './trust-score.constants';
@@ -109,7 +110,7 @@ export class InternalBillingTrustScoreProvider implements TrustScoreProvider {
       });
     }
 
-    if (profile?.autoBillingEnabled && profile.defaultPaymentMethodExternalId && profile.stripeCustomerId) {
+    if (profile?.autoBillingEnabled && hasUsablePaymentMethod(profile)) {
       factors.push({
         id: CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.autoBillingReady.id,
         label: 'Auto-billing ready',

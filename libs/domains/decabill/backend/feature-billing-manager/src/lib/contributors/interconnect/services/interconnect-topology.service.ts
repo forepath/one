@@ -8,6 +8,7 @@ import {
   type HostPortClaim,
   hostPortClaimsOfOthers,
 } from '../../network-manager/utils/network-manager-port-claims.utils';
+import type { HostTunnel } from '../../network-manager/utils/network-manager-tunnels.utils';
 import {
   INTERCONNECT_DISPLAY_NAME,
   INTERCONNECT_MODULE_KEY,
@@ -146,6 +147,26 @@ export class InterconnectTopologyService {
     return [...new Set(ports)]
       .filter((port): port is number => port !== null)
       .map((port) => ({ protocol: 'udp', from: port, to: port, label: INTERCONNECT_DISPLAY_NAME }));
+  }
+
+  /** Tunnels that end on a server (IDS / IPS of the Network add-on never blocks them). */
+  async tunnels(itemId: string): Promise<HostTunnel[]> {
+    const memberIds = new Set((await this.membersRepository.findByItemId(itemId)).map((member) => member.id));
+    const links = await this.linksRepository.findByMemberIds([...memberIds]);
+    const sides = links.flatMap((link) => [
+      ...(memberIds.has(link.memberAId) ? [{ link, port: link.portA, peer: link.endpointB }] : []),
+      ...(memberIds.has(link.memberBId) ? [{ link, port: link.portB, peer: link.endpointA }] : []),
+    ]);
+
+    return sides.flatMap(({ link, port, peer }): HostTunnel[] => {
+      if (link.transport === 'wireguard') return port === null ? [] : [{ protocol: 'udp', port, peer: null }];
+
+      if (peer === null) return [];
+
+      if (link.transport === 'vxlan') return port === null ? [] : [{ protocol: 'udp', port, peer }];
+
+      return [{ protocol: 'gre', peer }];
+    });
   }
 
   /** Re-chooses underlay / endpoints of unpinned links ending in the members (host state changed). */

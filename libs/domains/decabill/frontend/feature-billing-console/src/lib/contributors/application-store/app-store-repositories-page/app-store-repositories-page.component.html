@@ -48,7 +48,13 @@
   </fpc-data-table>
 </div>
 
-<fpc-modal size="lg" [(open)]="modalOpen" [title]="editing() ? t.edit : t.add" [guardClose]="busy()">
+<fpc-modal
+  [closable]="!busy()"
+  size="lg"
+  [(open)]="modalOpen"
+  [title]="editing() ? t.edit : t.add"
+  [guardClose]="busy()"
+>
   <div class="d-flex flex-column gap-3">
     @if (modalError(); as message) {
       <fpc-alert flush variant="danger" [message]="message" />
@@ -154,7 +160,6 @@
     </fpc-item-card>
   </div>
   <ng-container *fpcModalFooter>
-    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="modalOpen.set(false)">{{ t.cancel }}</fpc-button>
     <fpc-button variant="primary" [loading]="busy()" (clicked)="save()" data-testid="app-store-repository-save">{{
       t.save
     }}</fpc-button>

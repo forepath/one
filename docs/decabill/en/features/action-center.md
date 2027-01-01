@@ -14,7 +14,7 @@ A light bulb in the top bar (`bi-lightbulb`) shows the number of open to-dos as 
 - **Open** / **Set up** leads to the page of the type; a record leads to the record (e.g. the billing page searched for the invoice number). Choosing a to-do switches the console into the mode of the target page, so admins and managers can use the action center in user mode too.
 - The list updates live without reloading. The bulb (or Escape) closes the panel again; on phones it also closes after choosing a to-do.
 
-The bulb and the sidebar are shown to admins and managers in both console modes (user and admin), never to regular users.
+The bulb and the sidebar are shown to admins and managers in both console modes (user and admin), never to regular users. Customers have their own task list on the [dashboard](./dashboard-and-server-control.md).
 
 ## To-dos
 
@@ -69,6 +69,7 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Subscriptions   | `decabill.services.backups_failed`                | The latest backup of a plan failed (Backups, with the number of plans; danger)                                               | all    |
 | Subscriptions   | `decabill.services.backups_overdue`               | A backup plan had no usable backup for twice its interval (Backups, with the number of plans; warning)                       | all    |
 | Subscriptions   | `decabill.services.backups_no_target`             | Backups are enabled, but the customer has no backup target (warning)                                                         | all    |
+| Subscriptions   | `decabill.services.alerts_active`                 | Critical alerts of a service are active (Alerts, with their number; danger)                                                  | all    |
 | Subscriptions   | `decabill.domains.order_failed`                   | Domain orders the registrar refused (danger)                                                                                 | all    |
 | Subscriptions   | `decabill.domains.renewal_failed`                 | Domains that could not be renewed (danger)                                                                                   | all    |
 | Subscriptions   | `decabill.domains.order_blocked`                  | Domain orders that wait for the operator's registrar account, for example balance, credentials or a blocked address (danger) | all    |

@@ -29,6 +29,21 @@ describe('FpcCommandPaletteComponent', () => {
     return document.querySelector('[data-testid="fpc-command-palette-input"]') as HTMLInputElement;
   }
 
+  it('has the focus in its field once it is open, each time', async () => {
+    const opened = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+    await opened();
+    expect(document.activeElement).toBe(input());
+
+    fixture.componentRef.setInput('open', false);
+    fixture.detectChanges();
+    input()?.blur();
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    await opened();
+    expect(document.activeElement).toBe(input());
+  });
+
   it('renders non-empty groups and updates the query', () => {
     const options = document.querySelectorAll('[role="option"]');
 
@@ -56,6 +71,22 @@ describe('FpcCommandPaletteComponent', () => {
     expect(events[0].item.id).toBe('n2');
     expect(events[0].group.id).toBe('nodes');
     expect(events[0].newTab).toBe(true);
+  });
+
+  it('keeps the chosen entry when more results arrive, and starts at the top after typing', () => {
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.componentRef.setInput('groups', [
+      { id: 'first', label: 'First', items: [{ id: 'new', label: 'New' }] },
+      ...groups,
+    ]);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-activedescendant')).toContain('nodes-n2');
+
+    input().value = 'n';
+    input().dispatchEvent(new Event('input'));
+    fixture.componentRef.setInput('groups', groups);
+    fixture.detectChanges();
+    expect(input().getAttribute('aria-activedescendant')).toContain('nodes-n1');
   });
 
   it('activates an entry on click', () => {

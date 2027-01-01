@@ -1,4 +1,4 @@
-import type { BillingAddonModule } from '../../services/addon-module-registry.service';
+import type { AddonGuardContext, BillingAddonModule } from '../../services/addon-module-registry.service';
 import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
 import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
 
@@ -10,6 +10,8 @@ import {
   INTERCONNECT_CONFIG_UNINSTALL_ON_DEACTIVATION,
   INTERCONNECT_DISPLAY_NAME,
   INTERCONNECT_MODULE_KEY,
+  INTERCONNECT_NOTICE_JOIN_FAILED,
+  INTERCONNECT_NOTICE_LINK_DOWN,
   INTERCONNECT_NAVIGATION_ENTRY_ID,
   INTERCONNECT_NAVIGATION_ICON,
   INTERCONNECT_RECONCILE_JOB,
@@ -21,6 +23,7 @@ import {
   interconnectCollectIntervalMs,
   interconnectReconcileIntervalMs,
 } from './constants/interconnect.settings';
+import { INTERCONNECT_QUICK_SEARCH } from './interconnect.quick-search';
 import type { InterconnectCollectService } from './services/interconnect-collect.service';
 import type { InterconnectLifecycleService } from './services/interconnect-lifecycle.service';
 import type { InterconnectReconcilerService } from './services/interconnect-reconciler.service';
@@ -54,6 +57,7 @@ export function createBuiltinAddonModules(deps: InterconnectModuleDeps = {}): Bi
         compatibleOsImages: BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
       },
       requiredModules: [{ moduleKey: INTERCONNECT_REQUIRED_MODULE_KEY }],
+      ...(lifecycle ? { guards: { canDeactivate: (ctx: AddonGuardContext) => lifecycle.canDeactivate(ctx) } } : {}),
       configFields: [
         {
           key: INTERCONNECT_CONFIG_CUSTOMER_ACCESS,
@@ -69,6 +73,23 @@ export function createBuiltinAddonModules(deps: InterconnectModuleDeps = {}): Bi
         },
       ],
       settings: INTERCONNECT_SETTINGS,
+      // Follow the notices of the add-on; checked only on services with the Alerts add-on.
+      alertRules: [
+        {
+          key: 'link-down',
+          name: { en: 'Interconnect link down', de: 'Interconnect-Verbindung unterbrochen' },
+          severity: 'warning',
+          condition: { type: 'notice', code: INTERCONNECT_NOTICE_LINK_DOWN },
+        },
+        {
+          key: 'join-failed',
+          name: { en: 'Interconnect setup failed', de: 'Interconnect-Einrichtung fehlgeschlagen' },
+          severity: 'warning',
+          condition: { type: 'notice', code: INTERCONNECT_NOTICE_JOIN_FAILED },
+          enabledByDefault: false,
+        },
+      ],
+      quickSearch: INTERCONNECT_QUICK_SEARCH,
       serviceTabs: [{ id: INTERCONNECT_TAB_ID, label: INTERCONNECT_DISPLAY_NAME, order: 150 }],
       navigationEntries: [
         {

@@ -23,6 +23,7 @@ function setup() {
     { effectiveKeys: () => row.publicKeys } as never,
     { toRepositoryDto: async (value: unknown) => value } as never,
     {} as never,
+    {} as never,
   );
 
   return { row, controller };

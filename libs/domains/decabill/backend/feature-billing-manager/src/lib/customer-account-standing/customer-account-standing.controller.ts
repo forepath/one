@@ -1,0 +1,20 @@
+import { RequireScopes } from '@forepath/identity/backend';
+import { Controller, Get, Req } from '@nestjs/common';
+
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
+
+import type { AccountStanding } from './account-standing.types';
+import { CustomerAccountStandingService } from './customer-account-standing.service';
+
+/** The signed-in user's own account as a customer, whatever their role. */
+@Controller('customer-account-standing')
+export class CustomerAccountStandingController {
+  constructor(private readonly standing: CustomerAccountStandingService) {}
+
+  /** Both scopes: without invoices the step could look better than it is. */
+  @Get()
+  @RequireScopes('customer_profile:read', 'invoices:read')
+  async get(@Req() req: RequestWithUser): Promise<AccountStanding> {
+    return await this.standing.get(getAuthenticatedUserFromRequest(req).userId);
+  }
+}

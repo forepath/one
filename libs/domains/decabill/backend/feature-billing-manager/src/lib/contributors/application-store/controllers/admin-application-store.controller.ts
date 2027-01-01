@@ -22,10 +22,18 @@ import type { RequestWithUser } from '../../../utils/billing-access.utils';
 import { appStoreAllowInsecureSources } from '../constants/application-store.settings';
 import {
   AppInstallationAdminQueryDto,
+  AppInstallationChangeDto,
+  AppInstallationCreateDto,
+  AppInstallationRemoveDto,
+  AppInstallationUpdateDto,
   AppStoreRepositoryChangeDto,
   AppStoreRepositoryCreateDto,
+  AppStoreWebEntryUpdateDto,
   type AppInstallationDto,
+  type AppOperationDto,
   type AppStoreAppDto,
+  type AppStoreSwarmOverviewDto,
+  type AppStoreSwarmPreviewDto,
   type AppStoreRepositoryDto,
   type AppStoreTemplateDto,
 } from '../dto/application-store.dto';
@@ -34,6 +42,7 @@ import { AppStoreInstallationsRepository } from '../repositories/app-store-insta
 import { AppStoreRepositoriesRepository } from '../repositories/app-store-repositories.repository';
 import { AppStoreCatalogService } from '../services/app-store-catalog.service';
 import { AppStoreInstallationsService } from '../services/app-store-installations.service';
+import { AppStoreSwarmInstallationsService } from '../services/app-store-swarm-installations.service';
 import { AppStoreSyncService, type RepositorySyncResult } from '../services/app-store-sync.service';
 import { parseTrustedKeys } from '../utils/app-store-signature.utils';
 import { parseRepositoryUrl } from '../utils/app-store-source.utils';
@@ -53,6 +62,7 @@ export class AdminApplicationStoreController {
     private readonly sync: AppStoreSyncService,
     private readonly catalog: AppStoreCatalogService,
     private readonly installations: AppStoreInstallationsService,
+    private readonly swarmInstallations: AppStoreSwarmInstallationsService,
   ) {}
 
   @Get('repositories')
@@ -220,6 +230,138 @@ export class AdminApplicationStoreController {
 
     // Tenant-scoped like the unfiltered list: a customer of another tenant yields nothing.
     return await this.installations.listAll(query.userId ? { userId: query.userId } : {});
+  }
+
+  // ---- applications in swarms ----
+
+  /** Applications of the swarm, its add-ons and the server that receives its web addresses. */
+  @Get('swarms/:swarmId')
+  @RequireScopes('applications:admin')
+  async swarmOverview(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppStoreSwarmOverviewDto> {
+    return await this.swarmInstallations.overview(swarmId, adminActor(req));
+  }
+
+  /** Chooses the server that receives the web addresses of the swarm. */
+  @Put('swarms/:swarmId/web-entry')
+  @RequireScopes('applications:admin')
+  async setSwarmWebEntry(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Body() dto: AppStoreWebEntryUpdateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppStoreSwarmOverviewDto> {
+    return await this.swarmInstallations.setWebEntry(swarmId, dto, adminActor(req));
+  }
+
+  /** The stack and the local data an installation would have (nothing is installed). */
+  @Post('swarms/:swarmId/installations/preview')
+  @RequireScopes('applications:admin')
+  @HttpCode(HttpStatus.OK)
+  async previewInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Body() dto: AppInstallationCreateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppStoreSwarmPreviewDto> {
+    return await this.swarmInstallations.preview(swarmId, dto, adminActor(req));
+  }
+
+  /** Installs an application (queued; waits for a swarm that has not started yet). */
+  @Post('swarms/:swarmId/installations')
+  @RequireScopes('applications:admin')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async installInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Body() dto: AppInstallationCreateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.create(swarmId, dto, adminActor(req));
+  }
+
+  /** One application of the swarm. */
+  @Get('swarms/:swarmId/installations/:installationId')
+  @RequireScopes('applications:admin')
+  async getInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.get(swarmId, installationId, adminActor(req));
+  }
+
+  /** Values and outputs including secrets (generated passwords). */
+  @Post('swarms/:swarmId/installations/:installationId/reveal')
+  @RequireScopes('applications:admin')
+  @HttpCode(HttpStatus.OK)
+  async revealInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.get(swarmId, installationId, adminActor(req), { reveal: true });
+  }
+
+  /** Recent changes of the application. */
+  @Get('swarms/:swarmId/installations/:installationId/operations')
+  @RequireScopes('applications:admin')
+  async operationsInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppOperationDto[]> {
+    return await this.swarmInstallations.operations(swarmId, installationId, adminActor(req));
+  }
+
+  /** Changes settings and deploys the stack again. */
+  @Put('swarms/:swarmId/installations/:installationId')
+  @RequireScopes('applications:admin')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async changeInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Body() dto: AppInstallationChangeDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.change(swarmId, installationId, dto, adminActor(req));
+  }
+
+  /** Updates to a newer template version (the previous one comes back when it fails). */
+  @Post('swarms/:swarmId/installations/:installationId/update')
+  @RequireScopes('applications:admin')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async updateInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Body() dto: AppInstallationUpdateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.update(swarmId, installationId, dto, adminActor(req));
+  }
+
+  /** Starts new containers (also repeats a failed installation). */
+  @Post('swarms/:swarmId/installations/:installationId/redeploy')
+  @RequireScopes('applications:admin')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async redeployInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.redeploy(swarmId, installationId, adminActor(req));
+  }
+
+  /** Removes the application (data kept unless `deleteData` with the typed name). */
+  @Post('swarms/:swarmId/installations/:installationId/remove')
+  @RequireScopes('applications:admin')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async removeFromSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Body() dto: AppInstallationRemoveDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.remove(swarmId, installationId, dto, adminActor(req));
   }
 
   private assertSource(url: string, publicKeys: string, options: { allowEmptyKeys?: boolean } = {}): void {

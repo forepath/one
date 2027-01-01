@@ -9,3 +9,7 @@ The `/pricing/estimate` page hides the temporary estimator state debug panel by 
 ## Running unit tests
 
 Run `nx test forepath-frontend-feature-landingpage` to execute the unit tests.
+
+## License
+
+Source-available. See [LICENSE](./LICENSE).

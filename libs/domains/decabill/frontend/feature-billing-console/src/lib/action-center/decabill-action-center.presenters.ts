@@ -740,6 +740,12 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         description: $localize`:@@featureBillingActionCenter-servicesBackupsNoTargetDescription:The customers of these services have not set up a backup target yet, so nothing is being backed up.`,
         ...serviceItem('backups'),
       },
+      'decabill.services.alerts_active': {
+        icon: 'bell',
+        title: $localize`:@@featureBillingActionCenter-servicesAlertsActiveTitle:Services with critical alerts`,
+        description: $localize`:@@featureBillingActionCenter-servicesAlertsActiveDescription:Critical alerts of these services are active. Check the Alerts tab of the service.`,
+        ...serviceItem('alert-manager'),
+      },
       'decabill.services.interconnect_link_down': {
         icon: 'diagram-3',
         title: $localize`:@@featureBillingActionCenter-servicesInterconnectLinkDownTitle:Interconnect links down`,

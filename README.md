@@ -202,6 +202,7 @@ Copyright (c) 2025 IPvX UG (haftungsbeschränkt). Portions of this software were
 Modifications and derivative works must remain under AGPL-3.0 and must be made available to users, including when the software is accessed over a network.
 
 - [`apps/agenstra/backend-agent-manager`](./apps/agenstra/backend-agent-manager/) ([LICENSE](./apps/agenstra/backend-agent-manager/LICENSE))
+- [`apps/agenstra/agent-context-mcp`](./apps/agenstra/agent-context-mcp/) ([LICENSE](./apps/agenstra/agent-context-mcp/LICENSE))
 - [`libs/domains/agenstra/backend/feature-agent-manager`](./libs/domains/agenstra/backend/feature-agent-manager/) ([LICENSE](./libs/domains/agenstra/backend/feature-agent-manager/LICENSE))
 - [`libs/domains/shared/backend/feature-monitoring`](./libs/domains/shared/backend/feature-monitoring/) ([LICENSE](./libs/domains/shared/backend/feature-monitoring/LICENSE))
 - [`apps/agenstra/frontend-agent-console`](./apps/agenstra/frontend-agent-console/) ([LICENSE](./apps/agenstra/frontend-agent-console/LICENSE))
@@ -227,9 +228,14 @@ These components permit non-production use and limited production use subject to
 
 - [`apps/agenstra/backend-agent-controller`](./apps/agenstra/backend-agent-controller/) ([LICENSE](./apps/agenstra/backend-agent-controller/LICENSE))
 - [`libs/domains/agenstra/backend/feature-agent-controller`](./libs/domains/agenstra/backend/feature-agent-controller/) ([LICENSE](./libs/domains/agenstra/backend/feature-agent-controller/LICENSE))
+- [`apps/agenstra/native-agent-console`](./apps/agenstra/native-agent-console/) ([LICENSE](./apps/agenstra/native-agent-console/LICENSE))
 - [`apps/decabill/frontend-billing-console`](./apps/decabill/frontend-billing-console/) ([LICENSE](./apps/decabill/frontend-billing-console/LICENSE))
 - [`libs/domains/decabill/frontend/feature-billing-console`](./libs/domains/decabill/frontend/feature-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/feature-billing-console/LICENSE))
 - [`libs/domains/decabill/frontend/data-access-billing-console`](./libs/domains/decabill/frontend/data-access-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/data-access-billing-console/LICENSE))
+- [`apps/decabill/native-billing-console`](./apps/decabill/native-billing-console/) ([LICENSE](./apps/decabill/native-billing-console/LICENSE))
+- [`apps/decabill/backend-node-agent`](./apps/decabill/backend-node-agent/) ([LICENSE](./apps/decabill/backend-node-agent/LICENSE))
+- [`libs/domains/decabill/backend/feature-node-agent`](./libs/domains/decabill/backend/feature-node-agent/) ([LICENSE](./libs/domains/decabill/backend/feature-node-agent/LICENSE))
+- [`libs/domains/decabill/shared/util-node-agent-protocol`](./libs/domains/decabill/shared/util-node-agent-protocol/) ([LICENSE](./libs/domains/decabill/shared/util-node-agent-protocol/LICENSE))
 
 </details>
 
@@ -244,6 +250,9 @@ You may view the source code to understand how the software works. No other righ
 - [`apps/forepath/backend-communication`](./apps/forepath/backend-communication/) ([LICENSE](./apps/forepath/backend-communication/LICENSE))
 - [`libs/domains/forepath/frontend/feature-landingpage`](./libs/domains/forepath/frontend/feature-landingpage/) ([LICENSE](./libs/domains/forepath/frontend/feature-landingpage/LICENSE))
 - [`libs/domains/forepath/backend/feature-communication-manager`](./libs/domains/forepath/backend/feature-communication-manager/) ([LICENSE](./libs/domains/forepath/backend/feature-communication-manager/LICENSE))
+- [`apps/forepath/frontend-billing-console`](./apps/forepath/frontend-billing-console/) ([LICENSE](./apps/forepath/frontend-billing-console/LICENSE))
+- [`libs/domains/forepath/frontend/data-access-project-estimator`](./libs/domains/forepath/frontend/data-access-project-estimator/) ([LICENSE](./libs/domains/forepath/frontend/data-access-project-estimator/LICENSE))
+- [`libs/domains/forepath/frontend/util-configuration`](./libs/domains/forepath/frontend/util-configuration/) ([LICENSE](./libs/domains/forepath/frontend/util-configuration/LICENSE))
 
 **Agenstra**
 
@@ -251,15 +260,21 @@ You may view the source code to understand how the software works. No other righ
 - [`libs/domains/agenstra/frontend/feature-landingpage`](./libs/domains/agenstra/frontend/feature-landingpage/) ([LICENSE](./libs/domains/agenstra/frontend/feature-landingpage/LICENSE))
 - [`apps/agenstra/frontend-docs`](./apps/agenstra/frontend-docs/) ([LICENSE](./apps/agenstra/frontend-docs/LICENSE))
 - [`libs/domains/agenstra/frontend/data-access-portal`](./libs/domains/agenstra/frontend/data-access-portal/) ([LICENSE](./libs/domains/agenstra/frontend/data-access-portal/LICENSE))
+- [`apps/agenstra/frontend-billing-console`](./apps/agenstra/frontend-billing-console/) ([LICENSE](./apps/agenstra/frontend-billing-console/LICENSE))
 
 **Decabill**
 
 - [`apps/decabill/frontend-landingpage`](./apps/decabill/frontend-landingpage/) ([LICENSE](./apps/decabill/frontend-landingpage/LICENSE))
 - [`apps/decabill/frontend-docs`](./apps/decabill/frontend-docs/) ([LICENSE](./apps/decabill/frontend-docs/LICENSE))
+- [`libs/domains/decabill/frontend/feature-landingpage`](./libs/domains/decabill/frontend/feature-landingpage/) ([LICENSE](./libs/domains/decabill/frontend/feature-landingpage/LICENSE))
+- [`libs/domains/decabill/frontend/data-access-portal`](./libs/domains/decabill/frontend/data-access-portal/) ([LICENSE](./libs/domains/decabill/frontend/data-access-portal/LICENSE))
 
 **Spirde**
 
 - [`apps/spirde/frontend-landingpage`](./apps/spirde/frontend-landingpage/) ([LICENSE](./apps/spirde/frontend-landingpage/LICENSE))
+- [`apps/spirde/frontend-billing-console`](./apps/spirde/frontend-billing-console/) ([LICENSE](./apps/spirde/frontend-billing-console/LICENSE))
+- [`libs/domains/spirde/frontend/feature-landingpage`](./libs/domains/spirde/frontend/feature-landingpage/) ([LICENSE](./libs/domains/spirde/frontend/feature-landingpage/LICENSE))
+- [`libs/domains/spirde/frontend/util-configuration`](./libs/domains/spirde/frontend/util-configuration/) ([LICENSE](./libs/domains/spirde/frontend/util-configuration/LICENSE))
 
 **Shared**
 

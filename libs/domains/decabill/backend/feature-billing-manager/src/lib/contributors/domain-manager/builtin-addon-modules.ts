@@ -19,6 +19,7 @@ import {
   DOMAIN_TLD_JOB,
 } from './constants/domain-manager.constants';
 import { DOMAIN_SETTINGS } from './constants/domain-manager.settings';
+import { DOMAIN_QUICK_SEARCH } from './domain-manager.quick-search';
 import type { DomainLifecycleService } from './services/domain-lifecycle.service';
 import type { DomainOrderingService } from './services/domain-ordering.service';
 import type { DomainTldsService } from './services/domain-tlds.service';
@@ -52,6 +53,7 @@ export function createBuiltinAddonModules(deps: DomainManagerModuleDeps = {}): B
       },
       requiredModules: [{ moduleKey: DOMAIN_DNS_MODULE_KEY }],
       settings: DOMAIN_SETTINGS,
+      quickSearch: DOMAIN_QUICK_SEARCH,
       serviceTabs: [{ id: DOMAIN_TAB_ID, label: DOMAIN_DISPLAY_NAME, order: 10 }],
       navigationEntries: domains
         ? (['customer', 'admin'] as const).flatMap((area) => {

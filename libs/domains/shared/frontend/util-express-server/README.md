@@ -71,3 +71,7 @@ Metrics: `frontend.http.requests` and `frontend.http.request.duration_ms` (meter
 ```bash
 nx test shared-frontend-util-express-server
 ```
+
+## License
+
+This library is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.

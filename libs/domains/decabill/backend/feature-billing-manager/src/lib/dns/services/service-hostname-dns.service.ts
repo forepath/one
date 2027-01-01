@@ -28,6 +28,11 @@ interface ResolvedDnsTarget {
   baseDomain: string;
 }
 
+/** Domain of service hostnames without a DNS zone of their own. */
+export function legacyServiceBaseDomain(): string {
+  return normalizeZoneName(process.env.DNS_BASE_DOMAIN) ?? LEGACY_DEFAULT_BASE_DOMAIN;
+}
+
 /**
  * Service hostname DNS (`<hostname>.<zone>` → public IPv4 of the provisioned server) through the provider-based DNS
  * layer. The tenant's service hostname zone wins; without one, the legacy deployment configuration
@@ -110,7 +115,7 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
       return { zone, baseDomain: zone.name };
     }
 
-    return { zone: null, baseDomain: this.legacyBaseDomain() };
+    return { zone: null, baseDomain: legacyServiceBaseDomain() };
   }
 
   /** Records the zone of a reserved hostname on the item (before provisioning, so teardown finds it). */
@@ -222,11 +227,7 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
       }
     }
 
-    return `${item.hostname}.${this.legacyBaseDomain()}`;
-  }
-
-  private legacyBaseDomain(): string {
-    return normalizeZoneName(process.env.DNS_BASE_DOMAIN) ?? LEGACY_DEFAULT_BASE_DOMAIN;
+    return `${item.hostname}.${legacyServiceBaseDomain()}`;
   }
 
   private resolveDnsTarget(zone: DnsZoneEntity | null): ResolvedDnsTarget | null {
@@ -249,6 +250,6 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
       return null;
     }
 
-    return { provider, zoneRef, baseDomain: this.legacyBaseDomain() };
+    return { provider, zoneRef, baseDomain: legacyServiceBaseDomain() };
   }
 }

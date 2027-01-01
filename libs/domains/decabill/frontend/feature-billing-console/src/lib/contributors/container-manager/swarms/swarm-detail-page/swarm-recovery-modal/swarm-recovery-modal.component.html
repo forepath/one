@@ -1,0 +1,61 @@
+<fpc-modal size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()" data-testid="container-swarm-recovery">
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading [message]="t.asking" />
+  } @else if (refusal(); as text) {
+    <fpc-alert class="d-block mb-0" variant="info" [message]="text" data-testid="container-swarm-recovery-refusal" />
+  } @else if (recovery(); as recovery) {
+    <fpc-alert class="d-block mb-3" variant="warning" data-testid="container-swarm-recovery-warning">
+      <ul>
+        <li>{{ t.lost }}</li>
+        <li>{{ t.restart }}</li>
+        <li>{{ t.rejoin }}</li>
+        <li>{{ t.last }}</li>
+      </ul>
+    </fpc-alert>
+    <fpc-item-card class="d-block" [title]="t.managers">
+      <fpc-form-field
+        forId="swarmRecoveryNode"
+        [label]="t.node"
+        [hint]="silent() ? t.silent + ' ' + silent() : null"
+        required
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="swarmRecoveryNode"
+          name="swarmRecoveryNode"
+          [ngModel]="nodeId()"
+          (ngModelChange)="nodeId.set($event)"
+          data-testid="container-swarm-recovery-node"
+        >
+          <option value="" disabled>{{ t.choose }}</option>
+          @for (manager of recovery.managers; track manager.nodeId) {
+            @if (manager.candidate) {
+              <option [value]="manager.nodeId">{{ manager.name }}</option>
+            }
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      <fpc-form-check
+        class="d-block"
+        checkId="swarmRecoveryConfirmed"
+        name="swarmRecoveryConfirmed"
+        [ngModel]="confirmed()"
+        (ngModelChange)="confirmed.set($event)"
+        [label]="t.confirmed"
+      />
+    </fpc-item-card>
+  }
+  @if (recovery()?.possible && !loading()) {
+    <div *fpcModalFooter class="d-flex justify-content-end">
+      <fpc-button
+        variant="danger"
+        [disabled]="!nodeId() || !confirmed() || busy()"
+        [loading]="busy()"
+        (clicked)="recover()"
+        data-testid="container-swarm-recovery-start"
+      >
+        {{ t.title }}
+      </fpc-button>
+    </div>
+  }
+</fpc-modal>

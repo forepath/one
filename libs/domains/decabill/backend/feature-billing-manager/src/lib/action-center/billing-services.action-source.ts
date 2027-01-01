@@ -62,6 +62,7 @@ export class BillingServicesActionSource implements ActionCenterSource {
     T.servicesBackupsFailed,
     T.servicesBackupsOverdue,
     T.servicesBackupsNoTarget,
+    T.servicesAlertsActive,
   ];
 
   /** At most a few concurrent queries per source (see `limitActionCenterSql`). */
@@ -146,7 +147,7 @@ export class BillingServicesActionSource implements ActionCenterSource {
         context,
         `SELECT i.subscription_item_id AS item_id, COUNT(*) AS count, MAX(i.updated_at) AS at
            FROM billing_app_store_installations i
-          WHERE i.tenant_id = $1 AND i.status IN ('failed', 'degraded', 'stopped')
+          WHERE i.tenant_id = $1 AND i.subscription_item_id IS NOT NULL AND i.status IN ('failed', 'degraded', 'stopped')
           GROUP BY i.subscription_item_id`,
         'application-store',
       ),
@@ -186,6 +187,15 @@ export class BillingServicesActionSource implements ActionCenterSource {
             )
           GROUP BY p.subscription_item_id`,
         'backup-manager',
+      ),
+      this.services(
+        { type: T.servicesAlertsActive, category: 'subscriptions', severity: 'danger' },
+        context,
+        `SELECT i.subscription_item_id AS item_id, COUNT(*) AS count, MIN(i.started_at) AS at
+           FROM billing_alert_incidents i
+          WHERE i.tenant_id = $1 AND i.status = 'firing' AND i.severity = 'danger'
+          GROUP BY i.subscription_item_id`,
+        'alert-manager',
       ),
     ]);
 

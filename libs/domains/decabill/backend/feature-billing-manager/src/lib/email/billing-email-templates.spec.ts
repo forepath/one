@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { OUTPUT_LANGUAGES } from '@forepath/shared/backend';
 import { EmailTemplateRendererService, resolveEmailSubject } from '@forepath/shared/backend/util-email';
 
@@ -72,6 +75,10 @@ const FULL_CONTEXT: Record<string, unknown> = {
   message: 'Please sign by Friday.',
   minutes: 15,
   documentId: 'a1b2c3d',
+  title: 'CPU usage is high on Shop',
+  facts: [{ label: 'Value', value: '95 %' }],
+  isTest: true,
+  isResolved: true,
   verifyUrl: 'https://console.example.com/verify?documentId=a1b2c3d',
   reason: 'Wrong address',
   networkName: 'office-mesh',
@@ -128,6 +135,15 @@ describe('billing email templates', () => {
     },
   );
 
+  it('has a subject for every email template (without one the email is never sent)', () => {
+    const noEmail = /(-pdf|-labels|-cover-page)$/;
+    const files = readdirSync(join(__dirname, '../templates'))
+      .filter((name) => name.endsWith('.template.html'))
+      .map((name) => name.replace('.template.html', ''));
+
+    expect(files.filter((key) => !noEmail.test(key) && !TEMPLATE_KEYS.includes(key))).toEqual([]);
+  });
+
   it('renders the invoice email in German (greeting, labels, VAT label, quotes)', () => {
     const { html, text } = renderer.render(roots, 'invoice-issued', FULL_CONTEXT, {
       messages: BILLING_MESSAGES,
@@ -166,6 +182,35 @@ describe('billing email templates', () => {
 
     expect(text).toContain('Sehr geehrte Damen und Herren,');
     expect(text).toContain('Ihr Abonnement „Pro“ wurde beendet und der Zugang entfernt.');
+  });
+
+  it('names the swarm of an application, and tells a failed change from one that stopped working', () => {
+    const text = (language: (typeof OUTPUT_LANGUAGES)[number], more: object) =>
+      renderer.render(
+        roots,
+        'app-installation-failed',
+        {
+          ...FULL_CONTEXT,
+          appTitle: 'Blog',
+          installationName: 'blog, shop',
+          serviceName: 'web',
+          operation: 'update',
+          ...more,
+        },
+        { messages: BILLING_MESSAGES, language },
+      ).text;
+
+    expect(text('en', {})).toContain('Applications tab of the service');
+    expect(text('en', { inSwarm: true })).toContain('The update of Blog (blog, shop) on web did not complete.');
+    expect(text('en', { inSwarm: true })).toContain('Applications tab of the swarm');
+    expect(text('de', { inSwarm: true })).toContain('Im Tab Anwendungen des Swarms');
+
+    for (const language of OUTPUT_LANGUAGES) {
+      const problem = text(language, { inSwarm: true, hasProblem: true });
+
+      expect(problem).toMatch(/swarm web ha.*: blog, shop/i);
+      expect(problem).not.toMatch(/update|Dienst|service/i);
+    }
   });
 
   it('escapes values inside translated HTML texts', () => {

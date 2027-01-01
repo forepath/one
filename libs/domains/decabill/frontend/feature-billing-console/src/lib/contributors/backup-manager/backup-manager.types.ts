@@ -84,6 +84,9 @@ export interface BackupPlanInput {
   contents: BackupContents;
   retention: { daily: number; weekly: number; monthly: number };
   stopContainers: boolean;
+  pauseContainers: boolean;
+  /** Longest pause in seconds. */
+  maxPauseSeconds: number;
 }
 
 export interface BackupPlan extends BackupPlanInput {
@@ -156,8 +159,11 @@ export interface BackupDetail extends Backup {
   log: string | null;
   system: { id: string | null; version: string | null; arch: string | null } | null;
   containersStopped: boolean;
+  pausedSeconds: number | null;
   projects: Array<{ name: string; volumes: string[] }>;
   volumes: string[];
+  /** Readable names of locked swarm volumes, by volume name. */
+  volumeLabels: Record<string, string>;
   looseContainers: string[];
   dumps: Array<{ id: string; engine: string; container: string | null; project: string | null; file: string }>;
 }

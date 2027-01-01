@@ -39,9 +39,22 @@ import {
   appImageNotice,
   appStoreErrorMessage,
   appText,
+  targetLabels,
+  targetsText,
 } from '../application-store.labels';
 import { ApplicationStoreService } from '../application-store.service';
+import { targetsOf } from '../application-store.targets';
 import type { AppStoreApp, AppTemplate } from '../application-store.types';
+
+type TargetFilter = '' | 'both' | 'server' | 'swarm';
+
+function supportsTarget(app: AppStoreApp, filter: TargetFilter): boolean {
+  const targets = targetsOf(app);
+
+  if (!filter) return true;
+
+  return filter === 'both' ? targets.length > 1 : targets.includes(filter);
+}
 
 /**
  * The store (customer `/addons/application-store`): every installable application of the template repositories with
@@ -92,6 +105,9 @@ export class AppStoreCatalogPageComponent implements OnInit {
     colCategories: $localize`:@@featureAppStore-colCategories:Categories`,
     category: $localize`:@@featureAppStore-category:Category`,
     allCategories: $localize`:@@featureAppStore-allCategories:All categories`,
+    target: $localize`:@@featureAppStore-runsOn:Runs on`,
+    allTargets: $localize`:@@featureAppStore-allTargets:Servers and swarms`,
+    bothTargets: $localize`:@@featureAppStore-bothTargets:Server and swarm`,
     noMatches: $localize`:@@featureAppStore-noAppsFound:No application matches the search.`,
     colLicense: $localize`:@@featureAppStore-license:Licence`,
     colVersion: $localize`:@@featureAppStore-colLatest:Latest version`,
@@ -103,7 +119,6 @@ export class AppStoreCatalogPageComponent implements OnInit {
     source: $localize`:@@featureAppStore-source:Source code`,
     findings: $localize`:@@featureAppStore-findings:Policy check`,
     noFindings: $localize`:@@featureAppStore-noFindings:No findings: every version can be installed.`,
-    close: $localize`:@@featureAppStore-close:Close`,
     myApps: $localize`:@@featureAppStore-myApplications:My applications`,
     notInstallable: $localize`:@@featureAppStore-notInstallableShort:Not installable`,
   };
@@ -115,11 +130,16 @@ export class AppStoreCatalogPageComponent implements OnInit {
   readonly category = signal('');
   readonly filtersOpen = signal(false);
   categoryDraft = '';
+  /** `server`, `swarm` or `both` (empty: all), applied like the category. */
+  readonly target = signal<TargetFilter>('');
+  targetDraft: TargetFilter = '';
+  readonly targetNames = targetLabels();
   readonly categories = computed(() => appCategoryOptions(this.apps(), this.categoryLabels));
   readonly visibleApps = computed(() => {
     const category = this.category();
+    const target = this.target();
 
-    return category ? this.apps().filter((app) => app.categories.includes(category)) : this.apps();
+    return this.apps().filter((app) => (!category || app.categories.includes(category)) && supportsTarget(app, target));
   });
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -143,6 +163,7 @@ export class AppStoreCatalogPageComponent implements OnInit {
       value: (row) => row.categories.map((id) => appCategoryLabel(this.categoryLabels, id)).join(', '),
       priority: 3,
     },
+    { id: 'targets', label: this.t.target, value: targetsText, priority: 2 },
     { id: 'license', label: this.t.colLicense, value: (row) => row.license, priority: 2, mono: true },
     { id: 'version', label: this.t.colVersion, value: (row) => row.latestVersion ?? '', align: 'end' },
     ...(this.adminMode
@@ -171,11 +192,14 @@ export class AppStoreCatalogPageComponent implements OnInit {
 
   applyFilters(): void {
     this.category.set(this.categoryDraft);
+    this.target.set(this.targetDraft);
   }
 
   clearFilters(): void {
     this.categoryDraft = '';
     this.category.set('');
+    this.targetDraft = '';
+    this.target.set('');
   }
 
   installationsLink(): string[] {

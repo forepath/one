@@ -81,6 +81,7 @@ import { dbBulkSummary, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';
+import { openTabFromLink } from '../shared/tab-from-link';
 import { offerState } from '../shared/table-states';
 
 type CustomerOffersTab = 'pending' | 'history';
@@ -274,6 +275,8 @@ export class OffersPageComponent implements OnInit {
   }
 
   constructor() {
+    openTabFromLink({ open: 'pending', history: 'history' } as const, (tab) => this.onTabChange(tab));
+
     // A tab switch loads the shown tab's current page (the hidden tab does not query).
     let firstTab = true;
 

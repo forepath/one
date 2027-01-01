@@ -150,6 +150,9 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'backup_restore.completed',
   'backup_restore.failed',
   'backup_target.missing',
+  // Alerts (ids, names, numbers and codes only, never addresses of channels).
+  'alert.triggered',
+  'alert.resolved',
   'domain.activated',
   'domain.failed',
   'domain.renewed',

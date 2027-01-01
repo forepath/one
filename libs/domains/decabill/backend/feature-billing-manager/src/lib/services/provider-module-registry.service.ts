@@ -7,6 +7,7 @@ import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-colle
 import type { OsImageDto } from '../dto/os-image.dto';
 import type { ProviderLocationDto } from '../dto/provider-location.dto';
 import type { ServerTypeDto } from '../dto/server-type.dto';
+import type { DeclaredAlertRule } from '../metrics/alert-rules.types';
 import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ProvisioningCredentials } from '../utils/provider-env-defaults.utils';
@@ -104,6 +105,11 @@ export interface BillingProviderModule {
     query: MetricQuery,
     credentials?: ProvisioningCredentials,
   ): Promise<MetricChart[]>;
+  /**
+   * Predefined alert rules for servers of this provider. Evaluated only on services with the Alerts add-on active;
+   * customers can switch them off but not change them.
+   */
+  readonly alertRules?: readonly DeclaredAlertRule[];
   getLocations?(providerDefaults?: Record<string, string>): Promise<ProviderLocationDto[]>;
   /**
    * Server types with prices. With `options.region` only the types offered there, at that region's price; without it

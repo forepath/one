@@ -1,13 +1,26 @@
-<fpc-modal size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()" data-testid="app-installation-settings">
+<!-- Steps aside while the dialog about local data is open. -->
+<fpc-modal
+  [closable]="!busy()"
+  size="lg"
+  [open]="open() && !questions.current()"
+  (openChange)="open.set($event)"
+  [title]="t.title"
+  [guardClose]="busy()"
+  data-testid="app-installation-settings"
+>
   <div class="d-flex flex-column gap-3">
     @if (error(); as message) {
       <fpc-alert class="mb-0" variant="danger" [message]="message" />
+    }
+    @if (settlingText(installation(), 'change'); as text) {
+      <fpc-alert class="mb-0" variant="info" [message]="text" data-testid="app-installation-settings-settling" />
     }
     @if (template(); as current) {
       <framework-app-install-form
         section="settings"
         [template]="current"
         [overview]="overview()"
+        [swarm]="!!installation().swarm"
         [values]="values"
         [bindings]="bindings"
         [installation]="installation()"
@@ -16,12 +29,24 @@
       />
       <framework-app-install-form
         section="access"
+        [entryServer]="entryServer()"
         [template]="current"
         [overview]="overview()"
+        [swarm]="!!installation().swarm"
         [hostOptions]="hostOptions()"
         [values]="values"
         [bindings]="bindings"
         [installation]="installation()"
+        (changed)="revision.set(revision() + 1)"
+      />
+      <framework-app-install-form
+        section="resources"
+        [template]="current"
+        [hostOptions]="hostOptions()"
+        [values]="values"
+        [bindings]="bindings"
+        [installation]="installation()"
+        [limits]="limits"
         (changed)="revision.set(revision() + 1)"
       />
     } @else {
@@ -29,7 +54,6 @@
     }
   </div>
   <ng-container *fpcModalFooter>
-    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="open.set(false)">{{ t.cancel }}</fpc-button>
     <fpc-button
       variant="primary"
       [loading]="busy()"
@@ -40,3 +64,14 @@
     >
   </ng-container>
 </fpc-modal>
+
+<framework-swarm-stack-volumes-modal
+  [open]="!!questions.current()"
+  (openChange)="!$event && questions.close()"
+  [volumes]="questions.current()?.volumes ?? []"
+  [nodes]="questions.current()?.nodes ?? []"
+  [saveLabel]="t.save"
+  [saving]="busy()"
+  [error]="error()"
+  (confirmed)="save($event)"
+/>

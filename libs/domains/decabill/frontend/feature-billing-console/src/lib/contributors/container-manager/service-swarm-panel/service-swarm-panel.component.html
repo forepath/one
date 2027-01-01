@@ -1,0 +1,99 @@
+<fpc-panel [title]="overview().swarm?.name ?? t.title" [span]="2" data-testid="container-manager-swarm">
+  @if (overview().swarm) {
+    <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="t.actions">
+      @for (item of menu(); track item.id) {
+        <fpc-button
+          [variant]="item.danger ? 'danger' : 'secondary'"
+          iconOnly
+          [title]="item.title ?? item.label"
+          [ariaLabel]="item.label"
+          [disabled]="busy() || !!item.disabled"
+          (clicked)="act(item.id)"
+          [attr.data-testid]="'container-manager-swarm-' + item.id"
+        >
+          <i [class]="'bi bi-' + item.icon" aria-hidden="true"></i>
+        </fpc-button>
+      }
+    </fpc-button-group>
+  }
+  @if (overview().swarm; as swarm) {
+    @if (overview().node?.error; as message) {
+      <fpc-alert flush variant="danger" [message]="message" data-testid="container-manager-swarm-error" />
+    }
+    <fpc-key-value-list [items]="facts()" [columns]="2">
+      <ng-template fpcKeyValue="swarm">
+        <a [routerLink]="swarmLink()" data-testid="container-manager-swarm-link">{{ swarm.name }}</a>
+      </ng-template>
+    </fpc-key-value-list>
+  } @else if (foreign()) {
+    <fpc-alert class="mb-0" variant="info" [message]="t.foreign" data-testid="container-manager-swarm-foreign" />
+  } @else {
+    <p class="text-body-secondary">{{ t.none }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      <fpc-button variant="primary" (clicked)="createOpen.set(true)" data-testid="container-manager-swarm-create">
+        {{ t.create }}
+      </fpc-button>
+      <fpc-button
+        variant="secondary"
+        [disabled]="overview().joinable.length === 0"
+        [title]="overview().joinable.length === 0 ? t.noneJoinable : t.join"
+        (clicked)="openJoin()"
+        data-testid="container-manager-swarm-join"
+      >
+        {{ t.join }}
+      </fpc-button>
+    </div>
+  }
+</fpc-panel>
+
+<framework-swarm-form-modal
+  [(open)]="createOpen"
+  [adminMode]="adminMode()"
+  [ownerId]="overview().userId ?? null"
+  [server]="itemId()"
+  (saved)="changed.emit()"
+/>
+
+<fpc-modal [(open)]="joinOpen" [title]="t.join" [guardClose]="busy()" data-testid="container-manager-swarm-join-modal">
+  <fpc-item-card class="d-block" [title]="t.details">
+    <fpc-form-field forId="cmSwarmJoin" [label]="t.title" required>
+      <fpc-form-control controlType="select" controlId="cmSwarmJoin" name="cmSwarmJoin" [(ngModel)]="joinId">
+        @for (swarm of overview().joinable; track swarm.id) {
+          <option [value]="swarm.id">
+            {{ swarm.networkName ? swarm.name + ' (' + swarm.networkName + ')' : swarm.name }}
+          </option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field forId="cmSwarmRole" [label]="t.role" [hint]="t.joinHint">
+      <fpc-form-control controlType="select" controlId="cmSwarmRole" name="cmSwarmRole" [(ngModel)]="joinRole">
+        <option value="worker">{{ roles.worker }}</option>
+        <option value="manager">{{ roles.manager }}</option>
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!joinId || busy()"
+      [loading]="busy()"
+      (clicked)="join()"
+      data-testid="container-manager-swarm-join-save"
+    >
+      {{ t.join }}
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="questionOpen"
+  [title]="question()?.title ?? ''"
+  [message]="question()?.message ?? null"
+  [confirmLabel]="question()?.title ?? ''"
+  [danger]="question()?.danger ?? false"
+  [warning]="!(question()?.danger ?? false)"
+  (confirmed)="confirm()"
+  data-testid="container-manager-swarm-confirm"
+/>
+
+<framework-swarm-local-data-dialog />

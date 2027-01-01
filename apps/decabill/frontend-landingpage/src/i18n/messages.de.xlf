@@ -951,8 +951,8 @@
         <target state="translated">Live-Status, weniger Rätselraten</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageOperationsBenefit2Desc" datatype="html">
-        <source> Real-time dashboard updates and live notifications, down to antivirus findings and update results of your servers, mean changes surface before customers open a ticket. </source>
-        <target state="translated">Echtzeit-Dashboard-Updates und Live-Benachrichtigungen, bis hin zu Antivirus-Funden und Update-Ergebnissen Ihrer Server, zeigen Änderungen, bevor Kunden ein Ticket öffnen.</target>
+        <source> Real-time dashboard updates, alerts on server metrics and live notifications, down to antivirus findings and update results of your servers, mean changes surface before customers open a ticket. </source>
+        <target>Echtzeit-Dashboard-Updates, Alarme zu Servermetriken und Live-Benachrichtigungen, bis hin zu Antivirus-Funden und Update-Ergebnissen Ihrer Server, zeigen Änderungen, bevor Kunden ein Ticket öffnen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageOperationsBenefit3Title" datatype="html">
         <source> Decisions without fire drills </source>
@@ -3171,8 +3171,8 @@
         <target state="translated">Paddle deckt als Merchant of Record die Checkout-Bedingungen ab, bietet aber keine Vertragserstellung oder Unterschriftensammlung für eigene Vereinbarungen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howPointServerTools" datatype="html">
-        <source>Servers come with containers, antivirus, system updates, encrypted backups, firewall management and private networking built in</source>
-        <target>Server bringen Container-, Antivirus-, Update- und Firewall-Verwaltung, verschlüsselte Backups sowie private Netzwerke direkt mit</target>
+        <source>Servers come with alerts, containers, antivirus, system updates, encrypted backups, firewall and intrusion prevention, and private networking built in</source>
+        <target>Server bringen Alarme, Container-, Antivirus-, Update- und Firewall-Verwaltung, Schutz vor Angriffen, verschlüsselte Backups sowie private Netzwerke direkt mit</target>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-infraMeshBadge" datatype="html">
         <source>Interconnect add-on</source>
@@ -3250,6 +3250,10 @@
         <source>Versioned templates with updates that restore the previous version when they fail</source>
         <target>Versionierte Vorlagen mit Updates, die bei einem Fehler die vorherige Version wiederherstellen</target>
       </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraStorePointSwarm" datatype="html">
+        <source>On a single server or in a Docker Swarm; each template says where it runs</source>
+        <target>Auf einem einzelnen Server oder in einem Docker Swarm; jede Vorlage gibt an, wo sie läuft</target>
+      </trans-unit>
       <trans-unit id="featureDecabillCloud-infraStorePoint4" datatype="html">
         <source>Templates come from your own Git repository and are verified by signature before anything runs</source>
         <target>Vorlagen kommen aus Ihrem eigenen Git-Repository und werden per Signatur geprüft, bevor etwas ausgeführt wird</target>
@@ -3301,6 +3305,78 @@
       <trans-unit id="featureDecabillHome-howPointDomains" datatype="html">
         <source>You sell domains through OpenSRS, Dynadot, ResellerInterface or Cloudflare, with setup fee, first and renewal price per ending</source>
         <target>Sie verkaufen Domains über OpenSRS, Dynadot, ResellerInterface oder Cloudflare, mit Einrichtungsgebühr, Erstpreis und Verlängerungspreis je Endung</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraAlertsPoint1" datatype="html">
+        <source>Rules on every monitoring chart, on containers and on usage meters, with predefined alerts to switch on</source>
+        <target>Regeln für jedes Monitoring-Diagramm, für Container und Verbrauchszähler, dazu vordefinierte Alarme zum Einschalten</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraAlertsPoint2" datatype="html">
+        <source>Email, signed webhooks, Slack, Discord and Microsoft Teams, each with a test message</source>
+        <target>E-Mail, signierte Webhooks, Slack, Discord und Microsoft Teams, jeweils mit Testnachricht</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraAlertsPoint3" datatype="html">
+        <source>Presets that stay linked: change them once and every assigned server follows</source>
+        <target>Vorlagen, die verknüpft bleiben: einmal ändern, und jeder zugewiesene Server zieht nach</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraAlertsBadge" datatype="html">
+        <source>Alerts add-on</source>
+        <target>Alarme-Add-on</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraAlertsTitle" datatype="html">
+        <source>Customers hear about problems first</source>
+        <target>Kunden erfahren zuerst von Problemen</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraAlertsLead" datatype="html">
+        <source>Your customers set limits for the metrics and usage of their servers and choose who gets the message.</source>
+        <target>Ihre Kunden legen Grenzen für Metriken und Verbrauch ihrer Server fest und bestimmen, wer die Nachricht erhält.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraIpsPoint1" datatype="html">
+        <source>Firewall and IDS / IPS presets for any number of servers, your own presets for all customers included</source>
+        <target>Vorlagen für Firewall und IDS / IPS für beliebig viele Server, auch eigene Vorlagen für alle Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraIpsPoint2" datatype="html">
+        <source>Detect only or block, also for published container ports</source>
+        <target>Nur erkennen oder sperren, auch für veröffentlichte Container-Ports</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraIpsPoint3" datatype="html">
+        <source>Changes roll out one server after another and stop at the first failure, with automatic rollback</source>
+        <target>Änderungen gehen Server für Server hinaus und stoppen beim ersten Fehler, mit automatischem Rollback</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraIpsBadge" datatype="html">
+        <source>Network add-on</source>
+        <target>Netzwerk-Add-on</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraIpsTitle" datatype="html">
+        <source>Firewall and intrusion prevention</source>
+        <target>Firewall und Schutz vor Angriffen</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraIpsLead" datatype="html">
+        <source>Rules for all servers of a customer from one place, and Fail2Ban against repeated attacks.</source>
+        <target>Regeln für alle Server eines Kunden an einer Stelle, dazu Fail2Ban gegen wiederholte Angriffe.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraSwarmPoint1" datatype="html">
+        <source>Plan a swarm before the servers exist; it starts on its own once they are ready</source>
+        <target>Einen Swarm planen, bevor es die Server gibt; er startet von selbst, sobald sie bereit sind</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraSwarmPoint2" datatype="html">
+        <source>Join, leave, promote and drain nodes, and deploy stacks</source>
+        <target>Knoten hinzufügen, entfernen, befördern und leeren und Stacks bereitstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraSwarmPoint3" datatype="html">
+        <source>Memory and CPU limits per container, with suggestions for the applications of the store</source>
+        <target>Limits für Arbeitsspeicher und CPU je Container, mit Vorschlägen für die Anwendungen des Stores</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraSwarmBadge" datatype="html">
+        <source>Containers add-on</source>
+        <target>Container-Add-on</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraSwarmTitle" datatype="html">
+        <source>Docker Swarm over the private mesh</source>
+        <target>Docker Swarm über das private Mesh</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraSwarmLead" datatype="html">
+        <source>Servers in the same private network join a swarm in the browser, across regions and providers.</source>
+        <target>Server im selben privaten Netzwerk treten im Browser einem Swarm bei, über Regionen und Anbieter hinweg.</target>
       </trans-unit>
   </body>
   </file>

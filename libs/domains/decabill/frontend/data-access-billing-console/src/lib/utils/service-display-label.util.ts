@@ -2,8 +2,27 @@ import type { ProvisioningStatus, SubscriptionStatus } from '../types/billing.ty
 
 export type SubscriptionItemProvisioningDisplayStatus = ProvisioningStatus | 'removing' | 'removed';
 
+export interface ServiceNameParts {
+  displayName?: string | null;
+  defaultName?: string | null;
+}
+
+/** The alias of a service; null when it is shown with its default name (plan, or domain for domain services). */
+export function resolveServiceAlias(item: ServiceNameParts): string | null {
+  const alias = item.displayName?.trim();
+
+  return alias && alias !== item.defaultName?.trim() ? alias : null;
+}
+
+/** Second line below an alias: the plan (or domain); null without an alias. */
+export function resolveServiceSecondaryLabel(item: ServiceNameParts): string | null {
+  return resolveServiceAlias(item) ? item.defaultName?.trim() || null : null;
+}
+
+/** Name of a service: alias, else plan name (or domain), else what older responses carry. */
 export function resolveServiceDisplayLabel(item: {
   displayName?: string | null;
+  defaultName?: string | null;
   serviceTypeName?: string | null;
   service?: string | null;
 }): string {
@@ -11,6 +30,12 @@ export function resolveServiceDisplayLabel(item: {
 
   if (trimmedDisplayName) {
     return trimmedDisplayName;
+  }
+
+  const trimmedDefaultName = item.defaultName?.trim();
+
+  if (trimmedDefaultName) {
+    return trimmedDefaultName;
   }
 
   const trimmedServiceTypeName = item.serviceTypeName?.trim();

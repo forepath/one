@@ -13,6 +13,8 @@ import {
   PORT_MODES,
   SERVICE_NAME_PATTERN,
   TEMPLATE_MODULES,
+  TEMPLATE_TARGETS,
+  type TemplateTarget,
 } from './constants';
 import { localizedTextSchema } from './text';
 import { isSemVer, isValidRange } from './version';
@@ -272,6 +274,11 @@ export const manifestSchema = z
     releaseNotes: localizedTextSchema.optional(),
     deprecated: z.string().max(500).optional(),
     minDecabill: semver.optional(),
+    /**
+     * Where the version can be installed; missing: single servers only. Never part of index.yaml: released Decabill
+     * versions skip a version with this key, but would refuse a whole index with an unknown one.
+     */
+    targets: z.array(z.enum(TEMPLATE_TARGETS)).min(1).max(TEMPLATE_TARGETS.length).optional(),
     compatibleOsImages: z.array(osImagePattern).max(32).optional(),
     requires: z
       .object({
@@ -323,6 +330,7 @@ export const manifestSchema = z
       }
     };
 
+    unique('target', manifest.targets ?? []);
     unique(
       'env key',
       manifest.env.map((entry) => entry.key),
@@ -352,6 +360,11 @@ export const manifestSchema = z
   });
 
 export type TemplateManifest = z.infer<typeof manifestSchema>;
+
+/** Where a version can be installed. */
+export function templateTargets(manifest: Pick<TemplateManifest, 'targets'>): TemplateTarget[] {
+  return manifest.targets ?? ['server'];
+}
 
 // ---- index.yaml (built and signed by the repository's CI) ----
 

@@ -6,9 +6,10 @@ Customer overview of subscriptions with live server status and power actions for
 
 ## Overview
 
-The billing console **Dashboard** page (`/dashboard`) lists live subscriptions with provisioned items
-(`active`, `pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, and other non-terminal live statuses).
-Instances stay on the dashboard until deprovisioned (`canceled` or provider reference cleared).
+The billing console **Dashboard** page (`/dashboard`) has up to three tabs: **Overview** (the default), **Services** (`?tab=services`, described below) and **Modules** (`?tab=modules`, only while the customer has add-ons with their own page).
+
+The **Services** tab lists live subscriptions with provisioned items (`active`, `pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, and other non-terminal live statuses).
+Instances stay there until deprovisioned (`canceled` or provider reference cleared).
 For each item, users see hostname, FQDN, IP addresses, provider status, and action buttons to start, stop, or restart the cloud server.
 
 Status updates come from the [Real-time Status](./real-time-status.md) WebSocket when configured, or from REST polling via `GET .../server-info`.
@@ -17,11 +18,52 @@ Status updates come from the [Real-time Status](./real-time-status.md) WebSocket
 
 ### Summary Bar
 
-The page header carries the **Place order** button (cart icon, right): it opens the order type choice (subscriptions or goods) on the orders page and is disabled until the billing profile is complete.
+The page header carries the **Place order** button (cart icon, right): it opens the order type choice (subscriptions or goods) on the orders page and is disabled until the billing profile is complete. With a status page configured (`cookieConsent.urls.status`), the header also has a **Service status** button that opens it in a new tab.
 
-Active plans, active projects, backorders, **awaiting delivery**, open and overdue invoices, billing profile and delivery address.
+Active plans, active projects, backorders, **awaiting delivery**, and open and overdue invoices. The billing profile and delivery address are part of **Your account** on the Overview tab.
 
 **Awaiting delivery** counts the customer's deliveries still to arrive: own goods orders not dispatched yet (awaiting confirmation, backordered or confirmed) plus own shipments on the way (dispatched, not delivered yet). It links to the **Shipments** tab of the orders page; the number comes from `GET /api/shipments/summary` (`awaitingDelivery`, scope `orders:read`, own data only).
+
+### Overview Tab
+
+- **Today's tasks**: what the customer can act on, most urgent first. A checked task is crossed out until midnight in the customer's time zone. It is open again the next day if its cause still exists, and disappears for good once the cause is gone.
+- **Your account**: a gauge with the current step of the customer account and, below it, the checks behind it, worst first. Each check leads to the place where it is changed (see [Account standing](#account-standing)).
+
+Tasks come from the customer's own records:
+
+| Area                 | Task when                                                                                                                                                                              |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invoices             | Overdue, or due within seven days (not while auto-billing still collects the invoice)                                                                                                  |
+| Offers and documents | An offer awaits a decision, a document awaits the customer's signature                                                                                                                 |
+| Domains              | The owner is not confirmed yet, nameservers are missing                                                                                                                                |
+| Provider accounts    | A cloud or DNS account of the customer has refused credentials                                                                                                                         |
+| Services             | Malware findings, stopped scanner, old signatures, pending restart or security updates, Interconnect links down, applications not running, backups failed, overdue or without a target |
+
+Suspended services produce no service tasks. Tasks are calculated from stored data; opening the dashboard contacts no provider and no server.
+
+**Who sees what.** Tasks always belong to the signed-in user's own customer account, whatever their role is. Administrators and managers see the to-dos of the tenant in the [Action Center](./action-center.md) only, and what customers check off never appears there.
+
+API: `GET /api/customer-tasks`, `PUT` and `DELETE /api/customer-tasks/{type}/{itemId}/check` (scopes `notifications:read` / `notifications:write`; access tokens only see tasks from data their other scopes cover; service tasks need `subscriptions:read` and the read scope of the add-on, e.g. `backups:read`).
+
+**Tasks of add-ons.** A module may implement `getCustomerTasks` (`BillingAddonModule`). It gets the user's own services with the add-on active and returns tasks whose type starts with the module key, each with the read scope (`scope`) an access token needs to see it. The console contributor words them with `customerTaskPresenters`.
+
+### Account Standing
+
+The step is the worst state among the checks: **Action needed**, **Needs attention**, **Good** (recommendations only) or **Very good** (everything in order). Nothing else influences it, so a new customer reaches the best step without any history.
+
+| Check                     | Recommended                               | Needs attention             | Action needed                                              |
+| ------------------------- | ----------------------------------------- | --------------------------- | ---------------------------------------------------------- |
+| Billing profile           |                                           | Not complete                |                                                            |
+| Delivery address          | None saved                                |                             |                                                            |
+| Two-factor authentication | Email codes only, or no backup codes left | Off                         |                                                            |
+| Email address             |                                           | Not confirmed               |                                                            |
+| VAT ID                    | Still being checked                       | Invalid                     |                                                            |
+| Invoices                  |                                           | Overdue                     | A payment reminder was sent, or a collection case is open  |
+| Auto-billing              | Off                                       | On without a payment method | Automatic payment gave up on an invoice that is still open |
+
+Open invoices that are not due yet are in order. Two-factor authentication and the email address are checked only for accounts that sign in here (not with OIDC or SAML), the VAT ID only for business customers who entered one, and auto-billing only with a complete billing profile and a payment provider that supports it.
+
+API: `GET /api/customer-account-standing` (scopes `customer_profile:read` and `invoices:read` together) returns the step and the checks of the signed-in user's own customer account, whatever their role is. The internal [trust score](./customer-trust-score.md) is neither used nor shown.
 
 ### Displayed Information
 

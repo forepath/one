@@ -1,5 +1,18 @@
 <div class="overview-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle">
+    @if (statusUrl) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="outline-secondary"
+        iconOnly
+        [title]="statusLabel"
+        [ariaLabel]="statusLabel"
+        (clicked)="openStatusPage()"
+        data-testid="overview-status-page"
+      >
+        <i class="bi bi-activity" aria-hidden="true"></i>
+      </fpc-button>
+    }
     <!-- Ordering: the order type choice (subscriptions or goods) on the orders page. -->
     @if ((isCustomerProfileComplete$ | async) === true) {
       <fpc-button
@@ -44,7 +57,7 @@
       <fpc-alert [flush]="true" variant="danger" [message]="error" />
     }
 
-    <fpc-summary-bar [columns]="7">
+    <fpc-summary-bar [columns]="5">
       <fpc-summary-card icon="stack" [label]="activePlansLabel">
         <span fpcSummaryCardValue>
           @if (subscriptionsSummaryLoading$ | async) {
@@ -135,49 +148,10 @@
           <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
         </fpc-button>
       </fpc-summary-card>
-      <fpc-summary-card icon="person-vcard" [label]="billingProfileLabel">
-        <span fpcSummaryCardValue>
-          @if (customerProfileLoading$ | async) {
-            <fpc-spinner size="sm" />
-          } @else {
-            {{ profileCompleteLabel(isCustomerProfileComplete()) }}
-          }
-        </span>
-        <fpc-button
-          fpcSummaryCardActions
-          routerLink="/orders/subscriptions"
-          [queryParams]="{ profile: 'true' }"
-          variant="outline-secondary"
-          iconOnly
-          title="Edit billing profile"
-          i18n-title="@@featureOverview-editProfileButtonTitle"
-        >
-          <i class="bi bi-pencil" aria-hidden="true"></i>
-        </fpc-button>
-      </fpc-summary-card>
-      <fpc-summary-card icon="truck" [label]="deliveryAddressLabel" data-testid="overview-delivery-address-card">
-        <span fpcSummaryCardValue>
-          @if (!deliveryAddressesLoaded()) {
-            <fpc-spinner size="sm" />
-          } @else {
-            {{ profileCompleteLabel(deliveryAddressesComplete()) }}
-          }
-        </span>
-        <fpc-button
-          fpcSummaryCardActions
-          routerLink="/orders/subscriptions"
-          [queryParams]="{ deliveryAddresses: 'true' }"
-          variant="outline-secondary"
-          iconOnly
-          title="Edit delivery addresses"
-          i18n-title="@@featureShop-editDeliveryAddressesButtonTitle"
-        >
-          <i class="bi bi-pencil" aria-hidden="true"></i>
-        </fpc-button>
-      </fpc-summary-card>
     </fpc-summary-bar>
 
-    @if ((customerProfileLoading$ | async) === false && !isCustomerProfileComplete()) {
+    <!-- The first tab shows the billing profile itself. -->
+    @if (activeTab() !== 'home' && (customerProfileLoading$ | async) === false && !isCustomerProfileComplete()) {
       <fpc-alert [flush]="true" variant="warning">
         <span i18n="@@featureOverview-profileIncompleteHint"
           >Complete your billing profile to place orders and receive invoices.</span
@@ -198,15 +172,18 @@
       <fpc-alert [flush]="true" variant="warning" [message]="error" />
     }
 
-    <!-- Tabs only while add-on areas exist: Services (the service list) and Modules (add-on areas with their own page). -->
-    @if (addonAreas().length > 0) {
-      <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
-        <fpc-tab id="services" [label]="servicesTabLabel" />
+    <!-- Overview, Services (the service list) and, while there are any, Modules (add-on areas with their own page). -->
+    <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
+      <fpc-tab id="home" [label]="homeTabLabel" />
+      <fpc-tab id="services" [label]="servicesTabLabel" />
+      @if (addonAreas().length > 0) {
         <fpc-tab id="modules" [label]="modulesTabLabel" />
-      </fpc-tab-group>
-    }
+      }
+    </fpc-tab-group>
 
-    @if (activeTab() === 'modules') {
+    @if (activeTab() === 'home') {
+      <framework-dashboard-home />
+    } @else if (activeTab() === 'modules') {
       <framework-module-grid [modules]="addonAreas()" data-testid="overview-modules" />
     } @else {
       <!-- Services: state (server / provisioning), service (link), facts; ⋮ server actions; bulk start / stop / restart. -->
@@ -274,8 +251,8 @@
           <fpc-empty-state size="sm" message="No services yet" i18n-message="@@featureOverview-noInstances" />
         </span>
         <ng-template fpcTableCell="name" let-row>
-          <span class="d-inline-flex align-items-center gap-2 mw-100" [title]="instanceDisplayTitle(row)">
-            <span class="fw-semibold text-truncate">{{ instanceDisplayTitle(row) }}</span>
+          <span class="d-inline-flex align-items-center gap-2 mw-100">
+            <framework-service-name [service]="row" strong />
             @if (instanceSshGranted(row)) {
               <fpc-badge tone="warning" icon="key" [iconOnly]="true" [label]="sshGrantedLabel" />
             }
@@ -349,3 +326,5 @@
     </fpc-button>
   </div>
 </fpc-modal>
+
+<framework-service-rename />

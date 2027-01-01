@@ -198,9 +198,15 @@
                   [columns]="serviceColumns(row)"
                   [rows]="subscriptionItems(row)"
                   [rowLink]="serviceLinkFor(row)"
+                  [rowMenu]="serviceRowMenu(row)"
+                  (rowAction)="onServiceAction(row, $event.row, $event.item.id)"
                   [searchable]="false"
                   data-testid="subscription-services"
-                />
+                >
+                  <ng-template fpcTableCell="service" let-service
+                    ><framework-service-name [service]="service"
+                  /></ng-template>
+                </fpc-data-table>
               }
               @if (hasSubscriptionMeters(row)) {
                 <fpc-data-table
@@ -3131,3 +3137,5 @@
   [scope]="ownReferences"
   (saved)="paging.reload()"
 />
+
+<framework-service-rename />

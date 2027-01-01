@@ -93,7 +93,7 @@
               <fpc-panel [title]="managerLabels[manager.manager]" [span]="2" data-testid="update-manager-manager">
                 <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="managerActionsLabel">
                   <fpc-button
-                    variant="dark"
+                    variant="secondary"
                     iconOnly
                     [title]="checkLabel"
                     [ariaLabel]="checkLabel"
@@ -106,7 +106,7 @@
                   </fpc-button>
                   @if (manager.capabilities.install) {
                     <fpc-button
-                      variant="dark"
+                      variant="secondary"
                       iconOnly
                       [title]="installPackagesLabel"
                       [ariaLabel]="installPackagesLabel"
@@ -119,7 +119,7 @@
                   }
                   @if (manager.capabilities.remove) {
                     <fpc-button
-                      variant="outline-danger"
+                      variant="danger"
                       iconOnly
                       [title]="removePackagesLabel"
                       [ariaLabel]="removePackagesLabel"
@@ -132,7 +132,7 @@
                   }
                   @if (isSystemManager()) {
                     <fpc-button
-                      variant="outline-danger"
+                      variant="danger"
                       iconOnly
                       [title]="rebootLabel"
                       [ariaLabel]="rebootLabel"
@@ -152,7 +152,7 @@
                 <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="updatesActionsLabel">
                   @if (manager.capabilities.securityUpgrade && manager.securityCount > 0) {
                     <fpc-button
-                      variant="dark"
+                      variant="secondary"
                       iconOnly
                       [title]="upgradeSecurityLabel"
                       [ariaLabel]="upgradeSecurityLabel"

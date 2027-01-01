@@ -126,8 +126,6 @@ export class BackupTargetsPageComponent implements OnInit {
     testIntro: $localize`:@@featureBackups-testIntro:The server of the service writes a small file to the target, reads it back and deletes it.`,
     noServices: $localize`:@@featureBackups-noServices:There is no service with Backups to test from yet.`,
     testOk: $localize`:@@featureBackups-testOk:The connection works.`,
-    cancel: $localize`:@@featureBackups-cancel:Cancel`,
-    close: $localize`:@@featureBackups-close:Close`,
     save: $localize`:@@featureBackups-save:Save`,
     saved: $localize`:@@featureBackups-targetSaved:The backup target was saved.`,
     deleted: $localize`:@@featureBackups-targetDeleted:The backup target was deleted.`,

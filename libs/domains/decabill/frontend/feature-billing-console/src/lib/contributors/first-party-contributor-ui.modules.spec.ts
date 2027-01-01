@@ -35,7 +35,7 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   });
 
   it('includes empty first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(23);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(24);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);
@@ -46,25 +46,35 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
     const pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(Object.keys(pages.customer)).toEqual([
+      'swarms',
       'domains',
       'registered-domains',
       'domain-contacts',
+      'firewall-presets',
+      'ips-presets',
       'networks',
       'application-store',
       'applications',
       'backups',
       'backup-targets',
+      'alert-channels',
+      'alert-presets',
     ]);
     expect(Object.keys(pages.admin)).toEqual([
+      'swarms',
       'domains',
       'registered-domains',
       'domain-contacts',
+      'firewall-presets',
+      'ips-presets',
       'networks',
       'application-store',
       'applications',
       'template-repositories',
       'backups',
       'backup-targets',
+      'alert-channels',
+      'alert-presets',
     ]);
     // The admin list of the DNS zones is a tab of Providers.
     expect(pages.admin['domains'].routes).toEqual([

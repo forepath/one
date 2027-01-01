@@ -1,9 +1,16 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+import { BadRequestException } from '@nestjs/common';
+
+import { BACKUP_ERROR_CODES } from '../constants/backup-manager.constants';
 import { normalizeSelection, safetyContents } from '../services/backup-restores.service';
 
 import { normalizeContents, normalizeSchedule, planState } from './backup-plan.utils';
 import { restoreScriptInput } from './backup-restore-input.utils';
 import {
   hostKeyFingerprints,
+  isSameSftpServer,
   normalizeTargetConfig,
   normalizeTargetCredentials,
   targetAddress,
@@ -13,6 +20,19 @@ const contents = { entireServer: false, paths: [], excludes: [], projects: [], v
 const all = { containerManager: true, applicationStore: true };
 const none = { containerManager: false, applicationStore: false };
 const DUMP = 'd'.repeat(64);
+
+it('documents every reason in the API specification', () => {
+  const spec = readFileSync(join(__dirname, '../../../../../spec/openapi.yaml'), 'utf-8');
+  const codes = /\n {4}BackupErrorCode:\n[^[]*\[([^\]]*)\]/.exec(spec)?.[1] ?? '';
+
+  expect(
+    codes
+      .split(',')
+      .map((code) => code.trim())
+      .filter(Boolean),
+  ).toEqual([...BACKUP_ERROR_CODES]);
+});
+
 const run = {
   contents: { ...contents, entireServer: true },
   snapshots: [
@@ -59,6 +79,15 @@ describe('backup target input', () => {
     expect(() => normalizeTargetConfig(type, config)).toThrow();
   });
 
+  it('takes host keys as they are in a key file', () => {
+    const key = `ssh-ed25519 ${'A'.repeat(68)}`;
+    const config = { host: 'h', username: 'u', hostKeys: [`${key} root@host`, `${key}\n`, ''] };
+
+    expect(normalizeTargetConfig('sftp', config).hostKeys).toEqual([key]);
+    // Dropping a wrong entry would pin whatever key the server shows first.
+    expect(() => normalizeTargetConfig('sftp', { ...config, hostKeys: [key, 'SHA256:abc'] })).toThrow();
+  });
+
   it('keeps stored secrets when none are sent and swaps password and key', () => {
     const key = '-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----';
 
@@ -67,6 +96,14 @@ describe('backup target input', () => {
     expect(normalizeTargetCredentials('sftp', { password: 'p' }, { privateKey: key })).toEqual({ password: 'p' });
     expect(() => normalizeTargetCredentials('sftp', {})).toThrow();
     expect(() => normalizeTargetCredentials('s3', { secretAccessKey: 'a\nb' })).toThrow();
+  });
+
+  it('knows an SFTP server by host and port only', () => {
+    const before = { host: 'Backup.example.org', path: '/a', username: 'u' };
+
+    expect(isSameSftpServer(before, { host: 'backup.example.org', port: 22, path: '/b', username: 'x' })).toBe(true);
+    expect(isSameSftpServer(before, { ...before, port: 23 })).toBe(false);
+    expect(isSameSftpServer(before, { ...before, host: 'other.example.org' })).toBe(false);
   });
 
   it('notices another address and shows host key fingerprints', () => {
@@ -133,6 +170,28 @@ describe('backup plan input', () => {
 });
 
 describe('restore selection', () => {
+  it('sees through other spellings of a system folder', () => {
+    const files = (path: string) => () =>
+      normalizeSelection(
+        { scope: 'files', entries: [path] } as never,
+        { contents: {}, manifest: null, snapshots: [] } as never,
+      );
+    const data = '/var/lib/decabill/volumes/aaaaaaaa-1111-4222-8333-bbbbbbbbbbbb/data';
+
+    for (const path of [
+      `${data}/`,
+      data.replace('/lib/', '/lib//'),
+      '/etc/',
+      '//etc',
+      '/var/lib/',
+      '/var/lib/decabill/backup-manager/exports/a',
+    ]) {
+      expect(files(path)).toThrow(BadRequestException);
+    }
+
+    expect(files(`${data}//PG_VERSION/`)().entries).toEqual([`${data}/PG_VERSION`]);
+  });
+
   it('accepts only what the backup contains', () => {
     expect(() => normalizeSelection({ scope: 'projects', entries: ['evil'] }, run)).toThrow(/not part/);
     expect(() => normalizeSelection({ scope: 'dump', entries: ['a; rm -rf /'] }, run)).toThrow(/not part/);
@@ -158,7 +217,7 @@ describe('restore selection', () => {
     expect(folder('/root/old///')).toBe('/root/old');
     expect(folder('  ')).toBeNull();
     expect(() => folder('///')).toThrow();
-    expect(() => folder(`/a${'/'.repeat(200_000)}b`)).toThrow();
+    expect(folder(`/a${'/'.repeat(200_000)}b`)).toBe('/a/b');
     expect(url('https://dav.example.org/remote//')).toBe('https://dav.example.org/remote');
   });
 
@@ -185,5 +244,23 @@ describe('restore selection', () => {
 
     expect(input.volumes.map((volume) => volume.name)).toEqual(['shop_data']);
     expect(input.dumps.map((dump) => dump.snapshotId)).toEqual([DUMP]);
+  });
+
+  it('tells the script the folders of all containers in the backup, whatever is restored', () => {
+    const manifest = {
+      ...run.manifest,
+      projects: [{ name: 'shop', directory: '/srv/shop', volumes: [], binds: ['/srv/films', '/srv/shop'] }],
+      volumes: [
+        { name: 'plain', mountpoint: '/mnt/plain' },
+        { name: 'nowhere', mountpoint: '' },
+      ],
+    };
+    const selection = normalizeSelection({ scope: 'files', entries: ['/etc/hosts'] }, run);
+
+    expect(restoreScriptInput({ id: 'r', selection }, { ...run, manifest } as never).containerFolders).toEqual([
+      '/srv/shop',
+      '/srv/films',
+      '/mnt/plain',
+    ]);
   });
 });

@@ -1,7 +1,9 @@
 import {
   isSubscriptionItemDetailEligible,
   isSubscriptionItemRemoved,
+  resolveServiceAlias,
   resolveServiceDisplayLabel,
+  resolveServiceSecondaryLabel,
   resolveSubscriptionItemProvisioningDisplayStatus,
 } from './service-display-label.util';
 
@@ -38,6 +40,25 @@ describe('resolveServiceDisplayLabel', () => {
 
   it('returns Service when no label fields are set', () => {
     expect(resolveServiceDisplayLabel({})).toBe('Service');
+  });
+});
+
+describe('alias and default name', () => {
+  it('shows the plan below an alias and alone without one', () => {
+    const named = { displayName: ' Shop ', defaultName: 'Starter', serviceTypeName: 'Hetzner' };
+
+    expect(resolveServiceDisplayLabel(named)).toBe('Shop');
+    expect(resolveServiceSecondaryLabel(named)).toBe('Starter');
+    expect(resolveServiceDisplayLabel({ ...named, displayName: null })).toBe('Starter');
+    expect(resolveServiceSecondaryLabel({ ...named, displayName: null })).toBeNull();
+  });
+
+  it('treats the stored domain of a domain service as no alias', () => {
+    const domain = { displayName: 'example.com', defaultName: 'example.com' };
+
+    expect(resolveServiceAlias(domain)).toBeNull();
+    expect(resolveServiceSecondaryLabel(domain)).toBeNull();
+    expect(resolveServiceDisplayLabel(domain)).toBe('example.com');
   });
 });
 

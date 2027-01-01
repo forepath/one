@@ -131,4 +131,21 @@ describe('BillingSearchIndexService', () => {
 
     expect(openSearch.deleteDocument).toHaveBeenCalledWith('decabill-projects', 'p1');
   });
+
+  it('adds the aliases of the services to every subscription document', async () => {
+    const find = jest.fn().mockResolvedValue([
+      { subscriptionId: 'sub-1', displayName: ' Shop ' },
+      { subscriptionId: 'sub-1', displayName: null },
+      { subscriptionId: 'sub-1', displayName: 'Blog' },
+    ]);
+
+    Object.assign(service, { dataSource: { getRepository: () => ({ find }) } });
+    await service.upsert('subscriptions', { id: 'sub-1', tenantId: 'default', entityType: 'subscriptions' });
+
+    expect(openSearch.indexDocument).toHaveBeenCalledWith(
+      expect.any(String),
+      'sub-1',
+      expect.objectContaining({ serviceNames: 'Shop Blog' }),
+    );
+  });
 });

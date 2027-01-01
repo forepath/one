@@ -2,21 +2,30 @@ import { randomInt } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import {
+  type AppServiceLimits,
   COMPOSE_PROJECT_PREFIX,
+  limitOverrides,
+  limitsProblem,
+  NO_LIMITS,
+  type PortMode,
   portRange,
   portsOverlap,
   type RandomStringSource,
   renderInstallation,
+  renderSwarmInstallation,
   resolveOutputs,
   resolveValues,
   satisfiesRange,
+  suggestedLimits,
   type TemplateManifest,
   type ValueContext,
+  type WebRoute,
 } from '@forepath/decabill/shared/util-app-store';
 import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 
 import { LeasedHostnameDnsService } from '../../../dns/services/leased-hostname-dns.service';
 import { HostnameReservationService } from '../../../services/hostname-reservation.service';
+import { parseEnvFile } from '../../container-manager/utils/container-compose-document.utils';
 import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import {
   findHostPortClaim,
@@ -25,8 +34,13 @@ import {
 import { APP_STORE_ERROR_CODES, APP_STORE_MODULE_KEY } from '../constants/application-store.constants';
 import { appStoreAcmeEmail } from '../constants/application-store.settings';
 import type { AppInstallationBindingsDto } from '../dto/application-store.dto';
-import type { AppInstallationBindings, AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
+import type {
+  AppInstallationBindings,
+  AppStoreInstallationEntity,
+  AppStoreSwarmInstallation,
+} from '../entities/app-store-installation.entity';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
+import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
 import { addressKindAllowed } from '../utils/app-store-host-options.utils';
 import { matchPatternWithTimeout } from '../utils/app-store-pattern.utils';
 
@@ -55,6 +69,15 @@ const RECORD_NAME_PATTERN =
   /^(@|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?){0,3})$/;
 const HOSTNAME_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/;
 
+/** Swarm an installation goes into; its web addresses belong to the entry server (`service`, null without one). */
+export interface SwarmScope {
+  swarmId: string;
+  /** The only network that is not its own that an application can join. */
+  sharedNetwork: string;
+  modules: { dnsManager: boolean; networkManager: boolean; interconnect: boolean };
+  installations: readonly AppStoreSwarmInstallation[];
+}
+
 export interface PlanInstallationInput {
   installation: Pick<AppStoreInstallationEntity, 'id' | 'name' | 'project' | 'role'>;
   manifest: TemplateManifest;
@@ -63,7 +86,9 @@ export interface PlanInstallationInput {
   userValues: Record<string, string>;
   previous?: Record<string, string> | null;
   regenerate?: string[];
-  service: AppStoreServiceContext;
+  service: AppStoreServiceContext | null;
+  /** Left out: an installation on the server `service`. */
+  swarm?: SwarmScope;
   /** Null renders a detached project (advanced mode: no owner labels). */
   owner: { module: string; ref: string } | null;
 }
@@ -74,6 +99,8 @@ export interface PlannedInstallation {
   composeYaml: string;
   env: string;
   context: ValueContext;
+  /** Web addresses of an installation in a swarm. */
+  routes: WebRoute[];
 }
 
 function invalid(message: string, issues: Array<{ key: string; message: string }> = []): BadRequestException {
@@ -84,6 +111,24 @@ function invalid(message: string, issues: Array<{ key: string; message: string }
     message,
     issues,
   });
+}
+
+/** A swarm publishes a port on every server or not at all; every port can stay private. */
+export function swarmPortModes(modes: readonly PortMode[]): PortMode[] {
+  return modes.includes('public') ? ['private', 'public'] : ['private'];
+}
+
+/** On a server Docker Compose reads the `.env`, in a swarm Decabill does: a value it would read differently is refused. */
+function assertReadable(env: string, values: ReadonlyArray<readonly [string, string]>): void {
+  const read = new Map(parseEnvFile(env));
+  const wrong = [...values].filter(([key, value]) => read.get(key) !== value);
+
+  if (wrong.length > 0) {
+    throw invalid(
+      `${wrong.map(([key]) => key).join(', ')}: a value must not end with a backslash`,
+      wrong.map(([key]) => ({ key, message: 'must not end with a backslash' })),
+    );
+  }
 }
 
 /**
@@ -100,6 +145,7 @@ export class AppStorePlannerService {
     @Optional() private readonly dnsApi?: DnsManagerModuleApi,
     @Optional() private readonly hostnames?: HostnameReservationService,
     @Optional() private readonly leasedDns?: LeasedHostnameDnsService,
+    @Optional() private readonly webEntries?: AppStoreWebEntriesRepository,
   ) {}
 
   projectName(name: string): string {
@@ -110,30 +156,43 @@ export class AppStorePlannerService {
   async buildBindings(
     manifest: TemplateManifest,
     request: AppInstallationBindingsDto,
-    service: AppStoreServiceContext,
+    service: AppStoreServiceContext | null,
     actor: AppStoreActor,
     current?: { installationId: string; bindings: AppInstallationBindings },
     role: 'app' | 'ingress' = 'app',
     /** Installation that random web addresses are leased for (left out: preview, nothing is leased). */
-    options: { leaseFor?: string } = {},
+    options: { leaseFor?: string; composeYaml?: string; swarm?: SwarmScope } = {},
   ): Promise<AppInstallationBindings> {
-    const others = (await this.installations.findByItem(service.item.id)).filter(
-      (installation) => installation.id !== current?.installationId,
+    const { swarm } = options;
+    const place = swarm ? 'swarm' : 'service';
+    const notItself = ({ id }: { id: string }) => id !== current?.installationId;
+    const others = (
+      swarm ? swarm.installations : service ? await this.installations.findByItem(service.item.id) : []
+    ).filter(notItself);
+    const webOthers = [...others, ...(service ? await this.webNeighbours(service.item.id, swarm?.swarmId) : [])].filter(
+      notItself,
     );
+    const modules = swarm?.modules ??
+      service?.modules ?? { dnsManager: false, networkManager: false, interconnect: false };
     const bindings: AppInstallationBindings = { ports: {}, http: {}, dependencies: {}, networks: [] };
     const issues: Array<{ key: string; message: string }> = [];
     // Read from the server once, only when a request brings an address or network the installation does not use yet.
     let hostOptions: Promise<AppStoreHostOptions> | null = null;
-    const host = () => (hostOptions ??= this.hostOptions.load(service));
+    const host = () => (hostOptions ??= this.hostOptions.load(service!));
     // Ports
-    const claims = manifest.ports.length > 0 ? await hostPortClaimsOfOthers(APP_STORE_MODULE_KEY, service.item.id) : [];
+    // In a swarm the Containers add-on checks the ports: they are taken on every server.
+    const claims =
+      manifest.ports.length > 0 && service && !swarm
+        ? await hostPortClaimsOfOthers(APP_STORE_MODULE_KEY, service.item.id)
+        : [];
 
     for (const port of manifest.ports) {
       const count = port.count ?? 1;
       const requested = request.ports?.[port.name] ?? current?.bindings.ports[port.name];
-      const mode = requested?.mode ?? port.default;
+      const modes = swarm ? swarmPortModes(port.modes) : port.modes;
+      const mode = requested?.mode ?? (swarm && !modes.includes(port.default) ? 'private' : port.default);
 
-      if (!port.modes.includes(mode)) {
+      if (!modes.includes(mode)) {
         issues.push({ key: `ports.${port.name}`, message: `mode ${mode} is not offered for this port` });
         continue;
       }
@@ -241,23 +300,23 @@ export class AppStorePlannerService {
     }
 
     // HTTP endpoints
-    const serviceFqdn = await this.access.serviceFqdn(service.item);
+    const serviceFqdn = service ? await this.access.serviceFqdn(service.item) : null;
     const usedFqdns = new Set(
-      others.flatMap((other) =>
+      webOthers.flatMap((other) =>
         Object.values(other.bindings.http ?? {}).flatMap((entry) => (entry.enabled ? [entry.fqdn] : [])),
       ),
     );
-    const serviceHostnameTaken = others.some((other) =>
+    const serviceHostnameTaken = webOthers.some((other) =>
       Object.values(other.bindings.http ?? {}).some((entry) => entry.enabled && entry.kind === 'service'),
     );
     let grants: Array<{ id: string; root: string; writable: boolean }> | null = null;
     // Random web addresses are leased once the whole request is valid (an invalid one leases nothing).
     const toLease: string[] = [];
-    const randomAvailable = !!options.leaseFor && (await this.randomHostnamesAvailable(service));
+    const randomAvailable = !!options.leaseFor && !!service && (await this.randomHostnamesAvailable(service));
 
     for (const endpoint of manifest.http) {
       const requested = request.http?.[endpoint.name] ?? current?.bindings.http[endpoint.name];
-      const enabled = requested?.enabled ?? true;
+      const enabled = requested?.enabled ?? (!!service || endpoint.hostname === 'required');
 
       if (!enabled) {
         if (endpoint.hostname === 'required') {
@@ -267,6 +326,15 @@ export class AppStorePlannerService {
         }
 
         continue;
+      }
+
+      if (!service) {
+        throw new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          code: APP_STORE_ERROR_CODES.swarmEntryMissing,
+          message: 'Choose the server that receives the web addresses of the swarm first',
+        });
       }
 
       const kind =
@@ -279,6 +347,8 @@ export class AppStorePlannerService {
               : 'custom'
           : 'service');
       const currentEntry = current?.bindings.http[endpoint.name];
+      // Two applications of a server from before their names were kept apart: both can still be changed.
+      const kept = !swarm && currentEntry?.enabled === true;
       let fqdn = '';
       let grantId: string | undefined;
       let recordName: string | undefined;
@@ -290,7 +360,7 @@ export class AppStorePlannerService {
         }
 
         if (
-          serviceHostnameTaken ||
+          (serviceHostnameTaken && !(kept && currentEntry?.kind === 'service')) ||
           Object.values(bindings.http).some((entry) => entry.kind === 'service' && entry.enabled)
         ) {
           issues.push({
@@ -375,8 +445,14 @@ export class AppStorePlannerService {
         continue;
       }
 
-      if (usedFqdns.has(fqdn) || Object.values(bindings.http).some((entry) => entry.enabled && entry.fqdn === fqdn)) {
-        issues.push({ key: `http.${endpoint.name}`, message: `${fqdn} is already used on this service` });
+      if (
+        (usedFqdns.has(fqdn) && !(kept && currentEntry?.fqdn === fqdn)) ||
+        Object.values(bindings.http).some((entry) => entry.enabled && entry.fqdn === fqdn)
+      ) {
+        issues.push({
+          key: `http.${endpoint.name}`,
+          message: `${fqdn} is already used on this ${swarm ? 'server' : 'service'}`,
+        });
         continue;
       }
 
@@ -410,11 +486,11 @@ export class AppStorePlannerService {
         !target ||
         target.app !== dependency.app ||
         (dependency.version && !satisfiesRange(target.version, dependency.version)) ||
-        ['failed', 'removing', 'queued', 'installing'].includes(target.status)
+        ['failed', 'removing', 'queued', 'installing', 'waiting'].includes(target.status)
       ) {
         issues.push({
           key: `dependencies.${dependency.name}`,
-          message: `choose a running ${dependency.app} installation${dependency.version ? ` (${dependency.version})` : ''} of this service`,
+          message: `choose a running ${dependency.app} installation${dependency.version ? ` (${dependency.version})` : ''} of this ${place}`,
         });
         continue;
       }
@@ -429,7 +505,7 @@ export class AppStorePlannerService {
       issues.push({ key: 'networks', message: 'this application cannot join other networks' });
     } else {
       const added = [...new Set(networks)].filter((name) => !(current?.bindings.networks ?? []).includes(name));
-      const joinable = added.length > 0 ? (await host()).networks : [];
+      const joinable = added.length === 0 ? [] : swarm ? [{ name: swarm.sharedNetwork }] : (await host()).networks;
 
       if (!joinable) {
         issues.push({
@@ -442,7 +518,7 @@ export class AppStorePlannerService {
         if (unknown.length > 0) {
           issues.push({
             key: 'networks',
-            message: `${unknown.join(', ')}: not a network of the server that applications can join`,
+            message: `${unknown.join(', ')}: not a network of the ${swarm ? 'swarm' : 'server'} that applications can join`,
           });
         } else {
           bindings.networks = [...new Set(networks)];
@@ -450,22 +526,65 @@ export class AppStorePlannerService {
       }
     }
 
-    if (manifest.requires.modules.includes('dns-manager') && !service.modules.dnsManager) {
-      issues.push({ key: 'modules', message: 'this application needs the DNS add-on on the service' });
+    // Resource limits: an installation without any (older than the feature) keeps running without until it gets some.
+    if (request.limits) {
+      const chosen: Record<string, AppServiceLimits> = {};
+
+      for (const suggestion of suggestedLimits(options.composeYaml ?? '')) {
+        const requested = Object.hasOwn(request.limits, suggestion.service)
+          ? request.limits[suggestion.service]
+          : undefined;
+
+        if (!requested) {
+          const kept = current ? current.bindings.limits?.[suggestion.service] : undefined;
+
+          chosen[suggestion.service] = kept ?? (current && !current.bindings.limits ? NO_LIMITS : suggestion);
+          continue;
+        }
+
+        const limits = {
+          cpus: requested.cpus ?? null,
+          memoryBytes: requested.memoryBytes ?? null,
+          pids: requested.pids ?? null,
+        };
+        const problem = limitsProblem(limits);
+
+        if (problem) issues.push({ key: `limits.${suggestion.service}`, message: problem });
+        else chosen[suggestion.service] = limits;
+      }
+
+      bindings.limits = limitOverrides(suggestedLimits(options.composeYaml ?? ''), chosen);
+    } else if (!current) {
+      bindings.limits = {};
+    } else if (current.bindings.limits) {
+      bindings.limits = current.bindings.limits;
     }
 
-    if (manifest.requires.modules.includes('network-manager') && !service.modules.networkManager) {
-      issues.push({ key: 'modules', message: 'this application needs the Network add-on on the service' });
+    if (manifest.requires.modules.includes('dns-manager') && !modules.dnsManager) {
+      issues.push({
+        key: 'modules',
+        message: `this application needs the DNS add-on on the ${swarm ? 'server with the web addresses' : 'service'}`,
+      });
     }
 
-    if (manifest.requires.modules.includes('interconnect') && !service.modules.interconnect) {
-      issues.push({ key: 'modules', message: 'this application needs Interconnect on the service' });
+    if (manifest.requires.modules.includes('network-manager') && !modules.networkManager) {
+      issues.push({
+        key: 'modules',
+        message: `this application needs the Network add-on on ${swarm ? 'every server of the swarm' : 'the service'}`,
+      });
+    }
+
+    if (manifest.requires.modules.includes('interconnect') && !modules.interconnect) {
+      issues.push({
+        key: 'modules',
+        message: `this application needs Interconnect on ${swarm ? 'every server of the swarm' : 'the service'}`,
+      });
     }
 
     if (issues.length > 0) throw invalid(issues.map((issue) => `${issue.key}: ${issue.message}`).join('; '), issues);
 
     for (const name of toLease) {
-      const label = await this.hostnames!.leaseLabel(service.item.id, {
+      const label = await this.hostnames!.leaseLabel(service!.item.id, {
         module: APP_STORE_MODULE_KEY,
         ref: options.leaseFor!,
       });
@@ -475,6 +594,21 @@ export class AppStorePlannerService {
     }
 
     return bindings;
+  }
+
+  /**
+   * Installations whose web addresses lead to the same server as those of its own: of the swarm it is the entry of, or
+   * (for a swarm) of the server itself.
+   */
+  private async webNeighbours(itemId: string, ownSwarmId?: string): Promise<AppStoreInstallationEntity[]> {
+    const swarmIds = ((await this.webEntries?.findByServer(itemId)) ?? [])
+      .map(({ swarmId }) => swarmId)
+      .filter((swarmId) => swarmId !== ownSwarmId);
+
+    return [
+      ...(ownSwarmId ? await this.installations.findByItem(itemId) : []),
+      ...(swarmIds.length > 0 ? await this.installations.findBySwarms(swarmIds) : []),
+    ];
   }
 
   /** Random web addresses can be leased: a usable hostname zone and a public IPv4 address of the server. */
@@ -510,6 +644,29 @@ export class AppStorePlannerService {
     return released;
   }
 
+  /** The random addresses lead nowhere until they are published again; they stay leased. */
+  async unpublishLeases(itemId: string, installationId: string): Promise<void> {
+    for (const lease of (await this.hostnames?.listLeases(itemId, {
+      module: APP_STORE_MODULE_KEY,
+      ref: installationId,
+    })) ?? []) {
+      if (!lease.dnsRecordRef && !lease.dnsZoneId) continue;
+
+      await this.leasedDns?.unpublish(lease);
+      await this.hostnames?.recordLeaseDns(lease.id, null, null);
+    }
+  }
+
+  /** The random addresses belong to another server of the customer; their records follow with {@link publishLeases}. */
+  async moveLeases(fromItemId: string, toItemId: string, installationId: string): Promise<void> {
+    for (const lease of (await this.hostnames?.listLeases(fromItemId, {
+      module: APP_STORE_MODULE_KEY,
+      ref: installationId,
+    })) ?? []) {
+      await this.hostnames?.moveLease(lease.id, toItemId);
+    }
+  }
+
   /** Publishes the records of an installation's random addresses (`<label>.<zone>` A `ip`; idempotent). */
   async publishLeases(itemId: string, installationId: string, fqdns: readonly string[], ip: string): Promise<void> {
     if (!this.hostnames || !this.leasedDns || fqdns.length === 0) return;
@@ -530,7 +687,7 @@ export class AppStorePlannerService {
 
   /** Value context of an installation (dependency outputs read from their installations). */
   async buildContext(
-    input: Pick<PlanInstallationInput, 'installation' | 'manifest' | 'bindings' | 'service'>,
+    input: Pick<PlanInstallationInput, 'installation' | 'manifest' | 'bindings' | 'service' | 'swarm'>,
   ): Promise<ValueContext> {
     const { installation, bindings, service } = input;
     const dependencies: ValueContext['dependencies'] = {};
@@ -541,7 +698,7 @@ export class AppStorePlannerService {
         continue;
       }
 
-      const target = await this.installations.findByItemAndId(service.item.id, binding.installationId);
+      const target = await this.sibling(input, binding.installationId);
 
       if (!target) {
         throw new ConflictException({
@@ -563,9 +720,9 @@ export class AppStorePlannerService {
     return {
       install: { id: installation.id, name: installation.name, project: installation.project },
       service: {
-        fqdn: (await this.access.serviceFqdn(service.item)) ?? '',
-        hostname: service.item.hostname ?? '',
-        ipv4: this.access.publicIpv4(service.item),
+        fqdn: (service && (await this.access.serviceFqdn(service.item))) ?? '',
+        hostname: service?.item.hostname ?? '',
+        ipv4: service ? this.access.publicIpv4(service.item) : '',
         ipv6: '',
       },
       http: Object.fromEntries(
@@ -598,28 +755,34 @@ export class AppStorePlannerService {
 
     for (const [name, binding] of Object.entries(input.bindings.dependencies)) {
       if (binding.mode === 'app' && binding.installationId) {
-        const target = await this.installations.findByItemAndId(input.service.item.id, binding.installationId);
+        const target = await this.sibling(input, binding.installationId);
 
         if (target) dependencyNetworks[name] = `${target.project}_default`;
       }
     }
 
-    let rendered: { composeYaml: string; env: string };
+    let rendered: { composeYaml: string; env: string; routes?: WebRoute[] };
 
     try {
-      rendered = renderInstallation({
+      const common = {
         manifest: input.manifest,
         composeYaml: input.composeYaml,
         values: resolved.values,
         context,
         owner: input.owner,
-        role: input.installation.role,
         attachNetworks: input.bindings.networks,
         dependencyNetworks,
-      });
+        limits: input.bindings.limits,
+      };
+
+      rendered = input.swarm
+        ? renderSwarmInstallation(common)
+        : renderInstallation({ ...common, role: input.installation.role });
     } catch (error) {
       throw invalid((error as Error).message);
     }
+
+    if (input.swarm) assertReadable(rendered.env, resolved.values);
 
     return {
       values: Object.fromEntries(resolved.values),
@@ -627,7 +790,18 @@ export class AppStorePlannerService {
       composeYaml: rendered.composeYaml,
       env: rendered.env,
       context,
+      routes: rendered.routes ?? [],
     };
+  }
+
+  /** Installation beside the given one: on the same server or in the same swarm. */
+  private async sibling(
+    { service, swarm }: Pick<PlanInstallationInput, 'service' | 'swarm'>,
+    installationId: string,
+  ): Promise<AppStoreInstallationEntity | null> {
+    if (swarm) return swarm.installations.find(({ id }) => id === installationId) ?? null;
+
+    return service ? await this.installations.findByItemAndId(service.item.id, installationId) : null;
   }
 
   /** Owner of the store's compose projects, DNS records and firewall rules. */

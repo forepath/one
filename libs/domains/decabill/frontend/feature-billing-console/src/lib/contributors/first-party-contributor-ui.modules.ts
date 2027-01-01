@@ -1,5 +1,6 @@
 import { agenstraControllerContributorUi } from './agenstra-controller/agenstra-controller.contributor-ui';
 import { agenstraManagerContributorUi } from './agenstra-manager/agenstra-manager.contributor-ui';
+import { alertManagerContributorUi } from './alert-manager/alert-manager.contributor-ui';
 import { antivirusContributorUi } from './antivirus/antivirus.contributor-ui';
 import { applicationStoreContributorUi } from './application-store/application-store.contributor-ui';
 import { awsContributorUi } from './aws.contributor-ui';
@@ -45,6 +46,7 @@ export const FIRST_PARTY_CONTRIBUTOR_UI_MODULES: readonly ContributorUiModule[] 
   interconnectContributorUi,
   applicationStoreContributorUi,
   backupManagerContributorUi,
+  alertManagerContributorUi,
   agenstraControllerContributorUi,
   agenstraManagerContributorUi,
   decabillBillingContributorUi,

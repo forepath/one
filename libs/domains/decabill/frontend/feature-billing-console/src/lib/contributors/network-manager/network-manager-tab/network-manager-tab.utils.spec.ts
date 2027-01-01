@@ -1,3 +1,4 @@
+import { ipsModeLabels, ipsStatusStates } from '../network-presets.labels';
 import { LINKS_OVERVIEW, OVERVIEW, OWNED_OVERVIEW } from '../state/network-manager.test-fixtures';
 
 import {
@@ -23,6 +24,7 @@ import {
 const LABELS: NetworkListLabels = {
   groups: {
     firewall: 'Firewall',
+    ips: 'IDS / IPS',
     interfaces: 'Interfaces',
     routes: 'Routes',
     forwarding: 'Forwarding / NAT',
@@ -31,6 +33,9 @@ const LABELS: NetworkListLabels = {
   views: {
     firewall: 'Firewall rules',
     ports: 'Listening ports',
+    ips: 'Attack detection',
+    'ips-blocked': 'Blocked addresses',
+    'ips-allowlist': 'Allowed addresses',
     routes: 'Routing table',
     policy: 'Policy rules',
     forwarding: 'Forwarding and NAT',
@@ -45,15 +50,41 @@ const LABELS: NetworkListLabels = {
   down: 'Down',
   forwardingOn: 'Forwarding on',
   forwardingOff: 'Forwarding off',
+  ipsModes: ipsModeLabels(),
+  ipsStatuses: ipsStatusStates(),
   pendingRollback: 'Rollback pending',
   decabill: 'Decabill',
 };
 
 describe('network-manager-tab.utils', () => {
+  it('lists blocked and allowed addresses only while IDS / IPS is on', () => {
+    const rows = (ips: typeof OVERVIEW.ips) =>
+      buildNetworkGroups({ ...OVERVIEW, ips }, '', LABELS).find((group) => group.type === 'ips')?.rows ?? [];
+
+    expect(rows(undefined)).toEqual([expect.objectContaining({ ref: { type: 'ips' }, meta: 'Off' })]);
+    expect(rows({ status: 'installing', mode: 'block' })[0].meta).toBe('Being set up');
+    expect(rows({ status: 'active', mode: 'block' }).map((row) => row.ref.type)).toEqual([
+      'ips',
+      'ips-blocked',
+      'ips-allowlist',
+    ]);
+    expect(rows({ status: 'active', mode: 'block' })[0]).toMatchObject({
+      meta: 'Detect and block',
+      state: { tone: 'success' },
+    });
+  });
+
   it('builds the grouped list with the primary interface first and loopback last', () => {
     const groups = buildNetworkGroups(OVERVIEW, '', LABELS);
 
-    expect(groups.map((group) => group.type)).toEqual(['firewall', 'interfaces', 'routes', 'forwarding', 'history']);
+    expect(groups.map((group) => group.type)).toEqual([
+      'firewall',
+      'ips',
+      'interfaces',
+      'routes',
+      'forwarding',
+      'history',
+    ]);
     expect(groups[0].rows[0]).toMatchObject({
       title: 'Firewall rules',
       meta: 'ufw',
@@ -61,16 +92,16 @@ describe('network-manager-tab.utils', () => {
       state: { tone: 'success' },
     });
     expect(groups[0].rows[1].count).toBe(4);
-    expect(groups[1].rows.map((row) => row.title)).toEqual(['Bonds and VLANs', 'eth0', 'enp7s0', 'lo']);
-    expect(groups[1].rows[0]).toMatchObject({ ref: { type: 'links' }, count: 0 });
-    expect(groups[1].rows[1]).toMatchObject({
+    expect(groups[2].rows.map((row) => row.title)).toEqual(['Bonds and VLANs', 'eth0', 'enp7s0', 'lo']);
+    expect(groups[2].rows[0]).toMatchObject({ ref: { type: 'links' }, count: 0 });
+    expect(groups[2].rows[1]).toMatchObject({
       meta: '203.0.113.10/32, 203.0.113.99/32',
       marker: { label: 'Primary', icon: 'star' },
       count: null,
       state: { label: 'Up' },
     });
-    expect(groups[1].rows[2].state).toEqual({ label: 'Down', tone: 'neutral', icon: 'arrow-down' });
-    expect(groups[1].rows[3].state).toBeNull();
+    expect(groups[2].rows[2].state).toEqual({ label: 'Down', tone: 'neutral', icon: 'arrow-down' });
+    expect(groups[2].rows[3].state).toBeNull();
     expect(buildNetworkGroups(null, '', LABELS)).toEqual([]);
   });
 

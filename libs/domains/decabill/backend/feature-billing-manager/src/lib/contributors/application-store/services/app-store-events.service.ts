@@ -1,7 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { InAppNotificationRelayService } from '@forepath/shared/backend';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { BILLING_RESOLVE_KEYS } from '../../../notifications/billing-in-app-notification.rules';
 import type { BillingNotificationEventType } from '../../../notifications/billing-notification.events';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
+import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import type { AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
 import type { AppStoreRepositoryEntity } from '../entities/app-store-repository.entity';
 
@@ -19,8 +22,11 @@ export type AppStoreEventType = Extract<
 
 export interface AppInstallationEventData {
   installationId: string;
-  subscriptionId: string;
-  itemId: string;
+  /** Null in a swarm. */
+  subscriptionId: string | null;
+  itemId: string | null;
+  /** Set in a swarm. */
+  swarmId?: string;
   app: string;
   name: string;
   version: string;
@@ -38,7 +44,10 @@ export interface AppInstallationEventData {
 export class AppStoreEventsService {
   private readonly logger = new Logger(AppStoreEventsService.name);
 
-  constructor(private readonly publisher: BillingNotificationPublisher) {}
+  constructor(
+    private readonly publisher: BillingNotificationPublisher,
+    @Optional() private readonly relay?: InAppNotificationRelayService,
+  ) {}
 
   installation(
     type: Extract<AppStoreEventType, `app_installation.${string}`>,
@@ -49,6 +58,7 @@ export class AppStoreEventsService {
       installationId: installation.id,
       subscriptionId: installation.subscriptionId,
       itemId: installation.subscriptionItemId,
+      ...(installation.swarmId ? { swarmId: installation.swarmId } : {}),
       app: installation.app,
       name: installation.name,
       version: installation.version,
@@ -59,6 +69,17 @@ export class AppStoreEventsService {
     };
 
     this.emit(type, data as unknown as Record<string, unknown>, installation.userId);
+  }
+
+  /** It runs again on its own: the notification about its failure is no current problem any more. */
+  async recovered({ id }: AppStoreInstallationEntity): Promise<void> {
+    const key = BILLING_RESOLVE_KEYS.appInstallationFailed({ installationId: id });
+
+    try {
+      if (key) await this.relay?.resolve(getRequiredTenantId(), key);
+    } catch (error) {
+      this.logger.warn(`Notifications of application ${id} not resolved: ${(error as Error).message}`);
+    }
   }
 
   installationTakenDown(installation: AppStoreInstallationEntity, reason: string): void {

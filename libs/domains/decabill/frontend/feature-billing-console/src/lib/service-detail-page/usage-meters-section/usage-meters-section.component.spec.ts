@@ -9,6 +9,8 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { BehaviorSubject, of } from 'rxjs';
 
+import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
+
 import { usageMeterFilters, usageMeterRangeOf } from './usage-meters-range';
 import { UsageMetersSectionComponent } from './usage-meters-section.component';
 
@@ -30,6 +32,14 @@ const history = (meters: MeterHistorySeries[]): SubscriptionMeterHistory => ({
   groupBy: 'day',
   meters,
 });
+const METER_THRESHOLD = {
+  ruleId: 'r1',
+  name: 'Many users',
+  nameDe: null,
+  severity: 'warning',
+  dataset: { kind: 'meter', meterKey: 'm1', measure: 'value' },
+  threshold: 40,
+};
 
 describe('usage meter ranges', () => {
   const now = new Date('2026-12-31T12:00:00Z');
@@ -51,19 +61,27 @@ describe('UsageMetersSectionComponent', () => {
     filters$: BehaviorSubject<MeterHistoryFilters>;
     applyHistoryFilters: jest.Mock;
   };
+  const thresholds = jest.fn();
 
-  function render(meters: MeterHistorySeries[], adminMode = false) {
+  function render(meters: MeterHistorySeries[], adminMode = false, itemId = '') {
+    thresholds.mockReset().mockReturnValue(of([METER_THRESHOLD]));
     facade = {
       loadingHistory$: of(false),
       filters$: new BehaviorSubject(createDefaultMeterHistoryFilters()),
       applyHistoryFilters: jest.fn(),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: ServiceDetailFacade, useValue: facade }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ServiceDetailFacade, useValue: facade },
+        { provide: AlertThresholdsService, useValue: { thresholds } },
+      ],
+    });
     TestBed.overrideComponent(UsageMetersSectionComponent, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } });
     const fixture = TestBed.createComponent(UsageMetersSectionComponent);
 
     fixture.componentRef.setInput('history', history(meters));
     fixture.componentRef.setInput('adminMode', adminMode);
+    fixture.componentRef.setInput('itemId', itemId);
     fixture.detectChanges();
 
     return fixture;
@@ -93,5 +111,22 @@ describe('UsageMetersSectionComponent', () => {
 
     facade.filters$.next(usageMeterFilters('12m'));
     expect(component.range()).toBe('12m');
+  });
+
+  it('draws alert thresholds of the item, once per service', () => {
+    const fixture = render([meter('m1', { aggregator: 'max' }), meter('m2')], false, 'item-1');
+
+    fixture.componentRef.setInput('history', history([meter('m1', { aggregator: 'max' })]));
+    fixture.detectChanges();
+    expect(thresholds).toHaveBeenCalledTimes(1);
+    expect(thresholds).toHaveBeenCalledWith('s1', 'item-1', false);
+    expect(fixture.componentInstance.charts()[0].annotations.yaxis?.map((line) => line.y)).toEqual([40]);
+  });
+
+  it('asks for no thresholds without an item', () => {
+    const fixture = render([meter('m1', { aggregator: 'max' })]);
+
+    expect(thresholds).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.charts()[0].annotations.yaxis).toEqual([]);
   });
 });

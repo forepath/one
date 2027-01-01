@@ -202,6 +202,8 @@ describe('container manager resources', () => {
     const empty = buildResourcesResponse('@@ps\n@@inspect\n[]\n@@images\nnot json\n@@volumes\n[]', 'now');
 
     expect(empty).toEqual({
+      host: null,
+      swarm: 'none',
       composeProjects: [],
       containers: [],
       images: [],
@@ -227,5 +229,75 @@ describe('container manager resources', () => {
     expect(daemonCheck).toBeGreaterThan(0);
     expect(daemonCheck).toBeLessThan(CONTAINER_MANAGER_RESOURCES_COMMAND.indexOf("echo '@@ps'"));
     expect(CONTAINER_MANAGER_RESOURCES_COMMAND).toContain('exit 125');
+  });
+
+  it('knows the server, the limits of its containers and what belongs to a swarm', () => {
+    const container = (name: string, hostConfig: object, labels: object = {}, state = 'running') => ({
+      Id: name.repeat(64).slice(0, 64),
+      Name: `/${name}`,
+      State: { Status: state },
+      Config: { Labels: labels },
+      HostConfig: hostConfig,
+    });
+    const task = {
+      'com.docker.stack.namespace': 'shop',
+      'com.docker.swarm.service.name': 'shop_web',
+      'com.docker.swarm.task.name': 'shop_web.1.abc',
+    };
+    const listing = (marker: string) =>
+      buildResourcesResponse(
+        [
+          '@@info',
+          JSON.stringify({ NCPU: 2, MemTotal: 4000, Swarm: { LocalNodeState: 'active', NodeID: 'node1' } }),
+          '@@marker',
+          marker,
+          '@@inspect',
+          JSON.stringify([
+            container('a', { NanoCpus: 500_000_000, Memory: 3000, PidsLimit: 100 }),
+            container('b', { CpuQuota: 150_000, CpuPeriod: 100_000, Memory: 2000, PidsLimit: -1 }, task),
+            // "No limit" after a change on the running container: everything the server has.
+            container('c', { NanoCpus: 2_000_000_000, Memory: 4000 }),
+            container('d', { Memory: 1000 }, {}, 'exited'),
+          ]),
+          '@@networks',
+          JSON.stringify([
+            { Id: 'n8ktp2qfbevqxyt4cy6rhkbw1', Name: 'ingress', Scope: 'swarm', Driver: 'overlay' },
+            {
+              Id: 'n8ktp2qfbevqxyt4cy6rhkbw2',
+              Name: 'swarm-shared',
+              Scope: 'swarm',
+              Driver: 'overlay',
+              Attachable: true,
+            },
+            { Id: 'n8ktp2qfbevqxyt4cy6rhkbw3', Name: 'shop_default', Scope: 'swarm', Driver: 'overlay', Labels: task },
+          ]),
+        ].join('\n'),
+        'now',
+      );
+    const own = listing('0c1f7a52-0000-4000-8000-000000000000 node1');
+
+    expect(own.containers.map((entry) => entry.limits)).toEqual([
+      { cpus: 0.5, memoryBytes: 3000, pids: 100 },
+      { cpus: 1.5, memoryBytes: 2000, pids: null },
+      { cpus: null, memoryBytes: null, pids: null },
+      { cpus: null, memoryBytes: 1000, pids: null },
+    ]);
+    expect(own.host).toEqual({
+      cpus: 2,
+      memoryBytes: 4000,
+      limitedCpus: 2,
+      limitedMemoryBytes: 5000,
+      unlimitedCount: 1,
+      memoryOvercommitted: true,
+    });
+    expect(own.containers[1]?.swarm).toEqual({ stack: 'shop', service: 'shop_web', task: 'shop_web.1.abc' });
+    expect(own.networks.map(({ name, builtin, attachable, stack }) => [name, builtin, attachable, stack])).toEqual([
+      ['ingress', true, false, null],
+      ['shop_default', false, false, 'shop'],
+      ['swarm-shared', true, true, null],
+    ]);
+    expect(own.swarm).toBe('decabill');
+    expect(listing('').swarm).toBe('foreign');
+    expect(listing('0c1f7a52-0000-4000-8000-000000000000 node2').swarm).toBe('foreign');
   });
 });

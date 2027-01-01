@@ -1,4 +1,3 @@
-import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { BackupContents } from '../constants/backup-manager.constants';
@@ -10,7 +9,7 @@ import { BackupRunsRepository } from '../repositories/backup-runs.repository';
 import { BackupSetsRepository } from '../repositories/backup-sets.repository';
 import { BackupTargetsRepository } from '../repositories/backup-targets.repository';
 import { isSafeBackupPath } from '../utils/backup-parse.utils';
-import { RESTORE_REFUSED_ORIGINAL_PATHS } from '../utils/backup-restore-script.utils';
+import { isSystemPath, normalizeBackupPath } from '../utils/backup-path.utils';
 
 import { BackupAccessService, backupConflict, type BackupActor } from './backup-access.service';
 import { BackupEventsService } from './backup-events.service';
@@ -89,6 +88,7 @@ export class BackupRestoresService {
         status: 'queued',
         contents,
         stopContainers: false,
+        pauseSeconds: null,
         actorUserId: actor.actorUserId ?? null,
         queuedAt: new Date(),
       });
@@ -175,9 +175,9 @@ export function normalizeSelection(
   dto: Omit<CreateBackupRestoreDto, 'subscriptionItemId' | 'safetyBackup'>,
   run: Pick<BackupRunEntity, 'contents' | 'manifest' | 'snapshots'>,
 ): BackupRestoreSelection {
-  const entries = [...new Set(dto.entries)];
+  const entries = [...new Set(dto.scope === 'files' ? dto.entries.map(normalizeBackupPath) : dto.entries)];
   const requested = dto.folder?.trim();
-  const folder = requested ? stripTrailingSlashes(requested) || '/' : null;
+  const folder = requested ? normalizeBackupPath(requested) : null;
   const known: Record<'projects' | 'volumes' | 'dump', string[]> = {
     projects: (run.manifest?.projects ?? []).map((project) => project.name),
     volumes: (run.manifest?.volumes ?? []).map((volume) => volume.name),
@@ -190,7 +190,7 @@ export function normalizeSelection(
     throw new BadRequestException('Choose what to restore');
   }
 
-  if (folder && (!isSafeBackupPath(folder) || RESTORE_REFUSED_ORIGINAL_PATHS.test(folder))) {
+  if (folder && (!isSafeBackupPath(folder) || isSystemPath(folder))) {
     throw new BadRequestException({
       statusCode: 400,
       error: 'Bad Request',
@@ -202,7 +202,7 @@ export function normalizeSelection(
   if (dto.scope === 'files') {
     if (entries.some((path) => !isSafeBackupPath(path, 4096))) throw new BadRequestException('Invalid path');
 
-    if (!folder && entries.some((path) => RESTORE_REFUSED_ORIGINAL_PATHS.test(path))) {
+    if (!folder && entries.some(isSystemPath)) {
       throw new BadRequestException({
         statusCode: 400,
         error: 'Bad Request',

@@ -162,7 +162,7 @@ export const updateServiceDetailDisplayName$ = createEffect(
         return request$.pipe(
           mergeMap(() => [
             updateDisplayNameSuccess({ subscriptionId, itemId, displayName }),
-            setSubscriptionItemDisplayName({ subscriptionId, displayName }),
+            setSubscriptionItemDisplayName({ subscriptionId, itemId, displayName }),
           ]),
           catchError((error) => of(updateDisplayNameFailure({ error: normalizeError(error) }))),
         );

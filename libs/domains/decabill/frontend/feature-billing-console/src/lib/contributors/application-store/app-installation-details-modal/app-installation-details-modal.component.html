@@ -4,12 +4,27 @@
       @if (error(); as message) {
         <fpc-alert class="mb-0" variant="danger" [message]="message" />
       }
-      @if (row.statusMessage) {
+      @if (reason(row); as reason) {
         <fpc-alert
           class="mb-0"
-          [variant]="row.status === 'failed' ? 'danger' : 'warning'"
-          [message]="row.statusMessage"
-        />
+          [variant]="row.status === 'failed' ? 'danger' : row.status === 'waiting' ? 'info' : 'warning'"
+          [message]="reason.text"
+        >
+          @if (reason.detail) {
+            <small class="d-block" data-testid="app-installation-reason-detail">{{ reason.detail }}</small>
+          }
+        </fpc-alert>
+      }
+      @if (openVolumesText(row); as text) {
+        @let link = volumesLink(row);
+        <a
+          [routerLink]="link.commands"
+          [queryParams]="link.queryParams"
+          class="text-decoration-none"
+          (click)="open.set(false)"
+          data-testid="app-installation-open-volumes"
+          >{{ text }}</a
+        >
       }
       @if (row.takedownReason) {
         <fpc-alert class="mb-0" variant="danger" [message]="row.takedownReason" />
@@ -19,7 +34,7 @@
           <fpc-badge size="sm" [tone]="statusTone(row.status)">{{ statusLabels[row.status] }}</fpc-badge>
         </div>
         <fpc-key-value-list [items]="facts()" [columns]="2" />
-        <p class="small text-body-secondary mb-0 mt-2">{{ t.managedHint }}</p>
+        <p class="small text-body-secondary mb-0 mt-2">{{ row.swarm ? t.managedHintSwarm : t.managedHint }}</p>
       </fpc-item-card>
       @if (values().length > 0) {
         <fpc-item-card [title]="t.values">
@@ -49,8 +64,16 @@
                   >
                   <small class="text-body-secondary ms-auto">{{ operation.queuedAt | date: 'short' }}</small>
                 </div>
-                @if (operation.error) {
-                  <small class="d-block text-danger">{{ operation.error }}</small>
+                @if (operationReason(operation); as reason) {
+                  <small
+                    class="d-block"
+                    [class.text-danger]="operation.status === 'failed'"
+                    [class.text-body-secondary]="operation.status !== 'failed'"
+                    >{{ reason.text }}</small
+                  >
+                  @if (reason.detail) {
+                    <small class="d-block text-body-secondary">{{ reason.detail }}</small>
+                  }
                 }
                 @if (operation.log) {
                   <pre class="small bg-body-tertiary rounded p-2 mb-0 mt-1 text-wrap">{{ operation.log }}</pre>
@@ -62,12 +85,11 @@
       </fpc-item-card>
     </div>
   }
-  <ng-container *fpcModalFooter>
-    @if (!revealed() && (values().length > 0 || outputs().length > 0)) {
+  @if (!revealed() && (values().length > 0 || outputs().length > 0)) {
+    <ng-container *fpcModalFooter>
       <fpc-button variant="secondary" (clicked)="reveal()" data-testid="app-installation-reveal">
         <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ t.reveal }}
       </fpc-button>
-    }
-    <fpc-button variant="primary" (clicked)="open.set(false)">{{ t.close }}</fpc-button>
-  </ng-container>
+    </ng-container>
+  }
 </fpc-modal>

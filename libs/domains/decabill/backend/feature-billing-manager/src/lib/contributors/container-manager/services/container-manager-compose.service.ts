@@ -1,7 +1,8 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import {
+  CONTAINER_FOREIGN_EXIT_CODE,
   CONTAINER_MANAGER_OWNED_BY_MODULE_CODE,
   CONTAINER_OWNED_EXIT_CODE,
   CONTAINER_OWNER_MODULE_PATTERN,
@@ -13,27 +14,39 @@ import type {
   ContainerManagerComposeFilesDto,
   ContainerManagerOwnerDto,
 } from '../dto/container-manager.dto';
+import type { ComposeLimitsDto, ComposeLimitsUpdateDto } from '../dto/container-swarm.dto';
 import type { ContainerComposeProjectEntity } from '../entities/container-compose-project.entity';
 import { ContainerComposeProjectsRepository } from '../repositories/container-compose-projects.repository';
+import { parseEnvFile } from '../utils/container-compose-document.utils';
 import {
-  COMPOSE_FILE_MAX_BYTES,
   COMPOSE_INVALID_EXIT_CODE,
-  ENV_FILE_MAX_BYTES,
+  assertComposeFileSizes,
+  composeClaimScript,
   composeDeployInput,
   composeDeployScript,
+  composeForgetScript,
   composeReadScript,
   composeRemoveScript,
+  composeVolumeNames,
   isComposeProjectName,
   managedComposeDirectory,
+  moduleNetworkText,
   parseComposeLsEntry,
   parseComposeReadOutput,
   parseOwnedRefusal,
-  setsOwnershipLabel,
+  parseProjectOwners,
+  projectOwnersScript,
+  projectPartlyForeignText,
+  projectTakenText,
   type ComposeDeployOptions,
+  type ComposeGuard,
   type ComposeLocation,
+  type ComposeOwner,
 } from '../utils/container-manager-compose.utils';
+import { checkedLimits } from '../utils/container-manager-limits.utils';
 import { parseJsonArray } from '../utils/container-manager-resources.utils';
 
+import { composeFileException, ContainerComposeFilesService } from './container-compose-files.service';
 import { ContainerManagerService } from './container-manager.service';
 
 const READ_TIMEOUT_MS = 60_000;
@@ -43,10 +56,11 @@ const MAX_ERROR_CHARS = 2_000;
 
 type Actor = { userId?: string; asAdmin?: boolean; actorUserId?: string };
 
-/** Owner of a project deployed through the module API (another add-on). */
-export interface ComposeOwner {
-  module: string;
-  ref: string;
+export interface OwnedProjectInput extends ComposeDeployOptions {
+  name: string;
+  composeYaml: string;
+  env: string;
+  replaceLeftOver?: boolean;
 }
 
 /** Host target of an owned deployment (resolved by the module API; the calling add-on authorizes its users). */
@@ -64,9 +78,12 @@ export interface ComposeHostTarget {
  */
 @Injectable()
 export class ContainerManagerComposeService {
+  private readonly logger = new Logger(ContainerManagerComposeService.name);
+
   constructor(
     private readonly containerManager: ContainerManagerService,
     private readonly projects: ContainerComposeProjectsRepository,
+    private readonly composeFiles: ContainerComposeFilesService,
   ) {}
 
   async getFiles(
@@ -79,6 +96,9 @@ export class ContainerManagerComposeService {
     const location = await this.locate(target, this.assertName(name));
     const raw = await this.run(target, composeReadScript(location), READ_TIMEOUT_MS, 'read the compose files');
     const files = parseComposeReadOutput(raw.stdout);
+
+    await this.fileErrors(() => assertComposeFileSizes(files));
+
     const stored = await this.projects.findByItemAndName(itemId, location.name);
 
     return {
@@ -95,6 +115,39 @@ export class ContainerManagerComposeService {
     };
   }
 
+  /** Limits of every service, as the compose file has them. */
+  async getLimits(subscriptionId: string, itemId: string, name: string, actor: Actor): Promise<ComposeLimitsDto> {
+    const files = await this.getFiles(subscriptionId, itemId, name, actor);
+    const { limits } = await this.fileErrors(() =>
+      this.composeFiles.run({ customer: actor.userId ?? subscriptionId }, 'inspect', files.composeYaml),
+    );
+
+    return { services: limits };
+  }
+
+  /** Writes limits into the compose file of the project (comments stay) and applies it. */
+  async updateLimits(
+    subscriptionId: string,
+    itemId: string,
+    name: string,
+    input: ComposeLimitsUpdateDto,
+    actor: Actor,
+  ): Promise<ContainerManagerActionResponseDto> {
+    const limits = checkedLimits(input.services);
+    const files = await this.getFiles(subscriptionId, itemId, name, actor);
+    const composeYaml = await this.fileErrors(() =>
+      this.composeFiles.run({ customer: actor.userId ?? subscriptionId }, 'writeLimits', files.composeYaml, limits),
+    );
+
+    return await this.update(
+      subscriptionId,
+      itemId,
+      name,
+      { composeYaml, env: files.env, pull: input.pull === true },
+      actor,
+    );
+  }
+
   async create(
     subscriptionId: string,
     itemId: string,
@@ -102,29 +155,30 @@ export class ContainerManagerComposeService {
     actor: Actor,
   ): Promise<ContainerManagerActionResponseDto> {
     const name = this.assertName(input.name);
-    const files = this.assertUserFiles(input);
+    const files = await this.assertUserFiles(actor.userId ?? subscriptionId, input);
     const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
+    const stored = await this.assertNotOwned(itemId, name);
 
-    if (await this.findLocation(target, name)) {
-      throw new ConflictException(`A compose project named ${name} already exists on this host`);
-    }
+    if ((await this.find(target, name)).exists) throw this.nameTaken(name);
 
     const directory = managedComposeDirectory(name);
     const location: ComposeLocation = { name, directory, configFiles: [`${directory}/compose.yaml`] };
-
-    await this.deploy(target, location, input, files, 'create', {});
-    await this.projects.upsert({
+    const row = {
       subscriptionItemId: itemId,
       name,
       directory,
       managed: true,
       composeYaml: files.composeYaml,
       envFile: files.env || null,
-      lastDeployedAt: new Date(),
       ownerModule: null,
       ownerRef: null,
       origin: input.origin?.trim() || null,
+    };
+
+    await this.firstDeploy(target, stored, row, {}, async () => {
+      await this.deploy(target, location, input, files, 'create', {});
     });
+    await this.projects.upsert({ ...row, lastDeployedAt: new Date() });
 
     return await this.done(subscriptionId, itemId, target.ownerUserId, actor, 'create', name);
   }
@@ -136,7 +190,7 @@ export class ContainerManagerComposeService {
     input: ContainerManagerComposeSaveDto,
     actor: Actor,
   ): Promise<ContainerManagerActionResponseDto> {
-    const files = this.assertUserFiles(input);
+    const files = await this.assertUserFiles(actor.userId ?? subscriptionId, input);
     const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
     const location = await this.locate(target, this.assertName(name));
 
@@ -186,56 +240,101 @@ export class ContainerManagerComposeService {
     actor: Actor,
   ): Promise<ContainerManagerActionResponseDto> {
     const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
-    const location = await this.locate(target, this.assertName(name));
-    const stored = await this.assertNotOwned(itemId, location.name);
-    const result = await this.run(
-      target,
-      composeRemoveScript(
-        location,
-        { volumes: options.volumes === true, removeDirectory: stored?.managed === true },
-        {},
-      ),
-      DEPLOY_TIMEOUT_MS,
-      'remove the project',
-    );
+    const projectName = this.assertName(name);
+    const stored = await this.projects.findByItemAndName(itemId, projectName);
+    const { exists, location } = await this.find(target, projectName);
+
+    if (stored?.ownerModule && (await this.leftOverOwners(target, itemId, projectName, stored)).length === 0) {
+      throw this.ownedError(this.containerManager.ownerOf(stored.ownerModule));
+    }
+
+    if (location) {
+      await this.takeDown(target, itemId, location, stored, options.volumes === true);
+    } else if (exists || !stored) {
+      throw this.notFound(projectName);
+    } else if (stored.managed) {
+      // Removed on the server: only the files of Decabill are left.
+      await this.run(
+        target,
+        composeForgetScript(projectName, true),
+        READ_TIMEOUT_MS,
+        'remove the files',
+        composeDeployInput({ composeYaml: stored.composeYaml, env: '' }),
+      );
+    }
+
+    await this.projects.delete(itemId, projectName);
+
+    return await this.done(subscriptionId, itemId, target.ownerUserId, actor, 'remove', projectName);
+  }
+
+  /** Projects of other add-ons are refused, except for those nobody knows any more. */
+  private async takeDown(
+    target: { item: SubscriptionItemEntity },
+    itemId: string,
+    location: ComposeLocation,
+    stored: ContainerComposeProjectEntity | null,
+    volumes: boolean,
+  ): Promise<void> {
+    const attempt = async (removeDirectory: boolean, guard: ComposeGuard) =>
+      await this.run(
+        target,
+        composeRemoveScript(location, { volumes, removeDirectory }, guard),
+        DEPLOY_TIMEOUT_MS,
+        'remove the project',
+      );
+    let result = await attempt(stored?.managed === true && !stored.ownerModule, {});
+
+    if (result.code === CONTAINER_OWNED_EXIT_CODE) {
+      const leftOver = await this.leftOverOwners(target, itemId, location.name, stored);
+
+      // The files hold the passwords of the data, so they stay as long as it does.
+      if (leftOver.length > 0) result = await attempt(volumes, { leftOver });
+    }
 
     this.throwIfOwnedRefusal(result);
 
-    if (result.code !== 0) {
-      throw new ConflictException(this.reason(result.stderr, 'Docker Compose could not remove the project'));
-    }
-
-    await this.projects.delete(itemId, location.name);
-
-    return await this.done(subscriptionId, itemId, target.ownerUserId, actor, 'remove', location.name);
+    if (result.code !== 0) throw this.refused(location.name, result, 'Docker Compose could not remove the project');
   }
 
   // ---- Owned projects (module API of another add-on) ----
 
   /**
    * Creates or updates a project another add-on manages (`/opt/compose/<name>`). Refused when a project of that name
-   * exists and belongs to someone else (the Container Manager, the host or another owner).
+   * exists and belongs to someone else (the Container Manager, the host or another owner). One whose owner does not
+   * exist any more is replaced with `replaceLeftOver` (its volumes stay), and named as such without it.
    */
   async deployOwned(
     target: ComposeHostTarget,
     owner: ComposeOwner,
-    input: { name: string; composeYaml: string; env: string } & ComposeDeployOptions,
+    input: OwnedProjectInput,
     actor: Actor = {},
   ): Promise<ContainerManagerActionResponseDto> {
     const checkedOwner = this.assertOwner(owner);
     const name = this.assertName(input.name);
-    const files = this.assertFiles(input);
-    const stored = await this.projects.findByItemAndName(target.itemId, name);
-    const existing = await this.findLocation(target, name);
+    const files = await this.assertFiles(input);
+    const recorded = await this.projects.findByItemAndName(target.itemId, name);
+    const { exists, location: found } = await this.find(target, name);
+    const foreign = recorded && !this.ownedBy(recorded, checkedOwner) ? recorded : null;
+    const leftOver =
+      exists || foreign ? await this.leftOverOwners(target, target.itemId, name, foreign, checkedOwner) : [];
 
-    if (existing && !this.ownedBy(stored, checkedOwner)) {
-      throw new ConflictException(`A compose project named ${name} already exists on this host`);
+    if (foreign && leftOver.length === 0) {
+      throw exists
+        ? this.nameTaken(name)
+        : new ConflictException(`A compose project named ${name} is already recorded for this service`);
     }
 
-    if (stored && !existing && !this.ownedBy(stored, checkedOwner)) {
-      throw new ConflictException(`A compose project named ${name} is already recorded for this service`);
+    if (exists && leftOver.length > 0 && !input.replaceLeftOver) {
+      throw new ConflictException(
+        `The compose project ${name} on this server is left over from an application that is not installed here any more. Remove it in Containers first, or choose another name.`,
+      );
     }
 
+    if (foreign) await this.projects.delete(target.itemId, name);
+
+    const stored = foreign ? null : recorded;
+    const existing = exists && leftOver.length === 0 ? found : null;
     const directory = managedComposeDirectory(name);
     const location: ComposeLocation = existing ?? { name, directory, configFiles: [`${directory}/compose.yaml`] };
 
@@ -243,21 +342,23 @@ export class ContainerManagerComposeService {
       throw new ConflictException(`Compose project ${name} is not in ${directory}`);
     }
 
-    await this.deploy(target, location, input, files, existing ? 'update' : 'create', {
-      allowedOwner: checkedOwner.module,
-    });
-    await this.projects.upsert({
+    const row = {
       subscriptionItemId: target.itemId,
       name,
       directory,
       managed: true,
       composeYaml: files.composeYaml,
       envFile: files.env || null,
-      lastDeployedAt: new Date(),
       ownerModule: checkedOwner.module,
       ownerRef: checkedOwner.ref,
       origin: null,
+    };
+    const guard: ComposeGuard = { owner: checkedOwner, leftOver };
+
+    await this.firstDeploy(target, stored, row, guard, async () => {
+      await this.deploy(target, location, input, files, existing ? 'update' : 'create', guard);
     });
+    await this.projects.upsert({ ...row, lastDeployedAt: new Date() });
 
     return await this.done(
       target.subscriptionId,
@@ -281,7 +382,7 @@ export class ContainerManagerComposeService {
     const location = await this.locateOwned(target, checkedOwner, name);
 
     await this.deploy(target, location, { ...options, forceRecreate: true }, undefined, 'redeploy', {
-      allowedOwner: checkedOwner.module,
+      owner: checkedOwner,
     });
     await this.projects.markDeployed(target.itemId, location.name, new Date());
 
@@ -290,7 +391,8 @@ export class ContainerManagerComposeService {
 
   /**
    * Removes an owned project (`down`, volumes optional, directory removed). A project that is already gone from the
-   * host only loses its stored row.
+   * host only loses its stored row. One of the same name that belongs to somebody else is left alone, with its volumes
+   * and its folder: the deployment was refused because of it, or it took the place of the former one.
    */
   async removeOwned(
     target: ComposeHostTarget,
@@ -307,30 +409,44 @@ export class ContainerManagerComposeService {
       throw new ConflictException(`Compose project ${projectName} is not managed by ${checkedOwner.module}`);
     }
 
-    const location = await this.findLocation(target, projectName);
+    const { location } = await this.find(target, projectName);
 
     if (location) {
       const result = await this.run(
         target,
         composeRemoveScript(
           location,
-          { volumes: options.volumes === true, removeDirectory: true },
-          { allowedOwner: checkedOwner.module },
+          {
+            volumes: options.volumes === true,
+            removeDirectory: location.directory === managedComposeDirectory(projectName),
+          },
+          { owner: checkedOwner },
         ),
         DEPLOY_TIMEOUT_MS,
         'remove the project',
       );
 
-      this.throwIfOwnedRefusal(result);
+      if (result.code === CONTAINER_FOREIGN_EXIT_CODE) {
+        // Some containers belong to it, others do not: removing would hit both, and leaving would forget what runs.
+        if (!/foreign:all/.test(result.stderr ?? ''))
+          throw new ConflictException(projectPartlyForeignText(projectName));
 
-      if (result.code !== 0) {
+        this.logger.warn(
+          `The compose project ${projectName} on ${target.itemId} does not belong to ${checkedOwner.module} (${checkedOwner.ref}): left alone`,
+        );
+      } else if (result.code !== 0) {
         throw new ConflictException(this.reason(result.stderr, 'Docker Compose could not remove the project'));
       }
     }
 
-    await this.projects.delete(target.itemId, projectName);
+    if (stored) await this.projects.delete(target.itemId, projectName);
 
     return await this.done(target.subscriptionId, target.itemId, target.ownerUserId, actor, 'remove', projectName);
+  }
+
+  /** The project is on the server, and nobody who owned it exists any more. */
+  async isLeftOver(target: ComposeHostTarget, name: string): Promise<boolean> {
+    return (await this.leftOverOwners(target, target.itemId, this.assertName(name), null)).length > 0;
   }
 
   /** Stored projects of one owner on a service. */
@@ -344,6 +460,99 @@ export class ContainerManagerComposeService {
   }
 
   // ---- Internals ----
+
+  /**
+   * The name is written down before anything is deployed: what a deployment that fails or is interrupted leaves on the
+   * host still belongs to its owner, who can repeat or remove it, and nobody else can take the name meanwhile. Without a
+   * record, nothing that is on the host already is taken over; the record of a project that was only edited here says
+   * nothing about the folder.
+   */
+  private async firstDeploy(
+    target: { item: SubscriptionItemEntity },
+    stored: ContainerComposeProjectEntity | null,
+    row: Parameters<ContainerComposeProjectsRepository['claim']>[0],
+    guard: ComposeGuard,
+    deploy: () => Promise<void>,
+  ): Promise<void> {
+    if (stored?.managed) return await deploy();
+
+    const { subscriptionItemId, name } = row;
+    const volumes = guard.owner ? composeVolumeNames(row.composeYaml, name) : [];
+    const result = await this.run(
+      target,
+      composeClaimScript(name, volumes, guard),
+      READ_TIMEOUT_MS,
+      'check the name of the project',
+    );
+
+    if (result.code !== 0) throw new ConflictException(this.reason(result.stderr, 'Docker does not answer'));
+
+    if (stored) await this.projects.delete(subscriptionItemId, name);
+
+    if (!(await this.projects.claim(row))) throw this.nameTaken(name);
+
+    try {
+      await deploy();
+    } catch (error) {
+      // An answer that does not come tells nothing: the record stays then.
+      const left = await this.find(target, name).then(
+        ({ exists }) => exists,
+        () => true,
+      );
+
+      if (!left) {
+        await this.run(target, composeForgetScript(name), READ_TIMEOUT_MS, 'remove the files').catch(() => undefined);
+        await this.projects.delete(subscriptionItemId, name);
+      }
+
+      throw error;
+    }
+  }
+
+  private nameTaken(name: string): ConflictException {
+    return new ConflictException(projectTakenText(name));
+  }
+
+  /**
+   * Owners of a project that do not exist any more: the record (if there is one) and every container have to name one,
+   * all of the same add-on, which does not know any of them on this server. Otherwise empty. The references are random
+   * and never come back, so what is left over stays it; the scripts ask for exactly these owners again.
+   */
+  private async leftOverOwners(
+    target: { item: SubscriptionItemEntity },
+    itemId: string,
+    name: string,
+    stored: ContainerComposeProjectEntity | null,
+    requester?: ComposeOwner,
+  ): Promise<ComposeOwner[]> {
+    const recorded =
+      stored?.ownerModule && stored.ownerRef ? [{ module: stored.ownerModule, ref: stored.ownerRef }] : [];
+
+    if (recorded.length > 0 && !(await this.containerManager.areLeftOver(itemId, name, recorded))) return [];
+
+    const result = await this.run(target, projectOwnersScript(name), READ_TIMEOUT_MS, 'read the project');
+    const lines = (result.stdout ?? '').split('\n').filter((line) => line.trim());
+    const running = parseProjectOwners(lines);
+
+    if (result.code !== 0 || (lines.length > 0 && !running)) return [];
+
+    const owners = [...(running ?? []), ...recorded].filter(
+      ({ module, ref }, index, all) =>
+        !(module === requester?.module && ref === requester.ref) &&
+        all.findIndex((other) => other.module === module && other.ref === ref) === index,
+    );
+
+    return (await this.containerManager.areLeftOver(itemId, name, owners)) ? owners : [];
+  }
+
+  /** What the scripts for projects of an add-on refused, or what Docker says. */
+  private refused(name: string, result: { code: number; stderr?: string }, fallback: string): ConflictException {
+    if (result.code !== CONTAINER_FOREIGN_EXIT_CODE) return new ConflictException(this.reason(result.stderr, fallback));
+
+    return /foreign:some/.test(result.stderr ?? '')
+      ? new ConflictException(projectPartlyForeignText(name))
+      : this.nameTaken(name);
+  }
 
   /** Refuses Container Manager changes to a project another add-on manages (stored owner). */
   private async assertNotOwned(itemId: string, name: string): Promise<ContainerComposeProjectEntity | null> {
@@ -405,12 +614,24 @@ export class ContainerManagerComposeService {
   }
 
   /** User input: the ownership labels are reserved for the owning add-on. */
-  private assertUserFiles(input: ContainerManagerComposeSaveDto): { composeYaml: string; env: string } {
-    const files = this.assertFiles(input);
+  private async assertUserFiles(
+    customer: string,
+    input: ContainerManagerComposeSaveDto,
+  ): Promise<{ composeYaml: string; env: string }> {
+    const files = await this.assertFiles(input);
+    const reserved = await this.fileErrors(() =>
+      this.composeFiles.run({ customer }, 'ownershipLabel', files.composeYaml, files.env),
+    );
 
-    if (setsOwnershipLabel(files.composeYaml) || setsOwnershipLabel(files.env)) {
+    if (reserved) {
       throw new BadRequestException('The io.decabill.owner labels are reserved for add-ons that manage a project');
     }
+
+    const network = await this.fileErrors(() =>
+      this.composeFiles.run({ customer }, 'moduleNetwork', files.composeYaml, parseEnvFile(files.env)),
+    );
+
+    if (network) throw new BadRequestException(moduleNetworkText(network));
 
     return files;
   }
@@ -421,7 +642,7 @@ export class ContainerManagerComposeService {
     options: ComposeDeployOptions,
     files: { composeYaml: string; env: string } | undefined,
     action: string,
-    guard: { allowedOwner?: string },
+    guard: ComposeGuard,
   ): Promise<void> {
     // File contents go to the script's stdin, never into the command line.
     const result = await this.run(
@@ -438,22 +659,26 @@ export class ContainerManagerComposeService {
       throw new BadRequestException(this.reason(result.stderr, 'The compose file is not valid'));
     }
 
-    if (result.code !== 0) {
-      throw new ConflictException(this.reason(result.stderr, 'Docker Compose could not deploy the project'));
-    }
+    if (result.code !== 0) throw this.refused(location.name, result, 'Docker Compose could not deploy the project');
   }
 
   private async locate(target: { item: SubscriptionItemEntity }, name: string): Promise<ComposeLocation> {
-    const location = await this.findLocation(target, name);
+    const { location } = await this.find(target, name);
 
-    if (!location) {
-      throw new NotFoundException(`Compose project ${name} not found on this host`);
-    }
+    if (!location) throw this.notFound(name);
 
     return location;
   }
 
-  private async findLocation(target: { item: SubscriptionItemEntity }, name: string): Promise<ComposeLocation | null> {
+  private notFound(name: string): NotFoundException {
+    return new NotFoundException(`Compose project ${name} not found on this host`);
+  }
+
+  /** `exists` without a location: started from files whose paths are not usable here. */
+  private async find(
+    target: { item: SubscriptionItemEntity },
+    name: string,
+  ): Promise<{ exists: boolean; location: ComposeLocation | null }> {
     const result = await this.run(
       target,
       `docker compose ls -a --format json`,
@@ -467,11 +692,11 @@ export class ContainerManagerComposeService {
 
     for (const entry of parseJsonArray(result.stdout)) {
       if (entry['Name'] === name) {
-        return parseComposeLsEntry(entry);
+        return { exists: true, location: parseComposeLsEntry(entry) };
       }
     }
 
-    return null;
+    return { exists: false, location: null };
   }
 
   private async run(
@@ -507,6 +732,15 @@ export class ContainerManagerComposeService {
     return { action, resourceType: 'compose', resourceId: name, performedAt: new Date().toISOString() };
   }
 
+  /** Problems of the file are the customer's to solve. */
+  private async fileErrors<T>(work: () => T | Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error: unknown) {
+      throw composeFileException(error) ?? error;
+    }
+  }
+
   private assertName(name: string): string {
     const trimmed = (name ?? '').trim();
 
@@ -519,7 +753,10 @@ export class ContainerManagerComposeService {
     return trimmed;
   }
 
-  private assertFiles(input: { composeYaml?: string; env?: string }): { composeYaml: string; env: string } {
+  private async assertFiles(input: {
+    composeYaml?: string;
+    env?: string;
+  }): Promise<{ composeYaml: string; env: string }> {
     const composeYaml = input.composeYaml ?? '';
     const env = input.env ?? '';
 
@@ -527,9 +764,7 @@ export class ContainerManagerComposeService {
       throw new BadRequestException('The compose file is empty');
     }
 
-    if (Buffer.byteLength(composeYaml) > COMPOSE_FILE_MAX_BYTES || Buffer.byteLength(env) > ENV_FILE_MAX_BYTES) {
-      throw new BadRequestException('The compose file (128 KiB) or .env (64 KiB) is too large');
-    }
+    await this.fileErrors(() => assertComposeFileSizes({ composeYaml, env }));
 
     return { composeYaml, env };
   }
@@ -548,3 +783,5 @@ export class ContainerManagerComposeService {
     return text || fallback;
   }
 }
+
+export type { ComposeOwner } from '../utils/container-manager-compose.utils';

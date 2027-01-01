@@ -241,6 +241,8 @@ export { FpcProgressRowComponent } from './lib/progress-row/progress-row.compone
 export type { FpcProgressRowLayout, FpcProgressRowState } from './lib/progress-row/progress-row.component';
 export { FpcProgressRingComponent } from './lib/progress-ring/progress-ring.component';
 export type { FpcProgressRingTone } from './lib/progress-ring/progress-ring.component';
+export { FpcStepGaugeComponent } from './lib/step-gauge/step-gauge.component';
+export type { FpcStepGaugeTone } from './lib/step-gauge/step-gauge.component';
 export { FpcSpinnerComponent } from './lib/spinner/spinner.component';
 export type { FpcSpinnerSize, FpcSpinnerType } from './lib/spinner/spinner.component';
 export { FpcToastComponent } from './lib/toast/toast.component';
@@ -311,6 +313,7 @@ export type { FpcPagerEntry, FpcPagerSize } from './lib/pager/pager.component';
 export { FpcSidebarComponent } from './lib/sidebar/sidebar.component';
 export { FpcSidebarNavItemComponent } from './lib/sidebar-nav-item/sidebar-nav-item.component';
 export { FpcSidebarPopoverComponent } from './lib/sidebar-popover/sidebar-popover.component';
+export { FpcSidebarSectionComponent } from './lib/sidebar-section/sidebar-section.component';
 export {
   fpcSidebarNavEntries,
   fpcSidebarNavGroupActive,

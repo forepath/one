@@ -10,6 +10,10 @@ import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
+/** Aliases of the subscription's services, for the ILIKE search. */
+const SERVICE_NAMES_OF_SUBSCRIPTION_SQL =
+  "(SELECT string_agg(si.display_name, ' ') FROM billing_subscription_items si WHERE si.subscription_id = subscription.id)";
+
 export interface AdminSubscriptionListParams {
   limit: number;
   offset: number;
@@ -110,6 +114,7 @@ export class SubscriptionsRepository {
       qb.leftJoin('billing_service_plans', 'plan', 'plan.id = subscription.plan_id');
       applyBillingSearchIlike(qb, 'subscriptions', 'subscription', search, {
         planName: 'plan.name',
+        serviceNames: SERVICE_NAMES_OF_SUBSCRIPTION_SQL,
         userEmail: 'user.email',
       });
     }
@@ -158,6 +163,7 @@ export class SubscriptionsRepository {
       qb.leftJoin('billing_service_plans', 'plan', 'plan.id = subscription.plan_id');
       applyBillingSearchIlike(qb, 'subscriptions', 'subscription', params.search, {
         planName: 'plan.name',
+        serviceNames: SERVICE_NAMES_OF_SUBSCRIPTION_SQL,
         userEmail: 'user.email',
       });
     }

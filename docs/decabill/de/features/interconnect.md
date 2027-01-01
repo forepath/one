@@ -144,6 +144,8 @@ Die Verkehrsrichtlinie des Mesh liegt in einer eigenen nftables-Tabelle `inet de
 
 Weitergeleiteter Verkehr (Hubs, Gateways, Peering-Gateways) folgt denselben Regeln, auch Verkehr, der von einer anderen Schnittstelle des Servers (zum Beispiel einem angekündigten LAN) in das Mesh geht, sodass die Standardrichtlinie `deny` in beide Richtungen gilt; Server, die für ein Netz nicht weiterleiten, verwerfen dessen weitergeleiteten Verkehr. `PUT …/policy` ersetzt die ganze geordnete Liste.
 
+Add-ons können für eigene Zwecke Ports zwischen Mitgliedern öffnen, zum Beispiel ein Docker-Swarm des Add-ons [Container](./container-manager.md). Die Richtlinie zeigt sie als gesperrte Einträge unter **Von Add-ons geöffnet**. Solange ein Netz so genutzt wird, können die beteiligten Mitglieder es nicht verlassen, und das Netz kann nicht gelöscht werden (`409`, `INTERCONNECT_IN_USE`). Sie gelten vor Peerings und Regeln: offen nur für die beteiligten Server über die Verbindungen dieses Netzwerks, geschlossen für alle anderen, auch für per Peering verbundene Netzwerke und andere Netzwerke desselben Servers.
+
 ### Zusammenspiel mit dem Add-on Netzwerk
 
 Interconnect fasst Firewall und Netzwerkkonfiguration des Servers nie selbst an. Jede Änderung am Server ist eine eigene Änderung über `NetworkManagerModuleApi.applyOwnedChange` (Besitzermodul `interconnect`, Referenz = ID der Verbindung oder des Mitglieds) und nutzt damit die Sperre je Service, die Sperre auf dem Server `/run/decabill-network-change.lock`, Commit-Confirm mit automatischer Rücknahme und den Änderungsverlauf des Add-ons Netzwerk (Arten `interconnect.*`). Das Add-on Netzwerk hält für Interconnect:

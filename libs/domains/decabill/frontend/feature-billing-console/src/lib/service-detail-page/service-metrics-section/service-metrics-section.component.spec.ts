@@ -5,8 +5,19 @@ import { TestBed } from '@angular/core/testing';
 import { ServiceMetricsService } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, Subject } from 'rxjs';
 
+import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
+
 import { renderMetricChart, ServiceMetricsSectionComponent } from './service-metrics-section.component';
 import { formatMetricValue } from './service-metrics.format';
+
+const CPU_THRESHOLD = {
+  ruleId: 'r1',
+  name: 'CPU high',
+  nameDe: null,
+  severity: 'warning',
+  dataset: { kind: 'signal', signal: 'cpu_percent' },
+  threshold: 90,
+};
 
 describe('service metrics rendering', () => {
   it('formats values per unit', () => {
@@ -110,7 +121,10 @@ describe('ServiceMetricsSectionComponent grid', () => {
 
     TestBed.configureTestingModule({
       imports: [ServiceMetricsSectionComponent],
-      providers: [{ provide: ServiceMetricsService, useValue: { getMetrics: () => of(response) } }],
+      providers: [
+        { provide: ServiceMetricsService, useValue: { getMetrics: () => of(response) } },
+        { provide: AlertThresholdsService, useValue: { thresholds: () => of([CPU_THRESHOLD]) } },
+      ],
     });
     const fixture = TestBed.createComponent(ServiceMetricsSectionComponent);
 
@@ -127,6 +141,8 @@ describe('ServiceMetricsSectionComponent grid', () => {
       ['Node agent', 'CPU'],
     ]);
     expect(new Set(charts.map((c) => c.trackKey)).size).toBe(3);
+    // Thresholds of alerts are lines in the charts of their value.
+    expect(charts.map((c) => c.annotations.yaxis?.map((line) => line.y))).toEqual([[90], [], [90]]);
     expect(fixture.componentInstance.notes().map((n) => n.sourceKey)).toEqual(['dns']);
     expect(fixture.componentInstance.pendingSources().map((n) => n.sourceKey)).toEqual(['script']);
   });
@@ -135,7 +151,10 @@ describe('ServiceMetricsSectionComponent grid', () => {
     const response$ = new Subject<unknown>();
 
     TestBed.configureTestingModule({
-      providers: [{ provide: ServiceMetricsService, useValue: { getMetrics: () => response$ } }],
+      providers: [
+        { provide: ServiceMetricsService, useValue: { getMetrics: () => response$ } },
+        { provide: AlertThresholdsService, useValue: { thresholds: () => of([]) } },
+      ],
     });
     TestBed.overrideComponent(ServiceMetricsSectionComponent, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } });
     const fixture = TestBed.createComponent(ServiceMetricsSectionComponent);

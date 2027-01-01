@@ -23,6 +23,13 @@ export const CATEGORY_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 export const COMPOSE_PROJECT_PREFIX = 'as-';
 /** Shared ingress network the Traefik installation creates and HTTP apps join. */
 export const INGRESS_NETWORK_NAME = 'decabill-ingress';
+/** Keys of networks Decabill adds to a compose file; a template with one of them could join what belongs to others. */
+export const RESERVED_NETWORK_KEY = /^\s*(?:decabill|dep|ext)-/i;
+/**
+ * Beginning of the names Decabill gives to containers on networks several applications share. Docker resolves the name
+ * of a service, its `hostname` and its aliases without regard to upper and lower case.
+ */
+export const RESERVED_HOST_NAME = /^\s*(?:as|decabill)-/i;
 /** Ownership labels (the Container Manager lists owned resources read-only). */
 export const OWNER_LABEL = 'io.decabill.owner';
 export const OWNER_REF_LABEL = 'io.decabill.owner-ref';
@@ -45,6 +52,10 @@ export const APP_STORE_LIMITS = {
   /** Longest regular expression a template may use for an env pattern. */
   patternChars: 256,
 } as const;
+
+/** Where a template can be installed. */
+export const TEMPLATE_TARGETS = ['server', 'swarm'] as const;
+export type TemplateTarget = (typeof TEMPLATE_TARGETS)[number];
 
 /** Host preparations a template may request (allowlisted; Decabill owns the scripts). */
 export const HOST_PREPARATIONS = ['vm-max-map-count', 'gvisor'] as const;

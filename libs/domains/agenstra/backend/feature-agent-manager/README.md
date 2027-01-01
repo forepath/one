@@ -757,4 +757,6 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 You should have received a copy of the GNU Affero General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+See the [LICENSE](./LICENSE) file for the full license text.
+
 **Note**: This component is sublicensed under AGPL-3.0, while the rest of the project remains under the MIT License. This means that any modifications or derivative works of this library must also be licensed under AGPL-3.0 and made available to users, including when accessed over a network.

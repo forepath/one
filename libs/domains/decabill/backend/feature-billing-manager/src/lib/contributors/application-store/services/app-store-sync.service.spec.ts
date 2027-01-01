@@ -48,6 +48,9 @@ function repository(files: Record<string, string>, options: { generatedAt?: stri
           files: {
             'manifest.yaml': sha(files[`apps/valkey/${version}/manifest.yaml`] ?? ''),
             'compose.yaml': sha(files[`apps/valkey/${version}/compose.yaml`] ?? ''),
+            ...(files[`apps/valkey/${version}/compose.swarm.yaml`]
+              ? { 'compose.swarm.yaml': sha(files[`apps/valkey/${version}/compose.swarm.yaml`]) }
+              : {}),
           },
         })),
       },
@@ -144,6 +147,29 @@ describe('AppStoreSyncService', () => {
     expect(versions['replaceAll'].mock.calls[0][1][0].lint).toEqual(
       expect.arrayContaining([expect.objectContaining({ rule: 'privileged' })]),
     );
+  });
+
+  it('keeps and checks the compose file for swarms', async () => {
+    const sync = async (swarm: string) => {
+      setup(
+        repository({
+          'apps/valkey/1.0.0/manifest.yaml': `${MANIFEST}targets: [server, swarm]\n`,
+          'apps/valkey/1.0.0/compose.yaml': COMPOSE,
+          'apps/valkey/1.0.0/compose.swarm.yaml': swarm,
+        }),
+      );
+      await service.sync('repo-1');
+
+      return versions['replaceAll'].mock.calls[0][1][0];
+    };
+    const swarm = COMPOSE.replace('9.0.6-alpine', '9.0.6');
+
+    await expect(sync(swarm)).resolves.toMatchObject({
+      installable: true,
+      composeYaml: COMPOSE,
+      composeSwarmYaml: swarm,
+    });
+    await expect(sync(`${swarm}    network_mode: host\n`)).resolves.toMatchObject({ installable: false });
   });
 
   it('refuses an index signed with another key, keeping the cache', async () => {

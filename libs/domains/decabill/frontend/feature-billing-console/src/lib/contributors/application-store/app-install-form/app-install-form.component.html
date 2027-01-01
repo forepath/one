@@ -18,7 +18,12 @@
     }
 
     @if (groups.advanced.length > 0) {
-      <fpc-collapsible-card [title]="t.advanced" collapseId="appInstallAdvanced" data-testid="app-install-advanced">
+      <fpc-collapsible-card
+        [title]="t.advanced"
+        collapseId="appInstallAdvanced"
+        [forceOpen]="openAdvanced()"
+        data-testid="app-install-advanced"
+      >
         <div class="row g-3">
           @for (field of groups.advanced; track field.key) {
             <div class="col-12">
@@ -39,6 +44,18 @@
       </fpc-collapsible-card>
     }
   </div>
+}
+
+@if (section() === 'resources' && limitRows().length > 0) {
+  <fpc-item-card class="d-block" [title]="t.resources" data-testid="app-install-resources">
+    <p class="small text-body-secondary">{{ withoutLimits() ? t.resourcesNone : t.resourcesHint }}</p>
+    <framework-resource-limits-fields
+      idPrefix="appLimits"
+      [rows]="limitRows()"
+      [host]="hostResources()"
+      (changed)="changed.emit()"
+    />
+  </fpc-item-card>
 }
 
 @if (section() === 'access') {
@@ -182,7 +199,7 @@
                       [attr.data-testid]="'app-install-port-mode-' + port.name"
                     >
                       @for (mode of port.modes; track mode) {
-                        <option [value]="mode">{{ portModes[mode] }}</option>
+                        <option [value]="mode">{{ portModes()[mode] }}</option>
                       }
                     </fpc-form-control>
                   </fpc-form-field>

@@ -26,6 +26,7 @@ import type {
   MetricChart,
   MetricQuery,
   MetricRange,
+  MetricSourceType,
   ServiceMetricsResponse,
   ServiceMetricsSource,
 } from './service-metrics.types';
@@ -39,6 +40,9 @@ export interface ServiceMetricsActor {
   userId?: string;
   asAdmin?: boolean;
 }
+
+/** Which sources to read (key as in `ServiceMetricsSource`); sources left out are not asked at all. */
+export type ServiceMetricsSourceFilter = (sourceType: MetricSourceType, sourceKey: string) => boolean;
 
 /** Script add-on samples (one row per series and run) as standard charts. Exported for tests. */
 export function chartsFromSamples(samples: AddonMetricSampleEntity[]): MetricChart[] {
@@ -122,19 +126,26 @@ export class ServiceMetricsService {
     itemId: string,
     actor: ServiceMetricsActor,
     range: MetricRange,
+    wants: ServiceMetricsSourceFilter = () => true,
   ): Promise<ServiceMetricsResponse> {
     const { item, addons } = await this.assertAccess(subscriptionId, itemId, actor);
     const query = buildMetricQuery(range);
     const sources: ServiceMetricsSource[] = [];
-    const providerSource = await this.providerSource(item, query, actor.asAdmin === true);
+    const providerSource = wants('provider', resolveItemProvider(item) ?? '')
+      ? await this.providerSource(item, query, actor.asAdmin === true)
+      : null;
 
     if (providerSource) sources.push(providerSource);
 
-    const hostSource = await this.nodeAgentSource(item.id, query, actor.asAdmin === true);
+    const hostSource = wants('node-agent', 'node-agent')
+      ? await this.nodeAgentSource(item.id, query, actor.asAdmin === true)
+      : null;
 
     if (hostSource) sources.push(hostSource);
 
     for (const row of addons) {
+      if (!wants('addon', row.addon?.key ?? '')) continue;
+
       const source = await this.addonSource(row, item, query, actor.asAdmin === true);
 
       if (source) sources.push(source);

@@ -117,4 +117,24 @@ describe('InterconnectLifecycleService', () => {
 
     expect(await service.summary(ITEM_ID)).toMatchObject({ networkCount: 1, linkCount: 1, linksUp: 1 });
   });
+
+  it('stays active while another add-on uses the server', async () => {
+    const ctx = {
+      subscriptionId: SUB_ID,
+      subscriptionItemId: ITEM_ID,
+      addonId: 'a',
+      moduleKey: 'interconnect',
+      activeModuleKeys: [],
+      phase: 'config-change' as const,
+    };
+
+    expect(await service.canDeactivate(ctx)).toEqual({ allowed: true });
+
+    const [own] = await members.findByItemId(ITEM_ID);
+
+    Object.assign(service, {
+      usesRepository: { findByNetworkIds: async () => [{ label: 'Swarm shop', memberIds: [own.id] }] },
+    });
+    expect(await service.canDeactivate(ctx)).toMatchObject({ allowed: false, code: 'INTERCONNECT_IN_USE' });
+  });
 });

@@ -72,3 +72,9 @@ Settings are stored in `config.json` in the app's user-data directory (`updateCh
 - **[Frontend Agent Console](./frontend-agent-console.md)** The console the desktop app hosts
 - **[Vulnerability reporting and artifacts](../security/vulnerability-reporting-and-artifacts.md)** Checksums, signed manifests, signature verification
 - **[Accepted risks](../security/accepted-risks.md)** AR-001 (desktop signing and updates)
+
+## License
+
+This application is licensed under the **Business Source License 1.1 (BUSL-1.1)**.
+
+Copyright (c) 2025 IPvX UG (haftungsbeschränkt)

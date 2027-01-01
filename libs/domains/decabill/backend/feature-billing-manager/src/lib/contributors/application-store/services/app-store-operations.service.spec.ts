@@ -110,6 +110,7 @@ describe('AppStoreOperationsService', () => {
       }),
       deployOwned: jest.fn(),
       removeOwned: jest.fn(),
+      isLeftOver: jest.fn(async () => false),
     };
     planner = {
       plan: jest.fn(async () => ({
@@ -355,6 +356,37 @@ describe('AppStoreOperationsService', () => {
     );
   });
 
+  it('replaces a shared ingress that is left over, and nothing else', async () => {
+    row = installation({
+      bindings: {
+        ports: {},
+        http: { web: { enabled: true, kind: 'service', fqdn: 'abc.spirde.com' } },
+        dependencies: {},
+        networks: [],
+      },
+    });
+    execResults['ss'] = { code: 0, stdout: 'tcp 0.0.0.0:443\n' };
+    containerManager['isLeftOver'].mockResolvedValue(true);
+    await run('install');
+    expect(containerManager['isLeftOver']).toHaveBeenCalledWith(target, 'as-ingress');
+    // The next step, so the ports were no obstacle.
+    expect(operations['finish']).toHaveBeenCalledWith(
+      'op-1',
+      expect.objectContaining({ error: expect.stringContaining('No ingress template') }),
+    );
+
+    row = installation();
+    await run('install');
+    expect(containerManager['deployOwned'].mock.calls[0][2]).not.toHaveProperty('replaceLeftOver');
+
+    row = installation({ role: 'ingress', name: 'ingress', project: 'as-ingress' });
+    await run('install');
+    expect(containerManager['deployOwned'].mock.calls[1][2]).toMatchObject({
+      name: 'as-ingress',
+      replaceLeftOver: true,
+    });
+  });
+
   it('uninstalls: removes the project (data on request), DNS records and firewall openings', async () => {
     await run('uninstall', { deleteData: true });
 
@@ -372,6 +404,42 @@ describe('AppStoreOperationsService', () => {
     );
     expect(installations['delete']).toHaveBeenCalledWith('inst-1');
     expect(events['installation']).toHaveBeenCalledWith('app_installation.uninstalled', row, expect.any(Object));
+  });
+
+  it('works on several servers at a time, on each of them one after the other', async () => {
+    const queue = [
+      ['op-1', 'item-off'],
+      ['op-2', 'item-off'],
+      ['op-3', 'item-1'],
+    ].map(([id, subscriptionItemId]) => ({
+      id,
+      installationId: 'inst-1',
+      subscriptionItemId,
+      kind: 'redeploy',
+      params: {},
+    }));
+    const order: string[] = [];
+    const waits = new Map<string, () => void>();
+
+    operations['findQueued'].mockImplementation(async () => queue.filter(({ id }) => !order.includes(id as string)));
+    operations['claim'].mockImplementation(async (id: string) => !!order.push(id));
+    jest
+      .spyOn(service as never as { execute: (operation: { id: string }) => Promise<void> }, 'execute')
+      .mockImplementation(async ({ id }) =>
+        id === 'op-1' ? await new Promise<void>((r) => waits.set(id, r)) : undefined,
+      );
+
+    const job = service.reconcileTenant();
+
+    await jest.advanceTimersByTimeAsync(1_000);
+    // The first server does not answer yet; the other one has its installation already.
+    expect(order).toEqual(['op-1', 'op-3']);
+    await jest.advanceTimersByTimeAsync(5_000);
+    // The job does not wait any longer.
+    await job;
+    waits.get('op-1')?.();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(order).toEqual(['op-1', 'op-3', 'op-2']);
   });
 
   it('runs one operation per service at a time and fails stale ones', async () => {

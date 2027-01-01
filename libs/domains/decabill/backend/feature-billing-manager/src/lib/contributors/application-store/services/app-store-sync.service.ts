@@ -315,6 +315,7 @@ export class AppStoreSyncService {
         const issues: LintIssue[] = [];
         let manifest;
         let composeYaml = '';
+        let composeSwarmYaml: string | null = null;
 
         try {
           const manifestText = read('manifest.yaml', APP_STORE_LIMITS.manifestBytes);
@@ -330,7 +331,16 @@ export class AppStoreSyncService {
             throw new TemplateFormatError(`${base}: manifest name or version does not match its folder`);
           }
 
-          issues.push(...lintTemplateVersion(composeYaml, manifest, { trusted, license: app.license, role: app.role }));
+          composeSwarmYaml = read('compose.swarm.yaml', APP_STORE_LIMITS.composeBytes);
+
+          issues.push(
+            ...lintTemplateVersion(composeYaml, manifest, {
+              trusted,
+              license: app.license,
+              role: app.role,
+              ...(composeSwarmYaml ? { composeSwarmYaml } : {}),
+            }),
+          );
         } catch (error) {
           // A file that does not match the signed index fails the whole sync; format problems only this version.
           if (error instanceof TemplateFormatError && /does not match the index|too large/.test(error.message)) {
@@ -353,6 +363,7 @@ export class AppStoreSyncService {
           version: version.version,
           manifest,
           composeYaml,
+          composeSwarmYaml,
           readmeEn: read('README.md', APP_STORE_LIMITS.readmeBytes),
           readmeDe: read('README.de.md', APP_STORE_LIMITS.readmeBytes),
           iconSvg,
