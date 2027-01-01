@@ -20,7 +20,15 @@ import {
   type CustomerOfferListItem,
   type OffersSummaryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_DOWNLOAD_PDF,
+  DB_DL_PREVIEW,
+  dbBulkSummary,
+  getUnnumberedOfferLabel,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -46,16 +54,16 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import {
+  type ModalSwapState,
+  restoreUnderlyingModal,
+  showModal,
+  swapToOverlayModal,
+  watchMutationModalClose,
+} from '@forepath/shared/frontend/util-modal-flow';
 import { BehaviorSubject, firstValueFrom, map, of, switchMap } from 'rxjs';
 
-import { formatBillingDate, formatBillingMoney } from '../billing-format';
-import {
-  type BillingModalSwapState,
-  restoreUnderlyingBillingModal,
-  showBillingModal,
-  swapToOverlayBillingModal,
-  watchBillingMutationModalClose,
-} from '../billing-modal';
 import { canCustomerRespondToOffer, getOfferStatusBadgeTone, getOfferStatusLabel } from '../billing-status-labels';
 import { CustomerReferencesOrderFormComponent } from '../customer-references/customer-references-order-form/customer-references-order-form.component';
 import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
@@ -70,15 +78,12 @@ import {
 } from '../customer-references/customer-references.util';
 import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
-import { getUnnumberedOfferLabel } from '../named-label.util';
 import { formatOfferInvoicing } from '../offer-invoicing/offer-invoicing.util';
 import {
   buildCloudAccountSelections,
   cloudAccountSelectionsComplete,
 } from '../plan-order-configurator/customer-cloud-order.util';
 import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
-import { dbBulkSummary, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { openTabFromLink } from '../shared/tab-from-link';
@@ -128,7 +133,7 @@ export class OffersPageComponent implements OnInit {
   readonly declineConfirmModalOpen = signal(false);
   /** Accept dialog: the customer's references (purchase order) and an optional purchase order document. */
   readonly acceptModalOpen = signal(false);
-  private readonly acceptModalSwap: BillingModalSwapState = { suspended: false };
+  private readonly acceptModalSwap: ModalSwapState = { suspended: false };
   readonly acceptTarget = signal<CustomerOfferDetailResponse | null>(null);
   readonly acceptReferences = signal(emptyCustomerReferencesForm());
   readonly acceptDocument = signal<File | null>(null);
@@ -266,7 +271,7 @@ export class OffersPageComponent implements OnInit {
             ? $localize`:@@featureOffers-acceptedToast:Offer accepted.`
             : null,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: responding$,
       error$: this.offersMutationError$,
       open: this.previewOfferModalOpen,
@@ -310,7 +315,7 @@ export class OffersPageComponent implements OnInit {
       async (offer) => {
         const blob = await firstValueFrom(this.offersFacade.downloadOfferPdf(offer.id));
 
-        this.saveBlob(blob, `${offer.offerNumber ?? offer.id}.pdf`);
+        saveFile(blob, `${offer.offerNumber ?? offer.id}.pdf`);
       },
       1,
     );
@@ -330,7 +335,7 @@ export class OffersPageComponent implements OnInit {
   openPreview(offer: CustomerOfferListItem): void {
     this.previewOfferId$.next(offer.id);
     this.offersFacade.loadOfferDetails(offer.id);
-    showBillingModal(this.previewOfferModalOpen);
+    showModal(this.previewOfferModalOpen);
   }
 
   /** Opens the accept dialog prefilled with the references already on the offer. */
@@ -341,7 +346,7 @@ export class OffersPageComponent implements OnInit {
     this.acceptDocument.set(null);
     this.acceptError.set(null);
     // The preview steps aside while the accept dialog is open and comes back (with the result) when it closes.
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.previewOfferModalOpen,
       overlayOpen: this.acceptModalOpen,
       swapState: this.acceptModalSwap,
@@ -349,7 +354,7 @@ export class OffersPageComponent implements OnInit {
   }
 
   onAcceptModalClosed(): void {
-    restoreUnderlyingBillingModal({ underlyingOpen: this.previewOfferModalOpen, swapState: this.acceptModalSwap });
+    restoreUnderlyingModal({ underlyingOpen: this.previewOfferModalOpen, swapState: this.acceptModalSwap });
   }
 
   /** Stores the purchase order document (if any) first, then accepts with the given references. */
@@ -395,7 +400,7 @@ export class OffersPageComponent implements OnInit {
 
   openDeclineConfirm(offerId: string): void {
     this.pendingDeclineOfferId = offerId;
-    showBillingModal(this.declineConfirmModalOpen);
+    showModal(this.declineConfirmModalOpen);
   }
 
   confirmDecline(): void {
@@ -435,22 +440,12 @@ export class OffersPageComponent implements OnInit {
 
   private downloadPdfBlob(source: ReturnType<OffersFacade['downloadOfferPdf']>, filename: string): void {
     source.subscribe({
-      next: (blob) => this.saveBlob(blob, filename),
+      next: (blob) => saveFile(blob, filename),
       error: (error: unknown) =>
         this.notify.error(error, {
           fallback: $localize`:@@featureOffers-downloadFailedToast:The PDF could not be downloaded.`,
         }),
     });
-  }
-
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
   }
 
   offerStatusLabel(status: string | null | undefined): string {

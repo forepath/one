@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
-import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
 import { BACKUP_MAX_TARGETS_PER_CUSTOMER, type BackupErrorCode } from '../constants/backup-manager.constants';
 import type { BackupTargetDto, CreateBackupTargetDto, UpdateBackupTargetDto } from '../dto/backup-manager.dto';
 import type { BackupTargetEntity } from '../entities/backup-target.entity';

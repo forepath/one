@@ -22,7 +22,10 @@ import {
   CostCentersFacade,
   type CostCenterStatistics,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -52,13 +55,10 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 
 import { accountingMoney, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
-import { formatBillingDateRange } from '../../billing-format';
-import { showBillingModal } from '../../billing-modal';
-import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../../shared/data-list';
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
-import { ThemeService } from '../../theme.service';
 import { CostCenterChartComponent } from '../cost-center-chart/cost-center-chart.component';
 import {
   CostCenterSelectComponent,
@@ -453,7 +453,7 @@ export class CostCentersPageComponent implements OnInit {
         }
       : emptyForm();
     this.parentExcluded = this.excludedParents(this.form.id);
-    showBillingModal(this.formOpen);
+    showModal(this.formOpen);
   }
 
   formValid(): boolean {
@@ -493,7 +493,7 @@ export class CostCentersPageComponent implements OnInit {
     this.facade.clearMutation();
     this.rebuildFrom = this.fromDate();
     this.rebuildTo = this.toDate();
-    showBillingModal(this.rebuildOpen);
+    showModal(this.rebuildOpen);
   }
 
   submitRebuild(): void {

@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, In, IsNull } from 'typeorm';
 
@@ -12,7 +13,6 @@ import { AccountingAccountRole as R } from '../constants/accounting.constants';
 import { AccountingBankImportEntity } from '../entities/accounting-bank-import.entity';
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
 import { AccountingFinancialAccountEntity } from '../entities/accounting-financial-account.entity';
-import { toBookingDate } from '../utils/accounting-date.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';

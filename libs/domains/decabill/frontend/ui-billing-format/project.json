@@ -1,0 +1,9 @@
+{
+  "name": "decabill-frontend-ui-billing-format",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/frontend/ui-billing-format/src",
+  "prefix": "decabill",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:frontend", "type:ui", "license:busl"],
+  "targets": {}
+}

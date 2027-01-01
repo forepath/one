@@ -37,9 +37,9 @@ import {
   FpcInputGroupComponent,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 import { forkJoin, map, of, type Subscription } from 'rxjs';
 
-import { BILLING_MODAL_TRANSITION_MS } from '../../../billing-modal';
 import type { OrderPlanFieldsContext, OrderPlanFieldsState } from '../../contributor-ui.types';
 import { DomainContactModalComponent } from '../domain-contact-modal/domain-contact-modal.component';
 import { DOMAIN_CONFIG } from '../domain-manager.constants';
@@ -298,7 +298,7 @@ export class DomainOrderFieldsComponent {
     this.editingContact.set(contact);
     this.contactDialogView ??= dialogHost.createEmbeddedView(this.contactDialog());
     dialogToggled(true);
-    setTimeout(() => this.contactOpen.set(true), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => this.contactOpen.set(true), MODAL_TRANSITION_MS);
   }
 
   onContactOpenChange(open: boolean): void {

@@ -1,3 +1,4 @@
+import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -26,7 +27,6 @@ import {
   configChangePrimarySourceRef,
 } from '../utils/config-change-billing-source-ref.util';
 import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
-import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { restorePriceChangeRates } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';

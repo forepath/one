@@ -29,8 +29,8 @@ import {
   FpcModalFooterDirective,
   FpcSpinnerComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 
-import { watchBillingMutationModalClose } from '../../billing-modal';
 import { formatInventoryQuantity } from '../../inventory/inventory-labels';
 import { DeliveryAddressLinesComponent } from '../../shop/delivery-address-lines/delivery-address-lines.component';
 
@@ -83,7 +83,7 @@ export class AddToShipmentDialogComponent {
   private submitted = false;
 
   constructor() {
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.open,

@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { DEFAULT_CURRENCY, isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
@@ -11,7 +12,6 @@ import {
 } from '../constants/catalog-price.constants';
 import { CatalogPriceEntity } from '../entities/catalog-price.entity';
 import { CatalogPricesRepository } from '../repositories/catalog-prices.repository';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Largest amount `numeric(14,4)` can hold (10 integer digits). */
 const MAX_AMOUNT = 9_999_999_999;

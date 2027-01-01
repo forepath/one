@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { DEFAULT_CURRENCY, normalizeCurrency, openPositionCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
@@ -14,7 +14,6 @@ import { CustomerCurrencyService } from '../../services/customer-currency.servic
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { SubscriptionService } from '../../services/subscription.service';
-import { openPositionCurrency } from '../../utils/currency-amount.util';
 import { pickCustomerReferences, toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';

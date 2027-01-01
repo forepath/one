@@ -1,4 +1,6 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { attachmentDisposition } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   Body,
@@ -23,7 +25,6 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AccountingDateRangeQueryDto,
   AccountingPageQueryDto,
@@ -42,7 +43,6 @@ import { AccountingProcessorSyncService } from '../services/accounting-processor
 import { AccountingReconciliationService, type MatchTarget } from '../services/accounting-reconciliation.service';
 import { AccountingReferenceService } from '../services/accounting-reference.service';
 import { assertGlobalAccounting, resolveAccountingScope } from '../utils/accounting-scope.util';
-import { attachmentDisposition } from '../utils/content-disposition.util';
 
 interface UploadedStatement {
   buffer: Buffer;

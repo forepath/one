@@ -5,4 +5,5 @@ export interface LibGeneratorSchema {
   domain: string;
   baseGenerator: 'js' | 'node' | 'angular';
   license?: string;
+  description?: string;
 }

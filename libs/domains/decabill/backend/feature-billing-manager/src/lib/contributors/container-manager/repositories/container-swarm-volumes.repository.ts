@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Raw, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { ContainerSwarmStackEntity } from '../entities/container-swarm-stack.entity';
 import { ContainerSwarmVolumeCopyEntity } from '../entities/container-swarm-volume-copy.entity';
 import { ContainerSwarmVolumeEntity } from '../entities/container-swarm-volume.entity';

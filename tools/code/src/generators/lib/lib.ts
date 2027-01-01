@@ -7,6 +7,7 @@ import {
   applyAngularComponentConventions,
   applyWorkspaceEslintOverrides,
 } from '../utils/angular-component-conventions';
+import { finishLibrary } from '../utils/finish-library';
 import { applyLicense } from '../utils/license';
 import { useInferredTestAndLintTargets } from '../utils/use-inferred-targets';
 import { LibGeneratorSchema } from './schema';
@@ -53,19 +54,7 @@ export async function libGenerator(tree: Tree, options: LibGeneratorSchema) {
     applyAngularComponentConventions(tree, libRoot);
   }
 
-  const domainIndex = `libs/domains/${options.domain}/${options.scope}/index.ts`;
-
-  if (!tree.exists(domainIndex)) {
-    tree.write(domainIndex, `// ${options.domain} domain ${options.scope} exports\n`);
-  }
-
-  const exportPath = `./${libImportRoot}/src`;
-  const exportLine = `export * from '${exportPath}';\n`;
-  const current = tree.read(domainIndex, 'utf-8') || '';
-
-  if (!current.includes(exportLine)) {
-    tree.write(domainIndex, current + exportLine);
-  }
+  finishLibrary(tree, { name: libName, root: libRoot, description: options.description });
 
   updateJson(tree, 'tsconfig.base.json', (json) => {
     json.compilerOptions.paths = json.compilerOptions.paths || {};

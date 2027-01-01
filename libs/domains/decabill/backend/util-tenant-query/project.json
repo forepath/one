@@ -1,0 +1,8 @@
+{
+  "name": "decabill-backend-util-tenant-query",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/backend/util-tenant-query/src",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:backend", "type:util", "license:agpl"],
+  "targets": {}
+}

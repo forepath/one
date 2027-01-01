@@ -1,6 +1,5 @@
 import type { ProjectMilestoneResponse } from '@forepath/decabill/frontend/data-access-billing-console';
-
-import { getUnavailableLabel } from './named-label.util';
+import { getUnavailableLabel } from '@forepath/decabill/frontend/ui-texts';
 
 export function filterProjectMilestones(
   milestones: ProjectMilestoneResponse[],

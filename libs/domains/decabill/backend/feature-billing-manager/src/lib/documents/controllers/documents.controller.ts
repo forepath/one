@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -12,7 +13,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { DocumentStatus } from '../constants/document.constants';
 import type { CustomerDocumentDetailResponseDto, PaginatedCustomerDocumentsResponseDto } from '../dto/document.dto';
 import { DocumentsCustomerService } from '../services/documents-customer.service';

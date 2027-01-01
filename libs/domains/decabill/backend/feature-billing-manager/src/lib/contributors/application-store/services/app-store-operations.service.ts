@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { portRange } from '@forepath/decabill/shared/util-app-store';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import {
   ContainerManagerModuleApi,
   type ComposeHostTarget,

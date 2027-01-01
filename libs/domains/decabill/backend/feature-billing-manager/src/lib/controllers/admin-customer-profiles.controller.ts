@@ -1,3 +1,8 @@
+import {
+  canSeeAccountSecurity,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -28,7 +33,6 @@ import type { CustomerTrustScoreResponseDto } from '../dto/customer-trust-score.
 import type { CustomerProfileOverviewDto } from '../dto/profile-overview.dto';
 import { CustomerProfilesAdminService } from '../services/customer-profiles-admin.service';
 import { ProfileOverviewService } from '../services/profile-overview.service';
-import { canSeeAccountSecurity, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing/customer-profiles')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)

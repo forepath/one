@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -15,8 +16,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getUserFromRequest } from '../../utils/billing-access.utils';
 // Request DTOs are value imports: with `import type` the param metadata is `Object` and validation is skipped.
 import {
   CreateInventoryCompartmentDto,

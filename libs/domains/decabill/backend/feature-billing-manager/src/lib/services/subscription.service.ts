@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
@@ -58,7 +59,6 @@ import { isDomainProvider, serviceKindOf } from '../utils/service-kind.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { mapSubscriptionItemToResponse } from '../utils/subscription-item-response.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { AddonOrderingService } from './addon-ordering.service';

@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -18,7 +19,6 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { ComputeVatReturnDto, PayVatReturnDto, SubmitVatReturnDto } from '../dto/accounting.dto';
 import { AccountingEnabledGuard } from '../guards/accounting-enabled.guard';
 import { AccountingVatReturnService } from '../services/accounting-vat-return.service';

@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, IsNull, Not, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
 import { AppStoreOperationEntity } from '../entities/app-store-operation.entity';
 import { AppStoreWebCleanupEntity } from '../entities/app-store-web-cleanup.entity';

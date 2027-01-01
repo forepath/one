@@ -1,8 +1,8 @@
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import type { RequestWithUser } from '../../../utils/billing-access.utils';
 import { APP_STORE_WRITE_THROTTLE } from '../constants/application-store.constants';
 import {
   AppInstallationChangeDto,

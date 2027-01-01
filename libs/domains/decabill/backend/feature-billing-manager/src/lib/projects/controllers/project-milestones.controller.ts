@@ -1,3 +1,8 @@
+import {
+  getAuthenticatedUserFromRequest,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
@@ -13,8 +18,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getAuthenticatedUserFromRequest, getUserFromRequest } from '../../utils/billing-access.utils';
 import {
   CreateProjectMilestoneDto,
   UpdateProjectMilestoneDto,

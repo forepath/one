@@ -1,9 +1,8 @@
 import type { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { CurrencyAmount } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { filter, pairwise, withLatestFrom, type Observable } from 'rxjs';
-
-import { formatBillingMoney } from '../billing-format';
 
 /** Company, else first + last name, else the fallback (number / email). */
 export function profileDisplayName(

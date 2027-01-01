@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
@@ -34,7 +35,6 @@ import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { BillingIssuerConfigService } from '../services/billing-issuer-config.service';
 import { recordPostalLetterSubmitted } from '../utils/billing-metrics.utils';
 import { formatCustomerDisplayName } from '../utils/customer-display-name.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { PostalLetterDocumentService } from './postal-letter-document.service';
 import { PostalProviderFactory } from './postal-provider.factory';

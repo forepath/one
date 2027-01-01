@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { DunningNotice, InvoiceDunning } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -11,7 +12,6 @@ import {
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
 import { DunningBadgesComponent } from '../dunning-badges/dunning-badges.component';
 import { getCollectionOutcomeLabel, getCollectionStatusLabel, getDunningInterestRuleLabel } from '../dunning-labels';
 

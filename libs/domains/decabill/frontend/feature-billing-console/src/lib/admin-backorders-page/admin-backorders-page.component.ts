@@ -11,6 +11,8 @@ import {
   type AdminBackorderRow,
   type AdminBackorderStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbBulkSummary, dbCopyIdItem, type DbBulkResult } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -30,11 +32,9 @@ import {
   type FpcTableColumn,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 
-import { billingLocale, formatBillingDateTime } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getBackorderStatusLabel } from '../billing-status-labels';
-import { dbBulkSummary, dbCopyIdItem, type DbBulkResult } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { backorderState } from '../shared/table-states';
 import { articleOrderState } from '../shop/shop-labels';
@@ -244,13 +244,13 @@ export class AdminBackordersPageComponent implements OnInit {
   private actionRow: AdminBackorderRow | null = null;
 
   constructor() {
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.cancelOpen,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.declineOpen,
@@ -353,7 +353,7 @@ export class AdminBackordersPageComponent implements OnInit {
 
         this.facade.clearError();
         this.target.set(row);
-        showBillingModal(this.cancelOpen);
+        showModal(this.cancelOpen);
         break;
       case 'decline':
         if (row.kind !== 'article') return;
@@ -361,7 +361,7 @@ export class AdminBackordersPageComponent implements OnInit {
         this.facade.clearError();
         this.target.set(row);
         this.declineNote = '';
-        showBillingModal(this.declineOpen);
+        showModal(this.declineOpen);
         break;
       case 'open-order':
         if (row.number) {

@@ -16,6 +16,7 @@ import {
   type CustomerCloudAccountOptions,
   type CustomerCloudAccountService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -36,7 +37,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { distinctUntilChanged, filter, forkJoin, map } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
 import { CloudAccountModalComponent } from '../cloud-account-modal/cloud-account-modal.component';
 import { notifyCloudAccountVerified } from '../cloud-accounts-page/cloud-accounts-page.component';
 import {

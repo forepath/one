@@ -16,10 +16,10 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
 import { CostCenterSelectComponent } from '../../cost-centers/cost-center-select/cost-center-select.component';
-import { numberInputValue } from '../../optional-number-input.util';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { VehicleRecordSelectComponent } from '../vehicle-record-select/vehicle-record-select.component';
 import { resetVehicleOptionsCache } from '../vehicle-select/vehicle-select.component';

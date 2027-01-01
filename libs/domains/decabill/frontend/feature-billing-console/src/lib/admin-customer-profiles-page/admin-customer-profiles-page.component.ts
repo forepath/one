@@ -30,6 +30,17 @@ import {
   toNotificationRoutingForm,
   type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DEFAULT_BILLING_CURRENCY, formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_TRUST_SCORE,
+  DB_DL_CUSTOM_DATA,
+  DB_DL_EDIT,
+  dbOpenItem,
+} from '@forepath/decabill/frontend/ui-texts';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -55,18 +66,17 @@ import {
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
+import {
+  showModal,
+  watchMutationModalClose,
+  type ModalSwapState,
+  restoreUnderlyingModal,
+  swapToOverlayModal,
+} from '@forepath/shared/frontend/util-modal-flow';
 import { firstValueFrom, Subject } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE, withOptionalCountry } from '../billing-country-options';
-import { DEFAULT_BILLING_CURRENCY, formatBillingDate } from '../billing-format';
-import {
-  showBillingModal,
-  watchBillingMutationModalClose,
-  type BillingModalSwapState,
-  restoreUnderlyingBillingModal,
-  swapToOverlayBillingModal,
-} from '../billing-modal';
 import {
   getCustomerTrustLevelIconClass,
   getCustomerTrustLevelLabel,
@@ -100,16 +110,6 @@ import {
   BillingCurrencyFieldComponent,
   billingCurrencyLockedLabel,
 } from '../shared/billing-currency-field/billing-currency-field.component';
-import {
-  DB_DL_DELETE,
-  dbBulkSummary,
-  dbCopyIdItem,
-  type DbBulkResult,
-  DB_DL_TRUST_SCORE,
-  DB_DL_CUSTOM_DATA,
-  DB_DL_EDIT,
-  dbOpenItem,
-} from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { trustState } from '../shared/table-states';
 
@@ -175,7 +175,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   readonly referenceCreateOpen = signal(false);
   readonly referenceDetailsOpen = signal(false);
   readonly referenceDetailsItem = signal<CustomerReferenceItem | null>(null);
-  private readonly referenceDialogSwap: BillingModalSwapState = { suspended: false };
+  private readonly referenceDialogSwap: ModalSwapState = { suspended: false };
 
   readonly deleteModalOpen = signal(false);
   readonly trustScoreModalOpen = signal(false);
@@ -463,13 +463,13 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   openCreateModal(): void {
     this.facade.clearMutationError();
     this.resetCreateForm();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
     queueMicrotask(() => this.createUserSelect?.reset());
   }
 
   /** Plus in the registry: the profile modal steps aside for the create dialog and comes back when it closes. */
   openReferenceCreate(): void {
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.editModalOpen,
       overlayOpen: this.referenceCreateOpen,
       swapState: this.referenceDialogSwap,
@@ -479,7 +479,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   /** A registry row: same swap for the details dialog (documents, invoice recipient). */
   openReferenceDetails(item: CustomerReferenceItem): void {
     this.referenceDetailsItem.set(item);
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.editModalOpen,
       overlayOpen: this.referenceDetailsOpen,
       swapState: this.referenceDialogSwap,
@@ -487,7 +487,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   onReferenceDialogClosed(): void {
-    restoreUnderlyingBillingModal({ underlyingOpen: this.editModalOpen, swapState: this.referenceDialogSwap });
+    restoreUnderlyingModal({ underlyingOpen: this.editModalOpen, swapState: this.referenceDialogSwap });
   }
 
   openEditModal(profile: AdminCustomerProfileListItem): void {
@@ -527,7 +527,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
         this.editCurrencyInitial = this.editCurrency;
         this.editCurrencyChangeable = full.currencyChangeable !== false;
         this.editCurrencyBlockers = full.currencyBlockers ?? [];
-        showBillingModal(this.editModalOpen);
+        showModal(this.editModalOpen);
       },
     });
   }
@@ -535,14 +535,14 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   openDeleteModal(profile: AdminCustomerProfileListItem): void {
     this.facade.clearMutationError();
     this.profileToDelete = profile;
-    showBillingModal(this.deleteModalOpen);
+    showModal(this.deleteModalOpen);
   }
 
   openTrustScoreModal(profile: AdminCustomerProfileListItem): void {
     this.facade.clearMutationError();
     this.trustScoreProfile = profile;
     this.facade.loadTrustScore(profile.id);
-    showBillingModal(this.trustScoreModalOpen);
+    showModal(this.trustScoreModalOpen);
   }
 
   openCustomDataModal(profile: AdminCustomerProfileListItem): void {
@@ -552,7 +552,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
     this.customDataOriginal = {};
     this.customDataRows = [];
     this.customDataLoading.set(true);
-    showBillingModal(this.customDataModalOpen);
+    showModal(this.customDataModalOpen);
     this.profilesService.getById(profile.id).subscribe({
       next: (full) => {
         const customData = full.customData ?? {};
@@ -845,7 +845,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
     // The current page again (replace-page), so search / page / size stay.
     const reloadProfiles = (): void => this.paging.reload();
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -856,7 +856,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -868,7 +868,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteModalOpen,
@@ -880,7 +880,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.customDataSaving$,
       error$: this.mutationError$,
       open: this.customDataModalOpen,

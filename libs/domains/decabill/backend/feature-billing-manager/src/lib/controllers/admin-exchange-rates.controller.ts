@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Get, Post, Query, Req } from '@nestjs/common';
 
@@ -6,7 +7,6 @@ import { AccountingFxService } from '../accounting/services/accounting-fx.servic
 import { ExchangeRatesQueryDto } from '../dto/exchange-rates.dto';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { ExchangeRatesService } from '../services/exchange-rates.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 /**
  * Exchange rates without accounting: the currency status of the request tenant and the installation-wide rate table

@@ -1,4 +1,5 @@
-import { formatBillingMoney } from './billing-format';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+
 import { formatCustomerMeterPrice, formatCustomerPrice, priceUnavailableLabel } from './customer-price.util';
 
 describe('customer-price.util', () => {

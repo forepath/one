@@ -278,8 +278,10 @@ describe('AdminDatevExportsEffects', () => {
         expect(result).toEqual(downloadDatevExportSuccess());
         expect(createObjectURL).toHaveBeenCalled();
         expect(click).toHaveBeenCalled();
-        expect(revokeObjectURL).toHaveBeenCalledWith('blob:datev');
-        done();
+        setTimeout(() => {
+          expect(revokeObjectURL).toHaveBeenCalledWith('blob:datev');
+          done();
+        });
       });
     });
 

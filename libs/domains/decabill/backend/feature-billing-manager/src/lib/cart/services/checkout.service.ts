@@ -1,3 +1,4 @@
+import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { assertPatScopes } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -23,7 +24,6 @@ import { ArticleOrderStatus, UNCONFIRMED_ORDERS_MAX_PER_USER } from '../../shop/
 import { ArticleOrdersRepository } from '../../shop/repositories/article-orders.repository';
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
 import { DeliveryAddressesService } from '../../shop/services/delivery-addresses.service';
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
 import {
   type CustomerReferenceSnapshot,
   EMPTY_CUSTOMER_REFERENCES,

@@ -7,6 +7,8 @@ import {
   type AdminDocumentPartyKind,
   type AdminDocumentStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import type { UserResponseDto } from '@forepath/identity/frontend';
 import {
   FpcBadgeComponent,
@@ -24,8 +26,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { BillingAdminUserSelectComponent } from '../../../../billing-admin-user-select/billing-admin-user-select.component';
-import { formatBillingDateTime } from '../../../../billing-format';
-import { DB_DL_EDIT } from '../../../../shared/data-list';
 import type { DocumentEditorRoleOption } from '../../../editor/document-text-editor/document-text-editor.component';
 import {
   adminDocumentMethodLabel,

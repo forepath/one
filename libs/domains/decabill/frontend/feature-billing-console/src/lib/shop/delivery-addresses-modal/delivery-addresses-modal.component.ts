@@ -34,6 +34,11 @@ import {
   FpcSpinnerComponent,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import {
+  restoreUnderlyingModal,
+  swapToOverlayModal,
+  type ModalSwapState,
+} from '@forepath/shared/frontend/util-modal-flow';
 import { filter, take } from 'rxjs';
 
 import {
@@ -41,11 +46,6 @@ import {
   DEFAULT_BILLING_COUNTRY_CODE,
   type BillingCountryOption,
 } from '../../billing-country-options';
-import {
-  restoreUnderlyingBillingModal,
-  swapToOverlayBillingModal,
-  type BillingModalSwapState,
-} from '../../billing-modal';
 import { DeliveryAddressLinesComponent } from '../delivery-address-lines/delivery-address-lines.component';
 
 /** Form model of one delivery address (strings, as the inputs bind them). */
@@ -143,7 +143,7 @@ export class DeliveryAddressesModalComponent {
 
     return address ? this.addressTitle(address) : null;
   });
-  private readonly deleteSwap: BillingModalSwapState = { suspended: false };
+  private readonly deleteSwap: ModalSwapState = { suspended: false };
   form: DeliveryAddressForm = emptyForm(false);
 
   readonly modalTitle = computed(() =>
@@ -295,7 +295,7 @@ export class DeliveryAddressesModalComponent {
     }
 
     this.pendingDelete.set(address);
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.open,
       overlayOpen: this.deleteConfirmOpen,
       swapState: this.deleteSwap,
@@ -321,7 +321,7 @@ export class DeliveryAddressesModalComponent {
     }
 
     this.pendingDelete.set(null);
-    restoreUnderlyingBillingModal({ underlyingOpen: this.open, swapState: this.deleteSwap });
+    restoreUnderlyingModal({ underlyingOpen: this.open, swapState: this.deleteSwap });
   }
 
   onModalClosed(): void {

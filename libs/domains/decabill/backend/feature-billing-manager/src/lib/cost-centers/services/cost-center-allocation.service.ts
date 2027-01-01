@@ -1,4 +1,5 @@
 import { runWithTenantId } from '@forepath/shared/backend';
+import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   ConflictException,
@@ -9,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
-import { fromCents, toCents } from '../../accounting/utils/accounting-money.util';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
   COST_CENTER_ALLOCATION_AUTO_RUN_SETTING,

@@ -1,3 +1,4 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
@@ -14,7 +15,6 @@ import { ServerTeardownService } from '../services/server-teardown.service';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SshHostKeyPinService } from '../services/ssh-host-key-pin.service';
 import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { toServerInfoResponse } from '../utils/subscription-item-response.utils';
 
 @Controller('admin/billing/subscriptions/:subscriptionId/items')

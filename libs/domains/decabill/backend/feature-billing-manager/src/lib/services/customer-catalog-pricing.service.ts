@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -13,7 +14,6 @@ import type { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
 
 import { CurrencyPricingService } from './currency-pricing.service';

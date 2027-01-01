@@ -1,7 +1,7 @@
+import { isoToday } from '@forepath/decabill/backend/util-booking-date';
 import { BadRequestException, HttpException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { isoToday } from '../accounting/utils/accounting-date.util';
 import { ServerTypeDto } from '../dto/server-type.dto';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';

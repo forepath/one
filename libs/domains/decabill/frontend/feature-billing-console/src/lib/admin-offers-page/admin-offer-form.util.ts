@@ -9,8 +9,7 @@ import type {
   ProjectPricingModel,
   TaxCategory,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-
-import { numberInputValue, requiredNumberInput } from '../optional-number-input.util';
+import { numberInputValue, requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 
 export interface OfferFormLineItem {
   lineType: OfferLineType;

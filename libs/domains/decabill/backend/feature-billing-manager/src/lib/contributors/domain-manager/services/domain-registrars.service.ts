@@ -1,8 +1,8 @@
+import { isoToday } from '@forepath/decabill/backend/util-booking-date';
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
 import { AccountingFxService } from '../../../accounting/services/accounting-fx.service';
-import { isoToday } from '../../../accounting/utils/accounting-date.util';
 import { CustomerCloudCredentialsService } from '../../../cloud-accounts/services/customer-cloud-credentials.service';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { ProviderModuleRegistryService } from '../../../services/provider-module-registry.service';

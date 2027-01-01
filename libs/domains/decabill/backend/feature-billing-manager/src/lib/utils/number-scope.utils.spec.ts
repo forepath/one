@@ -2,7 +2,7 @@ import { SHARED_NUMBER_SCOPE, TENANTS_SHARED_NUMBERS_ENV } from '@forepath/share
 
 import { resolveNumberScopeKey } from './number-scope.utils';
 
-jest.mock('./tenant-query.utils', () => ({
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({
   getRequiredTenantId: () => 'acme',
 }));
 

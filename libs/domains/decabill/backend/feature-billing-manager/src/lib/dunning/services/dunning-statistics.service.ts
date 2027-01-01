@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -5,7 +6,6 @@ import { AccountingFxService, type FxUnconverted } from '../../accounting/servic
 import { fxConvertSql, mergeUnconverted, toUnconverted } from '../../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../../utils/meter-history-date.util';
 import { roundMoney } from '../../utils/settlement-state.util';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 
 import { DunningLevelsService } from './dunning-levels.service';
 

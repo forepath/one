@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -41,7 +42,6 @@ import { renderLocalizedText, type LocalizedText } from '../utils/line-text.util
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { roundMoney } from '../utils/settlement-state.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';

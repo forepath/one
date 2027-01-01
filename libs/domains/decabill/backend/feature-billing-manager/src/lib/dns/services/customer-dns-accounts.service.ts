@@ -1,4 +1,6 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import {
   BadRequestException,
   ConflictException,
@@ -24,8 +26,6 @@ import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { isUniqueConstraintViolation } from '../../utils/postgres-unique-violation.util';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type {
   CreateCustomerDnsAccountDto,
   CustomerDnsAccountDomainDto,

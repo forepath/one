@@ -27,6 +27,12 @@ import {
   type UserResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
+  AG_DL_CHAT,
+  agOpenItem,
+  getUnavailableDisplayLabel,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
+import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcDataTableComponent,
@@ -86,8 +92,6 @@ import type {
 import { NgApexchartsModule } from 'ng-apexcharts';
 
 import { ClientSelectComponent } from '../client-select/client-select.component';
-import { getUnavailableDisplayLabel, resolveNamedDisplayLabel } from '../display-name.util';
-import { AG_DL_CHAT, agOpenItem } from '../shared/data-list';
 
 import {
   type AuditDisplayParts,

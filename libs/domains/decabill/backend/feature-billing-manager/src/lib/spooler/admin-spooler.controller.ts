@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { getMissingPatScopes, RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Controller,
@@ -13,8 +14,6 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import type { Response } from 'express';
-
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 import type { SpoolJobEntity } from './entities/spool-job.entity';
 import {

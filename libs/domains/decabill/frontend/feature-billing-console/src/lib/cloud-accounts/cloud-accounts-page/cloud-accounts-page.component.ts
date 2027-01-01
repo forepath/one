@@ -7,6 +7,7 @@ import {
   type CustomerCloudAccountOptions,
   type ServiceKind,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -24,7 +25,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { type Observable, type Subscription } from 'rxjs';
 
-import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../../shared/data-list';
 import { type DbPageQuery, dbServerPaging } from '../../shared/server-paging';
 import { CloudAccountModalComponent } from '../cloud-account-modal/cloud-account-modal.component';
 import { CloudAccountsNavComponent } from '../cloud-accounts-nav/cloud-accounts-nav.component';

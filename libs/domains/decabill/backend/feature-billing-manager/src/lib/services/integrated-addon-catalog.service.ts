@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { runWithTenantId } from '@forepath/shared/backend';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
 import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
 
@@ -9,7 +10,6 @@ import { BillingIntervalType } from '../entities/service-plan.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { normalizeOsImagePatterns } from '../utils/os-image.utils';
-import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
 
 import {
   AddonModuleRegistryService,

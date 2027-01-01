@@ -1,7 +1,7 @@
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { addDays } from '../accounting/utils/accounting-date.util';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { OssLedgerAdjustment, OssThresholdLedgersRepository } from '../repositories/oss-threshold-ledgers.repository';
 

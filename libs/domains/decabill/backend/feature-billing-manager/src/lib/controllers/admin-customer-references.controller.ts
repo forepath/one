@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
@@ -33,7 +34,6 @@ import {
 } from '../dto/customer-reference.dto';
 import { CustomerReferencesService } from '../services/customer-references.service';
 import { ReferenceDocumentsService, type UploadedReferenceDocumentFile } from '../services/reference-documents.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 import { sendReferenceDocument } from './customer-references.controller';
 

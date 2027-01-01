@@ -1,9 +1,9 @@
+import { applyUserTenantFilter } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { InvoiceVoidDocumentEntity } from '../entities/invoice-void-document.entity';
-import { applyUserTenantFilter } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class InvoiceVoidDocumentsRepository {

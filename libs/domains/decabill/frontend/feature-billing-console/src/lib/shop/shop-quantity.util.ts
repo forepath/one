@@ -1,5 +1,6 @@
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
+
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
-import { numberInputValue } from '../optional-number-input.util';
 
 /** Units counted in whole items (no fractions). */
 const WHOLE_UNITS = new Set(['piece', 'pack', 'box', 'pallet', 'set']);

@@ -1,3 +1,4 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -7,7 +8,6 @@ import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
 import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class CustomerProfilesRepository {

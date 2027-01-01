@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { OUTPUT_LANGUAGES, type OutputLanguage } from '@forepath/shared/backend';
 import {
@@ -17,7 +18,6 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   CreateDocumentTemplateDto,
   PreviewDocumentTemplateDto,

@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   BadRequestException,
@@ -17,7 +18,6 @@ import {
   SHOP_ARTICLE_IMAGE_MAX_BYTES,
   SHOP_ARTICLE_IMAGES_MAX,
 } from '../../shop/constants/shop.constants';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   sanitizeFileName,
   sniffAttachmentType,

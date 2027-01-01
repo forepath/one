@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -20,7 +21,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { decodeText } from '../bank-import/bank-parse.utils';
 import {
   AccountDto,

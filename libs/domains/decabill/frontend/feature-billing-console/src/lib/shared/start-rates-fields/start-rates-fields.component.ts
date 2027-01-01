@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model } from '@angular/core';
 import type { CatalogPriceTargetType } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingMoney } from '../../billing-format';
 import { CatalogCurrencyPricesComponent } from '../catalog-currency-prices/catalog-currency-prices.component';
 
 import type { StartRateForm } from './start-rates.util';

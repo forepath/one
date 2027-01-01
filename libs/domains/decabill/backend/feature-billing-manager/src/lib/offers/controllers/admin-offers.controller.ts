@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -21,7 +22,6 @@ import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billi
 import { MarkDocumentSentDto } from '../../dto/document-delivery.dto';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AcceptAdminOfferDto,
   ArchiveAdminOfferDto,

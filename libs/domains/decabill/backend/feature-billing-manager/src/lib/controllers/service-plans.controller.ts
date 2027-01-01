@@ -1,8 +1,10 @@
 import { randomUUID } from 'crypto';
 
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { normalizeDiskSizeGb } from '@forepath/shared/backend/util-cloud-providers';
+import { isPostgresForeignKeyViolation } from '@forepath/shared/backend/util-database';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
@@ -91,7 +93,6 @@ import { ServicePlanImagesService } from '../shop/services/service-plan-images.s
 import { planShipsGoods } from '../shop/services/shop-catalog.service';
 import { expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
-import type { RequestWithUser } from '../utils/billing-access.utils';
 import {
   documentTermsLayerFromFields,
   hasDeliveryTermsInput,
@@ -120,7 +121,6 @@ import {
   frozenPricingOf,
   snapshotCommercialPricing,
 } from '../utils/plan-commercial-pricing.utils';
-import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
 import { isPlanOrderable, usablePlanProviders } from '../utils/provider-availability.utils';
 import { effectiveSchemaSupportsLocationSelection } from '../utils/provider-location.utils';
 import {

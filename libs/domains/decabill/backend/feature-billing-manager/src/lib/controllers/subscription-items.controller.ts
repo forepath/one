@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
@@ -9,7 +10,6 @@ import {
 } from '../dto/subscription-item-response.dto';
 import { UpdateSubscriptionItemDisplayNameDto } from '../dto/update-subscription-item-display-name.dto';
 import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { toServerInfoResponse } from '../utils/subscription-item-response.utils';
 
 @SignedIn()

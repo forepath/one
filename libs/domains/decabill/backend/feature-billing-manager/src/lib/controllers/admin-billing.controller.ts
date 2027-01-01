@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import {
@@ -73,7 +74,6 @@ import { DecideArticleOrderDto } from '../shop/dto/shop.dto';
 import { InvoiceDocumentSpoolDto } from '../spooler/spool-download.dto';
 import { SpoolDownloadService } from '../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)

@@ -1,10 +1,10 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../../../utils/subscription-live-access.utils';
-import { applyUserTenantFilter, getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { CONTAINER_MANAGER_MODULE_KEY } from '../constants/container-manager.constants';
 
 @Injectable()

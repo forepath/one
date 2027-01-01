@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
@@ -6,7 +7,6 @@ import type { FxUnconverted } from '../accounting/services/accounting-fx.service
 import { BILLED_INVOICE_STATUSES, InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
 import { fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '../utils/fx-report.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Document date of a supplier invoice for currency conversion (raw SQL alias `inv`). */
 const SUPPLIER_DOCUMENT_DATE = 'COALESCE(inv.issue_date, CAST(inv.issued_at AS date), CAST(inv.created_at AS date))';

@@ -7,6 +7,7 @@ import {
   type EmployeeProfileOverview,
   type ProfileTrustScoreDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -26,7 +27,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { accountingMonthLabel, accountingSeriesChart } from '../../accounting/accounting-ui';
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
 import { LinkedDocumentsComponent } from '../../documents/linked-documents/linked-documents.component';
 import { VehicleAccidentsListComponent } from '../../vehicles/vehicle-accidents-list/vehicle-accidents-list.component';

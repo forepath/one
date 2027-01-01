@@ -15,6 +15,7 @@ import {
   type CustomerDnsAccount,
   type CustomerDnsAccountOptions,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -31,7 +32,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { distinctUntilChanged, filter, forkJoin, map } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
 import { DnsDomainsListComponent } from '../../contributors/dns-manager/dns-domains-list/dns-domains-list.component';
 import {
   cloudAccountStatusLabel,

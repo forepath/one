@@ -1,5 +1,5 @@
 import type { OutputLanguage } from '@forepath/shared/backend';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
@@ -13,7 +13,6 @@ import type { PromotionRedemptionEntity } from '../entities/promotion-redemption
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import type { ChargedPeriod } from '../utils/billing-proration.util';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { DEFAULT_LINE_LANGUAGE, formatLinePercent, lineText } from '../utils/line-text.util';
 import {
   calculatePromotionOverlapDiscount,

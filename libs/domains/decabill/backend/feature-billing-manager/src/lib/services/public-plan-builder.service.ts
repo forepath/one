@@ -1,5 +1,5 @@
 import { buildProviderLocationCatalog } from '@forepath/shared/backend/util-provisioning-geography';
-import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { isKnownCurrency, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   Injectable,
@@ -32,7 +32,6 @@ import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { partitionAddonsByProviderCompatibility } from '../utils/addon-compatibility.utils';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import {
   BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
   DEFAULT_OS_IMAGE_ID,

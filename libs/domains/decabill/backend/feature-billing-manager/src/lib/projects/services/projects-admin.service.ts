@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
@@ -13,7 +14,6 @@ import { CustomerCurrencyService } from '../../services/customer-currency.servic
 import { CustomerReferencesService } from '../../services/customer-references.service';
 import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
 import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type {
   BillProjectTimeDto,
   BillProjectTimeResponseDto,

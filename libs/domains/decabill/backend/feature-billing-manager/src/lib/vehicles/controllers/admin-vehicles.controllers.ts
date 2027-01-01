@@ -1,3 +1,8 @@
+import {
+  canSeeInternalCosts,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { runWithTenantId } from '@forepath/shared/backend';
 import {
@@ -27,7 +32,6 @@ import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-v
 import { SpoolJobKind, SpoolOutputTarget } from '../../spooler/spooler.constants';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { SpoolerService } from '../../spooler/spooler.service';
-import { canSeeInternalCosts, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   VEHICLE_ATTACHMENT_DEFAULT_MAX_BYTES,
   VEHICLE_GPX_MAX_BYTES,

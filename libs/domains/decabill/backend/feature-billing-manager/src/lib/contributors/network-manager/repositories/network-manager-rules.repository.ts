@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { NetworkManagerRuleEntity } from '../entities/network-manager-rule.entity';
 import type { NetworkFirewallRuleSpec } from '../utils/network-manager-validation.utils';
 

@@ -1,6 +1,6 @@
+import { isValidSubdomainHostname } from '@forepath/shared/backend/util-hostnames';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isValidSubdomainHostname } from '../../utils/hostname-generator.utils';
 import { DEFAULT_DNS_PROVIDER } from '../constants/dns.constants';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';

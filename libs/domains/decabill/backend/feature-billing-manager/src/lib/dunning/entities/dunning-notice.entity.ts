@@ -1,8 +1,8 @@
+import { decimalTransformer } from '@forepath/shared/backend/util-database';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 import type { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import type { DunningInterestRule } from '../constants/dunning.constants';
-import { decimalTransformer } from '../utils/decimal.transformer';
 import type { InterestSegment } from '../utils/dunning-interest.util';
 
 export interface DunningInterestDetails {

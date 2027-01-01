@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Post, Req } from '@nestjs/common';
 
@@ -6,7 +7,6 @@ import { TaxPreviewRequestDto } from '../dto/tax-preview.dto';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { PlanPricingPreviewService } from '../services/plan-pricing-preview.service';
 import { TaxPreviewService } from '../services/tax-preview.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { canViewInternalPricing, withoutInternalPricing } from '../utils/internal-pricing-visibility.util';
 
 @SignedIn()

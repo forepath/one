@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, LessThan, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import type { InterconnectPeeringStatus } from '../constants/interconnect.constants';
 import { InterconnectPeeringEntity } from '../entities/interconnect-peering.entity';
 

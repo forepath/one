@@ -1,8 +1,7 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Amount per currency (balances and totals are never summed across currencies). */
 export interface CurrencyAmount {

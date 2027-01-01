@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '../../cloud-accounts/constants/customer-cloud.constants';
@@ -16,7 +17,6 @@ import {
   mergeCustomerReferences,
   toCustomerReferencesPayload,
 } from '../../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';

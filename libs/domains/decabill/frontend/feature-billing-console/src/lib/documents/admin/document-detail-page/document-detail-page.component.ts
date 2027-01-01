@@ -30,6 +30,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -46,11 +47,11 @@ import {
   FpcTabComponent,
   FpcTabGroupComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { debounceTime, distinctUntilChanged, map, pairwise, skip, type Observable } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../../../billing-admin-user-select/billing-admin-user-select.component';
-import { watchMutationFeedback } from '../../../shared/mutation-feedback';
-import { documentRequestErrorMessage, saveDocumentBlob } from '../../authoring/document-authoring.util';
+import { documentRequestErrorMessage } from '../../authoring/document-authoring.util';
 import { UnsavedChangesPrompt, type DocumentUnsavedChanges } from '../../authoring/unsaved-changes/unsaved-changes';
 import { UnsavedChangesDialogComponent } from '../../authoring/unsaved-changes-dialog/unsaved-changes-dialog.component';
 import {
@@ -676,7 +677,7 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
 
   private download(source: Observable<Blob>, fileName: string): void {
     source.subscribe({
-      next: (blob) => saveDocumentBlob(blob, fileName),
+      next: (blob) => saveFile(blob, fileName),
       error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.downloadFailedText)),
     });
   }

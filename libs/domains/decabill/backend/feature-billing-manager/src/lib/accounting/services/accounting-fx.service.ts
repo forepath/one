@@ -1,10 +1,10 @@
+import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import { Brackets, DataSource, EntityManager, LessThanOrEqual } from 'typeorm';
 
 import { ProviderModuleRegistryService } from '../../services/provider-module-registry.service';
 import { child, children, parseXml, attributeOf } from '../bank-import/parsers/safe-xml';
 import { AccountingFxRateEntity } from '../entities/accounting-fx-rate.entity';
-import { addDays } from '../utils/accounting-date.util';
 
 import { AccountingConfigService } from './accounting-config.service';
 

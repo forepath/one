@@ -8,6 +8,8 @@ import {
   type SigningKeyOwnerType,
   type SigningKeyResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcButtonComponent,
@@ -21,11 +23,10 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 
-import { formatBillingDate, formatBillingDateTime } from '../../../billing-format';
-import { dbCopyIdItem } from '../../../shared/data-list';
 import { dbServerPaging, type DbPageQuery } from '../../../shared/server-paging';
-import { documentRequestErrorMessage, saveDocumentBlob } from '../../authoring/document-authoring.util';
+import { documentRequestErrorMessage } from '../../authoring/document-authoring.util';
 
 export function signingKeyKindLabel(kind: SigningKeyKind): string {
   switch (kind) {
@@ -213,7 +214,7 @@ export class AdminSigningKeysPageComponent {
       .subscribe({
         next: (blob) => {
           this.downloadingRoots.set(false);
-          saveDocumentBlob(blob, 'document-signing-root-certificates.pem');
+          saveFile(blob, 'document-signing-root-certificates.pem');
         },
         error: (error: unknown) => {
           this.downloadingRoots.set(false);

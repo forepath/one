@@ -1,14 +1,13 @@
 import { randomBytes } from 'node:crypto';
 
+import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { BadRequestException } from '@nestjs/common';
 import axios from 'axios';
-
-import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
 
 import { HetznerProvisioningService } from './hetzner-provisioning.service';
 
 jest.mock('axios');
-jest.mock('../../utils/wait-for-tcp-port.util', () => ({
+jest.mock('@forepath/shared/backend/util-tcp-port', () => ({
   waitForTcpPort: jest.fn().mockResolvedValue(undefined),
   isTcpPortOpen: jest.fn(),
 }));

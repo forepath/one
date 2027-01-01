@@ -15,6 +15,8 @@ import {
   type DocumentLinkTargetType,
   type LinkedDocumentListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_OPEN } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcButtonComponent,
   FpcDataTableComponent,
@@ -22,14 +24,12 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-
-import { formatBillingDate } from '../../billing-format';
 import {
-  restoreUnderlyingBillingModal,
-  swapToOverlayBillingModal,
-  type BillingModalSwapState,
-} from '../../billing-modal';
-import { DB_DL_OPEN } from '../../shared/data-list';
+  restoreUnderlyingModal,
+  swapToOverlayModal,
+  type ModalSwapState,
+} from '@forepath/shared/frontend/util-modal-flow';
+
 import { dbServerPaging } from '../../shared/server-paging';
 import { DocumentCreateModalComponent } from '../admin/document-create-modal/document-create-modal.component';
 import { documentStatusLabel, documentStatusTone } from '../document-signing/signing-ui';
@@ -68,7 +68,7 @@ export class LinkedDocumentsComponent {
   readonly nested = input(true);
 
   readonly createOpen = signal(false);
-  private readonly createSwap: BillingModalSwapState = { suspended: false };
+  private readonly createSwap: ModalSwapState = { suspended: false };
 
   readonly items = signal<LinkedDocumentListItem[]>([]);
   readonly total = signal(0);
@@ -123,7 +123,7 @@ export class LinkedDocumentsComponent {
   readonly rowMenu = (): readonly FpcMenuItem[] => [{ id: 'open', label: DB_DL_OPEN, icon: 'box-arrow-up-right' }];
 
   create(): void {
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.hostModalOpen() ?? undefined,
       overlayOpen: this.createOpen,
       swapState: this.createSwap,
@@ -138,7 +138,7 @@ export class LinkedDocumentsComponent {
   onCreateClosed(): void {
     const host = this.hostModalOpen();
 
-    if (host) restoreUnderlyingBillingModal({ underlyingOpen: host, swapState: this.createSwap });
+    if (host) restoreUnderlyingModal({ underlyingOpen: host, swapState: this.createSwap });
   }
 
   open(item: LinkedDocumentListItem): void {

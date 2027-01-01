@@ -5,7 +5,7 @@ import { DISPATCHED_SHIPMENT_STATUSES, ShipmentCarrier, ShipmentStatus } from '.
 
 import { ShipmentsService } from './shipments.service';
 
-jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 't1' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 't1' }));
 
 describe('ShipmentsService', () => {
   const address = {

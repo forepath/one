@@ -1,4 +1,4 @@
-import type { UserInfoFromRequest } from '../utils/billing-access.utils';
+import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 
 /** Part of the console a hit belongs to: the caller's own records or the administration. */
 export const QUICK_SEARCH_AREAS = ['customer', 'admin'] as const;

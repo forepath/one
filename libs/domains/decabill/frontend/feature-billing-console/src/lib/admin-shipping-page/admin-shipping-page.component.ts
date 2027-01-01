@@ -8,6 +8,8 @@ import {
   type ShippingZone,
   type ShippingZoneInput,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -34,13 +36,12 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
 import { BILLING_COUNTRY_OPTIONS, getCountryDisplayName } from '../billing-country-options';
-import { formatBillingMoney } from '../billing-format';
-import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
-import { numberInputValue } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -48,7 +49,6 @@ import {
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '../shared/data-list';
 import { activeState } from '../shared/table-states';
 import { ShipmentsNavComponent } from '../shipments/shipments-nav/shipments-nav.component';
 
@@ -431,13 +431,13 @@ export class AdminShippingPageComponent implements OnInit {
 
       if (target === 'modal') {
         if (result.ok) {
-          hideBillingModal(this.modalOpen);
+          hideModal(this.modalOpen);
         } else {
           this.mutationError.set(result.error ?? null);
         }
       } else if (target === 'delete') {
         if (result.ok) {
-          hideBillingModal(this.deleteOpen);
+          hideModal(this.deleteOpen);
           this.deleteTarget.set(null);
         } else {
           this.mutationError.set(result.error ?? null);
@@ -457,7 +457,7 @@ export class AdminShippingPageComponent implements OnInit {
     this.form = shippingZoneForm();
     this.validationError.set(null);
     this.mutationError.set(null);
-    showBillingModal(this.modalOpen);
+    showModal(this.modalOpen);
   }
 
   openEditModal(zone: ShippingZone): void {
@@ -465,7 +465,7 @@ export class AdminShippingPageComponent implements OnInit {
     this.form = shippingZoneForm(zone);
     this.validationError.set(null);
     this.mutationError.set(null);
-    showBillingModal(this.modalOpen);
+    showModal(this.modalOpen);
   }
 
   onRowAction(zone: ShippingZone, action: string): void {
@@ -485,7 +485,7 @@ export class AdminShippingPageComponent implements OnInit {
       case 'delete':
         this.deleteTarget.set(zone);
         this.mutationError.set(null);
-        showBillingModal(this.deleteOpen);
+        showModal(this.deleteOpen);
         break;
       case 'copy-id':
         fpcCopyText(zone.id);

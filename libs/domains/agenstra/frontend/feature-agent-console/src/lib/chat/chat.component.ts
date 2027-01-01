@@ -81,6 +81,18 @@ import {
   type WorkspaceConfigurationSettingResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import { AgentConfigEditorComponent } from '@forepath/agenstra/frontend/feature-agent-config';
+import {
+  AG_DL_AGENT_CONFIGURATION,
+  AG_DL_AUTONOMY,
+  AG_DL_CONFIGURATION,
+  AG_DL_DELETE,
+  AG_DL_EDIT,
+  AG_DL_USERS,
+  AG_DL_VARIABLES,
+  agCopyIdItem,
+  agOpenItem,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
 import { ENVIRONMENT, type Environment } from '@forepath/agenstra/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -126,6 +138,14 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import {
+  hideModal,
+  restoreUnderlyingModal,
+  showModal,
+  swapToOverlayModal,
+  watchMutationModalClose,
+  type ModalSwapState,
+} from '@forepath/shared/frontend/util-modal-flow';
+import {
   catchError,
   combineLatest,
   combineLatestWith,
@@ -148,20 +168,11 @@ import {
 } from 'rxjs';
 
 import {
-  hideAgentModal,
-  restoreUnderlyingAgentModal,
-  showAgentModal,
-  swapToOverlayAgentModal,
-  watchAgentMutationModalClose,
-  type AgentModalSwapState,
-} from '../agent-modal';
-import {
   agentTaskRunStatusBadgeColor as agentTaskRunStatusBadgeColorFn,
   agentTaskRunStatusLabel as agentTaskRunStatusLabelFn,
   agentTaskRunTriggerLabel as agentTaskRunTriggerLabelFn,
   describeAgentTaskSchedule as describeAgentTaskScheduleFn,
 } from '../agent-tasks/agent-task-labels';
-import { resolveNamedDisplayLabel } from '../display-name.util';
 import { ContainerStatsStatusBarComponent } from '../file-editor/container-stats-status-bar/container-stats-status-bar.component';
 import { FileEditorComponent } from '../file-editor/file-editor.component';
 import {
@@ -190,17 +201,6 @@ import {
   resolveIsolationSubmission,
 } from '../isolation/isolation-level.util';
 import { LayerFileIdeComponent } from '../layer-file-ide/layer-file-ide.component';
-import {
-  AG_DL_AGENT_CONFIGURATION,
-  AG_DL_AUTONOMY,
-  AG_DL_CONFIGURATION,
-  AG_DL_DELETE,
-  AG_DL_EDIT,
-  AG_DL_USERS,
-  AG_DL_VARIABLES,
-  agCopyIdItem,
-  agOpenItem,
-} from '../shared/data-list';
 import { readAndClearAgentConsoleChatDraft } from '../tickets/chat-draft-storage';
 import {
   ticketAutomationRunPhaseLabel as ticketAutomationRunPhaseLabelFn,
@@ -755,7 +755,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   /** Plan detail modal: selected plan id (live updates via plans$). */
   readonly planDetailPlanId = signal<string | null>(null);
   readonly planDetailModalOpen = signal(false);
-  readonly planDetailContextSwapState: AgentModalSwapState = { suspended: false };
+  readonly planDetailContextSwapState: ModalSwapState = { suspended: false };
   readonly planRefineMessage = signal('');
   readonly planRefineEnhanceError = signal<string | null>(null);
   readonly pendingEnhancementTarget = signal<'chat' | 'planRefine'>('chat');
@@ -1394,7 +1394,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   );
   /** Downgrade confirmation (a weaker level than recommended), stacked over the Add Environment modal. */
   readonly confirmStandardIsolationOpen = signal(false);
-  private readonly standardIsolationConfirmSwapState: AgentModalSwapState = { suspended: false };
+  private readonly standardIsolationConfirmSwapState: ModalSwapState = { suspended: false };
   /** Selection restored when the Standard Docker confirmation is cancelled. */
   private standardIsolationRevertSelection: IsolationSelectionState | null = null;
   /** Show create errors in the Add Environment modal only after a submit from the current session. */
@@ -1786,7 +1786,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   readonly layerFileEditorClientId = signal<string | null>(null);
   readonly layerFileEditorPath = signal<string | null>(null);
   /** Suspend workspace config modal while the layer file IDE overlay is open. */
-  readonly opencodeConfigLayerEditorSwapState: AgentModalSwapState = { suspended: false };
+  readonly opencodeConfigLayerEditorSwapState: ModalSwapState = { suspended: false };
   readonly agentConfigWorkspaceTitle = $localize`:@@featureAgentConfig-workspaceTitle:Workspace agent configuration`;
   readonly agentConfigEnvironmentTitle = $localize`:@@featureAgentConfig-environmentTitle:Environment agent configuration`;
   readonly environmentVariablesModalOpen = signal(false);
@@ -3386,7 +3386,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     this.chatSessionToRenameId.set(session.id);
     this.chatSessionToRenameTitle.set(session.title?.trim() ?? '');
     this.hideChatSessionDropdown();
-    showAgentModal(this.renameChatSessionModalOpen);
+    showModal(this.renameChatSessionModalOpen);
   }
 
   onSubmitRenameChatSession(): void {
@@ -3413,7 +3413,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     this.chatSessionToDeleteId.set(session.id);
     this.chatSessionToDeleteName.set(this.getChatSessionDisplayTitle(session));
     this.hideChatSessionDropdown();
-    showAgentModal(this.deleteChatSessionModalOpen);
+    showModal(this.deleteChatSessionModalOpen);
   }
 
   confirmDeleteChatSession(): void {
@@ -4053,7 +4053,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     this.contextSelectionReturnTarget.set(returnTarget);
 
     if (returnTarget === 'planRefine') {
-      swapToOverlayAgentModal({
+      swapToOverlayModal({
         underlyingOpen: this.planDetailModalOpen,
         overlayOpen: this.contextSelectionModalOpen,
         swapState: this.planDetailContextSwapState,
@@ -4062,14 +4062,14 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       return;
     }
 
-    showAgentModal(this.contextSelectionModalOpen);
+    showModal(this.contextSelectionModalOpen);
   }
 
   onCloseContextSelectionModal(): void {
     this.contextSelectionModalOpen.set(false);
 
     if (this.contextSelectionReturnTarget() === 'planRefine') {
-      restoreUnderlyingAgentModal({
+      restoreUnderlyingModal({
         underlyingOpen: this.planDetailModalOpen,
         swapState: this.planDetailContextSwapState,
       });
@@ -4555,7 +4555,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     }
 
     this.managingTicketAutonomyAgentId.set(agent.id);
-    showAgentModal(this.ticketAutonomyModalOpen);
+    showModal(this.ticketAutonomyModalOpen);
   }
 
   onCloseTicketAutonomyModal(): void {
@@ -4724,7 +4724,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         if (serverInfo) {
           // ServerInfo exists, client has provisioning
           this.clientToDeleteHasProvisioning.set(true);
-          showAgentModal(this.deleteClientModalOpen);
+          showModal(this.deleteClientModalOpen);
         } else {
           // Try to load serverInfo to check if provisioning exists
           this.clientsFacade.loadServerInfo(clientId);
@@ -4739,7 +4739,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
             )
             .subscribe((info) => {
               this.clientToDeleteHasProvisioning.set(!!info);
-              showAgentModal(this.deleteClientModalOpen);
+              showModal(this.deleteClientModalOpen);
             });
         }
       });
@@ -4748,7 +4748,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   onDeleteAgentClick(agentId: string, agentName: string): void {
     this.agentToDeleteId.set(agentId);
     this.agentToDeleteName.set(agentName);
-    showAgentModal(this.deleteAgentModalOpen);
+    showModal(this.deleteAgentModalOpen);
   }
 
   confirmDeleteClient(): void {
@@ -4769,37 +4769,37 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   }
 
   cancelDeleteClient(): void {
-    hideAgentModal(this.deleteClientModalOpen);
+    hideModal(this.deleteClientModalOpen);
     this.clientToDeleteId.set(null);
     this.clientToDeleteName.set('');
     this.clientToDeleteHasProvisioning.set(false);
   }
 
   cancelDeleteAgent(): void {
-    hideAgentModal(this.deleteAgentModalOpen);
+    hideModal(this.deleteAgentModalOpen);
     this.agentToDeleteId.set(null);
     this.agentToDeleteName.set('');
   }
 
   cancelDeleteChatSession(): void {
-    hideAgentModal(this.deleteChatSessionModalOpen);
+    hideModal(this.deleteChatSessionModalOpen);
     this.chatSessionToDeleteId.set(null);
     this.chatSessionToDeleteName.set('');
   }
 
   cancelRenameChatSession(): void {
-    hideAgentModal(this.renameChatSessionModalOpen);
+    hideModal(this.renameChatSessionModalOpen);
     this.chatSessionToRenameId.set(null);
     this.chatSessionToRenameTitle.set('');
   }
 
   cancelAddClient(): void {
-    hideAgentModal(this.addClientModalOpen);
+    hideModal(this.addClientModalOpen);
     this.resetClientForm();
   }
 
   cancelAddAgent(): void {
-    hideAgentModal(this.addAgentModalOpen);
+    hideModal(this.addAgentModalOpen);
     this.resetAddAgentIsolationSelection();
     this.addAgentSubmitAttempted.set(false);
     this.newAgent.set({
@@ -4812,7 +4812,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   }
 
   cancelUpdateClient(): void {
-    hideAgentModal(this.updateClientModalOpen);
+    hideModal(this.updateClientModalOpen);
     this.editingClientId.set(null);
     this.editingClientOriginal.set(null);
     this.editingClient.set({
@@ -4831,7 +4831,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   }
 
   cancelUpdateAgent(): void {
-    hideAgentModal(this.updateAgentModalOpen);
+    hideModal(this.updateAgentModalOpen);
     this.editingAgentId.set(null);
     this.editingAgentIsolation.set(null);
     this.editingAgent.set({
@@ -4841,7 +4841,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   }
 
   private registerModalCloseWatchers(): void {
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.clientsDeleting$,
       error$: this.clientsError$,
       open: this.deleteClientModalOpen,
@@ -4852,7 +4852,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         this.clientToDeleteHasProvisioning.set(false);
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.agentsDeleting$,
       error$: this.agentsError$,
       open: this.deleteAgentModalOpen,
@@ -4862,7 +4862,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         this.agentToDeleteName.set('');
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.chatSessionDeleting$,
       open: this.deleteChatSessionModalOpen,
       destroyRef: this.destroyRef,
@@ -4871,7 +4871,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         this.chatSessionToDeleteName.set('');
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.chatSessionUpdating$,
       open: this.renameChatSessionModalOpen,
       destroyRef: this.destroyRef,
@@ -4880,7 +4880,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         this.chatSessionToRenameTitle.set('');
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.addClientSubmitting$,
       error$: this.clientsError$,
       open: this.addClientModalOpen,
@@ -4889,7 +4889,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         this.resetClientForm();
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.agentsCreating$,
       error$: this.agentsError$,
       open: this.addAgentModalOpen,
@@ -4906,7 +4906,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         });
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.clientsUpdating$,
       error$: this.clientsError$,
       open: this.updateClientModalOpen,
@@ -4928,7 +4928,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         });
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.agentsUpdating$,
       error$: this.agentsError$,
       open: this.updateAgentModalOpen,
@@ -4942,7 +4942,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         });
       },
     });
-    watchAgentMutationModalClose({
+    watchMutationModalClose({
       loading$: this.autonomyFacade.saving$,
       error$: this.autonomyFacade.error$,
       open: this.ticketAutonomyModalOpen,
@@ -4999,7 +4999,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     this.selectedLocation.set('');
     // Load providers when opening modal
     this.clientsFacade.loadProvisioningProviders();
-    showAgentModal(this.addClientModalOpen);
+    showModal(this.addClientModalOpen);
   }
 
   onAddAgentClick(): void {
@@ -5019,7 +5019,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       this.clientsFacade.refreshClientIsolation(this.activeClientId);
     }
 
-    showAgentModal(this.addAgentModalOpen);
+    showModal(this.addAgentModalOpen);
   }
 
   /** Start a new Add Environment session pinned to the currently displayed capability revision. */
@@ -5059,7 +5059,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     if (isIsolationDowngrade(level, this.addAgentRecommendedIsolationLevel())) {
       this.isolationDowngradeTarget.set(level);
       this.standardIsolationRevertSelection = previous;
-      swapToOverlayAgentModal({
+      swapToOverlayModal({
         underlyingOpen: this.addAgentModalOpen,
         overlayOpen: this.confirmStandardIsolationOpen,
         swapState: this.standardIsolationConfirmSwapState,
@@ -5069,7 +5069,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
 
   onConfirmStandardIsolation(): void {
     this.standardIsolationRevertSelection = null;
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.addAgentModalOpen,
       swapState: this.standardIsolationConfirmSwapState,
     });
@@ -5087,7 +5087,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       );
     }
 
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.addAgentModalOpen,
       swapState: this.standardIsolationConfirmSwapState,
     });
@@ -5549,7 +5549,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       mtlsPrivateKey: undefined,
     });
     this.clientsFacade.refreshClientIsolation(client.id);
-    showAgentModal(this.updateClientModalOpen);
+    showModal(this.updateClientModalOpen);
   }
 
   onRecheckClientIsolation(): void {
@@ -5569,7 +5569,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       handoffProfile: agent.handoffProfile ?? '',
     });
     this.editingAgentIsolation.set(agent.isolation ?? null);
-    showAgentModal(this.updateAgentModalOpen);
+    showModal(this.updateAgentModalOpen);
   }
 
   onStartAgent(clientId: string, agentId: string): void {
@@ -5704,7 +5704,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     // Load environment variables when opening modal
     this.envFacade.loadEnvironmentVariables(clientId, agent.id);
 
-    showAgentModal(this.environmentVariablesModalOpen);
+    showModal(this.environmentVariablesModalOpen);
   }
 
   onSubmitCreateEnvironmentVariable(): void {
@@ -5816,14 +5816,14 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     this.managingWorkspaceConfigurationClient.set(client);
     this.managingWorkspaceConfigurationClientId.set(client.id);
     this.workspaceConfigFacade.loadSettings(client.id);
-    showAgentModal(this.workspaceConfigurationModalOpen);
+    showModal(this.workspaceConfigurationModalOpen);
   }
 
   onManageOpencodeConfigClick(client: ClientResponseDto, agentId?: string): void {
     this.opencodeConfigClientId.set(client.id);
     this.opencodeConfigAgentId.set(agentId ?? null);
     this.opencodeConfigScope.set(agentId ? 'agent' : 'workspace');
-    showAgentModal(this.opencodeConfigModalOpen);
+    showModal(this.opencodeConfigModalOpen);
   }
 
   onCloseOpencodeConfigModal(): void {
@@ -5877,7 +5877,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       this.layerFileEditorScope.set('workspace');
       this.layerFileEditorClientId.set(clientId);
       this.layerFileEditorPath.set(trimmed);
-      swapToOverlayAgentModal({
+      swapToOverlayModal({
         underlyingOpen: this.opencodeConfigModalOpen,
         overlayOpen: this.layerFileEditorOpen,
         swapState: this.opencodeConfigLayerEditorSwapState,
@@ -5886,10 +5886,10 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   }
 
   onCloseLayerFileEditor(): void {
-    hideAgentModal(this.layerFileEditorOpen);
+    hideModal(this.layerFileEditorOpen);
     this.layerFileEditorPath.set(null);
     this.layerFileEditorClientId.set(null);
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.opencodeConfigModalOpen,
       swapState: this.opencodeConfigLayerEditorSwapState,
     });
@@ -6057,7 +6057,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   onManageClientUsersClick(client: ClientResponseDto): void {
     this.managingClientUsersClientId.set(client.id);
     this.clientsFacade.loadClientUsers(client.id);
-    showAgentModal(this.clientUsersModalOpen);
+    showModal(this.clientUsersModalOpen);
   }
 
   onSubmitAddClientUser(): void {

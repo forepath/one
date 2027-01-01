@@ -20,7 +20,10 @@ import {
   type CostCenterListItem,
   CostCentersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -46,12 +49,9 @@ import {
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 
 import { accountingMoney } from '../../accounting/accounting-ui';
-import { formatBillingDateTime } from '../../billing-format';
-import { showBillingModal } from '../../billing-modal';
-import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '../../shared/data-list';
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { dbServerPaging } from '../../shared/server-paging';
 import { CostCenterSelectComponent } from '../cost-center-select/cost-center-select.component';
 import { CostCentersNavComponent } from '../cost-centers-nav/cost-centers-nav.component';
@@ -370,7 +370,7 @@ export class CostCenterAllocationsPageComponent implements OnInit {
           active: row.active,
         }
       : this.emptyForm();
-    showBillingModal(this.keyOpen);
+    showModal(this.keyOpen);
   }
 
   addShare(): void {
@@ -426,7 +426,7 @@ export class CostCenterAllocationsPageComponent implements OnInit {
     this.runKey.set(row);
     this.period = costCenterPreviousPeriod();
     this.loadPreview();
-    showBillingModal(this.runOpen);
+    showModal(this.runOpen);
   }
 
   loadPreview(): void {

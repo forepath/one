@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
@@ -6,7 +7,6 @@ import { CatalogPriceTargetType } from '../../constants/catalog-price.constants'
 import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { SHIPPING_MAX_ZONES } from '../constants/shipping.constants';
 import type { ShippingRateInputDto, ShippingZoneDto, ShippingZoneInputDto } from '../dto/shipping.dto';
 import { ShippingRateEntity } from '../entities/shipping-rate.entity';

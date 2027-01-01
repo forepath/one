@@ -14,6 +14,7 @@ import {
   type DnsZonePlanOffer,
   type ServicePlanResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -36,12 +37,11 @@ import {
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { forkJoin, type Observable } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
-import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { ProvidersNavComponent } from '../providers-nav/providers-nav.component';
-import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../shared/data-list';
 
 import { DNS_LABEL_MODE_OPTIONS, dnsLabelModeLabels } from './dns-label-modes';
 
@@ -335,7 +335,7 @@ export class DnsZonesPageComponent implements OnInit {
       case 'delete':
         this.deleteAtProvider = false;
         this.deleteZone.set(zone);
-        showBillingModal(this.deleteOpen);
+        showModal(this.deleteOpen);
         break;
       case 'copy-id':
         fpcCopyText(zone.id);
@@ -348,7 +348,7 @@ export class DnsZonesPageComponent implements OnInit {
 
     this.createForm = emptyDnsZoneForm(defaultProvider?.type ?? '');
     this.mutationError.set(null);
-    showBillingModal(this.createOpen);
+    showModal(this.createOpen);
   }
 
   createValid(): boolean {
@@ -368,7 +368,7 @@ export class DnsZonesPageComponent implements OnInit {
     if (!this.createValid() || this.mutating()) return;
 
     this.runMutation(this.service.createZone(toCreateDnsZoneInput(this.createForm)), () => {
-      hideBillingModal(this.createOpen);
+      hideModal(this.createOpen);
       this.notify.success($localize`:@@featureDnsZones-created:Zone added.`);
     });
   }
@@ -382,7 +382,7 @@ export class DnsZonesPageComponent implements OnInit {
     this.editOwnerUserId = '';
     this.offers = [];
     this.mutationError.set(null);
-    showBillingModal(this.editOpen);
+    showModal(this.editOpen);
 
     if (zone.kind === 'platform') {
       this.offersLoading.set(true);
@@ -468,7 +468,7 @@ export class DnsZonesPageComponent implements OnInit {
 
   private finishEdit(): void {
     this.mutating.set(false);
-    hideBillingModal(this.editOpen);
+    hideModal(this.editOpen);
     this.notify.success($localize`:@@featureDnsZones-saved:Zone saved.`);
     this.reload();
   }
@@ -491,7 +491,7 @@ export class DnsZonesPageComponent implements OnInit {
     if (!zone) return;
 
     this.runMutation(this.service.deleteZone(zone.id, this.deleteAtProvider && zone.createdAtProvider), () => {
-      hideBillingModal(this.deleteOpen);
+      hideModal(this.deleteOpen);
       this.notify.success($localize`:@@featureDnsZones-deleted:Zone deleted.`);
     });
   }

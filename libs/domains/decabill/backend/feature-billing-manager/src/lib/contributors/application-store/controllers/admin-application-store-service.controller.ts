@@ -1,7 +1,7 @@
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
 
-import type { RequestWithUser } from '../../../utils/billing-access.utils';
 import {
   AppInstallationChangeDto,
   AppInstallationCreateDto,

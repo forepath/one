@@ -9,7 +9,7 @@ import {
 } from './employee-profiles-admin.service';
 import { EmployeeProfilesService } from './employee-profiles.service';
 
-jest.mock('../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 't1' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 't1' }));
 
 function profile(overrides: Partial<EmployeeProfileEntity> = {}): EmployeeProfileEntity {
   return {

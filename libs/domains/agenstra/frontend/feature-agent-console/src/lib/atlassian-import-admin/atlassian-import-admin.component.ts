@@ -47,6 +47,16 @@ import {
   type TicketStatus,
   type UpdateExternalImportConfigDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import {
+  AG_DL_CLEAR_MARKERS,
+  AG_DL_DELETE,
+  AG_DL_EDIT,
+  AG_DL_RUN_NOW,
+  AG_DL_TEST,
+  agBulkSummary,
+  agCopyIdItem,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -78,16 +88,6 @@ import {
 import { Actions, ofType } from '@ngrx/effects';
 import { firstValueFrom } from 'rxjs';
 
-import { resolveNamedDisplayLabel } from '../display-name.util';
-import {
-  AG_DL_CLEAR_MARKERS,
-  AG_DL_DELETE,
-  AG_DL_EDIT,
-  AG_DL_RUN_NOW,
-  AG_DL_TEST,
-  agBulkSummary,
-  agCopyIdItem,
-} from '../shared/data-list';
 import { agServerPage } from '../shared/server-page';
 
 import {

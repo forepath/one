@@ -10,6 +10,7 @@ import {
   type DocumentVerificationSignature,
   type DocumentVerificationVerdict,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   IdentityAuthLegalLinksComponent,
   IdentityAuthMarkStackComponent,
@@ -27,8 +28,6 @@ import {
   FpcTabGroupComponent,
   type FpcAlertVariant,
 } from '@forepath/shared/frontend/ui-components';
-
-import { formatBillingDateTime } from '../../billing-format';
 
 /** Printed Document IDs: 7 characters (letters and digits). */
 export const DOCUMENT_ID_PATTERN = /^[A-Za-z0-9]{7}$/;

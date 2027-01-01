@@ -1,10 +1,10 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { getEffectiveBillingDay } from '../utils/billing-day.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /**
  * Billing-specific user queries. Uses UserEntity to find users by effective billing day

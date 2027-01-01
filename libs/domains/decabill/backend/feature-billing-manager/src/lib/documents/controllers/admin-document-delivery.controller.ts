@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { getMissingPatScopes, RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, ForbiddenException, HttpCode, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 import { IsIn, IsOptional } from 'class-validator';
@@ -6,7 +7,6 @@ import { DocumentDeliveryChannel } from '../../constants/document-delivery.const
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 
 /** Channel of the explicit Send action of a completed document. */
 export class SendSignedDocumentDto {

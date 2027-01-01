@@ -1,0 +1,8 @@
+{
+  "name": "shared-backend-util-hostnames",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-hostnames/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
+  "targets": {}
+}

@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -26,7 +27,6 @@ import { DatevExportAdminService } from '../services/datev-export-admin.service'
 import { SpoolViewTenantDto } from '../spooler/spool-download.dto';
 import { SpoolDownloadService } from '../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing/datev-exports')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)

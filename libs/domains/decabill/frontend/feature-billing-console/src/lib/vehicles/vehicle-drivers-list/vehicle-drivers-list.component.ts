@@ -7,6 +7,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_HISTORY } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -21,10 +23,8 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 
-import { formatBillingDate } from '../../billing-format';
-import { BILLING_MODAL_TRANSITION_MS } from '../../billing-modal';
-import { DB_DL_DELETE, DB_DL_HISTORY } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { VehicleLicenceCheckFormComponent } from '../vehicle-licence-check-form/vehicle-licence-check-form.component';
 import {
@@ -258,7 +258,7 @@ export class VehicleDriversListComponent {
     const driver = this.historyDriver();
 
     this.historyOpen.set(false);
-    setTimeout(() => this.openForm(driver), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => this.openForm(driver), MODAL_TRANSITION_MS);
   }
 
   onCheckAction(row: VehicleLicenceCheck, action: string): void {
@@ -269,7 +269,7 @@ export class VehicleDriversListComponent {
     this.facade.clearMutation();
     this.deleteTarget.set(check);
     this.historyOpen.set(false);
-    setTimeout(() => this.confirmDeleteOpen.set(true), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => this.confirmDeleteOpen.set(true), MODAL_TRANSITION_MS);
   }
 
   runDelete(): void {
@@ -280,6 +280,6 @@ export class VehicleDriversListComponent {
 
   /** Back to the history after the delete dialog closed. */
   restoreHistory(): void {
-    if (this.historyDriver()) setTimeout(() => this.historyOpen.set(true), BILLING_MODAL_TRANSITION_MS);
+    if (this.historyDriver()) setTimeout(() => this.historyOpen.set(true), MODAL_TRANSITION_MS);
   }
 }

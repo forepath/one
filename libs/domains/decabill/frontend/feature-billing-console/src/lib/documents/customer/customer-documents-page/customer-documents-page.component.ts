@@ -15,6 +15,8 @@ import {
   DocumentsService,
   type CustomerDocumentListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_OPEN } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcDataTableComponent,
@@ -26,11 +28,10 @@ import {
   type FpcTableColumn,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 
-import { formatBillingDate } from '../../../billing-format';
-import { DB_DL_OPEN } from '../../../shared/data-list';
 import { dbServerPaging } from '../../../shared/server-paging';
-import { documentStatusLabel, documentStatusTone, saveDocumentBlob } from '../../document-signing/signing-ui';
+import { documentStatusLabel, documentStatusTone } from '../../document-signing/signing-ui';
 
 export type CustomerDocumentsTab = 'to-sign' | 'all';
 
@@ -198,7 +199,7 @@ export class CustomerDocumentsPageComponent implements OnInit {
       .downloadFinal(item.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (blob) => saveDocumentBlob(blob, `${item.number}-signed.pdf`),
+        next: (blob) => saveFile(blob, `${item.number}-signed.pdf`),
         error: () =>
           this.notify.error(
             $localize`:@@featureDocuments-downloadFailed:The signed document could not be downloaded. Please try again.`,

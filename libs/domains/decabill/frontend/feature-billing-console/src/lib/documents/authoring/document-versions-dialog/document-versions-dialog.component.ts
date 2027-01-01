@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import type { DocumentLanguage } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcButtonComponent,
   FpcDataTableComponent,
@@ -10,7 +11,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDateTime } from '../../../billing-format';
 import { documentLanguageLabel } from '../../editor/document-editor.model';
 import { documentLanguagesLabel } from '../document-authoring.util';
 

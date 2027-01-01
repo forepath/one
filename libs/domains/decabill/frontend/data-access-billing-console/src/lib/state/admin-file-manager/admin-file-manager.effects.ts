@@ -1,4 +1,5 @@
 import { inject } from '@angular/core';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { catchError, from, map, mergeMap, of, switchMap, tap, withLatestFrom } from 'rxjs';
@@ -27,13 +28,7 @@ import { buildAdminFileManagerCacheKey } from './admin-file-manager.reducer';
 import { selectAdminFileManagerState } from './admin-file-manager.selectors';
 
 function triggerBrowserDownload(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  saveFile(blob, fileName);
 }
 
 function pathDepth(path: string): number {

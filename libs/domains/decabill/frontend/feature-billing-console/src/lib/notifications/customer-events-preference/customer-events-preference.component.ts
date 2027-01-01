@@ -3,10 +3,9 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NotificationPreferencesFacade } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import { FpcFormSwitchComponent } from '@forepath/shared/frontend/ui-components';
 import { distinctUntilChanged } from 'rxjs';
-
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 
 /**
  * "Customer events" switch of admins and managers (live notifications about customers' services, payments and

@@ -1,4 +1,4 @@
-import { KeyedFifoQueue } from '../utils/keyed-fifo-queue.utils';
+import { KeyedFifoQueue } from '@forepath/shared/backend/util-keyed-queue';
 
 import { WaitingLinesService } from './waiting-lines.service';
 

@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -16,7 +17,6 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { DOCUMENT_LINK_TYPES, DocumentStatus, type DocumentLinkType } from '../constants/document.constants';
 import {
   CreateAdminDocumentDto,

@@ -1,10 +1,10 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
 import { SubscriptionAddonEntity, SubscriptionAddonStatus } from '../entities/subscription-addon.entity';
 import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../utils/subscription-live-access.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class SubscriptionAddonsRepository {

@@ -1,7 +1,7 @@
 {
   "libs/domains/agenstra/backend/feature-agent-controller": {
     "circle": 6,
-    "constant outside constants/": 92,
+    "constant outside constants/": 91,
     "enum": 30,
     "environment variable": 85,
     "file too long": 36,
@@ -13,7 +13,7 @@
     "enum": 3,
     "environment variable": 85,
     "file too long": 18,
-    "missing test": 25
+    "missing test": 24
   },
   "libs/domains/agenstra/backend/feature-isolation-lab": {
     "constant outside constants/": 15,
@@ -41,9 +41,9 @@
     "missing test": 5
   },
   "libs/domains/agenstra/frontend/feature-agent-console": {
-    "constant outside constants/": 59,
+    "constant outside constants/": 39,
     "file too long": 34,
-    "helper not named .utils.ts": 12,
+    "helper not named .utils.ts": 11,
     "missing test": 24,
     "old @Input or @Output": 23
   },
@@ -64,12 +64,12 @@
   },
   "libs/domains/decabill/backend/feature-billing-manager": {
     "circle": 10,
-    "constant outside constants/": 659,
+    "constant outside constants/": 655,
     "enum": 130,
-    "environment variable": 248,
+    "environment variable": 246,
     "file too long": 170,
-    "helper not named .utils.ts": 92,
-    "missing test": 422
+    "helper not named .utils.ts": 83,
+    "missing test": 420
   },
   "libs/domains/decabill/backend/feature-node-agent": {
     "constant outside constants/": 5,
@@ -86,10 +86,10 @@
     "constant outside constants/": 1
   },
   "libs/domains/decabill/frontend/feature-billing-console": {
-    "constant outside constants/": 258,
+    "constant outside constants/": 215,
     "file too long": 85,
-    "helper not named .utils.ts": 49,
-    "missing test": 178,
+    "helper not named .utils.ts": 47,
+    "missing test": 177,
     "old @Input or @Output": 85
   },
   "libs/domains/decabill/frontend/feature-landingpage": {
@@ -278,7 +278,7 @@
   },
   "libs/domains/shared/frontend/feature-docs": {
     "constant outside constants/": 1,
-    "missing test": 10
+    "missing test": 9
   },
   "libs/domains/shared/frontend/feature-landingpage": {
     "constant outside constants/": 12,

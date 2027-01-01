@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { CustomerReferences } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 import { FpcItemCardComponent } from '@forepath/shared/frontend/ui-components';
-
-import { formatBillingDate } from '../../billing-format';
 
 /** Read-only customer references ("your reference") of a document. Renders nothing without references. */
 @Component({

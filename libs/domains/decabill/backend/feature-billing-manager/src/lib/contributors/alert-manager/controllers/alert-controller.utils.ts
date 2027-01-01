@@ -1,6 +1,6 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { BadRequestException, ParseUUIDPipe } from '@nestjs/common';
 
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import type { AlertActor } from '../services/alert-access.service';
 
 export const uuidPipe = new ParseUUIDPipe({ version: '4' });

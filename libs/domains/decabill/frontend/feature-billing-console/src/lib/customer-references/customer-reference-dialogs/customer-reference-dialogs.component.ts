@@ -25,6 +25,8 @@ import {
   type ReferenceDocument,
   toNotificationRouteForm,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_DOWNLOAD } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -39,18 +41,16 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { type Observable, of, switchMap } from 'rxjs';
 
-import { formatBillingDate } from '../../billing-format';
-import { saveDunningBlob } from '../../dunning/dunning.util';
 import { NotificationRouteFieldsComponent } from '../../notification-routing/notification-route-fields/notification-route-fields.component';
-import { DB_DL_DELETE, DB_DL_DOWNLOAD } from '../../shared/data-list';
 import { formatFileSize } from '../../vehicles/vehicles-ui';
 import { customerReferenceKindLabel, referencesErrorMessage } from '../customer-references.util';
 
 /**
  * Create and details dialogs of the reference registry. They live at page level (outside the profile modal), which
- * steps aside while one is open: `swapToOverlayBillingModal` before opening, `restoreUnderlyingBillingModal` on
+ * steps aside while one is open: `swapToOverlayModal` before opening, `restoreUnderlyingModal` on
  * `(closed)`. `changed` tells the host to reload the registry.
  */
 @Component({
@@ -240,7 +240,7 @@ export class CustomerReferenceDialogsComponent {
 
     if (!scope) return;
 
-    this.run(this.service.downloadDocument(scope, document.id), (blob) => saveDunningBlob(blob, document.fileName));
+    this.run(this.service.downloadDocument(scope, document.id), (blob) => saveFile(blob, document.fileName));
   }
 
   confirmDeleteDocument(): void {

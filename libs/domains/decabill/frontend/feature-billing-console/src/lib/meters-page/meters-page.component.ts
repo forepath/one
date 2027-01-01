@@ -9,7 +9,16 @@ import {
   type MeterResponse,
   type UpdateMeterDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_EDIT,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcButtonComponent,
   FpcEmptyStateComponent,
@@ -28,10 +37,9 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { firstValueFrom } from 'rxjs';
 
-import { formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getMeterAggregatorLabel } from '../billing-status-labels';
 import {
   CatalogCurrencyPricesComponent,
@@ -39,8 +47,6 @@ import {
   catalogPricesPayload,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagedList } from '../shared/paged-list-loader';
 import { activeState } from '../shared/table-states';
 
@@ -192,7 +198,7 @@ export class MetersPageComponent implements OnInit {
 
   openCreateModal(): void {
     this.createForm = this.defaultForm();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   openEditModal(meter: MeterResponse): void {
@@ -208,12 +214,12 @@ export class MetersPageComponent implements OnInit {
       isActive: meter.isActive,
       prices: catalogPriceRows(meter.prices),
     };
-    showBillingModal(this.editModalOpen);
+    showModal(this.editModalOpen);
   }
 
   openDeleteConfirm(meter: MeterResponse): void {
     this.meterToDelete = meter;
-    showBillingModal(this.deleteConfirmModalOpen);
+    showModal(this.deleteConfirmModalOpen);
   }
 
   onSubmitCreate(): void {
@@ -334,7 +340,7 @@ export class MetersPageComponent implements OnInit {
       });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -345,7 +351,7 @@ export class MetersPageComponent implements OnInit {
         this.list.reload();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -356,7 +362,7 @@ export class MetersPageComponent implements OnInit {
         this.list.reload();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,

@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { CONTAINER_MANAGER_HISTORY_MAX_POINTS } from '../constants/container-manager.constants';
 import type { ContainerManagerStatsHistoryPointDto } from '../dto/container-manager.dto';
 import {

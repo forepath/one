@@ -2,10 +2,10 @@ import {
   billingTenantDisplayName,
   type CostCenterBooking,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 import type { FpcTableColumn, FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import { accountingMoney } from '../accounting/accounting-ui';
-import { formatBillingDate } from '../billing-format';
 
 import {
   costCenterDirectionLabel,

@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
@@ -29,7 +30,6 @@ import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.
 import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';

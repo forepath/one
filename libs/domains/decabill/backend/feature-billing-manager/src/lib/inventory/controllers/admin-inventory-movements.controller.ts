@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -18,8 +19,6 @@ import type { Response } from 'express';
 
 import { SpoolPrintoutService } from '../../spooler/spool-printout.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getUserFromRequest } from '../../utils/billing-access.utils';
 import { InventoryMovementType } from '../constants/inventory.constants';
 import {
   InventoryPutawayDto,

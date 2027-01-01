@@ -1,8 +1,8 @@
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
-import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
 import type { DomainOperationKind, DomainOperationStatus } from '../constants/domain-manager.constants';
 import { DomainOperationEntity } from '../entities/domain-operation.entity';
 import type { DomainEntity } from '../entities/domain.entity';

@@ -40,11 +40,11 @@ import {
   FpcItemCardComponent,
   fpcListMove,
 } from '@forepath/shared/frontend/ui-components';
+import { watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { isValidGtin, normalizeGtin } from '@forepath/shared/shared/util-barcode';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
 import { BillingAdminSupplierSelectComponent } from '../../billing-admin-supplier-select/billing-admin-supplier-select.component';
-import { watchBillingMutationModalClose } from '../../billing-modal';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -224,7 +224,7 @@ export class InventoryArticleFormComponent {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.open,

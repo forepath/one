@@ -1,7 +1,7 @@
+import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
 import type {
   CreateProjectMilestoneDto,
   ProjectMilestoneResponseDto,

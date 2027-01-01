@@ -46,8 +46,41 @@ import {
   type DocumentTerms,
   type CustomerReferences,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  BILLING_CHART_RESPONSIVE,
+  billingChartTimeAxis,
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  type CustomerLabelSource,
+  DB_DL_ARCHIVE,
+  DB_DL_BOOKINGS,
+  DB_DL_DELETE,
+  DB_DL_DOWNLOAD,
+  DB_DL_DOWNLOAD_PDF,
+  DB_DL_EDIT,
+  DB_DL_EFFORT_REPORT,
+  DB_DL_EINVOICE_XML,
+  DB_DL_HISTORY,
+  DB_DL_ISSUE,
+  DB_DL_MARK_PAID,
+  DB_DL_MARK_UNPAID,
+  DB_DL_PREVIEW,
+  DB_DL_REFUND,
+  DB_DL_VOID,
+  DB_DL_VOID_PDF,
+  DB_DL_WRITE_OFF,
+  dbBulkSummary,
+  dbCopyIdItem,
+  getCustomerLabel,
+  getCustomerSecondaryLabel,
+  getUnnumberedInvoiceLabel,
+} from '@forepath/decabill/frontend/ui-texts';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -98,6 +131,9 @@ import {
   FpcDatePipe,
   FpcMoneyPipe,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { hideModal, showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type {
   ApexAxisChartSeries,
   ApexChart,
@@ -117,9 +153,6 @@ import { BillingAdminSubscriptionSelectComponent } from '../billing-admin-subscr
 import { BillingAdminSupplierContractSelectComponent } from '../billing-admin-supplier-contract-select/billing-admin-supplier-contract-select.component';
 import { BillingAdminSupplierSelectComponent } from '../billing-admin-supplier-select/billing-admin-supplier-select.component';
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
-import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
-import { formatBillingDate, formatBillingDateRange, formatBillingMoney } from '../billing-format';
-import { hideBillingModal, showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getInvoiceSettlementSourceLabel,
   getInvoiceSettlementTypeLabel,
@@ -164,48 +197,19 @@ import {
   inventoryPositionPayload,
   type InvoicePositionType,
 } from '../inventory-line-prefill.util';
-import {
-  getCustomerLabel,
-  getCustomerSecondaryLabel,
-  getUnnumberedInvoiceLabel,
-  type CustomerLabelSource,
-} from '../named-label.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import {
   aggregatePricingTotalsSummaries,
   buildPricingTotalsSummary,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  DB_DL_EDIT,
-  DB_DL_ISSUE,
-  DB_DL_DELETE,
-  DB_DL_PREVIEW,
-  DB_DL_MARK_PAID,
-  DB_DL_MARK_UNPAID,
-  DB_DL_WRITE_OFF,
-  DB_DL_REFUND,
-  DB_DL_BOOKINGS,
-  DB_DL_EINVOICE_XML,
-  DB_DL_DOWNLOAD_PDF,
-  DB_DL_VOID_PDF,
-  DB_DL_EFFORT_REPORT,
-  DB_DL_VOID,
-  DB_DL_HISTORY,
-  DB_DL_ARCHIVE,
-  DB_DL_DOWNLOAD,
-} from '../shared/data-list';
 import { billingDownloadErrorMessage } from '../shared/download-error';
 import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
-import { ThemeService } from '../theme.service';
 import { VehicleLabelComponent } from '../vehicle-select/vehicle-select.component';
 import { VehicleSelectComponent } from '../vehicles/vehicle-select/vehicle-select.component';
 
@@ -1189,7 +1193,7 @@ export class AdminBillingPageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(([, result]) => {
-        hideBillingModal(this.billNowModalOpen);
+        hideModal(this.billNowModalOpen);
         this.refreshDashboard();
 
         if (result) {
@@ -1230,7 +1234,7 @@ export class AdminBillingPageComponent implements OnInit {
   openBillNowModal(): void {
     this.billNowScope.set('all');
     this.billNowUserId = '';
-    showBillingModal(this.billNowModalOpen);
+    showModal(this.billNowModalOpen);
     queueMicrotask(() => this.billNowUserSelect?.reset());
   }
 
@@ -1544,7 +1548,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.supplierAuditLogsTotal.set(0);
     this.auditPage.set(1);
     this.auditOpenCount.update((count) => count + 1);
-    showBillingModal(this.auditHistoryModalOpen);
+    showModal(this.auditHistoryModalOpen);
   }
 
   /** One page of a supplier invoice's audit log (`GET …/supplier-invoices/:id/audit-logs?limit&offset`). */
@@ -1594,7 +1598,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.previewInvoice.set(invoice);
     this.previewDownload.set(invoice.canDownload ? () => this.downloadInvoice(invoice) : null);
     this.invoiceManagerFacade.loadSettlements(invoice.id);
-    showBillingModal(this.previewInvoiceModalOpen);
+    showModal(this.previewInvoiceModalOpen);
     this.adminBillingService
       .getManualInvoiceDetail(invoice.id)
       .pipe(finalize(() => this.previewLoading.set(false)))
@@ -1613,7 +1617,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.previewDownload.set(
       this.canDownloadSupplierInvoice(invoice) ? () => this.downloadSupplierInvoice(invoice) : null,
     );
-    showBillingModal(this.previewInvoiceModalOpen);
+    showModal(this.previewInvoiceModalOpen);
     this.supplierInvoicesService
       .getById(invoice.id)
       .pipe(finalize(() => this.previewLoading.set(false)))
@@ -1924,7 +1928,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.auditInvoiceId.set(invoice.id);
     this.auditPage.set(1);
     this.auditOpenCount.update((count) => count + 1);
-    showBillingModal(this.auditHistoryModalOpen);
+    showModal(this.auditHistoryModalOpen);
   }
 
   downloadInvoice(invoice: AdminInvoiceListItem): void {
@@ -2044,7 +2048,7 @@ export class AdminBillingPageComponent implements OnInit {
 
   openDunning(inv: AdminInvoiceListItem): void {
     this.dunningInvoice.set(inv);
-    showBillingModal(this.dunningModalOpen);
+    showModal(this.dunningModalOpen);
   }
 
   onSupplierInvoiceAction(inv: AdminSupplierInvoiceListItem, action: string): void {
@@ -2608,7 +2612,7 @@ export class AdminBillingPageComponent implements OnInit {
       this.refreshDashboard();
     };
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesCreating$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.createModalOpen,
@@ -2618,7 +2622,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesCreating$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.createModalOpen,
@@ -2628,7 +2632,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesUpdating$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.editModalOpen,
@@ -2638,7 +2642,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesUpdating$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.editModalOpen,
@@ -2649,7 +2653,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesIssuing$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.issueModalOpen,
@@ -2659,7 +2663,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesIssuing$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.issueModalOpen,
@@ -2669,7 +2673,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesDeleting$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.deleteModalOpen,
@@ -2679,7 +2683,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesDeleting$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.deleteModalOpen,
@@ -2689,7 +2693,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.actionLoading$,
       error$: this.actionError$,
       open: this.actionConfirmModalOpen,
@@ -2704,7 +2708,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierActionLoading$,
       error$: this.supplierMutationError$,
       open: this.actionConfirmModalOpen,
@@ -2793,7 +2797,7 @@ export class AdminBillingPageComponent implements OnInit {
   private showMutationModal(open: WritableSignal<boolean>): void {
     this.invoiceManagerFacade.clearMutationError();
     this.supplierInvoiceManagerFacade.clearMutationError();
-    showBillingModal(open);
+    showModal(open);
   }
 
   private defaultPaidAtLocalInput(): string {
@@ -2818,13 +2822,7 @@ export class AdminBillingPageComponent implements OnInit {
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
     source.subscribe({
       next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-
-        anchor.href = url;
-        anchor.download = filename;
-        anchor.click();
-        URL.revokeObjectURL(url);
+        saveFile(blob, filename);
       },
       error: (error: unknown) => this.notify.error(billingDownloadErrorMessage(error)),
     });

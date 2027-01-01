@@ -19,6 +19,8 @@ import {
   type ExchangeRatesPage,
   normalizeAccountingError,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale, formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -39,15 +41,13 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import type { Subscription } from 'rxjs';
 
 import { accountingToday } from '../accounting/accounting-ui';
-import { billingLocale, formatBillingDate } from '../billing-format';
-import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { knownCurrencyOptions } from '../shared/currency-options';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 
 interface RateFilters {
@@ -301,7 +301,7 @@ export class ExchangeRatesPageComponent implements OnInit {
   openRateModal(): void {
     this.mutationError.set(null);
     this.rateForm = { currency: '', rateDate: accountingToday(), rate: null };
-    showBillingModal(this.rateModalOpen);
+    showModal(this.rateModalOpen);
   }
 
   rateFormValid(): boolean {
@@ -325,7 +325,7 @@ export class ExchangeRatesPageComponent implements OnInit {
       .subscribe({
         next: () => {
           this.mutating.set(false);
-          hideBillingModal(this.rateModalOpen);
+          hideModal(this.rateModalOpen);
 
           const currency = input.currency;
           const date = formatBillingDate(input.rateDate);

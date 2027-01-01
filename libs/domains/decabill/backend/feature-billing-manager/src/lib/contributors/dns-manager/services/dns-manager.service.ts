@@ -1,3 +1,5 @@
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
+import { generateHostnameCandidate } from '@forepath/shared/backend/util-hostnames';
 import {
   BadRequestException,
   ConflictException,
@@ -32,8 +34,6 @@ import { SubscriptionItemsRepository } from '../../../repositories/subscription-
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { generateHostnameCandidate } from '../../../utils/hostname-generator.utils';
-import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
 import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   DNS_DOMAIN_ERROR_CODES,

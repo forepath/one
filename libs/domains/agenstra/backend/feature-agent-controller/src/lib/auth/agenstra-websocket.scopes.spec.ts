@@ -64,6 +64,8 @@ describe('Agenstra websocket scopes', () => {
   it('catalogs exactly the websocket scopes the sockets use', () => {
     // Connecting to a Socket.IO namespace needs `websocket:<name>:read` (enforced by SocketAuthService).
     const used = new Set<string>([
+      // The live updates of all products share one gateway in `identity`
+      websocketScope('live', 'read'),
       AGENSTRA_VNC_WEBSOCKET_SCOPE,
       ...Object.values(AGENSTRA_WEBSOCKETS)
         .filter((name) => name !== AGENSTRA_WEBSOCKETS.vnc)

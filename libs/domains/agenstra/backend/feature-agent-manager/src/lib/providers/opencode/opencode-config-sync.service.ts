@@ -27,6 +27,7 @@ import {
   type JsonObject,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { mcpServerConfigKey } from '@forepath/agenstra/shared/util-opencode-mcp-servers';
+import { KeyedFifoQueue } from '@forepath/shared/backend/util-keyed-queue';
 import {
   BadRequestException,
   ConflictException,
@@ -73,7 +74,6 @@ import {
   withAgentEnvironmentLock,
 } from '../../utils/agent-environment-baseline.utils';
 import { isolationRuntimeArgs, isolationRuntimeOptions } from '../../utils/container-isolation.utils';
-import { KeyedFifoQueue } from '../../utils/keyed-fifo-queue.utils';
 import {
   OPENCODE_SYNC_QUEUE_WAIT_MS,
   OpencodeAgentBusyError,

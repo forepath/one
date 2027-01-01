@@ -1,12 +1,11 @@
-import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
-import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
-
 import {
   ensureAdmin,
   getAuthenticatedUserFromRequest,
   getUserFromRequest,
   type RequestWithUser,
-} from '../utils/billing-access.utils';
+} from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
 import { ServiceMetricsService } from './service-metrics.service';
 import type { MetricRange, ServiceMetricsResponse } from './service-metrics.types';

@@ -9,6 +9,7 @@ import {
   type SupplierContractResponse,
   type SupplierProfileOverview,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -30,7 +31,6 @@ import { map, of, type Observable } from 'rxjs';
 
 import { accountingMonthLabel, accountingSeriesChart } from '../../accounting/accounting-ui';
 import { AdminBillingPageComponent } from '../../admin-billing-page/admin-billing-page.component';
-import { formatBillingDate } from '../../billing-format';
 import { getCustomerTypeLabel, getVatIdValidationStatusLabel } from '../../billing-status-labels';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
 import { LinkedDocumentsComponent } from '../../documents/linked-documents/linked-documents.component';

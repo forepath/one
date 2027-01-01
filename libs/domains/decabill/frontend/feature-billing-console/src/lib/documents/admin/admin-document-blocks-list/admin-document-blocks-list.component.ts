@@ -6,8 +6,11 @@ import {
   AdminDocumentBlocksFacade,
   type DocumentBuildingBlockListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_ARCHIVE, DB_DL_EDIT, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -24,10 +27,7 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { filter, skip, type Observable } from 'rxjs';
 
-import { formatBillingDateTime } from '../../../billing-format';
 import { consoleOutputLanguage } from '../../../document-delivery/output-language-field/output-language-field.component';
-import { DB_DL_ARCHIVE, DB_DL_EDIT, dbCopyIdItem } from '../../../shared/data-list';
-import { watchMutationFeedback } from '../../../shared/mutation-feedback';
 import { dbServerPaging } from '../../../shared/server-paging';
 import {
   documentAuthoringState,

@@ -442,6 +442,7 @@ import { StatisticsModule } from './statistics.module';
     DeploymentConnectionsService,
     ClientsRepository,
     ClientUsersRepository,
+    UsersRepository,
     ClientUsersService,
     OidcClientCredentialsService,
     ClientAgentProxyService,

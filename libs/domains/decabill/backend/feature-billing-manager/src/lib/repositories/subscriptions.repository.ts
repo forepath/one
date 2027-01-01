@@ -1,3 +1,4 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Not, Repository } from 'typeorm';
@@ -8,7 +9,6 @@ import type { PlanCommercialPricingSnapshot } from '../queue/plan-price-migrate.
 import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
 import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Aliases of the subscription's services, for the ILIKE search. */
 const SERVICE_NAMES_OF_SUBSCRIPTION_SQL =

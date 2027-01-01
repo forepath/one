@@ -1,3 +1,4 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -19,7 +20,6 @@ import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import type { BillingSearchIdsLookup } from '../search/billing-search.types';
 import { fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '../utils/fx-report.util';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { SETUP_FEE_ADJUSTMENT_KIND } from './open-positions.repository';
 

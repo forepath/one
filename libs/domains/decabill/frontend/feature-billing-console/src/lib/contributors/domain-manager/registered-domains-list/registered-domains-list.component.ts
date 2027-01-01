@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -16,8 +18,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { Subscription } from 'rxjs';
 
-import { formatBillingDate } from '../../../billing-format';
-import { DB_DL_OPEN, dbCopyIdItem } from '../../../shared/data-list';
 import { dbServerPaging, type DbPageQuery } from '../../../shared/server-paging';
 import { contributorPageLink } from '../../contributor-ui.registry';
 import { DOMAINS_PAGE_ID } from '../domain-manager.constants';

@@ -5,6 +5,8 @@ import {
   ProjectTimeEntriesService,
   type EmployeeTimeEntryItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem, DB_DL_DELETE, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -18,11 +20,9 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 import type { Observable } from 'rxjs';
 
-import { formatBillingDateTime } from '../../billing-format';
-import { showBillingModal } from '../../billing-modal';
-import { dbCopyIdItem, DB_DL_DELETE, DB_DL_EDIT } from '../../shared/data-list';
 import { timeEntryBillingState } from '../../shared/table-states';
 import { VehicleRecordSelectComponent } from '../../vehicles/vehicle-record-select/vehicle-record-select.component';
 import { profileActionErrorMessage } from '../profile-account-actions/profile-account-actions.component';
@@ -133,7 +133,7 @@ export class EmployeeTimeEntriesComponent {
     this.editing = null;
     this.form = { projectId: null, startedAt: toDatetimeLocal(start), endedAt: toDatetimeLocal(end), description: '' };
     this.error.set(null);
-    showBillingModal(this.modalOpen);
+    showModal(this.modalOpen);
   }
 
   onRowAction(row: EmployeeTimeEntryItem, action: string): void {
@@ -154,11 +154,11 @@ export class EmployeeTimeEntriesComponent {
         description: row.description ?? '',
       };
       this.error.set(null);
-      showBillingModal(this.modalOpen);
+      showModal(this.modalOpen);
     } else if (action === 'delete') {
       this.toDelete = row;
       this.error.set(null);
-      showBillingModal(this.deleteOpen);
+      showModal(this.deleteOpen);
     }
   }
 

@@ -1,7 +1,12 @@
-import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import {
+  currencyMinorUnits,
+  DEFAULT_CURRENCY,
+  normalizeCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
 import { Injectable } from '@nestjs/common';
 
-import { toBookingDate } from '../accounting/utils/accounting-date.util';
 import {
   addonFirstCatalogTarget,
   addonSetupCatalogTarget,
@@ -19,7 +24,6 @@ import { BillingIntervalType, type ServicePlanEntity } from '../entities/service
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import {
   extractFirstBillingBasePrice,
   resolveSubscriptionBillingBaseOverride,

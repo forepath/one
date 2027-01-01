@@ -1,6 +1,5 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SHARED_NUMBER_SCOPE, areTenantsNumbersShared } from '@forepath/shared/backend';
-
-import { getRequiredTenantId } from './tenant-query.utils';
 
 /**
  * Scope key for invoice / subscription / debtor number pools.

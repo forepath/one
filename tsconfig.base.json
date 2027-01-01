@@ -367,6 +367,60 @@
       ],
       "@forepath/queues-api": [
         "libs/domains/shared/areas/queues/api/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-database": [
+        "libs/domains/shared/backend/util-database/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-vnc-websocket": [
+        "libs/domains/shared/backend/util-vnc-websocket/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-keyed-queue": [
+        "libs/domains/shared/backend/util-keyed-queue/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-currency-input": [
+        "libs/domains/shared/backend/util-currency-input/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-hostnames": [
+        "libs/domains/shared/backend/util-hostnames/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-tcp-port": [
+        "libs/domains/shared/backend/util-tcp-port/src/index.ts"
+      ],
+      "@forepath/shared/shared/util-iso-dates": [
+        "libs/domains/shared/shared/util-iso-dates/src/index.ts"
+      ],
+      "@forepath/shared/shared/util-checkbox-tasks": [
+        "libs/domains/shared/shared/util-checkbox-tasks/src/index.ts"
+      ],
+      "@forepath/decabill/backend/util-billing-access": [
+        "libs/domains/decabill/backend/util-billing-access/src/index.ts"
+      ],
+      "@forepath/decabill/backend/util-tenant-query": [
+        "libs/domains/decabill/backend/util-tenant-query/src/index.ts"
+      ],
+      "@forepath/decabill/backend/util-booking-date": [
+        "libs/domains/decabill/backend/util-booking-date/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-modal-flow": [
+        "libs/domains/shared/frontend/util-modal-flow/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-theme": [
+        "libs/domains/shared/frontend/util-theme/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-download": [
+        "libs/domains/shared/frontend/util-download/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-number-input": [
+        "libs/domains/shared/frontend/util-number-input/src/index.ts"
+      ],
+      "@forepath/decabill/frontend/ui-billing-format": [
+        "libs/domains/decabill/frontend/ui-billing-format/src/index.ts"
+      ],
+      "@forepath/decabill/frontend/ui-texts": [
+        "libs/domains/decabill/frontend/ui-texts/src/index.ts"
+      ],
+      "@forepath/agenstra/frontend/ui-texts": [
+        "libs/domains/agenstra/frontend/ui-texts/src/index.ts"
       ]
     },
     "strict": false,

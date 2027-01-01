@@ -38,6 +38,7 @@ import {
   FpcTabGroupComponent,
   type FpcCheckPickerItem,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { distinctUntilChanged, map, pairwise } from 'rxjs';
 
 import {
@@ -45,7 +46,6 @@ import {
   documentAuthoringStatusLabel,
   documentRequestErrorMessage,
   documentVersionLabel,
-  saveDocumentBlob,
 } from '../../authoring/document-authoring.util';
 import { DocumentVersionsDialogComponent } from '../../authoring/document-versions-dialog/document-versions-dialog.component';
 import { UnsavedChangesPrompt, type DocumentUnsavedChanges } from '../../authoring/unsaved-changes/unsaved-changes';
@@ -331,7 +331,7 @@ export class DocumentTemplateEditorPageComponent implements DocumentUnsavedChang
 
     this.service.downloadSpecimen(id, event.versionId, event.language).subscribe({
       next: (blob) =>
-        saveDocumentBlob(blob, `${version?.number ?? 'template'}-v${version?.version ?? ''}-${event.language}.pdf`),
+        saveFile(blob, `${version?.number ?? 'template'}-v${version?.version ?? ''}-${event.language}.pdf`),
       error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.specimenFailedText)),
     });
   }

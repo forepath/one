@@ -1,8 +1,7 @@
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { getMissingPatScopes, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-
-import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 import { CheckCustomerTaskDto, CustomerTaskParamsDto, type CustomerTaskListDto } from './customer-tasks.dto';
 import { CustomerTasksService, type CustomerTaskCaller } from './customer-tasks.service';

@@ -1,5 +1,6 @@
 import { domainToUnicode } from 'node:url';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { isAdministrativeRole } from '@forepath/identity/backend';
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -10,7 +11,6 @@ import type { BillingSearchEntityType, BillingSearchIdsLookup } from '../search/
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonNavigationService } from '../services/addon-navigation.service';
 import { DatevExportConfigService } from '../services/datev-export-config.service';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import type { QuickSearchSource } from './quick-search.source';
 import { QUICK_SEARCH_SOURCES } from './quick-search.sources';

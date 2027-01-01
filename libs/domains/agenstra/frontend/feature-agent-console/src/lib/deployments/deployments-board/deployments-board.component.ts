@@ -35,6 +35,14 @@ import {
   type TriggerDeploymentWorkflowDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
+  AG_DL_DELETE,
+  AG_DL_EDIT,
+  agBulkSummary,
+  agCopyIdItem,
+  agOpenItem,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
+import {
   DEPLOYMENT_RUN_STATUSES,
   isDeploymentRunActive,
   type DeploymentRunJobSummary,
@@ -71,6 +79,7 @@ import {
   type FpcTableSort,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { saveTextFile } from '@forepath/shared/frontend/util-download';
 import { Actions, ofType } from '@ngrx/effects';
 import {
   EMPTY,
@@ -87,8 +96,6 @@ import {
   take,
 } from 'rxjs';
 
-import { resolveNamedDisplayLabel } from '../../display-name.util';
-import { AG_DL_DELETE, AG_DL_EDIT, agBulkSummary, agCopyIdItem, agOpenItem } from '../../shared/data-list';
 import { WorkspaceChipComponent } from '../../shared/workspace-chip/workspace-chip.component';
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
 import {
@@ -1347,13 +1354,8 @@ export class DeploymentsBoardComponent implements AfterViewInit {
       detail ? this.runTitle(detail.run) : null,
       this.logsJob()?.name,
     ]);
-    const url = URL.createObjectURL(new Blob([logs], { type: 'text/plain;charset=utf-8' }));
-    const anchor = document.createElement('a');
 
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    saveTextFile(logs, filename);
   }
 
   private refreshRun(runId: string): void {

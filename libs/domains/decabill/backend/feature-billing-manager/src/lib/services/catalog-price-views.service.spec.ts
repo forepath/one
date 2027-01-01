@@ -7,7 +7,7 @@ import { CatalogPriceViewsService, sameCatalogPrices } from './catalog-price-vie
 import { CatalogPricesService } from './catalog-prices.service';
 import { CurrencyPricingService } from './currency-pricing.service';
 
-jest.mock('../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 'tenant-a' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 'tenant-a' }));
 
 describe('CatalogPriceViewsService', () => {
   const dataSource = { query: jest.fn() };

@@ -1,9 +1,9 @@
+import { minBillableAmount, openPositionCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Optional } from '@nestjs/common';
 
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { OpenPositionsRepository, SETUP_FEE_ADJUSTMENT_KIND } from '../repositories/open-positions.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
-import { minBillableAmount, openPositionCurrency } from '../utils/currency-amount.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 
 import { BillingOutputLanguageService } from './billing-output-language.service';

@@ -1,5 +1,11 @@
 import { BillingEmailPublisher } from './billing-email.publisher';
 
+// A plain copy: the exports of a library cannot be replaced by a spy.
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({
+  __esModule: true,
+  ...jest.requireActual('@forepath/decabill/backend/util-tenant-query'),
+}));
+
 describe('BillingEmailPublisher', () => {
   const emailDispatcher = { publish: jest.fn() };
   const customerProfilesRepository = { findByUserId: jest.fn() };
@@ -799,7 +805,7 @@ describe('BillingEmailPublisher', () => {
 
     beforeEach(() => {
       jest
-        .spyOn(jest.requireActual('../utils/tenant-query.utils'), 'getRequiredTenantId')
+        .spyOn(jest.requireMock('@forepath/decabill/backend/util-tenant-query'), 'getRequiredTenantId')
         .mockImplementation(tenantRequired);
       queryBuilder.getMany.mockResolvedValue([]);
       customerProfilesRepository.findByUserId.mockResolvedValue(routedProfile);

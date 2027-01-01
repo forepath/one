@@ -14,6 +14,12 @@ import {
   type AdminOverviewSeriesPoint,
   type AdminOverviewTenant,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  BILLING_CHART_RESPONSIVE,
+  billingChartTimeAxis,
+  formatBillingDateRange,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
   AdminUpdatesFacade,
@@ -56,6 +62,7 @@ import {
   type FpcSummaryCardTone,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type {
   ApexAxisChartSeries,
   ApexChart,
@@ -71,8 +78,6 @@ import type {
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { filter, map, take, withLatestFrom } from 'rxjs';
 
-import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
-import { formatBillingDateRange, formatBillingMoney } from '../billing-format';
 import { formatProjectMinutes } from '../billing-status-labels';
 import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
@@ -80,7 +85,6 @@ import {
   BillingTenantSwitchComponent,
   type BillingTenantSwitchOption,
 } from '../shared/tenant-switch/tenant-switch.component';
-import { ThemeService } from '../theme.service';
 
 /** One row of the per-tenant comparison table (all tenants view). */
 interface AdminOverviewTenantRow {

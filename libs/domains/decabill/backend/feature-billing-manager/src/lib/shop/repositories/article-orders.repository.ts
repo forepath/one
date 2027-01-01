@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { ArticleOrderStatus } from '../constants/shop.constants';
 import { ArticleOrderLineEntity } from '../entities/article-order-line.entity';
 import { ArticleOrderEntity } from '../entities/article-order.entity';

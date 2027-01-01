@@ -20,6 +20,15 @@ import {
   type SupplierProfileDto,
   type VatIdValidationStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  DB_DL_CUSTOM_DATA,
+  DB_DL_EDIT,
+  dbOpenItem,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -44,11 +53,10 @@ import {
   FpcListEditorItemDirective,
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { firstValueFrom, Subject } from 'rxjs';
 
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE, withOptionalCountry } from '../billing-country-options';
-import { formatBillingDate } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getCountryDisplayName,
   getCustomerTrustLevelLabel,
@@ -65,14 +73,6 @@ import {
   type ProfileHostAction,
   type ProfileMutationEvent,
 } from '../profile-detail/profile-detail-host';
-import {
-  DB_DL_DELETE,
-  dbBulkSummary,
-  dbCopyIdItem,
-  DB_DL_CUSTOM_DATA,
-  DB_DL_EDIT,
-  dbOpenItem,
-} from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { profileCompleteState } from '../shared/table-states';
 
@@ -312,7 +312,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
   openCreateModal(): void {
     this.facade.clearMutationError();
     this.resetCreateForm();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   openEditModal(profile: AdminSupplierProfileListItem): void {
@@ -341,7 +341,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
           defaultExpenseAccountNumber: full.defaultExpenseAccountNumber ?? '',
           ourCustomerNumber: full.ourCustomerNumber ?? '',
         };
-        showBillingModal(this.editModalOpen);
+        showModal(this.editModalOpen);
       },
     });
   }
@@ -349,7 +349,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
   openDeleteModal(profile: AdminSupplierProfileListItem): void {
     this.facade.clearMutationError();
     this.profileToDelete = profile;
-    showBillingModal(this.deleteModalOpen);
+    showModal(this.deleteModalOpen);
   }
 
   openCustomDataModal(profile: AdminSupplierProfileListItem): void {
@@ -359,7 +359,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
     this.customDataOriginal = {};
     this.customDataRows = [];
     this.customDataLoading.set(true);
-    showBillingModal(this.customDataModalOpen);
+    showModal(this.customDataModalOpen);
     this.profilesService.getById(profile.id).subscribe({
       next: (full) => {
         const customData = full.customData ?? {};
@@ -562,7 +562,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
     // The current page again (replace-page), so search / page / size stay.
     const reloadProfiles = (): void => this.paging.reload();
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -573,7 +573,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -585,7 +585,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteModalOpen,
@@ -597,7 +597,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.customDataSaving$,
       error$: this.mutationError$,
       open: this.customDataModalOpen,

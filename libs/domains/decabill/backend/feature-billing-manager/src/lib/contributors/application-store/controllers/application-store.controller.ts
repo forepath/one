@@ -1,3 +1,4 @@
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { Public, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
@@ -15,7 +16,6 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import type { RequestWithUser } from '../../../utils/billing-access.utils';
 import { APP_STORE_WRITE_THROTTLE } from '../constants/application-store.constants';
 import {
   AppInstallationChangeDto,
@@ -68,7 +68,10 @@ export class ApplicationStoreController {
    * Contributor modules own fixed controller paths, so the public list lives here instead of under `public/`.
    */
   @Get('public-apps')
-  @Public({ reason: 'The website shows the applications', protectedBy: 'only published applications, and request limit' })
+  @Public({
+    reason: 'The website shows the applications',
+    protectedBy: 'only published applications, and request limit',
+  })
   @Throttle(PUBLIC_APPS_THROTTLE)
   @Header('Cache-Control', 'public, max-age=300')
   @Header('Vary', 'X-Tenant, Origin')

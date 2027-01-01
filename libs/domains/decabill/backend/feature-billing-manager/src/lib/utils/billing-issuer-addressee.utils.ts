@@ -1,6 +1,6 @@
-import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 
-import { resolveCountryDisplayName } from './country-display-name.util';
+import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
 
 export interface PublicWithdrawalAddresseeView {
   name: string;

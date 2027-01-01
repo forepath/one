@@ -1,3 +1,4 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -15,7 +16,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import {
   InterconnectAdminJoinableServicesQueryDto,
   InterconnectAdminNetworkQueryDto,

@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { FpcAlertComponent, FpcBadgeComponent } from '@forepath/shared/frontend/ui-components';
-
-import { formatBillingMoney } from '../../billing-format';
 
 /** Amount a report left out because no exchange rate into its currency exists (amount in the original currency). */
 export interface FxUnconvertedAmount {

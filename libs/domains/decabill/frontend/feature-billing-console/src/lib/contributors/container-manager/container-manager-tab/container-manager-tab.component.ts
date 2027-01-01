@@ -19,6 +19,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import type { MetricRange } from '@forepath/decabill/frontend/data-access-billing-console';
+import { BILLING_CHART_RESPONSIVE } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FPC_CHART_AREA_FILL,
@@ -69,7 +70,6 @@ import type {
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { interval, type Subscription } from 'rxjs';
 
-import { BILLING_CHART_RESPONSIVE } from '../../../billing-chart';
 import { EmptyChartComponent } from '../../../shared/empty-chart/empty-chart.component';
 import { highlightLogLine } from '../../../shared/log-output/log-highlight';
 import { MetricRangeSelectorComponent } from '../../../shared/metric-range-selector/metric-range-selector.component';

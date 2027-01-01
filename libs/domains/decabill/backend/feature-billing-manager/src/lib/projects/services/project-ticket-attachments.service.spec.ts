@@ -5,7 +5,7 @@ import { ProjectTicketActionType } from '../entities/project.enums';
 
 import { ProjectTicketAttachmentsService } from './project-ticket-attachments.service';
 
-jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: jest.fn(() => 'tenant-1') }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: jest.fn(() => 'tenant-1') }));
 
 describe('ProjectTicketAttachmentsService', () => {
   const project = { id: 'project-1', userId: 'user-1' };

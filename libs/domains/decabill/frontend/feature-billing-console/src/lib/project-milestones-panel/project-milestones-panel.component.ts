@@ -8,7 +8,9 @@ import {
   type CreateProjectMilestoneDto,
   type ProjectMilestoneResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcButtonComponent,
   fpcCopyText,
@@ -27,11 +29,8 @@ import {
   FpcDatePipe,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { firstValueFrom } from 'rxjs';
-
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, DB_DL_EDIT } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 
 type MilestoneEditForm = {
   id: string;
@@ -179,7 +178,7 @@ export class ProjectMilestonesPanelComponent implements OnInit {
     if (!this.isAdmin) return;
 
     this.createForm = { name: '' };
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   openEditModal(milestone: ProjectMilestoneResponse): void {
@@ -191,14 +190,14 @@ export class ProjectMilestonesPanelComponent implements OnInit {
       description: milestone.description ?? '',
       targetDate: this.toDateInputValue(milestone.targetDate),
     };
-    showBillingModal(this.editModalOpen);
+    showModal(this.editModalOpen);
   }
 
   openDeleteModal(milestone: ProjectMilestoneResponse): void {
     if (!this.isAdmin || milestone.lockedAt) return;
 
     this.milestoneToDelete = milestone;
-    showBillingModal(this.deleteModalOpen);
+    showModal(this.deleteModalOpen);
   }
 
   submitCreate(): void {
@@ -327,7 +326,7 @@ export class ProjectMilestonesPanelComponent implements OnInit {
       destroyRef: this.destroyRef,
       success: () => this.mutationSuccessMessage(),
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.saving$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -336,13 +335,13 @@ export class ProjectMilestonesPanelComponent implements OnInit {
         this.createForm = { name: '' };
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.saving$,
       error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.saving$,
       error$: this.mutationError$,
       open: this.deleteModalOpen,

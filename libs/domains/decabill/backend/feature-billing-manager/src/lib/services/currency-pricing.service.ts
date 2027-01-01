@@ -1,9 +1,9 @@
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { toBookingDate } from '../accounting/utils/accounting-date.util';
 import {
   CATALOG_PRICE_MAX_DECIMALS,
   CatalogPriceTargetType,

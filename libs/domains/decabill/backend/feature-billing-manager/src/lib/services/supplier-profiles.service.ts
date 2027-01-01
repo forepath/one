@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
@@ -7,7 +8,6 @@ import type { SupplierProfileEntity } from '../entities/supplier-profile.entity'
 import { SupplierNumberSequencesRepository } from '../repositories/supplier-number-sequences.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { normalizeCustomerReference } from '../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 import { normalizeVatId } from '../utils/vat-id.utils';
 
 import { VatIdValidationService } from './vat-id-validation.service';

@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
 import { alertMaxPresets } from '../constants/alert-manager.settings';
 import type {
   AlertPresetDto,

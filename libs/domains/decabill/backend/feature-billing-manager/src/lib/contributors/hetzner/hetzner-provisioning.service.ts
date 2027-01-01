@@ -1,5 +1,6 @@
 import { compactUserData } from '@forepath/shared/backend/util-cloud-providers';
 import { resolveHetznerLocationNameFromMetadata } from '@forepath/shared/backend/util-provisioning-geography';
+import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
@@ -7,7 +8,6 @@ import type { MetricChart, MetricQuery } from '../../metrics/service-metrics.typ
 import { DEFAULT_OS_IMAGE_ID, resolveProvisioningImageRef } from '../../utils/os-image.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
 import { resolvePlainTextUserData } from '../../utils/scripts/user-data.utils';
-import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
 
 import { HETZNER_METRIC_TYPES, mapHetznerMetrics, type HetznerTimeSeries } from './hetzner-metrics';
 import { hetznerImageRefForCanonicalId } from './hetzner-os-images.utils';

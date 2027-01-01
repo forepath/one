@@ -1,10 +1,10 @@
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 import type {
   NotificationLink,
   ServerNotificationEvent,
 } from '@forepath/shared/frontend/data-access-notification-center';
 import { notificationParam } from '@forepath/shared/frontend/feature-notification-center';
 
-import { formatBillingDate } from '../../billing-format';
 import type {
   DecabillNotificationContext,
   DecabillNotificationPresenters,

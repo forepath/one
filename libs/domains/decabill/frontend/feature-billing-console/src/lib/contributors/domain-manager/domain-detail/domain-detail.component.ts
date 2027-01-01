@@ -13,6 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -37,7 +38,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { forkJoin, of, type Observable, type Subscription } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateTime } from '../../../billing-format';
 import { contributorPageLink } from '../../contributor-ui.registry';
 import { DomainAuthCodeModalComponent } from '../domain-auth-code-modal/domain-auth-code-modal.component';
 import { DOMAIN_CONTACTS_PAGE_ID, MAX_DOMAIN_NAMESERVERS, MIN_DOMAIN_NAMESERVERS } from '../domain-manager.constants';

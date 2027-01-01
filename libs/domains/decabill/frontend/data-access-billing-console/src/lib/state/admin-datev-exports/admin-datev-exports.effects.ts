@@ -1,4 +1,5 @@
 import { inject } from '@angular/core';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {
@@ -192,13 +193,7 @@ export const downloadDatevExport$ = createEffect(
       switchMap(({ exportId, viewTenantId }) =>
         service.downloadDatevExport(exportId, viewTenantId).pipe(
           tap((blob) => {
-            const url = URL.createObjectURL(blob);
-            const anchor = document.createElement('a');
-
-            anchor.href = url;
-            anchor.download = `datev-export-${exportId}.zip`;
-            anchor.click();
-            URL.revokeObjectURL(url);
+            saveFile(blob, `datev-export-${exportId}.zip`);
           }),
           map(() => downloadDatevExportSuccess()),
           catchError((error: Error) =>

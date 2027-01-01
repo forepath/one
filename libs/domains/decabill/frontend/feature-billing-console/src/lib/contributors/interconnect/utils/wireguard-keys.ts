@@ -1,3 +1,4 @@
+import { saveTextFile } from '@forepath/shared/frontend/util-download';
 import QRCode from 'qrcode';
 
 import type { InterconnectExternalConfig } from '../interconnect.types';
@@ -182,13 +183,7 @@ export function wireguardConfigFileName(name: string): string {
 
 /** Saves the configuration as a file (local blob, nothing is uploaded). */
 export function downloadWireguardConfig(text: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  saveTextFile(text, fileName);
 }
 
 /** QR code of the configuration (WireGuard mobile apps scan it), as a data URL. */

@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
@@ -13,7 +14,6 @@ import { toShipmentWebhookPayload } from '../../notifications/billing-notificati
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   DISPATCHED_SHIPMENT_STATUSES,
   SHIPMENT_NUMBER_PREFIX,

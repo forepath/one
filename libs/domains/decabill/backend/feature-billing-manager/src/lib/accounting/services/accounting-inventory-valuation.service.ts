@@ -1,3 +1,4 @@
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
@@ -15,7 +16,6 @@ import {
   JournalSourceType,
 } from '../constants/accounting.constants';
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../ports/accounting-posting.port';
-import { toBookingDate } from '../utils/accounting-date.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';

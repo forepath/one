@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import type { CustomerReferencesInputDto } from '../dto/customer-reference.dto';
@@ -12,7 +13,6 @@ import {
   pickCustomerReferences,
   toCustomerReferencesPayload,
 } from '../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { type CustomerReferenceActor, CustomerReferencesService } from './customer-references.service';

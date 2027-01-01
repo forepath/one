@@ -1,4 +1,4 @@
-import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { isKnownCurrency, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import {
@@ -9,7 +9,6 @@ import type { PublicDomainEndingDto, PublicDomainPriceDto } from '../dto/public-
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { usablePlanProviders } from '../utils/provider-availability.utils';
 import { serviceKindOf } from '../utils/service-kind.utils';

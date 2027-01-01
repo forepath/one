@@ -1,10 +1,10 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, Repository } from 'typeorm';
 
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import { InventoryWithdrawalRequestEntity } from '../../inventory/entities/inventory-withdrawal-request.entity';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { ShipmentStatus } from '../constants/shipment.constants';
 import { ShipmentEntity } from '../entities/shipment.entity';
 

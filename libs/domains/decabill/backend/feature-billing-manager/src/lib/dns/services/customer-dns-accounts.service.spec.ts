@@ -7,7 +7,7 @@ import { DnsProviderError } from '../providers/dns-provider.interface';
 
 import { CustomerDnsAccountsService } from './customer-dns-accounts.service';
 
-jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 'default' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 'default' }));
 
 const ID = '7f3a1c52-6f0f-4f0c-9d5e-0a2f5b1f9c11';
 const flush = () => new Promise((resolve) => setImmediate(resolve));

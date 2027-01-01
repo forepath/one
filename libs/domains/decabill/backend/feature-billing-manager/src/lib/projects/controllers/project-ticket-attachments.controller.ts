@@ -1,3 +1,4 @@
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
@@ -19,7 +20,6 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 
-import type { RequestWithUser } from '../../utils/billing-access.utils';
 import { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import {
   MAX_ATTACHMENT_BYTES,

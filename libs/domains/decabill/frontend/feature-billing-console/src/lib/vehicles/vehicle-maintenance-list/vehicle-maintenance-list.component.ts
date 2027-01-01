@@ -8,6 +8,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -25,8 +27,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
-import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { VehicleMaintenanceItemFormComponent } from '../vehicle-maintenance-item-form/vehicle-maintenance-item-form.component';
 import { VehicleMaintenanceRecordFormComponent } from '../vehicle-maintenance-record-form/vehicle-maintenance-record-form.component';

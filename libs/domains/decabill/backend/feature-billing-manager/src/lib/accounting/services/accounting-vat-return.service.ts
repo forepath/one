@@ -1,8 +1,10 @@
+import { neutralizeCsvCell } from '@forepath/shared/backend/util-security';
+import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
+import { addDays, addMonths, endOfMonth } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { neutralizeCsvCell } from '../bank-import/parsers/csv-injection.util';
 import {
   AccountingAccountRole as R,
   JournalEntryKind,
@@ -14,8 +16,6 @@ import {
 } from '../constants/accounting.constants';
 import { AccountingVatReturnEntity } from '../entities/accounting-vat-return.entity';
 import type { VatReturnDefinition } from '../profiles/accounting-profile.types';
-import { addDays, addMonths, endOfMonth } from '../utils/accounting-date.util';
-import { fromCents, toCents } from '../utils/accounting-money.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';

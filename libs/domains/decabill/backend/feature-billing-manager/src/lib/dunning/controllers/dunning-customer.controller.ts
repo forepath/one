@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -12,7 +13,6 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import type { InvoiceDunningResponseDto } from '../dto/dunning.dto';
 import { DunningViewService } from '../services/dunning-view.service';
 import { DunningService } from '../services/dunning.service';

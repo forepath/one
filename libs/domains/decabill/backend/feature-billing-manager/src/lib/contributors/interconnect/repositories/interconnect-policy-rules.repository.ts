@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { InterconnectPolicyRuleEntity } from '../entities/interconnect-policy-rule.entity';
 import type { InterconnectPolicyRuleSpec } from '../utils/interconnect-validation.utils';
 

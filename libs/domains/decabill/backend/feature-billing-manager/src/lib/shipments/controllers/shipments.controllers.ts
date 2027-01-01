@@ -1,10 +1,10 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 
 import type { InventoryWithdrawalRequestResponseDto } from '../../inventory/dto/inventory.dto';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
 import { requireUserId } from '../../shop/controllers/customer-delivery-addresses.controller';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AddShipmentRequestsDto,
   CreateShipmentDto,

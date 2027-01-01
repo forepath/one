@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
@@ -28,7 +29,6 @@ import {
   toDocumentTermsColumns,
 } from '../utils/document-terms.utils';
 import { buildInvoicePaymentReference } from '../utils/payment-reference.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { AutoBillingService } from './auto-billing.service';
 import { BillingAuditLogService } from './billing-audit-log.service';

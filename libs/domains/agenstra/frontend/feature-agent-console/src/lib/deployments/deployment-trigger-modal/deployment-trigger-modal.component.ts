@@ -18,6 +18,7 @@ import {
   type AgentResponseDto,
   type TriggerDeploymentWorkflowDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { resolveNamedDisplayLabel } from '@forepath/agenstra/frontend/ui-texts';
 import {
   DEPLOYMENT_LIMITS,
   type DeploymentBranchSummary,
@@ -37,8 +38,6 @@ import {
   type FpcMapValue,
 } from '@forepath/shared/frontend/ui-components';
 import { catchError, of } from 'rxjs';
-
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 
 /** Map editor texts shared by the trigger modal and the workflow editor (default inputs). */
 export function deploymentInputsEditorLabels(): Partial<FpcMapEditorLabels> {

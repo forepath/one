@@ -10,6 +10,7 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -25,7 +26,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { VehicleBadgeRowComponent } from '../vehicle-badge-row/vehicle-badge-row.component';
 import { VehicleFormComponent } from '../vehicle-form/vehicle-form.component';

@@ -1,8 +1,8 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AdminUpdateCustomerCloudAccountDto,
   type CustomerCloudAccountChoiceDto,

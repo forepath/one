@@ -8,9 +8,8 @@ import type {
   InventoryWithdrawalRequestSource,
   InventoryWithdrawalRequestStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import type { FpcTableState } from '@forepath/shared/frontend/ui-components';
-
-import { billingLocale, formatBillingMoney } from '../billing-format';
 
 export const INVENTORY_UNIT_LABELS: Record<string, string> = {
   piece: $localize`:@@featureInventory-unitPiece:pcs`,
@@ -162,15 +161,4 @@ export function inventoryLendingState(lending: Pick<InventoryLending, 'status' |
   return lending.overdue
     ? { label: $localize`:@@featureInventory-lendingOverdue:Overdue`, tone: 'danger', icon: 'exclamation-octagon-fill' }
     : { label: $localize`:@@featureInventory-lendingOpen:On loan`, tone: 'warning', icon: 'person-up' };
-}
-
-/** Browser download of a fetched blob (movement documents). */
-export function saveInventoryBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -26,7 +26,9 @@ import {
   type AccountingPeriod,
   type AccountingPostingIssue,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -52,12 +54,10 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
-import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -377,7 +377,7 @@ export class AccountingOverviewPageComponent implements OnInit {
     this.facade.load({ key: 'fxRates', params: { limit: 100, offset: 0 } });
 
     for (const open of [this.chartModalOpen, this.fxModalOpen, this.closeModalOpen]) {
-      watchBillingMutationModalClose({
+      watchMutationModalClose({
         loading$: this.facade.mutating$,
         error$: this.facade.mutationError$,
         open,
@@ -459,7 +459,7 @@ export class AccountingOverviewPageComponent implements OnInit {
     this.closeNextChartId = '';
     this.closeMapping = {};
     this.loadClosePreview();
-    showBillingModal(this.closeModalOpen);
+    showModal(this.closeModalOpen);
   }
 
   loadClosePreview(): void {
@@ -510,7 +510,7 @@ export class AccountingOverviewPageComponent implements OnInit {
   openChartModal(): void {
     this.facade.clearMutation();
     this.chartForm = this.emptyChartForm();
-    showBillingModal(this.chartModalOpen);
+    showModal(this.chartModalOpen);
   }
 
   chartFormValid(): boolean {
@@ -585,7 +585,7 @@ export class AccountingOverviewPageComponent implements OnInit {
   openFxModal(): void {
     this.facade.clearMutation();
     this.fxForm = { currency: '', rateDate: accountingToday(), rate: null };
-    showBillingModal(this.fxModalOpen);
+    showModal(this.fxModalOpen);
   }
 
   fxFormValid(): boolean {

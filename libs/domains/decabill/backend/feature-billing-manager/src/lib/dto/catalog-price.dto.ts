@@ -1,8 +1,8 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Transform, Type } from 'class-transformer';
 import { IsIn, IsNumber, IsOptional, IsUUID, Min } from 'class-validator';
 
 import { CATALOG_PRICE_PREVIEW_TARGET_TYPES, CatalogPriceTargetType } from '../constants/catalog-price.constants';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 /**
  * Explicit price of a catalog item in a currency other than EUR (admin editors). The EUR price stays on the item

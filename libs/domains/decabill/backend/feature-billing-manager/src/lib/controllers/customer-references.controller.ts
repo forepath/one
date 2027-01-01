@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
@@ -38,7 +39,6 @@ import {
 } from '../projects/controllers/project-ticket-attachments.controller';
 import { CustomerReferencesService } from '../services/customer-references.service';
 import { ReferenceDocumentsService, type UploadedReferenceDocumentFile } from '../services/reference-documents.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 function customerId(req: RequestWithUser): string {
   const user = getUserFromRequest(req);

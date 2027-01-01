@@ -6,13 +6,13 @@ import type {
   PromotionRedemptionStatus,
   ProviderDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale, formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { getUnavailableLabel, resolveNamedLabel } from '@forepath/decabill/frontend/ui-texts';
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from './billing-country-options';
-import { billingLocale, formatBillingDate, formatBillingMoney } from './billing-format';
-import { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
 
-export { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
+export { getUnavailableLabel, resolveNamedLabel } from '@forepath/decabill/frontend/ui-texts';
 
 /**
  * Maps billing-manager API status strings to localized, human-readable labels.

@@ -2,6 +2,11 @@ import { randomUUID } from 'crypto';
 import type { Server as HttpServer } from 'http';
 import { parse as parseUrl } from 'url';
 
+import {
+  extractVncTicketFromProtocols,
+  isAllowedWebsocketOrigin,
+  selectVncWebsocketProtocol,
+} from '@forepath/shared/backend/util-vnc-websocket';
 import { resolveWebsocketCorsOriginEnv } from '@forepath/shared/shared/util-network-address';
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import type { Server as SocketIoServer } from 'socket.io';
@@ -10,11 +15,6 @@ import WebSocket = require('ws');
 import { VNC_TICKET_SUBPROTOCOL_PREFIX, VNC_WEBSOCKET_PATH } from '../constants/vnc.constants';
 import { VncBridgeService } from '../services/vnc-bridge.service';
 import { VncTicketService } from '../services/vnc-ticket.service';
-import {
-  extractVncTicketFromProtocols,
-  isAllowedWebsocketOrigin,
-  selectVncWebsocketProtocol,
-} from '../utils/vnc-websocket.utils';
 
 import { AgentsGateway } from './agents.gateway';
 
@@ -66,7 +66,7 @@ export class VncGateway implements OnApplicationBootstrap, OnModuleDestroy {
         return;
       }
 
-      if (!isAllowedWebsocketOrigin(request.headers.origin, resolveWebsocketCorsOriginEnv())) {
+      if (!isAllowedWebsocketOrigin(request.headers.origin, resolveWebsocketCorsOriginEnv(), process.env.NODE_ENV)) {
         this.logger.warn('Rejected manager VNC upgrade: Origin not allowed');
         socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
         socket.destroy();

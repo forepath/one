@@ -1,9 +1,9 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 
 import { ScriptPayloadEntity } from '../entities/script-payload.entity';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 export interface CreateScriptPayloadData {
   subscriptionItemId: string;

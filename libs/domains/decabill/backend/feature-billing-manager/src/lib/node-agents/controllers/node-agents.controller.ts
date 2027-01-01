@@ -1,3 +1,4 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -13,7 +14,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import type {
   NodeActionPageDto,
   NodeAgentActionQueuedResponseDto,

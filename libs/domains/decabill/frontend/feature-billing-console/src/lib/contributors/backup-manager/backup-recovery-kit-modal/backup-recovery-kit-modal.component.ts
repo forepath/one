@@ -33,6 +33,7 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { saveTextFile } from '@forepath/shared/frontend/util-download';
 
 import { backupErrorMessage } from '../backup-manager.labels';
 import { BackupManagerService } from '../backup-manager.service';
@@ -156,11 +157,5 @@ export class BackupRecoveryKitModalComponent {
 }
 
 function saveText(text: string, name: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveTextFile(text, name);
 }

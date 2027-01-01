@@ -25,8 +25,22 @@ import {
   type InvoiceResponse,
   type InvoicesSummaryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_CREDIT_NOTE,
+  DB_DL_DOWNLOAD,
+  DB_DL_DOWNLOAD_PDF,
+  DB_DL_EFFORT_REPORT,
+  DB_DL_EINVOICE_XML,
+  DB_DL_PAY,
+  DB_DL_PREVIEW,
+  dbBulkSummary,
+  dbCopyIdItem,
+  getUnnumberedInvoiceLabel,
+} from '@forepath/decabill/frontend/ui-texts';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -55,6 +69,8 @@ import {
   FpcMoneyPipe,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import {
   BehaviorSubject,
   combineLatest,
@@ -68,34 +84,19 @@ import {
   take,
 } from 'rxjs';
 
-import { formatBillingDate, formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getInvoiceStatusBadgeTone, getInvoiceStatusLabel } from '../billing-status-labels';
 import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
 import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
-import { dunningErrorMessage, saveDunningBlob } from '../dunning/dunning.util';
+import { dunningErrorMessage } from '../dunning/dunning.util';
 import {
   InvoiceDunningSummaryComponent,
   type DunningNoticeActionEvent,
 } from '../dunning/invoice-dunning-summary/invoice-dunning-summary.component';
-import { getUnnumberedInvoiceLabel } from '../named-label.util';
 import { NextBillingDayPipe } from '../pipes/next-billing-day.pipe';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  DB_DL_PREVIEW,
-  DB_DL_PAY,
-  DB_DL_DOWNLOAD,
-  DB_DL_DOWNLOAD_PDF,
-  DB_DL_EINVOICE_XML,
-  DB_DL_CREDIT_NOTE,
-  DB_DL_EFFORT_REPORT,
-} from '../shared/data-list';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagerTotal, dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { openTabFromLink } from '../shared/tab-from-link';
 import { invoiceState } from '../shared/table-states';
@@ -320,7 +321,7 @@ export class InvoicesComponent implements OnInit {
     this.invoicesFacade.loadInvoicesSummary();
     this.handlePaymentReturnQueryParams();
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesCreating$,
       error$: this.invoicesMutationError$,
       open: this.createInvoiceModalOpen,
@@ -443,7 +444,7 @@ export class InvoicesComponent implements OnInit {
 
   openCreateInvoiceModal(): void {
     this.createInvoiceDescription = '';
-    showBillingModal(this.createInvoiceModalOpen);
+    showModal(this.createInvoiceModalOpen);
   }
 
   onSubmitCreateInvoice(): void {
@@ -472,7 +473,7 @@ export class InvoicesComponent implements OnInit {
     this.previewInvoiceRefId$.next(inv.id);
     this.invoicesFacade.loadInvoiceDetails(resolvedSubscriptionId, inv.id);
     this.loadPreviewDunning(inv);
-    showBillingModal(this.previewInvoiceModalOpen);
+    showModal(this.previewInvoiceModalOpen);
   }
 
   private loadPreviewDunning(inv: InvoiceResponse): void {
@@ -503,7 +504,7 @@ export class InvoicesComponent implements OnInit {
       .downloadDunningNoticePdf(dunning.invoiceId, event.notice.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (blob) => saveDunningBlob(blob, `${event.notice.number}.pdf`),
+        next: (blob) => saveFile(blob, `${event.notice.number}.pdf`),
         error: (error) => this.previewDunningError.set(dunningErrorMessage(error)),
       });
   }
@@ -609,13 +610,7 @@ export class InvoicesComponent implements OnInit {
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
     source.subscribe({
       next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-
-        anchor.href = url;
-        anchor.download = filename;
-        anchor.click();
-        URL.revokeObjectURL(url);
+        saveFile(blob, filename);
       },
     });
   }
@@ -653,7 +648,7 @@ export class InvoicesComponent implements OnInit {
         this.invoicesFacade.downloadInvoicePdf(inv.subscriptionId ?? undefined, inv.id),
       );
 
-      this.saveBlob(blob, `${inv.invoiceNumber ?? inv.id}.pdf`);
+      saveFile(blob, `${inv.invoiceNumber ?? inv.id}.pdf`);
     });
 
     this.notify.result(dbBulkSummary(result, (inv) => this.invoiceDisplayTitle(inv)));
@@ -723,16 +718,6 @@ export class InvoicesComponent implements OnInit {
         priority: 2,
       },
     ];
-  }
-
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
   }
 
   getInvoiceStatus(status: string | null | undefined): string {

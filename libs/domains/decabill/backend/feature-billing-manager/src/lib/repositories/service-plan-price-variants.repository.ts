@@ -1,9 +1,9 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
 import { ServicePlanPriceVariantEntity } from '../entities/service-plan-price-variant.entity';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 export type ServicePlanPriceVariantInput = Pick<
   ServicePlanPriceVariantEntity,

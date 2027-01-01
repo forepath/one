@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcButtonComponent,
@@ -13,7 +14,6 @@ import {
 import { catchError, concatMap, from, map, mergeMap, of, toArray } from 'rxjs';
 
 import { getCountryDisplayName } from '../../../billing-country-options';
-import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '../../../shared/data-list';
 import { DomainContactModalComponent } from '../domain-contact-modal/domain-contact-modal.component';
 import { domainErrorMessage } from '../domain-manager.errors';
 import type { DomainContact } from '../domain-manager.types';

@@ -16,15 +16,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { VcsFacade } from '@forepath/agenstra/frontend/data-access-agent-console';
-import {
-  FpcButtonComponent,
-  FpcEmptyStateComponent,
-  FpcSpinnerComponent,
-} from '@forepath/shared/frontend/ui-components';
-import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
+import { FpcButtonComponent, FpcSpinnerComponent } from '@forepath/shared/frontend/ui-components';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type { editor } from 'monaco-editor';
-
-import { ThemeService } from '../../theme.service';
 
 /**
  * Decode base64 string to UTF-8 string.

@@ -1,3 +1,4 @@
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 import { Injectable } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
@@ -7,7 +8,6 @@ import type {
   BillingStatisticsSummaryDto,
 } from '../dto/admin-billing.dto';
 import { InvoicesRepository } from '../repositories/invoices.repository';
-import { resolveCountryDisplayName } from '../utils/country-display-name.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 
 /**

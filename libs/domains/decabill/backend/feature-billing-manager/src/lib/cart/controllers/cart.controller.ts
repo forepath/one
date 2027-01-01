@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
@@ -16,7 +17,6 @@ import {
 import { Throttle } from '@nestjs/throttler';
 
 import { requireUserId } from '../../shop/controllers/customer-delivery-addresses.controller';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AddCartItemDto,
   ApplyCartPromotionCodeDto,

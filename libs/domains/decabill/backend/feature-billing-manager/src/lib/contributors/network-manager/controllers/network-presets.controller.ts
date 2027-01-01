@@ -1,8 +1,8 @@
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import type { RequestWithUser } from '../../../utils/billing-access.utils';
 import {
   AssignNetworkPresetDto,
   CreateNetworkPresetDto,

@@ -1,12 +1,19 @@
+import {
+  getUserFromRequest,
+  type RequestWithUser,
+  type UserInfoFromRequest,
+} from '@forepath/decabill/backend/util-billing-access';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backend';
+import {
+  buildDescendantCheckboxTaskTotalsByTicketId,
+  countMarkdownCheckboxTasks,
+} from '@forepath/shared/shared/util-checkbox-tasks';
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { mapTicketToSearchDocument } from '../../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import type {
   CreateProjectTicketCommentDto,
@@ -35,10 +42,6 @@ import {
   ensureTicketUnlocked,
 } from '../utils/project-access.utils';
 import { deriveProjectTicketLongSha, shortShaFromLong } from '../utils/project-ticket-sha.utils';
-import {
-  buildDescendantCheckboxTaskTotalsByTicketId,
-  countMarkdownCheckboxTasks,
-} from '../utils/ticket-content-checkbox-tasks.utils';
 
 import { PROJECTS_BOARD_EVENTS } from './project-board-realtime.constants';
 import { ProjectBoardRealtimeService } from './project-board-realtime.service';

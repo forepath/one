@@ -11,14 +11,13 @@ import {
   untracked,
 } from '@angular/core';
 import type { ClientResponseDto } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { resolveNamedDisplayLabel } from '@forepath/agenstra/frontend/ui-texts';
 import {
   FPC_DEFAULT_PAGE_SIZE,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 
 const CURRENT_LABEL = $localize`:@@featureAgentConsoleWorkspaceSwitch-current:Current workspace`;
 

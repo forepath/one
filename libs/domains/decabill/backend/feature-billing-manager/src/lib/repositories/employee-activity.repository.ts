@@ -1,8 +1,7 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 export interface EmployeeTrustStats {
   /** Distinct calendar months with recorded time in the window (current month included). */

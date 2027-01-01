@@ -10,7 +10,16 @@ import {
   type AdminDocumentListItem,
   type AdminDocumentStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_DELETE,
+  DB_DL_DOWNLOAD_PDF,
+  DB_DL_OPEN,
+  DB_DL_VOID,
+  dbCopyIdItem,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -22,13 +31,11 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import type { Observable } from 'rxjs';
 
-import { formatBillingDateTime } from '../../../billing-format';
-import { DB_DL_DELETE, DB_DL_DOWNLOAD_PDF, DB_DL_OPEN, DB_DL_VOID, dbCopyIdItem } from '../../../shared/data-list';
-import { watchMutationFeedback } from '../../../shared/mutation-feedback';
 import { dbServerPaging } from '../../../shared/server-paging';
-import { documentRequestErrorMessage, saveDocumentBlob } from '../../authoring/document-authoring.util';
+import { documentRequestErrorMessage } from '../../authoring/document-authoring.util';
 import { documentLanguageLabel } from '../../editor/document-editor.model';
 import { DocumentCreateModalComponent } from '../document-create-modal/document-create-modal.component';
 import { adminDocumentState, adminDocumentStatusLabel } from '../document-labels';
@@ -273,7 +280,7 @@ export class AdminDocumentsListComponent {
 
   private download(source: Observable<Blob>, fileName: string): void {
     source.subscribe({
-      next: (blob) => saveDocumentBlob(blob, fileName),
+      next: (blob) => saveFile(blob, fileName),
       error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.downloadFailedText)),
     });
   }

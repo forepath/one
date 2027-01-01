@@ -29,8 +29,8 @@ import {
   FpcModalFooterDirective,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 
-import { watchBillingMutationModalClose } from '../../billing-modal';
 import { InventoryCompartmentSelectComponent } from '../inventory-compartment-select/inventory-compartment-select.component';
 import { formatInventoryQuantity, inventoryUnitLabel } from '../inventory-labels';
 import { InventoryLocationChipComponent } from '../inventory-location-chip/inventory-location-chip.component';
@@ -105,7 +105,7 @@ export class InventoryLendingReturnDialogComponent {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.open,

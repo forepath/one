@@ -13,6 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type { CustomerDnsAccount } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -32,8 +34,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDate } from '../../../billing-format';
-import { DB_DL_OPEN, dbCopyIdItem } from '../../../shared/data-list';
 import { DnsDomainsService } from '../dns-domains.service';
 import type { DnsDomain, DnsDomainList } from '../dns-domains.types';
 import {

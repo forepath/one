@@ -1,9 +1,9 @@
+import { applySupplierTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { SupplierContractEntity } from '../entities/supplier-contract.entity';
-import { applySupplierTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class SupplierContractsRepository {

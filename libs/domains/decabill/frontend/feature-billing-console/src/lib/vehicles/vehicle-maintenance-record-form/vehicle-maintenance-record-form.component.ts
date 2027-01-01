@@ -17,6 +17,7 @@ import {
   type VehicleMaintenanceRecordInput,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -30,10 +31,9 @@ import {
   FpcModalFooterDirective,
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
+import { type ModalSwapState } from '@forepath/shared/frontend/util-modal-flow';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
-import { type BillingModalSwapState } from '../../billing-modal';
-import { numberInputValue } from '../../optional-number-input.util';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { VehicleAttachmentsComponent } from '../vehicle-attachments/vehicle-attachments.component';
 import { VehicleRecordSelectComponent } from '../vehicle-record-select/vehicle-record-select.component';
@@ -112,7 +112,7 @@ export class VehicleMaintenanceRecordFormComponent {
   readonly open = model(false);
   readonly reportsLabel = $localize`:@@featureVehiclesMaintenance-reports:Reports and photos`;
   /** Swap state shared with the attachments list, whose dialogs swap with this modal. */
-  readonly attachmentsSwap: BillingModalSwapState = { suspended: false };
+  readonly attachmentsSwap: ModalSwapState = { suspended: false };
   /** Schedule item to mark done. */
   readonly item = input<VehicleMaintenanceItem | null>(null);
   /** Existing record to view. */

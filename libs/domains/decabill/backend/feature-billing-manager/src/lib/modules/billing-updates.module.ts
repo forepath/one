@@ -1,10 +1,10 @@
+import { ensureAdmin } from '@forepath/decabill/backend/util-billing-access';
 import { assertPatScopes, getUserFromRequest, type RequestWithUser } from '@forepath/identity/backend';
 import { getTenantIdOrDefault, UpdatesModule } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
 
 import type { BillingNotificationEventType } from '../notifications/billing-notification.events';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { ensureAdmin } from '../utils/billing-access.utils';
 
 import { BillingIdentityNotificationBridgeModule } from './billing-identity-notification-bridge.module';
 

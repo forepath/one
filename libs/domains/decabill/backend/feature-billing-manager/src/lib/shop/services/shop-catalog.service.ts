@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -12,7 +13,6 @@ import { CatalogPricesRepository } from '../../repositories/catalog-prices.repos
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { CurrencyPricingService } from '../../services/currency-pricing.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OrderHandling, ShopStockStatus } from '../constants/shop.constants';
 import type { ShopArticleResponseDto, ShopArticlesPageDto, ShopPlanArticlesResponseDto } from '../dto/shop.dto';
 

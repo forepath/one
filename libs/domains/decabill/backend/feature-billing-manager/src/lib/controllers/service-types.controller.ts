@@ -1,5 +1,7 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { isPostgresForeignKeyViolation } from '@forepath/shared/backend/util-database';
 import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
@@ -45,10 +47,8 @@ import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { withProvisioningServiceEnum } from '../utils/integrated-stack-order.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
-import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
 import { isRegionOfProvider } from '../utils/provider-defaults.utils';
 import {
   getProvidersEnvDefaultFieldKeys,

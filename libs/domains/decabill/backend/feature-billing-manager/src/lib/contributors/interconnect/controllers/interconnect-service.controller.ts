@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -12,7 +13,6 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import type { InterconnectActionResultDto, InterconnectServiceOverviewDto } from '../dto/interconnect.dto';
 import type { InterconnectAccessOptions } from '../services/interconnect-access.service';
 import { InterconnectServiceOverviewService } from '../services/interconnect-service-overview.service';

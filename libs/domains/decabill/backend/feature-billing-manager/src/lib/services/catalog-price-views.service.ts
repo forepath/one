@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { DEFAULT_CURRENCY, isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -8,7 +9,6 @@ import {
   RATE_PRICE_TARGET_TYPES,
 } from '../constants/catalog-price.constants';
 import type { CatalogCurrencyPriceDto, CatalogPriceDto, CatalogPriceInputDto } from '../dto/catalog-price.dto';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { CatalogPricesService } from './catalog-prices.service';
 import { CurrencyPricingService } from './currency-pricing.service';

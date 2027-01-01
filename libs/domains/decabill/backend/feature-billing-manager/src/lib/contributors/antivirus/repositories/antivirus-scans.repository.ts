@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, LessThan, QueryFailedError, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import type { AntivirusScanEntity as AntivirusScanRow, AntivirusScanFinding } from '../entities/antivirus-scan.entity';
 import { AntivirusScanEntity } from '../entities/antivirus-scan.entity';
 

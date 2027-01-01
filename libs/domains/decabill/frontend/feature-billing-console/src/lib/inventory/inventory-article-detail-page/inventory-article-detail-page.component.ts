@@ -25,6 +25,7 @@ import {
   type InventoryStock,
   type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -51,10 +52,10 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { map } from 'rxjs';
 
-import { formatBillingDateTime } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { getOrderHandlingLabel } from '../../shop/shop-labels';
 import { InventoryArticleFormComponent } from '../inventory-article-form/inventory-article-form.component';
 import { InventoryArticleImagesComponent } from '../inventory-article-images/inventory-article-images.component';
@@ -70,7 +71,6 @@ import {
   inventorySerialState,
   inventoryStockState,
   inventoryUnitLabel,
-  saveInventoryBlob,
 } from '../inventory-labels';
 import {
   InventoryMoveDialogComponent,
@@ -616,7 +616,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.addLocationOpen,
@@ -630,7 +630,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.confirmOpen,
@@ -652,7 +652,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
   }
 
   openEdit(): void {
-    showBillingModal(this.formOpen);
+    showModal(this.formOpen);
   }
 
   location(row: InventoryStock): InventoryMoveLocation {
@@ -668,7 +668,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
     this.moveMode.set(mode);
     this.moveSource.set(source);
     this.moveTarget.set(target);
-    showBillingModal(this.moveOpen);
+    showModal(this.moveOpen);
   }
 
   onLocationAction(row: InventoryStock, action: string): void {
@@ -689,7 +689,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
       case 'remove':
         this.confirmTarget.set({ kind: 'placement', id: row.id });
         this.facade.clearError();
-        showBillingModal(this.confirmOpen);
+        showModal(this.confirmOpen);
         break;
     }
   }
@@ -698,7 +698,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
     this.facade.clearError();
     this.addLocationCompartment.set(null);
     this.addLocationQuantity = null;
-    showBillingModal(this.addLocationOpen);
+    showModal(this.addLocationOpen);
   }
 
   /** New location: 0 maps it, a quantity books new goods (putaway); "take from" opens a transfer into it. */
@@ -751,7 +751,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
 
     this.facade.clearError();
     this.confirmTarget.set({ kind: 'article', id: article.id });
-    showBillingModal(this.confirmOpen);
+    showModal(this.confirmOpen);
   }
 
   confirmMessage(): string {
@@ -777,7 +777,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
     this.labelKinds.set(kinds);
     this.labelArticleIds.set(unitIds.length > 0 ? [] : [article.id]);
     this.labelUnitIds.set([...unitIds]);
-    showBillingModal(this.labelOpen);
+    showModal(this.labelOpen);
   }
 
   applySerialFilters(): void {
@@ -817,7 +817,7 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
     this.service
       .downloadMovementPdf(row.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((blob) => saveInventoryBlob(blob, `${row.documentNumber}.pdf`));
+      .subscribe((blob) => saveFile(blob, `${row.documentNumber}.pdf`));
   }
 
   private mutate(mutation: InventoryMutation): void {

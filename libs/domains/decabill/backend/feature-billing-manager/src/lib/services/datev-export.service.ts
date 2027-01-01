@@ -1,5 +1,6 @@
 import { PassThrough } from 'stream';
 
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_TENANT, runWithTenantId } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Injectable, Logger, Optional } from '@nestjs/common';
@@ -10,7 +11,6 @@ import { AccountingDatevLedgerService } from '../accounting/exports/accounting-d
 import { AccountingChartService } from '../accounting/services/accounting-chart.service';
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { toBookingDate } from '../accounting/utils/accounting-date.util';
 import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.constants';
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';

@@ -1,9 +1,9 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Req } from '@nestjs/common';
 
 import type { EmployeeProfileResponseDto } from '../dto/employee-profile.dto';
 import { EmployeeProfilesService } from '../services/employee-profiles.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 /**
  * Own employee profile of an admin or manager (read-only: profiles are maintained by admins under Employees).

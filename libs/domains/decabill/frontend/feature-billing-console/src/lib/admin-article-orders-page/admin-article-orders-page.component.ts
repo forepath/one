@@ -7,7 +7,10 @@ import {
   type ArticleOrderLine,
   type ArticleOrderStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcConfirmDialogComponent,
   fpcCopyText,
@@ -26,13 +29,10 @@ import {
   type FpcTableColumn,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 
-import { formatBillingDateTime, formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import { formatInventoryQuantity, inventoryRequestState } from '../inventory/inventory-labels';
-import { dbCopyIdItem } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
 import {
@@ -314,14 +314,14 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   });
 
   constructor() {
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.deciding$,
       error$: this.facade.mutationError$,
       open: this.confirmOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => this.target.set(null),
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.deciding$,
       error$: this.facade.mutationError$,
       open: this.declineOpen,
@@ -331,7 +331,7 @@ export class AdminArticleOrdersPageComponent implements OnInit {
         this.declineNote = '';
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.deciding$,
       error$: this.facade.mutationError$,
       open: this.closeOpen,
@@ -341,7 +341,7 @@ export class AdminArticleOrdersPageComponent implements OnInit {
         this.closeNote = '';
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.deciding$,
       error$: this.facade.mutationError$,
       open: this.withdrawOpen,
@@ -395,25 +395,25 @@ export class AdminArticleOrdersPageComponent implements OnInit {
       case 'confirm':
         this.target.set(order);
         this.facade.clearMutationError();
-        showBillingModal(this.confirmOpen);
+        showModal(this.confirmOpen);
         break;
       case 'decline':
         this.target.set(order);
         this.declineNote = '';
         this.facade.clearMutationError();
-        showBillingModal(this.declineOpen);
+        showModal(this.declineOpen);
         break;
       case 'close':
         this.target.set(order);
         this.closeNote = '';
         this.facade.clearMutationError();
-        showBillingModal(this.closeOpen);
+        showModal(this.closeOpen);
         break;
       case 'withdraw':
         this.target.set(order);
         this.withdrawNote = '';
         this.facade.clearMutationError();
-        showBillingModal(this.withdrawOpen);
+        showModal(this.withdrawOpen);
         break;
       case 'copy-number':
         fpcCopyText(order.orderNumber);

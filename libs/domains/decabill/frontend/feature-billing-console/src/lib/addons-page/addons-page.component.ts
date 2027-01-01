@@ -34,7 +34,16 @@ import {
   type CustomerCloudPricingMode,
   type UpdateAddonDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_EDIT,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -63,11 +72,10 @@ import {
   FpcMultiSelectComponent,
   type FpcMultiSelectOption,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { catchError, concat, firstValueFrom, forkJoin, map, type Observable, of, switchMap, take, tap } from 'rxjs';
 
-import { formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getBillingIntervalLabel, resolveNamedLabel } from '../billing-status-labels';
 import { MonacoEditorWrapperComponent } from '../monaco-editor-wrapper/monaco-editor-wrapper.component';
@@ -87,7 +95,6 @@ import {
 } from '../shared/child-addons-picker/child-addon-selection';
 import { ChildAddonsPickerComponent } from '../shared/child-addons-picker/child-addons-picker.component';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import {
   applyMeterIncludedUsageOverride,
   applyMeterOverridePrices,
@@ -107,7 +114,6 @@ import {
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
 import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import {
   loadOsImageCatalogsByProvider,
   OsImagePatternsFieldComponent,
@@ -483,7 +489,7 @@ export class AddonsPageComponent implements OnInit {
                   .map((row) => [row.key, detail.defaultValues?.[row.key] ?? '']),
               ),
         };
-        showBillingModal(this.editModalOpen);
+        showModal(this.editModalOpen);
         this.addonMeterAttachError = null;
         this.addonMeterSaving = false;
         // Reopening discards unsaved meter changes: the loaded meters are the new snapshot and working copy.
@@ -799,7 +805,7 @@ export class AddonsPageComponent implements OnInit {
 
   openDeleteConfirm(addon: AddonResponse): void {
     this.addonToDelete = addon;
-    showBillingModal(this.deleteConfirmModalOpen);
+    showModal(this.deleteConfirmModalOpen);
   }
 
   onSubmitCreate(): void {
@@ -1241,7 +1247,7 @@ export class AddonsPageComponent implements OnInit {
   }
 
   private openModalWithMonacoLayout(open: WritableSignal<boolean>): void {
-    showBillingModal(open);
+    showModal(open);
     this.scheduleMonacoLayout();
   }
 
@@ -1260,7 +1266,7 @@ export class AddonsPageComponent implements OnInit {
       });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -1277,7 +1283,7 @@ export class AddonsPageComponent implements OnInit {
         this.flushPendingCreateAddonMeters(pendingMeters);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -1290,7 +1296,7 @@ export class AddonsPageComponent implements OnInit {
         this.list.reload();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,

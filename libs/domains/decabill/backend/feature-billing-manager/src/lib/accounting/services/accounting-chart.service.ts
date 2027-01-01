@@ -1,8 +1,8 @@
+import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { publishAfterCommit } from '../../notifications/publish-after-commit';
 import { AccountingAccountRole, AccountingAccountType, TaxCodeKind } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingChartEntity } from '../entities/accounting-chart.entity';

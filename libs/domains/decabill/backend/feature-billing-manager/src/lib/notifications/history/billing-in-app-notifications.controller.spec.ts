@@ -1,8 +1,7 @@
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { REQUIRE_SCOPES_KEY, USERS_ROLES_KEY } from '@forepath/identity/backend';
 import { runWithTenantId, type InAppNotificationStoreService } from '@forepath/shared/backend';
 import { ArgumentMetadata, BadRequestException, ForbiddenException, ValidationPipe } from '@nestjs/common';
-
-import type { RequestWithUser } from '../../utils/billing-access.utils';
 
 import { BillingInAppNotificationsController } from './billing-in-app-notifications.controller';
 import { ListInAppNotificationsQueryDto, MarkInAppNotificationsReadDto } from './billing-in-app-notifications.dto';

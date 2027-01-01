@@ -41,9 +41,10 @@ import {
   resolveServiceAlias,
   resolveServiceSecondaryLabel,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { Environment } from '@forepath/decabill/frontend/util-configuration';
-import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '@forepath/decabill/frontend/ui-texts';
+import { type Environment, ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -64,6 +65,7 @@ import {
   FpcFormTextDirective,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import {
   catchError,
   distinctUntilChanged,
@@ -78,13 +80,10 @@ import {
   withLatestFrom,
 } from 'rxjs';
 
-import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import { canSuspendManually } from '../plan-order-configurator/customer-cloud-order.util';
-import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 
 import { NodeAgentSectionComponent } from './node-agent-section/node-agent-section.component';
@@ -697,7 +696,7 @@ export class ServiceDetailPageComponent implements OnInit {
   openSuspend(): void {
     this.suspendReason = '';
     this.suspendError.set(null);
-    showBillingModal(this.suspendModalOpen);
+    showModal(this.suspendModalOpen);
   }
 
   confirmSuspend(): void {
@@ -755,7 +754,7 @@ export class ServiceDetailPageComponent implements OnInit {
     this.sshRevealError.set(null);
     this.sshRevealLoading.set(false);
     this.revealedSshPrivateKey.set(null);
-    showBillingModal(this.sshAccessConfirmModalOpen);
+    showModal(this.sshAccessConfirmModalOpen);
   }
 
   confirmSshAccessReveal(): void {
@@ -783,8 +782,8 @@ export class ServiceDetailPageComponent implements OnInit {
           this.serverInfoFacade.markSshAccessGranted(this.subscriptionId);
           this.revealedSshPrivateKey.set(response.privateKey);
           this.sshAccessKeyCopied.set(false);
-          hideBillingModal(this.sshAccessConfirmModalOpen);
-          showBillingModal(this.sshAccessDisplayModalOpen);
+          hideModal(this.sshAccessConfirmModalOpen);
+          showModal(this.sshAccessDisplayModalOpen);
         },
         error: (error: unknown) => {
           const status =
@@ -807,7 +806,7 @@ export class ServiceDetailPageComponent implements OnInit {
   closeSshAccessDisplay(): void {
     this.revealedSshPrivateKey.set(null);
     this.sshAccessKeyCopied.set(false);
-    hideBillingModal(this.sshAccessDisplayModalOpen);
+    hideModal(this.sshAccessDisplayModalOpen);
   }
 
   async copySshPrivateKey(): Promise<void> {

@@ -20,6 +20,12 @@ import {
   type ValidatePromotionRequest,
   type PromotionValidationResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingDateTime,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -38,15 +44,9 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { map, switchMap } from 'rxjs';
 
-import {
-  formatBillingDate,
-  formatBillingDateRange,
-  formatBillingDateTime,
-  formatBillingMoney,
-} from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getBillingIntervalLabel,
   getPromotionAdvantageText,
@@ -313,7 +313,7 @@ export class PromotionsPageComponent implements OnInit {
   readonly canRedeem = toSignal(this.canRedeem$, { initialValue: false });
 
   constructor() {
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.redeeming$,
       error$: this.redeemError$,
       open: this.applyModalOpen,
@@ -353,7 +353,7 @@ export class PromotionsPageComponent implements OnInit {
 
   openApplyModal(): void {
     this.resetApplyForm();
-    showBillingModal(this.applyModalOpen);
+    showModal(this.applyModalOpen);
   }
 
   onApplyModalClosed(): void {

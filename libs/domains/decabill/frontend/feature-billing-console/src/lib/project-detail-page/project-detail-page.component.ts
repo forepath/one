@@ -42,8 +42,21 @@ import {
   type SubscriptionResponse,
   type TaxPreviewRates,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  billingLocale,
+  formatBillingClockRange,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  dbBulkSummary,
+  dbCopyIdItem,
+  DB_DL_EDIT,
+  DB_DL_DELETE,
+  DB_DL_VOID,
+} from '@forepath/decabill/frontend/ui-texts';
 import { AuthenticationFacade, AuthService, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -79,6 +92,9 @@ import {
   FpcFormTextDirective,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { hideModal, showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 import {
   filter,
   finalize,
@@ -95,8 +111,6 @@ import type { Observable, Subscription } from 'rxjs';
 
 import { BillingAdminSubscriptionSelectComponent } from '../billing-admin-subscription-select/billing-admin-subscription-select.component';
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
-import { billingLocale, formatBillingClockRange, formatBillingMoney } from '../billing-format';
-import { hideBillingModal, showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { formatProjectHourlyRate, isProjectTimeEntryBilled } from '../billing-status-labels';
 import {
   DeliveryChoiceComponent,
@@ -112,7 +126,6 @@ import {
   inventoryPositionPayload,
   type InvoicePositionType,
 } from '../inventory-line-prefill.util';
-import { requiredNumberInput } from '../optional-number-input.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import { buildPricingTotalsSummary, type PricingTotalsSummary } from '../pricing-totals-summary/pricing-totals.util';
 import { projectBoardViewState, type ProjectBoardView } from '../project-board/project-board-view';
@@ -128,8 +141,6 @@ import {
   hasProjectTargetHours,
   type ProjectSummaryProgressBar,
 } from '../project-summary-progress.utils';
-import { dbBulkSummary, dbCopyIdItem, DB_DL_EDIT, DB_DL_DELETE, DB_DL_VOID } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { timeEntryBillingState } from '../shared/table-states';
 import { VehicleTripFormComponent } from '../vehicles/vehicle-trip-form/vehicle-trip-form.component';
 import { VehicleVoidDialogComponent } from '../vehicles/vehicle-void-dialog/vehicle-void-dialog.component';
@@ -781,7 +792,7 @@ export class ProjectDetailPageComponent implements OnInit {
         }
 
         this.billBoundsLoading.set(false);
-        showBillingModal(this.billTimeModalOpen);
+        showModal(this.billTimeModalOpen);
         queueMicrotask(() => this.billTimeSubscriptionSelect?.reset());
       },
       error: (error: unknown) => {
@@ -809,7 +820,7 @@ export class ProjectDetailPageComponent implements OnInit {
         }
 
         this.effortReportBoundsLoading.set(false);
-        showBillingModal(this.effortReportModalOpen);
+        showModal(this.effortReportModalOpen);
       },
       error: (error: unknown) => {
         this.effortReportBoundsLoading.set(false);
@@ -835,14 +846,8 @@ export class ProjectDetailPageComponent implements OnInit {
       .pipe(finalize(() => this.effortReportSaving.set(false)))
       .subscribe({
         next: (blob) => {
-          const url = URL.createObjectURL(blob);
-          const anchor = document.createElement('a');
-
-          anchor.href = url;
-          anchor.download = `effort-report-${this.projectId}.pdf`;
-          anchor.click();
-          URL.revokeObjectURL(url);
-          hideBillingModal(this.effortReportModalOpen);
+          saveFile(blob, `effort-report-${this.projectId}.pdf`);
+          hideModal(this.effortReportModalOpen);
         },
         error: () => {
           this.effortReportError.set(
@@ -1157,7 +1162,7 @@ export class ProjectDetailPageComponent implements OnInit {
     if (!this.isAdminView()) return;
 
     this.resetTimeForm();
-    showBillingModal(this.createTimeModalOpen);
+    showModal(this.createTimeModalOpen);
   }
 
   submitTimeEntry(): void {
@@ -1185,7 +1190,7 @@ export class ProjectDetailPageComponent implements OnInit {
 
     if (entry.employeeUserId) this.resolveUsers([entry.employeeUserId]);
 
-    showBillingModal(this.editTimeModalOpen);
+    showModal(this.editTimeModalOpen);
   }
 
   submitEditTimeEntry(): void {
@@ -1203,7 +1208,7 @@ export class ProjectDetailPageComponent implements OnInit {
     if (!this.isAdminView() || !this.isTimeEntryEditable(entry)) return;
 
     this.timeEntryToDelete = entry;
-    showBillingModal(this.deleteTimeModalOpen);
+    showModal(this.deleteTimeModalOpen);
   }
 
   submitDeleteTimeEntry(): void {
@@ -1477,14 +1482,14 @@ export class ProjectDetailPageComponent implements OnInit {
               ? $localize`:@@featureProjectDetail-timeEntryDeletedToast:Time entry deleted.`
               : null,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.timeSaving$,
       error$: this.timeMutationError$,
       open: this.createTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => this.resetTimeForm(),
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.timeSaving$,
       error$: this.timeMutationError$,
       open: this.editTimeModalOpen,
@@ -1493,7 +1498,7 @@ export class ProjectDetailPageComponent implements OnInit {
         this.editTimeEntryId = '';
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.timeSaving$,
       error$: this.timeMutationError$,
       open: this.deleteTimeModalOpen,
@@ -1510,7 +1515,7 @@ export class ProjectDetailPageComponent implements OnInit {
 
   private registerBillTimeModalCloseWatcher(): void {
     // Failures stay inline in the bill dialog; the result of a successful run becomes a success toast.
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.billing$,
       error$: this.billError$,
       open: this.billTimeModalOpen,

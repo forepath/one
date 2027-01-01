@@ -1,10 +1,9 @@
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { IS_PUBLIC_KEY, UsersRepository } from '@forepath/identity/backend';
 import { DEFAULT_TENANT, getTenantIdOrDefault } from '@forepath/shared/backend';
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-
-import type { RequestWithUser } from '../utils/billing-access.utils';
 
 @Injectable()
 export class TenantUserGuard implements CanActivate {

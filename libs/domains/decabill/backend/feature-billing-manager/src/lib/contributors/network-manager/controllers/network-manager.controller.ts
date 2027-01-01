@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -16,7 +17,6 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import {
   NetworkIpsAddressDto,
   type NetworkIpsBlockResultDto,

@@ -1,9 +1,9 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { ContributorJobRunEntity } from '../entities/contributor-job-run.entity';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class ContributorJobRunsRepository {

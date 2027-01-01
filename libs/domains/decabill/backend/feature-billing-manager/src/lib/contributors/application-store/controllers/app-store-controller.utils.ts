@@ -1,6 +1,6 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { BadRequestException } from '@nestjs/common';
 
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import type { AppStoreActor } from '../services/app-store-access.service';
 
 export function customerActor(req?: RequestWithUser): AppStoreActor & { userId: string } {

@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams, HttpResponse } 
 import { Injectable, inject } from '@angular/core';
 import type { Environment } from '@forepath/agenstra/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/agenstra/frontend/util-configuration';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { Observable, from, map, of, switchMap } from 'rxjs';
 
 import type {
@@ -453,16 +454,8 @@ export class FilesService {
       blob.type && blob.type !== ''
         ? blob
         : new Blob([blob], { type: contentType.split(';')[0].trim() || 'application/octet-stream' });
-    const url = URL.createObjectURL(typed);
-    const anchor = document.createElement('a');
 
-    anchor.href = url;
-    anchor.download = fileName;
-    anchor.rel = 'noopener';
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
+    saveFile(typed, fileName);
   }
 
   /**

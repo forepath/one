@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
+import { DEFAULT_CURRENCY, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import {
@@ -20,7 +20,6 @@ import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { firstBillingPeriodFrom, firstPeriodDays } from '../utils/first-billing-period.util';
 import { firstRateEnd } from '../utils/first-rate.util';
 import { mergeOrderAddonIds } from '../utils/plan-addons.utils';

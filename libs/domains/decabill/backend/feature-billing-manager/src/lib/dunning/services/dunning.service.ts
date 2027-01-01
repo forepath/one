@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import {
@@ -27,7 +28,6 @@ import { ServiceSuspensionService } from '../../services/service-suspension.serv
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { CustomerTrustScoreService } from '../../trust-score/customer-trust-score.service';
 import { roundMoney } from '../../utils/settlement-state.util';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   CollectionMode,
   DUNNING_COST_REIMBURSEMENT_MAX,

@@ -1,10 +1,10 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Get, HttpCode, Post, Req, Res, StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 
 import { SpoolPrintoutService } from '../../spooler/spool-printout.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { type InventoryLabelOwnerResponseDto, PrintInventoryLabelsDto } from '../dto/inventory.dto';
 import { InventoryLabelsService } from '../services/inventory-labels.service';
 

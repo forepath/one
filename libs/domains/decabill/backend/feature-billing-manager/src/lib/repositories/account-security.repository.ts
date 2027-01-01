@@ -1,9 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { USER_AUTH_FAILURE_THRESHOLD } from '@forepath/identity/backend';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Sign-in factors whose counters are consecutive failures (the email factors count sends, not failures). */
 const FAILURE_FACTORS = ['password', 'second_factor'] as const;

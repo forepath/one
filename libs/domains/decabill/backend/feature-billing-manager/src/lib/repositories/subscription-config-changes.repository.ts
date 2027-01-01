@@ -1,3 +1,4 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -6,7 +7,6 @@ import {
   SubscriptionConfigChangeEntity,
   type SubscriptionConfigChangeStatus,
 } from '../entities/subscription-config-change.entity';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /**
  * Config changes have no own tenant column; they inherit it from the owning subscription's user.

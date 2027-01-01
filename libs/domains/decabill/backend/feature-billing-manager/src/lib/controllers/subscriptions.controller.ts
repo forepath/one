@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -35,7 +36,6 @@ import { ServiceSuspensionService } from '../services/service-suspension.service
 import { SubscriptionConfigChangeService } from '../services/subscription-config-change.service';
 import { SubscriptionReferencesService } from '../services/subscription-references.service';
 import { SubscriptionService } from '../services/subscription.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { customerReferencesFromPayload } from '../utils/customer-reference.utils';
 import { assertDomainOrderConfirmed } from '../utils/domain-plan.utils';
 import { parseMeterHistoryDateRange } from '../utils/meter-history-date.util';

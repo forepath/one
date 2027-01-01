@@ -1,4 +1,4 @@
-import { KeyedFifoQueue } from './keyed-fifo-queue.utils';
+import { KeyedFifoQueue } from '@forepath/shared/backend/util-keyed-queue';
 
 const DEFAULT_CHAT_TURN_QUEUE_TIMEOUT_MS = 900_000;
 const MIN_CHAT_TURN_QUEUE_TIMEOUT_MS = 10_000;

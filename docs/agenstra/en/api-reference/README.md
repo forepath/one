@@ -36,6 +36,12 @@ The Agent Controller HTTP API provides:
 - Proxied version control operations (including workspace prepare-clean and automation verify-commands)
 - Server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest)
 
+#### Protection against overwriting
+
+Entries that you can edit contain a `version`. Send it back in the header **`X-Entry-Version`** when you change or delete the entry. If somebody else has changed it meanwhile, nothing is saved and the answer is **409** with the code `ENTRY_CHANGED` and the current entry. Without the header, nothing is compared, so existing integrations keep working. The routes that support the header name it in the OpenAPI specification.
+
+The code `ENTRY_BUSY` means that another change to the same entry takes unusually long. Try again shortly.
+
 #### Knowledge REST
 
 | Method           | Path                                  | `operationId`                                                      |

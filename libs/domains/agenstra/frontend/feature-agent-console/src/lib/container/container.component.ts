@@ -53,9 +53,8 @@ import {
   type FpcSidebarNavGroup,
 } from '@forepath/shared/frontend/ui-components';
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { combineLatest, distinctUntilChanged, filter, map, pairwise, startWith } from 'rxjs';
-
-import { ThemeService } from '../theme.service';
 
 import {
   CONSOLE_MODE_HOME,

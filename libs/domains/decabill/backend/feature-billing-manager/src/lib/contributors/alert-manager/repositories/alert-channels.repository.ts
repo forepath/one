@@ -1,9 +1,9 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, LessThan, Not, Repository } from 'typeorm';
 
-import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { AlertChannelEntity, AlertCounterEntity } from '../entities/alert-channel.entity';
 
 const LOGIN_CHANNEL_NAME = 'Login email';

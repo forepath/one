@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -17,7 +18,6 @@ import {
 import type { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { PAYMENT_DUE_DAYS_MAX } from '../constants/document-terms.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CustomerReferencesField, CustomerReferencesInputDto } from './customer-reference.dto';
 import { IsOptionalNotifyFlag } from './document-delivery.dto';

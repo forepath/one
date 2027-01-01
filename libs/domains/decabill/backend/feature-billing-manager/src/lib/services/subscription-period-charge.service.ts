@@ -1,3 +1,4 @@
+import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
@@ -5,7 +6,6 @@ import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscri
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { openPositionCurrency } from '../utils/currency-amount.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 
 import { BillingOutputLanguageService } from './billing-output-language.service';

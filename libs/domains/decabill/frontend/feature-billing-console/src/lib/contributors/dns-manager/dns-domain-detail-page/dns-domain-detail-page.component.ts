@@ -12,6 +12,8 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminDnsZonesService, type DnsGrantAccess } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_OPEN } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -35,8 +37,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { distinctUntilChanged, filter, map, type Observable, type Subscription } from 'rxjs';
 
-import { formatBillingDate } from '../../../billing-format';
-import { DB_DL_OPEN } from '../../../shared/data-list';
 import { DnsDomainsService } from '../dns-domains.service';
 import type {
   DnsAdminSubdomain,

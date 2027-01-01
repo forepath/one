@@ -29,6 +29,15 @@ import {
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
+  AG_DL_DELETE,
+  AG_DL_EDIT,
+  AG_DL_RUN_NOW,
+  agBulkSummary,
+  agCopyIdItem,
+  agOpenItem,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
+import {
   AGENT_CONTENT_WRITE_OPERATIONS,
   AGENT_DEPLOYMENT_OPERATIONS,
   type AgentContentWriteOperation,
@@ -87,21 +96,12 @@ import { AgentChatEventRowComponent } from '../../chat/agent-chat-event-row/agen
 import { AgentChatHandoffNavigationService } from '../../chat/agent-chat-handoff-navigation.service';
 import type { AgentChatHandoffCardView, AgentChatHandoffLink } from '../../chat/agent-chat-handoff-view';
 import { sanitizeAndTrustMarkdownHtml } from '../../chat/chat-markdown-html';
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 import { agentContentWriteLabel } from '../../shared/agent-content-write-labels';
 import {
   agentDeploymentOperationLabel,
   agentDeploymentOperationsHeading,
   agentDeploymentOperationsHint,
 } from '../../shared/agent-deployment-operation-labels';
-import {
-  agBulkSummary,
-  agCopyIdItem,
-  agOpenItem,
-  AG_DL_DELETE,
-  AG_DL_EDIT,
-  AG_DL_RUN_NOW,
-} from '../../shared/data-list';
 import { WorkspaceChipComponent } from '../../shared/workspace-chip/workspace-chip.component';
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
 import {

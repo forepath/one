@@ -61,17 +61,6 @@ export function documentVersionLabel(version: number): string {
   return version > 0 ? `v${version}` : '-';
 }
 
-/** Saves a downloaded file. */
-export function saveDocumentBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
 /** Message of a failed request (server message when there is one). */
 export function documentRequestErrorMessage(error: unknown, fallback: string): string {
   const body = (error as { error?: { message?: unknown } } | null)?.error;

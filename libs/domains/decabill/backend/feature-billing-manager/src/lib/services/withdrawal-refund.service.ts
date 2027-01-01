@@ -1,4 +1,10 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import {
+  DEFAULT_CURRENCY,
+  minBillableAmount,
+  normalizeCurrency,
+  openPositionCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -29,7 +35,6 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { chargedUnits, unusedPeriodAmount } from '../utils/billing-proration.util';
 import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
-import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { subscriptionStartedAt } from '../utils/first-billing-period.util';
 import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';

@@ -34,7 +34,10 @@ import {
   type ProjectTimeEntryResponse,
   type ProjectTicketActivityResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingClockRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbBulkSummary, dbCopyIdItem, dbOpenItem, DB_DL_DELETE } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -77,19 +80,19 @@ import {
   FpcDatePipe,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import {
+  MODAL_TRANSITION_MS,
+  hideModal,
+  restoreUnderlyingModal,
+  showModal,
+  swapToOverlayModal,
+  watchMutationModalClose,
+  type ModalSwapState,
+} from '@forepath/shared/frontend/util-modal-flow';
 import { Actions, ofType } from '@ngrx/effects';
 import { filter, firstValueFrom, pairwise, take } from 'rxjs';
 
-import { formatBillingClockRange } from '../billing-format';
-import {
-  BILLING_MODAL_TRANSITION_MS,
-  hideBillingModal,
-  restoreUnderlyingBillingModal,
-  showBillingModal,
-  swapToOverlayBillingModal,
-  watchBillingMutationModalClose,
-  type BillingModalSwapState,
-} from '../billing-modal';
 import { getUnavailableLabel, isProjectTimeEntryBilled } from '../billing-status-labels';
 import { ProjectMilestoneSelectComponent } from '../project-milestone-select/project-milestone-select.component';
 import {
@@ -98,8 +101,6 @@ import {
 } from '../project-ticket-activity-labels';
 import { ProjectTicketEditorComponent } from '../project-ticket-editor/project-ticket-editor.component';
 import { projectTicketLaneStatusLabel } from '../project-ticket-lane-status-label';
-import { dbBulkSummary, dbCopyIdItem, dbOpenItem, DB_DL_DELETE } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { timeEntryBillingState } from '../shared/table-states';
 
 import {
@@ -230,7 +231,7 @@ export class ProjectBoardComponent implements OnInit {
 
   private lastDetailIdForDraft: string | null = null;
   private detailTitleEditSyncDetailId: string | null = null;
-  private readonly detailModalSwap: BillingModalSwapState = { suspended: false };
+  private readonly detailModalSwap: ModalSwapState = { suspended: false };
   /** Bumps on each {@link openTicketDetailFlow} so stale load completions cannot reopen the modal. */
   private ticketDetailOpenGeneration = 0;
 
@@ -566,7 +567,7 @@ export class ProjectBoardComponent implements OnInit {
         this.createTimeModalOpen() ? $localize`:@@featureProjectBoard-timeEntryCreatedToast:Time entry added.` : null,
     });
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.saving$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -589,22 +590,22 @@ export class ProjectBoardComponent implements OnInit {
         this.openTicketDetailFlow(ticket.id);
       });
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.ticketTimeSaving$,
       error$: this.timeEntriesFacade.mutationError$,
       open: this.createTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.resetTicketTimeForm();
-        // `hideBillingModal` does not emit `fpc-modal` `(closed)`, so restore here (cancel still uses `(closed)`).
-        restoreUnderlyingBillingModal({
+        // `hideModal` does not emit `fpc-modal` `(closed)`, so restore here (cancel still uses `(closed)`).
+        restoreUnderlyingModal({
           underlyingOpen: this.detailModalOpen,
           swapState: this.detailModalSwap,
         });
       },
     });
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.saving$,
       error$: this.mutationError$,
       open: this.deleteTicketConfirmModalOpen,
@@ -835,17 +836,17 @@ export class ProjectBoardComponent implements OnInit {
     this.detailModalSwap.suspended = false;
     const closingOverlay = this.createModalOpen() || this.createTimeModalOpen() || this.deleteTicketConfirmModalOpen();
 
-    hideBillingModal(this.createModalOpen);
-    hideBillingModal(this.createTimeModalOpen);
-    hideBillingModal(this.deleteTicketConfirmModalOpen);
+    hideModal(this.createModalOpen);
+    hideModal(this.createTimeModalOpen);
+    hideModal(this.deleteTicketConfirmModalOpen);
 
     const wasOpen = this.detailModalOpen();
 
     if (wasOpen) {
-      hideBillingModal(this.detailModalOpen);
+      hideModal(this.detailModalOpen);
     }
 
-    const closeMs = wasOpen || closingOverlay ? BILLING_MODAL_TRANSITION_MS : 0;
+    const closeMs = wasOpen || closingOverlay ? MODAL_TRANSITION_MS : 0;
 
     setTimeout(() => {
       if (generation !== this.ticketDetailOpenGeneration) {
@@ -865,7 +866,7 @@ export class ProjectBoardComponent implements OnInit {
           return;
         }
 
-        showBillingModal(this.detailModalOpen);
+        showModal(this.detailModalOpen);
       });
     }, closeMs);
   }
@@ -887,7 +888,7 @@ export class ProjectBoardComponent implements OnInit {
 
     this.createParentId.set(null);
     this.resetCreateForm();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   showCreateSubtaskModal(): void {
@@ -906,7 +907,7 @@ export class ProjectBoardComponent implements OnInit {
       milestoneId: parent.milestoneId ?? undefined,
     };
 
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.detailModalOpen,
       overlayOpen: this.createModalOpen,
       swapState: this.detailModalSwap,
@@ -914,7 +915,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   onCreateModalClosed(): void {
-    restoreUnderlyingBillingModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.detailModalOpen,
       swapState: this.detailModalSwap,
     });
@@ -923,7 +924,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   closeCreateModal(): void {
-    hideBillingModal(this.createModalOpen);
+    hideModal(this.createModalOpen);
     this.onCreateModalClosed();
   }
 
@@ -984,7 +985,7 @@ export class ProjectBoardComponent implements OnInit {
     if (!this.isAdmin || ticket.locked) return;
 
     this.ticketPendingDelete.set({ id: ticket.id, title: ticket.title });
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.detailModalOpen,
       overlayOpen: this.deleteTicketConfirmModalOpen,
       swapState: this.detailModalSwap,
@@ -992,7 +993,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   onDeleteTicketConfirmModalClosed(): void {
-    restoreUnderlyingBillingModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.detailModalOpen,
       swapState: this.detailModalSwap,
     });
@@ -1019,7 +1020,7 @@ export class ProjectBoardComponent implements OnInit {
     if (!this.isAdmin || !this.detail()?.id || this.detail()?.locked) return;
 
     this.resetTicketTimeForm();
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.detailModalOpen,
       overlayOpen: this.createTimeModalOpen,
       swapState: this.detailModalSwap,
@@ -1027,7 +1028,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   onCreateTimeModalClosed(): void {
-    restoreUnderlyingBillingModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.detailModalOpen,
       swapState: this.detailModalSwap,
     });
@@ -1192,7 +1193,7 @@ export class ProjectBoardComponent implements OnInit {
       .downloadAttachment(this.projectId, ticket.id, attachment.id)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (blob) => this.saveBlob(blob, attachment.fileName),
+        next: (blob) => saveFile(blob, attachment.fileName),
         error: (error: unknown) =>
           this.notify.error(error, {
             fallback: $localize`:@@featureProjectBoard-attachmentDownloadFailedToast:${attachment.fileName}:fileName: could not be downloaded.`,
@@ -1213,16 +1214,6 @@ export class ProjectBoardComponent implements OnInit {
             fallback: $localize`:@@featureProjectBoard-attachmentDeleteFailedToast:${attachment.fileName}:fileName: could not be deleted.`,
           }),
       });
-  }
-
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
   }
 
   submitComment(): void {

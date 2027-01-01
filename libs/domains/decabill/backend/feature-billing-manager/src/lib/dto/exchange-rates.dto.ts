@@ -1,7 +1,6 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

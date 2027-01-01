@@ -1,3 +1,4 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { IDENTITY_EMAIL_DISPATCHER, assertPatScopes, type IdentityEmailPublishInput } from '@forepath/identity/backend';
 import {
   EmailNotificationDispatcherService,
@@ -19,7 +20,6 @@ import { resolveBillingEmailTemplateRoots } from '../email/resolve-billing-email
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
 import { BILLING_NOTIFICATION_EVENTS } from '../notifications/billing-notification.events';
 import { BILLING_DEFAULT_LANGUAGE_KEY } from '../services/billing-output-language.service';
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 export const billingNotificationsModule = NotificationsModule.register({
   applicationId: 'decabill',

@@ -23,6 +23,13 @@ import {
   type DunningOverview,
   type PaginatedCollectionCases,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_RESUME,
+  DB_DL_RETRY,
+  dbCopyIdItem,
+  getUnnumberedInvoiceLabel,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -44,15 +51,13 @@ import {
   type FpcTableState,
   type FpcTableView,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { finalize, forkJoin } from 'rxjs';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
 import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
 } from '../../document-delivery/delivery-choice/delivery-choice.component';
-import { getUnnumberedInvoiceLabel } from '../../named-label.util';
-import { dbCopyIdItem, DB_DL_RESUME, DB_DL_RETRY } from '../../shared/data-list';
 import { dbServerPaging, type DbPageQuery } from '../../shared/server-paging';
 import { dunningState } from '../../shared/table-states';
 import {
@@ -70,7 +75,7 @@ import {
   getDunningStatusLabel,
 } from '../dunning-labels';
 import { DunningLevelsEditorComponent } from '../dunning-levels-editor/dunning-levels-editor.component';
-import { dunningErrorMessage, saveDunningBlob } from '../dunning.util';
+import { dunningErrorMessage } from '../dunning.util';
 
 /** Counters of the Dunning page summary bar. */
 export interface DunningCounts {
@@ -591,7 +596,7 @@ export class AdminDunningPageComponent implements OnInit {
           .downloadCaseFile(row.id, kind)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
-            next: (blob) => saveDunningBlob(blob, `${row.number}.${kind}`),
+            next: (blob) => saveFile(blob, `${row.number}.${kind}`),
             error: (error) => this.notify.error(dunningErrorMessage(error)),
           });
         break;

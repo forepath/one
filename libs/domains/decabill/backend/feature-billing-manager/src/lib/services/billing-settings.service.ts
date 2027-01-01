@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import {
   SettingDefinition,
   SettingsLevel,
@@ -27,7 +28,6 @@ import { BillingNotificationPublisher } from '../notifications/billing-notificat
 import { BillingSettingsOverridesRepository } from '../repositories/billing-settings-overrides.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
 import { ADDON_SETTINGS_CATEGORY_PREFIX } from '../utils/provider-settings.types';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingTenantService } from './billing-tenant.service';
 import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';

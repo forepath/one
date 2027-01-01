@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -22,7 +23,6 @@ import { IsInt, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'cl
 import type { Response } from 'express';
 
 import { SHOP_ARTICLE_IMAGE_MAX_BYTES, SHOP_ARTICLE_IMAGES_MAX } from '../../shop/constants/shop.constants';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import type { UploadedVehicleFile } from '../../vehicles/services/vehicle-accidents.service';
 import {
   InventoryArticleImagesService,

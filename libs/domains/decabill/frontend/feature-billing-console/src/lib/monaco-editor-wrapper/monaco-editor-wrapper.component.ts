@@ -11,16 +11,10 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import {
-  FpcButtonComponent,
-  FpcButtonGroupComponent,
-  FpcEmptyStateComponent,
-} from '@forepath/shared/frontend/ui-components';
-import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
+import { FpcButtonComponent, FpcButtonGroupComponent } from '@forepath/shared/frontend/ui-components';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type { editor } from 'monaco-editor';
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
-
-import { ThemeService } from '../theme.service';
 
 import { applyDecabillMonacoEditorTheme } from './monaco-decabill-theme';
 

@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -26,7 +27,6 @@ import {
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { ORDER_HANDLINGS, OrderHandling } from '../shop/constants/shop.constants';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
 import { DocumentTermsInputDto } from './document-terms.dto';

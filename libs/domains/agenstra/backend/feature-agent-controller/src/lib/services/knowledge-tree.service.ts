@@ -6,6 +6,7 @@ import {
   UsersRepository,
   usesStaticCredential,
 } from '@forepath/identity/backend';
+import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   ConflictException,
@@ -61,7 +62,6 @@ import {
   type ContentPrincipal,
   isAgentContentWriter,
 } from '../utils/agent-content-writer.utils';
-import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 import { KnowledgeEmbeddingIndexService } from './embeddings/knowledge-embedding-index.service';
 import { ExternalImportSyncMarkerService } from './external-import-sync-marker.service';

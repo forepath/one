@@ -6,9 +6,9 @@ import {
   type CheckoutComponentStatus,
   type ProviderDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { getBillingIntervalLabel, getPromotionAdvantageText } from '../billing-status-labels';
 import { isDomainPlan } from '../domain-plan.util';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';

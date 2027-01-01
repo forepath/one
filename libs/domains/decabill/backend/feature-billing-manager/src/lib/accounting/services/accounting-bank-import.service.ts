@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import {
   BadRequestException,
   ConflictException,
@@ -31,7 +32,6 @@ import { AccountingBankStatementEntity } from '../entities/accounting-bank-state
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
 import { AccountingCsvMappingEntity } from '../entities/accounting-csv-mapping.entity';
 import { AccountingFinancialAccountEntity } from '../entities/accounting-financial-account.entity';
-import { addDays } from '../utils/accounting-date.util';
 
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingReconciliationService } from './accounting-reconciliation.service';

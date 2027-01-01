@@ -6,6 +6,7 @@ import {
   type CustomerDnsAccount,
   type CustomerDnsAccountOptions,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -21,7 +22,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { type Observable, type Subscription } from 'rxjs';
 
-import { DB_DL_DELETE } from '../../shared/data-list';
 import { type DbPageQuery, dbServerPaging } from '../../shared/server-paging';
 import { CloudAccountsNavComponent } from '../cloud-accounts-nav/cloud-accounts-nav.component';
 import {

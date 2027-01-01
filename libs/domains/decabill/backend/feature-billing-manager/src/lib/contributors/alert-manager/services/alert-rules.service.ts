@@ -1,7 +1,7 @@
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { NodeAgentMetricSamplesRepository } from '../../../node-agents/repositories/node-agent-misc.repositories';
-import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
 import type { AlertEndReason } from '../constants/alert-manager.constants';
 import { alertMaxRules } from '../constants/alert-manager.settings';
 import type {

@@ -31,13 +31,14 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { finalize, type Observable, switchMap } from 'rxjs';
 
 import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
 } from '../../document-delivery/delivery-choice/delivery-choice.component';
-import { dunningErrorMessage, saveDunningBlob, todayIsoDate } from '../dunning.util';
+import { dunningErrorMessage, todayIsoDate } from '../dunning.util';
 import {
   InvoiceDunningSummaryComponent,
   type DunningNoticeActionEvent,
@@ -146,7 +147,7 @@ export class AdminInvoiceDunningModalComponent {
         .downloadNoticePdf(notice.id)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          next: (blob) => saveDunningBlob(blob, `${notice.number}.pdf`),
+          next: (blob) => saveFile(blob, `${notice.number}.pdf`),
           error: (error) => this.error.set(dunningErrorMessage(error)),
         });
     } else if (action === 'send-email') {

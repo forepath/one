@@ -1,8 +1,7 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault, InAppNotificationRelayService } from '@forepath/shared/backend';
 import { Body, Controller, ForbiddenException, Get, Optional, Patch, Req } from '@nestjs/common';
-
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 
 import {
   UpdateUserNotificationPreferencesDto,

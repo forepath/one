@@ -1,6 +1,6 @@
 import { AdminBackordersService } from './admin-backorders.service';
 
-jest.mock('../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 'tenant-1' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 'tenant-1' }));
 
 describe('AdminBackordersService', () => {
   const query = jest.fn();

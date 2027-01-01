@@ -1,3 +1,4 @@
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import type { ServicePlanEntity } from '../../../entities/service-plan.entity';
@@ -8,7 +9,6 @@ import type {
   AddonOrderContext,
   AddonOrdering,
 } from '../../../services/addon-module-registry.service';
-import { isUniqueConstraintViolation } from '../../../utils/postgres-unique-violation.util';
 import {
   getProvisioningCredentials,
   hasCompleteProviderCredentials,

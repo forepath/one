@@ -1,5 +1,6 @@
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -25,7 +26,6 @@ import {
 } from '../../services/billing-document-branding-config.service';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
-import { resolveCountryDisplayName } from '../../utils/country-display-name.util';
 import { DocumentBlockType, type DocumentPartyKind } from '../constants/document.constants';
 import type { DocumentFieldArea } from '../entities/document-field.entity';
 import { loadDocumentContentPdfTemplate } from '../templates/document-content-pdf-template.loader';

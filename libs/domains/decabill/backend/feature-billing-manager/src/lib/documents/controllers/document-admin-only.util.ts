@@ -1,7 +1,6 @@
+import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { UserRole } from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
-
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
 
 /**
  * Publishing templates / building blocks is limited to admins (managers manage drafts). The static credential may;

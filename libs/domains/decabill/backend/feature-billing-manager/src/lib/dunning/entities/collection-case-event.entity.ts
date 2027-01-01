@@ -1,7 +1,7 @@
+import { nullableDecimalTransformer } from '@forepath/shared/backend/util-database';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 import type { CollectionCaseEventType } from '../constants/collection.constants';
-import { nullableDecimalTransformer } from '../utils/decimal.transformer';
 
 /** History of a collection case (handover, submission, payouts, status changes, closing). */
 @Entity('billing_collection_case_events')

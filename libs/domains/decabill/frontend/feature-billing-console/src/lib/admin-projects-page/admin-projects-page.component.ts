@@ -21,8 +21,20 @@ import {
   type ProjectPricingModel,
   type UpdateAdminProjectDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  type CustomerLabelSource,
+  DB_DL_DELETE,
+  DB_DL_EDIT,
+  type DbBulkResult,
+  dbBulkSummary,
+  dbCopyIdItem,
+  dbOpenItem,
+  getCustomerLabel,
+  getCustomerSecondaryLabel,
+} from '@forepath/decabill/frontend/ui-texts';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -48,11 +60,12 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { numberInputValue, requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   formatProjectMinutes,
   formatProjectOpenBillableAmount,
@@ -67,8 +80,6 @@ import {
   emptyCustomerReferencesForm,
   isCustomerReferencesFormValid,
 } from '../customer-references/customer-references.util';
-import { getCustomerLabel, getCustomerSecondaryLabel, type CustomerLabelSource } from '../named-label.util';
-import { numberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -76,15 +87,6 @@ import {
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import {
-  DB_DL_DELETE,
-  dbBulkSummary,
-  dbCopyIdItem,
-  dbOpenItem,
-  type DbBulkResult,
-  DB_DL_EDIT,
-} from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
 import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row/vehicle-badge-row.component';
@@ -402,7 +404,7 @@ export class AdminProjectsPageComponent implements OnInit {
     this.createTravelPricePerKmInput = null;
     this.createTravelPricePerHourInput = null;
     this.resetCreateCurrencyState();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
     queueMicrotask(() => this.createUserSelect?.reset());
   }
 
@@ -428,14 +430,14 @@ export class AdminProjectsPageComponent implements OnInit {
         this.editTargetHoursInput = full.targetHours ?? null;
         this.editTravelPricePerKmInput = full.travelPricePerKmNet ?? null;
         this.editTravelPricePerHourInput = full.travelPricePerHourNet ?? null;
-        showBillingModal(this.editModalOpen);
+        showModal(this.editModalOpen);
       },
     });
   }
 
   openDeleteModal(project: AdminProjectListItem): void {
     this.projectToDelete = project;
-    showBillingModal(this.deleteModalOpen);
+    showModal(this.deleteModalOpen);
   }
 
   submitCreate(): void {
@@ -606,7 +608,7 @@ export class AdminProjectsPageComponent implements OnInit {
       });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -621,7 +623,7 @@ export class AdminProjectsPageComponent implements OnInit {
         this.notify.success($localize`:@@featureAdminProjects-toastCreated:The project was created.`);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -631,7 +633,7 @@ export class AdminProjectsPageComponent implements OnInit {
         this.notify.success($localize`:@@featureAdminProjects-toastSaved:The project was saved.`);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteModalOpen,

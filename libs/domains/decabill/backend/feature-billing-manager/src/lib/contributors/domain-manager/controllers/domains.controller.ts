@@ -1,3 +1,4 @@
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireInteractiveSession, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
@@ -15,7 +16,6 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import { DOMAIN_CHECK_THROTTLE, DOMAIN_WRITE_THROTTLE } from '../constants/domain-manager.constants';
 import {
   DomainAuthCodeDto,

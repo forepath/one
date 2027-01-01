@@ -1,9 +1,9 @@
+import { applyUserTenantFilter } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { UsageRecordEntity, type UsageAttachmentType } from '../entities/usage-record.entity';
-import { applyUserTenantFilter } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class UsageRecordsRepository {

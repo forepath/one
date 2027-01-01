@@ -9,3 +9,4 @@ export * from './lib/state/notification-center/notification-center.selectors';
 export * from './lib/state/notification-center/notification-center.effects';
 export * from './lib/state/notification-center/notification-center.facade';
 export * from './lib/notification-center.providers';
+export * from './lib/utils/mutation-feedback.utils';

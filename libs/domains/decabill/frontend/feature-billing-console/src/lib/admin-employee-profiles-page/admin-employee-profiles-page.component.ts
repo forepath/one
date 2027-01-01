@@ -21,6 +21,15 @@ import {
   type CreateAdminEmployeeProfileDto,
   type EmployeeProfileDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_CUSTOM_DATA,
+  DB_DL_DELETE,
+  DB_DL_EDIT,
+  dbBulkSummary,
+  dbCopyIdItem,
+  dbOpenItem,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -46,13 +55,12 @@ import {
   FpcListEditorItemDirective,
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { finalize, firstValueFrom, Subject } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE } from '../billing-country-options';
-import { formatBillingDate, formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getCountryDisplayName, getCustomerTrustLevelLabel, getUnavailableLabel } from '../billing-status-labels';
 import { OutputLanguageFieldComponent } from '../document-delivery/output-language-field/output-language-field.component';
 import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
@@ -69,14 +77,6 @@ import {
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import {
-  DB_DL_CUSTOM_DATA,
-  DB_DL_DELETE,
-  DB_DL_EDIT,
-  dbBulkSummary,
-  dbCopyIdItem,
-  dbOpenItem,
-} from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { profileCompleteState } from '../shared/table-states';
 
@@ -388,7 +388,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
     this.facade.clearMutationError();
     this.createForm = this.emptyCreateForm();
     this.createRate = this.emptyRateForm();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   openEditModal(profile: AdminEmployeeProfileListItem): void {
@@ -411,7 +411,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
           language: full.language ?? null,
         };
         this.editRate = this.rateFormOf(full);
-        showBillingModal(this.editModalOpen);
+        showModal(this.editModalOpen);
       },
     });
   }
@@ -421,7 +421,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
     this.revalueFrom = '';
     this.revalueTo = '';
     this.revalueError.set(null);
-    showBillingModal(this.revalueModalOpen);
+    showModal(this.revalueModalOpen);
   }
 
   /** Values the hours of the employee in the range again at the current rate (none: hours lose their cost). */
@@ -464,7 +464,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
   openDeleteModal(profile: AdminEmployeeProfileListItem): void {
     this.facade.clearMutationError();
     this.profileToDelete = profile;
-    showBillingModal(this.deleteModalOpen);
+    showModal(this.deleteModalOpen);
   }
 
   openCustomDataModal(profile: AdminEmployeeProfileListItem): void {
@@ -474,7 +474,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
     this.customDataOriginal = {};
     this.customDataRows = [];
     this.customDataLoading.set(true);
-    showBillingModal(this.customDataModalOpen);
+    showModal(this.customDataModalOpen);
     this.profilesService.getById(profile.id).subscribe({
       next: (full) => {
         const customData = full.customData ?? {};
@@ -626,7 +626,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
     // The current page again (replace-page), so search / page / size stay.
     const reloadProfiles = (): void => this.paging.reload();
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -638,7 +638,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -651,7 +651,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteModalOpen,
@@ -663,7 +663,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
         reloadProfiles();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.customDataSaving$,
       error$: this.mutationError$,
       open: this.customDataModalOpen,

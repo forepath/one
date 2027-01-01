@@ -1,3 +1,5 @@
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -6,8 +8,6 @@ import {
   type FxConversionBatch,
   type FxUnconverted,
 } from '../../accounting/services/accounting-fx.service';
-import { toBookingDate } from '../../accounting/utils/accounting-date.util';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type {
   ProjectStatisticsBucketDto,
   ProjectStatisticsEmployeeDto,

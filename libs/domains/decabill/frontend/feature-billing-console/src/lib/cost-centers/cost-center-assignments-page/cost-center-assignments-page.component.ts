@@ -21,6 +21,7 @@ import {
   CostCentersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
   FpcDataTableComponent,
@@ -36,7 +37,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { dbServerPaging } from '../../shared/server-paging';
 import { CostCenterSelectComponent } from '../cost-center-select/cost-center-select.component';
 import { CostCentersNavComponent } from '../cost-centers-nav/cost-centers-nav.component';

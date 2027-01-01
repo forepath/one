@@ -1,9 +1,9 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { BillingAuditLogEntity } from '../entities/billing-audit-log.entity';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class BillingAuditLogsRepository {

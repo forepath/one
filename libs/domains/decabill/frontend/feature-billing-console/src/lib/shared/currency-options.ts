@@ -1,6 +1,5 @@
+import { billingLocale } from '@forepath/decabill/frontend/ui-billing-format';
 import { KNOWN_CURRENCY_CODES, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-
-import { billingLocale } from '../billing-format';
 
 export interface CurrencyOption {
   code: string;

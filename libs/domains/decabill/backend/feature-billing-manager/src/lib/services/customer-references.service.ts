@@ -1,4 +1,6 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
@@ -33,8 +35,6 @@ import {
   normalizeCustomerReferenceDate,
 } from '../utils/customer-reference.utils';
 import { parseNotificationRouteInput } from '../utils/notification-routing.utils';
-import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 

@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -23,7 +24,6 @@ import { mapCustomerProfileToSearchDocument } from '../search/billing-search-doc
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { buildCustomerCurrencyInfo } from '../utils/customer-currency-info.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';

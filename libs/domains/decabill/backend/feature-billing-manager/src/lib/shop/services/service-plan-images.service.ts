@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   BadRequestException,
@@ -15,7 +16,6 @@ import { InventoryArticleImagesService } from '../../inventory/services/inventor
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   sanitizeFileName,
   sniffAttachmentType,

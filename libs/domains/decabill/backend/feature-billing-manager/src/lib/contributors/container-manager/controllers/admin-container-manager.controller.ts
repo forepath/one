@@ -1,3 +1,4 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -17,7 +18,6 @@ import {
 
 import type { MetricRange } from '../../../metrics/service-metrics.types';
 import { isMetricRange } from '../../../metrics/service-metrics.utils';
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import {
   ContainerManagerComposeCreateDto,
   ContainerManagerComposeDeployOptionsDto,

@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -18,7 +19,6 @@ import { Throttle } from '@nestjs/throttler';
 
 import type { MetricRange } from '../../../metrics/service-metrics.types';
 import { isMetricRange } from '../../../metrics/service-metrics.utils';
-import { getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import {
   ContainerManagerComposeCreateDto,
   ContainerManagerComposeDeployOptionsDto,

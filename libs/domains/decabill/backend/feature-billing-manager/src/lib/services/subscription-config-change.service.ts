@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
@@ -44,7 +44,6 @@ import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.util
 import { assertAddonConfigsValid } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { addonRatedPrice, restorePriceChangeRates } from '../utils/first-rate.util';
 import { isOsImageCompatible, isValidOsImageId, OS_IMAGE_CONFIG_KEY } from '../utils/os-image.utils';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';

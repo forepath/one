@@ -11,7 +11,7 @@ import {
 import { CustomerCloudAccountsService } from './customer-cloud-accounts.service';
 import { CustomerCloudCredentialsService } from './customer-cloud-credentials.service';
 
-jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 'default' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 'default' }));
 
 function queryBuilder(result: { many?: unknown[]; count?: number }) {
   const qb: Record<string, jest.Mock> = {};

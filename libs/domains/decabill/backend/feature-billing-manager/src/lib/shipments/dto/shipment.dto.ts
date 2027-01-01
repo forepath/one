@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -17,7 +18,6 @@ import {
 } from 'class-validator';
 
 import type { DeliveryAddressSnapshot } from '../../shop/constants/shop.constants';
-import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   SHIPMENT_CARRIER_NAME_MAX_LENGTH,
   SHIPMENT_CARRIERS,

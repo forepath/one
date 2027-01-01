@@ -1,12 +1,11 @@
 import { EventEmitter } from 'events';
 
+import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { Client } from 'ssh2';
-
-import { waitForTcpPort } from '../utils/wait-for-tcp-port.util';
 
 import { SshExecutorService, SshHostKeyMismatchError, sshHostKeyFingerprint } from './ssh-executor.service';
 
-jest.mock('../utils/wait-for-tcp-port.util', () => ({
+jest.mock('@forepath/shared/backend/util-tcp-port', () => ({
   waitForTcpPort: jest.fn(),
 }));
 

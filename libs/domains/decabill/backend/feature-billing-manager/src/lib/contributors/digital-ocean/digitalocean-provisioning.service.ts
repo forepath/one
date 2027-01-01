@@ -1,4 +1,5 @@
 import { compactUserData } from '@forepath/shared/backend/util-cloud-providers';
+import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
@@ -7,7 +8,6 @@ import { SshExecutorService } from '../../services/ssh-executor.service';
 import { DEFAULT_OS_IMAGE_ID, resolveProvisioningImageRef } from '../../utils/os-image.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
 import { resolvePlainTextUserData } from '../../utils/scripts/user-data.utils';
-import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
 
 import { digitalOceanImageRefForCanonicalId, mapDigitalOceanOsImages } from './digital-ocean-os-images.utils';
 import {

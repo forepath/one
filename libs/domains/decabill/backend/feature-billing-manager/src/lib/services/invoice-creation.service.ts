@@ -1,5 +1,12 @@
 import type { OutputLanguage } from '@forepath/shared/backend';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import {
+  DEFAULT_CURRENCY,
+  formatCurrencyAmount,
+  minBillableAmount,
+  normalizeCurrency,
+  openPositionCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
@@ -16,12 +23,6 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
 import { SHIPPING_ADJUSTMENT_KIND, SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
-import {
-  formatCurrencyAmount,
-  minBillableAmount,
-  openPositionCurrency,
-  roundCurrencyAmount,
-} from '../utils/currency-amount.util';
 import {
   type CustomerReferenceSnapshot,
   customerReferenceGroupKey,

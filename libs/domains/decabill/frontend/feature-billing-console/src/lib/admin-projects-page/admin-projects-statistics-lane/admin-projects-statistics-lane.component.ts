@@ -9,6 +9,7 @@ import {
   type ProjectStatisticsEmployee,
   type ProjectStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateRange, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -28,7 +29,6 @@ import {
 import { catchError, map, of, Subject, switchMap } from 'rxjs';
 
 import { accountingPercent, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
-import { formatBillingDateRange, formatBillingMoney } from '../../billing-format';
 import { formatProjectMinutes, getProjectPricingModelLabel } from '../../billing-status-labels';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
 import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';

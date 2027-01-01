@@ -1,3 +1,4 @@
+import { generateHostnameCandidate } from '@forepath/shared/backend/util-hostnames';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { DnsZoneGrantsRepository } from '../dns/repositories/dns-zone-grants.repository';
@@ -5,7 +6,6 @@ import { DnsZonesRepository } from '../dns/repositories/dns-zones.repository';
 import type { ReservedHostnameEntity } from '../entities/reserved-hostname.entity';
 import { ReservedHostnamesRepository } from '../repositories/reserved-hostnames.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
-import { generateHostnameCandidate } from '../utils/hostname-generator.utils';
 
 const MAX_ATTEMPTS = 50;
 

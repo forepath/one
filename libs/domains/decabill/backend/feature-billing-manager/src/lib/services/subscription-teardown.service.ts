@@ -1,3 +1,4 @@
+import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS } from '../cloud-accounts/constants/customer-cloud.constants';
@@ -20,7 +21,6 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { SubscriptionShippingService } from '../shipping/services/subscription-shipping.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
-import { openPositionCurrency } from '../utils/currency-amount.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
 import { isDomainProvider } from '../utils/service-kind.utils';

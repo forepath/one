@@ -23,9 +23,8 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
-
-import { BILLING_MODAL_TRANSITION_MS } from '../billing-modal';
 
 import { SubscriptionsComponent } from './subscriptions.component';
 
@@ -262,33 +261,33 @@ describe('SubscriptionsComponent (bulk actions)', () => {
 
       chooser.onOrderTypeChosen('services');
       expect(openPlan).not.toHaveBeenCalled();
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(openPlan).toHaveBeenCalledTimes(1);
 
       // Closing the wizard by hand swaps back to the chooser (once).
       chooser.orderTypeModalOpen.set(false);
       chooser.onOrderModalDismissed('services');
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(true);
 
       chooser.orderTypeModalOpen.set(false);
       chooser.onOrderModalDismissed('services');
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(false);
 
       chooser.onOrderTypeChosen('deliveryAddresses');
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.deliveryAddressesModalOpen()).toBe(true);
       chooser.deliveryAddressesModalOpen.set(false);
       chooser.onDeliveryAddressesModalClosed();
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(true);
 
       // Opened directly (tab button), closing does not bring up the chooser.
       chooser.orderTypeModalOpen.set(false);
       chooser.openDeliveryAddressesModal();
       chooser.onDeliveryAddressesModalClosed();
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(false);
     } finally {
       jest.useRealTimers();

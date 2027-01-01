@@ -1,6 +1,8 @@
 import { randomUUID } from 'crypto';
 import * as path from 'path';
 
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -8,9 +10,6 @@ import { Repository } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getUserFromRequest } from '../../utils/billing-access.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import { ProjectTicketAttachmentEntity } from '../entities/project-ticket-attachment.entity';
 import { ProjectTicketActionType, ProjectTicketActorType } from '../entities/project.enums';

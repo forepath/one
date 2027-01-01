@@ -1,9 +1,9 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import type { ExchangeRateCurrencyStatusDto, ExchangeRatesOverviewDto } from '../dto/exchange-rates.dto';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingTenantService } from './billing-tenant.service';
 import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';

@@ -6,6 +6,7 @@ import type {
   AdminDocumentSignatureSummary,
   AdminDocumentSignerAuthMethod,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcDataTableComponent,
   FpcEmptyStateComponent,
@@ -13,7 +14,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDateTime } from '../../../../billing-format';
 import {
   adminDocumentAuthMethodLabel,
   adminDocumentEventLabel,

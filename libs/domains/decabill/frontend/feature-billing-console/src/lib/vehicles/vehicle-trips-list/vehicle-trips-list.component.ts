@@ -7,6 +7,7 @@ import {
   type VehicleTrip,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_EDIT, DB_DL_OPEN, DB_DL_VOID, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -20,9 +21,8 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 
-import { BILLING_MODAL_TRANSITION_MS } from '../../billing-modal';
-import { DB_DL_EDIT, DB_DL_OPEN, DB_DL_VOID, dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { VehicleBadgeRowComponent } from '../vehicle-badge-row/vehicle-badge-row.component';
 import { VehicleGpxImportComponent } from '../vehicle-gpx-import/vehicle-gpx-import.component';
@@ -355,12 +355,12 @@ export class VehicleTripsListComponent {
   /** From the detail dialog: close it first so the dialogs never stack. */
   editFromDetail(trip: VehicleTrip): void {
     this.detailOpen.set(false);
-    setTimeout(() => this.openEdit(trip), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => this.openEdit(trip), MODAL_TRANSITION_MS);
   }
 
   voidFromDetail(trip: VehicleTrip): void {
     this.detailOpen.set(false);
-    setTimeout(() => this.openVoid(trip), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => this.openVoid(trip), MODAL_TRANSITION_MS);
   }
 
   runVoid(reason: string): void {

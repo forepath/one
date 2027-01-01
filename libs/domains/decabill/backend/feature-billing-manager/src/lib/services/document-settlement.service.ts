@@ -1,3 +1,4 @@
+import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
@@ -12,7 +13,6 @@ import {
   BillingNotificationPublisher,
   type SettlementNotificationContext,
 } from '../notifications/billing-notification.publisher';
-import { publishAfterCommit } from '../notifications/publish-after-commit';
 import { deriveSettlementState, roundMoney, writtenOffNet } from '../utils/settlement-state.util';
 
 import { INVOICE_SETTLEMENT_LISTENER, type InvoiceSettlementListener } from './invoice-settlement-listener.port';

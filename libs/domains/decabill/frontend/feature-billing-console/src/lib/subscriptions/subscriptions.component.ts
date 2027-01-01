@@ -87,8 +87,25 @@ import {
   toNotificationRoutingForm,
   type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  DEFAULT_BILLING_CURRENCY,
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingDateTime,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  dbBulkSummary,
+  dbCopyIdItem,
+  DB_DL_CHANGE_PLAN,
+  DB_DL_RESUME,
+  DB_DL_WITHDRAW,
+  DB_DL_CANCEL_SUBSCRIPTION,
+  DB_DL_RETRY,
+} from '@forepath/decabill/frontend/ui-texts';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -131,6 +148,15 @@ import {
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import {
+  MODAL_TRANSITION_MS,
+  restoreUnderlyingModal,
+  showModal,
+  watchMutationModalClose,
+  type ModalSwapState,
+  swapToOverlayModal,
+} from '@forepath/shared/frontend/util-modal-flow';
+import { requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
+import {
   combineLatest,
   distinctUntilChanged,
   filter,
@@ -152,21 +178,6 @@ import {
   withOptionalCountry,
   type BillingCountryOption,
 } from '../billing-country-options';
-import {
-  DEFAULT_BILLING_CURRENCY,
-  formatBillingDate,
-  formatBillingDateRange,
-  formatBillingDateTime,
-  formatBillingMoney,
-} from '../billing-format';
-import {
-  BILLING_MODAL_TRANSITION_MS,
-  restoreUnderlyingBillingModal,
-  showBillingModal,
-  watchBillingMutationModalClose,
-  type BillingModalSwapState,
-  swapToOverlayBillingModal,
-} from '../billing-modal';
 import {
   getBackorderStatusBadgeTone,
   getBackorderStatusLabel,
@@ -213,7 +224,6 @@ import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-f
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
 import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
-import { requiredNumberInput } from '../optional-number-input.util';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
 import {
   customerCloudPriceDiffers,
@@ -268,16 +278,6 @@ import {
   BillingCurrencyFieldComponent,
   billingCurrencyLockedLabel,
 } from '../shared/billing-currency-field/billing-currency-field.component';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  DB_DL_CHANGE_PLAN,
-  DB_DL_RESUME,
-  DB_DL_WITHDRAW,
-  DB_DL_CANCEL_SUBSCRIPTION,
-  DB_DL_RETRY,
-} from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagerTotal, dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {
@@ -522,7 +522,7 @@ export class SubscriptionsComponent implements OnInit {
   readonly referenceCreateOpen = signal(false);
   readonly referenceDetailsOpen = signal(false);
   readonly referenceDetailsItem = signal<CustomerReferenceItem | null>(null);
-  private readonly referenceDialogSwap: BillingModalSwapState = { suspended: false };
+  private readonly referenceDialogSwap: ModalSwapState = { suspended: false };
 
   @ViewChild('orderPlanModalScroll') private orderPlanModalScroll?: ElementRef<HTMLElement>;
   /** Dialogs of contributed plan fields open here, next to the wizard. */
@@ -984,7 +984,7 @@ export class SubscriptionsComponent implements OnInit {
   articleOrderToWithdraw: ArticleOrder | null = null;
   /** What the last withdrawal did (voided invoice, credit notes, refund), shown above the tables until dismissed. */
   /** The plan order wizard is swapped away while the delivery address manager is open on top of it. */
-  private readonly orderModalSwap: BillingModalSwapState = { suspended: false };
+  private readonly orderModalSwap: ModalSwapState = { suspended: false };
 
   /** Backorders tab rows: plan backorders first, then backordered article orders; filtered by the search. */
   readonly combinedBackorders = computed<CombinedBackorderRow[]>(() => {
@@ -1554,7 +1554,7 @@ export class SubscriptionsComponent implements OnInit {
 
   openCancelArticleOrderConfirm(order: ArticleOrder): void {
     this.articleOrderToCancel = order;
-    showBillingModal(this.cancelArticleOrderModalOpen);
+    showModal(this.cancelArticleOrderModalOpen);
   }
 
   confirmCancelArticleOrder(): void {
@@ -1565,7 +1565,7 @@ export class SubscriptionsComponent implements OnInit {
 
   openWithdrawArticleOrderConfirm(order: ArticleOrder): void {
     this.articleOrderToWithdraw = order;
-    showBillingModal(this.withdrawArticleOrderModalOpen);
+    showModal(this.withdrawArticleOrderModalOpen);
   }
 
   confirmWithdrawArticleOrder(): void {
@@ -1583,7 +1583,7 @@ export class SubscriptionsComponent implements OnInit {
 
     if (!this.canOrderArticles()) return;
 
-    showBillingModal(this.articleOrderModalOpen);
+    showModal(this.articleOrderModalOpen);
   }
 
   /** The choice of the order type modal: its close transition ends first, so no two backdrops stack. */
@@ -1598,7 +1598,7 @@ export class SubscriptionsComponent implements OnInit {
       }
 
       this.orderTypeReturn = kind;
-    }, BILLING_MODAL_TRANSITION_MS);
+    }, MODAL_TRANSITION_MS);
   }
 
   /** A modal opened from the order type chooser was closed by hand: swap back to the chooser. */
@@ -1608,7 +1608,7 @@ export class SubscriptionsComponent implements OnInit {
     }
 
     this.orderTypeReturn = null;
-    setTimeout(() => showBillingModal(this.orderTypeModalOpen), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => showModal(this.orderTypeModalOpen), MODAL_TRANSITION_MS);
   }
 
   /** Confirmation text of the cancel dialog: plans awaiting confirmation and one-time plans end at once. */
@@ -2313,7 +2313,7 @@ export class SubscriptionsComponent implements OnInit {
           }
 
           if (orderChoice) {
-            showBillingModal(this.orderTypeModalOpen);
+            showModal(this.orderTypeModalOpen);
             clearParams['order'] = null;
           }
 
@@ -2431,7 +2431,7 @@ export class SubscriptionsComponent implements OnInit {
         this.orderCartPrefill = null;
         this.orderKeptSecrets = new Set();
       });
-    showBillingModal(this.orderPlanModalOpen);
+    showModal(this.orderPlanModalOpen);
   }
 
   /** Edits a plan line of the cart (`?editCartItem=<id>` from the cart sidebar). */
@@ -2582,9 +2582,8 @@ export class SubscriptionsComponent implements OnInit {
       this.orderPlanModalOpen.set(false);
     } else {
       setTimeout(
-        () =>
-          restoreUnderlyingBillingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap }),
-        BILLING_MODAL_TRANSITION_MS,
+        () => restoreUnderlyingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap }),
+        MODAL_TRANSITION_MS,
       );
     }
   }
@@ -2685,11 +2684,11 @@ export class SubscriptionsComponent implements OnInit {
 
   openDeliveryAddressesModal(): void {
     this.orderTypeReturn = null;
-    showBillingModal(this.deliveryAddressesModalOpen);
+    showModal(this.deliveryAddressesModalOpen);
   }
 
   onDeliveryAddressesModalClosed(): void {
-    restoreUnderlyingBillingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap });
+    restoreUnderlyingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap });
     this.onOrderModalDismissed('deliveryAddresses');
   }
 
@@ -4556,7 +4555,7 @@ export class SubscriptionsComponent implements OnInit {
         this.cdr.detectChanges();
       });
 
-    showBillingModal(this.modifyConfigModalOpen);
+    showModal(this.modifyConfigModalOpen);
   }
 
   onModifyConfigModalHidden(): void {
@@ -5112,7 +5111,7 @@ export class SubscriptionsComponent implements OnInit {
 
   openCancelConfirm(sub: SubscriptionResponse): void {
     this.subscriptionToCancel = sub;
-    showBillingModal(this.cancelSubscriptionModalOpen);
+    showModal(this.cancelSubscriptionModalOpen);
   }
 
   confirmCancelSubscription(): void {
@@ -5123,7 +5122,7 @@ export class SubscriptionsComponent implements OnInit {
 
   openWithdrawConfirm(sub: SubscriptionResponse): void {
     this.subscriptionToWithdraw = sub;
-    showBillingModal(this.withdrawSubscriptionModalOpen);
+    showModal(this.withdrawSubscriptionModalOpen);
   }
 
   confirmWithdrawSubscription(): void {
@@ -5134,7 +5133,7 @@ export class SubscriptionsComponent implements OnInit {
 
   openResumeConfirm(sub: SubscriptionResponse): void {
     this.subscriptionToResume = sub;
-    showBillingModal(this.resumeConfirmModalOpen);
+    showModal(this.resumeConfirmModalOpen);
   }
 
   confirmResume(): void {
@@ -5149,7 +5148,7 @@ export class SubscriptionsComponent implements OnInit {
 
   openCancelBackorderConfirm(bo: BackorderResponse): void {
     this.backorderToCancel = bo;
-    showBillingModal(this.cancelBackorderModalOpen);
+    showModal(this.cancelBackorderModalOpen);
   }
 
   confirmCancelBackorder(): void {
@@ -5160,7 +5159,7 @@ export class SubscriptionsComponent implements OnInit {
 
   /** Plus in the registry: the profile modal steps aside for the create dialog and comes back when it closes. */
   openReferenceCreate(): void {
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.editProfileModalOpen,
       overlayOpen: this.referenceCreateOpen,
       swapState: this.referenceDialogSwap,
@@ -5170,7 +5169,7 @@ export class SubscriptionsComponent implements OnInit {
   /** A registry row: same swap for the details dialog (documents, invoice recipient). */
   openReferenceDetails(item: CustomerReferenceItem): void {
     this.referenceDetailsItem.set(item);
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.editProfileModalOpen,
       overlayOpen: this.referenceDetailsOpen,
       swapState: this.referenceDialogSwap,
@@ -5178,11 +5177,11 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   onReferenceDialogClosed(): void {
-    restoreUnderlyingBillingModal({ underlyingOpen: this.editProfileModalOpen, swapState: this.referenceDialogSwap });
+    restoreUnderlyingModal({ underlyingOpen: this.editProfileModalOpen, swapState: this.referenceDialogSwap });
   }
 
   openEditProfileModal(): void {
-    showBillingModal(this.editProfileModalOpen);
+    showModal(this.editProfileModalOpen);
 
     // Wait for a completed load: deep links (`?profile=true`) open the modal before ngOnInit dispatched the first
     // load, when the store still holds its initial empty state (loading false, profile null). Saving that empty
@@ -5356,7 +5355,7 @@ export class SubscriptionsComponent implements OnInit {
         this.paging.reload();
         this.cdr.detectChanges();
       });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.customerProfileUpdating$,
       error$: this.customerProfileError$,
       open: this.editProfileModalOpen,
@@ -5378,7 +5377,7 @@ export class SubscriptionsComponent implements OnInit {
       watchMutationFeedback({ loading$, error$, notify: this.notify, destroyRef: this.destroyRef });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.subscriptionsCanceling$,
       error$: this.subscriptionsMutationError$,
       open: this.cancelSubscriptionModalOpen,
@@ -5388,7 +5387,7 @@ export class SubscriptionsComponent implements OnInit {
         this.notify.success($localize`:@@featureSubscriptions-canceledToast:Subscription canceled.`);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.subscriptionsWithdrawing$,
       error$: this.subscriptionsMutationError$,
       open: this.withdrawSubscriptionModalOpen,
@@ -5398,7 +5397,7 @@ export class SubscriptionsComponent implements OnInit {
         this.notify.success($localize`:@@featureSubscriptions-withdrawnToast:Subscription withdrawn.`);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.subscriptionsResuming$,
       error$: this.subscriptionsMutationError$,
       open: this.resumeConfirmModalOpen,
@@ -5408,7 +5407,7 @@ export class SubscriptionsComponent implements OnInit {
         this.notify.success($localize`:@@featureSubscriptions-resumedToast:Subscription resumed.`);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.backordersCanceling$,
       error$: this.backordersMutationError$,
       open: this.cancelBackorderModalOpen,
@@ -5418,7 +5417,7 @@ export class SubscriptionsComponent implements OnInit {
         this.notify.success($localize`:@@featureSubscriptions-backorderCanceledToast:Backorder canceled.`);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.articleOrdersCanceling$,
       error$: this.articleOrdersMutationError$,
       open: this.cancelArticleOrderModalOpen,
@@ -5431,7 +5430,7 @@ export class SubscriptionsComponent implements OnInit {
         if (this.mobilePanel() === 'backorders') this.loadArticleBackorders();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.articleOrdersWithdrawing$,
       error$: this.articleOrdersMutationError$,
       open: this.withdrawArticleOrderModalOpen,

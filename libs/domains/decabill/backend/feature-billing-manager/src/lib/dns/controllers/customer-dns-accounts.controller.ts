@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -18,7 +19,6 @@ import {
 import { Throttle } from '@nestjs/throttler';
 
 import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from '../../cloud-accounts/controllers/customer-cloud-accounts.controller';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   CreateCustomerDnsAccountDto,
   UpdateCustomerDnsAccountDto,

@@ -62,7 +62,16 @@ import {
   OS_IMAGE_CONFIG_KEY,
   isValidOsImageId,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_EDIT,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -96,6 +105,8 @@ import {
   FpcFormTextDirective,
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { optionalNumberInput, requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 import {
   formatProvisioningLocationLabel,
   providerLocationCatalogFromList,
@@ -117,8 +128,6 @@ import {
   tap,
 } from 'rxjs';
 
-import { formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import {
   getBillingIntervalLabel,
@@ -138,7 +147,6 @@ import {
 import { DOMAIN_TLDS_CONFIG_KEY, isDomainServiceType } from '../domain-plan.util';
 import { InventoryArticleImagesComponent } from '../inventory/inventory-article-images/inventory-article-images.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
-import { optionalNumberInput, requiredNumberInput } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -147,7 +155,6 @@ import {
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import {
   applyMeterIncludedUsageOverride,
   applyMeterOverridePrices,
@@ -167,7 +174,6 @@ import {
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
 import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { StartRatesFieldsComponent } from '../shared/start-rates-fields/start-rates-fields.component';
 import {
@@ -3708,7 +3714,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.providerLocationsLoading = false;
     this.resetProductDefaultsCollapse('create');
     this.dnsZoneOffers.load('create');
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   openEditModal(plan: ServicePlanResponse): void {
@@ -3798,12 +3804,12 @@ export class ServicePlansPageComponent implements OnInit {
       });
     this.resetProductDefaultsCollapse('edit');
     this.dnsZoneOffers.load('edit', plan.id);
-    showBillingModal(this.editModalOpen);
+    showModal(this.editModalOpen);
   }
 
   openDeleteConfirm(plan: ServicePlanResponse): void {
     this.planToDelete = plan;
-    showBillingModal(this.deleteConfirmModalOpen);
+    showModal(this.deleteConfirmModalOpen);
   }
 
   onSubmitCreate(): void {
@@ -4191,7 +4197,7 @@ export class ServicePlansPageComponent implements OnInit {
       });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -4210,7 +4216,7 @@ export class ServicePlansPageComponent implements OnInit {
         this.flushPendingCreateDnsZoneOffers(pendingDnsZoneOffers);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -4230,7 +4236,7 @@ export class ServicePlansPageComponent implements OnInit {
         }
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,

@@ -15,6 +15,7 @@ import {
   type AccountingFixedAssetMethod,
   type AccountingPage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -44,10 +45,9 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
-import { formatBillingDate, formatBillingDateRange } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
@@ -462,7 +462,7 @@ export class AccountingAssetsPageComponent implements OnInit {
   openCreate(): void {
     this.form = this.emptyForm();
     this.facade.clearMutation();
-    showBillingModal(this.createOpen);
+    showModal(this.createOpen);
   }
 
   formValid(): boolean {
@@ -498,7 +498,7 @@ export class AccountingAssetsPageComponent implements OnInit {
   openDepreciation(): void {
     this.depreciationMonth = accountingPreviousMonth();
     this.facade.clearMutation();
-    showBillingModal(this.depreciationOpen);
+    showModal(this.depreciationOpen);
   }
 
   submitDepreciation(): void {
@@ -522,7 +522,7 @@ export class AccountingAssetsPageComponent implements OnInit {
   openDetail(id: string): void {
     this.showFullPlan.set(false);
     this.facade.load({ key: 'asset', id });
-    showBillingModal(this.detailOpen);
+    showModal(this.detailOpen);
   }
 
   openDispose(id: string): void {
@@ -531,7 +531,7 @@ export class AccountingAssetsPageComponent implements OnInit {
     this.disposeNote = '';
     this.facade.clearMutation();
     this.detailOpen.set(false);
-    showBillingModal(this.disposeOpen);
+    showModal(this.disposeOpen);
   }
 
   submitDispose(): void {
@@ -566,8 +566,8 @@ export class AccountingAssetsPageComponent implements OnInit {
   private registerModalWatchers(): void {
     const base = { loading$: this.facade.mutating$, error$: this.facade.mutationError$, destroyRef: this.destroyRef };
 
-    watchBillingMutationModalClose({ ...base, open: this.createOpen });
-    watchBillingMutationModalClose({ ...base, open: this.disposeOpen });
+    watchMutationModalClose({ ...base, open: this.createOpen });
+    watchMutationModalClose({ ...base, open: this.disposeOpen });
     // The depreciation dialog closes after the run; its result becomes a toast.
     this.facade.lastMutation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((last) => {
       if (last?.kind !== 'runDepreciation' || !this.depreciationOpen()) return;

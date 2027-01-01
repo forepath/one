@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -19,7 +20,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   AccountingAccountRole,
   AccountingAccountType,

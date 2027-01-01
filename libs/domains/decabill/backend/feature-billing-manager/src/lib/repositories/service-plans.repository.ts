@@ -1,3 +1,4 @@
+import { applyServicePlanTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -7,7 +8,6 @@ import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
 import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { applyServicePlanTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class ServicePlansRepository {

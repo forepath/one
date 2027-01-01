@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
 import { OpenSearchService } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
@@ -25,7 +26,6 @@ import { ProjectMilestoneEntity } from '../projects/entities/project-milestone.e
 import { ProjectTicketEntity } from '../projects/entities/project-ticket.entity';
 import { ProjectTimeEntryEntity } from '../projects/entities/project-time-entry.entity';
 import { ProjectEntity } from '../projects/entities/project.entity';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import {
   mapAddonToSearchDocument,

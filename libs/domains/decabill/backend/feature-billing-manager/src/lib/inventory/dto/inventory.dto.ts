@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import {
   isValidGtin,
   normalizeGtin,
@@ -40,7 +41,6 @@ import {
   type ShopArticleHighlight,
   type ShopArticleSpecification,
 } from '../../shop/constants/shop.constants';
-import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   INVENTORY_ARTICLE_UNITS,
   INVENTORY_LABEL_KINDS,

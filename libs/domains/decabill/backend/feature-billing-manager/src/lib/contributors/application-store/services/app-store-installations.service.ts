@@ -9,10 +9,10 @@ import {
   type TemplateTarget,
   templateTargets,
 } from '@forepath/decabill/shared/util-app-store';
+import { generateNameCandidate } from '@forepath/shared/backend/util-hostnames';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import { generateNameCandidate } from '../../../utils/hostname-generator.utils';
 import { isOsImageCompatible } from '../../../utils/os-image.utils';
 import {
   ContainerSwarmModuleApi,

@@ -1,3 +1,4 @@
+import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 
@@ -8,7 +9,6 @@ import {
   JournalLinkType,
   JournalSourceType,
 } from '../constants/accounting.constants';
-import { fromCents, toCents } from '../utils/accounting-money.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingJournalService } from './accounting-journal.service';

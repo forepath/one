@@ -16,6 +16,8 @@ import {
   type VehicleDriver,
   type VehicleLicenceCheck,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem, DB_DL_DELETE } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -25,8 +27,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
-import { formatBillingDate } from '../../billing-format';
-import { dbCopyIdItem, DB_DL_DELETE } from '../../shared/data-list';
 import { VehicleLicenceCheckFormComponent } from '../../vehicles/vehicle-licence-check-form/vehicle-licence-check-form.component';
 import {
   ProfileRelatedListComponent,

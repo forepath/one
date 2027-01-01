@@ -1,5 +1,10 @@
 import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import {
+  DEFAULT_CURRENCY,
+  minBillableAmount,
+  normalizeCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
@@ -13,7 +18,6 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { subscriptionFirstRate } from '../utils/first-rate.util';
 import { lineText } from '../utils/line-text.util';
 import { planWithPricing, subscriptionPlan } from '../utils/plan-commercial-pricing.utils';

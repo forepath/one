@@ -19,6 +19,7 @@ import {
   type VehicleTripRevision,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -32,7 +33,6 @@ import {
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDateTime, formatBillingMoney } from '../../billing-format';
 import { vehicleMapPoint, vehicleTripMarkers, vehicleTripRoute, type VehicleMapPoint } from '../vehicle-geo';
 import { VehicleMapComponent } from '../vehicle-map/vehicle-map.component';
 import {

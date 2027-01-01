@@ -39,8 +39,17 @@ import {
   type SubscriptionWithServerInfo,
   ContributorNavigationFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { Environment } from '@forepath/decabill/frontend/util-configuration';
-import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import {
+  dbBulkSummary,
+  dbCopyIdItem,
+  dbOpenItem,
+  DB_DL_START,
+  DB_DL_STOP,
+  DB_DL_RESTART,
+  DB_DL_SSH_KEY,
+  DB_DL_CONSOLE,
+} from '@forepath/decabill/frontend/ui-texts';
+import { type Environment, ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcTabGroupComponent,
@@ -68,9 +77,9 @@ import {
   type FpcBadgeTone,
   FpcFormTextDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { combineLatest, distinctUntilChanged, filter, finalize, firstValueFrom, map, pairwise, take } from 'rxjs';
 
-import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import {
   collectContributorPages,
@@ -78,16 +87,6 @@ import {
   type ContributorAreaRow,
 } from '../contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  dbOpenItem,
-  DB_DL_START,
-  DB_DL_STOP,
-  DB_DL_RESTART,
-  DB_DL_SSH_KEY,
-  DB_DL_CONSOLE,
-} from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {
@@ -600,7 +599,7 @@ export class OverviewComponent implements OnInit {
     this.sshRevealError = null;
     this.sshRevealLoading = false;
     this.revealedSshPrivateKey = null;
-    showBillingModal(this.sshAccessConfirmModalOpen);
+    showModal(this.sshAccessConfirmModalOpen);
   }
 
   confirmSshAccessReveal(): void {
@@ -626,8 +625,8 @@ export class OverviewComponent implements OnInit {
           this.serverInfoFacade.markSshAccessGranted(target.subscription.id);
           this.revealedSshPrivateKey = response.privateKey;
           this.sshAccessKeyCopied = false;
-          hideBillingModal(this.sshAccessConfirmModalOpen);
-          showBillingModal(this.sshAccessDisplayModalOpen);
+          hideModal(this.sshAccessConfirmModalOpen);
+          showModal(this.sshAccessDisplayModalOpen);
         },
         error: (error: unknown) => {
           const status =
@@ -649,7 +648,7 @@ export class OverviewComponent implements OnInit {
     this.revealedSshPrivateKey = null;
     this.sshRevealTarget = null;
     this.sshAccessKeyCopied = false;
-    hideBillingModal(this.sshAccessDisplayModalOpen);
+    hideModal(this.sshAccessDisplayModalOpen);
   }
 
   async copySshPrivateKey(): Promise<void> {

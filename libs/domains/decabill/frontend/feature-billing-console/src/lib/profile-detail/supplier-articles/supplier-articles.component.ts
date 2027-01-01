@@ -6,6 +6,8 @@ import {
   InventoryFacade,
   type InventoryArticle,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem, dbOpenItem, DB_DL_DELETE, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -13,12 +15,10 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 import type { Observable } from 'rxjs';
 
-import { formatBillingMoney } from '../../billing-format';
-import { showBillingModal } from '../../billing-modal';
 import { InventoryArticleFormComponent } from '../../inventory/inventory-article-form/inventory-article-form.component';
-import { dbCopyIdItem, dbOpenItem, DB_DL_DELETE, DB_DL_EDIT } from '../../shared/data-list';
 import { activeState } from '../../shared/table-states';
 import { onMutationSuccess } from '../profile-detail.util';
 import {
@@ -124,7 +124,7 @@ export class SupplierArticlesComponent {
       case 'delete':
         this.facade.clearError();
         this.deleteTarget.set(row);
-        showBillingModal(this.confirmOpen);
+        showModal(this.confirmOpen);
         break;
       case 'copy-id':
         fpcCopyText(row.id);

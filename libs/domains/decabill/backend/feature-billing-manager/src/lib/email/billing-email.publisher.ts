@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import {
   EmailNotificationDispatcherService,
@@ -38,7 +39,6 @@ import {
   type CustomerReferenceSnapshot,
   normalizeCustomerReference,
 } from '../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Party of a document email (structural: the document party entity fits). */
 export interface DocumentEmailParty {

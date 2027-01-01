@@ -1,3 +1,8 @@
+import {
+  canSeeInternalCosts,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -21,8 +26,6 @@ import type { Response } from 'express';
 
 import { SpoolPrintoutService } from '../../spooler/spool-printout.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { canSeeInternalCosts, getUserFromRequest } from '../../utils/billing-access.utils';
 // Request DTOs are value imports: with `import type` the emitted param metadata is `Object` and the global
 // ValidationPipe silently skips validation (e.g. `amountNet`, `priceLimitNet`).
 import {

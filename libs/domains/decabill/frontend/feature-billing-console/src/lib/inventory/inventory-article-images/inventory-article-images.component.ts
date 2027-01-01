@@ -22,6 +22,7 @@ import {
   type InventoryArticleImage,
   type ServicePlanImage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -35,14 +36,13 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import {
+  type ModalSwapState,
+  restoreUnderlyingModal,
+  swapToOverlayModal,
+} from '@forepath/shared/frontend/util-modal-flow';
 import type { Observable } from 'rxjs';
 
-import {
-  type BillingModalSwapState,
-  restoreUnderlyingBillingModal,
-  swapToOverlayBillingModal,
-} from '../../billing-modal';
-import { DB_DL_DELETE } from '../../shared/data-list';
 import { SHOP_IMAGE_ACCEPT, SHOP_IMAGE_MAX_BYTES, SHOP_IMAGE_TYPES, SHOP_IMAGES_MAX } from '../inventory-shop.util';
 
 /** Blob to `data:` URL (the console CSP allows `data:` images, not `blob:`). */
@@ -135,7 +135,7 @@ export class InventoryArticleImagesComponent {
   altText = '';
   readonly confirmOpen = signal(false);
   readonly deleteTarget = signal<ShopImage | null>(null);
-  private readonly hostSwap: BillingModalSwapState = { suspended: false };
+  private readonly hostSwap: ModalSwapState = { suspended: false };
 
   constructor() {
     effect(() => {
@@ -229,7 +229,7 @@ export class InventoryArticleImagesComponent {
   }
 
   private openOverlay(overlayOpen: WritableSignal<boolean>): void {
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.hostModalOpen() ?? undefined,
       overlayOpen,
       swapState: this.hostSwap,
@@ -239,7 +239,7 @@ export class InventoryArticleImagesComponent {
   private restoreHost(): void {
     const host = this.hostModalOpen();
 
-    if (host) restoreUnderlyingBillingModal({ underlyingOpen: host, swapState: this.hostSwap });
+    if (host) restoreUnderlyingModal({ underlyingOpen: host, swapState: this.hostSwap });
   }
 
   runDelete(): void {

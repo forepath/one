@@ -16,6 +16,8 @@ import {
   type SpoolJobStatus,
   type SpoolOutputTarget,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_CANCEL, DB_DL_DOWNLOAD, DB_DL_RETRY, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   fpcCopyText,
@@ -28,10 +30,9 @@ import {
   type FpcTableState,
   type FpcTableView,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { finalize, interval } from 'rxjs';
 
-import { formatBillingDateTime } from '../billing-format';
-import { DB_DL_CANCEL, DB_DL_DOWNLOAD, DB_DL_RETRY, dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 
 /** While jobs are queued or running the list refreshes itself. */
@@ -238,7 +239,7 @@ export class AdminSpoolerPageComponent implements OnInit {
       .downloadFile(job.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (blob) => this.saveBlob(blob, job.fileName ?? `${job.id}.pdf`),
+        next: (blob) => saveFile(blob, job.fileName ?? `${job.id}.pdf`),
         error: (error: unknown) => this.notify.error(error),
       });
   }
@@ -257,15 +258,5 @@ export class AdminSpoolerPageComponent implements OnInit {
         },
         error: (error: unknown) => this.notify.error(error),
       });
-  }
-
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
   }
 }

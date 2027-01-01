@@ -1,10 +1,10 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import type { SettingsOverviewResponse, SettingStateView } from '@forepath/shared/backend/util-settings-overrides';
 import { Body, Controller, Delete, Get, Param, Put, Query, Req } from '@nestjs/common';
 
 import { BillingSettingsScopeQueryDto, UpsertBillingSettingDto } from '../dto/billing-settings.dto';
 import { BillingSettingsService } from '../services/billing-settings.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 /**
  * Administration → Settings: overrides of billing manager environment variables.

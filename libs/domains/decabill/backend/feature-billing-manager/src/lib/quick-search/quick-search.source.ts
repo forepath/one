@@ -1,9 +1,9 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import type { DataSource, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
 import type { DocumentsRepository } from '../documents/repositories/documents.repository';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { BillingSearchEntityType } from '../search/billing-search.types';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import type { QuickSearchArea, QuickSearchType } from './quick-search.types';
 import type { QuickSearchAccessRule } from './quick-search.utils';

@@ -1,8 +1,7 @@
 import type { DnsZoneStatus } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import type { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import type { FpcBadgeTone, FpcKeyValueItem } from '@forepath/shared/frontend/ui-components';
-
-import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
 
 import type { DnsAdminZone, DnsDomain, DnsDomainDetail, DnsDomainReadOnlyReason } from './dns-domains.types';
 import type { DnsGrant } from './dns-manager.types';

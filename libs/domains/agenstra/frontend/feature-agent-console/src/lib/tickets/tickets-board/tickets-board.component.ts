@@ -76,6 +76,14 @@ import {
   type ReferenceComboboxLoader,
 } from '@forepath/agenstra/frontend/feature-agent-config';
 import {
+  AG_DL_CANCEL,
+  AG_DL_DELETE,
+  agBulkSummary,
+  agCopyIdItem,
+  agOpenItem,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
+import {
   AGENT_DEPLOYMENT_OPERATIONS,
   TICKET_AUTOMATION_CONTENT_WRITE_OPERATIONS,
   type AgentContentWriteOperation,
@@ -132,6 +140,15 @@ import {
   type FpcTableRowDropEvent,
   type FpcTableSort,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import {
+  MODAL_TRANSITION_MS,
+  ModalSwapState,
+  hideModal,
+  restoreUnderlyingModal,
+  showModal,
+  swapToOverlayModal,
+} from '@forepath/shared/frontend/util-modal-flow';
 import { Actions, ofType } from '@ngrx/effects';
 import {
   catchError,
@@ -153,16 +170,7 @@ import {
   tap,
 } from 'rxjs';
 
-import {
-  AGENT_MODAL_TRANSITION_MS,
-  AgentModalSwapState,
-  hideAgentModal,
-  restoreUnderlyingAgentModal,
-  showAgentModal,
-  swapToOverlayAgentModal,
-} from '../../agent-modal';
 import { AgentSelectComponent } from '../../agent-select/agent-select.component';
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 import { getGitRepositoryDisplayLabel, isLocalGitRepository } from '../../git-repository-display';
 import { agentContentWriteLabel } from '../../shared/agent-content-write-labels';
 import {
@@ -171,7 +179,6 @@ import {
   agentDeploymentOperationsHint,
 } from '../../shared/agent-deployment-operation-labels';
 import { AttachmentChipsComponent } from '../../shared/attachment-chips/attachment-chips.component';
-import { agBulkSummary, agCopyIdItem, agOpenItem, AG_DL_CANCEL, AG_DL_DELETE } from '../../shared/data-list';
 import { WorkspaceChipComponent } from '../../shared/workspace-chip/workspace-chip.component';
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
 import {
@@ -426,7 +433,7 @@ export class TicketsBoardComponent implements OnInit {
   readonly workspaceSwitchModalOpen = signal(false);
 
   /** Tracks ticket-detail hide/show when a nested overlay opens over it. */
-  readonly ticketDetailOverlaySwapState: AgentModalSwapState = { suspended: false };
+  readonly ticketDetailOverlaySwapState: ModalSwapState = { suspended: false };
 
   @ViewChild('ticketRelationsSearchInput', { static: false })
   private ticketRelationsSearchInput?: ElementRef<HTMLElement>;
@@ -1384,8 +1391,8 @@ export class TicketsBoardComponent implements OnInit {
 
     this.actions$.pipe(ofType(migrateTicketSuccess), takeUntilDestroyed(this.destroyRef)).subscribe((a) => {
       this.ticketDetailOverlaySwapState.suspended = false;
-      hideAgentModal(this.ticketMigrateModalOpen);
-      hideAgentModal(this.deleteTicketConfirmModalOpen);
+      hideModal(this.ticketMigrateModalOpen);
+      hideModal(this.deleteTicketConfirmModalOpen);
       const targetId = a.rootTicket.clientId;
       const current = this.effectiveClientId();
 
@@ -1894,7 +1901,7 @@ export class TicketsBoardComponent implements OnInit {
     this.ticketRelationsSuggestionsOpen.set(false);
     this.selectedTicketRelationTargets.set([]);
     this.refreshTicketRelationKnowledgeNodes();
-    swapToOverlayAgentModal({
+    swapToOverlayModal({
       underlyingOpen: this.ticketDetailModalOpen,
       overlayOpen: this.ticketRelationsModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
@@ -1902,12 +1909,12 @@ export class TicketsBoardComponent implements OnInit {
   }
 
   onCloseTicketRelationsModal(): void {
-    hideAgentModal(this.ticketRelationsModalOpen);
+    hideModal(this.ticketRelationsModalOpen);
     this.onTicketRelationsModalClosed();
   }
 
   onTicketRelationsModalClosed(): void {
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.ticketDetailModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
     });
@@ -2182,19 +2189,19 @@ export class TicketsBoardComponent implements OnInit {
       this.deleteTicketConfirmModalOpen() ||
       this.ticketAutomationRunModalOpen();
 
-    hideAgentModal(this.ticketRelationsModalOpen);
-    hideAgentModal(this.ticketMigrateModalOpen);
-    hideAgentModal(this.createTicketModalOpen);
-    hideAgentModal(this.deleteTicketConfirmModalOpen);
-    hideAgentModal(this.ticketAutomationRunModalOpen);
+    hideModal(this.ticketRelationsModalOpen);
+    hideModal(this.ticketMigrateModalOpen);
+    hideModal(this.createTicketModalOpen);
+    hideModal(this.deleteTicketConfirmModalOpen);
+    hideModal(this.ticketAutomationRunModalOpen);
 
     const wasOpen = this.ticketDetailModalOpen();
 
     if (wasOpen) {
-      hideAgentModal(this.ticketDetailModalOpen);
+      hideModal(this.ticketDetailModalOpen);
     }
 
-    const closeMs = wasOpen || closingOverlay ? AGENT_MODAL_TRANSITION_MS : 0;
+    const closeMs = wasOpen || closingOverlay ? MODAL_TRANSITION_MS : 0;
 
     setTimeout(() => {
       if (generation !== this.ticketDetailOpenGeneration) {
@@ -2222,7 +2229,7 @@ export class TicketsBoardComponent implements OnInit {
           return;
         }
 
-        showAgentModal(this.ticketDetailModalOpen);
+        showModal(this.ticketDetailModalOpen);
       });
     }, closeMs);
   }
@@ -2318,7 +2325,7 @@ export class TicketsBoardComponent implements OnInit {
     this.createTicketStatus.set('draft');
     this.createTicketPriority.set('medium');
     this.createTicketParentId.set(parentId);
-    swapToOverlayAgentModal({
+    swapToOverlayModal({
       underlyingOpen: this.ticketDetailModalOpen,
       overlayOpen: this.createTicketModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
@@ -2329,12 +2336,12 @@ export class TicketsBoardComponent implements OnInit {
     this.detailTitleEditing.set(false);
     this.pendingDetailTitleRename.set(null);
     this.ticketDetailOverlaySwapState.suspended = false;
-    hideAgentModal(this.ticketDetailModalOpen);
-    hideAgentModal(this.ticketAutomationRunModalOpen);
-    hideAgentModal(this.ticketRelationsModalOpen);
-    hideAgentModal(this.ticketMigrateModalOpen);
-    hideAgentModal(this.deleteTicketConfirmModalOpen);
-    hideAgentModal(this.createTicketModalOpen);
+    hideModal(this.ticketDetailModalOpen);
+    hideModal(this.ticketAutomationRunModalOpen);
+    hideModal(this.ticketRelationsModalOpen);
+    hideModal(this.ticketMigrateModalOpen);
+    hideModal(this.deleteTicketConfirmModalOpen);
+    hideModal(this.createTicketModalOpen);
     this.ticketPendingDelete.set(null);
     this.ticketsFacade.closeDetail();
     this.prototypeError.set(null);
@@ -2444,7 +2451,7 @@ export class TicketsBoardComponent implements OnInit {
     }
 
     this.ticketAutomationFacade.loadRunDetail(tid, runId);
-    swapToOverlayAgentModal({
+    swapToOverlayModal({
       underlyingOpen: this.ticketDetailModalOpen,
       overlayOpen: this.ticketAutomationRunModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
@@ -2807,12 +2814,12 @@ export class TicketsBoardComponent implements OnInit {
   }
 
   onCloseTicketAutomationRunModal(): void {
-    hideAgentModal(this.ticketAutomationRunModalOpen);
+    hideModal(this.ticketAutomationRunModalOpen);
     this.onTicketAutomationRunModalClosed();
   }
 
   onTicketAutomationRunModalClosed(): void {
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.ticketDetailModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
     });
@@ -2827,7 +2834,7 @@ export class TicketsBoardComponent implements OnInit {
 
     this.ticketsFacade.clearError();
     this.migrationTargetClientId.set(choices[0]?.id ?? '');
-    swapToOverlayAgentModal({
+    swapToOverlayModal({
       underlyingOpen: this.ticketDetailModalOpen,
       overlayOpen: this.ticketMigrateModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
@@ -2835,12 +2842,12 @@ export class TicketsBoardComponent implements OnInit {
   }
 
   onCancelTicketMigrationModal(): void {
-    hideAgentModal(this.ticketMigrateModalOpen);
+    hideModal(this.ticketMigrateModalOpen);
     this.onTicketMigrateModalClosed();
   }
 
   onTicketMigrateModalClosed(): void {
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.ticketDetailModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
     });
@@ -2882,12 +2889,12 @@ export class TicketsBoardComponent implements OnInit {
 
   private closeTicketModalStackForCrossRouteNavigation(): void {
     this.ticketDetailOverlaySwapState.suspended = false;
-    hideAgentModal(this.ticketRelationsModalOpen);
-    hideAgentModal(this.ticketDetailModalOpen);
-    hideAgentModal(this.ticketAutomationRunModalOpen);
-    hideAgentModal(this.ticketMigrateModalOpen);
-    hideAgentModal(this.createTicketModalOpen);
-    hideAgentModal(this.deleteTicketConfirmModalOpen);
+    hideModal(this.ticketRelationsModalOpen);
+    hideModal(this.ticketDetailModalOpen);
+    hideModal(this.ticketAutomationRunModalOpen);
+    hideModal(this.ticketMigrateModalOpen);
+    hideModal(this.createTicketModalOpen);
+    hideModal(this.deleteTicketConfirmModalOpen);
     this.ticketPendingDelete.set(null);
     this.ticketsFacade.closeDetail();
     this.ticketAutomationFacade.clear();
@@ -2904,33 +2911,33 @@ export class TicketsBoardComponent implements OnInit {
   openWorkspaceSwitchModal(): void {
     this.workspaceSwitchSearch.set('');
     this.clientsFacade.loadClients();
-    queueMicrotask(() => showAgentModal(this.workspaceSwitchModalOpen));
+    queueMicrotask(() => showModal(this.workspaceSwitchModalOpen));
   }
 
   onCloseWorkspaceSwitchModal(): void {
-    hideAgentModal(this.workspaceSwitchModalOpen);
+    hideModal(this.workspaceSwitchModalOpen);
   }
 
   goToSpaces(event?: Event): void {
     event?.preventDefault();
-    hideAgentModal(this.workspaceSwitchModalOpen);
+    hideModal(this.workspaceSwitchModalOpen);
     void this.router.navigate(['/clients']);
   }
 
   onSelectWorkspaceForTickets(client: ClientResponseDto): void {
     if (client.id === this.effectiveClientId()) {
-      hideAgentModal(this.workspaceSwitchModalOpen);
+      hideModal(this.workspaceSwitchModalOpen);
 
       return;
     }
 
-    hideAgentModal(this.workspaceSwitchModalOpen);
+    hideModal(this.workspaceSwitchModalOpen);
     this.ticketDetailOverlaySwapState.suspended = false;
-    hideAgentModal(this.ticketDetailModalOpen);
-    hideAgentModal(this.ticketAutomationRunModalOpen);
-    hideAgentModal(this.ticketMigrateModalOpen);
-    hideAgentModal(this.createTicketModalOpen);
-    hideAgentModal(this.deleteTicketConfirmModalOpen);
+    hideModal(this.ticketDetailModalOpen);
+    hideModal(this.ticketAutomationRunModalOpen);
+    hideModal(this.ticketMigrateModalOpen);
+    hideModal(this.createTicketModalOpen);
+    hideModal(this.deleteTicketConfirmModalOpen);
     this.ticketPendingDelete.set(null);
     this.ticketsFacade.closeDetail();
     this.ticketAutomationFacade.clear();
@@ -2951,7 +2958,7 @@ export class TicketsBoardComponent implements OnInit {
   }
 
   private openDeleteTicketConfirmFlow(): void {
-    swapToOverlayAgentModal({
+    swapToOverlayModal({
       underlyingOpen: this.ticketDetailModalOpen,
       overlayOpen: this.deleteTicketConfirmModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
@@ -2961,7 +2968,7 @@ export class TicketsBoardComponent implements OnInit {
   onCancelDeleteTicketConfirm(): void {
     this.ticketPendingDelete.set(null);
     this.releaseExternalSyncMarkerOnTicketDelete.set(false);
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.ticketDetailModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
     });
@@ -2978,7 +2985,7 @@ export class TicketsBoardComponent implements OnInit {
     const releaseMarker = this.releaseExternalSyncMarkerOnTicketDelete();
 
     this.ticketDetailOverlaySwapState.suspended = false;
-    hideAgentModal(this.deleteTicketConfirmModalOpen);
+    hideModal(this.deleteTicketConfirmModalOpen);
     this.ticketPendingDelete.set(null);
     this.releaseExternalSyncMarkerOnTicketDelete.set(false);
     this.ticketsFacade.remove(id, releaseMarker);
@@ -2998,7 +3005,7 @@ export class TicketsBoardComponent implements OnInit {
         if (outcome === 'success') {
           this.onCloseModal();
         } else {
-          queueMicrotask(() => showAgentModal(this.ticketDetailModalOpen));
+          queueMicrotask(() => showModal(this.ticketDetailModalOpen));
         }
       });
   }
@@ -3097,7 +3104,7 @@ export class TicketsBoardComponent implements OnInit {
     this.ticketsService
       .downloadAttachment(attachment)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe((blob) => this.saveBlob(blob, attachment.fileName));
+      .subscribe((blob) => saveFile(blob, attachment.fileName));
   }
 
   deleteTicketAttachment(ticket: TicketResponseDto, attachment: AttachmentResponseDto): void {
@@ -3105,16 +3112,6 @@ export class TicketsBoardComponent implements OnInit {
       .deleteAttachment(ticket.id, attachment.id)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.ticketsFacade.removeAttachment(ticket.id, attachment.id));
-  }
-
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
   }
 
   /** A lane card dropped on another lane: same status update as before (the facade updates the store). */
@@ -3136,16 +3133,16 @@ export class TicketsBoardComponent implements OnInit {
     this.createTicketStatus.set('draft');
     this.createTicketPriority.set('medium');
     this.createTicketParentId.set(null);
-    queueMicrotask(() => showAgentModal(this.createTicketModalOpen));
+    queueMicrotask(() => showModal(this.createTicketModalOpen));
   }
 
   onCloseCreateTicketModal(): void {
-    hideAgentModal(this.createTicketModalOpen);
+    hideModal(this.createTicketModalOpen);
     this.onCreateTicketModalClosed();
   }
 
   onCreateTicketModalClosed(): void {
-    restoreUnderlyingAgentModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.ticketDetailModalOpen,
       swapState: this.ticketDetailOverlaySwapState,
     });
@@ -3194,7 +3191,7 @@ export class TicketsBoardComponent implements OnInit {
       });
     }
 
-    hideAgentModal(this.createTicketModalOpen);
+    hideModal(this.createTicketModalOpen);
     this.onCreateTicketModalClosed();
   }
 
@@ -3241,10 +3238,10 @@ export class TicketsBoardComponent implements OnInit {
             : {}),
         });
         this.ticketDetailOverlaySwapState.suspended = false;
-        hideAgentModal(this.ticketDetailModalOpen);
-        hideAgentModal(this.ticketAutomationRunModalOpen);
-        hideAgentModal(this.ticketMigrateModalOpen);
-        hideAgentModal(this.deleteTicketConfirmModalOpen);
+        hideModal(this.ticketDetailModalOpen);
+        hideModal(this.ticketAutomationRunModalOpen);
+        hideModal(this.ticketMigrateModalOpen);
+        hideModal(this.deleteTicketConfirmModalOpen);
         this.ticketsFacade.closeDetail();
         this.ticketAutomationFacade.clear();
         void this.router.navigate(['/clients', clientId, 'agents', agentId]);
@@ -3385,7 +3382,7 @@ export class TicketsBoardComponent implements OnInit {
             this.ticketsFacade.openDetail(reopenTicketIdIfDetailMissing);
           }
 
-          showAgentModal(this.ticketDetailModalOpen);
+          showModal(this.ticketDetailModalOpen);
         }),
       );
   }

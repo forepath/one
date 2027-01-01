@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -24,7 +25,6 @@ import {
 import type { AddonImplementationType } from '../entities/addon.entity';
 import { BillingIntervalType, RECURRING_BILLING_INTERVAL_TYPES } from '../entities/service-plan.entity';
 import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 import { MAX_OS_IMAGE_PATTERN_LENGTH, MAX_OS_IMAGE_PATTERNS } from '../utils/os-image.utils';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';

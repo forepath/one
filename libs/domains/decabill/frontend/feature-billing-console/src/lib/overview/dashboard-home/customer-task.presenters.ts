@@ -1,6 +1,6 @@
 import type { CustomerTask } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
 import type { ContributorUiModule } from '../../contributors/contributor-ui.types';
 
 import type { CustomerTaskPresenter, CustomerTaskPresenters } from './customer-task.types';

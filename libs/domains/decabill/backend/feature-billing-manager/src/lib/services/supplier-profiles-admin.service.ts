@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import type {
@@ -13,7 +14,6 @@ import { DatevCreditorAccountsRepository } from '../repositories/datev-creditor-
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { SupplierTrustScoreService } from '../trust-score/supplier-trust-score.service';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { SupplierProfilesService } from './supplier-profiles.service';
 

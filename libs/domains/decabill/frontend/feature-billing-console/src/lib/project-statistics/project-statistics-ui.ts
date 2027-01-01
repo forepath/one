@@ -2,10 +2,10 @@ import type {
   ProjectStatisticsGroupBy,
   ProjectStatisticsResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale } from '@forepath/decabill/frontend/ui-billing-format';
 import type { ApexAxisChartSeries, ApexTooltip } from 'ng-apexcharts';
 
 import { accountingMonthLabel, accountingSeriesChart } from '../accounting/accounting-ui';
-import { billingLocale } from '../billing-format';
 import { formatProjectMinutes } from '../billing-status-labels';
 
 /** Today as `YYYY-MM-DD` (local date, like the date inputs). */

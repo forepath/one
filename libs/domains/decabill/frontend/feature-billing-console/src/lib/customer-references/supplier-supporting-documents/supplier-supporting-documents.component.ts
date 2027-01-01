@@ -14,6 +14,7 @@ import {
   REFERENCE_DOCUMENT_ACCEPT,
   type ReferenceDocument,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE, DB_DL_DOWNLOAD } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -21,10 +22,9 @@ import {
   FpcFormFieldComponent,
   FpcEmptyStateComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import type { Observable } from 'rxjs';
 
-import { saveDunningBlob } from '../../dunning/dunning.util';
-import { DB_DL_DELETE, DB_DL_DOWNLOAD } from '../../shared/data-list';
 import { formatFileSize } from '../../vehicles/vehicles-ui';
 import { referencesErrorMessage } from '../customer-references.util';
 
@@ -81,7 +81,7 @@ export class SupplierSupportingDocumentsComponent {
 
   download(document: ReferenceDocument): void {
     this.run(this.service.downloadSupportingDocument(this.invoiceId(), document.id), (blob) =>
-      saveDunningBlob(blob, document.fileName),
+      saveFile(blob, document.fileName),
     );
   }
 

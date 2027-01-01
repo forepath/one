@@ -1,3 +1,4 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
 import type { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
@@ -38,7 +39,6 @@ import { DISPATCHED_SHIPMENT_STATUSES } from '../shipments/constants/shipment.co
 import { ShipmentEntity } from '../shipments/entities/shipment.entity';
 import { ArticleOrderEntity } from '../shop/entities/article-order.entity';
 import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../utils/subscription-live-access.utils';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 import { VehicleEntity } from '../vehicles/entities/vehicle.entity';
 
 import {

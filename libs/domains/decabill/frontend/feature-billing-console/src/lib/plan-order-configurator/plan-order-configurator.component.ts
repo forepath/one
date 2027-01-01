@@ -40,6 +40,7 @@ import {
   type ServerType,
   isNoneServiceTypeId,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -55,7 +56,6 @@ import {
 import { combineLatest, filter, take } from 'rxjs';
 
 import type { OfferFormLineItem } from '../admin-offers-page/admin-offer-form.util';
-import { formatBillingMoney } from '../billing-format';
 import {
   getBillingIntervalDurationLabel,
   getMeterAggregatorLabel,

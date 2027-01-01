@@ -2,8 +2,7 @@ import type {
   PricingPreviewResponse,
   ServicePlanResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-
-import { formatBillingDate, formatBillingMoney } from './billing-format';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 
 export interface StartPriceRow {
   label: string;

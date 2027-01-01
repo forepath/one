@@ -1,9 +1,8 @@
 import { createHash } from 'crypto';
 
+import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from 'ssh2';
-
-import { waitForTcpPort } from '../utils/wait-for-tcp-port.util';
 
 export interface SshExecResult {
   stdout: string;

@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
@@ -23,7 +24,6 @@ import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { documentTermsLayerFromFields, toDocumentTermsColumns } from '../../utils/document-terms.utils';
 import { resolveManualSentAt } from '../../utils/manual-delivery.util';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { AdminOfferDetailResponseDto } from '../dto/offer.dto';

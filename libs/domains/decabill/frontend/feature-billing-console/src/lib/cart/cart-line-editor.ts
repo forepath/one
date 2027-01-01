@@ -2,9 +2,9 @@ import { DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CartFacade, type CartItem } from '@forepath/decabill/frontend/data-access-billing-console';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { debounceTime, groupBy, mergeMap, Subject } from 'rxjs';
 
-import { numberInputValue } from '../optional-number-input.util';
 import {
   formatShopQuantityInput,
   shopMinimumQuantity,

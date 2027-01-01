@@ -1,3 +1,4 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -20,7 +21,6 @@ import type { Response } from 'express';
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   DunningCaseListQueryDto,
   IssueDunningNoticeDto,

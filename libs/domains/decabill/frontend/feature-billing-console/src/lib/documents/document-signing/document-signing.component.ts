@@ -27,6 +27,7 @@ import {
   type DocumentSigningSession,
   type DocumentSigningTarget,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   IdentitySecondFactorPromptComponent,
   normalizeSecondFactorCode,
@@ -49,10 +50,10 @@ import {
   FpcOtpInputComponent,
   FpcSpinnerComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 import { filter } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
-import { BILLING_MODAL_TRANSITION_MS } from '../../billing-modal';
 import { PdfPageViewerComponent } from '../shared/pdf-page-viewer/pdf-page-viewer.component';
 import { SignaturePadComponent } from '../shared/signature-pad/signature-pad.component';
 
@@ -70,7 +71,6 @@ import {
   documentStatusLabel,
   documentStatusTone,
   isSigningFieldMissing,
-  saveDocumentBlob,
   signingFieldPayload,
   type SigningFieldValues,
 } from './signing-ui';
@@ -466,7 +466,7 @@ export class DocumentSigningComponent {
 
     this.declineOpen.set(false);
     // Accounts are signed in: no confirmation for declining. External signers confirm with their code.
-    setTimeout(() => this.start('decline'), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => this.start('decline'), MODAL_TRANSITION_MS);
   }
 
   openPaper(): void {
@@ -479,7 +479,7 @@ export class DocumentSigningComponent {
     if (!this.canSubmitPaper()) return;
 
     this.paperOpen.set(false);
-    setTimeout(() => this.start('paper'), BILLING_MODAL_TRANSITION_MS);
+    setTimeout(() => this.start('paper'), MODAL_TRANSITION_MS);
   }
 
   downloadContent(): void {
@@ -488,7 +488,7 @@ export class DocumentSigningComponent {
 
     if (!content || !session) return;
 
-    saveDocumentBlob(new Blob([content], { type: 'application/pdf' }), `${session.number}.pdf`);
+    saveFile(new Blob([content], { type: 'application/pdf' }), `${session.number}.pdf`);
   }
 
   /** Customers download the signed final PDF of completed documents. */
@@ -505,7 +505,7 @@ export class DocumentSigningComponent {
       .subscribe({
         next: (blob) => {
           this.downloading.set(false);
-          saveDocumentBlob(blob, `${session.number}-signed.pdf`);
+          saveFile(blob, `${session.number}-signed.pdf`);
         },
         error: () => {
           this.downloading.set(false);

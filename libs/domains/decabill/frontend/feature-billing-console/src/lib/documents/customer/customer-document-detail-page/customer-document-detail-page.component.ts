@@ -8,6 +8,7 @@ import {
   type CustomerDocumentParty,
   type DocumentSigningTarget,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -23,16 +24,15 @@ import {
   type FpcKeyValueItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { distinctUntilChanged, filter, map } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateTime } from '../../../billing-format';
 import { DocumentSigningComponent } from '../../document-signing/document-signing.component';
 import {
   documentPartyStatusLabel,
   documentPartyStatusTone,
   documentStatusLabel,
   documentStatusTone,
-  saveDocumentBlob,
 } from '../../document-signing/signing-ui';
 
 /**
@@ -194,7 +194,7 @@ export class CustomerDocumentDetailPageComponent implements OnDestroy {
     const request$ = kind === 'final' ? this.service.downloadFinal(detail.id) : this.service.downloadContent(detail.id);
 
     request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (blob) => saveDocumentBlob(blob, kind === 'final' ? `${detail.number}-signed.pdf` : `${detail.number}.pdf`),
+      next: (blob) => saveFile(blob, kind === 'final' ? `${detail.number}-signed.pdf` : `${detail.number}.pdf`),
       error: () =>
         this.notify.error(
           $localize`:@@featureDocuments-downloadFailedGeneric:The document could not be downloaded. Please try again.`,

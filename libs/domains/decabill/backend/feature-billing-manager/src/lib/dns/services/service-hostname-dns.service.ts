@@ -1,10 +1,10 @@
 import { runWithTenantId } from '@forepath/shared/backend';
+import { isValidSubdomainHostname } from '@forepath/shared/backend/util-hostnames';
 import { Injectable, Logger, type OnApplicationBootstrap, Optional } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
 import { BillingTenantService } from '../../services/billing-tenant.service';
-import { isValidSubdomainHostname } from '../../utils/hostname-generator.utils';
 import { DEFAULT_DNS_PROVIDER } from '../constants/dns.constants';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';

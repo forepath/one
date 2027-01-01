@@ -1,3 +1,8 @@
+import {
+  canSeeAccountSecurity,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -29,7 +34,6 @@ import {
 import type { EmployeeProfileOverviewDto, PaginatedEmployeeTimeEntriesDto } from '../dto/profile-overview.dto';
 import { EmployeeProfilesAdminService } from '../services/employee-profiles-admin.service';
 import { ProfileOverviewService } from '../services/profile-overview.service';
-import { canSeeAccountSecurity, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 /** Largest page of the employee list. */
 const MAX_PAGE_SIZE = 200;

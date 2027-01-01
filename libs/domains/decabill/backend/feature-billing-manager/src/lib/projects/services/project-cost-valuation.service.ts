@@ -1,10 +1,10 @@
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { AccountingFxService } from '../../accounting/services/accounting-fx.service';
-import { toBookingDate } from '../../accounting/utils/accounting-date.util';
 import { CatalogPriceTargetType, roundToDecimals } from '../../constants/catalog-price.constants';
 import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 

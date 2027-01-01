@@ -1,0 +1,8 @@
+{
+  "name": "decabill-backend-util-billing-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/backend/util-billing-access/src",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:backend", "type:util", "license:agpl"],
+  "targets": {}
+}

@@ -1,8 +1,8 @@
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable } from '@nestjs/common';
 
 import { AccountingFxService } from '../../accounting/services/accounting-fx.service';
-import { toBookingDate } from '../../accounting/utils/accounting-date.util';
 import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../../constants/catalog-price.constants';
 import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 import { CurrencyPriceUnavailableException } from '../../services/currency-pricing.service';

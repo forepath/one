@@ -1,4 +1,5 @@
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 import { Injectable, Optional } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
@@ -18,7 +19,6 @@ import {
   formatDocumentDate,
 } from '../../services/invoice-pdf-amount.util';
 import { localizeTaxNote } from '../../services/tax-treatment.service';
-import { resolveCountryDisplayName } from '../../utils/country-display-name.util';
 import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../../utils/document-terms.utils';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';

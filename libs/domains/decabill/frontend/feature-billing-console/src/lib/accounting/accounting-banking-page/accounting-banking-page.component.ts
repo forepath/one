@@ -39,7 +39,14 @@ import {
   billingPageWindow,
   billingTenantDisplayName,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingDateTime,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -74,20 +81,18 @@ import {
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { firstValueFrom } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateRange, formatBillingDateTime } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
-import { dbCopyIdItem } from '../../shared/data-list';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
 import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { dbServerPaging } from '../../shared/server-paging';
-import { ThemeService } from '../../theme.service';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -105,7 +110,6 @@ import {
   matchStatusLabel,
   sourceTypeLabel,
   matchStatusState,
-  saveAccountingBlob,
 } from '../accounting-ui';
 
 type BankingTab = 'statistics' | 'list';
@@ -804,10 +808,10 @@ export class AccountingBankingPageComponent implements OnInit {
 
     const base = { loading$: this.facade.mutating$, error$: this.facade.mutationError$, destroyRef: this.destroyRef };
 
-    watchBillingMutationModalClose({ ...base, open: this.matchOpen });
-    watchBillingMutationModalClose({ ...base, open: this.accountOpen });
-    watchBillingMutationModalClose({ ...base, open: this.mappingOpen });
-    watchBillingMutationModalClose({ ...base, open: this.ruleOpen });
+    watchMutationModalClose({ ...base, open: this.matchOpen });
+    watchMutationModalClose({ ...base, open: this.accountOpen });
+    watchMutationModalClose({ ...base, open: this.mappingOpen });
+    watchMutationModalClose({ ...base, open: this.ruleOpen });
     this.facade.lastMutation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((last) => {
       if (last?.kind === 'uploadImport' && this.uploadOpen()) this.uploadDone.set(true);
 
@@ -944,7 +948,7 @@ export class AccountingBankingPageComponent implements OnInit {
 
     if (chartId) this.facade.load({ key: 'taxCodes', chartId });
 
-    showBillingModal(this.matchOpen);
+    showModal(this.matchOpen);
   }
 
   /** Date and counterparty next to the amount in the match dialog (empty parts left out). */
@@ -1029,7 +1033,7 @@ export class AccountingBankingPageComponent implements OnInit {
     this.uploadAccountId = '';
     this.uploadDone.set(false);
     this.facade.clearMutation();
-    showBillingModal(this.uploadOpen);
+    showModal(this.uploadOpen);
   }
 
   onFileSelected(event: Event): void {
@@ -1076,7 +1080,7 @@ export class AccountingBankingPageComponent implements OnInit {
 
   openImportDetail(row: AccountingBankImport): void {
     this.facade.load({ key: 'importDetail', id: row.id });
-    showBillingModal(this.importDetailOpen);
+    showModal(this.importDetailOpen);
   }
 
   /** Downloads the statement file of an import; a failure (spool job error or HTTP error) becomes a toast. */
@@ -1084,7 +1088,7 @@ export class AccountingBankingPageComponent implements OnInit {
     try {
       const blob = await firstValueFrom(this.service.downloadImportFile(row.id));
 
-      saveAccountingBlob(blob, row.fileName);
+      saveFile(blob, row.fileName);
     } catch (error) {
       this.notify.error(billingDownloadErrorMessage(error));
     }
@@ -1126,7 +1130,7 @@ export class AccountingBankingPageComponent implements OnInit {
         }
       : this.emptyAccountForm();
     this.facade.clearMutation();
-    showBillingModal(this.accountOpen);
+    showModal(this.accountOpen);
   }
 
   onAccountAction(row: AccountingFinancialAccount, action: string): void {
@@ -1175,7 +1179,7 @@ export class AccountingBankingPageComponent implements OnInit {
     this.mappingPreset = '';
     this.mappingError.set(null);
     this.facade.clearMutation();
-    showBillingModal(this.mappingOpen);
+    showModal(this.mappingOpen);
   }
 
   applyPreset(key: string): void {
@@ -1256,7 +1260,7 @@ export class AccountingBankingPageComponent implements OnInit {
   openRule(): void {
     this.ruleForm = this.emptyRuleForm();
     this.facade.clearMutation();
-    showBillingModal(this.ruleOpen);
+    showModal(this.ruleOpen);
   }
 
   ruleValid(): boolean {
@@ -1318,7 +1322,7 @@ export class AccountingBankingPageComponent implements OnInit {
     this.confirmMessage.set(message);
     this.confirmAction = action;
     this.facade.clearMutation();
-    showBillingModal(this.confirmOpen);
+    showModal(this.confirmOpen);
   }
 
   private emptyTarget(amount: number, incoming: boolean): BankingMatchTargetForm {

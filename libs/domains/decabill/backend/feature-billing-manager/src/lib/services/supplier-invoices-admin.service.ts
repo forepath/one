@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
@@ -37,7 +38,6 @@ import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 import { assertSupplierInvoiceDraftEditable } from '../utils/supplier-invoice-mutability.util';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';

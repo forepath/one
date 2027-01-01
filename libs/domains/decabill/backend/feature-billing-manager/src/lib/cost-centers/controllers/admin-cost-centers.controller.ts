@@ -1,4 +1,10 @@
+import {
+  canSeeInternalCosts,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { attachmentDisposition } from '@forepath/shared/backend/util-security';
 import {
   Body,
   Controller,
@@ -16,13 +22,11 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 
-import { attachmentDisposition } from '../../accounting/utils/content-disposition.util';
 import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { canSeeInternalCosts, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { CostCenterAllocationTrigger } from '../constants/cost-center.constants';
 import {
   CostCenterAllocationKeyDto,

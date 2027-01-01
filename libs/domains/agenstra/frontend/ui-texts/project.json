@@ -1,0 +1,9 @@
+{
+  "name": "agenstra-frontend-ui-texts",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/frontend/ui-texts/src",
+  "prefix": "agenstra",
+  "projectType": "library",
+  "tags": ["domain:agenstra", "scope:frontend", "type:ui", "license:busl"],
+  "targets": {}
+}

@@ -1,8 +1,7 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, In, LessThan, Repository, type SelectQueryBuilder, type WhereExpressionBuilder } from 'typeorm';
-
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { SpoolJobOutputEntity } from './entities/spool-job-output.entity';
 import { SpoolJobEntity } from './entities/spool-job.entity';

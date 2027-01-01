@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -29,7 +30,6 @@ import { IsOptionalNotifyFlag } from '../../dto/document-delivery.dto';
 import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { DocumentTermsInputDto, EffectiveDocumentTermsResponseDto } from '../../dto/document-terms.dto';
 import { ProjectPricingModel } from '../../projects/entities/project.enums';
-import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   OFFER_INVOICE_DELAY_DAYS_MAX,
   OFFER_INVOICE_DELAY_DAYS_MIN,

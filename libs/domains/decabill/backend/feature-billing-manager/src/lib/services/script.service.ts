@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { generateSecureRandomString, normalizeRandomDefaultLength } from '@shared/backend/util-crypto';
 
 import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto';
 import { ScriptOrderFieldDto } from '../dto/script-response.dto';
@@ -6,7 +7,6 @@ import { ScriptEntity, ScriptEnvVariableDefinition, ScriptProvisioningMode } fro
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
-import { generateSecureRandomString, normalizeRandomDefaultLength } from '../utils/generate-secure-random.utils';
 import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES, normalizeOsImagePatterns } from '../utils/os-image.utils';
 import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import {

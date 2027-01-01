@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import {
   HttpException,
   Inject,
@@ -14,7 +15,6 @@ import {
 } from '../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { recordSpoolJobFinished } from '../utils/billing-metrics.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import type { SpoolJobEntity } from './entities/spool-job.entity';
 import type { SpoolJobVisibility } from './spool-job-scopes.util';

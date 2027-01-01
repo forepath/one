@@ -6,6 +6,7 @@ import {
   type AdminDocumentLinkInput,
   type AdminDocumentLinkType,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -21,7 +22,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDateTime } from '../../../../billing-format';
 import { adminDocumentLinkTypeLabel } from '../../document-labels';
 
 import {

@@ -13,8 +13,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { FpcAlertComponent } from '@forepath/shared/frontend/ui-components';
-
-import { ThemeService } from '../../services';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 
 /**
  * Component for rendering Mermaid diagrams

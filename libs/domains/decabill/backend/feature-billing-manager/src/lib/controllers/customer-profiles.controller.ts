@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Put, Req } from '@nestjs/common';
 
@@ -11,7 +12,6 @@ import { OfferProfileSummaryService } from '../offers/services/offer-profile-sum
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { CustomerProfilesService } from '../services/customer-profiles.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { buildCustomerCurrencyInfo } from '../utils/customer-currency-info.util';
 
 @SignedIn()

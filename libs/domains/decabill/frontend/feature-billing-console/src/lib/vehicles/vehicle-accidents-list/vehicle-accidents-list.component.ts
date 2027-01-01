@@ -8,6 +8,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -22,10 +24,9 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { firstValueFrom } from 'rxjs';
 
-import { formatBillingDateTime, formatBillingMoney } from '../../billing-format';
-import { DB_DL_DELETE, DB_DL_OPEN, dbCopyIdItem } from '../../shared/data-list';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
 import { dbServerPaging } from '../../shared/server-paging';
 import { VehicleAccidentFormComponent } from '../vehicle-accident-form/vehicle-accident-form.component';
@@ -37,7 +38,6 @@ import {
   accidentStatusLabel,
   accidentStatusState,
   emptyVehicleResource,
-  saveVehicleBlob,
   VEHICLE_ACCIDENT_STATUSES,
   vehicleMutationSuccessMessage,
   VEHICLES_ALL_TENANTS,
@@ -352,7 +352,7 @@ export class VehicleAccidentsListComponent {
     try {
       const blob = await firstValueFrom(this.service.downloadAccidentReport(row.id, this.viewTenantId() ?? undefined));
 
-      saveVehicleBlob(blob, `accident-report-${row.accidentNumber}.pdf`);
+      saveFile(blob, `accident-report-${row.accidentNumber}.pdf`);
     } catch (error) {
       this.notify.error(billingDownloadErrorMessage(error));
     }

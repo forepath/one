@@ -1,10 +1,10 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { InAppNotificationRelayService } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BILLING_RESOLVE_KEYS } from '../../../notifications/billing-in-app-notification.rules';
 import type { BillingNotificationEventType } from '../../../notifications/billing-notification.events';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import type { AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
 import type { AppStoreRepositoryEntity } from '../entities/app-store-repository.entity';
 

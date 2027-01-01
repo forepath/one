@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import {
@@ -42,7 +42,6 @@ import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { assertAddonConfigsMatchSelection, assertAddonConfigsValid } from '../../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
-import { roundCurrencyAmount } from '../../utils/currency-amount.util';
 import {
   applyIntegratedStackOrderHooks,
   canonicalizeOrderServiceInConfig,

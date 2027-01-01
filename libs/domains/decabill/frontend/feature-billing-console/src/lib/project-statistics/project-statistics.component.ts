@@ -9,6 +9,12 @@ import {
   type ProjectStatisticsResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  billingLocale,
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcDataTableComponent,
@@ -26,7 +32,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { finalize, type Subscription } from 'rxjs';
 
-import { billingLocale, formatBillingDate, formatBillingDateRange, formatBillingMoney } from '../billing-format';
 import {
   formatProjectMinutes,
   getInvoiceStatusBadgeTone,

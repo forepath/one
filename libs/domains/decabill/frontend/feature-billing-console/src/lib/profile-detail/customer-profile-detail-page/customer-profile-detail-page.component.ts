@@ -13,6 +13,7 @@ import {
   type CustomerReferenceItem,
   type ProfileTrustScoreDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -37,7 +38,6 @@ import { AdminOffersPageComponent } from '../../admin-offers-page/admin-offers-p
 import { AdminProjectsPageComponent } from '../../admin-projects-page/admin-projects-page.component';
 import { AdminShipmentsPageComponent } from '../../admin-shipments-page/admin-shipments-page.component';
 import { AdminSubscriptionsPageComponent } from '../../admin-subscriptions-page/admin-subscriptions-page.component';
-import { formatBillingDate } from '../../billing-format';
 import { getCustomerTypeLabel, getVatIdValidationStatusLabel } from '../../billing-status-labels';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
 import { CustomerReferenceDialogsComponent } from '../../customer-references/customer-reference-dialogs/customer-reference-dialogs.component';

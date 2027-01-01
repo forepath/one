@@ -5,6 +5,8 @@ import {
   CustomerReferencesService,
   type CustomerReferenceScope,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -14,8 +16,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDate } from '../../billing-format';
-import { DB_DL_DELETE } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { customerReferenceKindLabel, referencesErrorMessage } from '../customer-references.util';
 

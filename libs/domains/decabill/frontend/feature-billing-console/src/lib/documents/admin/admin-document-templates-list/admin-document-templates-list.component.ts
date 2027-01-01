@@ -8,8 +8,11 @@ import {
   type DocumentLanguage,
   type DocumentTemplateListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_ARCHIVE, DB_DL_EDIT, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -23,19 +26,16 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { filter, skip, type Observable } from 'rxjs';
 
-import { formatBillingDateTime } from '../../../billing-format';
 import { consoleOutputLanguage } from '../../../document-delivery/output-language-field/output-language-field.component';
-import { DB_DL_ARCHIVE, DB_DL_EDIT, dbCopyIdItem } from '../../../shared/data-list';
-import { watchMutationFeedback } from '../../../shared/mutation-feedback';
 import { dbServerPaging } from '../../../shared/server-paging';
 import {
   documentAuthoringState,
   documentLanguagesLabel,
   documentRequestErrorMessage,
   documentVersionLabel,
-  saveDocumentBlob,
 } from '../../authoring/document-authoring.util';
 import { DocumentVersionsDialogComponent } from '../../authoring/document-versions-dialog/document-versions-dialog.component';
 import { emptyTemplateDefinition } from '../../editor/document-editor.model';
@@ -273,7 +273,7 @@ export class AdminDocumentTemplatesListComponent {
 
     this.service.downloadSpecimen(id, event.versionId, event.language).subscribe({
       next: (blob) =>
-        saveDocumentBlob(blob, `${version?.number ?? 'template'}-v${version?.version ?? ''}-${event.language}.pdf`),
+        saveFile(blob, `${version?.number ?? 'template'}-v${version?.version ?? ''}-${event.language}.pdf`),
       error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.specimenFailedText)),
     });
   }

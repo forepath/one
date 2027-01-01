@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import {
   ContainerSwarmModuleApi,
   ownedStackHash,

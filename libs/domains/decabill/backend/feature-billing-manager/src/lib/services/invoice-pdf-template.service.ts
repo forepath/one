@@ -1,4 +1,5 @@
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 import { Injectable, Optional } from '@nestjs/common';
 
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
@@ -8,7 +9,6 @@ import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
 import { loadInvoicePdfTemplate } from '../templates/invoice-pdf-template.loader';
-import { resolveCountryDisplayName } from '../utils/country-display-name.util';
 import { customerReferenceDisplayRows } from '../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';

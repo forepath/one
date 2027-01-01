@@ -22,6 +22,14 @@ import {
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
+  AG_DL_DELETE,
+  AG_DL_EDIT,
+  AG_DL_TEST,
+  agBulkSummary,
+  agCopyIdItem,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
+import {
   DEPLOYMENT_LIMITS,
   DEPLOYMENT_PROVIDERS,
   isDeploymentProvider,
@@ -65,8 +73,6 @@ import {
   deploymentProviderIcon,
   deploymentProviderLabel,
 } from '../../../deployments/deployment-labels';
-import { resolveNamedDisplayLabel } from '../../../display-name.util';
-import { AG_DL_DELETE, AG_DL_EDIT, AG_DL_TEST, agBulkSummary, agCopyIdItem } from '../../../shared/data-list';
 import {
   deploymentConnectionBaseUrlRequired,
   deploymentConnectionCreateDto,

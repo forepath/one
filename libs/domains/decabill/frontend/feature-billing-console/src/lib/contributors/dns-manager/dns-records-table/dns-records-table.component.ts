@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { DB_DL_DELETE, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -28,10 +29,9 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import type { Observable, Subscription } from 'rxjs';
 
-import { hideBillingModal, showBillingModal } from '../../../billing-modal';
-import { DB_DL_DELETE, DB_DL_EDIT } from '../../../shared/data-list';
 import { dnsErrorMessage } from '../dns-manager.errors';
 import type { DnsRecord } from '../dns-manager.types';
 
@@ -178,7 +178,7 @@ export class DnsRecordsTableComponent {
     this.editingRecord.set(null);
     this.recordForm = { ...emptyDnsRecordForm(), type: this.recordTypes()[0] ?? 'A' };
     this.mutationError.set(null);
-    showBillingModal(this.recordOpen);
+    showModal(this.recordOpen);
   }
 
   onRecordAction(record: DnsRecord, action: string): void {
@@ -195,11 +195,11 @@ export class DnsRecordsTableComponent {
         proxied: record.proxied === true,
       };
       this.mutationError.set(null);
-      showBillingModal(this.recordOpen);
+      showModal(this.recordOpen);
     } else if (action === 'delete') {
       this.deletingRecord.set(record);
       this.mutationError.set(null);
-      showBillingModal(this.deleteRecordOpen);
+      showModal(this.deleteRecordOpen);
     }
   }
 
@@ -228,7 +228,7 @@ export class DnsRecordsTableComponent {
     const editing = this.editingRecord();
 
     this.run(editing ? this.source().update(editing.id, input) : this.source().create(input), () => {
-      hideBillingModal(this.recordOpen);
+      hideModal(this.recordOpen);
       this.notify.success($localize`:@@featureDnsManager-recordSaved:Record saved.`);
       this.load();
     });
@@ -240,7 +240,7 @@ export class DnsRecordsTableComponent {
     if (!record) return;
 
     this.run(this.source().delete(record.id), () => {
-      hideBillingModal(this.deleteRecordOpen);
+      hideModal(this.deleteRecordOpen);
       this.notify.success($localize`:@@featureDnsManager-recordDeleted:Record deleted.`);
       this.load();
     });

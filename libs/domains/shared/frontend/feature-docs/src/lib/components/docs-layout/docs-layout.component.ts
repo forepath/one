@@ -11,8 +11,9 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, LocaleService, type EnvironmentWithDocs } from '@forepath/shared/frontend/util-configuration';
 import { NavigationNode } from '@forepath/shared/frontend/util-docs-parser';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 
-import { DocsNavigationService, ThemeService } from '../../services';
+import { DocsNavigationService } from '../../services';
 import { DocsNavigationComponent } from '../docs-navigation/docs-navigation.component';
 import { DocsSearchComponent } from '../docs-search/docs-search.component';
 

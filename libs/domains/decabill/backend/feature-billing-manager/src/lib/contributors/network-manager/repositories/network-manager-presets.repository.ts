@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import type { NetworkPresetKind } from '../constants/network-presets.constants';
 import { NetworkManagerPresetEntity, type NetworkPresetRolloutState } from '../entities/network-manager-preset.entity';
 import type { NetworkPresetSpec } from '../utils/network-presets.utils';

@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -5,7 +6,6 @@ import { In, Repository } from 'typeorm';
 import type { DeliverableDocumentType } from '../constants/document-delivery.constants';
 import type { PostalLetterStatus } from '../constants/postal-letter.constants';
 import { PostalLetterEntity } from '../entities/postal-letter.entity';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class PostalLettersRepository {

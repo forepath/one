@@ -1,9 +1,9 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import type { HostMetricsSnapshot } from '@forepath/decabill/shared/util-node-agent-protocol';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, IsNull, LessThan, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { NodeAgentMetricSampleEntity } from '../entities/node-agent-metric-sample.entity';
 import { NodeAgentServerKeyEntity } from '../entities/node-agent-server-key.entity';
 

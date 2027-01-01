@@ -1,3 +1,8 @@
+import {
+  ensureAdminForForeignRecord,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -31,7 +36,6 @@ import { InvoiceCreationService } from '../services/invoice-creation.service';
 import { InvoiceService } from '../services/invoice.service';
 import { PaymentOrchestrationService } from '../services/payment-orchestration.service';
 import { SubscriptionService } from '../services/subscription.service';
-import { ensureAdminForForeignRecord, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { mergeUnconverted } from '../utils/fx-report.util';
 
 export class InvoicesSummaryResponseDto {

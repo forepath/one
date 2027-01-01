@@ -1,11 +1,11 @@
 import { runWithTenantId } from '@forepath/shared/backend';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
 import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
 
 import type { ScriptEntity } from '../entities/script.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { ScriptsRepository } from '../repositories/scripts.repository';
-import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
 
 import { BillingTenantService } from './billing-tenant.service';
 import { IntegratedStackRegistryService, type IntegratedStackModule } from './integrated-stack-registry.service';

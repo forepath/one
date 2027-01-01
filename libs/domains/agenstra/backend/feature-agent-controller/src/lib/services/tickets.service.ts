@@ -9,6 +9,11 @@ import {
   UsersRepository,
   usesStaticCredential,
 } from '@forepath/identity/backend';
+import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
+import {
+  buildDescendantCheckboxTaskTotalsByTicketId,
+  countMarkdownCheckboxTasks,
+} from '@forepath/shared/shared/util-checkbox-tasks';
 import {
   BadRequestException,
   ConflictException,
@@ -61,13 +66,8 @@ import {
   principalRequest,
   principalUserId,
 } from '../utils/agent-content-writer.utils';
-import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
 import { derivePatchActionType, type FieldChange } from '../utils/ticket-activity-payload.utils';
-import {
-  buildDescendantCheckboxTaskTotalsByTicketId,
-  countMarkdownCheckboxTasks,
-} from '../utils/ticket-content-checkbox-tasks.utils';
 import {
   buildPrototypePrompt,
   buildPrototypePromptPreamble,

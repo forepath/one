@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { OUTPUT_LANGUAGES } from '@forepath/shared/backend/util-i18n';
 import { Type } from 'class-transformer';
 import {
@@ -20,7 +21,6 @@ import {
 } from 'class-validator';
 
 import type { CustomerTrustLevel } from '../trust-score/trust-score.types';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CatalogPriceInputDto, type CatalogPriceDto } from './catalog-price.dto';
 

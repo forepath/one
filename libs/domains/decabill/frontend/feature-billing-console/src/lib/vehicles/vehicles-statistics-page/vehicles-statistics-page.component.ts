@@ -9,6 +9,7 @@ import {
   type VehicleStatistics,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateRange, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcDataTableComponent,
@@ -24,11 +25,10 @@ import {
   type FpcTableColumn,
   FpcEmptyStateComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 
-import { formatBillingDateRange, formatBillingMoney } from '../../billing-format';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
 import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
-import { ThemeService } from '../../theme.service';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';
 import { VehiclesNavComponent } from '../vehicles-nav/vehicles-nav.component';
 import { VehiclesSummaryComponent } from '../vehicles-summary/vehicles-summary.component';

@@ -4,7 +4,7 @@ import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 
 import { CatalogPricesService } from './catalog-prices.service';
 
-jest.mock('../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 'tenant-a' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 'tenant-a' }));
 
 const PLAN_ID = '11111111-1111-4111-8111-111111111111';
 

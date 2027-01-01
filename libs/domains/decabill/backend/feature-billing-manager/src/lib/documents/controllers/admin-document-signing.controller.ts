@@ -1,3 +1,4 @@
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { isAdministrativeRole, RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
@@ -18,7 +19,6 @@ import {
 } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 
-import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { DOCUMENT_UPLOAD_MAX_BYTES, DocumentPartyKind } from '../constants/document.constants';
 import {
   ConfirmDocumentSigningDto,

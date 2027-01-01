@@ -34,9 +34,9 @@ import {
   FpcItemCardComponent,
   FpcKeyValueListComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import type { Observable } from 'rxjs';
 
-import { hideBillingModal, showBillingModal } from '../../../billing-modal';
 import { DnsDomainsService } from '../dns-domains.service';
 import { dnsGrantDetailItems, dnsNameserversMessage } from '../dns-domains.util';
 import { dnsErrorLink, dnsErrorMessage } from '../dns-manager.errors';
@@ -312,7 +312,7 @@ export class DnsManagerTabComponent implements OnChanges {
     this.adminZonesLoaded = false;
     this.clearMutationError();
     this.setAddKind(kinds[0]);
-    showBillingModal(this.addDomainOpen);
+    showModal(this.addDomainOpen);
   }
 
   setAddKind(kind: DnsAddKind): void {
@@ -382,7 +382,7 @@ export class DnsManagerTabComponent implements OnChanges {
     this.run(
       this.service.claimSubdomain(this.subscriptionId, this.itemId, { zoneId: this.claimZoneId, label }),
       (grant) => {
-        hideBillingModal(this.addDomainOpen);
+        hideModal(this.addDomainOpen);
         this.selectedGrantId.set((grant as DnsGrant).id);
         this.notify.success($localize`:@@featureDnsManager-claimed:Subdomain added.`);
         this.loadOverview();
@@ -406,7 +406,7 @@ export class DnsManagerTabComponent implements OnChanges {
       : this.service.addCustomerZone(this.subscriptionId, this.itemId, value, this.adminMode);
 
     this.run(request$, (result) => {
-      hideBillingModal(this.addDomainOpen);
+      hideModal(this.addDomainOpen);
 
       if (existing) {
         this.selectAfterReload = (grant) => grant.scope === 'zone' && grant.zone.id === value.domainId;
@@ -436,7 +436,7 @@ export class DnsManagerTabComponent implements OnChanges {
     if (!grant) return;
 
     this.run(this.service.removeGrant(this.subscriptionId, this.itemId, grant.id, this.adminMode), () => {
-      hideBillingModal(this.removeGrantOpen);
+      hideModal(this.removeGrantOpen);
       this.selectedGrantId.set(null);
       this.notify.success($localize`:@@featureDnsManager-grantRemoved:Zone removed from this service.`);
       this.loadOverview();
@@ -445,7 +445,7 @@ export class DnsManagerTabComponent implements OnChanges {
 
   openRemoveGrant(): void {
     this.clearMutationError();
-    showBillingModal(this.removeGrantOpen);
+    showModal(this.removeGrantOpen);
   }
 
   toggleAccess(): void {
@@ -494,7 +494,7 @@ export class DnsManagerTabComponent implements OnChanges {
         access: this.adminGrantAccess,
       }),
       (grant) => {
-        hideBillingModal(this.addDomainOpen);
+        hideModal(this.addDomainOpen);
         this.selectedGrantId.set((grant as DnsGrant).id);
         this.loadOverview();
       },

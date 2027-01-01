@@ -1,7 +1,7 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { IsOptional, ValidateIf } from 'class-validator';
 
 import type { CustomerCurrencyBlocker } from '../services/customer-currency.service';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 /** Body of `PUT …/currency`: the customer's billing currency; `null` (or omitted) stores the current tenant default. */
 export class UpdateCustomerBillingCurrencyDto {

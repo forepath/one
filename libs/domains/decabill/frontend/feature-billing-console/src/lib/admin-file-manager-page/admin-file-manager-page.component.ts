@@ -21,6 +21,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -36,10 +37,9 @@ import {
   FpcSpinnerComponent,
   FpcTooltipComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { combineLatest, map } from 'rxjs';
 
-import { hideBillingModal, showBillingModal } from '../billing-modal';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import {
   BillingTenantSwitchComponent,
   type BillingTenantSwitchOption,
@@ -318,11 +318,11 @@ export class AdminFileManagerPageComponent implements OnInit {
   openVerifyModal(): void {
     this.selectedVerifyFile.set(null);
     this.facade.clearVerifyResult();
-    showBillingModal(this.verifyModalOpen);
+    showModal(this.verifyModalOpen);
   }
 
   onVerifyModalClosed(): void {
-    hideBillingModal(this.verifyModalOpen);
+    hideModal(this.verifyModalOpen);
     this.selectedVerifyFile.set(null);
     this.facade.clearVerifyResult();
   }
@@ -345,11 +345,11 @@ export class AdminFileManagerPageComponent implements OnInit {
   openSearchModal(): void {
     this.documentIdInput.set('');
     this.facade.clearDocumentIdLookup();
-    showBillingModal(this.searchModalOpen);
+    showModal(this.searchModalOpen);
   }
 
   onSearchModalClosed(): void {
-    hideBillingModal(this.searchModalOpen);
+    hideModal(this.searchModalOpen);
     this.documentIdInput.set('');
     this.facade.clearDocumentIdLookup();
   }

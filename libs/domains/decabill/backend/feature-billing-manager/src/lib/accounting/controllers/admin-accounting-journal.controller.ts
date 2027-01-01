@@ -1,4 +1,7 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { isoToday } from '@forepath/decabill/backend/util-booking-date';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { attachmentDisposition } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   Body,
@@ -22,7 +25,6 @@ import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-v
 import { SpoolViewTenantDto } from '../../spooler/spool-download.dto';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { CounterpartyType, JOURNAL_LINK_TYPES, JournalLinkType } from '../constants/accounting.constants';
 import {
   AccountingDateRangeQueryDto,
@@ -41,9 +43,7 @@ import { AccountingAdminService } from '../services/accounting-admin.service';
 import { AccountingJournalService } from '../services/accounting-journal.service';
 import { AccountingReferenceService } from '../services/accounting-reference.service';
 import { AccountingReportsService } from '../services/accounting-reports.service';
-import { isoToday } from '../utils/accounting-date.util';
 import { resolveAccountingScope } from '../utils/accounting-scope.util';
-import { attachmentDisposition } from '../utils/content-disposition.util';
 
 interface UploadedReceipt {
   buffer: Buffer;

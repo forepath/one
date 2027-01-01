@@ -24,7 +24,15 @@ import {
   type CreateScriptDto,
   type UpdateScriptDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_EDIT,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -46,12 +54,12 @@ import {
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { optionalNumberInput } from '@forepath/shared/frontend/util-number-input';
 import { catchError, firstValueFrom, of, switchMap, take } from 'rxjs';
 
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getUnavailableLabel } from '../billing-status-labels';
 import { MonacoEditorWrapperComponent } from '../monaco-editor-wrapper/monaco-editor-wrapper.component';
-import { optionalNumberInput } from '../optional-number-input.util';
 import {
   type ChildAddonSelection,
   childAddonSelectionOf,
@@ -62,8 +70,6 @@ import {
   CHILD_ADDON_DECLARED_BY_MODULE,
   ChildAddonsPickerComponent,
 } from '../shared/child-addons-picker/child-addons-picker.component';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import {
   loadMergedOsImageCatalog,
   OsImagePatternsFieldComponent,
@@ -392,14 +398,14 @@ export class ScriptsPageComponent implements OnInit {
           })),
         };
         this.loadOsImageCatalog();
-        showBillingModal(this.editModalOpen);
+        showModal(this.editModalOpen);
         this.scheduleMonacoLayout();
       });
   }
 
   openDeleteConfirm(config: ScriptResponse): void {
     this.configToDelete = config;
-    showBillingModal(this.deleteConfirmModalOpen);
+    showModal(this.deleteConfirmModalOpen);
   }
 
   envVarCount(config: ScriptResponse): number {
@@ -827,7 +833,7 @@ export class ScriptsPageComponent implements OnInit {
   }
 
   private openModalWithMonacoLayout(open: WritableSignal<boolean>): void {
-    showBillingModal(open);
+    showModal(open);
     this.scheduleMonacoLayout();
   }
 
@@ -846,7 +852,7 @@ export class ScriptsPageComponent implements OnInit {
       });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -857,7 +863,7 @@ export class ScriptsPageComponent implements OnInit {
         this.list.reload();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -868,7 +874,7 @@ export class ScriptsPageComponent implements OnInit {
         this.list.reload();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,

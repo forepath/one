@@ -1,4 +1,9 @@
-import { FALLBACK_OUTPUT_LANGUAGE, outputFormatter, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
+import {
+  FALLBACK_OUTPUT_LANGUAGE,
+  outputFormatter,
+  type OutputLanguage,
+  resolveCountryDisplayName,
+} from '@forepath/shared/backend/util-i18n';
 import { Injectable, Optional } from '@nestjs/common';
 import { PDFDocument, PageSizes } from 'pdf-lib';
 
@@ -12,7 +17,6 @@ import {
 import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
 import { InvoicePdfHtmlRendererService } from '../services/invoice-pdf-html-renderer.service';
 import { loadPostalCoverPageTemplate } from '../templates/postal-cover-page-template.loader';
-import { resolveCountryDisplayName } from '../utils/country-display-name.util';
 
 import type { PostalLetterRecipient } from './postal-provider.interface';
 

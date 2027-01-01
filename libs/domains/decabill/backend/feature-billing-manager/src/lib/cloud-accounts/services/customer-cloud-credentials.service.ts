@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 import { DataSource } from 'typeorm';
@@ -9,7 +10,6 @@ import {
   normalizeStoredProviderDefaults,
   type ProvisioningCredentials,
 } from '../../utils/provider-env-defaults.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { CustomerCloudAccountEntity } from '../entities/customer-cloud-account.entity';
 
 /** The parts of a subscription item that decide which provider credentials it uses. */

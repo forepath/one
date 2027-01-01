@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { billingLocale } from '@forepath/decabill/frontend/ui-billing-format';
 import { FpcFormControlComponent, FpcFormFieldComponent } from '@forepath/shared/frontend/ui-components';
-
-import { billingLocale } from '../../billing-format';
 
 /** Output languages documents and emails can be produced in (same list as the billing manager). */
 export const OUTPUT_LANGUAGE_CODES = ['en', 'de'] as const;

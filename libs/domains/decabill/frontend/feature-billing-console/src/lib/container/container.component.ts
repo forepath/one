@@ -59,6 +59,7 @@ import {
   type FpcSidebarNavGroup,
 } from '@forepath/shared/frontend/ui-components';
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { combineLatest, distinctUntilChanged, filter, map, startWith } from 'rxjs';
 
 import { CartPanelComponent } from '../cart/cart-panel/cart-panel.component';
@@ -73,7 +74,6 @@ import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-
 import { CustomerEventsPreferenceComponent } from '../notifications/customer-events-preference/customer-events-preference.component';
 import type { QuickSearchNavEntry } from '../quick-search/quick-search-pages';
 import { QuickSearchComponent } from '../quick-search/quick-search.component';
-import { ThemeService } from '../theme.service';
 
 import {
   CONSOLE_MODE_HOME,

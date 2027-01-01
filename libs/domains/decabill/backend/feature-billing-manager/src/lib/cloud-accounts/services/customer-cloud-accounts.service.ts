@@ -1,4 +1,6 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import {
   BadRequestException,
   ConflictException,
@@ -19,11 +21,9 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import { ProviderModuleRegistryService } from '../../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import { ProvisioningDispatchService } from '../../services/provisioning-dispatch.service';
-import { isUniqueConstraintViolation } from '../../utils/postgres-unique-violation.util';
 import { getProviderEnvDefaultFields, getProvisioningCredentials } from '../../utils/provider-env-defaults.utils';
 import { resolveServiceTypeAllowedProviders } from '../../utils/provider-selection.utils';
 import { providerKindOf } from '../../utils/service-kind.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
   CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,

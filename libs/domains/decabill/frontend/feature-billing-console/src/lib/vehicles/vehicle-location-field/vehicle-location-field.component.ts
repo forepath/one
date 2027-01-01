@@ -5,11 +5,11 @@ import {
   AdminVehiclesService,
   type VehicleGeocodeResult,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale } from '@forepath/decabill/frontend/ui-billing-format';
 import { FpcButtonComponent, FpcFormControlComponent } from '@forepath/shared/frontend/ui-components';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { map } from 'rxjs';
 
-import { billingLocale } from '../../billing-format';
-import { numberInputValue } from '../../optional-number-input.util';
 import { type VehicleMapMarker, VEHICLE_MAP_FALLBACK, vehicleMapConfig$, vehicleMapPoint } from '../vehicle-geo';
 import { VehicleMapComponent } from '../vehicle-map/vehicle-map.component';
 

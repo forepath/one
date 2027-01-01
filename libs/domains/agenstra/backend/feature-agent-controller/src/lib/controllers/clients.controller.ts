@@ -17,7 +17,21 @@ import {
   UpdateChatSessionDto,
   UpdateEnvironmentVariableDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AddClientUserDto, checkClientAccess, ClientUserResponseDto, ClientUsersRepository, ClientUsersService, ensureClientAccess, ensureWorkspaceManagementAccess, getUserFromRequest, type RequestWithUser, RequireScopes, SignedIn, UserRole } from '@forepath/identity/backend';
+import {
+  AddClientUserDto,
+  checkClientAccess,
+  ClientUserResponseDto,
+  ClientUsersRepository,
+  ClientUsersService,
+  ensureClientAccess,
+  ensureWorkspaceManagementAccess,
+  getUserFromRequest,
+  type RequestWithUser,
+  RequireScopes,
+  SignedIn,
+  UserRole,
+} from '@forepath/identity/backend';
+import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   Body,
@@ -67,7 +81,6 @@ import { OpencodeConfigSyncTargetsService } from '../services/opencode-config-sy
 import { OpencodeEffectiveConfigSyncService } from '../services/opencode-effective-config-sync.service';
 import { OpencodeLayerFilesService } from '../services/opencode-layer-files.service';
 import { ProvisioningService } from '../services/provisioning.service';
-import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 /**
  * Controller for client management endpoints.

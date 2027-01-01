@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   BadRequestException,
@@ -23,7 +24,6 @@ import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 import { ReferenceDocumentEntity } from '../entities/reference-document.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { mapReferenceDocument } from '../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 import { sniffAttachmentType } from '../vehicles/services/vehicle-accidents.service';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
