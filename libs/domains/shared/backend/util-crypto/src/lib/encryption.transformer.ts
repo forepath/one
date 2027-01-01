@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
+import { createCipheriv, createDecipheriv, createHmac, randomBytes } from 'crypto';
 
 import { isDevelopmentLikeEnvironment } from '@forepath/shared/backend/util-security';
 import { Logger } from '@nestjs/common';
@@ -82,6 +82,11 @@ function resolveEncryptionKey(): () => Buffer {
 
     return Buffer.alloc(32, DEVELOPMENT_FALLBACK_KEY_BYTE);
   };
+}
+
+/** An own key per purpose, so that nothing else is ever signed or encrypted with the same one. */
+export function deriveKey(purpose: string): Buffer {
+  return createHmac('sha256', resolveEncryptionKey()()).update(purpose).digest();
 }
 
 /** `true` when the value has the exact `iv:tag:data` shape written by {@link createAes256GcmTransformer}. */

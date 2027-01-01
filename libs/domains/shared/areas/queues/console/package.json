@@ -7,6 +7,7 @@
   "dependencies": {
     "@angular/common": "22.2.7",
     "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7",
     "@angular/router": "22.2.7",
     "@forepath/queues-api": "0.0.1",
     "@forepath/shared/frontend/ui-components": "0.0.1",

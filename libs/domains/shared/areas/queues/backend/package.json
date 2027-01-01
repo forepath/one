@@ -10,7 +10,6 @@
     "@forepath/queues-api": "0.0.1",
     "@forepath/shared/backend/util-access": "0.0.1",
     "@forepath/shared/backend/util-http-context": "0.0.1",
-    "@forepath/shared/backend/util-live": "0.0.1",
     "@forepath/shared/shared/util-security": "0.0.1",
     "@nestjs/common": "11.2.11",
     "bullmq": "5.81.5",

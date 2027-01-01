@@ -8,14 +8,15 @@ description: Add an API route with access, description, settings, documentation 
 1. **Find the controller** of the resource, or create one per resource.
 2. **Access:** decide who may call it: `admin`, `signedIn`, `interactive`, `service` or `public`. The markings are in `libs/domains/shared/backend/util-access`. For `signedIn` the service checks the owner. Access tokens need a permission.
 3. **DTO** for request and response, with checks and maximum lengths. Never return an entity.
-4. **Service:** one method that takes the user. The controller only calls it.
-5. **Repository** for the query, with the tenant.
-6. **Order of routes:** fixed paths such as `offers/summary` come before `offers/:id`.
-7. **API description** in `openapi.yaml`: path, parameters, schemas, errors, permission, and whether AI tools may call it: `x-mcp-access: read` for a harmless POST, `x-mcp-delete-when` for a route that can delete, `x-mcp-access: none` to leave it out.
-8. **Settings**, if there are any, with `defineSettings`, in the example file and in `environment-configuration.md`.
-9. **Access list:** `UPDATE_ACCESS_LIST=true` writes `access-list.txt` of the backend again. Read the difference.
-10. **Tests:** controller and service, other customer, other tenant, invalid values.
-11. **Documentation** in both languages.
+4. **Saving:** `@Protected` with the version of the entry, or `@Unprotected` with a reason (`access-and-saving`).
+5. **Service:** one method that takes the user. The controller only calls it.
+6. **Repository** for the query, with the tenant.
+7. **Order of routes:** fixed paths such as `offers/summary` come before `offers/:id`.
+8. **API description** in `openapi.yaml`: path, parameters, schemas, errors, permission, and whether AI tools may call it: `x-mcp-access: read` for a harmless POST, `x-mcp-delete-when` for a route that can delete, `x-mcp-access: none` to leave it out.
+9. **Settings**, if there are any, with `defineSettings`, in the example file and in `environment-configuration.md`.
+10. **Access list:** `UPDATE_ACCESS_LIST=true` writes `access-list.txt` of the backend again. Read the difference.
+11. **Tests:** controller and service, other customer, other tenant, invalid values.
+12. **Documentation** in both languages.
 
 ## Checks
 

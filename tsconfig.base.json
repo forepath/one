@@ -347,11 +347,17 @@
       "@forepath/shared/backend/util-live": [
         "libs/domains/shared/backend/util-live/src/index.ts"
       ],
+      "@forepath/shared/backend/util-versions": [
+        "libs/domains/shared/backend/util-versions/src/index.ts"
+      ],
       "@forepath/shared/frontend/util-access": [
         "libs/domains/shared/frontend/util-access/src/index.ts"
       ],
       "@forepath/shared/frontend/util-live": [
         "libs/domains/shared/frontend/util-live/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-versions": [
+        "libs/domains/shared/frontend/util-versions/src/index.ts"
       ],
       "@forepath/queues": [
         "libs/domains/shared/areas/queues/backend/src/index.ts"

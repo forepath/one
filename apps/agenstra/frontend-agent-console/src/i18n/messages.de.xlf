@@ -19016,6 +19016,34 @@
         <source>Queues</source>
         <target>Warteschlangen</target>
       </trans-unit>
+      <trans-unit id="conflictDialog-title" datatype="html">
+        <source>Changed in the meantime</source>
+        <target>Zwischenzeitlich geändert</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-text" datatype="html">
+        <source>Somebody else has changed this entry. Your change has not been saved yet.</source>
+        <target>Jemand anderes hat diesen Eintrag geändert. Ihre Änderung ist noch nicht gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-field" datatype="html">
+        <source>Field</source>
+        <target>Feld</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-mine" datatype="html">
+        <source>Your change</source>
+        <target>Ihre Änderung</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-current" datatype="html">
+        <source>Saved now</source>
+        <target>Jetzt gespeichert</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-discard" datatype="html">
+        <source>Discard my changes</source>
+        <target>Meine Änderungen verwerfen</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-apply" datatype="html">
+        <source>Apply my changes</source>
+        <target>Meine Änderungen übernehmen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

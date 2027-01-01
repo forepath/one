@@ -90,7 +90,7 @@ describe('buildApiCorsOptions', () => {
 
     expect(resolved.mode).toBe('explicit');
     expect(options.credentials).toBe(true);
-    expect(options.allowedHeaders).toEqual(['Content-Type', ...SESSION_CORS_ALLOWED_HEADERS]);
+    expect(options.allowedHeaders).toEqual(['Content-Type', ...SESSION_CORS_ALLOWED_HEADERS, 'X-Entry-Version']);
     expect(SESSION_CORS_ALLOWED_HEADERS).toEqual(['X-CSRF-Token', 'X-Session-Transport']);
     expect(options.exposedHeaders).toEqual(['X-Correlation-Id']);
     expect(options.methods).toEqual(['GET', 'POST']);

@@ -28,4 +28,11 @@ Every route has one of five kinds of access:
 
 ## Saving
 
-Two people may edit the same entry. Save only the fields that were changed, never a whole entity that was loaded earlier. This applies above all to jobs, which only write their own fields.
+Two people may edit the same entry. Nobody may overwrite the change of somebody else without noticing.
+
+- **Every changing route** has `@Protected(CUSTOMER_VERSION, { current })`, or `@Unprotected('reason')` if nothing can be overwritten. The version goes into the DTO of the answer. How it works is in `libs/domains/shared/backend/util-versions`.
+- **The version names the fields that a person can edit,** and nothing that jobs store.
+- **Bulk actions** check each entry alone, and the result names those that were not saved.
+- **The console** sends the version with `withVersion`. After a conflict the form keeps its input, and `fpc-conflict-dialog` shows both states (`libs/domains/shared/frontend/util-versions`).
+- **Save only the fields that were changed,** never a whole entity that was loaded earlier. This applies above all to jobs, which only write their own fields.
+- **`unprotected-routes.txt`** of each backend names routes from before. It only becomes shorter.

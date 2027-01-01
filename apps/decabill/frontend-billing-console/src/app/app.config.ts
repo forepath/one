@@ -44,6 +44,7 @@ import {
   provideFpcControlSize,
   provideFpcDensity,
   provideFpcOverlayPortal,
+  provideFpcConflictDialogLabels,
 } from '@forepath/shared/frontend/ui-components';
 import type { BaseEnvironment } from '@forepath/shared/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
@@ -292,6 +293,15 @@ export const appConfig: ApplicationConfig = {
       withPreloading(PreloadAllModules),
     ),
     provideLocale(),
+    provideFpcConflictDialogLabels({
+      title: $localize`:@@conflictDialog-title:Changed in the meantime`,
+      text: $localize`:@@conflictDialog-text:Somebody else has changed this entry. Your change has not been saved yet.`,
+      field: $localize`:@@conflictDialog-field:Field`,
+      mine: $localize`:@@conflictDialog-mine:Your change`,
+      current: $localize`:@@conflictDialog-current:Saved now`,
+      discard: $localize`:@@conflictDialog-discard:Discard my changes`,
+      apply: $localize`:@@conflictDialog-apply:Apply my changes`,
+    }),
     // <link rel="canonical"> + robots per route: public sign-in pages indexable, everything else noindex.
     provideConsoleCanonicalUrl(environment.application.production),
   ],

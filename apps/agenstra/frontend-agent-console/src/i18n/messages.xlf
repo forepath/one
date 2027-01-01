@@ -14461,6 +14461,27 @@
       <trans-unit id="featureContainer-queues" datatype="html">
         <source>Queues</source>
         </trans-unit>
+      <trans-unit id="conflictDialog-title" datatype="html">
+        <source>Changed in the meantime</source>
+        </trans-unit>
+      <trans-unit id="conflictDialog-text" datatype="html">
+        <source>Somebody else has changed this entry. Your change has not been saved yet.</source>
+        </trans-unit>
+      <trans-unit id="conflictDialog-field" datatype="html">
+        <source>Field</source>
+        </trans-unit>
+      <trans-unit id="conflictDialog-mine" datatype="html">
+        <source>Your change</source>
+        </trans-unit>
+      <trans-unit id="conflictDialog-current" datatype="html">
+        <source>Saved now</source>
+        </trans-unit>
+      <trans-unit id="conflictDialog-discard" datatype="html">
+        <source>Discard my changes</source>
+        </trans-unit>
+      <trans-unit id="conflictDialog-apply" datatype="html">
+        <source>Apply my changes</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

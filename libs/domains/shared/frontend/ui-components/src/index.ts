@@ -340,6 +340,12 @@ export { FpcLongPressDirective } from './lib/long-press/long-press.directive';
 export { fpcEnabledMenuItems } from './lib/menu/menu.types';
 export type { FpcMenuItem } from './lib/menu/menu.types';
 export { FpcConfirmDialogComponent } from './lib/confirm-dialog/confirm-dialog.component';
+export {
+  FpcConflictDialogComponent,
+  type FpcConflictDialogLabels,
+  type FpcConflictRow,
+  provideFpcConflictDialogLabels,
+} from './lib/conflict-dialog/conflict-dialog.component';
 export { FpcModalComponent } from './lib/modal/modal.component';
 export type { FpcModalAccent, FpcModalSize } from './lib/modal/modal.component';
 export { FpcModalFooterDirective } from './lib/modal/modal-footer.directive';

@@ -17,6 +17,7 @@ import {
 import { McpModule } from '@forepath/identity/backend/feature-mcp';
 import { getTypeOrmOptionsForQueueRole, MonitoringModule } from '@forepath/shared/backend';
 import { AccessCheckModule } from '@forepath/shared/backend/util-access';
+import { VersionsModule } from '@forepath/shared/backend/util-versions';
 import { DynamicModule, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -38,6 +39,7 @@ export class AppModule {
         TypeOrmModule.forRoot(getTypeOrmOptionsForQueueRole(typeormConfig)),
         BillingQueueModule.register(),
         AccessCheckModule,
+        VersionsModule,
         ThrottlerModule.forRoot(getRateLimitConfig()),
         billing,
         BillingIdentityNotificationBridgeModule,

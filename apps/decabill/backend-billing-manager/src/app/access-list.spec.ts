@@ -5,6 +5,7 @@ import { BILLING_MCP_OPTIONS, BILLING_PAT_SCOPES } from '@forepath/decabill/back
 import { auditPatRouteScopes, UserRole } from '@forepath/identity/backend';
 import { buildCatalog, discoverPatRoutes, findUndescribedRoutes } from '@forepath/identity/backend/feature-mcp';
 import { collectAccess, compareAccessList, findAccessProblems } from '@forepath/shared/backend/util-access';
+import { compareUnprotectedRoutes } from '@forepath/shared/backend/util-versions';
 import { parse } from 'yaml';
 
 const ENVIRONMENT = {
@@ -59,6 +60,13 @@ describe('access to the application', () => {
     const { stored, current } = compareAccessList(join(__dirname, '../../access-list.txt'), access, process.env);
 
     expect(current).toEqual(stored);
+  });
+
+  // The README of util-versions says how to take a route out of the file. It never gets new ones.
+  it('protects changes from being overwritten, apart from the routes in unprotected-routes.txt', () => {
+    const file = join(__dirname, '../../unprotected-routes.txt');
+
+    expect(compareUnprotectedRoutes(file, access.controllers, process.env)).toEqual({ added: [], done: [] });
   });
 
   it('declares cataloged, level-consistent scopes on every PAT-reachable route', () => {

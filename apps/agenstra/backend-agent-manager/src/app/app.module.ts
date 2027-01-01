@@ -8,6 +8,7 @@ import {
 } from '@forepath/identity/backend';
 import { MonitoringModule } from '@forepath/shared/backend';
 import { AccessCheckModule } from '@forepath/shared/backend/util-access';
+import { VersionsModule } from '@forepath/shared/backend/util-versions';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -29,6 +30,7 @@ if (authMethod !== 'api-key' && authMethod !== 'oidc' && authMethod !== 'mtls') 
   imports: [
     TypeOrmModule.forRoot(typeormConfig),
     AccessCheckModule,
+    VersionsModule,
     ThrottlerModule.forRoot(getRateLimitConfig()),
     ...(authMethod === 'oidc' ? [OidcModule] : []),
     AgentsModule,

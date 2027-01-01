@@ -182,6 +182,8 @@ describe('UpdateCheckService', () => {
       hostname: 'host-a',
       installedVersion: '2.20.0',
       updateState: 'unknown',
+      state: 'online',
+      unreachableSince: null,
       lastHeartbeatAt: '2026-07-31T11:00:00.000Z',
       dependencies: {
         redis: 'healthy',

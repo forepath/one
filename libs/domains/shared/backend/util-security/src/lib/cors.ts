@@ -1,5 +1,6 @@
 import { CSRF_HEADER_NAME, SESSION_TRANSPORT_HEADER_NAME } from '@forepath/shared/shared/util-security';
 
+import { ENTRY_VERSION_HEADER } from './constants/entry-version.constants';
 import { isDevelopmentLikeEnvironment } from './environment';
 
 /** Local dev server ports of the consoles, landing pages, docs and portal (see docs/port-allocation.md). */
@@ -130,7 +131,7 @@ export function buildApiCorsOptions(
   env: NodeJS.ProcessEnv = process.env,
 ): { options: ApiCorsOptions; resolved: ResolvedCorsOrigins } {
   const resolved = resolveCorsOrigins(env);
-  const allowedHeaders = [...new Set([...input.allowedHeaders, ...SESSION_CORS_ALLOWED_HEADERS])];
+  const allowedHeaders = [...new Set([...input.allowedHeaders, ...SESSION_CORS_ALLOWED_HEADERS, ENTRY_VERSION_HEADER])];
 
   return {
     resolved,

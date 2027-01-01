@@ -1,0 +1,37 @@
+<fpc-modal
+  [open]="rows() !== null"
+  (openChange)="$event || closed.emit()"
+  [title]="labels.title"
+  size="lg"
+  accent="warning"
+  scrollable
+>
+  <p>{{ labels.text }}</p>
+  <table class="table mb-0" data-testid="conflict-rows">
+    <thead>
+      <tr>
+        <th scope="col">{{ labels.field }}</th>
+        <th scope="col">{{ labels.mine }}</th>
+        <th scope="col">{{ labels.current }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.field) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          <td class="text-break">{{ row.isMine ? row.mine : '—' }}</td>
+          <td class="text-break">{{ row.current }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <fpc-button-group *fpcModalFooter>
+    <fpc-button variant="secondary" (clicked)="discarded.emit()" data-testid="conflict-discard">
+      {{ labels.discard }}
+    </fpc-button>
+    <fpc-button (clicked)="applied.emit()" data-testid="conflict-apply">
+      {{ labels.apply }}
+    </fpc-button>
+  </fpc-button-group>
+</fpc-modal>

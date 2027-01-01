@@ -1,4 +1,5 @@
 export * from './lib/bounded-read';
+export * from './lib/constants/entry-version.constants';
 export * from './lib/cookies';
 export * from './lib/cors';
 export * from './lib/csrf';
