@@ -4,6 +4,7 @@ import {
   ClientAgentCredentialsService,
   ClientEntity,
   ClientUserEntity,
+  LiveGateway,
   OidcClientCredentialsService,
   RevokedUserTokenEntity,
   SocketAuthService,
@@ -323,7 +324,10 @@ describe('ClientsModule', () => {
       .overrideProvider(getRepositoryToken(DeploymentRunEntity))
       .useValue(mockRepository)
       .overrideProvider(UsersRepository)
-      .useValue(mockRepository);
+      .useValue(mockRepository)
+      // Its bus is global in the application
+      .overrideProvider(LiveGateway)
+      .useValue({});
 
     module = await moduleBuilder.compile();
   });

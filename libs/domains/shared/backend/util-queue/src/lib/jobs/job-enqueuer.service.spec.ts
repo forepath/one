@@ -1,5 +1,6 @@
 import type { Queue } from 'bullmq';
 
+import type { JobActivity } from './job-activity.service';
 import { defineJob } from './job-definition';
 import { JobEnqueuer, jobIdOf } from './job-enqueuer.service';
 
@@ -94,6 +95,34 @@ describe('JobEnqueuer', () => {
       { requestId: 'r' },
       expect.objectContaining({ jobId: 'request.r' }),
     );
+  });
+
+  it('runs a schedule now, under an id that stays the same', async () => {
+    const changed = jest.fn();
+    const schedule = fakeQueue('schedule', { 'run-now.cleanup': 'completed' });
+    const enqueuer = new JobEnqueuer([schedule] as unknown as Queue[], [], { changed } as unknown as JobActivity);
+    const cleanup = defineJob({
+      name: 'cleanup',
+      queue: 'schedule',
+      run: Runner,
+      timeout: '1m',
+      schedule: { every: '1h' },
+    });
+
+    await expect(enqueuer.runScheduleNow(cleanup)).resolves.toBeDefined();
+    expect(schedule.add).toHaveBeenCalledWith(
+      'cleanup.unit',
+      {},
+      expect.objectContaining({ jobId: 'run-now.cleanup' }),
+    );
+    expect(changed).toHaveBeenCalledWith('schedule');
+  });
+
+  it('lists every queue once, those of the previous release at the end', () => {
+    const queues = [fakeQueue('billing'), fakeQueue('emails')] as unknown as Queue[];
+    const enqueuer = new JobEnqueuer(queues, [queues[0], fakeQueue('old')] as unknown as Queue[]);
+
+    expect(enqueuer.all().map(({ name }) => name)).toEqual(['billing', 'emails', 'old']);
   });
 
   it('rejects an unknown queue', () => {

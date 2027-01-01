@@ -15,7 +15,6 @@ import {
   usesStaticCredential,
   validateMtlsClientCredential,
 } from '@forepath/identity/backend';
-import { stripTrailingSlashes } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   ForbiddenException,
@@ -37,11 +36,8 @@ import { ProvisioningReferencesRepository } from '../repositories/provisioning-r
 import { mapClientToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { sanitizeListSearch, tryAgenstraSearchIds } from '../search/agenstra-search-list.util';
-import {
-  createPublicAddressLookup,
-  normalizeClientEndpoint,
-  validateClientEndpointWithDnsOrThrow,
-} from '../utils/client-endpoint-security';
+import { isTrustedOidcIssuer, requestClientAccessToken, resolveOidcIssuer } from '../utils/client-access-token.utils';
+import { normalizeClientEndpoint, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
 
 import { ClientAgentProxyService } from './client-agent-proxy.service';
 import { ClientIsolationService } from './client-isolation.service';
@@ -615,54 +611,10 @@ export class ClientsService {
    * @throws NotFoundException if client is not found
    */
   async getAccessToken(clientId: string): Promise<string> {
-    const client = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (client.authenticationType !== AuthenticationType.OIDC) {
-      throw new BadRequestException('Client is not configured for OIDC authentication');
-    }
-
-    if (!client.oidcClientId || !client.oidcClientSecret) {
-      throw new BadRequestException('OIDC client credentials are not configured for this client');
-    }
-
-    const issuer = this.resolveOidcIssuer(client);
-
-    if (!issuer) {
-      throw new BadRequestException('OIDC issuer is not configured for this client and OIDC_ISSUER is not set');
-    }
-
-    return await this.oidcClientCredentialsService.getAccessToken({
-      issuer,
-      clientId: client.oidcClientId,
-      clientSecret: client.oidcClientSecret,
-      scope: client.oidcScope ?? undefined,
-      // Per-client issuers are user supplied: same SSRF policy as client endpoints (operator-set OIDC_ISSUER is trusted).
-      assertUrlAllowed: this.isTrustedOidcIssuer(issuer)
-        ? undefined
-        : async (url) => {
-            await validateClientEndpointWithDnsOrThrow(url);
-          },
-      // Pin the connection to a validated public address (no DNS rebinding between check and request).
-      lookup: this.isTrustedOidcIssuer(issuer) ? undefined : createPublicAddressLookup(),
-    });
-  }
-
-  private resolveOidcIssuer(client: Pick<ClientEntity, 'oidcIssuer'>): string | undefined {
-    return client.oidcIssuer?.trim() || process.env.OIDC_ISSUER?.trim() || undefined;
-  }
-
-  /**
-   * Operator-configured issuers are trusted (no client-endpoint SSRF policy): the controller's own `OIDC_ISSUER` and
-   * `OIDC_TRUSTED_CLIENT_ISSUERS` (comma-separated, e.g. an internal `http://keycloak:8080/realms/x`). Issuers entered
-   * by users for a client are only reachable under the client-endpoint SSRF policy.
-   */
-  private isTrustedOidcIssuer(issuer: string): boolean {
-    const normalize = (value: string) => stripTrailingSlashes(value.trim());
-    const trusted = [process.env.OIDC_ISSUER ?? '', ...(process.env.OIDC_TRUSTED_CLIENT_ISSUERS ?? '').split(',')]
-      .map(normalize)
-      .filter((value) => value.length > 0);
-
-    return trusted.includes(normalize(issuer));
+    return await requestClientAccessToken(
+      await this.clientsRepository.findByIdOrThrow(clientId),
+      this.oidcClientCredentialsService,
+    );
   }
 
   /** Rejects per-client issuers that violate the client endpoint SSRF policy; requires some issuer to exist. */
@@ -679,13 +631,13 @@ export class ClientsService {
       return;
     }
 
-    if (!this.isTrustedOidcIssuer(issuer)) {
+    if (!isTrustedOidcIssuer(issuer)) {
       await validateClientEndpointWithDnsOrThrow(issuer);
     }
   }
 
   private clearOidcTokenCache(client: Pick<ClientEntity, 'oidcIssuer' | 'oidcClientId'>): void {
-    const issuer = this.resolveOidcIssuer(client);
+    const issuer = resolveOidcIssuer(client);
 
     if (issuer && client.oidcClientId) {
       this.oidcClientCredentialsService.clearCache(issuer, client.oidcClientId);

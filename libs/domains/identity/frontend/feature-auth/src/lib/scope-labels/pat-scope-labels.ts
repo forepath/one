@@ -307,6 +307,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-webhooks-label:Webhooks`,
       description: $localize`:@@identityPatScope-webhooks-description:Webhook endpoints`,
     },
+    queues: {
+      label: $localize`:@@identityPatScope-queues-label:Queues`,
+      description: $localize`:@@identityPatScope-queues-description:Background jobs, schedules and the state of the services`,
+    },
     updates: {
       label: $localize`:@@identityPatScope-updates-label:Updates`,
       description: $localize`:@@identityPatScope-updates-description:Application update checks`,

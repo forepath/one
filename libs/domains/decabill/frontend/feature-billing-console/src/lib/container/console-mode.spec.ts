@@ -9,6 +9,8 @@ describe('console mode', () => {
       '/users',
       '/webhooks',
       '/updates',
+      '/queues',
+      '/queues/billing',
       '/apps',
       '/apps/a1',
       '/mcp',

@@ -125,3 +125,37 @@ describe('auditPatRouteScopes', () => {
     expect(collectControllerClasses([{ GoodController, helper: () => undefined, value: 1 }])).toEqual([GoodController]);
   });
 });
+
+describe('read scopes for administrators', () => {
+  @Controller('admin/queues')
+  @UsersRoles(UserRole.ADMIN)
+  @RequireScopes('queues:read')
+  class QueuesTestController {
+    @Get()
+    list(): string {
+      return '';
+    }
+
+    @Post()
+    run(): string {
+      return '';
+    }
+  }
+
+  @Controller('queues')
+  @RequireScopes('queues:read')
+  class OpenQueuesController {
+    @Get()
+    list(): string {
+      return '';
+    }
+  }
+
+  it('accepts them on admin routes that only read, and nowhere else', () => {
+    expect(
+      auditPatRouteScopes([QueuesTestController, OpenQueuesController], { catalog: ['queues:read'] }).map(
+        ({ route }) => route,
+      ),
+    ).toEqual(['QueuesTestController.run', 'OpenQueuesController.list']);
+  });
+});

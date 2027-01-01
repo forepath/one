@@ -1,4 +1,4 @@
-import { defineJob, type JobContext, type JobRunner } from '@forepath/shared/backend/util-queue';
+import { defineJob, hashForJobId, type JobContext, type JobRunner } from '@forepath/shared/backend/util-queue';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Job } from 'bullmq';
 
@@ -32,7 +32,7 @@ export const emailDeliverJob = defineJob<EmailDeliverJobPayload>({
   name: 'email-deliver',
   unitName: EMAIL_DELIVER_JOB_NAME,
   queue: 'emails',
-  id: ({ eventId, templateKey, to }) => ['email', eventId, templateKey, to],
+  id: ({ eventId, templateKey, to }) => ['email', eventId, templateKey, hashForJobId(to)],
   run: EmailDeliverRunner,
   attempts: EMAIL_DELIVER_MAX_ATTEMPTS,
   timeout: '3m',

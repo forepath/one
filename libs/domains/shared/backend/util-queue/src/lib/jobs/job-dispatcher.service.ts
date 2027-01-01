@@ -1,12 +1,15 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { DelayedError, UnrecoverableError, type Job } from 'bullmq';
+
+import { RUN_NOW_ID } from '../constants/queue.constants';
 
 import type { AnyJobDefinition, JobContext, JobFinder, JobRunner } from './job-definition';
 import { JobEnqueuer } from './job-enqueuer.service';
 import { JobLockService } from './job-lock.service';
-import { JobRegistry } from './job-registry';
+import { JobRegistry, type RegisteredJob } from './job-registry';
 import { JOB_SCOPE, type JobScope } from './job-scope';
+import { type ScheduleRun, ScheduleRunsStore } from './schedule-runs.store';
 
 const LOCK_WAIT_MIN_MS = 1_000;
 const LOCK_WAIT_SPREAD_MS = 4_000;
@@ -29,6 +32,7 @@ export class JobDispatcher {
     private readonly locks: JobLockService,
     private readonly moduleRef: ModuleRef,
     @Inject(JOB_SCOPE) private readonly scope: JobScope,
+    @Optional() private readonly scheduleRuns?: ScheduleRunsStore,
   ) {}
 
   async process(job: Job, token?: string): Promise<void> {
@@ -38,8 +42,32 @@ export class JobDispatcher {
       throw new UnrecoverableError(`Unknown job "${job.name}"`);
     }
 
-    const { definition, kind } = registered;
+    await (isScheduledRun(job) ? this.recorded(registered, job, token) : this.start(registered, job, token));
+  }
 
+  /** Keeps when the schedule last ran and how it ended. */
+  private async recorded(registered: RegisteredJob, job: Job, token?: string): Promise<void> {
+    const startedAt = new Date().toISOString();
+    const record = (run: Pick<ScheduleRun, 'result' | 'error'>) =>
+      this.scheduleRuns?.record(registered.definition.scheduleId, {
+        startedAt,
+        finishedAt: new Date().toISOString(),
+        ...run,
+      });
+
+    try {
+      await this.start(registered, job, token);
+    } catch (error) {
+      // Put back to wait for another job: the run is not over yet.
+      if (!(error instanceof DelayedError)) await record({ result: 'failed', error: (error as Error).message });
+
+      throw error;
+    }
+
+    await record({ result: 'completed' });
+  }
+
+  private async start({ definition, kind }: RegisteredJob, job: Job, token?: string): Promise<void> {
     if (kind === 'find') {
       await this.withTimeout(job, token, definition.findTimeoutMs, (context) => this.find(definition, context));
 
@@ -212,6 +240,11 @@ export class JobDispatcher {
 async function postpone(job: Job, token: string | undefined, delayMs: number): Promise<never> {
   await job.moveToDelayed(Date.now() + Math.round(delayMs), token);
   throw new DelayedError();
+}
+
+/** Started by its schedule, or by an administrator in its place. */
+function isScheduledRun(job: Job): boolean {
+  return !!job.repeatJobKey || !!job.id?.startsWith(`${RUN_NOW_ID}.`);
 }
 
 function isAsyncIterable(value: unknown): value is AsyncIterable<object> {

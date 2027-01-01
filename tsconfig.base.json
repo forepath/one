@@ -352,6 +352,15 @@
       ],
       "@forepath/shared/frontend/util-live": [
         "libs/domains/shared/frontend/util-live/src/index.ts"
+      ],
+      "@forepath/queues": [
+        "libs/domains/shared/areas/queues/backend/src/index.ts"
+      ],
+      "@forepath/queues-console": [
+        "libs/domains/shared/areas/queues/console/src/index.ts"
+      ],
+      "@forepath/queues-api": [
+        "libs/domains/shared/areas/queues/api/src/index.ts"
       ]
     },
     "strict": false,

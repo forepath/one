@@ -1,6 +1,15 @@
-import { IS_PUBLIC_KEY, isAdminPatScope, parsePatScope, REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY, UserRole, USERS_ROLES_KEY } from '@forepath/identity/backend';
+import {
+  IS_PUBLIC_KEY,
+  isAdminPatScope,
+  isAdminReadPatScope,
+  parsePatScope,
+  REQUIRE_PASSWORD_SESSION_KEY,
+  REQUIRE_SCOPES_KEY,
+  UserRole,
+  USERS_ROLES_KEY,
+} from '@forepath/identity/backend';
+import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
-
 
 type ControllerClass = abstract new (...args: never[]) => unknown;
 
@@ -26,6 +35,7 @@ export interface PatRouteScopeViolation {
  * - non-public, non-interactive-only routes declare at least one scope (handler or class)
  * - every scope is pattern-conformant and in the product catalog
  * - admin role-gated routes only use `:admin` scopes; `:admin` scopes only on admin routes
+ * - the few read scopes for administrators (`queues:read`) count as `:admin`, but only on `GET` routes
  */
 export function auditPatRouteScopes(
   controllers: readonly ControllerClass[],
@@ -88,6 +98,10 @@ export function auditPatRouteScopes(
 
         if (isAdminRoute && !isAdminPatScope(scope)) {
           violations.push({ route, problem: `admin route uses non-admin scope ${scope}` });
+        }
+
+        if (isAdminReadPatScope(scope) && Reflect.getMetadata(METHOD_METADATA, handler) !== RequestMethod.GET) {
+          violations.push({ route, problem: `read scope ${scope} on a route that changes something` });
         }
 
         if (!isAdminRoute && isAdminPatScope(scope)) {

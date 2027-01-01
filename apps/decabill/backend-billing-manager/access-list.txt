@@ -359,6 +359,10 @@ GET /admin/billing/projects: admin (admin, manager), scopes projects:admin
 GET /admin/billing/promotions/:id/redemptions: admin (admin, manager), scopes promotions:admin
 GET /admin/billing/promotions/:id: admin (admin, manager), scopes promotions:admin
 GET /admin/billing/promotions: admin (admin, manager), scopes promotions:admin
+GET /admin/billing/queues/:queue/jobs/:id: admin (admin), scopes queues:read, guards QueuesGuard
+GET /admin/billing/queues/:queue/jobs: admin (admin), scopes queues:read, guards QueuesGuard
+GET /admin/billing/queues/schedules: admin (admin), scopes queues:read, guards QueuesGuard
+GET /admin/billing/queues: admin (admin), scopes queues:read, guards QueuesGuard
 GET /admin/billing/settings: admin (admin), scopes settings:admin
 GET /admin/billing/shipments/:id/candidates: admin (admin, manager), scopes inventory:admin
 GET /admin/billing/shipments/:id: admin (admin, manager), scopes inventory:admin
@@ -1008,6 +1012,8 @@ POST /admin/billing/projects/:id/effort-report: admin (admin, manager), scopes p
 POST /admin/billing/projects/:id: admin (admin, manager), scopes projects:admin
 POST /admin/billing/projects: admin (admin, manager), scopes projects:admin
 POST /admin/billing/promotions: admin (admin, manager), scopes promotions:admin
+POST /admin/billing/queues/:queue/jobs/:id/retry: admin (admin), scopes queues:admin, guards QueuesGuard
+POST /admin/billing/queues/schedules/:name/run: admin (admin), scopes queues:admin, guards QueuesGuard
 POST /admin/billing/shipments/:id/carrier-cost: admin (admin, manager), scopes inventory:admin
 POST /admin/billing/shipments/:id/deliver: admin (admin, manager), scopes inventory:admin
 POST /admin/billing/shipments/:id/requests/:requestId/remove: admin (admin, manager), scopes inventory:admin

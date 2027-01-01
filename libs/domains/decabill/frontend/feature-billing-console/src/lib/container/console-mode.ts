@@ -23,6 +23,13 @@ export function isMcpAdminUrl(url: string): boolean {
   return pathOf(url) === '/mcp';
 }
 
+/** The queues, schedules and services of the application, with the jobs of a queue below it. */
+export function isQueuesUrl(url: string): boolean {
+  const path = pathOf(url);
+
+  return path === '/queues' || path.startsWith('/queues/');
+}
+
 /** Administration pages: `/administration/*` plus the shared admin pages (users, apps, MCP server, webhooks, updates). */
 export function isAdminConsoleUrl(url: string): boolean {
   const path = pathOf(url);
@@ -37,7 +44,8 @@ export function isAdminConsoleUrl(url: string): boolean {
     path === '/updates' ||
     path.startsWith('/updates/') ||
     isAppsAdminUrl(url) ||
-    isMcpAdminUrl(url)
+    isMcpAdminUrl(url) ||
+    isQueuesUrl(url)
   );
 }
 

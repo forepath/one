@@ -3,7 +3,7 @@
     "circle": 6,
     "constant outside constants/": 92,
     "enum": 30,
-    "environment variable": 87,
+    "environment variable": 85,
     "file too long": 36,
     "helper not named .utils.ts": 10,
     "missing test": 55
@@ -13,7 +13,7 @@
     "enum": 3,
     "environment variable": 85,
     "file too long": 18,
-    "missing test": 26
+    "missing test": 25
   },
   "libs/domains/agenstra/backend/feature-isolation-lab": {
     "constant outside constants/": 15,
@@ -69,7 +69,7 @@
     "environment variable": 248,
     "file too long": 170,
     "helper not named .utils.ts": 92,
-    "missing test": 423
+    "missing test": 422
   },
   "libs/domains/decabill/backend/feature-node-agent": {
     "constant outside constants/": 5,
@@ -136,7 +136,7 @@
     "missing test": 10
   },
   "libs/domains/identity/backend/util-auth": {
-    "constant outside constants/": 34,
+    "constant outside constants/": 32,
     "enum": 3,
     "environment variable": 22,
     "helper not named .utils.ts": 1

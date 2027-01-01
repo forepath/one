@@ -20,6 +20,7 @@ import {
   resolveAuthorizationHeader$,
 } from '@forepath/identity/frontend';
 import { IDENTITY_AUTH_ENVIRONMENT, LOGIN_SUCCESS_REDIRECT_TARGET, provideOidc } from '@forepath/identity/frontend';
+import { QUEUES_ENVIRONMENT } from '@forepath/queues-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
@@ -46,8 +47,8 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { BaseEnvironment } from '@forepath/shared/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
-import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { LIVE_ENVIRONMENT, type LiveEnvironment } from '@forepath/shared/frontend/util-live';
+import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideNgcCookieConsent } from 'ngx-cookieconsent';
@@ -171,6 +172,11 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT],
     },
     {
+      provide: QUEUES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.billing.urls.restApi, basePath: 'admin/billing/queues' }),
+      deps: [ENVIRONMENT],
+    },
+    {
       provide: UPDATES_ADMIN_ENVIRONMENT,
       useFactory: (env: Environment) => ({
         apiUrl: env.billing.urls.restApi,
@@ -265,20 +271,17 @@ export const appConfig: ApplicationConfig = {
       [
         {
           path: '',
-          loadChildren: () =>
-            import('@forepath/decabill/frontend/feature-billing-console').then((app) => app.billingConsoleRoutes),
+          loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
         },
         ...(environment.application.production
           ? [
               {
                 path: 'de',
-                loadChildren: () =>
-                  import('@forepath/decabill/frontend/feature-billing-console').then((app) => app.billingConsoleRoutes),
+                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
               },
               {
                 path: 'en',
-                loadChildren: () =>
-                  import('@forepath/decabill/frontend/feature-billing-console').then((app) => app.billingConsoleRoutes),
+                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
               },
             ]
           : []),

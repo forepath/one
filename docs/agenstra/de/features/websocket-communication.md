@@ -19,7 +19,7 @@ Auf dem Controller teilen sich die Socket.IO-Namespaces **`socket/clients`**, **
 
 ### Live-Updates (Namespace `socket/live`)
 
-Die Konsole öffnet pro Browser-Tab eine Socket.IO-Verbindung zu **`socket/live`** (`LIVE_WEBSOCKET_NAMESPACE`). Ändert sich ein Eintrag, egal ob durch eine Person, einen Hintergrund-Job oder einen Webhook, bekommt die Konsole einen Hinweis und lädt den Eintrag über die REST-API neu. Inhalte laufen nie über diese Verbindung.
+Die Konsole öffnet pro Browser-Tab eine Socket.IO-Verbindung zu **`socket/live`**. Ändert sich ein Eintrag, egal ob durch eine Person, einen Hintergrund-Job oder einen Webhook, bekommt die Konsole einen Hinweis und lädt den Eintrag über die REST-API neu. Inhalte laufen nie über diese Verbindung.
 
 - **Client zu Server**: `watch` mit `{ watches: [{ area, id? }] }` ist die vollständige Liste dessen, was die offene Seite zeigt. Die Antwort nennt die Bereiche, die das Konto beobachten darf.
 - **Server zu Client**: `changed` mit `{ changes: [{ area, id?, action }] }`, wobei `action` `created`, `updated` oder `deleted` ist. Ohne `id` haben sich mehrere Einträge des Bereichs geändert.

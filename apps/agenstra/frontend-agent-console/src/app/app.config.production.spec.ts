@@ -17,7 +17,7 @@ jest.mock('@forepath/agenstra/frontend/util-configuration', () => {
 
 const mockFeatureRoutes = [{ path: 'feature-agent-console-marker' }];
 
-jest.mock('@forepath/agenstra/frontend/feature-agent-console', () => ({ agentConsoleRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ appRoutes: mockFeatureRoutes }));
 
 describe('appConfig (agent console, production build)', () => {
   beforeEach(() => {

@@ -85,6 +85,7 @@ import { AgentsService } from '../services/agents.service';
 import { DockerService } from '../services/docker.service';
 import { EnvironmentProgressService } from '../services/environment-progress.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
+import { WaitingLinesService } from '../services/waiting-lines.service';
 import { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
 import type {
   AgentContextAccessMode,
@@ -429,7 +430,10 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     @Optional() private readonly graphReferences?: AgentGraphReferencesService,
     @Optional() private readonly agentDeploymentsApi?: AgentDeploymentsApiService,
     @Optional() private readonly agentClientToolsApi?: AgentClientToolsApiService,
-  ) {}
+    @Optional() waitingLines?: WaitingLinesService,
+  ) {
+    waitingLines?.register('chats', this.chatTurnQueue);
+  }
 
   /**
    * Service authentication on the handshake (same credentials as the HTTP API: static API key or OIDC access token

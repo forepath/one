@@ -69,7 +69,7 @@ servers:
   live:
     host: localhost:3200
     protocol: ws
-    description: Socket.IO namespace /socket/live (LIVE_WEBSOCKET_NAMESPACE) on shared PORT
+    description: Socket.IO namespace /socket/live on shared PORT
   nodeAgents:
     host: localhost:3200
     protocol: ws

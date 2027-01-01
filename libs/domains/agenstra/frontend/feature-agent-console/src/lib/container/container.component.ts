@@ -361,6 +361,14 @@ export class AgentConsoleContainerComponent implements OnInit {
       label: $localize`:@@featureContainer-webhooks:Webhooks`,
     },
     {
+      routerLink: ['/queues'],
+      activePaths: ['/queues'],
+      adminOnly: true,
+      icon: 'bi-stack',
+      title: $localize`:@@featureContainer-queuesTitle:Queues: background jobs, schedules and services`,
+      label: $localize`:@@featureContainer-queues:Queues`,
+    },
+    {
       routerLink: ['/updates'],
       activePaths: ['/updates'],
       icon: 'bi-arrow-repeat',
@@ -401,9 +409,9 @@ export class AgentConsoleContainerComponent implements OnInit {
         {
           key: 'system',
           icon: 'bi-gear',
-          title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, updates and settings`,
+          title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, queues, updates and settings`,
           label: $localize`:@@featureContainer-navGroupSystem:System`,
-          items: pick('/users', '/apps', '/mcp', '/webhooks', '/updates', '/system-settings'),
+          items: pick('/users', '/apps', '/mcp', '/webhooks', '/queues', '/updates', '/system-settings'),
         },
       ]);
     }),

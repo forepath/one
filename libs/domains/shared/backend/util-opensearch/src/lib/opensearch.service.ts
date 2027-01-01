@@ -5,6 +5,8 @@ import { buildOpenSearchIndexName, readOpenSearchConnectionConfig } from './open
 import { buildScopedSearchBody, clampSearchPagination } from './opensearch-query.util';
 import type { OpenSearchBulkUpsertItem, OpenSearchSearchParams, OpenSearchSearchResult } from './opensearch.types';
 
+type CountBody = NonNullable<Parameters<Client['count']>[0]>['body'];
+
 @Injectable()
 export class OpenSearchService implements OnModuleDestroy {
   private readonly logger = new Logger(OpenSearchService.name);
@@ -26,8 +28,9 @@ export class OpenSearchService implements OnModuleDestroy {
     try {
       const client = this.getClient();
       const response = await client.ping();
+      const { statusCode } = response;
 
-      return response.statusCode !== undefined && response.statusCode >= 200 && response.statusCode < 300;
+      return !!statusCode && statusCode >= 200 && statusCode < 300;
     } catch (error) {
       this.logger.warn(`OpenSearch ping failed: ${(error as Error).message}`);
 
@@ -201,7 +204,7 @@ export class OpenSearchService implements OnModuleDestroy {
     try {
       const client = this.getClient();
       const { query } = buildScopedSearchBody({ query: '', fields: [], filters, from: 0, size: 0 });
-      const response = await client.count({ index, body: { query } });
+      const response = await client.count({ index, body: { query } as CountBody });
       const count = response.body?.count;
 
       return typeof count === 'number' ? count : 0;

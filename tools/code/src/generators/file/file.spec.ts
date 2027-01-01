@@ -93,12 +93,17 @@ describe('area and contributor generator', () => {
     );
   });
 
+  it('creates areas that several products use in the shared domain', async () => {
+    await areaGenerator(tree, { key: 'queues', domain: 'shared', parts: 'backend' });
+
+    expect(tree.exists('libs/domains/shared/areas/queues/backend/src/queues.area.ts')).toBe(true);
+  });
+
   it('refuses wrong names, parts, licenses and domains', async () => {
     const area = { key: 'offers', domain: 'decabill' };
 
     await expect(areaGenerator(tree, { ...area, key: 'Offers' })).rejects.toThrow('lower case');
     await expect(areaGenerator(tree, { ...area, domain: 'x' })).rejects.toThrow('does not exist');
-    await expect(areaGenerator(tree, { ...area, domain: 'shared' })).rejects.toThrow('one product');
     await expect(areaGenerator(tree, { ...area, parts: 'frontend' })).rejects.toThrow('Unknown part');
     await expect(areaGenerator(tree, { ...area, license: 'X' })).rejects.toThrow('Unknown license');
     await areaGenerator(tree, area);

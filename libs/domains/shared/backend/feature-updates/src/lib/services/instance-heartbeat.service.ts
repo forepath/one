@@ -1,6 +1,12 @@
 import { hostname } from 'os';
 
 import { OpenSearchService } from '@forepath/shared/backend/util-opensearch';
+import {
+  ALL_QUEUES,
+  readServedQueueNames,
+  shouldRegisterRepeatableJobs,
+  shouldRunQueueWorkers,
+} from '@forepath/shared/backend/util-queue';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
@@ -10,12 +16,22 @@ import type { UpdatesModuleOptions } from '../interfaces/updates-module.options'
 import type {
   DependencyHealthStatus,
   InstanceDependencyHealth,
-  ServiceInstanceRecord,
+  StoredServiceInstance,
 } from '../interfaces/updates.interfaces';
 import { resolveInstanceId, resolveServiceRole } from '../utils/instance-id.utils';
 import { getInstalledVersion, resolveUpdateState } from '../utils/version.utils';
 
 import { UpdatesRedisStore } from './updates-redis.store';
+
+/** What this process does for the queues, which depends on `QUEUE_ROLE`. */
+function readQueueTasks(): Pick<StoredServiceInstance, 'queues' | 'runsSchedules'> {
+  const served = readServedQueueNames(process.env);
+
+  return {
+    queues: shouldRunQueueWorkers() ? (served.length > 0 ? served : [ALL_QUEUES]) : [],
+    runsSchedules: shouldRegisterRepeatableJobs(),
+  };
+}
 
 @Injectable()
 export class InstanceHeartbeatService implements OnModuleInit, OnModuleDestroy {
@@ -24,6 +40,7 @@ export class InstanceHeartbeatService implements OnModuleInit, OnModuleDestroy {
   private lastDependencyHealth: InstanceDependencyHealth | null = null;
   private readonly instanceId: string;
   private readonly role: string;
+  private readonly tasks = readQueueTasks();
 
   constructor(
     private readonly store: UpdatesRedisStore,
@@ -62,18 +79,20 @@ export class InstanceHeartbeatService implements OnModuleInit, OnModuleDestroy {
 
   async registerHeartbeat(): Promise<void> {
     const dependencies = await this.probeDependencies();
-    const installedVersion = getInstalledVersion(process.env, this.options.versionEnv);
+    const env = process.env;
+    const installedVersion = getInstalledVersion(env, this.options.versionEnv);
     const release = await this.store.getRelease();
     const updateState = resolveUpdateState(installedVersion, release?.tagName ?? null);
-    const record: ServiceInstanceRecord = {
+    const record: StoredServiceInstance = {
       instanceId: this.instanceId,
       serviceName: this.options.serviceName,
       role: this.role,
-      hostname: process.env.HOSTNAME?.trim() || hostname(),
+      hostname: env.HOSTNAME?.trim() || hostname(),
       installedVersion,
       updateState,
       lastHeartbeatAt: new Date().toISOString(),
       dependencies,
+      ...this.tasks,
     };
 
     await this.store.upsertInstance(record);

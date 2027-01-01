@@ -1,4 +1,4 @@
-import { ClientEntity } from '@forepath/identity/backend';
+import { ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { INSTANCE_SCOPE_KEY, UpdatesModule } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -32,6 +32,7 @@ const updatesModule = UpdatesModule.register({
   imports: [TypeOrmModule.forFeature([ClientEntity]), AgenstraNotificationsModule, updatesModule],
   providers: [
     ClientsRepository,
+    OidcClientCredentialsService,
     AgentManagerInstanceScrapeService,
     {
       provide: 'UPDATES_NOTIFICATION_WIRE',

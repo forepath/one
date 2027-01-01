@@ -117,6 +117,32 @@ describe('UpdatesManagerComponent', () => {
     expect(fixture.componentInstance.updateTableState('update_available').label).toBe('Update available');
   });
 
+  it('shows whether each service can be reached, and names a manager after its workspace', async () => {
+    await setup(
+      fullState({
+        instances: [
+          {
+            instanceId: 'm1',
+            serviceName: 'agent-manager',
+            role: 'all',
+            label: 'Website',
+            hostname: 'node-2',
+            installedVersion: '1.1.0',
+            state: 'unreachable',
+            updateState: 'up_to_date',
+            lastHeartbeatAt: '2026-10-01T10:00:00.000Z',
+            dependencies: {},
+          } as never,
+        ],
+      }),
+    );
+
+    const table = el().querySelector('[data-testid="updates-instances-table"]');
+
+    expect(table?.textContent).toContain('Agent manager (Website)');
+    expect(table?.innerHTML).toContain('Not reachable');
+  });
+
   it('hides generated container hostnames (D11) and keeps real host names', async () => {
     await setup(fullState({ latestVersion: '1.2.0' }));
     expect(fpcIsContainerHostname('ba6e3edfade7')).toBe(true);

@@ -1,4 +1,3 @@
-import { InjectionToken } from '@angular/core';
 import type { Observable } from 'rxjs';
 
 export type LiveAction = 'created' | 'updated' | 'deleted';
@@ -44,5 +43,3 @@ export interface LiveEnvironment {
   /** Asked before every connection, so that it always carries the current session. `null` means signed out. */
   readonly resolveAuth: () => Observable<LiveAuth | null>;
 }
-
-export const LIVE_ENVIRONMENT = new InjectionToken<LiveEnvironment>('LiveEnvironment');

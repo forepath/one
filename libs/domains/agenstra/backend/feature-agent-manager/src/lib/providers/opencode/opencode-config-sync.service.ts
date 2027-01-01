@@ -65,6 +65,7 @@ import {
   EnvironmentProgressService,
   EnvironmentProgressTracker,
 } from '../../services/environment-progress.service';
+import { WaitingLinesService } from '../../services/waiting-lines.service';
 import {
   parseAgentEnvironmentBaseline,
   serializeAgentEnvironmentBaseline,
@@ -320,7 +321,11 @@ export class OpenCodeConfigSyncService {
     private readonly contextMcp?: AgentContextMcpService,
     @Optional()
     private readonly graphReferences?: AgentGraphReferencesService,
-  ) {}
+    @Optional()
+    waitingLines?: WaitingLinesService,
+  ) {
+    waitingLines?.register('opencode', this.agentOperations);
+  }
 
   registerConfigSyncedBroadcaster(broadcaster: (agentId: string) => void): void {
     this.configSyncedBroadcaster = broadcaster;

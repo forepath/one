@@ -26,5 +26,5 @@ export const updateCheckJob = defineJob<UpdateCheckJobPayload>({
   lock: () => 'update-check',
   run: UpdateCheckRunner,
   timeout: '5m',
-  visible: ['triggeredAt'],
+  visible: ['scopeKey', 'triggeredAt'],
 });

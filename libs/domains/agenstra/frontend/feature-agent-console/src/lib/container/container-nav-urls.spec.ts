@@ -35,6 +35,15 @@ describe('container nav urls', () => {
     expect(isAdminNavUrl('/audit')).toBe(false);
   });
 
+  it('knows the queues and their jobs, but not pages with a similar name', () => {
+    for (const url of ['/queues', '/queues/chats', '/queues?tab=services']) {
+      expect(isMainSidebarUrl(url)).toBe(true);
+      expect(isAdminNavUrl(url)).toBe(true);
+    }
+
+    expect(isAdminNavUrl('/clients/queues-1')).toBe(false);
+  });
+
   it('detects tool windows', () => {
     expect(isToolWindowUrl('/clients/c1/agents/a1/vnc?x=1')).toBe(true);
     expect(isToolWindowUrl('/pipelines/c1')).toBe(false);

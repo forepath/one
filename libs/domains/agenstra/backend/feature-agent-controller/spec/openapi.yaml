@@ -8577,6 +8577,158 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedWebhookDeliveriesResponseDto'
+  /admin/queues:
+    get:
+      tags: [Admin]
+      summary: Queues, services and their state (admin)
+      operationId: getAgenstraQueuesOverview
+      security:
+        - bearerAuth: [queues:read]
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueuesOverviewDto'
+        '403':
+          description: Not an administrator
+  /admin/queues/schedules:
+    get:
+      tags: [Admin]
+      summary: All schedules with their last and next run (admin)
+      operationId: listAgenstraQueueSchedules
+      security:
+        - bearerAuth: [queues:read]
+      responses:
+        '200':
+          description: Schedules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueScheduleListDto'
+        '403':
+          description: Not an administrator
+  /admin/queues/schedules/{name}/run:
+    post:
+      tags: [Admin]
+      summary: Run a schedule now (admin)
+      operationId: runAgenstraQueueSchedule
+      x-mcp-access: none
+      security:
+        - bearerAuth: [queues:admin]
+      parameters:
+        - in: path
+          name: name
+          required: true
+          description: Name of the schedule
+          schema: { type: string }
+      responses:
+        '202':
+          description: Started
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+        '409':
+          description: The schedule is switched off
+  /admin/queues/{queue}/jobs:
+    get:
+      tags: [Admin]
+      summary: Jobs of a queue, newest first (admin)
+      operationId: listAgenstraQueueJobs
+      security:
+        - bearerAuth: [queues:read]
+      parameters:
+        - in: path
+          name: queue
+          required: true
+          description: Name of the queue
+          schema: { type: string }
+        - in: query
+          name: state
+          description: Only jobs in this state
+          schema: { $ref: '#/components/schemas/QueueJobState' }
+        - in: query
+          name: name
+          description: Name of the job or a part of it
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: limit
+          description: Jobs per page
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - in: query
+          name: offset
+          description: Jobs to skip
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Jobs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueJobListDto'
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+  /admin/queues/{queue}/jobs/{id}:
+    get:
+      tags: [Admin]
+      summary: One job with its notes (admin)
+      operationId: getAgenstraQueueJob
+      security:
+        - bearerAuth: [queues:read]
+      parameters:
+        - in: path
+          name: queue
+          required: true
+          description: Name of the queue
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          description: Id of the job
+          schema: { type: string }
+      responses:
+        '200':
+          description: Job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueJobDetailsDto'
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+  /admin/queues/{queue}/jobs/{id}/retry:
+    post:
+      tags: [Admin]
+      summary: Retry a failed job (admin)
+      operationId: retryAgenstraQueueJob
+      x-mcp-access: none
+      security:
+        - bearerAuth: [queues:admin]
+      parameters:
+        - in: path
+          name: queue
+          required: true
+          description: Name of the queue
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          description: Id of the job
+          schema: { type: string }
+      responses:
+        '202':
+          description: Started
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+        '409':
+          description: The job has not failed
   /admin/updates:
     get:
       tags: [Admin]
@@ -15703,6 +15855,129 @@ components:
         shared:
           type: array
           items: { $ref: '#/components/schemas/ChangelogEntryDto' }
+    QueueJobState:
+      type: string
+      enum: [waiting, active, delayed, failed, completed]
+    QueueWaitingLineDto:
+      type: object
+      description: Work that waits in the memory of a service
+      properties:
+        name: { type: string }
+        waiting: { type: integer }
+        oldestWaitingSince: { type: [string, 'null'], format: date-time }
+    QueueSummaryDto:
+      type: object
+      properties:
+        name: { type: string }
+        counts:
+          type: object
+          properties:
+            waiting: { type: integer }
+            active: { type: integer }
+            delayed: { type: integer }
+            failed: { type: integer }
+            completed: { type: integer }
+        oldestWaitingSince: { type: [string, 'null'], format: date-time }
+        workers:
+          { type: integer, description: Running workers that serve this queue }
+        isLegacy:
+          {
+            type: boolean,
+            description: A queue of the previous release that is being emptied,
+          }
+    QueueServiceDto:
+      type: object
+      properties:
+        id: { type: string }
+        serviceName: { type: string }
+        role: { type: string, enum: [api, worker, scheduler, all] }
+        label: { type: [string, 'null'] }
+        hostname: { type: string }
+        version: { type: string }
+        state: { type: string, enum: [online, limited, unreachable, unknown] }
+        lastSeenAt: { type: [string, 'null'], format: date-time }
+        unreachableSince: { type: [string, 'null'], format: date-time }
+        problem: { type: [string, 'null'] }
+        waitingLines:
+          type: array
+          items: { $ref: '#/components/schemas/QueueWaitingLineDto' }
+    QueuesOverviewDto:
+      type: object
+      properties:
+        queues:
+          type: array
+          items: { $ref: '#/components/schemas/QueueSummaryDto' }
+        isSchedulerRunning: { type: boolean }
+        services:
+          type: array
+          items: { $ref: '#/components/schemas/QueueServiceDto' }
+        groups:
+          type: array
+          description: Many services of the same kind in one line
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              online: { type: integer }
+              offline: { type: integer }
+    QueueJobDto:
+      type: object
+      properties:
+        id: { type: string }
+        queue: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [find, run] }
+        state: { $ref: '#/components/schemas/QueueJobState' }
+        attemptsMade: { type: integer }
+        maxAttempts: { type: integer }
+        createdAt: { type: string, format: date-time }
+        dueAt: { type: [string, 'null'], format: date-time }
+        startedAt: { type: [string, 'null'], format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+        durationMs: { type: [integer, 'null'] }
+        error: { type: [string, 'null'] }
+        fields:
+          type: object
+          description: Only the fields that the job names as visible
+          additionalProperties: { type: [string, number, boolean, 'null'] }
+    QueueJobDetailsDto:
+      allOf:
+        - $ref: '#/components/schemas/QueueJobDto'
+        - type: object
+          properties:
+            notes:
+              type: array
+              description: Who has started or retried the job by hand, and when
+              items: { type: string }
+    QueueJobListDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/QueueJobDto' }
+        total: { type: integer }
+        isIncomplete:
+          type: boolean
+          description: A filter by name only looks at the newest jobs. True if there are more.
+    QueueScheduleListDto:
+      type: array
+      items:
+        type: object
+        properties:
+          name: { type: string }
+          queue: { type: string }
+          isEnabled: { type: boolean }
+          everyMs: { type: [integer, 'null'] }
+          pattern: { type: [string, 'null'] }
+          timezone: { type: [string, 'null'] }
+          lastRun:
+            type: [object, 'null']
+            properties:
+              startedAt: { type: string, format: date-time }
+              finishedAt: { type: string, format: date-time }
+              result: { type: string, enum: [completed, failed] }
+              error: { type: [string, 'null'] }
+          nextRunAt: { type: [string, 'null'], format: date-time }
     ServiceInstanceRecordDto:
       type: object
       properties:
@@ -15715,6 +15990,15 @@ components:
         lastHeartbeatAt: { type: string, format: date-time }
         dependencies:
           { $ref: '#/components/schemas/InstanceDependencyHealthDto' }
+        state: { type: string, enum: [online, limited, unreachable, unknown] }
+        unreachableSince: { type: [string, 'null'], format: date-time }
+        label:
+          {
+            type: string,
+            description: What the installation calls the service,
+            such as the name of a workspace,
+          }
+        problem: { type: string }
     ReleaseSnapshotDto:
       type: object
       properties:

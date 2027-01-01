@@ -6,11 +6,12 @@ import type { UpdatesModuleOptions } from '../interfaces/updates-module.options'
 import type {
   ApplicationNotificationEventType,
   ReleaseSnapshot,
-  ServiceInstanceRecord,
+  StoredServiceInstance,
   UpdateCheckJobPayload,
   UpdateCheckTriggerResult,
 } from '../interfaces/updates.interfaces';
 import { parseChangelogMarkdown, scopeChangelogEntries } from '../utils/changelog-scope.parser';
+import { isRunning } from '../utils/service-state.utils';
 import { getInstalledVersion, normalizeVersion, resolveUpdateState } from '../utils/version.utils';
 
 import { GitHubReleasesClient } from './github-releases.client';
@@ -139,10 +140,11 @@ export class UpdateCheckService {
     const instances = await this.store.listInstances();
 
     await Promise.all(
-      instances.map(async (instance) => {
+      // Saving would keep a stopped service in the list for another day
+      instances.filter(isRunning).map(async ({ state: _state, unreachableSince: _since, ...instance }) => {
         const previousState = instance.updateState;
         const updateState = resolveUpdateState(instance.installedVersion, latestVersion);
-        const nextRecord: ServiceInstanceRecord = {
+        const nextRecord: StoredServiceInstance = {
           ...instance,
           updateState,
         };

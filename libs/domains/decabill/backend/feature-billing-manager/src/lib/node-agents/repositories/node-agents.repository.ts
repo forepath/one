@@ -164,6 +164,15 @@ export class NodeAgentsRepository {
       .getOne();
   }
 
+  /** Every tenant: how many enrolled agents are connected, and how many are not. */
+  async countByConnection(): Promise<{ online: number; offline: number }> {
+    const [online, offline] = await Promise.all(
+      [true, false].map((connected) => this.repository.count({ where: { status: 'enrolled', connected } })),
+    );
+
+    return { online, offline };
+  }
+
   /** Every tenant: connections of a restarted API process are gone; reset their flags (marked offline by the job). */
   async markAllDisconnectedSeenBefore(cutoff: Date): Promise<number> {
     const result = await this.repository.update(

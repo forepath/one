@@ -1,0 +1,43 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="services()"
+  paging="client"
+  persistKey="shared-queue-services"
+  [searchPlaceholder]="searchPlaceholder"
+  emptyIcon="hdd-stack"
+  data-testid="queue-services-table"
+>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="hdd-stack"
+      message="No service has reported yet"
+      i18n-message="@@queues-noServices"
+    />
+  </span>
+  <ng-template fpcTableCell="details" let-row>
+    @if (row.group; as group) {
+      <ng-container i18n="@@queues-groupCounts">{{ group.online }} online, {{ group.offline }} offline</ng-container>
+    } @else if (row.state === 'unreachable') {
+      <span class="text-truncate d-block" [attr.title]="row.problem">
+        <ng-container i18n="@@queues-unreachableSince"
+          >Since {{ row.unreachableSince | fpcDate: 'datetime' : '—' }}</ng-container
+        >
+        @if (row.problem) {
+          ({{ row.problem }})
+        }
+      </span>
+    } @else if (row.problem) {
+      <span class="text-truncate d-block" [attr.title]="row.problem">{{ row.problem }}</span>
+    } @else {
+      @for (line of row.waitingLines; track line.name) {
+        @if (line.waiting > 0) {
+          <span class="d-block">{{ waitingText(line) }}</span>
+        }
+      }
+    }
+  </ng-template>
+  <ng-template fpcTableCell="seen" let-row>{{ row.lastSeenAt | fpcDate: 'datetime' : '—' }}</ng-template>
+</fpc-data-table>

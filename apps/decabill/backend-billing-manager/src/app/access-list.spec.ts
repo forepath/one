@@ -56,7 +56,7 @@ describe('access to the application', () => {
 
   // Every difference has to be intended. The README of util-access says how to write the list again.
   it('is the same as in access-list.txt', () => {
-    const { stored, current } = compareAccessList(join(__dirname, '../../access-list.txt'), access);
+    const { stored, current } = compareAccessList(join(__dirname, '../../access-list.txt'), access, process.env);
 
     expect(current).toEqual(stored);
   });
@@ -86,13 +86,13 @@ describe('access to the application', () => {
   });
 
   describe('roles', () => {
-    /** Managers may not change the settings of a tenant, nor the records of employees. */
+    /** Managers may not change the settings of a tenant, nor the records of employees, nor see the queues. */
     const adminOnly =
-      /^(AdminBillingSettings|AdminEmployeeProfiles|AdminSigningKeys|IdentityApps|McpSettings)Controller\./;
+      /^(AdminBillingSettings|AdminEmployeeProfiles|AdminSigningKeys|IdentityApps|McpSettings|Queues)Controller\./;
     const gated = () =>
       access.routes.filter(({ roles }) => roles.includes(UserRole.ADMIN) || roles.includes(UserRole.MANAGER));
 
-    it('opens every admin route to managers, except the settings and employees', () => {
+    it('opens every admin route to managers, except the settings, employees and queues', () => {
       expect(gated().length).toBeGreaterThan(700);
       expect(
         gated()

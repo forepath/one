@@ -10,10 +10,11 @@ import type { LiveConnectionInfo, RouteAccess } from './access.types';
 export function compareAccessList(
   file: string,
   { routes, live }: { routes: RouteAccess[]; live: LiveConnectionInfo[] },
+  { CI, UPDATE_ACCESS_LIST }: NodeJS.ProcessEnv,
 ): { stored: string[]; current: string[] } {
   const current = formatAccessList(routes, live);
 
-  if (process.env.UPDATE_ACCESS_LIST === 'true' && !process.env.CI) writeFileSync(file, current);
+  if (UPDATE_ACCESS_LIST === 'true' && !CI) writeFileSync(file, current);
 
   return { stored: existsSync(file) ? readFileSync(file, 'utf8').split('\n') : [], current: current.split('\n') };
 }

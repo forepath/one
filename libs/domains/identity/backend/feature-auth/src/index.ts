@@ -89,6 +89,7 @@ export * from './lib/modules/pat-auth.module';
 export * from './lib/modules/users-auth.module';
 export * from './lib/modules/oidc-auth.module';
 export * from './lib/modules/saml-auth.module';
+export * from './lib/utils/administrator-name.utils';
 export * from './lib/utils/audit-pat-route-scopes';
 export * from './lib/utils/get-identity-auth-guards';
 export * from './lib/utils/identity-app.utils';

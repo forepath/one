@@ -15,7 +15,11 @@ export const updateCheckTarget = defineJobTarget<UpdateCheckJobPayload>({
   id: ({ scopeKey, triggeredAt }) => ['updates', scopeKey, triggeredAt],
 });
 
-export const INSTANCE_HEARTBEAT_TTL_SECONDS = 300;
+/** A stopped service stays in the list for a day, so that it does not disappear unnoticed. */
+export const INSTANCE_HEARTBEAT_TTL_SECONDS = 24 * 60 * 60;
+
+/** One missed check can be a restart or a slow network. */
+export const MISSED_CHECKS_UNTIL_UNREACHABLE = 3;
 
 export const DEFAULT_HEARTBEAT_INTERVAL_MS = 60_000;
 

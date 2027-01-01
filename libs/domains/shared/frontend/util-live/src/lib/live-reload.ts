@@ -40,6 +40,7 @@ export function liveReload(
       if (!current) return;
 
       const subscription = connection.watch(...toWatches(current)).subscribe(reload);
+
       onCleanup(() => subscription.unsubscribe());
     },
     { injector: inject(Injector) },

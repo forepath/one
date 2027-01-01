@@ -1,10 +1,12 @@
 import { Logger } from '@nestjs/common';
-import type { JobsOptions, Queue } from 'bullmq';
+import type { Job, JobsOptions, Queue } from 'bullmq';
 
+import { RUN_NOW_ID } from '../constants/queue.constants';
 import { enqueueUnitJob, isInFlight } from '../enqueue-unit-job';
 import { buildJobId } from '../job-id.util';
 
-import type { JobTarget } from './job-definition';
+import type { JobActivity } from './job-activity.service';
+import { type AnyJobDefinition, type JobTarget, scheduledJobOf } from './job-definition';
 
 type JobRemovalField = 'attempts' | 'backoffMs' | 'completedAgeMs' | 'failedAgeMs';
 
@@ -27,8 +29,14 @@ export class JobEnqueuer {
   constructor(
     queues: readonly Queue[],
     private readonly legacyQueues: readonly Queue[] = [],
+    private readonly activity?: JobActivity,
   ) {
     this.queues = new Map(queues.map((queue) => [queue.name, queue]));
+  }
+
+  /** Every queue of the application, with those of the previous release at the end. */
+  all(): readonly Queue[] {
+    return [...this.queues.values(), ...this.legacyQueues.filter(({ name }) => !this.queues.has(name))];
   }
 
   queue(name: string): Queue {
@@ -64,6 +72,16 @@ export class JobEnqueuer {
     await this.add(target.coordinatorQueue, target.coordinatorName, start, id, jobOptionsOf(target));
   }
 
+  /** Starts what a schedule would start, right now. Twice at the same time has no effect. */
+  async runScheduleNow(definition: AnyJobDefinition): Promise<Job | undefined> {
+    const { queue, jobName } = scheduledJobOf(definition);
+    const id = [RUN_NOW_ID, definition.name];
+
+    await this.add(queue, jobName, {}, id, jobOptionsOf(definition));
+
+    return this.queue(queue).getJob(buildJobId(RUN_NOW_ID, definition.name));
+  }
+
   private async add(
     queueName: string,
     jobName: string,
@@ -86,6 +104,7 @@ export class JobEnqueuer {
       jobIdParts: [...parts],
       opts,
     });
+    this.activity?.changed(queueName);
   }
 
   private async waitsInLegacyQueue(target: Queue, jobId: string): Promise<boolean> {

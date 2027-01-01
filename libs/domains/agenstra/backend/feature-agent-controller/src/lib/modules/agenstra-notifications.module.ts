@@ -39,7 +39,6 @@ const notificationsModule = NotificationsModule.register({
  * The recipient resolver (rooms → users) enables the stored per-user history.
  */
 const inAppNotificationsModule = InAppNotificationsModule.register({ applicationId: 'agenstra' });
-
 /** Live updates of the console. The whole installation is one scope, the read rules keep the workspaces apart. */
 const liveModule = LiveModule.forRoot({
   applicationId: 'agenstra',

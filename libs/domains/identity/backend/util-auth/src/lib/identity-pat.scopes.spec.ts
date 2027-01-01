@@ -2,6 +2,7 @@ import {
   getMissingPatScopes,
   IDENTITY_PAT_SCOPES,
   isAdminPatScope,
+  isAdminReadPatScope,
   parsePatScope,
   patScopeSatisfied,
 } from './identity-pat.scopes';
@@ -12,7 +13,14 @@ describe('IDENTITY_PAT_SCOPES', () => {
   });
 
   it('matches the expected shared catalog', () => {
-    expect(IDENTITY_PAT_SCOPES).toEqual(['users:admin', 'webhooks:admin', 'updates:admin', 'mcp:write']);
+    expect(IDENTITY_PAT_SCOPES).toEqual([
+      'users:admin',
+      'webhooks:admin',
+      'updates:admin',
+      'queues:read',
+      'queues:admin',
+      'mcp:write',
+    ]);
   });
 
   it('only contains pattern-conformant scopes', () => {
@@ -38,6 +46,12 @@ describe('isAdminPatScope', () => {
     expect(isAdminPatScope('users:admin')).toBe(true);
     expect(isAdminPatScope('clients:write')).toBe(false);
     expect(isAdminPatScope('admin')).toBe(false);
+  });
+
+  it('counts reading the queues as one, because only administrators see them', () => {
+    expect(isAdminPatScope('queues:read')).toBe(true);
+    expect(isAdminReadPatScope('queues:read')).toBe(true);
+    expect(isAdminReadPatScope('queues:admin')).toBe(false);
   });
 });
 

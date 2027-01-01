@@ -26,11 +26,10 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import { appConfig } from './app.config';
 import { ComponentReuseStrategy } from './strategies/component-reuse.strategy';
 
-// The real feature library pulls in Monaco (AMD), which Jest cannot load; a marker proves the lazy route
-// imports the right library and export.
+// The real routes load the whole console; a marker proves that the lazy route imports the right file and export.
 const mockFeatureRoutes = [{ path: 'feature-agent-console-marker' }];
 
-jest.mock('@forepath/agenstra/frontend/feature-agent-console', () => ({ agentConsoleRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ appRoutes: mockFeatureRoutes }));
 
 describe('appConfig (agent console)', () => {
   const restApi = environment.console.urls.restApi;

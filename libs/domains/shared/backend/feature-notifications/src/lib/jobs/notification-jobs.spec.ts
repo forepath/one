@@ -1,4 +1,4 @@
-import type { JobContext } from '@forepath/shared/backend/util-queue';
+import { hashForJobId, type JobContext } from '@forepath/shared/backend/util-queue';
 
 import type { NotificationsModuleOptions } from '../interfaces/notifications-module.options';
 import type { EmailDeliveryService } from '../services/email-delivery.service';
@@ -58,7 +58,7 @@ describe('notification jobs', () => {
       'email',
       'e',
       't',
-      'x',
+      hashForJobId('x'),
     ]);
     expect(emailDeliverJob.visible).not.toContain('to');
     expect(webhookDeliverJob).toMatchObject({ unitName: 'webhook-deliver', queue: 'webhooks' });

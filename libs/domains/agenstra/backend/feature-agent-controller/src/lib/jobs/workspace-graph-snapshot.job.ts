@@ -21,5 +21,5 @@ export const workspaceGraphSnapshotJob = defineJob<WorkspaceGraphSnapshotPayload
   ...workspaceGraphSnapshotTarget,
   run: WorkspaceGraphSnapshotRunner,
   timeout: '30m',
-  visible: ['clientId'],
+  visible: ['clientId', 'followUp'],
 });

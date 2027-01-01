@@ -1,4 +1,4 @@
-import { JobRegistry, resolveSchedule } from '@forepath/shared/backend';
+import { findHiddenFieldsInId, JobRegistry, resolveSchedule } from '@forepath/shared/backend';
 
 import { CONTROLLER_LEGACY_QUEUES, CONTROLLER_QUEUES, CONTROLLER_RETIRED_SCHEDULES } from '../queue/controller-queues';
 
@@ -45,6 +45,12 @@ describe('agent controller jobs', () => {
 
   afterAll(() => {
     process.env = env;
+  });
+
+  it('shows nothing in the id of a job that the job does not name as visible', () => {
+    const hidden = CONTROLLER_JOBS.map((job) => ({ job: job.name, fields: findHiddenFieldsInId(job) }));
+
+    expect(hidden.filter(({ fields }) => fields.length > 0)).toEqual([]);
   });
 
   it('still knows every job of the previous release, and only once', () => {

@@ -276,7 +276,9 @@ export { EmailService } from '@forepath/shared/backend';
 
 export * from './lib/repositories/availability-snapshots.repository';
 export * from './lib/repositories/backorders.repository';
+export * from './lib/node-agents/repositories/node-agents.repository';
 export * from './lib/repositories/billing-audit-logs.repository';
+export * from './lib/services/tenants-global-views-config.service';
 export * from './lib/repositories/customer-profiles.repository';
 export * from './lib/repositories/employee-profiles.repository';
 export * from './lib/constants/catalog-price.constants';

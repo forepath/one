@@ -326,6 +326,7 @@ describe('InAppNotificationGatewayBase', () => {
       viewer: { userId: 'u1', scopeKey: 't1', rooms: ['staff:customer-events'] },
       revalidate,
     });
+
     handler?.({ kind: 'refresh', scopeKey: 't1', userId: 'u1' });
     await new Promise((resolve) => setImmediate(resolve));
 

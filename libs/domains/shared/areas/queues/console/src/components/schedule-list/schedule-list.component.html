@@ -1,0 +1,34 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="schedules()"
+  [rowId]="rowId"
+  [rowMenu]="rowMenu"
+  (rowAction)="started.emit($event.row)"
+  paging="client"
+  persistKey="shared-queue-schedules"
+  [searchPlaceholder]="searchPlaceholder"
+  emptyIcon="calendar-event"
+  data-testid="queue-schedules-table"
+>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="calendar-event"
+      message="There are no schedules"
+      i18n-message="@@queues-noSchedules"
+    />
+  </span>
+  <ng-template fpcTableCell="interval" let-row>
+    @if (row.pattern) {
+      <span class="font-monospace" [attr.title]="row.timezone">{{ row.pattern }}</span>
+    } @else {
+      {{ columns[3].value?.(row) }}
+    }
+  </ng-template>
+  <ng-template fpcTableCell="last" let-row>
+    <span [attr.title]="row.lastRun?.error">{{ row.lastRun?.startedAt | fpcDate: 'datetime' : '—' }}</span>
+  </ng-template>
+  <ng-template fpcTableCell="next" let-row>{{ row.nextRunAt | fpcDate: 'datetime' : '—' }}</ng-template>
+</fpc-data-table>

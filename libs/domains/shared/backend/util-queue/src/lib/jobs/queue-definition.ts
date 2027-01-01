@@ -58,15 +58,20 @@ export function readQueueConcurrency(queue: QueueDefinition, env: NodeJS.Process
   return queue.concurrency ?? readQueueWorkerConcurrency(env);
 }
 
+/** Names in `QUEUE_WORKER_QUEUES`. Empty means that the worker serves all queues. */
+export function readServedQueueNames(env: NodeJS.ProcessEnv): string[] {
+  return (env.QUEUE_WORKER_QUEUES ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
+
 /** Queues this worker serves: the list in `QUEUE_WORKER_QUEUES`, or all when it is empty. */
 export function selectWorkerQueues<T extends QueueDefinition>(
   queues: readonly T[],
   env: NodeJS.ProcessEnv = process.env,
 ): T[] {
-  const wanted = (env.QUEUE_WORKER_QUEUES ?? '')
-    .split(',')
-    .map((name) => name.trim())
-    .filter(Boolean);
+  const wanted = readServedQueueNames(env);
 
   if (wanted.length === 0) {
     return [...queues];

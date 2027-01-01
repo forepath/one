@@ -4,6 +4,10 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   AdminUpdatesFacade,
+  humanizeIdentifier,
+  serviceNameLabel,
+  serviceRoleLabel,
+  serviceStateLabel,
   triggerAdminUpdateCheckFailure,
   UPDATES_ADMIN_ENVIRONMENT,
   type ChangelogEntry,
@@ -139,10 +143,10 @@ export class UpdatesManagerComponent implements OnInit {
 
       return instances.filter((instance) =>
         [
-          this.serviceNameLabel(instance.serviceName),
+          this.instanceName(instance),
           instance.hostname,
           instance.installedVersion ?? '',
-          this.roleLabel(instance.role),
+          serviceRoleLabel(instance.role),
           this.updateStateLabel(instance.updateState),
         ]
           .join(' ')
@@ -202,6 +206,13 @@ export class UpdatesManagerComponent implements OnInit {
     return !hostname || fpcIsContainerHostname(hostname) ? '—' : hostname;
   }
 
+  readonly serviceState = serviceStateLabel;
+
+  /** With the name of the workspace, because several agent managers look the same otherwise. */
+  instanceName({ serviceName, label }: ServiceInstanceRecord): string {
+    return label ? `${serviceNameLabel(serviceName)} (${label})` : serviceNameLabel(serviceName);
+  }
+
   readonly instanceColumns: FpcTableColumn<ServiceInstanceRecord>[] = [
     {
       id: 'state',
@@ -212,8 +223,14 @@ export class UpdatesManagerComponent implements OnInit {
     {
       id: 'name',
       label: $localize`:@@featureUpdates-colService:Service`,
-      value: (instance) => this.serviceNameLabel(instance.serviceName),
+      value: (instance) => this.instanceName(instance),
       required: true,
+      priority: 1,
+    },
+    {
+      id: 'service-state',
+      label: $localize`:@@featureUpdates-colServiceState:Reachable`,
+      value: (instance) => serviceStateLabel(instance.state).label,
       priority: 1,
     },
     {
@@ -234,7 +251,7 @@ export class UpdatesManagerComponent implements OnInit {
     {
       id: 'role',
       label: $localize`:@@featureUpdates-colRole:Role`,
-      value: (instance) => this.roleLabel(instance.role),
+      value: (instance) => serviceRoleLabel(instance.role),
       priority: 2,
     },
     {
@@ -342,34 +359,6 @@ export class UpdatesManagerComponent implements OnInit {
     }
   }
 
-  serviceNameLabel(serviceName: string): string {
-    switch (serviceName.trim().toLowerCase()) {
-      case 'billing-manager':
-        return $localize`:@@featureUpdates-serviceBillingManager:Billing manager`;
-      case 'agent-controller':
-        return $localize`:@@featureUpdates-serviceAgentController:Agent controller`;
-      case 'agent-manager':
-        return $localize`:@@featureUpdates-serviceAgentManager:Agent manager`;
-      default:
-        return this.humanizeIdentifier(serviceName);
-    }
-  }
-
-  roleLabel(role: string): string {
-    switch (role.trim().toLowerCase()) {
-      case 'api':
-        return $localize`:@@featureUpdates-roleApi:API`;
-      case 'worker':
-        return $localize`:@@featureUpdates-roleWorker:Worker`;
-      case 'scheduler':
-        return $localize`:@@featureUpdates-roleScheduler:Scheduler`;
-      case 'all':
-        return $localize`:@@featureUpdates-roleAll:All`;
-      default:
-        return this.humanizeIdentifier(role);
-    }
-  }
-
   changelogCategoryLabel(category: string): string {
     switch (
       category
@@ -411,7 +400,7 @@ export class UpdatesManagerComponent implements OnInit {
       case 'breaking change':
         return $localize`:@@featureUpdates-categoryBreakingChanges:Breaking changes`;
       default:
-        return this.humanizeIdentifier(category);
+        return humanizeIdentifier(category);
     }
   }
 
@@ -525,15 +514,5 @@ export class UpdatesManagerComponent implements OnInit {
 
   changelogTextParts(text: string): ChangelogTextPart[] {
     return parseChangelogMarkdownLinks(text);
-  }
-
-  private humanizeIdentifier(value: string): string {
-    const normalized = value.trim().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
-
-    if (!normalized) {
-      return value;
-    }
-
-    return normalized.replace(/\b\w/g, (char) => char.toUpperCase());
   }
 }

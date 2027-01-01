@@ -182,6 +182,8 @@ Valkey für die Abrechnung wird auf Host-Port **6380** veröffentlicht, damit es
 
 ## Bull Board
 
+Den Zustand von Warteschlangen, Zeitplänen und Diensten finden Administratoren in der Konsole auf der Seite [Warteschlangen](../features/queues.md). Bull Board ist die zusätzliche technische Ansicht.
+
 Standardmäßig ausgeschaltet. Wenn Sie Bull Board im API-Container aktivieren (`QUEUE_BULL_BOARD_ENABLED=true`, zusammen mit einem Passwort):
 
 - URL: **`http://localhost:3200/admin/queues`** (Port **3200** der Abrechnungs-API)

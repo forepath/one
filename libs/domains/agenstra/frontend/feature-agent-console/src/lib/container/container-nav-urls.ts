@@ -4,6 +4,11 @@ function pathOf(url: string): string {
   return url.split(/[?#]/)[0] ?? url;
 }
 
+/** The queues, schedules and services of the application, with the jobs of a queue below it. */
+function isQueuesPath(path: string): boolean {
+  return path === '/queues' || path.startsWith('/queues/');
+}
+
 /** Editor / VNC tool windows (compact chrome, no main sidebar). */
 export function isToolWindowUrl(url: string): boolean {
   const path = pathOf(url);
@@ -19,6 +24,7 @@ export function isMainSidebarUrl(url: string): boolean {
     path.includes('/users') ||
     path.includes('/webhooks') ||
     path.includes('/updates') ||
+    isQueuesPath(path) ||
     path.includes('/audit') ||
     path === '/overview' ||
     path.startsWith('/overview/') ||
@@ -56,7 +62,8 @@ export function isAdminNavUrl(url: string): boolean {
     path.includes('/system-settings') ||
     path.includes('/connections') ||
     path.includes('/webhooks') ||
-    path.includes('/updates')
+    path.includes('/updates') ||
+    isQueuesPath(path)
   );
 }
 

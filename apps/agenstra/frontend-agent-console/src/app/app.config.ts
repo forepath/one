@@ -26,6 +26,7 @@ import {
   provideOidc,
   resolveAuthorizationHeader$,
 } from '@forepath/identity/frontend';
+import { QUEUES_ENVIRONMENT } from '@forepath/queues-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
@@ -49,8 +50,8 @@ import {
   provideFpcDensity,
   provideFpcOverlayPortal,
 } from '@forepath/shared/frontend/ui-components';
-import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { LIVE_ENVIRONMENT, type LiveEnvironment } from '@forepath/shared/frontend/util-live';
+import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { map } from 'rxjs';
@@ -169,6 +170,11 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT],
     },
     {
+      provide: QUEUES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.console.urls.restApi, basePath: 'admin/queues' }),
+      deps: [ENVIRONMENT],
+    },
+    {
       provide: UPDATES_ADMIN_ENVIRONMENT,
       useFactory: (env: Environment) => ({
         apiUrl: env.console.urls.restApi,
@@ -256,20 +262,17 @@ export const appConfig: ApplicationConfig = {
           ? [
               {
                 path: 'de',
-                loadChildren: () =>
-                  import('@forepath/agenstra/frontend/feature-agent-console').then((app) => app.agentConsoleRoutes),
+                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
               },
               {
                 path: 'en',
-                loadChildren: () =>
-                  import('@forepath/agenstra/frontend/feature-agent-console').then((app) => app.agentConsoleRoutes),
+                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
               },
             ]
           : []),
         {
           path: '',
-          loadChildren: () =>
-            import('@forepath/agenstra/frontend/feature-agent-console').then((app) => app.agentConsoleRoutes),
+          loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
         },
       ],
       withRouterConfig({ paramsInheritanceStrategy: 'always' }),

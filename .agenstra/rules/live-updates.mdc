@@ -15,4 +15,9 @@ alwaysApply: false
 - **Names stay:** other systems may use existing namespaces and messages.
 - **Nothing jumps:** scroll position, selection and open dialogs stay, and a form that is being edited is never overwritten.
 
-Existing live parts still have their own connection code. The shared base follows, and this rule then names it.
+## How
+
+- **Backend:** `libs/domains/shared/backend/util-live`. An area registers what can change and who may watch it. Saving an entity sends the notice by itself. Call `changed` for everything that is not an entity.
+- **Console:** `libs/domains/shared/frontend/util-live`. `liveReload` in a page names the area, if needed the id, and what to load again.
+- **One connection** per console for all areas. Older sockets keep their own one until their area is moved.
+- **A notice without an id** is only for staff. Customers get notices about their own entries.

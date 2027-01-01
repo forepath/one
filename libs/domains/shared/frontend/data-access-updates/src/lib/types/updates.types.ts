@@ -35,6 +35,9 @@ export interface ReleaseSnapshot {
   scopedChangelog: ScopedChangelog;
 }
 
+/** `unreachable`: missed three checks in a row. `unknown`: never checked, or too old to report its state. */
+export type ServiceState = 'online' | 'limited' | 'unreachable' | 'unknown';
+
 export interface ServiceInstanceRecord {
   instanceId: string;
   serviceName: string;
@@ -44,6 +47,10 @@ export interface ServiceInstanceRecord {
   updateState: UpdateState;
   lastHeartbeatAt: string;
   dependencies: InstanceDependencyHealth;
+  state: ServiceState;
+  unreachableSince: string | null;
+  label?: string;
+  problem?: string;
 }
 
 export interface UpdatesStatusSummary {

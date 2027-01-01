@@ -27,11 +27,10 @@ import { firstValueFrom, type Observable } from 'rxjs';
 
 import { appConfig, withRuntimeEnvironment } from './app.config';
 
-// The real feature library is the whole console; a marker proves the lazy route imports the right
-// library and export.
+// The real routes load the whole console; a marker proves that the lazy route imports the right file and export.
 const mockFeatureRoutes = [{ path: 'feature-billing-console-marker' }];
 
-jest.mock('@forepath/decabill/frontend/feature-billing-console', () => ({ billingConsoleRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ appRoutes: mockFeatureRoutes }));
 
 describe('withRuntimeEnvironment', () => {
   function configure(cookieConsentEnabled: boolean) {

@@ -13319,8 +13319,8 @@
         <target>Agenten</target>
       </trans-unit>
       <trans-unit id="featureContainer-navGroupSystemTitle" datatype="html">
-        <source>System: users, apps, webhooks, updates and settings</source>
-        <target>System: Benutzer, Apps, Webhooks, Updates und Einstellungen</target>
+        <source>System: users, apps, webhooks, queues, updates and settings</source>
+        <target>System: Benutzer, Apps, Webhooks, Warteschlangen, Updates und Einstellungen</target>
       </trans-unit>
       <trans-unit id="featureContainer-navGroupSystem" datatype="html">
         <source>System</source>
@@ -18716,17 +18716,305 @@
         <source>Search across all kinds of records; finds only what the other scopes of the token cover</source>
         <target>Suche über alle Arten von Einträgen; findet nur, was die übrigen Scopes des Tokens abdecken</target>
       </trans-unit>
-      <trans-unit id="featureMonacoEditor-loadFailed" datatype="html">
-        <source>The editor could not be loaded.</source>
-        <target>Der Editor konnte nicht geladen werden.</target>
+      <trans-unit id="queues-title" datatype="html">
+        <source>Queues</source>
+        <target>Warteschlangen</target>
       </trans-unit>
-      <trans-unit id="featureMonacoEditor-loadRetry" datatype="html">
-        <source>Try again</source>
-        <target>Erneut versuchen</target>
+      <trans-unit id="queues-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
       </trans-unit>
-      <trans-unit id="featureMonacoEditor-loading" datatype="html">
-        <source>Loading editor...</source>
-        <target>Editor wird geladen...</target>
+      <trans-unit id="queues-colAttempts" datatype="html">
+        <source>Attempts</source>
+        <target>Versuche</target>
+      </trans-unit>
+      <trans-unit id="queues-created" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="queues-due" datatype="html">
+        <source>Due</source>
+        <target>Fällig</target>
+      </trans-unit>
+      <trans-unit id="queues-colStart" datatype="html">
+        <source>Start</source>
+        <target>Start</target>
+      </trans-unit>
+      <trans-unit id="queues-colDuration" datatype="html">
+        <source>Duration</source>
+        <target>Dauer</target>
+      </trans-unit>
+      <trans-unit id="queues-jobId" datatype="html">
+        <source>ID</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="queues-queueWithoutWorker" datatype="html">
+        <source>No running worker</source>
+        <target>Kein laufender Worker</target>
+      </trans-unit>
+      <trans-unit id="queues-queueLegacy" datatype="html">
+        <source>Queue of the previous release, it is being emptied</source>
+        <target>Warteschlange der vorherigen Version, sie wird noch geleert</target>
+      </trans-unit>
+      <trans-unit id="queues-queueWithFailures" datatype="html">
+        <source>Has failed jobs</source>
+        <target>Hat fehlgeschlagene Jobs</target>
+      </trans-unit>
+      <trans-unit id="queues-queueFine" datatype="html">
+        <source>Works</source>
+        <target>Funktioniert</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleOff" datatype="html">
+        <source>Switched off</source>
+        <target>Ausgeschaltet</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleNever" datatype="html">
+        <source>Has not run yet</source>
+        <target>Noch nicht gelaufen</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleFailed" datatype="html">
+        <source>Last run failed</source>
+        <target>Letzter Lauf fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleCompleted" datatype="html">
+        <source>Last run completed</source>
+        <target>Letzter Lauf abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="queues-stateFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="queues-stateActive" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="queues-stateWaiting" datatype="html">
+        <source>Waiting</source>
+        <target>Wartet</target>
+      </trans-unit>
+      <trans-unit id="queues-stateDelayed" datatype="html">
+        <source>Delayed</source>
+        <target>Verzögert</target>
+      </trans-unit>
+      <trans-unit id="queues-stateCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="queues-jobs" datatype="html">
+        <source>Jobs</source>
+        <target>Jobs</target>
+      </trans-unit>
+      <trans-unit id="queues-searchJobs" datatype="html">
+        <source>Search by name</source>
+        <target>Nach Namen suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colJob" datatype="html">
+        <source>Job</source>
+        <target>Job</target>
+      </trans-unit>
+      <trans-unit id="queues-colFields" datatype="html">
+        <source>For</source>
+        <target>Für</target>
+      </trans-unit>
+      <trans-unit id="queues-colError" datatype="html">
+        <source>Error</source>
+        <target>Fehler</target>
+      </trans-unit>
+      <trans-unit id="queues-showDetails" datatype="html">
+        <source>Show details</source>
+        <target>Details anzeigen</target>
+      </trans-unit>
+      <trans-unit id="queues-retry" datatype="html">
+        <source>Retry</source>
+        <target>Wiederholen</target>
+      </trans-unit>
+      <trans-unit id="queues-services" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="queues-searchServices" datatype="html">
+        <source>Search services</source>
+        <target>Dienste suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colService" datatype="html">
+        <source>Service</source>
+        <target>Dienst</target>
+      </trans-unit>
+      <trans-unit id="queues-colRole" datatype="html">
+        <source>Role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="queues-colDetails" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="queues-colVersion" datatype="html">
+        <source>Version</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="queues-colLastSeen" datatype="html">
+        <source>Last seen</source>
+        <target>Zuletzt gesehen</target>
+      </trans-unit>
+      <trans-unit id="queues-waitingLineSince" datatype="html">
+        <source><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> waiting, the longest for <x id="AGE" equiv-text="age"/></source>
+        <target><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> warten, am längsten seit <x id="AGE" equiv-text="age"/></target>
+      </trans-unit>
+      <trans-unit id="queues-waitingLine" datatype="html">
+        <source><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> waiting</source>
+        <target><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> warten</target>
+      </trans-unit>
+      <trans-unit id="queues-lineChats" datatype="html">
+        <source>Chats</source>
+        <target>Chats</target>
+      </trans-unit>
+      <trans-unit id="queues-lineOpencode" datatype="html">
+        <source>OpenCode changes</source>
+        <target>OpenCode-Änderungen</target>
+      </trans-unit>
+      <trans-unit id="queues-searchQueues" datatype="html">
+        <source>Search queues</source>
+        <target>Warteschlangen suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colQueue" datatype="html">
+        <source>Queue</source>
+        <target>Warteschlange</target>
+      </trans-unit>
+      <trans-unit id="queues-colOldest" datatype="html">
+        <source>Longest wait</source>
+        <target>Längste Wartezeit</target>
+      </trans-unit>
+      <trans-unit id="queues-colWorkers" datatype="html">
+        <source>Workers</source>
+        <target>Worker</target>
+      </trans-unit>
+      <trans-unit id="queues-schedules" datatype="html">
+        <source>Schedules</source>
+        <target>Zeitpläne</target>
+      </trans-unit>
+      <trans-unit id="queues-searchSchedules" datatype="html">
+        <source>Search schedules</source>
+        <target>Zeitpläne suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colSchedule" datatype="html">
+        <source>Schedule</source>
+        <target>Zeitplan</target>
+      </trans-unit>
+      <trans-unit id="queues-colInterval" datatype="html">
+        <source>Interval</source>
+        <target>Intervall</target>
+      </trans-unit>
+      <trans-unit id="queues-colLastRun" datatype="html">
+        <source>Last run</source>
+        <target>Letzter Lauf</target>
+      </trans-unit>
+      <trans-unit id="queues-colNextRun" datatype="html">
+        <source>Next run</source>
+        <target>Nächster Lauf</target>
+      </trans-unit>
+      <trans-unit id="queues-runNow" datatype="html">
+        <source>Run now</source>
+        <target>Jetzt ausführen</target>
+      </trans-unit>
+      <trans-unit id="queues-retried" datatype="html">
+        <source>The job runs again.</source>
+        <target>Der Job läuft erneut.</target>
+      </trans-unit>
+      <trans-unit id="queues-started" datatype="html">
+        <source>The schedule has been started.</source>
+        <target>Der Zeitplan wurde gestartet.</target>
+      </trans-unit>
+      <trans-unit id="queues-reload" datatype="html">
+        <source>Reload</source>
+        <target>Neu laden</target>
+      </trans-unit>
+      <trans-unit id="queues-back" datatype="html">
+        <source>Back to all queues</source>
+        <target>Zurück zu allen Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="queues-notes" datatype="html">
+        <source>Started by hand</source>
+        <target>Von Hand gestartet</target>
+      </trans-unit>
+      <trans-unit id="queues-allStates" datatype="html">
+        <source>All states</source>
+        <target>Alle Status</target>
+      </trans-unit>
+      <trans-unit id="queues-noJobs" datatype="html">
+        <source>This queue has no jobs</source>
+        <target>Diese Warteschlange enthält keine Jobs</target>
+      </trans-unit>
+      <trans-unit id="queues-noServices" datatype="html">
+        <source>No service has reported yet</source>
+        <target>Noch hat sich kein Dienst gemeldet</target>
+      </trans-unit>
+      <trans-unit id="queues-groupCounts" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ group.online }}"/> online, <x id="INTERPOLATION_1" equiv-text="{{ group.offline }}"/> offline</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ group.online }}"/> online, <x id="INTERPOLATION_1" equiv-text="{{ group.offline }}"/> offline</target>
+      </trans-unit>
+      <trans-unit id="queues-unreachableSince" datatype="html">
+        <source>Since <x id="INTERPOLATION" equiv-text="{{ row.unreachableSince | fpcDate: &apos;datetime&apos; : &apos;—&apos; }}"/></source>
+        <target>Seit <x id="INTERPOLATION" equiv-text="{{ row.unreachableSince | fpcDate: &apos;datetime&apos; : &apos;—&apos; }}"/></target>
+      </trans-unit>
+      <trans-unit id="queues-noQueues" datatype="html">
+        <source>There are no queues</source>
+        <target>Es gibt keine Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="queues-noSchedules" datatype="html">
+        <source>There are no schedules</source>
+        <target>Es gibt keine Zeitpläne</target>
+      </trans-unit>
+      <trans-unit id="queues-noScheduler" datatype="html">
+        <source>No scheduler is running, so no schedule starts.</source>
+        <target>Es läuft kein Scheduler, daher startet kein Zeitplan.</target>
+      </trans-unit>
+      <trans-unit id="queues-noWorker" datatype="html">
+        <source>No running worker serves these queues: <x id="INTERPOLATION" equiv-text="{{ queueNames() }}"/></source>
+        <target>Kein laufender Worker bedient diese Warteschlangen: <x id="INTERPOLATION" equiv-text="{{ queueNames() }}"/></target>
+      </trans-unit>
+      <trans-unit id="queues-loading" datatype="html">
+        <source>Loading queues...</source>
+        <target>Warteschlangen werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="queues-incomplete" datatype="html">
+        <source>The search by name only covers the newest jobs of this queue.</source>
+        <target>Die Suche nach dem Namen umfasst nur die neuesten Jobs dieser Warteschlange.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-serviceNodeAgents" datatype="html">
+        <source>Node agents</source>
+        <target>Node-Agenten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-stateOnline" datatype="html">
+        <source>Online</source>
+        <target>Online</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-stateLimited" datatype="html">
+        <source>Limited</source>
+        <target>Eingeschränkt</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-stateUnreachable" datatype="html">
+        <source>Not reachable</source>
+        <target>Nicht erreichbar</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-colServiceState" datatype="html">
+        <source>Reachable</source>
+        <target>Erreichbar</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-queues-label" datatype="html">
+        <source>Queues</source>
+        <target>Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-queues-description" datatype="html">
+        <source>Background jobs, schedules and the state of the services</source>
+        <target>Hintergrundjobs, Zeitpläne und der Zustand der Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-queuesTitle" datatype="html">
+        <source>Queues: background jobs, schedules and services</source>
+        <target>Warteschlangen: Hintergrundjobs, Zeitpläne und Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-queues" datatype="html">
+        <source>Queues</source>
+        <target>Warteschlangen</target>
       </trans-unit>
     </body>
   </file>

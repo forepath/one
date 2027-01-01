@@ -1,7 +1,8 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, type Type } from '@nestjs/common';
+import { Inject, Optional, type Type } from '@nestjs/common';
 import type { Job } from 'bullmq';
 
+import { JobActivity } from './job-activity.service';
 import { JobDispatcher } from './job-dispatcher.service';
 import { readQueueConcurrency, type QueueDefinition } from './queue-definition';
 
@@ -12,12 +13,21 @@ export function createQueueProcessor(queue: QueueDefinition): Type<WorkerHost> {
     ...(queue.lockDurationMs ? { lockDuration: queue.lockDurationMs } : {}),
   })
   class QueueProcessor extends WorkerHost {
-    constructor(@Inject(JobDispatcher) private readonly dispatcher: JobDispatcher) {
+    constructor(
+      @Inject(JobDispatcher) private readonly dispatcher: JobDispatcher,
+      @Optional() @Inject(JobActivity) private readonly activity?: JobActivity,
+    ) {
       super();
     }
 
-    process(job: Job, token?: string): Promise<void> {
-      return this.dispatcher.process(job, token);
+    async process(job: Job, token?: string): Promise<void> {
+      this.activity?.changed(queue.name);
+
+      try {
+        await this.dispatcher.process(job, token);
+      } finally {
+        this.activity?.changed(queue.name);
+      }
     }
   }
 

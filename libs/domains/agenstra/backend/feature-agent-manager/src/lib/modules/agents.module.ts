@@ -116,6 +116,7 @@ import { PromptContextComposerService } from '../services/prompt-context-compose
 import { VncBridgeService } from '../services/vnc-bridge.service';
 import { VncSessionsService } from '../services/vnc-sessions.service';
 import { VncTicketService } from '../services/vnc-ticket.service';
+import { WaitingLinesService } from '../services/waiting-lines.service';
 import { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
 import { WorkspaceConfigurationOverridesService } from '../services/workspace-configuration-overrides.service';
 import { WorkspaceInotifySupervisor } from '../services/workspace-inotify-supervisor.service';
@@ -213,6 +214,7 @@ import { WorkspaceInotifySupervisor } from '../services/workspace-inotify-superv
     ConfigService,
     IsolationCapabilitiesService,
     InstanceStatusService,
+    WaitingLinesService,
     PasswordService,
     AgentsRepository,
     AgentMessagesRepository,

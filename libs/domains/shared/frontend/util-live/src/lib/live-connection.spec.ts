@@ -6,7 +6,8 @@ import { io } from 'socket.io-client';
 
 import { LiveConnection } from './live-connection';
 import { liveReload } from './live-reload';
-import { LIVE_ENVIRONMENT, type LiveNotice, type LiveWatch } from './live.types';
+import { LIVE_ENVIRONMENT } from './live.tokens';
+import type { LiveNotice, LiveWatch } from './live.types';
 
 jest.mock('socket.io-client', () => ({ io: jest.fn() }));
 
@@ -23,7 +24,6 @@ describe('live updates', () => {
     removeAllListeners: jest.fn(),
   };
   let hidden = false;
-
   const fire = (event: string, value?: unknown): void => handlers.get(event)?.(value);
   const connect = (): void => {
     socket.connected = true;
@@ -171,7 +171,7 @@ describe('live updates', () => {
     const shown = signal<LiveWatch | null>({ area: 'invoices', id: '1' });
     const reload = jest.fn();
 
-    @Component({ selector: 'test-page', template: '' })
+    @Component({ selector: 'shared-test-page', template: '' })
     class PageComponent {
       constructor() {
         liveReload(shown, reload);

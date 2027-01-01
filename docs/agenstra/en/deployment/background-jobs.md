@@ -119,6 +119,8 @@ Each backend `docker-compose.yaml` defines:
 
 ## Bull Board
 
+Administrators find the state of queues, schedules and services on the [Queues](../features/queues.md) page of the console. Bull Board is the additional technical view.
+
 Bull Board is off by default. When you enable it on the API container (`QUEUE_BULL_BOARD_ENABLED=true`, together with a password), it is served at **`QUEUE_BULL_BOARD_PATH`** (default **`/admin/queues`**) on the API port (controller **3100**). That path is excluded from the Nest global `/api` prefix, so use `http://localhost:3100/admin/queues`, not `/api/admin/queues`.
 
 Bull Board uses **HTTP Basic authentication** (`QUEUE_BULL_BOARD_USERNAME` / `QUEUE_BULL_BOARD_PASSWORD`). Startup fails in production if the board is enabled without a password.

@@ -17,7 +17,7 @@ jest.mock('@forepath/decabill/frontend/util-configuration', () => {
 
 const mockFeatureRoutes = [{ path: 'feature-billing-console-marker' }];
 
-jest.mock('@forepath/decabill/frontend/feature-billing-console', () => ({ billingConsoleRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ appRoutes: mockFeatureRoutes }));
 
 describe('appConfig (billing console, production build)', () => {
   beforeEach(() => {

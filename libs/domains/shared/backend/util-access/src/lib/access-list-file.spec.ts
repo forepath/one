@@ -21,18 +21,25 @@ describe('compareAccessList', () => {
 
   it('writes the list only when asked, and never in the pipeline', () => {
     process.env.CI = '';
-    expect(compareAccessList(file, { routes: [route], live: [] }).stored).toEqual([]);
+    expect(compareAccessList(file, { routes: [route], live: [] }, process.env).stored).toEqual([]);
 
     process.env.UPDATE_ACCESS_LIST = 'true';
     process.env.CI = 'true';
-    expect(compareAccessList(file, { routes: [route], live: [] }).stored).toEqual([]);
+    expect(compareAccessList(file, { routes: [route], live: [] }, process.env).stored).toEqual([]);
 
     process.env.CI = '';
-    expect(compareAccessList(file, { routes: [route], live: [] }).stored).toEqual(['GET /a: signedIn', '']);
+    expect(compareAccessList(file, { routes: [route], live: [] }, process.env).stored).toEqual([
+      'GET /a: signedIn',
+      '',
+    ]);
   });
 
   it('shows a route that lost its marking as a difference', () => {
-    const { stored, current } = compareAccessList(file, { routes: [{ ...route, access: undefined }], live: [] });
+    const { stored, current } = compareAccessList(
+      file,
+      { routes: [{ ...route, access: undefined }], live: [] },
+      process.env,
+    );
 
     expect(stored).toEqual(['GET /a: signedIn', '']);
     expect(current).toEqual(['GET /a: MISSING', '']);

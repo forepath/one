@@ -3,11 +3,11 @@ import { inject, Injectable, type OnDestroy, signal } from '@angular/core';
 import { Observable, take } from 'rxjs';
 import { io, type Socket } from 'socket.io-client';
 
-import { LIVE_ENVIRONMENT, type LiveNotice, type LiveReason, type LiveUpdate, type LiveWatch } from './live.types';
+import { LIVE_ENVIRONMENT } from './live.tokens';
+import type { LiveNotice, LiveReason, LiveUpdate, LiveWatch } from './live.types';
 
 const WATCH_MESSAGE = 'watch';
 const CHANGED_EVENT = 'changed';
-
 /** Several notices shortly after each other cause one reload. */
 const COLLECT_MS = 150;
 /** After a restart of the server not all consoles should load in the same moment. */
@@ -109,7 +109,9 @@ export class LiveConnection implements OnDestroy {
     this.document.removeEventListener('visibilitychange', this.onVisibilityChange);
 
     if (this.fallback) clearInterval(this.fallback);
+
     if (this.retry) clearTimeout(this.retry);
+
     if (this.linger) clearTimeout(this.linger);
 
     this.fallback = null;

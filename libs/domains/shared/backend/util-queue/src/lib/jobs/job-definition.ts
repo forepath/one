@@ -172,6 +172,13 @@ export function defineJob<TPayload extends object, TStart extends object = objec
   };
 }
 
+/** Queue and job name a schedule starts: the finder, or the work itself when there is nothing to find. */
+export function scheduledJobOf(definition: AnyJobDefinition): { queue: string; jobName: string } {
+  return definition.handsOut
+    ? { queue: definition.coordinatorQueue, jobName: definition.coordinatorName }
+    : { queue: definition.queue, jobName: definition.unitName };
+}
+
 function historyAge(duration: HistoryDuration): number | undefined {
   return duration === 'none' ? undefined : toMs(duration);
 }

@@ -295,7 +295,8 @@ import { agenstraNotificationPresenters } from './notifications/agenstra-notific
 import { provideAgenstraNotificationAdminClientProvider } from './providers/notification-admin.providers';
 import { CONTROLLER_SETTINGS_LABELS } from './settings/controller-settings-labels';
 
-export const agentConsoleRoutes: Route[] = [
+/** The pages of the console. The application adds those of its areas, because libraries may not know areas. */
+export const createAgentConsoleRoutes = (areaRoutes: Route[]): Route[] => [
   {
     path: '',
     loadComponent: () => import('./container/container.component').then((m) => m.AgentConsoleContainerComponent),
@@ -311,6 +312,7 @@ export const agentConsoleRoutes: Route[] = [
       ...identityAuthRoutes,
       ...createNotificationAdminRoutes([authGuard, adminGuard]),
       ...createUpdatesAdminRoutes([authGuard, adminGuard]),
+      ...areaRoutes,
       ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'system-settings'),
       {
         path: 'overview/:clientId',

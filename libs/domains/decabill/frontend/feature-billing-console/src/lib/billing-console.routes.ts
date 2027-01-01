@@ -564,7 +564,8 @@ const INVENTORY_STATE_PROVIDERS = [
   }),
 ];
 
-export const billingConsoleRoutes: Route[] = [
+/** The pages of the console. The application adds those of its areas, because libraries may not know areas. */
+export const createBillingConsoleRoutes = (areaRoutes: Route[]): Route[] => [
   {
     path: '',
     loadComponent: () => import('./container/container.component').then((m) => m.BillingConsoleContainerComponent),
@@ -580,6 +581,7 @@ export const billingConsoleRoutes: Route[] = [
       ...identityAuthRoutes,
       ...createNotificationAdminRoutes([authGuard, adminGuard]),
       ...createUpdatesAdminRoutes([authGuard, billingAdminGuard]),
+      ...areaRoutes,
       {
         path: 'withdrawal',
         loadComponent: () =>

@@ -109,6 +109,7 @@ export function quickSearchPageTexts(): Record<string, QuickSearchPageText> {
     '/apps': { keywords: $localize`:@@featureQuickSearch-kwApps:OAuth, OpenID Connect, client, single sign-on` },
     '/mcp': { keywords: $localize`:@@featureQuickSearch-kwMcp:AI, Claude, assistant, tools` },
     '/webhooks': { keywords: $localize`:@@featureQuickSearch-kwWebhooks:events, notification, integration, API` },
+    '/queues': { keywords: $localize`:@@featureQuickSearch-kwQueues:jobs, background, worker, scheduler, schedule` },
     '/updates': { keywords: $localize`:@@featureQuickSearch-kwUpdates:version, release, upgrade` },
     '/administration/settings': {
       keywords: $localize`:@@featureQuickSearch-kwSettings:configuration, issuer, tax, email, numbering, branding, terms`,

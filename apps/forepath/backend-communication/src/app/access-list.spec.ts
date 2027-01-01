@@ -30,7 +30,7 @@ describe('access to the application', () => {
 
   // Every difference has to be intended. The README of util-access says how to write the list again.
   it('is the same as in access-list.txt', () => {
-    const { stored, current } = compareAccessList(join(__dirname, '../../access-list.txt'), access);
+    const { stored, current } = compareAccessList(join(__dirname, '../../access-list.txt'), access, process.env);
 
     expect(current).toEqual(stored);
   });

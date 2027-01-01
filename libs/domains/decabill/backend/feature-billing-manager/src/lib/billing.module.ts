@@ -1713,6 +1713,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     },
   ],
   exports: [
+    // The Queues page: who may look, what is recorded, and the node agents
+    UsersRepository,
+    BillingAuditLogsRepository,
+    NodeAgentsRepository,
     ScriptDeliveryService,
     ServerTeardownService,
     NodeAgentMaintenanceJobHandler,

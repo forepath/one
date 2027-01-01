@@ -25,4 +25,13 @@ describe('createQueueProcessor', () => {
     await worker.process(job, 'token');
     expect(process).toHaveBeenCalledWith(job, 'token');
   });
+
+  it('tells the Queues page about the start and the end, also of a failed job', async () => {
+    const activity = { changed: jest.fn() };
+    const dispatcher = { process: jest.fn(async () => Promise.reject(new Error('no'))) };
+    const worker = new (createQueueProcessor({ name: 'emails' }))(dispatcher, activity);
+
+    await expect(worker.process({} as Job, 'token')).rejects.toThrow('no');
+    expect(activity.changed.mock.calls).toEqual([['emails'], ['emails']]);
+  });
 });

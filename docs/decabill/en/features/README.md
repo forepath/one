@@ -326,6 +326,10 @@ Toasts for results and live events, kept in a notification center behind the bel
 
 Admin read-only virtual tree of invoice, supplier, and DATEV files with per-tenant and unified views gated by `TENANTS_ALLOW_GLOBAL_VIEWS`.
 
+### [Queues](./queues.md)
+
+State of background jobs, schedules and services (administrators)
+
 ### [Webhooks](./webhooks.md)
 
 Tenant-scoped outbound webhook endpoints for billing lifecycle events with signed HTTPS deliveries.

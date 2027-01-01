@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nest
 
 import { UPDATES_MODULE_OPTIONS } from '../constants/updates.constants';
 import type { UpdatesModuleOptions } from '../interfaces/updates-module.options';
+import { isRunning } from '../utils/service-state.utils';
 
 import { UpdatesQueryService } from './updates-query.service';
 
@@ -65,7 +66,7 @@ export class UpdatesMetricsCollector implements OnModuleInit, OnModuleDestroy {
 
       setGauge(METER_NAME, 'updates.last_check_timestamp_seconds', lastCheckAtSeconds, baseAttrs);
 
-      for (const instance of full.instances) {
+      for (const instance of full.instances.filter(isRunning)) {
         setGauge(METER_NAME, 'updates.instance_outdated', instance.updateState === 'update_available' ? 1 : 0, {
           ...baseAttrs,
           instance_id: instance.instanceId,

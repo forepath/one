@@ -1,4 +1,4 @@
-import { defineJob, type JobRunner } from '@forepath/shared/backend';
+import { defineJob, hashForJobId, type JobRunner } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 
 import { type VatIdValidationUnitPayload } from '../queue/vat-id-validation-enqueue.token';
@@ -18,7 +18,7 @@ export const vatIdValidationJob = defineJob<VatIdValidationUnitPayload>({
   name: 'vat-id-validation',
   queue: 'accounting',
   run: VatIdValidationRunner,
-  id: ({ profileId, vatId }) => ['vat-id-validation', profileId, vatId],
+  id: ({ profileId, vatId }) => ['vat-id-validation', profileId, hashForJobId(vatId)],
   timeout: '5m',
   history: { completed: 'none' },
   visible: ['profileId'],

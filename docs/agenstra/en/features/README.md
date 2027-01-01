@@ -212,6 +212,10 @@ Shared Node / NestJS / Angular libraries on top of the OpenAI-compatible API to 
 - Context providers per turn, conversations (chat sessions) and the client tool loop
 - Relay turns from the product backend to its frontend (SSE) with NgRx chat state
 
+### [Queues](./queues.md)
+
+State of background jobs, schedules and services (administrators)
+
 ### [Webhooks](./webhooks.md)
 
 Instance-scoped outbound webhook endpoints for controller events with optional workspace filters.

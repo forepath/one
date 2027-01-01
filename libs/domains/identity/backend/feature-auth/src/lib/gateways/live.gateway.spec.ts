@@ -9,10 +9,11 @@ import {
 } from '@forepath/shared/backend/util-live';
 import type { Socket } from 'socket.io';
 
+import { LIVE_SOCKET_INBOUND_SCOPES } from '../constants/live-socket.scopes';
 import type { UsersRepository } from '../repositories/users.repository';
 import type { SocketAuthService } from '../services/socket-auth.service';
 
-import { LIVE_SOCKET_INBOUND_SCOPES, LiveGateway } from './live.gateway';
+import { LiveGateway } from './live.gateway';
 
 const socket = { handshake: { headers: { authorization: 'Bearer x' }, auth: { tenantId: 'acme' } }, request: {} };
 

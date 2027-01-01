@@ -1,4 +1,6 @@
 interface QueueEntry {
+  /** When those who still wait have joined, oldest first. */
+  waitingSince: number[];
   tail: Promise<void>;
   waiting: number;
 }
@@ -21,7 +23,7 @@ export class KeyedFifoQueue {
     let entry = this.queues.get(key);
 
     if (!entry) {
-      entry = { tail: Promise.resolve(), waiting: 0 };
+      entry = { tail: Promise.resolve(), waiting: 0, waitingSince: [] };
       this.queues.set(key, entry);
     }
 
@@ -29,9 +31,11 @@ export class KeyedFifoQueue {
     const previous = current.tail;
     let releaseSlot!: () => void;
     const slot = new Promise<void>((resolve) => (releaseSlot = resolve));
+    const joinedAt = Date.now();
 
     current.tail = slot;
     current.waiting++;
+    current.waitingSince.push(joinedAt);
 
     let released = false;
     const release = () => {
@@ -56,6 +60,7 @@ export class KeyedFifoQueue {
     const outcome = await Promise.race([previous.then(() => 'ready' as const), timedOut]);
 
     clearTimeout(timer);
+    current.waitingSince.splice(current.waitingSince.indexOf(joinedAt), 1);
 
     if (outcome === 'timeout') {
       // Keep FIFO order: this slot frees as soon as the holders before it finished.
@@ -76,6 +81,16 @@ export class KeyedFifoQueue {
     } finally {
       release();
     }
+  }
+
+  /** How many wait for their turn in all lines together, and since when the oldest one does. */
+  overview(): { waiting: number; oldestWaitingSince: string | null } {
+    const since = [...this.queues.values()].flatMap(({ waitingSince }) => waitingSince);
+
+    return {
+      waiting: since.length,
+      oldestWaitingSince: since.length > 0 ? new Date(Math.min(...since)).toISOString() : null,
+    };
   }
 
   /** Holders of `key` running or waiting (diagnostics / tests). */

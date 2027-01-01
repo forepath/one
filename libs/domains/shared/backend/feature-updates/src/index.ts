@@ -11,6 +11,7 @@ export * from './lib/services/updates-metrics.collector';
 export * from './lib/services/github-releases.client';
 export * from './lib/controllers/updates.controller';
 export * from './lib/utils/changelog-scope.parser';
+export * from './lib/utils/service-state.utils';
 export * from './lib/utils/version.utils';
 export * from './lib/utils/instance-id.utils';
 export * from './lib/utils/resolve-update-check-job-payload';

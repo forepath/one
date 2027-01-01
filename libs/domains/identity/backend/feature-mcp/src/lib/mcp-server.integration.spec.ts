@@ -114,6 +114,12 @@ class NotesController {
     return { removed: id };
   }
 
+  @Get('live')
+  @RequireScopes('notes:read')
+  live() {
+    return 'live';
+  }
+
   @Get('admin')
   @RequireScopes('notes:admin')
   @UsersRoles(UserRole.ADMIN)
@@ -185,6 +191,8 @@ paths:
       x-mcp-access: read
       x-mcp-delete-when: [purge, folders.empty]
       requestBody: { content: { application/json: { schema: { type: object, properties: { purge: { type: boolean }, folders: { type: array, items: { type: object } } } } } } }
+  /notes/live:
+    get: { operationId: watchNotes, summary: Watch notes, x-mcp-access: none }
   /notes/{noteId}:
     get:
       operationId: getNote

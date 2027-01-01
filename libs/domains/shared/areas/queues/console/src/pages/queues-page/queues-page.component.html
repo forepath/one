@@ -1,0 +1,60 @@
+<fpc-page-header [title]="title">
+  <fpc-button
+    fpcPageHeaderActions
+    variant="dark"
+    iconOnly
+    [title]="reloadTitle"
+    [ariaLabel]="reloadTitle"
+    (clicked)="reload()"
+  >
+    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+  </fpc-button>
+</fpc-page-header>
+
+<fpc-section-container>
+  @if (facade.error(); as error) {
+    <fpc-alert flush variant="danger" [message]="error" />
+  }
+  @if (facade.problems(); as problems) {
+    @if (problems.isSchedulerMissing) {
+      <fpc-alert
+        flush
+        variant="warning"
+        message="No scheduler is running, so no schedule starts."
+        i18n-message="@@queues-noScheduler"
+        data-testid="queues-no-scheduler"
+      />
+    }
+    @if (problems.queuesWithoutWorker.length > 0) {
+      <fpc-alert flush variant="warning" data-testid="queues-no-worker">
+        <ng-container i18n="@@queues-noWorker">No running worker serves these queues: {{ queueNames() }}</ng-container>
+      </fpc-alert>
+    }
+  }
+  @if (facade.overview(); as overview) {
+    <fpc-tab-group class="flex-shrink-0" [(activeId)]="tab">
+      <fpc-tab id="queues" label="Queues" i18n-label="@@queues-title" />
+      <fpc-tab id="schedules" label="Schedules" i18n-label="@@queues-schedules" />
+      <fpc-tab id="services" label="Services" i18n-label="@@queues-services" />
+    </fpc-tab-group>
+    @switch (tab()) {
+      @case ('schedules') {
+        <shared-schedule-list
+          [schedules]="facade.schedules() ?? []"
+          [isStarting]="facade.isStarting()"
+          (started)="facade.runSchedule($event.name)"
+        />
+      }
+      @case ('services') {
+        <shared-service-list [services]="services()" />
+      }
+      @default {
+        <shared-queue-list [queues]="overview.queues" [link]="jobsLink" />
+      }
+    }
+  } @else if (!facade.error()) {
+    <div class="d-flex justify-content-center align-items-center p-4">
+      <fpc-spinner variant="primary" label="Loading queues..." i18n-label="@@queues-loading" />
+    </div>
+  }
+</fpc-section-container>

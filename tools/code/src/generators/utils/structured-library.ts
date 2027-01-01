@@ -316,10 +316,6 @@ export async function createStructuredLibraries(
     throw new Error(`The domain "${domain}" does not exist. Create it with the generator "domain"`);
   }
 
-  if (domain === 'shared' && kind === 'areas') {
-    throw new Error('An area belongs to one product. Code for several products is a shared library');
-  }
-
   const parts = (options.parts ?? (domain === 'agenstra' ? 'controller,console' : 'backend,console'))
     .split(',')
     .map((part) => part.trim())

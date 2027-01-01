@@ -42,6 +42,12 @@ Send **`X-Tenant`** on every request for multi-tenant deployments. Invalid tenan
 
 See **[Authentication](../features/authentication.md)**.
 
+### Protection against overwriting
+
+Entries that you can edit contain a `version`. Send it back in the header **`X-Entry-Version`** when you change or delete the entry. If somebody else has changed it meanwhile, nothing is saved and the answer is **409** with the code `ENTRY_CHANGED` and the current entry. Without the header, nothing is compared, so existing integrations keep working. The routes that support the header name it in the OpenAPI specification.
+
+The code `ENTRY_BUSY` means that another change to the same entry takes unusually long. Try again shortly.
+
 ### Admin manual invoices and customer profiles
 
 Admin CRUD for manual invoices and customer billing profiles is documented in the OpenAPI **`/admin/billing/*`** paths.
@@ -156,7 +162,7 @@ Namespace: **`socket/notifications`** (env: `NOTIFICATIONS_WEBSOCKET_NAMESPACE`)
 
 ### Live updates namespace (`live`)
 
-The console opens one Socket.IO connection per browser tab to **`socket/live`** (`LIVE_WEBSOCKET_NAMESPACE`). When an entry changes, no matter whether by a person, a background job or a webhook, the console gets a notice and loads the entry again through the REST API. The connection never carries contents.
+The console opens one Socket.IO connection per browser tab to **`socket/live`**. When an entry changes, no matter whether by a person, a background job or a webhook, the console gets a notice and loads the entry again through the REST API. The connection never carries contents.
 
 - **Client to server**: `watch` with `{ watches: [{ area, id? }] }` is the complete list of what the open page shows. The answer names the areas that the account may watch.
 - **Server to client**: `changed` with `{ changes: [{ area, id?, action }] }`, where `action` is `created`, `updated` or `deleted`. Without an `id`, several entries of the area have changed.

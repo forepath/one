@@ -1,7 +1,7 @@
 // archiver ships ESM only; the jobs load the services that use it.
 jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
 
-import { JobRegistry, resolveSchedule, scheduledJobOf } from '@forepath/shared/backend';
+import { findHiddenFieldsInId, JobRegistry, resolveSchedule, scheduledJobOf } from '@forepath/shared/backend';
 
 import { BILLING_LEGACY_QUEUES, BILLING_QUEUES, BILLING_RETIRED_SCHEDULES } from '../queue/billing-queue.constants';
 
@@ -71,6 +71,12 @@ describe('billing jobs', () => {
 
   afterAll(() => {
     process.env = env;
+  });
+
+  it('shows nothing in the id of a job that the job does not name as visible', () => {
+    const hidden = BILLING_JOBS.map((job) => ({ job: job.name, fields: findHiddenFieldsInId(job) }));
+
+    expect(hidden.filter(({ fields }) => fields.length > 0)).toEqual([]);
   });
 
   it('still knows every job of the previous release, and only once', () => {

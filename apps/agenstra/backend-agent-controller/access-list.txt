@@ -48,6 +48,10 @@ GET /admin/opencode/config/files/*path: signedIn, scopes clients:admin
 GET /admin/opencode/config/files: signedIn, scopes clients:admin
 GET /admin/opencode/config: signedIn, scopes clients:admin
 GET /admin/overview: signedIn, scopes statistics:admin
+GET /admin/queues/:queue/jobs/:id: admin (admin), scopes queues:read, guards QueuesGuard
+GET /admin/queues/:queue/jobs: admin (admin), scopes queues:read, guards QueuesGuard
+GET /admin/queues/schedules: admin (admin), scopes queues:read, guards QueuesGuard
+GET /admin/queues: admin (admin), scopes queues:read, guards QueuesGuard
 GET /admin/settings: signedIn, scopes clients:admin
 GET /admin/updates/status: signedIn, scopes updates:admin
 GET /admin/updates: signedIn, scopes updates:admin
@@ -272,6 +276,8 @@ PATCH /tickets/:ticketId/automation: signedIn, scopes tickets:write
 POST /admin/action-center/silences: signedIn, scopes action_center:admin
 POST /admin/opencode/config/files/ensure: signedIn, scopes clients:admin
 POST /admin/opencode/config/files: signedIn, scopes clients:admin
+POST /admin/queues/:queue/jobs/:id/retry: admin (admin), scopes queues:admin, guards QueuesGuard
+POST /admin/queues/schedules/:name/run: admin (admin), scopes queues:admin, guards QueuesGuard
 POST /admin/updates/check: signedIn, scopes updates:admin
 POST /admin/webhooks/:id/rotate-secret: signedIn, scopes webhooks:admin
 POST /admin/webhooks/:id/test: signedIn, scopes webhooks:admin

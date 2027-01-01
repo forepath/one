@@ -182,6 +182,8 @@ Billing Valkey is published on host port **6380** so it can run alongside other 
 
 ## Bull Board
 
+Administrators find the state of queues, schedules and services on the [Queues](../features/queues.md) page of the console. Bull Board is the additional technical view.
+
 Off by default. When you enable it on the API container (`QUEUE_BULL_BOARD_ENABLED=true`, together with a password):
 
 - URL: **`http://localhost:3200/admin/queues`** (billing API port **3200**)

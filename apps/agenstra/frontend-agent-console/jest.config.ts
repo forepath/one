@@ -13,6 +13,11 @@ export default {
     ],
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+  // See the feature library: CommonJS tests cannot parse the factory of the graph worker.
+  moduleNameMapper: {
+    '^(\\.{1,2}/)+graph-worker\\.factory$':
+      '<rootDir>/../../../libs/domains/agenstra/frontend/feature-agent-console/jest/graph-worker.factory.ts',
+  },
   snapshotSerializers: [
     'jest-preset-angular/build/serializers/no-ng-attributes',
     'jest-preset-angular/build/serializers/ng-snapshot',

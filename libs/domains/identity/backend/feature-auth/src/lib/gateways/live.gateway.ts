@@ -2,16 +2,12 @@ import {
   isMachineSocketUser,
   normalizeConsoleUserRole,
   patScopeSatisfied,
-  type SocketEventScopes,
   UserRole,
-  websocketScope,
 } from '@forepath/identity/backend/util-auth';
 import { LiveConnection } from '@forepath/shared/backend/util-access';
 import {
-  LIVE_CHANGED_EVENT,
   LIVE_MODULE_OPTIONS,
   LIVE_NAMESPACE,
-  LIVE_WATCH_MESSAGE,
   LiveBusService,
   LiveGatewayBase,
   type LiveModuleOptions,
@@ -24,18 +20,13 @@ import { Inject } from '@nestjs/common';
 import { WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 
+import {
+  LIVE_SOCKET_INBOUND_SCOPES,
+  LIVE_SOCKET_OUTBOUND_SCOPES,
+  LIVE_WEBSOCKET,
+} from '../constants/live-socket.scopes';
 import { UsersRepository } from '../repositories/users.repository';
 import { SocketAuthService } from '../services/socket-auth.service';
-
-const LIVE_WEBSOCKET = 'live';
-
-/** Without the scope of an area, an access token does not learn about its changes. */
-export const LIVE_SOCKET_INBOUND_SCOPES: SocketEventScopes = {
-  [LIVE_WATCH_MESSAGE]: [websocketScope(LIVE_WEBSOCKET, 'read')],
-};
-export const LIVE_SOCKET_OUTBOUND_SCOPES: SocketEventScopes = {
-  [LIVE_CHANGED_EVENT]: [websocketScope(LIVE_WEBSOCKET, 'read')],
-};
 
 /** The live updates of a console. The sign-in is the same as for the API. */
 @LiveConnection({
@@ -44,7 +35,7 @@ export const LIVE_SOCKET_OUTBOUND_SCOPES: SocketEventScopes = {
   outbound: LIVE_SOCKET_OUTBOUND_SCOPES,
 })
 @WebSocketGateway({
-  namespace: process.env.LIVE_WEBSOCKET_NAMESPACE || LIVE_NAMESPACE,
+  namespace: LIVE_NAMESPACE,
   cors: { origin: resolveWebsocketCorsOrigin() },
 })
 export class LiveGateway extends LiveGatewayBase {

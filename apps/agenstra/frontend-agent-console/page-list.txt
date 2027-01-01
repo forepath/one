@@ -32,6 +32,8 @@
 /pipelines: authGuard + ticketsRequireActiveClientGuard
 /plans/:clientId: authGuard + ticketsRequireActiveClientGuard
 /plans: authGuard + ticketsRequireActiveClientGuard
+/queues/:queue: authGuard + adminOnlyGuard
+/queues: authGuard + adminOnlyGuard
 /register: signupDisabledGuard + loginGuard
 /request-password-reset-confirmation: loginGuard
 /request-password-reset: loginGuard

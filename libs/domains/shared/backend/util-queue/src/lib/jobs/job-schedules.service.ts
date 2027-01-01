@@ -7,7 +7,7 @@ import {
 } from '../register-repeatable-coordinator-job';
 
 import { parseDurationMs, toMs } from './duration.utils';
-import type { AnyJobDefinition, JobSchedule } from './job-definition';
+import { type AnyJobDefinition, type JobSchedule, scheduledJobOf } from './job-definition';
 import { JobEnqueuer } from './job-enqueuer.service';
 import { JobRegistry } from './job-registry';
 
@@ -43,13 +43,6 @@ export function resolveSchedule(
   }
 
   return { everyMs: own && own > 0 ? own : toMs(schedule.every) };
-}
-
-/** Queue and job name a schedule starts: the finder, or the work itself when there is nothing to find. */
-export function scheduledJobOf(definition: AnyJobDefinition): { queue: string; jobName: string } {
-  return definition.handsOut
-    ? { queue: definition.coordinatorQueue, jobName: definition.coordinatorName }
-    : { queue: definition.queue, jobName: definition.unitName };
 }
 
 /** Registers the schedules of all jobs when the scheduler starts, and removes those that are switched off or retired. */

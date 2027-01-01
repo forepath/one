@@ -42,6 +42,12 @@ Senden Sie in mandantenfähigen Bereitstellungen bei jedem Request den Header **
 
 Siehe **[Authentifizierung](../features/authentication.md)**.
 
+### Schutz vor Überschreiben
+
+Einträge, die Sie bearbeiten können, enthalten eine `version`. Senden Sie diese beim Ändern oder Löschen im Header **`X-Entry-Version`** zurück. Hat inzwischen jemand anderes den Eintrag geändert, wird nichts gespeichert. Die Antwort ist dann **409** mit dem Code `ENTRY_CHANGED` und dem aktuellen Eintrag. Ohne den Header wird nichts verglichen, bestehende Integrationen funktionieren also weiter. Welche Routen den Header unterstützen, steht in der OpenAPI-Spezifikation.
+
+Der Code `ENTRY_BUSY` bedeutet, dass eine andere Änderung am selben Eintrag ungewöhnlich lange dauert. Versuchen Sie es kurz danach erneut.
+
 ### Manuelle Rechnungen und Kundenprofile in der Administration
 
 CRUD-Vorgänge für manuelle Rechnungen und Abrechnungsprofile von Kunden sind in OpenAPI unter den Pfaden **`/admin/billing/*`** dokumentiert.
@@ -156,7 +162,7 @@ Namespace: **`socket/notifications`** (Umgebungsvariable: `NOTIFICATIONS_WEBSOCK
 
 ### Namespace für Live-Updates (`live`)
 
-Die Konsole öffnet pro Browser-Tab eine Socket.IO-Verbindung zu **`socket/live`** (`LIVE_WEBSOCKET_NAMESPACE`). Ändert sich ein Eintrag, egal ob durch eine Person, einen Hintergrund-Job oder einen Webhook, bekommt die Konsole einen Hinweis und lädt den Eintrag über die REST-API neu. Inhalte laufen nie über diese Verbindung.
+Die Konsole öffnet pro Browser-Tab eine Socket.IO-Verbindung zu **`socket/live`**. Ändert sich ein Eintrag, egal ob durch eine Person, einen Hintergrund-Job oder einen Webhook, bekommt die Konsole einen Hinweis und lädt den Eintrag über die REST-API neu. Inhalte laufen nie über diese Verbindung.
 
 - **Client zu Server**: `watch` mit `{ watches: [{ area, id? }] }` ist die vollständige Liste dessen, was die offene Seite zeigt. Die Antwort nennt die Bereiche, die das Konto beobachten darf.
 - **Server zu Client**: `changed` mit `{ changes: [{ area, id?, action }] }`, wobei `action` `created`, `updated` oder `deleted` ist. Ohne `id` haben sich mehrere Einträge des Bereichs geändert.

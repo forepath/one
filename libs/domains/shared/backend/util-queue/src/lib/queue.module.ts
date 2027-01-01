@@ -7,7 +7,9 @@ import type { Queue, QueueOptions } from 'bullmq';
 
 import { createBullBoardAuthMiddlewareFromEnv } from './bull-board-auth';
 import { defaultRemoveOnComplete, defaultRemoveOnFail } from './job-retention';
+import { JobActivity } from './jobs/job-activity.service';
 import { JobEnqueuer } from './jobs/job-enqueuer.service';
+import { ScheduleRunsStore } from './jobs/schedule-runs.store';
 import { createBullMqConnection, type BullMqConnectionHandle } from './queue-client';
 import { readBullBoardPath, readQueueWorkerConcurrency, readRedisConnectionConfig } from './queue-connection.config';
 import { shouldEnableBullBoard, shouldRegisterRepeatableJobs, shouldRunQueueWorkers } from './queue-role';
@@ -66,7 +68,7 @@ export class SharedQueueModule {
       ),
     ];
     const imports: DynamicModule['imports'] = [...bullImports];
-    const moduleExports: DynamicModule['exports'] = [BullModule, JobEnqueuer];
+    const moduleExports: DynamicModule['exports'] = [BullModule, JobActivity, JobEnqueuer, ScheduleRunsStore];
 
     if (shouldEnableBullBoard() && queueNames.length > 0) {
       imports.push(
@@ -96,14 +98,17 @@ export class SharedQueueModule {
         },
         { provide: QUEUE_CONNECTION_HANDLE, useValue: handle },
         QueueConnectionShutdown,
+        JobActivity,
+        ScheduleRunsStore,
         {
           provide: JobEnqueuer,
-          useFactory: (...queues: Queue[]) =>
+          useFactory: (activity: JobActivity, ...queues: Queue[]) =>
             new JobEnqueuer(
               queues.slice(0, options.queueNames.length),
               queues.slice(options.queueNames.length, options.queueNames.length + legacyQueueNames.length),
+              activity,
             ),
-          inject: [...options.queueNames, ...legacyQueueNames].map((name) => getQueueToken(name)),
+          inject: [JobActivity, ...[...options.queueNames, ...legacyQueueNames].map((name) => getQueueToken(name))],
         },
       ],
     };

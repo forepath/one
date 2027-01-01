@@ -19,7 +19,7 @@ On the controller, Socket.IO namespaces **`socket/clients`**, **`socket/tickets`
 
 ### Live updates (`socket/live` namespace)
 
-The console opens one Socket.IO connection per browser tab to **`socket/live`** (`LIVE_WEBSOCKET_NAMESPACE`). When an entry changes, no matter whether by a person, a background job or a webhook, the console gets a notice and loads the entry again through the REST API. The connection never carries contents.
+The console opens one Socket.IO connection per browser tab to **`socket/live`**. When an entry changes, no matter whether by a person, a background job or a webhook, the console gets a notice and loads the entry again through the REST API. The connection never carries contents.
 
 - **Client to server**: `watch` with `{ watches: [{ area, id? }] }` is the complete list of what the open page shows. The answer names the areas that the account may watch.
 - **Server to client**: `changed` with `{ changes: [{ area, id?, action }] }`, where `action` is `created`, `updated` or `deleted`. Without an `id`, several entries of the area have changed.

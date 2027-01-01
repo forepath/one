@@ -41,6 +41,7 @@ import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-author
 import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
 import { describeUpstreamFailure } from '../utils/upstream-error-log.utils';
 
+import { AgentManagerInstanceScrapeService } from './agent-manager-instance-scrape.service';
 import { ClientAgentMembershipService } from './client-agent-membership.service';
 import { ClientsService } from './clients.service';
 import { StatisticsService } from './statistics.service';
@@ -64,6 +65,7 @@ export class ClientAgentProxyService {
     @Optional() private readonly membership?: ClientAgentMembershipService,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
     @Optional() private readonly graphChanges?: WorkspaceGraphChangeNotifierService,
+    @Optional() private readonly managerStates?: AgentManagerInstanceScrapeService,
   ) {}
 
   /** Agents of the workspace only: the manager behind it may serve other workspaces too. */
@@ -630,6 +632,12 @@ export class ClientAgentProxyService {
    * pinging a list of workspaces cannot flood the logs.
    */
   async pingClient(clientId: string): Promise<ClientPingResponseDto> {
+    const ping = () => this.askHealthEndpoint(clientId);
+
+    return this.managerStates ? await this.managerStates.reachability(clientId, ping) : await ping();
+  }
+
+  private async askHealthEndpoint(clientId: string): Promise<ClientPingResponseDto> {
     const checkedAt = new Date().toISOString();
     const timeoutMs = Number.parseInt(process.env.CLIENT_PING_TIMEOUT_MS ?? '', 10) || 5000;
 

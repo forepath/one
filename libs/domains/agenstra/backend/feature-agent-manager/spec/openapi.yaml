@@ -5036,6 +5036,15 @@ components:
         uptimeSeconds: { type: integer }
         dependencies:
           { $ref: '#/components/schemas/InstanceDependencyHealthDto' }
+        waitingLines:
+          type: array
+          description: Work that waits in the memory of the manager, such as chats
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              waiting: { type: integer }
+              oldestWaitingSince: { type: [string, 'null'], format: date-time }
     ConfigResponseDto:
       type: object
       required: [agentTypes]

@@ -54,6 +54,8 @@ describe('AGENSTRA_PAT_SCOPES', () => {
       'users:admin',
       'webhooks:admin',
       'updates:admin',
+      'queues:read',
+      'queues:admin',
       'mcp:write',
     ]);
   });

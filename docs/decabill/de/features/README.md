@@ -326,6 +326,10 @@ Toasts für Ergebnisse und Live-Ereignisse, aufbewahrt in einer Benachrichtigung
 
 Schreibgeschützter virtueller Verzeichnisbaum für Admins mit Rechnungs-, Lieferanten- und DATEV-Dateien, mit Ansichten pro Mandant und mandantenübergreifend, gesteuert über `TENANTS_ALLOW_GLOBAL_VIEWS`.
 
+### [Warteschlangen](./queues.md)
+
+Zustand von Hintergrundjobs, Zeitplänen und Diensten (Administratoren)
+
 ### [Webhooks](./webhooks.md)
 
 Ausgehende Webhook-Endpunkte pro Mandant für Ereignisse im Abrechnungslebenszyklus mit signierten HTTPS-Zustellungen.

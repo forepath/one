@@ -75,7 +75,14 @@ import type { QuickSearchNavEntry } from '../quick-search/quick-search-pages';
 import { QuickSearchComponent } from '../quick-search/quick-search.component';
 import { ThemeService } from '../theme.service';
 
-import { CONSOLE_MODE_HOME, isAppsAdminUrl, isMcpAdminUrl, nextConsoleMode, type ConsoleMode } from './console-mode';
+import {
+  CONSOLE_MODE_HOME,
+  isAppsAdminUrl,
+  isMcpAdminUrl,
+  isQueuesUrl,
+  nextConsoleMode,
+  type ConsoleMode,
+} from './console-mode';
 import { extensionsNavItems, isContributorPageUrl } from './contributor-page-nav';
 import { customerNavItems } from './customer-nav';
 import { contributorNavLinkActive } from './nav-link-active';
@@ -219,6 +226,7 @@ export class BillingConsoleContainerComponent implements OnInit {
             url.includes('/users') ||
             url.includes('/webhooks') ||
             url.includes('/updates') ||
+            isQueuesUrl(url) ||
             url.includes('/settings/tokens') ||
             url.includes('/settings/apps') ||
             isAppsAdminUrl(url) ||
@@ -242,6 +250,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         this.router.url.includes('/users') ||
         this.router.url.includes('/webhooks') ||
         this.router.url.includes('/updates') ||
+        isQueuesUrl(this.router.url) ||
         this.router.url.includes('/settings/tokens') ||
         this.router.url.includes('/settings/apps') ||
         isAppsAdminUrl(this.router.url) ||
@@ -331,6 +340,8 @@ export class BillingConsoleContainerComponent implements OnInit {
   readonly datevExportEnabled = toSignal(this.billingCapabilitiesFacade.datevExportEnabled$, {
     initialValue: false,
   });
+
+  readonly globalViewsAllowed = toSignal(this.billingCapabilitiesFacade.globalViewsAllowed$, { initialValue: false });
 
   readonly accountingEnabled = toSignal(this.billingCapabilitiesFacade.accountingEnabled$, {
     initialValue: false,
@@ -950,6 +961,17 @@ export class BillingConsoleContainerComponent implements OnInit {
         : []),
     ];
 
+    // A queue holds the jobs of all tenants
+    if (isFullAdmin && this.globalViewsAllowed()) {
+      items.push({
+        routerLink: ['/queues'],
+        activePaths: ['/queues'],
+        icon: 'bi-stack',
+        title: $localize`:@@featureContainer-queuesTitle:Queues: background jobs, schedules and services`,
+        label: $localize`:@@featureContainer-queues:Queues`,
+      });
+    }
+
     if (this.datevExportEnabled()) {
       items.push({
         routerLink: ['/administration/datev-exports'],
@@ -1088,9 +1110,9 @@ export class BillingConsoleContainerComponent implements OnInit {
       {
         key: 'system',
         icon: 'bi-gear',
-        title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, updates and settings`,
+        title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, queues, updates and settings`,
         label: $localize`:@@featureContainer-navGroupSystem:System`,
-        items: pick('/users', '/apps', '/mcp', '/webhooks', '/updates', '/administration/settings'),
+        items: pick('/users', '/apps', '/mcp', '/webhooks', '/queues', '/updates', '/administration/settings'),
       },
     ];
 
