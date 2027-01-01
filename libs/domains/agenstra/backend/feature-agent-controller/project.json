@@ -12,5 +12,23 @@
     "shared-backend-util-redis-cache",
     "shared-backend-util-opensearch"
   ],
-  "targets": {}
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "options": {
+        "command": "tsc --noEmit -p libs/domains/agenstra/backend/feature-agent-controller/tsconfig.spec.json"
+      }
+    },
+    "test": {
+      "dependsOn": ["typecheck"]
+    }
+  }
 }

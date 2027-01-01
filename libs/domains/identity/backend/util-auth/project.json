@@ -14,6 +14,23 @@
         "tsConfig": "libs/domains/identity/backend/util-auth/tsconfig.lib.json",
         "assets": ["libs/domains/identity/backend/util-auth/*.md"]
       }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "options": {
+        "command": "tsc --noEmit -p libs/domains/identity/backend/util-auth/tsconfig.spec.json"
+      }
+    },
+    "test": {
+      "dependsOn": ["typecheck"]
     }
   }
 }

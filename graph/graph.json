@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T17:03:53.861Z",
+  "generatedAt": "2027-01-01T19:22:50.095Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -255,7 +255,8 @@
         "type": "lib",
         "targets": [
           "lint",
-          "test"
+          "test",
+          "typecheck"
         ],
         "domain": "agenstra",
         "context": "backend",
@@ -404,7 +405,8 @@
         "type": "lib",
         "targets": [
           "lint",
-          "test"
+          "test",
+          "typecheck"
         ],
         "domain": "decabill",
         "context": "backend",
@@ -493,7 +495,8 @@
         "type": "lib",
         "targets": [
           "lint",
-          "test"
+          "test",
+          "typecheck"
         ],
         "domain": "agenstra",
         "context": "backend",
@@ -1515,7 +1518,8 @@
         "type": "lib",
         "targets": [
           "lint",
-          "test"
+          "test",
+          "typecheck"
         ],
         "domain": "identity",
         "context": "backend",
@@ -1738,7 +1742,8 @@
         "targets": [
           "lint",
           "test",
-          "build"
+          "build",
+          "typecheck"
         ],
         "domain": "identity",
         "context": "backend",
@@ -2646,6 +2651,41 @@
         "root": "tools/eslint-rules",
         "tags": [
           "npm:private"
+        ],
+        "type": "tool",
+        "targets": [
+          "lint",
+          "test"
+        ]
+      }
+    },
+    {
+      "id": "project:structure",
+      "type": "tool",
+      "attrs": {
+        "name": "structure",
+        "root": "tools/structure",
+        "tags": [
+          "type:tool",
+          "scope:repo"
+        ],
+        "type": "tool",
+        "targets": [
+          "lint",
+          "test",
+          "check"
+        ]
+      }
+    },
+    {
+      "id": "project:agent-tools",
+      "type": "tool",
+      "attrs": {
+        "name": "agent-tools",
+        "root": "tools/agent",
+        "tags": [
+          "type:tool",
+          "scope:repo"
         ],
         "type": "tool",
         "targets": [
@@ -23604,28 +23644,10 @@
       }
     },
     {
-      "id": "file:apps/agenstra/backend-agent-controller/src/queue/controller-queue-registrar.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "apps/agenstra/backend-agent-controller/src/queue/controller-queue-registrar.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-agent-controller"
-      }
-    },
-    {
       "id": "file:apps/agenstra/backend-agent-controller/src/queue/controller-queue.module.ts",
       "type": "module",
       "attrs": {
         "path": "apps/agenstra/backend-agent-controller/src/queue/controller-queue.module.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-agent-controller"
-      }
-    },
-    {
-      "id": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "type": "provider",
-      "attrs": {
-        "path": "apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-agent-controller"
       }
@@ -23667,6 +23689,60 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-dispatcher.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-queue/src/lib/jobs/job-dispatcher.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-history.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-queue/src/lib/jobs/job-history.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-lock.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-queue/src/lib/jobs/job-lock.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-schedules.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-queue/src/lib/jobs/job-schedules.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/jobs.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-queue/src/lib/jobs/jobs.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-queue/src/lib/queue.module.ts",
       "type": "module",
       "attrs": {
@@ -23703,46 +23779,10 @@
       }
     },
     {
-      "id": "file:apps/decabill/backend-billing-manager/src/queue/billing-queue-registrar.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "apps/decabill/backend-billing-manager/src/queue/billing-queue-registrar.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-billing-manager"
-      }
-    },
-    {
       "id": "file:apps/decabill/backend-billing-manager/src/queue/billing-queue.module.ts",
       "type": "module",
       "attrs": {
         "path": "apps/decabill/backend-billing-manager/src/queue/billing-queue.module.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-billing-manager"
-      }
-    },
-    {
-      "id": "file:apps/decabill/backend-billing-manager/src/queue/processors/alert-delivery.processor.ts",
-      "type": "provider",
-      "attrs": {
-        "path": "apps/decabill/backend-billing-manager/src/queue/processors/alert-delivery.processor.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-billing-manager"
-      }
-    },
-    {
-      "id": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "type": "provider",
-      "attrs": {
-        "path": "apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-billing-manager"
-      }
-    },
-    {
-      "id": "file:apps/decabill/backend-billing-manager/src/queue/processors/contributor-collect.processor.ts",
-      "type": "provider",
-      "attrs": {
-        "path": "apps/decabill/backend-billing-manager/src/queue/processors/contributor-collect.processor.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-billing-manager"
       }
@@ -23853,6 +23893,24 @@
         "path": "tools/desktop-release/README.md",
         "languageOrKind": "md",
         "projectName": "desktop-release"
+      }
+    },
+    {
+      "id": "file:tools/structure/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "tools/structure/README.md",
+        "languageOrKind": "md",
+        "projectName": "structure"
+      }
+    },
+    {
+      "id": "file:tools/agent/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "tools/agent/README.md",
+        "languageOrKind": "md",
+        "projectName": "agent-tools"
       }
     },
     {
@@ -54228,6 +54286,16 @@
       }
     },
     {
+      "id": "concept:agenstra-jobs",
+      "type": "concept",
+      "attrs": {
+        "title": "Jobs",
+        "docPath": "docs/agenstra/de/deployment/background-jobs.md",
+        "sectionAnchor": "jobs",
+        "domain": "agenstra"
+      }
+    },
+    {
       "id": "concept:agenstra-valkey-oder-redis-und-umgebungsvariablen-der-queue",
       "type": "concept",
       "attrs": {
@@ -78996,6 +79064,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:shared-backend-util-queue",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:shared-backend-util-security",
       "type": "depends_on"
     },
@@ -79022,11 +79095,6 @@
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:shared-backend-util-file-storage",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "project:shared-backend-util-queue",
       "type": "depends_on"
     },
     {
@@ -79851,12 +79919,12 @@
     },
     {
       "from": "project:shared-backend-feature-updates",
-      "to": "project:shared-backend-util-opensearch",
+      "to": "project:shared-backend-util-queue",
       "type": "depends_on"
     },
     {
       "from": "project:shared-backend-feature-updates",
-      "to": "project:shared-backend-util-queue",
+      "to": "project:shared-backend-util-opensearch",
       "type": "depends_on"
     },
     {
@@ -80667,6 +80735,16 @@
     {
       "from": "project:shared-mcp-proxy",
       "to": "project:shared-mcp-devkit",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:eslint-rules",
+      "to": "project:structure",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:code",
+      "to": "project:structure",
       "type": "depends_on"
     },
     {
@@ -94381,17 +94459,7 @@
     },
     {
       "from": "project:agenstra-backend-agent-controller",
-      "to": "file:apps/agenstra/backend-agent-controller/src/queue/controller-queue-registrar.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-agent-controller",
       "to": "file:apps/agenstra/backend-agent-controller/src/queue/controller-queue.module.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-agent-controller",
-      "to": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
       "type": "contains"
     },
     {
@@ -94416,6 +94484,36 @@
     },
     {
       "from": "project:shared-backend-util-queue",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-dispatcher.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-history.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-lock.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-schedules.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/jobs.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
       "to": "file:libs/domains/shared/backend/util-queue/src/lib/queue.module.ts",
       "type": "contains"
     },
@@ -94436,27 +94534,7 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
-      "to": "file:apps/decabill/backend-billing-manager/src/queue/billing-queue-registrar.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-billing-manager",
       "to": "file:apps/decabill/backend-billing-manager/src/queue/billing-queue.module.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-billing-manager",
-      "to": "file:apps/decabill/backend-billing-manager/src/queue/processors/alert-delivery.processor.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-billing-manager",
-      "to": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-billing-manager",
-      "to": "file:apps/decabill/backend-billing-manager/src/queue/processors/contributor-collect.processor.ts",
       "type": "contains"
     },
     {
@@ -94517,6 +94595,16 @@
     {
       "from": "project:desktop-release",
       "to": "file:tools/desktop-release/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:structure",
+      "to": "file:tools/structure/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agent-tools",
+      "to": "file:tools/agent/README.md",
       "type": "contains"
     },
     {
@@ -108191,6 +108279,11 @@
     },
     {
       "from": "file:docs/agenstra/de/deployment/background-jobs.md",
+      "to": "concept:agenstra-jobs",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/deployment/background-jobs.md",
       "to": "concept:agenstra-valkey-oder-redis-und-umgebungsvariablen-der-queue",
       "type": "contains"
     },
@@ -112262,6 +112355,11 @@
     {
       "from": "file:docs/agenstra/en/deployment/background-jobs.md",
       "to": "concept:agenstra-architecture",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/deployment/background-jobs.md",
+      "to": "concept:agenstra-jobs",
       "type": "contains"
     },
     {
@@ -168450,6 +168548,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-handoffs.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-manager-instance-scrape.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/repositories/clients.repository.ts",
       "type": "injects"
@@ -168485,6 +168588,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-task-runner.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-tasks.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/repositories/clients.repository.ts",
       "type": "injects"
@@ -168497,6 +168605,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-tasks.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-task-realtime.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-tasks.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
       "type": "injects"
     },
     {
@@ -169075,6 +169188,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-mcp-servers-bootstrap.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-mcp-servers-catalog.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/search/agenstra-search-index.service.ts",
       "type": "injects"
@@ -169082,6 +169200,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-providers-bootstrap.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-providers-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-providers-bootstrap.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
       "type": "injects"
     },
     {
@@ -169277,6 +169400,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/workspace-graph-snapshot.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/workspace-graph-change-notifier.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/workspace-graph-snapshot.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
       "type": "injects"
     },
     {
@@ -170222,6 +170350,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/alert-manager/services/alert-delivery.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/alert-manager/services/alert-limits.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/alert-manager/services/alert-delivery.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
       "type": "injects"
     },
     {
@@ -175677,11 +175810,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/metrics/addon-metrics-collector.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/node-execution.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/metrics/addon-metrics-collector.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-tenant.service.ts",
       "type": "injects"
     },
     {
@@ -182666,12 +182794,22 @@
     },
     {
       "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/email-notification-dispatcher.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/email-notification-dispatcher.service.ts",
       "to": "file:libs/domains/shared/backend/util-email/src/lib/email.service.ts",
       "type": "injects"
     },
     {
       "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/notification-dispatcher.service.ts",
       "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/repositories/webhook-endpoints.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/notification-dispatcher.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
       "type": "injects"
     },
     {
@@ -182732,6 +182870,11 @@
     {
       "from": "file:libs/domains/shared/backend/feature-updates/src/lib/services/instance-heartbeat.service.ts",
       "to": "file:libs/domains/shared/backend/util-opensearch/src/lib/opensearch.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/feature-updates/src/lib/services/update-check.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
       "type": "injects"
     },
     {
@@ -183070,343 +183213,8 @@
       "type": "injects"
     },
     {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/context-import-orchestrator.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/external-import-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/embeddings/knowledge-embedding-index.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/egress-events-ingest.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/autonomous-run-orchestrator.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/webhook-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/webhook-delivery-retention.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/email-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-updates/src/lib/services/update-check.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/search/agenstra-search-index.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-providers-catalog.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-mcp-servers-catalog.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/opencode-config-sync-targets.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/client-isolation.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-task-runner.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-handoff-runner.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/workspace-graph-snapshot.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/deployment-runs.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/alert-delivery.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/alert-manager/services/alert-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-tenant.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-billing.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-expiration.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-withdrawal.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-instant-cancel.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-provisioning.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-config-change.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-overdue.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-auto-payment.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/open-position-invoice.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-renewal-reminder.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-item-update.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder-retry.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-bill-now.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/datev-export-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/datev-export.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/price-recalc.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/meter-collect.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/contributor-collect.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/vat-id-validation.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/webhook-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/webhook-delivery-retention.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/email-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/shared/backend/feature-updates/src/lib/services/update-check.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/search/search-reindex.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-files-backfill.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-expiration.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-completion.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-reminders.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-expiration.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/article-orders.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-catch-up.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-fx.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-processor-sync.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-ledger.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-allocation.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-reminders.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-cost-valuation.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/metrics/addon-metrics-collector.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/services/node-agent-maintenance.job-handler.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/server-teardown.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-settings.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/contributor-collect.processor.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/contributor-collect.job-handler.ts",
+      "from": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-schedules.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
       "type": "injects"
     },
     {
@@ -188765,16 +188573,6 @@
       "type": "provides"
     },
     {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/controller-queue.module.ts",
-      "to": "file:apps/agenstra/backend-agent-controller/src/queue/processors/controller-jobs.processor.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:apps/agenstra/backend-agent-controller/src/queue/controller-queue.module.ts",
-      "to": "file:apps/agenstra/backend-agent-controller/src/queue/controller-queue-registrar.service.ts",
-      "type": "provides"
-    },
-    {
       "from": "file:apps/agenstra/backend-agent-manager/src/app/app.module.ts",
       "to": "file:libs/domains/identity/backend/util-auth/src/lib/counting-throttler.guard.ts",
       "type": "provides"
@@ -192607,6 +192405,16 @@
     {
       "from": "concept:agenstra-start-services",
       "to": "project:agenstra-backend-agent-manager",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-jobs",
+      "to": "api:HTTP:GET:/egress/events",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-jobs",
+      "to": "api:HTTP:GET:/isolation",
       "type": "documents"
     },
     {
@@ -197872,11 +197680,6 @@
     {
       "from": "concept:decabill-job-registry",
       "to": "api:HTTP:GET:/documents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-job-registry",
-      "to": "api:HTTP:POST:/admin/billing/bill-now",
       "type": "documents"
     },
     {
@@ -217236,6 +217039,11 @@
     },
     {
       "from": "concept:agenstra-hintergrund-jobs-bullmq",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-jobs",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },

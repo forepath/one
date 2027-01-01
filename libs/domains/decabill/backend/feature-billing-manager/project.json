@@ -17,5 +17,23 @@
     "shared-backend-util-opensearch",
     "shared-backend-feature-notifications"
   ],
-  "targets": {}
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "options": {
+        "command": "tsc --noEmit -p libs/domains/decabill/backend/feature-billing-manager/tsconfig.spec.json"
+      }
+    },
+    "test": {
+      "dependsOn": ["typecheck"]
+    }
+  }
 }
