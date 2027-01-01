@@ -69,6 +69,11 @@ export class ReservedHostnamesRepository {
     await this.repository.update(id, { dnsZoneId, dnsRecordRef });
   }
 
+  /** The label belongs to another service from now on. */
+  async updateItem(id: string, subscriptionItemId: string): Promise<void> {
+    await this.repository.update(id, { subscriptionItemId });
+  }
+
   async deleteById(id: string): Promise<void> {
     await this.repository.delete(id);
   }

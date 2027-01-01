@@ -20,6 +20,12 @@
   }
 }
 
+// Plain icon next to the title: no button square around it.
+:host ::ng-deep .service-detail-page__rename .fpc-button__btn {
+  --fpc-button-icon-size: 1em;
+  border-width: 0;
+}
+
 .service-detail-page__body {
   overflow: hidden;
 }

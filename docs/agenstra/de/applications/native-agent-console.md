@@ -72,3 +72,9 @@ Die Einstellungen liegen in `config.json` im Benutzerdatenverzeichnis der App (`
 - **[Frontend Agent Console](./frontend-agent-console.md)** Die Konsole, die die Desktop-App hostet
 - **[Schwachstellenmeldung und Artefakte](../security/vulnerability-reporting-and-artifacts.md)** Prüfsummen, signierte Manifeste, Signaturprüfung
 - **[Akzeptierte Risiken](../security/accepted-risks.md)** AR-001 (Desktop-Signierung und Updates)
+
+## Lizenz
+
+Diese Anwendung steht unter der **Business Source License 1.1 (BUSL-1.1)**.
+
+Copyright (c) 2025 IPvX UG (haftungsbeschränkt)

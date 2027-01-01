@@ -84,6 +84,8 @@ $icon-column: calc(var(--fpc-sidebar-collapsed-width, calc(2rem + 40.5px)) - var
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  // Rows reached with the keyboard stop below a sticky section header.
+  scroll-padding-top: 2rem;
   position: relative;
   z-index: 1;
 
@@ -159,6 +161,34 @@ $icon-column: calc(var(--fpc-sidebar-collapsed-width, calc(2rem + 40.5px)) - var
     overflow: hidden;
   }
 
+  // Two lines, each with its own ellipsis: name and, smaller, what it is (`fpc-sidebar-section`).
+  :where(#{$rail-item}) > span.fpc-sidebar__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.25;
+
+    > span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > span + span {
+      color: var(--bs-secondary-color);
+      font-size: 0.75rem;
+    }
+  }
+
+  // Icon-only state badge at the row end.
+  :where(#{$rail-item}) > span.fpc-sidebar__state {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-inline-start: 0.5rem;
+    font-size: 0.75rem;
+  }
+
   // Attention dot at the icon's top end corner (the same spot collapsed and expanded).
   :where(#{$rail-item}) > fpc-notification-indicator.fpc-notification-indicator--absolute {
     top: calc(50% - 0.875rem);
@@ -219,7 +249,17 @@ $icon-column: calc(var(--fpc-sidebar-collapsed-width, calc(2rem + 40.5px)) - var
     padding-inline-end: 0;
   }
 
-  :where(#{$rail-item}) > span.small {
+  // The state moves to the icon's top end corner.
+  :where(#{$rail-item}) > span.fpc-sidebar__state {
+    position: absolute;
+    top: calc(50% - 1.125rem);
+    left: calc(#{$icon-column} / 2 + 0.25rem);
+    margin: 0;
+    font-size: 0.5rem;
+  }
+
+  :where(#{$rail-item}) > span.small,
+  :where(#{$rail-item}) > span.fpc-sidebar__text {
     position: absolute;
     width: 1px;
     height: 1px;

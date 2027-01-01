@@ -133,6 +133,26 @@ describe('InterconnectReconcilerService', () => {
 
   afterEach(() => service.onModuleDestroy());
 
+  it('tells whether a server runs the current policy', async () => {
+    expect(await service.isApplied(ITEM_ID)).toBe(false);
+
+    await service.reconcileItem(ITEM_ID);
+    const appliedHash = summaries.upsert.mock.calls.map(([, , patch]) => patch.appliedHash).find(Boolean);
+
+    expect(appliedHash).toMatch(/^[0-9a-f]{64}$/);
+    summaries.findByItemId.mockResolvedValue(summary({ appliedHash }));
+    nm.applyOwnedChange.mockClear();
+    expect(await service.isApplied(ITEM_ID)).toBe(true);
+    expect(nm.applyOwnedChange).not.toHaveBeenCalled();
+
+    // A changed policy counts only once the server has confirmed it.
+    networks.findByIds.mockResolvedValue([network({ defaultPolicy: 'deny' })]);
+    expect(await service.isApplied(ITEM_ID)).toBe(false);
+
+    members.findByItemId.mockResolvedValue([]);
+    expect(await service.isApplied(ITEM_ID)).toBe(false);
+  });
+
   it('applies the host bundle through the Network Manager pipeline and marks members active', async () => {
     expect(await service.reconcileItem(ITEM_ID)).toBe('applied');
 

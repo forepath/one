@@ -10,6 +10,7 @@ import {
   signal,
   untracked,
   ChangeDetectionStrategy,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -90,6 +91,12 @@ import {
 } from '../shared/data-list';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
+import { ServiceNameComponent } from '../shared/service-name/service-name.component';
+import {
+  canRenameService,
+  renameServiceMenuItem,
+  ServiceRenameComponent,
+} from '../shared/service-rename/service-rename.component';
 import { provisioningState, subscriptionState, suspendedState } from '../shared/table-states';
 
 interface MeterEntryForm {
@@ -132,6 +139,8 @@ function hasLeftoverServer(sub: AdminSubscriptionListItem, item: SubscriptionIte
   selector: 'framework-admin-subscriptions-page',
   standalone: true,
   imports: [
+    ServiceNameComponent,
+    ServiceRenameComponent,
     LinkedDocumentsComponent,
     SubscriptionReferencesModalComponent,
     FpcItemCardComponent,
@@ -487,7 +496,9 @@ export class AdminSubscriptionsPageComponent implements OnInit {
               { id: 'retry-deletion', label: this.retryDeletionLabel, icon: 'arrow-repeat' },
               { id: 'mark-deleted', label: this.markDeletedLabel, icon: 'check-lg', danger: true },
             ]
-          : [];
+          : canRenameService(item, sub.status)
+            ? [renameServiceMenuItem()]
+            : [];
       this.serviceRowMenuCache.set(sub, menu);
     }
 
@@ -495,6 +506,12 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   }
 
   onServiceAction(sub: AdminSubscriptionListItem, item: SubscriptionItemResponse, action: string): void {
+    if (action === 'rename') {
+      this.serviceRename()?.open({ ...item, subscriptionId: sub.id, itemId: item.id }, true);
+
+      return;
+    }
+
     if (this.leftoverBusy()) return;
 
     if (action === 'retry-deletion') {
@@ -650,6 +667,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     AdminSubscriptionListItem,
     FpcTableColumn<SubscriptionItemResponse>[]
   >();
+  private readonly serviceRename = viewChild(ServiceRenameComponent);
   private readonly serviceRowMenuCache = new WeakMap<
     AdminSubscriptionListItem,
     (item: SubscriptionItemResponse) => FpcMenuItem[]

@@ -13,8 +13,16 @@ import {
   Put,
   Req,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
+import {
+  NetworkIpsAddressDto,
+  type NetworkIpsBlockResultDto,
+  NetworkIpsEnableDto,
+  NetworkIpsSettingsDto,
+  type NetworkIpsStateDto,
+} from '../dto/network-ips.dto';
 import {
   NetworkAddressCreateDto,
   NetworkBondCreateDto,
@@ -30,13 +38,28 @@ import {
   type NetworkChangeResultDto,
   type NetworkManagerOverviewDto,
 } from '../dto/network-manager.dto';
+import {
+  AssignServicePresetDto,
+  NetworkPresetOverridesDto,
+  type NetworkServicePresetDto,
+  type NetworkServicePresetsDto,
+} from '../dto/network-presets.dto';
+import { NetworkManagerIpsService } from '../services/network-manager-ips.service';
+import { NetworkManagerPresetsService } from '../services/network-manager-presets.service';
 import { NetworkManagerService } from '../services/network-manager.service';
+
+import { adminActor, uuidPipe } from './network-controller.utils';
+import { NETWORK_MANAGER_WRITE_THROTTLE } from './network-manager.controller';
 
 /** Network Manager of every service for admins and managers (`network:admin`; always writable). */
 @Controller('admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminNetworkManagerController {
-  constructor(private readonly networkManager: NetworkManagerService) {}
+  constructor(
+    private readonly networkManager: NetworkManagerService,
+    private readonly ips: NetworkManagerIpsService,
+    private readonly presets: NetworkManagerPresetsService,
+  ) {}
 
   /** Firewall, interfaces, routes, forwarding, NAT and the recent changes of the server (live). */
   @Get()
@@ -435,5 +458,151 @@ export class AdminNetworkManagerController {
       asAdmin: true,
       actorUserId: userInfo.userId,
     });
+  }
+
+  /** IDS / IPS of the server: settings and, while it is on, the blocked addresses (live, never stored). */
+  @Get('ips')
+  @RequireScopes('network:admin')
+  async getIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkIpsStateDto> {
+    return await this.ips.getState(subscriptionId, itemId, adminActor(req));
+  }
+
+  /** Installs and starts IDS / IPS in the background (an existing Fail2Ban setup keeps its jails). */
+  @Post('ips/enable')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async enableIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsEnableDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<{ started: boolean }> {
+    return await this.ips.enable(subscriptionId, itemId, dto, adminActor(req));
+  }
+
+  /** Removes IDS / IPS and its blocks in the background; an IDS / IPS preset is detached. */
+  @Post('ips/disable')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async disableIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<{ started: boolean }> {
+    return await this.ips.disable(subscriptionId, itemId, adminActor(req));
+  }
+
+  /** Mode, protections and allowlist (with a preset: the allowlist only). */
+  @Put('ips/settings')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  async updateIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsSettingsDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.ips.updateSettings(subscriptionId, itemId, dto, adminActor(req));
+  }
+
+  /** Blocks one address until it is unblocked (never one that is needed to reach the server). */
+  @Post('ips/block')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async blockAddress(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsAddressDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkIpsBlockResultDto> {
+    return await this.ips.block(subscriptionId, itemId, dto.address, adminActor(req));
+  }
+
+  /** Unblocks one address in every protection. */
+  @Post('ips/unblock')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async unblockAddress(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsAddressDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkIpsBlockResultDto> {
+    return await this.ips.unblock(subscriptionId, itemId, dto.address, adminActor(req));
+  }
+
+  /** Presets of the service and the ones that can be added. */
+  @Get('presets')
+  @RequireScopes('network:admin')
+  async getPresets(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetsDto> {
+    return await this.presets.servicePresets(subscriptionId, itemId, adminActor(req));
+  }
+
+  /** Adds a preset (firewall rules at once, IDS / IPS in the background). */
+  @Post('presets')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async assignPreset(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: AssignServicePresetDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetDto> {
+    return await this.presets.assignToService(subscriptionId, itemId, dto.presetId, adminActor(req));
+  }
+
+  /** Switches rules or protections of the preset on or off for this service only. */
+  @Put('presets/:assignmentId/overrides')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  async setPresetOverrides(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('assignmentId', uuidPipe) assignmentId: string,
+    @Body() dto: NetworkPresetOverridesDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetDto> {
+    return await this.presets.setOverrides(subscriptionId, itemId, assignmentId, dto.overrides, adminActor(req));
+  }
+
+  /** Brings the service to the newest version of the preset (confirms an update, or tries again). */
+  @Post('presets/:assignmentId/update')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async updatePreset(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('assignmentId', uuidPipe) assignmentId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetDto> {
+    return await this.presets.updateService(subscriptionId, itemId, assignmentId, adminActor(req));
+  }
+
+  /** Detaches the preset; its rules and settings stay as own ones of the service. */
+  @Delete('presets/:assignmentId')
+  @RequireScopes('network:admin')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async detachPreset(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('assignmentId', uuidPipe) assignmentId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<void> {
+    await this.presets.detach(subscriptionId, itemId, assignmentId, adminActor(req));
   }
 }

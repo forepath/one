@@ -21,6 +21,8 @@ Alle Anwendungen liegen unter `apps/decabill/` und überlassen die fachliche Log
 | ------------------------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------- |
 | [Backend Billing Manager](./backend-billing-manager.md)      | **AGPL-3.0**         | Stufe Open Source; die Nutzung über ein Netzwerk löst Pflichten zur Weitergabe des Quellcodes aus |
 | [Frontend Billing Console](./frontend-billing-console.md)    | **BUSL-1.1**         | Ab der Stufe Startup mit Additional Use Grant; geht nach dem Change Date in AGPL über             |
+| [Decabill Desktop](./native-billing-console.md)              | **BUSL-1.1**         | Electron-Client mit Additional Use Grant; siehe die LICENSE-Datei im Verzeichnis der Desktop-App  |
+| [Node-Agent](../features/node-agent.md)                      | **BUSL-1.1**         | Läuft auf Kundenservern; Additional Use Grant                                                     |
 | Frontend Landing Page (`apps/decabill/frontend-landingpage`) | **Source-available** | Nur Einsicht; siehe die LICENSE-Datei im Verzeichnis der Landingpage-App                          |
 
 ---

@@ -18676,6 +18676,38 @@
         <source>The contract of a domain ended.</source>
         <target>Der Vertrag einer Domain ist beendet.</target>
       </trans-unit>
+      <trans-unit id="identityPatScope-alerts-label" datatype="html">
+        <source>Alerts</source>
+        <target>Alarme</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-alerts-description" datatype="html">
+        <source>Alerts, channels, presets and history of services (Alerts add-on)</source>
+        <target>Alarme, Kanäle, Vorlagen und Verlauf der Dienste (Add-on Alarme)</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-triggered-label" datatype="html">
+        <source>Alert started</source>
+        <target>Alarm begonnen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-triggered-description" datatype="html">
+        <source>Sent when an alert of a service starts.</source>
+        <target>Wird gesendet, wenn ein Alarm eines Dienstes beginnt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-resolved-label" datatype="html">
+        <source>Alert ended</source>
+        <target>Alarm beendet</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-resolved-description" datatype="html">
+        <source>Sent when an alert of a service ends.</source>
+        <target>Wird gesendet, wenn ein Alarm eines Dienstes endet.</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-search-label" datatype="html">
+        <source>Quick search</source>
+        <target>Schnellsuche</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-search-description" datatype="html">
+        <source>Search across all kinds of records; finds only what the other scopes of the token cover</source>
+        <target>Suche über alle Arten von Einträgen; findet nur, was die übrigen Scopes des Tokens abdecken</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

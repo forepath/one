@@ -1,0 +1,77 @@
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="network-preset-services">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (preset()?.rolloutState === 'halted') {
+      <fpc-alert
+        flush
+        variant="warning"
+        [message]="adminMode() ? t.haltedAdmin : t.halted"
+        data-testid="network-preset-halted"
+      />
+    }
+    @if (assignments().length > 0) {
+      <fpc-item-card [title]="t.assigned">
+        <fpc-list [flush]="true">
+          @for (assignment of assignments(); track assignment.id) {
+            <fpc-list-item nowrap data-testid="network-preset-assignment">
+              <span fpcListItemTitle fpcTruncateTitle class="d-block text-truncate">{{ assignment.serviceName }}</span>
+              @if (assignment.error || note(assignment); as text) {
+                <span fpcListItemMeta fpcTruncateTitle class="d-block text-truncate">{{ text }}</span>
+              }
+              <span fpcListItemActions>
+                <fpc-badge
+                  [tone]="states[assignment.state].tone"
+                  [icon]="states[assignment.state].icon ?? null"
+                  iconOnly
+                  [label]="states[assignment.state].label"
+                />
+              </span>
+            </fpc-list-item>
+          }
+        </fpc-list>
+      </fpc-item-card>
+    }
+    <fpc-item-card [title]="t.add">
+      <div class="d-flex flex-column gap-3">
+        @if (choosesCustomer()) {
+          <fpc-form-field forId="nmPresetServicesCustomer" [label]="t.customer" required>
+            <framework-billing-admin-user-select
+              inputId="nmPresetServicesCustomer"
+              [selectedUserId]="userId()"
+              (selectedUserIdChange)="chooseCustomer($event || '')"
+            />
+          </fpc-form-field>
+        }
+        @if (!choosesCustomer() || userId()) {
+          <fpc-check-picker
+            idPrefix="nmPresetServices"
+            maxHeight="16rem"
+            [items]="serviceItems()"
+            [selected]="selected()"
+            (selectedChange)="selected.set($event)"
+            [emptyText]="t.noServices"
+            emptyIcon="hdd-network"
+            data-testid="network-preset-service-picker"
+          />
+        }
+      </div>
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    @if (canResume()) {
+      <fpc-button variant="secondary" [disabled]="busy()" (clicked)="resume()" data-testid="network-preset-resume">{{
+        t.resume
+      }}</fpc-button>
+    }
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="selected().length === 0"
+      (clicked)="assign()"
+      data-testid="network-preset-assign"
+      >{{ t.apply }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

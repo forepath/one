@@ -2,6 +2,7 @@ import type { BillingAddonModule } from '../../services/addon-module-registry.se
 import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
 import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
 
+import { BACKUP_QUICK_SEARCH } from './backup-manager.quick-search';
 import {
   BACKUP_ADDON_KEY,
   BACKUP_APP_STORE_MODULE_KEY,
@@ -47,6 +48,7 @@ export function createBuiltinAddonModules(deps: { lifecycle?: BackupLifecycleSer
         },
       ],
       settings: BACKUP_SETTINGS,
+      quickSearch: BACKUP_QUICK_SEARCH,
       serviceTabs: [{ id: BACKUP_TAB_ID, label: BACKUP_DISPLAY_NAME, order: 115 }],
       navigationEntries: (['customer', 'admin'] as const).flatMap((area) => [
         { id: BACKUP_NAVIGATION_ENTRY_ID, area, label: BACKUP_DISPLAY_NAME, icon: BACKUP_NAVIGATION_ICON, order: 95 },

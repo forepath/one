@@ -19,3 +19,7 @@ The pure URL rules live in `@forepath/shared/frontend/util-meta/canonical`, shar
 ## Running unit tests
 
 Run `nx test shared-frontend-util-meta` to execute the unit tests.
+
+## License
+
+This library is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.

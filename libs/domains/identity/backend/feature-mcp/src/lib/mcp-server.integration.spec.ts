@@ -2,6 +2,7 @@ import { request } from 'node:http';
 import { type AddressInfo } from 'node:net';
 
 import {
+  getInternalMcpBlockedAreas,
   getInternalMcpUserId,
   markExchangedPat,
   McpActivityEntity,
@@ -68,12 +69,15 @@ class CreateNoteDto {
 /** Ends the slow operations that are running. */
 const running: Array<() => void> = [];
 const seen: Array<{ ip?: string; caller?: string; tenant?: unknown }> = [];
+/** Switched off areas the API was told about. */
+const blocked: Array<readonly string[]> = [];
 
 @Controller('notes')
 class NotesController {
   @Get()
   @RequireScopes('notes:read')
   list(@Req() req: Request, @Query('search') search?: string) {
+    blocked.push(getInternalMcpBlockedAreas(req));
     seen.push({ ip: req.ip, caller: getInternalMcpUserId(req), tenant: req.headers['x-tenant'] });
 
     return [{ id: 1, title: search ?? 'first' }];
@@ -100,7 +104,7 @@ class NotesController {
 
   @Post('search')
   @RequireScopes('notes:read')
-  search(@Body() _body: { purge?: boolean }) {
+  search(@Body() _body: { purge?: boolean; folders?: object[] }) {
     return [];
   }
 
@@ -179,8 +183,8 @@ paths:
       operationId: searchNotes
       summary: Search notes
       x-mcp-access: read
-      x-mcp-delete-when: [purge]
-      requestBody: { content: { application/json: { schema: { type: object, properties: { purge: { type: boolean } } } } } }
+      x-mcp-delete-when: [purge, folders.empty]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { purge: { type: boolean }, folders: { type: array, items: { type: object } } } } } } }
   /notes/{noteId}:
     get:
       operationId: getNote
@@ -517,6 +521,13 @@ describe('MCP server', () => {
     expect((await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' })).status).toBe(403);
   });
 
+  it('tells the API which areas are switched off, for routes that cover several', async () => {
+    settings = { ...POLICY, disabledAreas: ['invoices'] };
+    await call('run_read_operation', { operation: 'listNotes' });
+
+    expect(blocked.at(-1)).toEqual(['invoices']);
+  });
+
   it.each([
     ['console sessions', { amr: ['pwd'], patId: undefined }],
     ['app tokens', { amr: ['pat', 'app'] }],
@@ -601,7 +612,17 @@ describe('MCP server', () => {
     expect((await call('run_read_operation', { ...purge, body: { purge: false } })).isError).toBe(false);
 
     expect((await call('run_read_operation', { ...purge, body: { purge: [] } })).text).not.toContain('access type');
+
     expect(activity[0]).toMatchObject({ operation: 'searchNotes', access: 'delete' });
+
+    // Also in an entry of a list.
+    const folders = (...list: object[]) => ({ ...purge, body: { folders: list } });
+
+    expect((await call('run_read_operation', folders({ id: 1 }, { empty: true }))).text).toContain(
+      'with "folders.empty" has access type "delete"',
+    );
+    expect((await call('run_delete_operation', folders({ empty: true }))).isError).toBe(false);
+    expect((await call('run_read_operation', folders({ id: 1 }, { empty: false }))).isError).toBe(false);
 
     settings = { ...POLICY, allowDelete: false };
     activity.length = 0;

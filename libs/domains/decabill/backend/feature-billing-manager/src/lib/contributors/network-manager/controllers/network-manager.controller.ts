@@ -18,6 +18,13 @@ import { Throttle } from '@nestjs/throttler';
 
 import { getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import {
+  NetworkIpsAddressDto,
+  type NetworkIpsBlockResultDto,
+  NetworkIpsEnableDto,
+  NetworkIpsSettingsDto,
+  type NetworkIpsStateDto,
+} from '../dto/network-ips.dto';
+import {
   NetworkAddressCreateDto,
   NetworkBondCreateDto,
   NetworkBondUpdateDto,
@@ -32,7 +39,17 @@ import {
   type NetworkChangeResultDto,
   type NetworkManagerOverviewDto,
 } from '../dto/network-manager.dto';
+import {
+  AssignServicePresetDto,
+  NetworkPresetOverridesDto,
+  type NetworkServicePresetDto,
+  type NetworkServicePresetsDto,
+} from '../dto/network-presets.dto';
+import { NetworkManagerIpsService } from '../services/network-manager-ips.service';
+import { NetworkManagerPresetsService } from '../services/network-manager-presets.service';
 import { NetworkManagerService, type NetworkAccessOptions } from '../services/network-manager.service';
+
+import { customerActor, uuidPipe } from './network-controller.utils';
 
 /** Writes change the server's firewall or network (each with a rollback timer): same limit as the DNS Manager. */
 export const NETWORK_MANAGER_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_000 } };
@@ -44,7 +61,11 @@ export const NETWORK_MANAGER_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_00
  */
 @Controller('subscriptions/:subscriptionId/items/:itemId/network-manager')
 export class NetworkManagerController {
-  constructor(private readonly networkManager: NetworkManagerService) {}
+  constructor(
+    private readonly networkManager: NetworkManagerService,
+    private readonly ips: NetworkManagerIpsService,
+    private readonly presets: NetworkManagerPresetsService,
+  ) {}
 
   /** Firewall, interfaces, routes, forwarding, NAT and the recent changes of the server (live). */
   @RequireScopes('network:read')
@@ -322,6 +343,152 @@ export class NetworkManagerController {
     @Req() req?: RequestWithUser,
   ): Promise<NetworkChangeResultDto> {
     return await this.networkManager.setLinkState(subscriptionId, itemId, interfaceName, dto, customerOptions(req));
+  }
+
+  /** IDS / IPS of the server: settings and, while it is on, the blocked addresses (live, never stored). */
+  @Get('ips')
+  @RequireScopes('network:read')
+  async getIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkIpsStateDto> {
+    return await this.ips.getState(subscriptionId, itemId, customerActor(req));
+  }
+
+  /** Installs and starts IDS / IPS in the background (an existing Fail2Ban setup keeps its jails). */
+  @Post('ips/enable')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async enableIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsEnableDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<{ started: boolean }> {
+    return await this.ips.enable(subscriptionId, itemId, dto, customerActor(req));
+  }
+
+  /** Removes IDS / IPS and its blocks in the background; an IDS / IPS preset is detached. */
+  @Post('ips/disable')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async disableIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<{ started: boolean }> {
+    return await this.ips.disable(subscriptionId, itemId, customerActor(req));
+  }
+
+  /** Mode, protections and allowlist (with a preset: the allowlist only). */
+  @Put('ips/settings')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  async updateIps(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsSettingsDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.ips.updateSettings(subscriptionId, itemId, dto, customerActor(req));
+  }
+
+  /** Blocks one address until it is unblocked (never one that is needed to reach the server). */
+  @Post('ips/block')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async blockAddress(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsAddressDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkIpsBlockResultDto> {
+    return await this.ips.block(subscriptionId, itemId, dto.address, customerActor(req));
+  }
+
+  /** Unblocks one address in every protection. */
+  @Post('ips/unblock')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async unblockAddress(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: NetworkIpsAddressDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkIpsBlockResultDto> {
+    return await this.ips.unblock(subscriptionId, itemId, dto.address, customerActor(req));
+  }
+
+  /** Presets of the service and the ones that can be added. */
+  @Get('presets')
+  @RequireScopes('network:read')
+  async getPresets(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetsDto> {
+    return await this.presets.servicePresets(subscriptionId, itemId, customerActor(req));
+  }
+
+  /** Adds a preset (firewall rules at once, IDS / IPS in the background). */
+  @Post('presets')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async assignPreset(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Body() dto: AssignServicePresetDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetDto> {
+    return await this.presets.assignToService(subscriptionId, itemId, dto.presetId, customerActor(req));
+  }
+
+  /** Switches rules or protections of the preset on or off for this service only. */
+  @Put('presets/:assignmentId/overrides')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  async setPresetOverrides(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('assignmentId', uuidPipe) assignmentId: string,
+    @Body() dto: NetworkPresetOverridesDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetDto> {
+    return await this.presets.setOverrides(subscriptionId, itemId, assignmentId, dto.overrides, customerActor(req));
+  }
+
+  /** Brings the service to the newest version of the preset (confirms an update, or tries again). */
+  @Post('presets/:assignmentId/update')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async updatePreset(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('assignmentId', uuidPipe) assignmentId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkServicePresetDto> {
+    return await this.presets.updateService(subscriptionId, itemId, assignmentId, customerActor(req));
+  }
+
+  /** Detaches the preset; its rules and settings stay as own ones of the service. */
+  @Delete('presets/:assignmentId')
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async detachPreset(
+    @Param('subscriptionId', uuidPipe) subscriptionId: string,
+    @Param('itemId', uuidPipe) itemId: string,
+    @Param('assignmentId', uuidPipe) assignmentId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<void> {
+    await this.presets.detach(subscriptionId, itemId, assignmentId, customerActor(req));
   }
 }
 

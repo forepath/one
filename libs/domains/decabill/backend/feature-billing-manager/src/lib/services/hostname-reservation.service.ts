@@ -104,6 +104,11 @@ export class HostnameReservationService {
     await this.reservedHostnamesRepository.updateDnsRecord(leaseId, dnsZoneId, dnsRecordRef);
   }
 
+  /** Hands a lease over to another service of the same customer; the caller publishes its address again. */
+  async moveLease(leaseId: string, subscriptionItemId: string): Promise<void> {
+    await this.reservedHostnamesRepository.updateItem(leaseId, subscriptionItemId);
+  }
+
   /** Releases one lease (the caller removed its record first). */
   async releaseLease(leaseId: string): Promise<void> {
     await this.reservedHostnamesRepository.deleteById(leaseId);

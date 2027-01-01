@@ -68,7 +68,13 @@
   </fpc-data-table>
 </div>
 
-<fpc-modal size="lg" [(open)]="formOpen" [title]="selected() ? t.editTitle : t.create" [guardClose]="busy()">
+<fpc-modal
+  [closable]="!busy()"
+  size="lg"
+  [(open)]="formOpen"
+  [title]="selected() ? t.editTitle : t.create"
+  [guardClose]="busy()"
+>
   <div class="d-flex flex-column gap-3" data-testid="backup-target-form">
     @if (formError(); as message) {
       <fpc-alert flush variant="danger" [message]="message" />
@@ -375,7 +381,6 @@
     </fpc-item-card>
   </div>
   <ng-container *fpcModalFooter>
-    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="formOpen.set(false)">{{ t.cancel }}</fpc-button>
     <fpc-button
       variant="primary"
       [loading]="busy()"
@@ -387,7 +392,7 @@
   </ng-container>
 </fpc-modal>
 
-<fpc-modal [(open)]="testOpen" [title]="t.test" [guardClose]="busy()">
+<fpc-modal [closable]="!busy()" [(open)]="testOpen" [title]="t.test" [guardClose]="busy()">
   <div class="d-flex flex-column gap-3" data-testid="backup-target-test">
     @if (testError(); as message) {
       <fpc-alert flush variant="danger" [message]="message" data-testid="backup-target-test-error" />
@@ -417,7 +422,6 @@
     }
   </div>
   <ng-container *fpcModalFooter>
-    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="testOpen.set(false)">{{ t.close }}</fpc-button>
     <fpc-button
       variant="primary"
       [loading]="busy()"

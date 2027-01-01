@@ -10,3 +10,7 @@ The `/providers` page lists what the platform supports (`src/lib/providers/provi
 
 - **Server provider:** add it to `MAP_PROVIDERS`, `PROVIDER_EVIDENCE` and `CLOUD_PROVIDER_LEGAL`. Unit tests fail when one is missing.
 - **DNS provider or backup protocol:** add it to `provider-catalog.ts` when the billing backend gets one. Nothing checks this automatically.
+
+## License
+
+Source-available. See [LICENSE](./LICENSE).

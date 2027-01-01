@@ -48,7 +48,7 @@ All routes render inside `BillingConsoleContainerComponent` unless noted. Paths 
 | Path                   | Guard       | Component      | Description                                   |
 | ---------------------- | ----------- | -------------- | --------------------------------------------- |
 | `/`                    | none        | redirect       | Redirects to `dashboard`                      |
-| `/dashboard`           | `authGuard` | Overview       | Subscription overview and server control      |
+| `/dashboard`           | `authGuard` | Overview       | Tasks, account state, services and modules    |
 | `/subscriptions`       | `authGuard` | Subscriptions  | Plans list and ordering                       |
 | `/invoices`            | `authGuard` | Invoices       | Open/overdue + history lists, payment, detail |
 | `/projects`            | `authGuard` | Projects       | Assigned projects list                        |

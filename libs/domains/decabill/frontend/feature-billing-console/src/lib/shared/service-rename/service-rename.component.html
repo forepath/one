@@ -1,0 +1,32 @@
+<fpc-modal [(open)]="modalOpen" title="Rename service" i18n-title="@@featureServices-renameTitle">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" />
+  }
+  <form id="serviceRenameForm" (ngSubmit)="save()">
+    <fpc-item-card class="d-block" title="Service" i18n-title="@@featureServices-renameCardTitle">
+      <label class="form-label" for="serviceAlias" i18n="@@featureServices-alias">Name</label>
+      <fpc-form-control
+        controlId="serviceAlias"
+        name="serviceAlias"
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event ?? '')"
+        [maxLength]="maxLength"
+        [placeholder]="service()?.defaultName ?? ''"
+        [disabled]="saving() ?? false"
+      />
+      <div class="form-text" i18n="@@featureServices-aliasHint">
+        Only used in the console, not on invoices or contracts. Leave it empty to show the plan name again.
+      </div>
+    </fpc-item-card>
+  </form>
+  <div *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [disabled]="saving() ?? false"
+      (clicked)="save()"
+      data-testid="service-rename-save"
+      i18n="@@featureServices-renameSave"
+      >Save</fpc-button
+    >
+  </div>
+</fpc-modal>

@@ -32,6 +32,8 @@ Job registration (queue names, repeatable intervals, job names) lives in:
 ### Queue
 
 - **Queue name:** `billing` (`BILLING_QUEUE_NAME`)
+- **Add-on jobs:** `billing-contributors` (`CONTRIBUTOR_COLLECT_QUEUE_NAME`), with its own worker and a fixed concurrency of 10. Each add-on has its own unit job per tenant: its jobs run one after the other, different add-ons run in parallel. An add-on that waits for a server that does not answer holds up neither the other add-ons nor billing.
+- **Alert messages:** `billing-alerts` (`ALERT_DELIVERY_QUEUE_NAME`), with its own worker and a fixed concurrency of 5, because receivers belong to customers and may answer slowly. At most two requests of one customer run at the same time.
 
 ### Coordinator jobs (repeatable)
 

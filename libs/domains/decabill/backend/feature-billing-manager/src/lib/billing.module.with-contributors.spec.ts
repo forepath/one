@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
 import { AgenstraManagerContributorModule } from './contributors/agenstra-manager/agenstra-manager.contributor.module';
+import { AlertManagerContributorModule } from './contributors/alert-manager/alert-manager.contributor.module';
 import { AntivirusContributorModule } from './contributors/antivirus/antivirus.contributor.module';
 import { BackupManagerContributorModule } from './contributors/backup-manager/backup-manager.contributor.module';
 import { CONTAINER_MANAGER_NEST_REGISTRATION } from './contributors/container-manager/container-manager.contributor.module';
@@ -31,6 +32,7 @@ describe('resolveContributorNestImports', () => {
         NetworkManagerContributorModule,
         InterconnectContributorModule,
         BackupManagerContributorModule,
+        AlertManagerContributorModule,
         AgenstraControllerContributorModule,
         AgenstraManagerContributorModule,
         DecabillBillingContributorModule,

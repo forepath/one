@@ -2,7 +2,7 @@ import { Column, Entity, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 
 /**
  * Personal live-notification preferences of an account (Decabill only). One row per user and tenant; a missing row
- * means the defaults (customer events on).
+ * means the defaults (customer events off).
  */
 @Entity('billing_user_notification_preferences')
 export class UserNotificationPreferenceEntity {

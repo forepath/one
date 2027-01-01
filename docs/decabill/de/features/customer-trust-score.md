@@ -11,7 +11,7 @@ Administratoren können in Decabill für jedes Kunden-, Lieferanten- und Mitarbe
 - **REST-API:** `/admin/billing/{customer|supplier|employee}-profiles/{id}/trust-score`
 - **Datenquelle:** Ausschließlich interne Abrechnungs-, Profil-, Konto-, Zeiterfassungs- und Fuhrparkdaten von Decabill
 
-Die Self-Service-Routen für Kunden geben **keine** Daten zum Vertrauensscore aus.
+Die Self-Service-Routen für Kunden geben **keine** Daten zum Vertrauensscore aus. Kunden sehen auf ihrem [Dashboard](./dashboard-and-server-control.md#kontostatus) den Status ihres Kontos, der nach eigenen Regeln berechnet wird, aber nie den Score, seine Stufe oder seine Faktoren.
 
 ## So wird der Score berechnet
 

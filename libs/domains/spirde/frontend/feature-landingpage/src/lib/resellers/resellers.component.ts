@@ -49,7 +49,7 @@ export class SpirdeResellersComponent {
     {
       icon: 'shield-check',
       title: $localize`:@@featureSpirde-res-i-managed:Managed features`,
-      text: $localize`:@@featureSpirde-res-i-managed-text:Updates, antivirus, backups, firewall, monitoring and applications: the same functions Spirde offers.`,
+      text: $localize`:@@featureSpirde-res-i-managed-text:Updates, antivirus, backups, firewall, monitoring, alerts and applications: the same functions Spirde offers.`,
       link: { label: $localize`:@@featureSpirde-how-s-run-link:See the managed features`, routerLink: '/features' },
     },
     {

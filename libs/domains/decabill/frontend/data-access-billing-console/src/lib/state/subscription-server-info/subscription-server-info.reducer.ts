@@ -275,11 +275,13 @@ export const subscriptionServerInfoReducer = createReducer(
     ...state,
     actionInProgress: setActionInProgress(state, subscriptionId, null),
   })),
-  on(setSubscriptionItemDisplayName, (state, { subscriptionId, displayName }) => ({
-    ...state,
-    displayNameBySubscriptionId: {
-      ...state.displayNameBySubscriptionId,
-      [subscriptionId]: displayName,
-    },
-  })),
+  // One tracked service per subscription: another service of the same subscription changes nothing here.
+  on(setSubscriptionItemDisplayName, (state, { subscriptionId, itemId, displayName }) =>
+    state.activeItemIdBySubscriptionId[subscriptionId] === itemId
+      ? {
+          ...state,
+          displayNameBySubscriptionId: { ...state.displayNameBySubscriptionId, [subscriptionId]: displayName },
+        }
+      : state,
+  ),
 );

@@ -36,10 +36,10 @@ import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
 import {
+  articleOrderState,
   formatArticleOrderWithdrawalResult,
   getArticleOrderLineShippedLabel,
   getArticleOrderLineWithdrawnLabel,
-  getArticleOrderStatusBadgeTone,
   getArticleOrderStatusLabel,
   isArticleOrderWithdrawable,
 } from '../shop/shop-labels';
@@ -54,24 +54,6 @@ const ARTICLE_ORDER_STATUSES: readonly ArticleOrderStatus[] = [
   'cancelled',
   'withdrawn',
 ];
-const STATUS_ICONS: Record<ArticleOrderStatus, string> = {
-  pending_confirmation: 'hourglass-split',
-  backordered: 'clock-history',
-  confirmed: 'check2',
-  shipped: 'truck',
-  partially_rejected: 'exclamation-triangle',
-  declined: 'x-circle',
-  cancelled: 'slash-circle',
-  withdrawn: 'box-arrow-left',
-};
-
-export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
-  return {
-    label: getArticleOrderStatusLabel(status),
-    tone: getArticleOrderStatusBadgeTone(status),
-    icon: STATUS_ICONS[status],
-  };
-}
 
 /**
  * Shop orders of articles (all customers): summary, status filter, server-paged list with the lines, delivery address

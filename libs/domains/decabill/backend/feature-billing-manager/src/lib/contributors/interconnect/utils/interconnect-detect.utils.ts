@@ -48,7 +48,8 @@ export const INTERCONNECT_DETECT_SCRIPT = [
   'echo @@probe',
   buildWireguardProbeScript(),
   // Interface lines carry the private key (column 2), peer lines the pre-shared key (column 3): blanked here.
-  'echo @@wgdump; if command -v wg > /dev/null 2>&1; then wg show all dump 2> /dev/null | awk -F \'\\t\' \'BEGIN { OFS = "\\t" } NF == 5 { $2 = "-" } NF == 9 { $3 = "-" } $1 ~ /^dic-[0-9a-f]{8}$/ { print }\' | head -n 2000; fi',
+  // mawk of Debian 12 and older knows no {8}: the length is checked on its own.
+  'echo @@wgdump; if command -v wg > /dev/null 2>&1; then wg show all dump 2> /dev/null | awk -F \'\\t\' \'BEGIN { OFS = "\\t" } NF == 5 { $2 = "-" } NF == 9 { $3 = "-" } length($1) == 12 && $1 ~ /^dic-[0-9a-f]+$/ { print }\' | head -n 2000; fi',
   `echo @@links; ${DIC_LOOP} ip -j -d -s link show dev "$I" 2> /dev/null; echo; done`,
   `echo @@nft; nft -j list table inet ${INTERCONNECT_NFT_TABLE} 2> /dev/null || true`,
   'echo @@frr',

@@ -381,7 +381,7 @@ function fileDirectoryCommands(files: readonly NetworkChangeFile[]): string[] {
   return [...directories].map((directory) => `[ -d ${directory} ] || mkdir -p -m 700 ${directory}`);
 }
 
-function writeFileCommand(path: string, content: string, mode = '600'): string {
+export function writeFileCommand(path: string, content: string, mode = '600'): string {
   const encoded = Buffer.from(content, 'utf-8').toString('base64');
 
   return `printf '%s' ${shellSingleQuote(encoded)} | base64 -d > ${path}.tmp && chmod ${mode} ${path}.tmp && mv -f ${path}.tmp ${path}`;

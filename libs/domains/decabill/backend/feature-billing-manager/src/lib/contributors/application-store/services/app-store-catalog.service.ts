@@ -3,9 +3,14 @@ import {
   entryEditability,
   expressionReferences,
   indexSchema,
+  isInstallable,
+  lintTemplateVersion,
+  type LintIssue,
   normalizeText,
   type RepositoryIndex,
+  suggestedLimits,
   type TemplateManifest,
+  templateTargets,
 } from '@forepath/decabill/shared/util-app-store';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -35,6 +40,24 @@ export function latestInstallable(
   const pick = (list: typeof installable) => [...list].sort((a, b) => compareSemVer(b.version, a.version))[0]?.version;
 
   return pick(installable.filter((version) => version.channel === 'stable')) ?? pick(installable) ?? null;
+}
+
+/** Why a version cannot be installed, for its author: templates of own repositories are theirs to correct. */
+export function notInstallableText({ version, lint }: { version: string; lint: readonly LintIssue[] | null }): string {
+  const problems = [
+    ...new Set(
+      (lint ?? [])
+        .filter(({ severity }) => severity === 'error')
+        .map(({ service, message }) => `${service ? `service ${service}: ` : ''}${message}`),
+    ),
+  ];
+
+  return (
+    `Version ${version} did not pass the policy check and cannot be installed` +
+    (problems.length > 0
+      ? `. ${problems.slice(0, 3).join('; ')}${problems.length > 3 ? `; and ${problems.length - 3} more` : ''}. Correct the template in its repository`
+      : '')
+  ).slice(0, 1000);
 }
 
 /**
@@ -117,6 +140,7 @@ export class AppStoreCatalogService {
         license: app.license,
         homepage: app.homepage,
         appVersion: app.versions.find((version) => version.version === app.latestVersion)?.appVersion ?? '',
+        targets: app.targets,
         icon: icon ? `data:image/svg+xml;base64,${Buffer.from(icon, 'utf8').toString('base64')}` : null,
         minMemoryMb: resources?.minMemoryMb ?? null,
         minDiskGb: resources?.minDiskGb ?? null,
@@ -156,7 +180,28 @@ export class AppStoreCatalogService {
 
     if (!row) throw new NotFoundException(`Version ${version} of ${app} not found`);
 
-    return row;
+    // The stored result is from the last synchronisation, maybe of a release with fewer rules.
+    const issues = await this.check(row);
+
+    return Object.assign(row, {
+      installable: row.installable && (!issues || isInstallable(issues)),
+      lint: issues ?? row.lint,
+    });
+  }
+
+  private async check(row: AppStoreTemplateVersionEntity): Promise<LintIssue[] | null> {
+    const repository = await this.repositories.findById(row.repositoryId);
+    const app = repository && this.indexOf(repository)?.apps.find(({ name }) => name === row.app);
+
+    // No longer offered: installations that have it can go on.
+    if (!app) return null;
+
+    return lintTemplateVersion(row.composeYaml, row.manifest, {
+      trusted: repository.trusted,
+      license: app.license,
+      role: app.role,
+      ...(row.composeSwarmYaml ? { composeSwarmYaml: row.composeSwarmYaml } : {}),
+    });
   }
 
   async icon(repositoryId: string, app: string): Promise<string> {
@@ -235,12 +280,14 @@ export class AppStoreCatalogService {
                 appVersion: version.appVersion,
                 channel: version.channel,
                 installable: row.installable,
+                targets: templateTargets(row.manifest),
                 deprecated: version.deprecated ?? null,
               },
             ]
           : [];
       })
       .sort((a, b) => compareSemVer(b.version, a.version));
+    const latestVersion = latestInstallable(versions);
 
     return {
       repositoryId: repository.id,
@@ -257,7 +304,8 @@ export class AppStoreCatalogService {
       role: app.role,
       deprecated: app.deprecated ?? null,
       hasIcon: !!app.icon,
-      latestVersion: latestInstallable(versions),
+      latestVersion,
+      targets: versions.find(({ version }) => version === latestVersion)?.targets ?? ['server'],
       versions,
     };
   }
@@ -276,10 +324,12 @@ export class AppStoreCatalogService {
       appVersion: manifest.appVersion,
       channel: manifest.channel,
       installable: row.installable,
+      targets: templateTargets(manifest),
       readme,
       releaseNotes: normalizeText(manifest.releaseNotes) ?? null,
       requires: { modules: [...manifest.requires.modules], host: [...manifest.requires.host] },
       resources: manifest.resources ?? null,
+      limits: row.installable ? suggestedLimits(row.composeYaml) : [],
       compatibleOsImages: manifest.compatibleOsImages ?? null,
       env: manifest.env.map((entry): AppStoreEnvFieldDto => {
         const staticDefault =
@@ -335,6 +385,7 @@ export class AppStoreCatalogService {
         version: dependency.version ?? null,
         label: normalizeText(dependency.label) ?? null,
         bundled: !!dependency.bundled,
+        bundledServices: dependency.bundled?.services ?? [],
         default: dependency.default,
       })),
       outputs: manifest.outputs.map((output) => ({

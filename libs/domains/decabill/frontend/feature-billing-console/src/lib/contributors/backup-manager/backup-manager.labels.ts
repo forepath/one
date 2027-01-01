@@ -3,6 +3,7 @@ import type { HttpErrorResponse } from '@angular/common/http';
 import type {
   Backup,
   BackupContents,
+  BackupDetail,
   BackupFullInterval,
   BackupPlanState,
   BackupRestoreScope,
@@ -182,6 +183,15 @@ export function contentsText(contents: BackupContents): string {
   ].join(', ');
 }
 
+export function pauseText(seconds: number): string {
+  return $localize`:@@featureBackups-seconds:${seconds}:count: s`;
+}
+
+/** Volumes of swarm services carry a technical name on the server; stack and volume say more. */
+export function volumeLabel(backup: Pick<BackupDetail, 'volumeLabels'> | null, name: string): string {
+  return backup?.volumeLabels?.[name] ?? name;
+}
+
 /** Reasons of failed backups, restores and connection tests. */
 export function backupReasonText(code: string | null | undefined): string {
   switch (code) {
@@ -222,6 +232,16 @@ export function backupReasonText(code: string | null | undefined): string {
       return $localize`:@@featureBackups-errProjectExists:A project or volume with this name already exists on the destination. Allow replacing it to continue.`;
     case 'docker_missing':
       return $localize`:@@featureBackups-errDockerMissing:Docker does not run on the server.`;
+    case 'swarm_task_running':
+      return $localize`:@@featureBackups-errSwarmTaskRunning:Running swarm tasks use this data. Scale their services to 0 and restore again.`;
+    case 'swarm_member':
+      return $localize`:@@featureBackups-errSwarmMember:The destination is a member of a Docker swarm. Remove it from the swarm and restore again.`;
+    case 'volume_conflict':
+      return $localize`:@@featureBackups-errVolumeConflict:The destination has another volume with the name of a locked swarm volume. Remove it and restore again.`;
+    case 'volume_incomplete':
+      return $localize`:@@featureBackups-errVolumeIncomplete:The files belong to a swarm volume that is missing or blocked on the destination. Restore the entire volume.`;
+    case 'database_closed':
+      return $localize`:@@featureBackups-errDatabaseClosed:A database could not be imported, and its earlier data could not be put back. It stays closed. Scale the service to 0 and restore its volume again.`;
     case 'restore_failed':
       return $localize`:@@featureBackups-errRestoreFailed:The restore did not complete. The log shows the details.`;
     case 'safety_backup_failed':
@@ -247,6 +267,12 @@ export function backupWarningText(warning: string): string {
       return $localize`:@@featureBackups-warnProjectMissing:Project not found: ${detail}:name:`;
     case 'path_missing':
       return $localize`:@@featureBackups-warnPathMissing:Folder not found: ${detail}:name:`;
+    case 'path_through_link':
+      return $localize`:@@featureBackups-warnPathThroughLink:Not part of this backup, because a link in a folder that containers can write to leads there. Choose the folder it leads to if you need it: ${detail}:name:`;
+    case 'path_no_answer':
+      return $localize`:@@featureBackups-warnPathNoAnswer:Left out, because the network drive does not answer: ${detail}:name:`;
+    case 'project_stopped':
+      return $localize`:@@featureBackups-warnProjectStopped:The project ${detail}:name: is stopped, because its files were restored only partly. Restore it again, or start it in Containers as it is.`;
     case 'dump_failed':
       return $localize`:@@featureBackups-warnDumpFailed:The databases of ${detail}:name: could not be exported. Their files are part of the backup.`;
     case 'files_unreadable':
@@ -265,6 +291,44 @@ export function backupWarningText(warning: string): string {
       return $localize`:@@featureBackups-warnMountsNotRestored:Files of attached disks were left out. Restore this folder separately: ${detail}:name:`;
     case 'docker_not_running':
       return $localize`:@@featureBackups-warnDockerNotRunning:Docker did not start after the restart.`;
+    case 'swarm_task_not_stopped':
+      return $localize`:@@featureBackups-warnSwarmNotStopped:Swarm service ${detail}:name:: its tasks were not stopped and were copied while running.`;
+    case 'swarm_task_running':
+      return $localize`:@@featureBackups-warnSwarmRunning:Swarm service that uses this data: ${detail}:name:`;
+    case 'swarm_service_not_running':
+      return $localize`:@@featureBackups-warnSwarmNoTask:The database export of the swarm service ${detail}:name: was not imported, because none of its tasks runs on this server. It is in /var/lib/decabill/backup-manager/exports.`;
+    case 'swarm_import_failed':
+      return $localize`:@@featureBackups-warnSwarmImport:The database export of the swarm service ${detail}:name: was not imported. The database holds its earlier data. The export and, if the import had begun, a copy of the earlier data are in /var/lib/decabill/backup-manager/exports.`;
+    case 'swarm_import_host_network':
+      return $localize`:@@featureBackups-warnSwarmHostNetwork:The database export of the swarm service ${detail}:name: was not imported, because the service uses the network of the server and other connections cannot be kept out. The export is in /var/lib/decabill/backup-manager/exports.`;
+    case 'swarm_import_health_check':
+      return $localize`:@@featureBackups-warnSwarmHealthCheck:The database export of the swarm service ${detail}:name: was not imported, because its health check logs in to the database, which is closed meanwhile: the swarm would replace the container. The database holds its earlier data. To use the backup, scale the service to 0 and restore its volume. The export is in /var/lib/decabill/backup-manager/exports.`;
+    case 'swarm_import_no_space':
+      return $localize`:@@featureBackups-warnSwarmNoSpace:The database export of the swarm service ${detail}:name: was not imported, because the server has too little disk space for a copy of the earlier data. The database holds its earlier data. Free up space and restore again. The export is in /var/lib/decabill/backup-manager/exports.`;
+    case 'swarm_password_changed':
+      return $localize`:@@featureBackups-warnSwarmPassword:The database export of the swarm service ${detail}:name: was imported. The passwords in the database are now those of the backup, and the one in the settings of the service no longer works. Change one of them so that they match.`;
+    case 'restore_login_left':
+      return $localize`:@@featureBackups-warnLoginLeft:The temporary database login of a restore could not be removed: ${detail}:name:. Remove the user decabill_restore from the database.`;
+    case 'swarm_database_closed':
+      return $localize`:@@featureBackups-warnSwarmDatabaseClosed:The database of the swarm service ${detail}:name: stays closed: neither the export nor its earlier data could be imported. Scale the service to 0 and restore its volume again. Both exports are in /var/lib/decabill/backup-manager/exports.`;
+    case 'volume_empty':
+      return $localize`:@@featureBackups-warnVolumeEmpty:Volume ${detail}:name: was used, but its folder is empty now. It is not part of this backup; restore it from an earlier one.`;
+    case 'volume_blocked':
+      return $localize`:@@featureBackups-warnVolumeBlocked:Volume ${detail}:name: is blocked on this server, for example because its data is outdated. It was copied as it is.`;
+    case 'volume_not_mounted':
+      return $localize`:@@featureBackups-warnVolumeNotMounted:Volume ${detail}:name: is on a disk that is only attached while a container uses it. It is not part of this backup.`;
+    case 'volume_not_restored':
+      return $localize`:@@featureBackups-warnVolumeNotRestored:Volume ${detail}:name: could not be restored and stays blocked. Restore it on its own.`;
+    case 'pause_timeout':
+      return $localize`:@@featureBackups-warnPauseTimeout:The copy is not consistent: it was not complete after ${detail}:seconds: s, and the containers had to go on. Allow a longer pause.`;
+    case 'pause_interrupted':
+      return $localize`:@@featureBackups-warnPauseInterrupted:The copy is not consistent: ${detail}:name: did not stay paused, for example because it was updated or replaced.`;
+    case 'pause_no_space':
+      return $localize`:@@featureBackups-warnPauseNoSpace:The copy is not consistent: the containers were not paused, because ${detail}:size: MiB of free disk space are missing for a second copy of the data.`;
+    case 'pause_not_covered':
+      return $localize`:@@featureBackups-warnPauseNotCovered:The copy is not consistent for this folder; it was read while containers could write to it: ${detail}:name:`;
+    case 'pause_failed':
+      return $localize`:@@featureBackups-warnPauseFailed:The copy is not consistent: pausing the containers or copying their data did not work. The log shows the details.`;
     default:
       return warning;
   }

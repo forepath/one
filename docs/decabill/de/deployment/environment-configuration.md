@@ -522,6 +522,14 @@ Diese Variablen steuern die Wiederholungsintervalle der **Koordinatoren** in Mil
 | `BILLING_BACKUPS_MAX_HOURS`                      | `24`            | Längste Laufzeit eines Backups oder einer Wiederherstellung (Stunden)                                            |
 | `BILLING_BACKUPS_HISTORY_DAYS`                   | `90`            | Aufbewahrung fehlgeschlagener und abgebrochener Backups im Verlauf (Tage)                                        |
 | `BILLING_BACKUPS_SAFETY_DAYS`                    | `14`            | Aufbewahrung der Sicherheits-Backups vor einer Wiederherstellung (Tage)                                          |
+| `BILLING_ALERTS_MAX_CHANNELS`                    | `20`            | Alarme: Kanäle je Kunde neben der Login-E-Mail                                                                   |
+| `BILLING_ALERTS_MAX_PRESETS`                     | `20`            | Alarme: Vorlagen je Kunde                                                                                        |
+| `BILLING_ALERTS_MAX_RULES`                       | `50`            | Alarme: Eigene Alarme und Alarme aus Vorlagen je Service                                                         |
+| `BILLING_ALERTS_MESSAGES_PER_HOUR`               | `60`            | Alarme: Nachrichten je Kanal und Stunde                                                                          |
+| `BILLING_ALERTS_CUSTOMER_MESSAGES_PER_HOUR`      | `200`           | Alarme: Nachrichten je Kunde und Stunde, über alle Kanäle                                                        |
+| `BILLING_ALERTS_HISTORY_DAYS`                    | `90`            | Alarme: Ältere beendete Alarme und Nachrichten werden gelöscht                                                   |
+| `BILLING_ALERTS_CONCURRENCY`                     | `4`             | Alarme: Gleichzeitig geprüfte Services                                                                           |
+| `BILLING_ALERTS_PROVIDER_CALLS`                  | `30`            | Alarme: Anfragen an Provider innerhalb einer Minute; jeder gelesene Zeitraum zählt                               |
 | `REMINDER_SCHEDULER_INTERVAL`                    | `3600000`       | Verlängerungserinnerungen                                                                                        |
 | `REMINDER_SCHEDULER_BATCH_SIZE`                  | `100`           | Batch-Größe für Erinnerungen                                                                                     |
 | `REMINDER_DAYS`                                  | `3`             | Tage vor der Verlängerung, an denen erinnert wird                                                                |

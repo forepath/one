@@ -1,4 +1,8 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { BACKUP_TOOL_DOWNLOADS } from '../constants/backup-manager.constants';
 
@@ -13,18 +17,23 @@ import {
   buildBackupTargetTestScript,
   buildBackupUninstallScript,
 } from './backup-host-script.utils';
+import { isSystemPath } from './backup-path.utils';
 import {
   buildRestoreFinishScript,
   buildRestoreScript,
   escapeResticPattern,
-  RESTORE_REFUSED_ORIGINAL_PATHS,
   type RestoreScriptInput,
 } from './backup-restore-script.utils';
 import { buildBackupCleanupScript, buildBackupRunScript, type BackupScriptInput } from './backup-run-script.utils';
 import {
+  CONTAINER_CLOSE_COMMANDS,
+  CONTAINER_DISCONNECT_COMMANDS,
   CONTAINER_DUMP_COMMANDS,
   CONTAINER_IMPORT_COMMANDS,
+  CONTAINER_OPEN_COMMANDS,
   CONTAINER_READY_COMMANDS,
+  CONTAINER_TASK_DUMP_COMMANDS,
+  CONTAINER_TASK_IMPORT_COMMANDS,
   quoteLines,
 } from './backup-shell.utils';
 import { buildTargetEnv, targetLocation } from './backup-target.utils';
@@ -44,6 +53,7 @@ const backup: BackupScriptInput = {
   projects: ['shop'],
   volumes: ['shop_db'],
   stopContainers: true,
+  pauseSeconds: null,
   createSet: true,
   check: true,
 };
@@ -75,6 +85,7 @@ describe('backup host scripts', () => {
   it.each([
     ['backup', buildBackupRunScript(backup)],
     ['backup of parts', buildBackupRunScript({ ...backup, entireServer: false, check: false, createSet: false })],
+    ['backup with a pause', buildBackupRunScript({ ...backup, stopContainers: false, pauseSeconds: 60 })],
     ['cleanup', buildBackupCleanupScript({ runId: RUN, snapshotIds: [SNAP], purgeLocation: null })],
     ['purge', buildBackupCleanupScript({ runId: RUN, snapshotIds: [], purgeLocation: 'T:x/y' })],
     ['restore files', buildRestoreScript({ ...restore, scope: 'files' })],
@@ -96,9 +107,16 @@ describe('backup host scripts', () => {
   });
 
   it.each(
-    [CONTAINER_DUMP_COMMANDS, CONTAINER_IMPORT_COMMANDS, CONTAINER_READY_COMMANDS].flatMap((commands) =>
-      Object.values(commands),
-    ),
+    [
+      CONTAINER_DUMP_COMMANDS,
+      CONTAINER_IMPORT_COMMANDS,
+      CONTAINER_READY_COMMANDS,
+      CONTAINER_DISCONNECT_COMMANDS,
+      CONTAINER_TASK_IMPORT_COMMANDS,
+      CONTAINER_TASK_DUMP_COMMANDS,
+      CONTAINER_CLOSE_COMMANDS,
+      CONTAINER_OPEN_COMMANDS,
+    ].flatMap((commands) => Object.values(commands)),
   )('container command is valid sh: %s', (command) => {
     expect(syntax(command, 'sh')).toBe('0');
   });
@@ -117,6 +135,42 @@ describe('backup host scripts', () => {
     expect(spawnSync('bash', ['-c', script], { encoding: 'utf-8', input }).stdout).toBe(`pw|${path}`);
     expect(buildBackupBrowseScript(RUN, SNAP, 100)).toContain(`${SNAP} "$BROWSE_PATH"`);
   });
+
+  it.each([
+    [['ssh-ed25519 A'], 'ssh-ed25519'],
+    [['ssh-rsa A'], 'rsa-sha2-256 rsa-sha2-512 ssh-rsa'],
+    [
+      ['ssh-ed25519 A', 'ssh-rsa B', 'ecdsa-sha2-nistp256 C', 'ssh-rsa D'],
+      'ecdsa-sha2-nistp256 rsa-sha2-256 rsa-sha2-512 ssh-rsa ssh-ed25519',
+    ],
+    [['sk-ssh-ed25519@openssh.com A'], 'sk-ssh-ed25519@openssh.com'],
+  ])('negotiates only the types of the stored host keys %j', (keys, algorithms) => {
+    const scripts = [buildBackupTargetTestScript(RUN, 'T:a/b'), buildBackupRunScript(backup)];
+
+    for (const script of scripts) {
+      const helper = /^host_key_algorithms\(\) \{[\s\S]*?\}'; \}$/m.exec(script)?.[0] ?? '';
+      const input = `${keys.join('\n')}\n`;
+
+      expect(
+        spawnSync('bash', ['-c', `${helper}\nhost_key_algorithms`], { encoding: 'utf-8', input }).stdout.trim(),
+      ).toBe(algorithms);
+      expect(script).toContain('export RCLONE_CONFIG_T_HOST_KEY_ALGORITHMS');
+    }
+  });
+
+  it.each(['ssh: handshake failed: knownhosts: key mismatch', 'ssh: no common algorithm for host key; we offered: []'])(
+    'reports a changed or missing host key: %s',
+    (message) => {
+      const helper = /^target_error\(\) \{[\s\S]*?^\}$/m.exec(buildBackupTargetTestScript(RUN, 'T:a/b'))?.[0] ?? '';
+      const script = `die() { exit "$1"; }\n${helper}\ntarget_error "$F" 1 other`;
+      const run = spawnSync('bash', ['-c', `F=$(mktemp); cat > "$F"; trap 'rm -f "$F"' EXIT\n${script}`], {
+        encoding: 'utf-8',
+        input: message,
+      });
+
+      expect(run.status).toBe(24);
+    },
+  );
 
   it('keeps lists, keys and passwords exactly as they are', () => {
     const entries = ['/srv/a b', "/srv/it's", '/srv/$HOME', '/srv/end '];
@@ -147,16 +201,47 @@ describe('backup host scripts', () => {
       gid: 998,
       mode: 2147483648 + 4194304 + 1048576 + 504,
     });
-    const script = `SNAP=s; r() { printf '%s\\n' '{"paths":[]}' '${node}'; }; chown() { echo "chown $*"; }; chmod() { echo "chmod $*"; }
+    const script = `SNAP=s; r() { printf '%s\\n' '{"paths":[]}' '${node}'; }; chown() { echo "chown $*"; }; chmod() { echo "chmod $*"; }; guarded() { "$@"; }
 ${helper}
 dir_attributes /a /b`;
 
-    expect(spawnSync('bash', ['-c', script], { encoding: 'utf-8' }).stdout).toBe('chown 999:998 /b\nchmod 3770 /b\n');
+    expect(spawnSync('bash', ['-c', script], { encoding: 'utf-8' }).stdout).toBe(
+      'chown 999:998 -- /b\nchmod 3770 -- /b\n',
+    );
   });
 
   it('accepts only uuids as run ids', () => {
     expect(() => buildBackupStatusScript('x; reboot')).toThrow();
     expect(() => buildBackupStartScript('../a', 'true')).toThrow();
+  });
+
+  it('starts every script with a command that fits into one argument', () => {
+    const names = Array.from(
+      { length: 300 },
+      (_, index) => `/srv/${createHash('sha256').update(`${index}`).digest('hex')}`,
+    );
+
+    for (const scope of ['files', 'volumes', 'projects', 'server'] as const) {
+      const command = buildBackupStartScript(RUN, buildRestoreScript({ ...restore, scope, paths: names }));
+
+      expect(Buffer.byteLength(command)).toBeLessThan(112 * 1024);
+    }
+  });
+
+  it('unpacks the script of a run in its place', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'backup-start-'));
+    const file = join(dir, 'run.sh');
+    const command = buildBackupStartScript(RUN, `false | true || echo "pipefail $0 $# 'ä'"\nexit 7`);
+
+    writeFileSync(file, Buffer.from(/printf '%s' '([A-Za-z0-9+/=]+)'/.exec(command)?.[1] ?? '', 'base64'));
+
+    const done = spawnSync('bash', [file], { encoding: 'utf-8' });
+
+    expect(done).toMatchObject({ status: 7, stdout: `pipefail ${file} 0 'ä'\n`, stderr: '' });
+    expect(readFileSync(file, 'utf-8')).toContain('exit 7');
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+    expect(readdirSync(dir)).toEqual(['run.sh']);
+    rmSync(dir, { recursive: true });
   });
 
   it('compares the system before a server restore changes anything', () => {
@@ -178,11 +263,11 @@ dir_attributes /a /b`;
 
   it('refuses system folders as original restore place', () => {
     for (const path of ['/', '/usr', '/usr/bin/env', '/etc', '/boot/x', '/var/lib', '/run/a']) {
-      expect(RESTORE_REFUSED_ORIGINAL_PATHS.test(path)).toBe(true);
+      expect(isSystemPath(path)).toBe(true);
     }
 
     for (const path of ['/srv', '/etc/nginx', '/var/www', '/home/a', '/userdata']) {
-      expect(RESTORE_REFUSED_ORIGINAL_PATHS.test(path)).toBe(false);
+      expect(isSystemPath(path)).toBe(false);
     }
   });
 });

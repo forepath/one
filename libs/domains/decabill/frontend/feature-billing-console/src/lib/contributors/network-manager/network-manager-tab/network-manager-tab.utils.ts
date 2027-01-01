@@ -11,8 +11,9 @@ import type {
   NetworkManagerViewRef,
   NetworkManagerViewType,
 } from '../network-manager.types';
+import type { NetworkIpsMode, NetworkIpsStatus } from '../network-presets.types';
 
-export type NetworkGroupType = 'firewall' | 'interfaces' | 'routes' | 'forwarding' | 'history';
+export type NetworkGroupType = 'firewall' | 'ips' | 'interfaces' | 'routes' | 'forwarding' | 'history';
 
 export interface NetworkRow {
   ref: NetworkManagerViewRef;
@@ -45,10 +46,12 @@ export interface NetworkListLabels {
   down: string;
   forwardingOn: string;
   forwardingOff: string;
+  ipsModes: Record<NetworkIpsMode, string>;
+  ipsStatuses: Record<NetworkIpsStatus, FpcTableState>;
   pendingRollback: string;
 }
 
-const GROUP_ORDER: NetworkGroupType[] = ['firewall', 'interfaces', 'routes', 'forwarding', 'history'];
+const GROUP_ORDER: NetworkGroupType[] = ['firewall', 'ips', 'interfaces', 'routes', 'forwarding', 'history'];
 
 /** Left list of the tab: grouped entries (sticky headers), filtered by one search across every group. */
 export function buildNetworkGroups(
@@ -79,6 +82,7 @@ export function buildNetworkGroups(
         state: null,
       },
     ],
+    ips: ipsRows(overview, labels),
     interfaces: [
       {
         ref: { type: 'links' },
@@ -161,6 +165,28 @@ export function buildNetworkGroups(
 
     return { type, title: labels.groups[type], rows };
   }).filter((group) => group.rows.length > 0);
+}
+
+/** IDS / IPS: its state, and while it is on the blocked and the allowed addresses. */
+function ipsRows(overview: NetworkManagerOverview, labels: NetworkListLabels): NetworkRow[] {
+  const ips = overview.ips ?? { status: 'off', mode: 'detect' };
+  const row = (type: 'ips' | 'ips-blocked' | 'ips-allowlist'): NetworkRow => ({
+    ref: { type },
+    title: labels.views[type],
+    meta: null,
+    marker: null,
+    count: null,
+    state: null,
+  });
+
+  return [
+    {
+      ...row('ips'),
+      meta: ips.status === 'active' ? labels.ipsModes[ips.mode] : labels.ipsStatuses[ips.status].label,
+      state: labels.ipsStatuses[ips.status],
+    },
+    ...(ips.status === 'active' ? [row('ips-blocked'), row('ips-allowlist')] : []),
+  ];
 }
 
 /** Primary interface, managed by another add-on, or created through Decabill. */

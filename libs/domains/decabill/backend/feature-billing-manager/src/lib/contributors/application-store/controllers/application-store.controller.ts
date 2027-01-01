@@ -1,29 +1,64 @@
 import { Public, RequireScopes } from '@forepath/identity/backend';
-import { Controller, Get, Header, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
 import type { RequestWithUser } from '../../../utils/billing-access.utils';
-import type {
-  AppInstallationDto,
-  AppStoreAppDto,
-  AppStoreServiceTargetDto,
-  AppStoreTemplateDto,
-  PublicApplicationDto,
+import { APP_STORE_WRITE_THROTTLE } from '../constants/application-store.constants';
+import {
+  AppInstallationChangeDto,
+  AppInstallationCreateDto,
+  type AppInstallationDto,
+  AppInstallationRemoveDto,
+  AppInstallationUpdateDto,
+  type AppOperationDto,
+  type AppStoreAppDto,
+  type AppStoreServiceTargetDto,
+  type AppStoreSwarmOverviewDto,
+  type AppStoreSwarmPreviewDto,
+  type AppStoreSwarmTargetDto,
+  type AppStoreTemplateDto,
+  AppStoreWebEntryUpdateDto,
+  type PublicApplicationDto,
 } from '../dto/application-store.dto';
 import { AppStoreCatalogService } from '../services/app-store-catalog.service';
 import { AppStoreInstallationsService } from '../services/app-store-installations.service';
+import { AppStoreSwarmInstallationsService } from '../services/app-store-swarm-installations.service';
 
 import { assertAppName, assertUuid, assertVersion, customerActor } from './app-store-controller.utils';
 
 /** Unauthenticated: stricter per-client limit than the global one (the list embeds the icons). */
 export const PUBLIC_APPS_THROTTLE = { default: { limit: 30, ttl: 60_000 } };
 
-/** The store for customers: catalog, install targets and the customer's installations (`applications:read`). */
+function templateQuery(repositoryId?: string, app?: string, version?: string) {
+  return repositoryId && app && version
+    ? { repositoryId: assertUuid(repositoryId), app: assertAppName(app), version: assertVersion(version) }
+    : undefined;
+}
+
+/**
+ * The store for customers: catalog, install targets, the customer's installations and those in the customer's swarms
+ * (`applications:read`; changes `applications:write`). Contributor modules own fixed controller paths, so everything
+ * without a service lives here.
+ */
 @Controller('contributor/addon/application-store')
 export class ApplicationStoreController {
   constructor(
     private readonly catalog: AppStoreCatalogService,
     private readonly installations: AppStoreInstallationsService,
+    private readonly swarmInstallations: AppStoreSwarmInstallationsService,
   ) {}
 
   /**
@@ -99,17 +134,165 @@ export class ApplicationStoreController {
     @Req() req?: RequestWithUser,
   ): Promise<AppStoreServiceTargetDto[]> {
     const actor = customerActor(req);
-    const template =
-      repositoryId && app && version
-        ? { repositoryId: assertUuid(repositoryId), app: assertAppName(app), version: assertVersion(version) }
-        : undefined;
 
-    return await this.installations.targets(actor.userId, template);
+    return await this.installations.targets(actor.userId, templateQuery(repositoryId, app, version));
+  }
+
+  /** Swarms of the caller (compatibility with a template version when given). */
+  @Get('swarm-targets')
+  @RequireScopes('applications:read')
+  async swarmTargets(
+    @Query('repositoryId') repositoryId?: string,
+    @Query('app') app?: string,
+    @Query('version') version?: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppStoreSwarmTargetDto[]> {
+    return await this.swarmInstallations.targets(customerActor(req).userId, templateQuery(repositoryId, app, version));
   }
 
   @Get('installations')
   @RequireScopes('applications:read')
   async listInstallations(@Req() req?: RequestWithUser): Promise<AppInstallationDto[]> {
     return await this.installations.listForUser(customerActor(req).userId);
+  }
+
+  // ---- applications in the swarms of the caller ----
+
+  /** Applications of the swarm, its add-ons and the server that receives its web addresses. */
+  @Get('swarms/:swarmId')
+  @RequireScopes('applications:read')
+  async swarmOverview(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppStoreSwarmOverviewDto> {
+    return await this.swarmInstallations.overview(swarmId, customerActor(req));
+  }
+
+  /** Chooses the server that receives the web addresses of the swarm. */
+  @Put('swarms/:swarmId/web-entry')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  async setSwarmWebEntry(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Body() dto: AppStoreWebEntryUpdateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppStoreSwarmOverviewDto> {
+    return await this.swarmInstallations.setWebEntry(swarmId, dto, customerActor(req));
+  }
+
+  /** The stack and the local data an installation would have (nothing is installed). */
+  @Post('swarms/:swarmId/installations/preview')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async previewInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Body() dto: AppInstallationCreateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppStoreSwarmPreviewDto> {
+    return await this.swarmInstallations.preview(swarmId, dto, customerActor(req));
+  }
+
+  /** Installs an application (queued; waits for a swarm that has not started yet). */
+  @Post('swarms/:swarmId/installations')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async installInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Body() dto: AppInstallationCreateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.create(swarmId, dto, customerActor(req));
+  }
+
+  /** One application of the swarm. */
+  @Get('swarms/:swarmId/installations/:installationId')
+  @RequireScopes('applications:read')
+  async getInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.get(swarmId, installationId, customerActor(req));
+  }
+
+  /** Values and outputs including secrets (generated passwords). */
+  @Post('swarms/:swarmId/installations/:installationId/reveal')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.OK)
+  async revealInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.get(swarmId, installationId, customerActor(req), { reveal: true });
+  }
+
+  /** Recent changes of the application. */
+  @Get('swarms/:swarmId/installations/:installationId/operations')
+  @RequireScopes('applications:read')
+  async operationsInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppOperationDto[]> {
+    return await this.swarmInstallations.operations(swarmId, installationId, customerActor(req));
+  }
+
+  /** Changes settings and deploys the stack again. */
+  @Put('swarms/:swarmId/installations/:installationId')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async changeInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Body() dto: AppInstallationChangeDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.change(swarmId, installationId, dto, customerActor(req));
+  }
+
+  /** Updates to a newer template version (the previous one comes back when it fails). */
+  @Post('swarms/:swarmId/installations/:installationId/update')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async updateInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Body() dto: AppInstallationUpdateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.update(swarmId, installationId, dto, customerActor(req));
+  }
+
+  /** Starts new containers (also repeats a failed installation). */
+  @Post('swarms/:swarmId/installations/:installationId/redeploy')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async redeployInSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.redeploy(swarmId, installationId, customerActor(req));
+  }
+
+  /** Removes the application (data kept unless `deleteData` with the typed name). */
+  @Post('swarms/:swarmId/installations/:installationId/remove')
+  @RequireScopes('applications:write')
+  @Throttle(APP_STORE_WRITE_THROTTLE)
+  @HttpCode(HttpStatus.ACCEPTED)
+  async removeFromSwarm(
+    @Param('swarmId', new ParseUUIDPipe({ version: '4' })) swarmId: string,
+    @Param('installationId', new ParseUUIDPipe({ version: '4' })) installationId: string,
+    @Body() dto: AppInstallationRemoveDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<AppInstallationDto> {
+    return await this.swarmInstallations.remove(swarmId, installationId, dto, customerActor(req));
   }
 }

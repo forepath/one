@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  signal,
+  untracked,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -60,11 +71,7 @@ import {
 import { combineLatest, distinctUntilChanged, filter, finalize, firstValueFrom, map, pairwise, take } from 'rxjs';
 
 import { hideBillingModal, showBillingModal } from '../billing-modal';
-import {
-  getProfileCompleteLabel,
-  getProvisioningStatusBadgeTone,
-  getProvisioningStatusLabel,
-} from '../billing-status-labels';
+import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import {
   collectContributorPages,
   contributorAreaRows,
@@ -82,9 +89,16 @@ import {
   DB_DL_CONSOLE,
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
+import { ServiceNameComponent } from '../shared/service-name/service-name.component';
+import {
+  canRenameService,
+  renameServiceMenuItem,
+  ServiceRenameComponent,
+} from '../shared/service-rename/service-rename.component';
 import { suspendedServiceMessage } from '../shared/service-suspension';
-import { provisioningState, suspendedState } from '../shared/table-states';
+import { provisioningState, serverRunState, suspendedState } from '../shared/table-states';
 
+import { DashboardHomeComponent } from './dashboard-home/dashboard-home.component';
 import { ModuleGridComponent } from './module-grid/module-grid.component';
 
 @Component({
@@ -93,6 +107,7 @@ import { ModuleGridComponent } from './module-grid/module-grid.component';
   imports: [
     FpcFormTextDirective,
     CommonModule,
+    DashboardHomeComponent,
     FormsModule,
     RouterLink,
     FpcAlertComponent,
@@ -113,6 +128,8 @@ import { ModuleGridComponent } from './module-grid/module-grid.component';
     FpcModalComponent,
     FpcModalFooterDirective,
     ModuleGridComponent,
+    ServiceNameComponent,
+    ServiceRenameComponent,
   ],
   templateUrl: './overview.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -171,13 +188,17 @@ export class OverviewComponent implements OnInit {
     () => this.subscriptionsHasMore() && (this.paging.page() > 1 || this.subscriptionsWithServerInfo().length > 0),
   );
   /** Search + page + page size → `GET /subscriptions?limit&offset&search` (replace-page; the API has no total). */
-  readonly paging = dbServerPaging((query) =>
+  readonly paging = dbServerPaging((query) => {
+    // The list and the live states behind it are only asked for once the Services tab was opened.
+    if (!this.servicesOpened) return;
+
     this.subscriptionsFacade.loadSubscriptions({
       search: query.search,
       limit: query.pageSize,
       offset: (query.page - 1) * query.pageSize,
-    }),
-  );
+    });
+  });
+  private servicesOpened = false;
 
   readonly cloudInstancesLabel = $localize`:@@featureOverview-cloudInstances:Services`;
   readonly sshGrantedLabel = $localize`:@@featureOverview-sshAccessGrantedBadge:SSH access granted`;
@@ -248,6 +269,7 @@ export class OverviewComponent implements OnInit {
     },
   ];
 
+  private readonly serviceRename = viewChild(ServiceRenameComponent);
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkStop = signal(false);
   private readonly selectedInstances = computed(() => {
@@ -264,6 +286,10 @@ export class OverviewComponent implements OnInit {
     const menu: FpcMenuItem[] = [];
 
     if (this.instanceLink(item)) menu.push(dbOpenItem());
+
+    if (canRenameService({ ...item, hasProviderReference: true }, item.subscription.status)) {
+      menu.push(renameServiceMenuItem(item.suspended ? suspendedServiceMessage(item.suspensionCause) : null));
+    }
 
     if (this.canRunServerAction(item, 'start')) menu.push({ id: 'start', label: DB_DL_START, icon: 'play-fill' });
 
@@ -336,9 +362,6 @@ export class OverviewComponent implements OnInit {
     initialValue: false,
   });
   private readonly shopFacade = inject(ShopFacade);
-  readonly deliveryAddressesComplete = toSignal(this.shopFacade.deliveryAddressesComplete$, { initialValue: false });
-  readonly deliveryAddressesLoaded = toSignal(this.shopFacade.deliveryAddressesLoaded$, { initialValue: false });
-  readonly deliveryAddressLabel = $localize`:@@featureShop-deliveryAddress:Delivery address`;
   private readonly shipmentsFacade = inject(ShipmentsFacade);
   /** Deliveries still to arrive (goods orders not dispatched yet plus shipments on the way). */
   readonly shipmentsSummary = toSignal(this.shipmentsFacade.summary$, { initialValue: null });
@@ -367,17 +390,32 @@ export class OverviewComponent implements OnInit {
   private readonly requestedTab = toSignal(this.route.queryParamMap.pipe(map((params) => params.get('tab'))), {
     initialValue: null,
   });
-  /** `modules` only while there is an add-on area; the tab bar is hidden otherwise. */
-  readonly activeTab = computed<'services' | 'modules'>(() =>
-    this.requestedTab() === 'modules' && this.addonAreas().length > 0 ? 'modules' : 'services',
-  );
+  /** The first tab without a (valid) `?tab=`; `modules` only while there is an add-on area. */
+  readonly activeTab = computed<'home' | 'services' | 'modules'>(() => {
+    const requested = this.requestedTab();
+
+    if (requested === 'services') return 'services';
+
+    return requested === 'modules' && this.addonAreas().length > 0 ? 'modules' : 'home';
+  });
+  readonly homeTabLabel = $localize`:@@featureOverview-tabHome:Overview`;
   readonly servicesTabLabel = $localize`:@@featureOverview-tabServices:Services`;
   readonly modulesTabLabel = $localize`:@@featureOverview-tabAddons:Modules`;
+
+  /** Public status page of the operator; without one there is no button. */
+  readonly statusUrl = this.environment.cookieConsent?.urls?.status ?? null;
+  readonly statusLabel = $localize`:@@featureOverview-statusPage:Service status`;
+
+  constructor() {
+    effect(() => {
+      if (this.activeTab() === 'services') untracked(() => this.openServices());
+    });
+  }
 
   onTabChange(id: string | null): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab: id === 'modules' ? 'modules' : null },
+      queryParams: { tab: id === 'services' || id === 'modules' ? id : null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -387,13 +425,8 @@ export class OverviewComponent implements OnInit {
   readonly activeProjectsLabel = $localize`:@@featureOverview-projects:Active projects`;
   readonly backordersLabel = $localize`:@@featureOverview-backorders:Backorders`;
   readonly openOverdueInvoicesLabel = $localize`:@@featureOverview-openOverdueCount:Open and overdue invoices`;
-  readonly billingProfileLabel = $localize`:@@featureOverview-customerProfile:Billing profile`;
   readonly sshAccessButtonTitle = $localize`:@@featureOverview-sshAccessButtonTitle:Show SSH access key`;
   readonly sshAccessGrantedButtonTitle = $localize`:@@featureOverview-sshAccessGrantedButtonTitle:SSH access key already revealed`;
-
-  profileCompleteLabel(isComplete: boolean): string {
-    return getProfileCompleteLabel(isComplete);
-  }
 
   provisioningStatusLabel(status: SubscriptionWithServerInfo['provisioningStatus']): string {
     return getProvisioningStatusLabel(status);
@@ -418,6 +451,7 @@ export class OverviewComponent implements OnInit {
   instanceDisplayTitle(item: SubscriptionWithServerInfo): string {
     return resolveServiceDisplayLabel({
       displayName: item.displayName,
+      defaultName: item.defaultName,
       serviceTypeName: item.serviceTypeName,
       service: item.service,
     });
@@ -441,39 +475,11 @@ export class OverviewComponent implements OnInit {
   }
 
   serverStatusLabel(serverInfo: ServerInfoResponse): string {
-    if (isBillingServerOnline(serverInfo)) {
-      return $localize`:@@featureOverview-serverStatusOnline:Online`;
-    }
-
-    if (isBillingServerOff(serverInfo)) {
-      return $localize`:@@featureOverview-serverStatusOff:Stopped`;
-    }
-
-    return $localize`:@@featureOverview-serverStatusUpdatingLabel:Updating`;
+    return serverRunState(serverInfo).label;
   }
 
   serverStatusBadgeTone(serverInfo: ServerInfoResponse): FpcBadgeTone {
-    if (isBillingServerOnline(serverInfo)) {
-      return 'success';
-    }
-
-    if (isBillingServerOff(serverInfo)) {
-      return 'danger';
-    }
-
-    return 'info';
-  }
-
-  serverStatusIconClass(serverInfo: ServerInfoResponse): string {
-    if (isBillingServerOnline(serverInfo)) {
-      return 'bi-play-fill';
-    }
-
-    if (isBillingServerOff(serverInfo)) {
-      return 'bi-stop-fill';
-    }
-
-    return 'bi-hourglass-split';
+    return serverRunState(serverInfo).tone;
   }
 
   ngOnInit(): void {
@@ -486,13 +492,6 @@ export class OverviewComponent implements OnInit {
     this.shipmentsFacade.loadSummary();
     this.invoicesFacade.loadInvoicesSummary();
 
-    const useBillingSocket = !!resolveApiWebsocketUrl(this.environment.billing.urls.websocket, 'default');
-
-    if (useBillingSocket) {
-      this.billingDashboardSocketFacade.connect();
-      this.destroyRef.onDestroy(() => this.billingDashboardSocketFacade.disconnect());
-    }
-
     // Server info for the loaded page: after every subscriptions page load (replace-page paging).
     this.subscriptionsLoading$
       .pipe(
@@ -502,6 +501,22 @@ export class OverviewComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.serverInfoFacade.loadOverviewServerInfo());
+  }
+
+  private openServices(): void {
+    if (this.servicesOpened) return;
+
+    this.servicesOpened = true;
+    this.paging.reload();
+
+    if (resolveApiWebsocketUrl(this.environment.billing.urls.websocket, 'default')) {
+      this.billingDashboardSocketFacade.connect();
+      this.destroyRef.onDestroy(() => this.billingDashboardSocketFacade.disconnect());
+    }
+  }
+
+  openStatusPage(): void {
+    if (this.statusUrl) globalThis.open?.(this.statusUrl, '_blank', 'noopener');
   }
 
   instanceSshGranted(item: SubscriptionWithServerInfo): boolean {
@@ -515,6 +530,13 @@ export class OverviewComponent implements OnInit {
       if (link) void this.router.navigateByUrl(link);
     } else if (item.suspended && action !== 'copy-id' && action !== 'console') {
       return;
+    } else if (action === 'rename') {
+      this.serviceRename()?.open({
+        subscriptionId: item.subscription.id,
+        itemId: item.itemId,
+        displayName: item.displayName,
+        defaultName: item.defaultName,
+      });
     } else if (action === 'start') this.serverInfoFacade.startServer(item.subscription.id, item.itemId);
     else if (action === 'stop') this.serverInfoFacade.stopServer(item.subscription.id, item.itemId);
     else if (action === 'restart') this.serverInfoFacade.restartServer(item.subscription.id, item.itemId);
@@ -566,13 +588,7 @@ export class OverviewComponent implements OnInit {
       return provisioningState(item.provisioningStatus);
     }
 
-    const info = item.serverInfo;
-
-    return {
-      label: this.serverStatusLabel(info),
-      tone: this.serverStatusBadgeTone(info),
-      icon: this.serverStatusIconClass(info).replace(/^bi-/, ''),
-    };
+    return serverRunState(item.serverInfo);
   }
 
   openSshAccessConfirm(item: SubscriptionWithServerInfo): void {

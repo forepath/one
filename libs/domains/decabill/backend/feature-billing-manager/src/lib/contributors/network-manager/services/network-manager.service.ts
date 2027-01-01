@@ -32,9 +32,11 @@ import {
   NETWORK_MANAGER_CONFIG_ROLLBACK_SECONDS,
   NETWORK_MANAGER_CONFIG_UNINSTALL_ON_DEACTIVATION,
   NETWORK_MANAGER_MODULE_KEY,
+  NETWORK_CHANGE_RUNNING_CODE,
   NETWORK_TOOLING_MISSING_CODE,
   type NetworkFirewallBackend,
 } from '../constants/network-manager.constants';
+import type { NetworkPresetIssue } from '../constants/network-presets.constants';
 import type {
   NetworkAddressCreateDto,
   NetworkBondCreateDto,
@@ -42,6 +44,7 @@ import type {
   NetworkChangeResultDto,
   NetworkFirewallEnableDto,
   NetworkFirewallRuleCreateDto,
+  NetworkFirewallRuleDto,
   NetworkForwardingDto,
   NetworkLinkStateDto,
   NetworkManagerOverviewDto,
@@ -52,11 +55,16 @@ import type {
 } from '../dto/network-manager.dto';
 import type { NetworkManagerChangeStatus } from '../entities/network-manager-change.entity';
 import type { NetworkManagerEntryEntity, NetworkManagerEntryKind } from '../entities/network-manager-entry.entity';
+import type { NetworkManagerPresetAssignmentEntity } from '../entities/network-manager-preset-assignment.entity';
 import type { NetworkManagerRuleEntity } from '../entities/network-manager-rule.entity';
 import { NetworkManagerChangesRepository } from '../repositories/network-manager-changes.repository';
 import { NetworkManagerEntriesRepository } from '../repositories/network-manager-entries.repository';
+import { NetworkManagerIpsRepository } from '../repositories/network-manager-ips.repository';
+import { NetworkManagerPresetAssignmentsRepository } from '../repositories/network-manager-preset-assignments.repository';
+import { NetworkManagerPresetsRepository } from '../repositories/network-manager-presets.repository';
 import { NetworkManagerRulesRepository } from '../repositories/network-manager-rules.repository';
 import { NetworkManagerSummariesRepository } from '../repositories/network-manager-summaries.repository';
+import { effectiveIpsConfig, type NetworkIpsConfig } from '../utils/network-ips-config.utils';
 import {
   BOND_MEMBER_INTERFACE_KINDS,
   ETHERNET_INTERFACE_KINDS,
@@ -122,6 +130,7 @@ import {
   type NetworkVlanSpec,
   type ValidationResult,
 } from '../utils/network-manager-validation.utils';
+import { isFirewallPresetSpec, sameRule } from '../utils/network-presets.utils';
 
 import { NetworkManagerHostService, type NetworkHostChangeOutcome } from './network-manager-host.service';
 
@@ -131,13 +140,17 @@ import { NetworkManagerHostService, type NetworkHostChangeOutcome } from './netw
  */
 const OPEN_CHANGE_GRACE_MS = 15 * 60_000;
 
+/** Part of the module API (Interconnect compares its rules with it). */
+export { sameRule };
+
 export interface NetworkAccessOptions {
   userId?: string;
   asAdmin?: boolean;
   actorUserId?: string;
 }
 
-interface NetworkTarget {
+/** Access-checked service of one request. */
+export interface NetworkTarget {
   item: SubscriptionItemEntity;
   ownerUserId: string;
   moduleRow: SubscriptionAddonEntity;
@@ -233,6 +246,11 @@ export function resolveNetworkManagerConfig(
   };
 }
 
+/** Longest time between recording a change and its outcome; older open changes lost their process. */
+const RUNNING_CHANGE_MS = 5 * 60_000;
+/** An unconfirmed change is rolled back by the server within ten minutes at most. */
+const PENDING_ROLLBACK_MS = 15 * 60_000;
+
 /**
  * Network Manager of a service: firewall (ufw, firewalld or the Decabill nftables table), interfaces and addresses,
  * routes, forwarding and NAT. Every write is a commit-confirm change: it is rolled back on the host by itself unless
@@ -257,6 +275,9 @@ export class NetworkManagerService {
     private readonly entriesRepository: NetworkManagerEntriesRepository,
     private readonly changesRepository: NetworkManagerChangesRepository,
     private readonly summariesRepository: NetworkManagerSummariesRepository,
+    private readonly assignmentsRepository: NetworkManagerPresetAssignmentsRepository,
+    private readonly presetsRepository: NetworkManagerPresetsRepository,
+    private readonly ipsRepository: NetworkManagerIpsRepository,
   ) {}
 
   // ---- read ----
@@ -279,14 +300,19 @@ export class NetworkManagerService {
     await this.reconcilePendingChanges(target.item, state);
 
     const config = resolveNetworkManagerConfig(target.moduleRow.addon?.configDefaultValues);
-    const [rules, entries, changes] = await Promise.all([
+    const [rules, entries, changes, ips, ipsAssignments] = await Promise.all([
       this.rulesRepository.findByItemId(itemId),
       this.entriesRepository.findByItemId(itemId),
       this.changesRepository.findRecentByItemId(itemId),
+      this.ipsRepository.findByItemId(itemId),
+      this.assignmentsRepository.findByItemId(itemId, 'ips'),
     ]);
     const agentPort = nodeAgentListenPort();
     const rulesBackend = resolveRulesBackend(state, rules);
-    const firewallRules = buildFirewallRuleList(state, this.ruleRows(rules), rulesBackend);
+    const firewallRules = await this.withPresets(
+      buildFirewallRuleList(state, this.ruleRows(rules), rulesBackend),
+      rules,
+    );
     const entryRows = this.entryRows(entries);
 
     await this.persistSummary(target.item, state, firewallRules.length);
@@ -318,6 +344,7 @@ export class NetworkManagerService {
         rules: firewallRules,
         nftTables: state.nftTables,
       },
+      ips: { status: ips?.status ?? 'off', mode: assignedIpsMode(ipsAssignments) ?? ips?.config.mode ?? 'detect' },
       networkStack: state.networkStack,
       primaryInterface: state.primaryInterface,
       interfaces: buildInterfaceList(state, entryRows),
@@ -548,7 +575,30 @@ export class NetworkManagerService {
 
       this.assertNotOwned(row.ownerModule);
 
+      if (row.presetAssignmentId) {
+        throw new BadRequestException('This rule belongs to a preset: switch it off in the preset of this service');
+      }
+
       const backend = row.backend as NetworkFirewallBackend;
+      const heir = await this.presetNeedingRule(itemId, row);
+
+      if (heir) {
+        // A preset of the service contains the same rule (reported as a duplicate): the preset takes it over.
+        return {
+          kind: 'firewall_rule.delete',
+          details: { ruleId: row.id, backend, hostChanged: false, presetId: heir.assignment.presetId },
+          localOnly: true,
+          files: [],
+          apply: '',
+          rollback: '',
+          audit: { action: 'delete', resourceType: 'firewall_rule', resourceId: row.id },
+          onApplied: async () => {
+            await this.rulesRepository.setPreset(row.id, { assignmentId: heir.assignment.id, ruleId: heir.ruleId });
+            await this.assignmentsRepository.update(heir.assignment.id, { issues: heir.issues });
+          },
+        };
+      }
+
       const onApplied = async () => {
         await this.rulesRepository.deleteById(row.id);
         this.publishOwner(target, 'firewall_rule.deleted', { ruleId: row.id, backend });
@@ -1116,6 +1166,7 @@ export class NetworkManagerService {
       await this.entriesRepository.deleteBySubscriptionId(params.subscriptionId);
       await this.changesRepository.deleteBySubscriptionId(params.subscriptionId);
       await this.summariesRepository.deleteBySubscriptionId(params.subscriptionId);
+      await this.assignmentsRepository.deleteBySubscriptionId(params.subscriptionId);
 
       return;
     }
@@ -1515,8 +1566,8 @@ export class NetworkManagerService {
     );
   }
 
-  /** Host commands of owned rule rows (nftables file, native commands online or offline; inverse for rollback). */
-  private ownedRuleCommands(params: {
+  /** Host commands of added and removed rule rows of a module or a preset (nftables file, native commands online or offline; inverse for rollback). */
+  ownedRuleCommands(params: {
     backend: NetworkFirewallBackend;
     inEffect: boolean;
     kept: readonly NetworkManagerRuleEntity[];
@@ -1583,7 +1634,7 @@ export class NetworkManagerService {
   // ---- collect ----
 
   /** Collect job: refreshes the summary and resolves unconfirmed changes (rolled back by the host). */
-  async collectItem(item: SubscriptionItemEntity): Promise<void> {
+  async collectItem(item: SubscriptionItemEntity): Promise<NetworkHostState> {
     const state = await this.host.detect(item);
 
     await this.reconcilePendingChanges(item, state);
@@ -1595,10 +1646,72 @@ export class NetworkManagerService {
       state,
       buildFirewallRuleList(state, this.ruleRows(rules), resolveRulesBackend(state, rules)).length,
     );
+
+    return state;
   }
 
   async notifyCollectionFailed(subscriptionId: string, itemId: string, error: unknown): Promise<void> {
     await this.publishCollectionFailed(subscriptionId, itemId, error);
+  }
+
+  // ---- parts of this add-on (IDS / IPS, presets) ----
+
+  /** Access-checked target for reading, or for changes (customer access setting); `internal`: background work. */
+  async target(
+    subscriptionId: string,
+    itemId: string,
+    options: NetworkAccessOptions,
+    access: 'read' | 'write' | 'internal',
+  ): Promise<NetworkTarget> {
+    return access === 'write'
+      ? await this.resolveWriteTarget(subscriptionId, itemId, options)
+      : await this.resolveTarget(subscriptionId, itemId, options, access === 'internal');
+  }
+
+  /** One change through the regular pipeline; `internal` skips the checks of the requesting user. */
+  async change(
+    subscriptionId: string,
+    itemId: string,
+    options: NetworkAccessOptions,
+    build: (target: NetworkTarget, state: NetworkHostState) => Promise<PlannedChange>,
+    access: 'write' | 'internal' = 'write',
+  ): Promise<{ changeId: string | null; status: NetworkManagerChangeStatus }> {
+    return await this.runChange(subscriptionId, itemId, options, build, () =>
+      this.target(subscriptionId, itemId, options, access),
+    );
+  }
+
+  /**
+   * Runs `work` while no change can run on the server, and refuses it while one does (also on another API replica: its
+   * change is recorded before the server is touched) or the server still rolls one back.
+   */
+  async whileIdle<T>(itemId: string, work: () => Promise<T>): Promise<T> {
+    if (!this.host.tryBeginChange(itemId)) throw changeRunning();
+
+    try {
+      const recent = await this.changesRepository.findRecentByItemId(itemId, 5);
+      const openFor: Partial<Record<NetworkManagerChangeStatus, number>> = {
+        pending: RUNNING_CHANGE_MS,
+        rollback_pending: PENDING_ROLLBACK_MS,
+      };
+
+      if (recent.some(({ status, createdAt }) => Date.now() - createdAt.getTime() < (openFor[status] ?? 0))) {
+        throw changeRunning();
+      }
+
+      return await work();
+    } finally {
+      this.host.endChange(itemId);
+    }
+  }
+
+  /** Audit entry and `addon.action_performed` of an action without a network change. */
+  async audit(
+    target: NetworkTarget,
+    options: NetworkAccessOptions,
+    action: { action: string; resourceType: string; resourceId: string; status?: string },
+  ): Promise<void> {
+    await this.recordAction(target, options, action);
   }
 
   // ---- internals ----
@@ -1631,7 +1744,7 @@ export class NetworkManagerService {
     const target = await resolve();
 
     if (!this.host.tryBeginChange(itemId)) {
-      throw new ConflictException('Another network change is in progress for this service');
+      throw changeRunning();
     }
 
     try {
@@ -1654,7 +1767,7 @@ export class NetworkManagerService {
         const stillPending = await this.reconcilePendingChanges(target.item, state);
 
         if (stillPending.length > 0) {
-          throw new ConflictException('A previous change is still waiting for its rollback; try again shortly');
+          throw changeRunning('A previous change is still waiting for its rollback; try again shortly');
         }
       }
 
@@ -1717,7 +1830,7 @@ export class NetworkManagerService {
       await this.recordAction(target, options, { ...plan.audit, changeId: change.id, status: outcome });
 
       if (outcome === 'busy') {
-        throw new ConflictException(error ?? 'Another network change is in progress for this service');
+        throw changeRunning(error);
       }
 
       if (outcome === 'failed') {
@@ -2080,6 +2193,68 @@ export class NetworkManagerService {
     }
   }
 
+  /** Adds the preset of the rules that belong to one. */
+  private async withPresets(
+    list: NetworkFirewallRuleDto[],
+    rows: readonly NetworkManagerRuleEntity[],
+  ): Promise<NetworkFirewallRuleDto[]> {
+    const assigned = new Map(rows.flatMap((row) => (row.presetAssignmentId ? [[row.id, row] as const] : [])));
+
+    if (assigned.size === 0) return list;
+
+    const itemId = rows[0].itemId;
+    const presets = new Map<string, { presetId: string; name: string }>();
+
+    for (const assignment of await this.assignmentsRepository.findByItemId(itemId, 'firewall')) {
+      const preset = await this.presetsRepository.findById(assignment.presetId);
+
+      if (preset) presets.set(assignment.id, { presetId: preset.id, name: preset.name });
+    }
+
+    return list.map((rule) => {
+      const row = assigned.get(rule.id);
+      const preset = row?.presetAssignmentId ? presets.get(row.presetAssignmentId) : undefined;
+
+      return row?.presetAssignmentId && preset
+        ? {
+            ...rule,
+            preset: { ...preset, assignmentId: row.presetAssignmentId, ruleId: row.presetRuleId ?? null },
+          }
+        : rule;
+    });
+  }
+
+  /** Preset of the service that contains the same rule and left it out as a duplicate. */
+  async presetNeedingRule(
+    itemId: string,
+    row: Pick<NetworkManagerRuleEntity, 'spec'>,
+    exceptAssignmentId?: string,
+  ): Promise<{
+    assignment: NetworkManagerPresetAssignmentEntity;
+    ruleId: string;
+    issues: NetworkPresetIssue[];
+  } | null> {
+    for (const assignment of await this.assignmentsRepository.findByItemId(itemId, 'firewall')) {
+      if (assignment.id === exceptAssignmentId || !assignment.appliedSpec) continue;
+
+      const rules = isFirewallPresetSpec(assignment.appliedSpec) ? assignment.appliedSpec.rules : [];
+      const issue = assignment.issues.find(
+        (candidate) =>
+          candidate.code === 'duplicate' && rules.some((rule) => rule.id === candidate.ref && sameRule(rule, row.spec)),
+      );
+
+      if (issue) {
+        return {
+          assignment,
+          ruleId: issue.ref,
+          issues: assignment.issues.filter((candidate) => candidate !== issue),
+        };
+      }
+    }
+
+    return null;
+  }
+
   private ownerOf(module: string): NetworkRowOwner {
     return { module, label: this.addonModuleRegistry.get(module)?.displayName ?? module };
   }
@@ -2352,7 +2527,8 @@ export class NetworkManagerService {
   }
 }
 
-interface PlannedChange {
+/** What a change does on the host and in the database (see `runChange`). */
+export interface PlannedChange {
   kind: string;
   details: Record<string, unknown>;
   files: NetworkChangeFile[];
@@ -2379,23 +2555,8 @@ function allowPortSpec(port: number, protocol: 'tcp' | 'udp', comment: string): 
   return { action: 'allow', protocol, portFrom: port, portTo: port, source: null, family: 'both', comment };
 }
 
-/** Same match (comments ignored; missing chain = input, missing interfaces / destination = any). */
-export function sameRule(a: NetworkFirewallRuleSpec, b: NetworkFirewallRuleSpec): boolean {
-  return (
-    a.action === b.action &&
-    a.protocol === b.protocol &&
-    a.portFrom === b.portFrom &&
-    a.portTo === b.portTo &&
-    a.source === b.source &&
-    a.family === b.family &&
-    (a.chain ?? 'input') === (b.chain ?? 'input') &&
-    (a.inInterface ?? null) === (b.inInterface ?? null) &&
-    (a.outInterface ?? null) === (b.outInterface ?? null) &&
-    (a.destination ?? null) === (b.destination ?? null)
-  );
-}
-
-const EMPTY_PLAN: PlannedChange = {
+/** Plan without any work: ends before the change row. */
+export const EMPTY_PLAN: PlannedChange = {
   kind: 'noop',
   details: {},
   files: [],
@@ -2456,7 +2617,8 @@ function providerPrivateIp(item: { serverInfoSnapshot?: Record<string, unknown> 
   return typeof value === 'string' && isIP(value.trim()) !== 0 ? value.trim() : null;
 }
 
-function unwrap<T>(result: ValidationResult<T>): T {
+/** Value of a validation, or a 400 with its message. */
+export function unwrap<T>(result: ValidationResult<T>): T {
   if (isValidationError(result)) {
     throw new BadRequestException(result.error);
   }
@@ -2470,4 +2632,20 @@ function toRuleRow(row: NetworkManagerRuleEntity) {
 
 function toEntryRow(row: NetworkManagerEntryEntity): ManagedEntryRow {
   return { id: row.id, kind: row.kind, spec: row.spec };
+}
+
+function changeRunning(message = 'Another network change is in progress for this service'): ConflictException {
+  return new ConflictException({ message, code: NETWORK_CHANGE_RUNNING_CODE });
+}
+
+/** Mode of the assigned IDS / IPS preset, null without one. */
+function assignedIpsMode(
+  assignments: readonly NetworkManagerPresetAssignmentEntity[],
+): NetworkIpsConfig['mode'] | null {
+  const assignment = assignments.find(({ appliedSpec }) => appliedSpec);
+  const spec = assignment?.appliedSpec;
+
+  return assignment && spec && !isFirewallPresetSpec(spec)
+    ? effectiveIpsConfig(spec, assignment.overrides, []).mode
+    : null;
 }

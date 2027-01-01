@@ -19,6 +19,11 @@ export interface BackupSnapshotRef {
   container?: string | null;
   project?: string | null;
   file?: string;
+  /** Dump of a swarm task: its service and the volume with the database files. */
+  service?: string;
+  volume?: string;
+  /** Dump: its size in bytes, compared before an import (absent in older backups). */
+  size?: number;
 }
 
 export interface BackupProjectRef {
@@ -31,7 +36,21 @@ export interface BackupProjectRef {
 
 export interface BackupVolumeRef {
   name: string;
+  /** Folder with the data in the backup. */
   mountpoint: string;
+  /** Locked volume of a swarm service: its id, how often it was started and a readable name. */
+  id?: string;
+  count?: number | null;
+  label?: string;
+  /** Who the volume belongs to (see `BACKUP_VOLUME_LABELS`); absent in older backups and for locked volumes. */
+  labels?: Record<string, string>;
+}
+
+/** Older backups without labels: the Compose file in the backup that should declare the volume. */
+export interface BackupVolumeOrigin {
+  project: string;
+  key: string;
+  file: string;
 }
 
 /** What a finished backup contains (reported by the server, validated and bounded). */
@@ -44,6 +63,8 @@ export interface BackupManifest {
   /** Running containers that no Compose project describes: they cannot be created again by a restore. */
   looseContainers: string[];
   containersStopped: boolean;
+  /** How long containers were paused for the copy (null or absent: not at all). */
+  pausedSeconds?: number | null;
 }
 
 /** One backup of a service (also the safety backup before a restore). */
@@ -105,6 +126,10 @@ export class BackupRunEntity {
 
   @Column({ type: 'boolean', name: 'stop_containers', default: false })
   stopContainers!: boolean;
+
+  /** Longest pause of the containers for a consistent copy, in seconds (null: they are not paused). */
+  @Column({ type: 'smallint', name: 'pause_seconds', nullable: true })
+  pauseSeconds!: number | null;
 
   @Column({ type: 'jsonb', name: 'snapshots', default: () => "'[]'" })
   snapshots!: BackupSnapshotRef[];

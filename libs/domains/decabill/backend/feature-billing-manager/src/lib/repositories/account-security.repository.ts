@@ -36,6 +36,18 @@ const toDate = (value: unknown): Date | null => (value == null ? null : new Date
 export class AccountSecurityRepository {
   constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
+  async countUnusedBackupCodes(userId: string): Promise<number> {
+    const rows: Array<{ count: string }> = await this.dataSource.query(
+      `SELECT COUNT(*) AS count
+         FROM user_backup_codes c
+         JOIN users u ON u.id = c.user_id AND u.tenant_id = $2
+        WHERE c.user_id = $1 AND c.used_at IS NULL`,
+      [userId, getRequiredTenantId()],
+    );
+
+    return Number(rows?.[0]?.count ?? 0);
+  }
+
   async findByUserId(userId: string): Promise<AccountSecuritySummary | null> {
     const tenantId = getRequiredTenantId();
     const users: Array<Record<string, unknown>> = await this.dataSource.query(

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   FpcAlertComponent,
@@ -12,25 +12,34 @@ import {
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 
-import { appText, portModeLabels } from '../application-store.labels';
+import { ResourceLimitsFieldsComponent } from '../../../shared/resource-limits-fields/resource-limits-fields.component';
+import type { ResourceLimitsRow } from '../../../shared/resource-limits-fields/resource-limits.util';
+import { appText, portModeLabels, swarmPortModeLabels } from '../application-store.labels';
 import type {
   AppBindingsRequest,
   AppEnvField,
   AppInstallation,
+  AppStoreAccessOverview,
   AppStoreAddressKind,
   AppStoreHostOptions,
-  AppStoreServiceOverview,
+  AppStoreWebEntryServer,
   AppTemplate,
   HostnameKind,
   PortMode,
 } from '../application-store.types';
 
-import { addressOptionsFor, portNumbers, visibleEnvFields } from './app-install-form.utils';
+import {
+  activeLimitRows,
+  addressOptionsFor,
+  hostWithout,
+  portNumbers,
+  visibleEnvFields,
+} from './app-install-form.utils';
 
 /**
  * Form sections of an installation (install wizard steps and the settings modal): `settings` (the template's
- * `.env` entries: store fields, generated secrets and advanced fields folded away) and `access` (ports, hostnames,
- * dependencies, networks). Edits the given `values` / `bindings` objects in place and emits `changed`.
+ * `.env` entries: store fields, generated secrets and advanced fields folded away), `access` (ports, hostnames,
+ * dependencies, networks) and `resources` (limits per service). Edits the given `values` / `bindings` objects in place and emits `changed`.
  */
 @Component({
   selector: 'framework-app-install-form',
@@ -45,6 +54,7 @@ import { addressOptionsFor, portNumbers, visibleEnvFields } from './app-install-
     FpcFormFieldComponent,
     FpcFormSwitchComponent,
     FpcItemCardComponent,
+    ResourceLimitsFieldsComponent,
   ],
   templateUrl: './app-install-form.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -52,9 +62,12 @@ import { addressOptionsFor, portNumbers, visibleEnvFields } from './app-install-
 export class AppInstallFormComponent {
   private readonly locale = inject(LOCALE_ID);
 
-  readonly section = input.required<'settings' | 'access'>();
+  readonly section = input.required<'settings' | 'access' | 'resources'>();
   readonly template = input.required<AppTemplate>();
-  readonly overview = input<AppStoreServiceOverview | null>(null);
+  readonly overview = input<AppStoreAccessOverview | null>(null);
+  /** The application runs in a swarm: other words, and web addresses lead to its entry server. */
+  readonly swarm = input(false);
+  readonly entryServer = input<AppStoreWebEntryServer | null>(null);
   /** Addresses and networks of the server (null while loading). */
   readonly hostOptions = input<AppStoreHostOptions | null>(null);
   readonly values = input.required<Record<string, string>>();
@@ -62,10 +75,17 @@ export class AppInstallFormComponent {
   /** Installation being changed (settings modal): generated values can be regenerated, its own hostname is free. */
   readonly installation = input<AppInstallation | null>(null);
   readonly regenerate = input<string[]>([]);
+  /** Resource limits, one row per service. */
+  readonly limits = input<ResourceLimitsRow[]>([]);
+  /** Opens the advanced settings (a field inside needs attention). */
+  readonly openAdvanced = input(false);
   readonly changed = output<void>();
 
-  readonly portModes = portModeLabels();
-  readonly t = {
+  readonly portModes = computed(() => (this.swarm() ? swarmPortModeLabels() : portModeLabels()));
+  private readonly serverTexts = {
+    resources: $localize`:@@featureAppStore-sectionResources:Resource limits`,
+    resourcesHint: $localize`:@@featureAppStore-resourcesHint:Suggested by the template. An application that needs more memory than its limit is restarted.`,
+    resourcesNone: $localize`:@@featureAppStore-resourcesNone:This application was installed without limits. It keeps running without until you set some.`,
     settings: $localize`:@@featureAppStore-sectionSettings:Settings`,
     advanced: $localize`:@@featureAppStore-sectionAdvanced:Advanced settings`,
     noSettings: $localize`:@@featureAppStore-noSettings:This application needs no settings: everything is set automatically.`,
@@ -99,7 +119,7 @@ export class AppInstallFormComponent {
     recordName: $localize`:@@featureAppStore-recordName:Name`,
     recordNameHint: $localize`:@@featureAppStore-recordNameHint:Leave empty to use the domain itself.`,
     customHostname: $localize`:@@featureAppStore-customHostname:Hostname`,
-    customHostnameHint: $localize`:@@featureAppStore-customHostnameHint:Point its A record to the server; the certificate is issued once it resolves.`,
+    customHostnameHint: $localize`:@@featureAppStore-customHostnameHint:Point its A record to the server.`,
     serviceHostnameTaken: $localize`:@@featureAppStore-serviceHostnameTaken:The service's hostname is used by another application.`,
     dependencies: $localize`:@@featureAppStore-sectionDependencies:Uses`,
     bundled: $localize`:@@featureAppStore-depBundled:Included in this application`,
@@ -116,6 +136,28 @@ export class AppInstallFormComponent {
     networkProject: $localize`:@@featureAppStore-networkProject:Project`,
     networkInternal: $localize`:@@featureAppStore-networkInternal:internal`,
   };
+  private readonly texts = computed(() => {
+    if (!this.swarm()) return this.serverTexts;
+
+    const address = this.entryServer()?.publicIpv4;
+
+    return {
+      ...this.serverTexts,
+      hostPort: $localize`:@@featureAppStore-hostPortSwarm:Port on the servers`,
+      kindService: $localize`:@@featureAppStore-kindServiceSwarm:The hostname of the entry server`,
+      customHostnameHint: address
+        ? $localize`:@@featureAppStore-customHostnameHintEntry:Point its A record to ${address}:address: (entry server).`
+        : $localize`:@@featureAppStore-customHostnameHintSwarm:Point its A record to the entry server.`,
+      serviceHostnameTaken: $localize`:@@featureAppStore-serviceHostnameTakenSwarm:The hostname of the entry server is used by another application.`,
+      useInstalled: $localize`:@@featureAppStore-depInstalledSwarm:An installed application of this swarm`,
+      noInstalled: $localize`:@@featureAppStore-depNoneInstalledSwarm:No matching application is installed in this swarm.`,
+      networkMissing: $localize`:@@featureAppStore-networkMissingSwarm:Not found in the swarm`,
+    };
+  });
+
+  get t(): typeof this.serverTexts {
+    return this.texts();
+  }
 
   text(value: Parameters<typeof appText>[0], fallback = ''): string {
     return appText(value, this.locale, fallback);
@@ -156,6 +198,22 @@ export class AppInstallFormComponent {
     if (!on && index >= 0) list.splice(index, 1);
 
     this.changed.emit();
+  }
+
+  // ---- Resources ----
+
+  limitRows(): ResourceLimitsRow[] {
+    return activeLimitRows(this.template(), this.bindings(), this.limits());
+  }
+
+  hostResources() {
+    return hostWithout(this.hostOptions(), this.template(), this.installation());
+  }
+
+  withoutLimits(): boolean {
+    const installation = this.installation();
+
+    return !!installation && !installation.bindings.limits;
   }
 
   // ---- Access ----
@@ -250,7 +308,7 @@ export class AppInstallFormComponent {
     this.changed.emit();
   }
 
-  grantLabel(grant: AppStoreServiceOverview['dnsGrants'][number]): string {
+  grantLabel(grant: AppStoreAccessOverview['dnsGrants'][number]): string {
     const kind = grant.zoneKind === 'customer' ? this.t.zoneCustomer : this.t.zonePlatform;
 
     return `${grant.root} (${kind}${grant.zoneStatus === 'pending' ? `, ${this.t.zonePending}` : ''})`;

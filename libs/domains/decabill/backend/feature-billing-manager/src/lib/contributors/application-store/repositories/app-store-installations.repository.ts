@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, IsNull, Not, Repository } from 'typeorm';
 
 import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
-import { AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
+import {
+  AppStoreInstallationEntity,
+  type AppStoreServerInstallation,
+  type AppStoreSwarmInstallation,
+} from '../entities/app-store-installation.entity';
 
 /** Installations of the current tenant. */
 @Injectable()
@@ -13,27 +17,54 @@ export class AppStoreInstallationsRepository {
     private readonly repository: Repository<AppStoreInstallationEntity>,
   ) {}
 
-  async findByItem(subscriptionItemId: string): Promise<AppStoreInstallationEntity[]> {
-    return await this.repository.find({
+  async findByItem(subscriptionItemId: string): Promise<AppStoreServerInstallation[]> {
+    return (await this.repository.find({
       where: { subscriptionItemId, tenantId: getRequiredTenantId() },
       order: { role: 'DESC', name: 'ASC' },
-    });
+    })) as AppStoreServerInstallation[];
   }
 
-  async findByItemAndId(subscriptionItemId: string, id: string): Promise<AppStoreInstallationEntity | null> {
-    return await this.repository.findOne({ where: { id, subscriptionItemId, tenantId: getRequiredTenantId() } });
+  async findByItemAndId(subscriptionItemId: string, id: string): Promise<AppStoreServerInstallation | null> {
+    return (await this.repository.findOne({
+      where: { id, subscriptionItemId, tenantId: getRequiredTenantId() },
+    })) as AppStoreServerInstallation | null;
+  }
+
+  async findBySwarm(swarmId: string): Promise<AppStoreSwarmInstallation[]> {
+    return (await this.repository.find({
+      where: { swarmId, tenantId: getRequiredTenantId() },
+      order: { name: 'ASC' },
+    })) as AppStoreSwarmInstallation[];
+  }
+
+  async findBySwarms(swarmIds: readonly string[]): Promise<AppStoreSwarmInstallation[]> {
+    return swarmIds.length === 0
+      ? []
+      : ((await this.repository.find({
+          where: { swarmId: In([...swarmIds]), tenantId: getRequiredTenantId() },
+        })) as AppStoreSwarmInstallation[]);
+  }
+
+  async findAllInSwarms(): Promise<AppStoreSwarmInstallation[]> {
+    return (await this.repository.find({
+      where: { swarmId: Not(IsNull()), tenantId: getRequiredTenantId() },
+    })) as AppStoreSwarmInstallation[];
   }
 
   async findById(id: string): Promise<AppStoreInstallationEntity | null> {
     return await this.repository.findOne({ where: { id, tenantId: getRequiredTenantId() } });
   }
 
-  async findByItemAndName(subscriptionItemId: string, name: string): Promise<AppStoreInstallationEntity | null> {
-    return await this.repository.findOne({ where: { subscriptionItemId, name, tenantId: getRequiredTenantId() } });
+  async findByItemAndName(subscriptionItemId: string, name: string): Promise<AppStoreServerInstallation | null> {
+    return (await this.repository.findOne({
+      where: { subscriptionItemId, name, tenantId: getRequiredTenantId() },
+    })) as AppStoreServerInstallation | null;
   }
 
-  async findBySubscription(subscriptionId: string): Promise<AppStoreInstallationEntity[]> {
-    return await this.repository.find({ where: { subscriptionId, tenantId: getRequiredTenantId() } });
+  async findBySubscription(subscriptionId: string): Promise<AppStoreServerInstallation[]> {
+    return (await this.repository.find({
+      where: { subscriptionId, tenantId: getRequiredTenantId() },
+    })) as AppStoreServerInstallation[];
   }
 
   async findByUser(userId: string): Promise<AppStoreInstallationEntity[]> {
@@ -51,8 +82,11 @@ export class AppStoreInstallationsRepository {
     });
   }
 
-  async findByStatuses(statuses: string[]): Promise<AppStoreInstallationEntity[]> {
-    return await this.repository.find({ where: { status: In(statuses) as never, tenantId: getRequiredTenantId() } });
+  /** On servers only. */
+  async findByStatuses(statuses: string[]): Promise<AppStoreServerInstallation[]> {
+    return (await this.repository.find({
+      where: { status: In(statuses) as never, swarmId: IsNull(), tenantId: getRequiredTenantId() },
+    })) as AppStoreServerInstallation[];
   }
 
   async countByItem(subscriptionItemId: string): Promise<number> {
@@ -72,7 +106,16 @@ export class AppStoreInstallationsRepository {
     data: Partial<
       Pick<
         AppStoreInstallationEntity,
-        'status' | 'statusMessage' | 'runningCount' | 'containerCount' | 'lastCheckedAt' | 'takedownReason'
+        | 'status'
+        | 'statusMessage'
+        | 'statusCode'
+        | 'runningCount'
+        | 'containerCount'
+        | 'lastCheckedAt'
+        | 'takedownReason'
+        | 'webServer'
+        | 'gateways'
+        | 'webError'
       >
     >,
   ): Promise<void> {

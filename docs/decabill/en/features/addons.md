@@ -111,7 +111,7 @@ The first-party **Containers** module (`moduleKey`: `container-manager`) is an [
 
 ## Integrated add-ons
 
-First-party add-on modules (Containers, DNS, Domain, Antivirus, Updates, Network, Interconnect, Application Store, Backups) are **integrated add-ons**. A module declares it through `integratedCatalogAddon` (`key`, `name`, `description`); on startup (in the process that runs migrations, after them) Decabill makes sure every tenant has exactly one catalog addon for it:
+First-party add-on modules (Containers, DNS, Domain, Antivirus, Updates, Network, Interconnect, Application Store, Backups, Alerts) are **integrated add-ons**. A module declares it through `integratedCatalogAddon` (`key`, `name`, `description`); on startup (in the process that runs migrations, after them) Decabill makes sure every tenant has exactly one catalog addon for it:
 
 - missing: it is created (`implementationType: module`, the module key, price `0` monthly, config defaults from the module) and `addon.created` is sent;
 - present: the existing catalog addon of the module is adopted (the one with the declared key first, else the oldest) with its configuration, and re-activated if needed (`addon.updated`). Further catalog addons of the same module stay regular addons;
@@ -194,11 +194,15 @@ Three host management modules, built and registered like the Containers add-on (
 
 ## First-party module: Interconnect
 
-Private networks across a customer's servers and external devices (WireGuard mesh, hub and spoke, GRE, gretap or VXLAN links, dynamic routing with FRR, peering between customers), built and registered like the host management modules (own contributor module, [integrated add-on](#integrated-add-ons), same built-in provisioning images). Module key `interconnect`, tab `interconnect` (order `150`), scopes `interconnect:read|write|admin`. It is the first module that uses the generic contract fields below: `requiredModules: [{ moduleKey: 'network-manager' }]` (the Network add-on is ordered with it and cannot be removed while it stays), `readiness` of the Network add-on (non-blocking join) and the `navigationEntries` `networks` for the customer and admin **Networks** areas. Config fields `INTERCONNECT_CUSTOMER_ACCESS` (`write`) and `INTERCONNECT_UNINSTALL_ON_DEACTIVATION` (`false`). Details: [Interconnect](./interconnect.md).
+Private networks across a customer's servers and external devices (WireGuard mesh, hub and spoke, GRE, gretap or VXLAN links, dynamic routing with FRR, peering between customers), built and registered like the host management modules (own contributor module, [integrated add-on](#integrated-add-ons), same built-in provisioning images). Module key `interconnect`, tab `interconnect` (order `150`), scopes `interconnect:read|write|admin`. It is the first module that uses the generic contract fields below: `requiredModules: [{ moduleKey: 'network-manager' }]` (the Network add-on is ordered with it and cannot be removed while it stays), `readiness` of the Network add-on (non-blocking join) and the `navigationEntries` `networks` for the customer and admin **Networks** areas. Config fields `INTERCONNECT_CUSTOMER_ACCESS` (`write`) and `INTERCONNECT_UNINSTALL_ON_DEACTIVATION` (`false`). Details: [Interconnect](./interconnect.md). Other modules can claim ports between the members of a network through `InterconnectModuleApi`; Containers uses it for swarms and adds the navigation entry `swarms` for customers and admins.
 
 ## First-party module: Backups
 
 Encrypted backups of a service to storage of the customer (S3, SFTP, FTPS, FTP, WebDAV) and their restore, built and registered like the host management modules (own contributor module, [integrated add-on](#integrated-add-ons), same built-in provisioning images). Module key `backup-manager`, tab `backups` (order `115`), scopes `backups:read|write|admin`, `navigationEntries` `backups` and `backup-targets` for customers and admins. `optionalModules` are the Containers add-on and the Application Store: when active, their projects, volumes and applications can be selected. `canDeactivate` refuses the removal while a restore runs; existing backups stay restorable afterwards. Config field `BACKUPS_UNINSTALL_ON_DEACTIVATION` (`false`). Details: [Backups](./backups.md).
+
+## First-party module: Alerts
+
+Alerts on the values, usage and conditions of a service with channels and presets, built and registered like the host management modules (own contributor module, [integrated add-on](#integrated-add-ons), same built-in provisioning images). Module key `alert-manager`, tab `alert-manager` (order `90`), scopes `alerts:read|write|admin`, `navigationEntries` `alert-channels` and `alert-presets` for customers and admins. It needs no other add-on. Providers and modules can declare predefined alerts with `alertRules` and add their own values with a dataset provider. Details: [Alerts](./alerts.md).
 
 ## Module dependencies and runtime guards
 

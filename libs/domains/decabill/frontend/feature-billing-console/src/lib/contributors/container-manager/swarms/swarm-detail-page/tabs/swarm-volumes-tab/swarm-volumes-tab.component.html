@@ -1,0 +1,100 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="t.title"
+  [columns]="columns"
+  [rows]="volumes()"
+  paging="client"
+  persistKey="decabill-container-swarm-volumes"
+  refreshable
+  (refresh)="changed.emit()"
+  [loading]="loading() || busy()"
+  [error]="error()"
+  [expandedRowId]="expandedId()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="toggle($event)"
+  emptyIcon="hdd"
+  data-testid="container-swarm-volumes"
+>
+  <ng-template fpcTableRowDetail let-row>
+    <div class="small" data-testid="container-swarm-volume-detail">
+      <div>{{ pinText(row) }}</div>
+      @if (directory(row); as directory) {
+        <div class="text-body-secondary text-break">
+          {{ t.folder }}: <span class="font-monospace">{{ directory }}</span>
+        </div>
+      }
+      @if (uncheckedText(row); as text) {
+        <div class="text-body-secondary" data-testid="container-swarm-volume-unchecked">{{ text }}</div>
+      }
+      @for (copy of row.copies; track copy.itemId) {
+        <div class="text-body-secondary" data-testid="container-swarm-volume-copy">
+          {{ copy.serverName ?? '-' }}: {{ copyLabel(copy) }}
+          @if (copy.seenAt) {
+            ({{ t.seen }} {{ copy.seenAt | fpcDate: 'datetime' }})
+          }
+          @if (copy.restoredAt) {
+            <span data-testid="container-swarm-volume-restored">
+              ({{ t.restored }} {{ copy.restoredAt | fpcDate: 'datetime'
+              }}{{ copy.backupAt ? ', ' + t.backup + ' ' + (copy.backupAt | fpcDate: 'datetime') : '' }})
+            </span>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="hdd" [message]="t.empty" />
+  </span>
+</fpc-data-table>
+
+<framework-swarm-volume-decision-modal
+  [(open)]="decisionOpen"
+  [swarmId]="swarm().id"
+  [volume]="target()"
+  [adminMode]="adminMode()"
+  (saved)="update($event)"
+/>
+
+<framework-swarm-volume-move-modal
+  [(open)]="moveOpen"
+  [swarm]="swarm()"
+  [volume]="target()"
+  [adminMode]="adminMode()"
+  (saved)="update($event)"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="acceptOpen"
+  [title]="t.accept"
+  [message]="t.acceptText"
+  [confirmLabel]="t.accept"
+  danger
+  (confirmed)="accept()"
+  data-testid="container-swarm-volume-accept"
+/>
+
+<fpc-confirm-dialog
+  [open]="deletion() !== null"
+  (openChange)="$event || deletion.set(null)"
+  [title]="t.delete"
+  [message]="deletionText()"
+  [confirmLabel]="t.delete"
+  danger
+  (confirmed)="confirmDeletion()"
+  data-testid="container-swarm-volume-delete"
+>
+  <ul class="mt-3 mb-0">
+    @for (copy of deletion()?.volume?.copies; track copy.itemId) {
+      <li class="text-break" data-testid="container-swarm-volume-delete-copy">
+        @if (copy.serverGone) {
+          {{ copy.serverName ?? '-' }}: {{ t.serverGone }}
+        } @else {
+          {{ copy.serverName ?? '-' }} ({{
+            copy.lastUsedAt ? t.lastUsed + ' ' + (copy.lastUsedAt | fpcDate: 'datetime') : t.neverUsed
+          }})
+        }
+      </li>
+    }
+  </ul>
+</fpc-confirm-dialog>

@@ -38,6 +38,8 @@ import {
   type ServerInfoResponse,
   type ServiceDetailTabDto,
   type SubscriptionItemDetailResponse,
+  resolveServiceAlias,
+  resolveServiceSecondaryLabel,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
@@ -205,6 +207,12 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly error$ = this.facade.error$;
   readonly mutationError$ = this.facade.mutationError$;
   readonly displayLabel$ = this.facade.displayLabel$;
+  /** Plan (or domain) below the alias. */
+  readonly secondaryLabel = computed(() => {
+    const detail = this.detail();
+
+    return detail ? resolveServiceSecondaryLabel(detail) : null;
+  });
   readonly serverActionInProgressMap$ = this.serverInfoFacade.getServerActionInProgressMap$();
 
   readonly history = toSignal(this.facade.history$, { initialValue: null });
@@ -293,6 +301,7 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly isServerStartable = isBillingServerStartable;
   readonly isServerStatusTransitional = isBillingServerStatusTransitional;
 
+  /** Fixed for the life of this page. */
   subscriptionId = '';
   itemId = '';
   private redirected = false;
@@ -349,8 +358,9 @@ export class ServiceDetailPageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((routeContext) => {
-        this.subscriptionId = routeContext.subscriptionId;
-        this.itemId = routeContext.itemId;
+        // Another service gets its own page (ServiceDetailRouteComponent): this one never acts on foreign ids.
+        if (routeContext.subscriptionId !== subscriptionId || routeContext.itemId !== itemId) return;
+
         this.isAdminView.set(routeContext.viewMode === 'admin');
         this.activeTabId.set(routeContext.tabId);
 
@@ -478,7 +488,7 @@ export class ServiceDetailPageComponent implements OnInit {
       return '/administration/subscriptions';
     }
 
-    return this.backTarget() === 'subscriptions' ? '/orders/subscriptions' : '/dashboard';
+    return this.backTarget() === 'subscriptions' ? '/orders/subscriptions' : '/dashboard?tab=services';
   }
 
   backLink(): string[] {
@@ -487,6 +497,11 @@ export class ServiceDetailPageComponent implements OnInit {
     }
 
     return this.backTarget() === 'subscriptions' ? ['/orders/subscriptions'] : ['/dashboard'];
+  }
+
+  /** The dashboard opens on its service list, where the user came from. */
+  backQueryParams(): Record<string, string> | null {
+    return this.isAdminView() || this.backTarget() === 'subscriptions' ? null : { tab: 'services' };
   }
 
   private resolveBackTarget(viewMode: ServiceViewMode): ServiceDetailBackTarget {
@@ -813,7 +828,7 @@ export class ServiceDetailPageComponent implements OnInit {
   onTitleClick(detail: SubscriptionItemDetailResponse): void {
     if (this.customerLocked()) return;
 
-    this.titleDraft.set(detail.displayName?.trim() ?? resolveDisplayLabelFallback(detail));
+    this.titleDraft.set(resolveServiceAlias(detail) ?? resolveDisplayLabelFallback(detail));
     this.titleEditing.set(true);
     afterNextRender(
       () => {
@@ -824,8 +839,14 @@ export class ServiceDetailPageComponent implements OnInit {
     );
   }
 
-  onTitleClearDraft(): void {
-    this.titleDraft.set('');
+  /** Removes the alias at once; the default name (plan or domain) is shown again. */
+  onTitleClear(detail: SubscriptionItemDetailResponse): void {
+    // Closed first: removing the focused input fires a blur, which must not save the old draft.
+    this.titleEditing.set(false);
+
+    if (resolveServiceAlias(detail)) {
+      this.facade.renameDisplayName(this.subscriptionId, this.itemId, null, this.isAdminView());
+    }
   }
 
   onTitleBlur(detail: SubscriptionItemDetailResponse): void {
@@ -834,7 +855,7 @@ export class ServiceDetailPageComponent implements OnInit {
     }
 
     const trimmed = this.titleDraft().trim();
-    const currentDisplayName = detail.displayName?.trim() ?? '';
+    const currentDisplayName = resolveServiceAlias(detail) ?? '';
     const fallbackLabel = resolveDisplayLabelFallback(detail);
 
     if (trimmed === currentDisplayName) {
@@ -920,5 +941,5 @@ export class ServiceDetailPageComponent implements OnInit {
 }
 
 function resolveDisplayLabelFallback(detail: SubscriptionItemDetailResponse): string {
-  return detail.serviceTypeName?.trim() || detail.service?.trim() || '';
+  return detail.defaultName?.trim() || detail.serviceTypeName?.trim() || detail.service?.trim() || '';
 }

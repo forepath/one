@@ -249,6 +249,7 @@ Abonnements behalten die Referenzen des Kunden aus ihrer Bestellung (Checkout, a
 | GET     | `/subscriptions/{subscriptionId}/config-change/eligibility`      | Optionen für Konfigurationsänderungen                                    |
 | POST    | `/subscriptions/{subscriptionId}/config-change/preview`          | Unverbindliche Preisdifferenz                                            |
 | POST    | `/subscriptions/{subscriptionId}/config-change`                  | Konfigurationsänderung absenden                                          |
+| GET     | `/subscriptions/services`                                        | Eigene Dienste mit zuletzt bekanntem Zustand (Seitenleiste)              |
 | GET     | `/subscriptions/{subscriptionId}/items`                          | Abonnementpositionen auflisten (inkl. `sshAccessGranted`, `displayName`) |
 | GET     | `/subscriptions/{subscriptionId}/items/{itemId}`                 | Servicedetails (nur aktive Positionen; inkl. Serverinformationen)        |
 | POST    | `/subscriptions/{subscriptionId}/items/{itemId}/display-name`    | Abweichenden Anzeigenamen des Dienstes setzen oder entfernen             |

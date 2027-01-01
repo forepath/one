@@ -43,6 +43,14 @@ export class NetworkManagerRuleEntity {
   @Column({ type: 'varchar', length: 128, name: 'owner_ref', nullable: true })
   ownerRef!: string | null;
 
+  /** Preset assignment the rule belongs to (changed only through the preset); null = own rule of the service. */
+  @Column({ type: 'uuid', name: 'preset_assignment_id', nullable: true })
+  presetAssignmentId!: string | null;
+
+  /** Id of the rule inside the preset. */
+  @Column({ type: 'uuid', name: 'preset_rule_id', nullable: true })
+  presetRuleId!: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 }

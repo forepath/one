@@ -3,6 +3,7 @@
     <a
       fpcPageHeaderBreadcrumbs
       [routerLink]="backLink()"
+      [queryParams]="backQueryParams()"
       class="small text-decoration-none d-inline-flex align-items-center"
     >
       <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
@@ -36,7 +37,8 @@
                 [ariaLabel]="clearNameAriaLabel"
                 [title]="clearNameAriaLabel"
                 (mousedown)="$event.preventDefault()"
-                (clicked)="onTitleClearDraft()"
+                (clicked)="onTitleClear(detailValue)"
+                data-testid="service-name-clear"
               >
                 <i class="bi bi-trash" aria-hidden="true"></i>
               </fpc-button>
@@ -53,7 +55,27 @@
               (keydown.space)="$event.preventDefault(); onTitleClick(detailValue)"
             >
               {{ displayLabel$ | async }}
+              @if (secondaryLabel(); as plan) {
+                <span
+                  class="d-block small fw-normal text-body-secondary text-truncate fs-6 service-detail-page__default-name"
+                  data-testid="service-default-name"
+                  >{{ plan }}</span
+                >
+              }
             </span>
+            <fpc-button
+              variant="link"
+              size="sm"
+              iconOnly
+              class="flex-shrink-0 service-detail-page__rename"
+              [disabled]="customerLocked()"
+              [ariaLabel]="renameTitleAriaLabel"
+              [title]="customerLocked() ? suspendedActionTitle() : renameTitleAriaLabel"
+              (clicked)="onTitleClick(detailValue)"
+              data-testid="service-rename"
+            >
+              <i class="bi bi-pencil text-body-secondary" aria-hidden="true"></i>
+            </fpc-button>
           }
         </h1>
         <div class="d-flex flex-wrap align-items-center gap-2" data-testid="service-status-badges">
@@ -269,6 +291,10 @@
                 <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-provider">Provider</dt>
                 <dd class="col-sm-9">{{ providerName }}</dd>
               }
+              @if (detailValue.serviceKind === 'domain' && detailValue.defaultName) {
+                <dt class="col-sm-3 text-body-secondary" i18n="@@featureDomains-colDomain">Domain</dt>
+                <dd class="col-sm-9 text-break" data-testid="service-domain">{{ detailValue.defaultName }}</dd>
+              }
               @if (detailValue.customerCloudAccountId) {
                 <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-customerCloudAccount">
                   Cloud account
@@ -354,7 +380,7 @@
           <!-- After Monitoring has its final height, so that the section does not move. -->
           @if (monitoringSettled() || detailValue.serviceKind === 'domain') {
             @if (meterHistory(); as history) {
-              <framework-usage-meters-section [history]="history" [adminMode]="isAdminView()" />
+              <framework-usage-meters-section [history]="history" [itemId]="itemId" [adminMode]="isAdminView()" />
             }
           }
         } @else if (loadingDetail$ | async) {

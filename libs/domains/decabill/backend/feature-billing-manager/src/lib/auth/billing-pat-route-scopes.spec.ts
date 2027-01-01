@@ -106,6 +106,16 @@ describe('Decabill PAT route scopes', () => {
         adminVoidInvoice: 'delete',
         cancelSubscription: 'delete',
         createSubscription: 'write',
+        disableNetworkIps: 'delete',
+        detachNetworkServicePreset: 'delete',
+        deleteNetworkPreset: 'delete',
+        alertsTestChannel: 'write',
+        alertsRotateChannelSecret: 'delete',
+        dissolveContainerSwarm: 'delete',
+        removeContainerSwarmNode: 'delete',
+        updateContainerSwarmNode: 'write',
+        uncheckOwnCustomerTask: 'write',
+        quickSearch: 'read',
       });
     });
   });

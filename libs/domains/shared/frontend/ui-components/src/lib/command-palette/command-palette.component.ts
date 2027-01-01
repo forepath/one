@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   effect,
   input,
@@ -9,7 +8,6 @@ import {
   output,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 
 import { FpcModalComponent } from '../modal/modal.component';
@@ -46,6 +44,8 @@ export interface FpcCommandActivateEvent<T = unknown> {
  * keyboard navigation (`role="combobox"` + `listbox`). Data stays in the consumer: it listens to
  * `query` and passes `groups`.
  *
+ * `--fpc-command-palette-min-height` on the host reserves the height of the results (results that arrive in parts).
+ *
  * Slots: `[fpcCommandPaletteEmpty]` (no entries), `[fpcCommandPaletteFooter]` (key hints, "All results").
  */
 @Component({
@@ -59,7 +59,6 @@ export interface FpcCommandActivateEvent<T = unknown> {
 })
 export class FpcCommandPaletteComponent<T = unknown> {
   private static nextId = 0;
-  private readonly queryInput = viewChild<ElementRef<HTMLInputElement>>('queryInput');
 
   readonly open = model(false);
   readonly query = model('');
@@ -84,14 +83,23 @@ export class FpcCommandPaletteComponent<T = unknown> {
     return entry ? this.domId(entry.group.id, entry.item.id) : null;
   });
 
+  /** Entry the user moved to with the arrow keys or the pointer; typing forgets it. */
+  private chosenDomId: string | null = null;
+
   constructor() {
-    // New results: start at the top again.
+    // New results: start at the top again, unless the entry the user moved to is still there (results may arrive late).
     effect(() => {
-      this.groups();
-      untracked(() => this.activeIndex.set(0));
+      const entries = this.entries();
+
+      untracked(() => {
+        const chosen = this.chosenDomId;
+        const index = chosen ? entries.findIndex(({ group, item }) => this.domId(group.id, item.id) === chosen) : -1;
+
+        this.activeIndex.set(Math.max(index, 0));
+      });
     });
     effect(() => {
-      if (this.open()) setTimeout(() => this.queryInput()?.nativeElement.focus());
+      if (this.open()) this.chosenDomId = null;
     });
   }
 
@@ -116,12 +124,16 @@ export class FpcCommandPaletteComponent<T = unknown> {
   protected hover(groupId: string, itemId: string): void {
     const index = this.entries().findIndex((entry) => entry.group.id === groupId && entry.item.id === itemId);
 
-    if (index >= 0 && index !== this.activeIndex()) this.activeIndex.set(index);
+    if (index >= 0 && index !== this.activeIndex()) {
+      this.activeIndex.set(index);
+      this.chosenDomId = this.activeDomId();
+    }
   }
 
   protected onInput(value: string): void {
     this.query.set(value);
     this.activeIndex.set(0);
+    this.chosenDomId = null;
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -131,13 +143,13 @@ export class FpcCommandPaletteComponent<T = unknown> {
       case 'ArrowDown':
         event.preventDefault();
 
-        if (count > 0) this.activeIndex.set((this.activeIndex() + 1) % count);
+        if (count > 0) this.moveTo((this.activeIndex() + 1) % count);
 
         break;
       case 'ArrowUp':
         event.preventDefault();
 
-        if (count > 0) this.activeIndex.set((this.activeIndex() - 1 + count) % count);
+        if (count > 0) this.moveTo((this.activeIndex() - 1 + count) % count);
 
         break;
 
@@ -151,6 +163,16 @@ export class FpcCommandPaletteComponent<T = unknown> {
         break;
       }
     }
+  }
+
+  /** Arrow keys: the entry stays in view in a long list. */
+  private moveTo(index: number): void {
+    this.activeIndex.set(index);
+    this.chosenDomId = this.activeDomId();
+
+    const element = this.chosenDomId ? document.getElementById(this.chosenDomId) : null;
+
+    element?.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected activate(group: FpcCommandGroup<T>, item: FpcCommandItem<T>, event: MouseEvent | KeyboardEvent): void {

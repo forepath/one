@@ -193,4 +193,22 @@ describe('ContainerManagerService', () => {
       req.flush({ action: 'remove', resourceType: 'image', resourceId: 'sha256:abc', performedAt: 'now' });
     });
   });
+
+  it('changes and reads resource limits', () => {
+    const limits = { cpus: 1, memoryBytes: null, pids: null };
+    const base = `${apiUrl}/subscriptions/sub-1/items/item-1/container-manager`;
+
+    service.updateContainerLimits('sub-1', 'item-1', 'ctr/1', limits, false).subscribe();
+    service.getComposeLimits('sub-1', 'item-1', 'shop', false).subscribe();
+    service.updateComposeLimits('sub-1', 'item-1', 'shop', { web: limits }, false).subscribe();
+
+    const container = httpMock.expectOne(`${base}/containers/ctr%2F1/limits`);
+
+    expect([container.request.method, container.request.body]).toEqual(['PUT', limits]);
+
+    const [read, write] = httpMock.match(`${base}/compose/shop/limits`);
+
+    expect(read.request.method).toBe('GET');
+    expect([write.request.method, write.request.body]).toEqual(['PUT', { services: { web: limits } }]);
+  });
 });

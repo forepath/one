@@ -1,4 +1,4 @@
-<fpc-modal size="lg" [(open)]="open" [title]="plan() ? t.edit : t.create" [guardClose]="busy()">
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="plan() ? t.edit : t.create" [guardClose]="busy()">
   <div class="d-flex flex-column gap-3" data-testid="backup-plan-form">
     @if (error(); as message) {
       <fpc-alert flush variant="danger" [message]="message" />
@@ -238,13 +238,42 @@
             />
           </ng-template>
         </fpc-list-editor>
-        <fpc-form-switch
-          switchId="backupPlanStop"
-          [label]="t.stopContainers"
-          [hint]="t.stopHint"
-          [checked]="form.stopContainers"
-          (checkedChange)="form.stopContainers = $event"
-        />
+        <div class="row g-3">
+          <div [class]="form.containers === 'pause' ? 'col-md-8' : 'col-12'">
+            <fpc-form-field
+              forId="backupPlanContainers"
+              [label]="t.containers"
+              [hint]="containerHints[form.containers]"
+            >
+              <fpc-form-control
+                controlType="select"
+                controlId="backupPlanContainers"
+                name="backupPlanContainers"
+                [(ngModel)]="form.containers"
+                data-testid="backup-plan-containers"
+              >
+                <option value="run">{{ t.containersRun }}</option>
+                <option value="pause">{{ t.containersPause }}</option>
+                <option value="stop">{{ t.containersStop }}</option>
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (form.containers === 'pause') {
+            <div class="col-md-4">
+              <fpc-form-field forId="backupPlanMaxPause" [label]="t.maxPause" required>
+                <fpc-form-control
+                  controlId="backupPlanMaxPause"
+                  name="backupPlanMaxPause"
+                  inputType="number"
+                  [min]="5"
+                  [max]="300"
+                  [(ngModel)]="form.maxPause"
+                  data-testid="backup-plan-max-pause"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
       </div>
     </fpc-item-card>
 
@@ -320,7 +349,6 @@
     </fpc-item-card>
   </div>
   <ng-container *fpcModalFooter>
-    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="open.set(false)">{{ t.cancel }}</fpc-button>
     <fpc-button
       variant="primary"
       [loading]="busy()"

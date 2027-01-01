@@ -17,12 +17,11 @@ if (isCi) {
 module.exports = {
   ...nxPreset,
   reporters,
-  // CI runs several projects in parallel with coverage on 4-vCPU / 16 GB runners; recycle workers that grow past
-  // 1 GB between test files so memory cannot pile up until the runner VM is shut down.
-  ...(isCi ? { workerIdleMemoryLimit: '1GB' } : {}),
-  // Cap workers for `--configuration=ci` here rather than as a CLI arg in nx.json: Jest keeps the first of duplicated
-  // flags, so an arg there would silently win over a `--maxWorkers` passed on the command line.
-  ...(process.env.NX_TASK_TARGET_CONFIGURATION === 'ci'
-    ? { maxWorkers: 2 }
-    : {}),
+  // Safe defaults for every machine: Jest would otherwise start one worker per CPU core, and a few large suites can then
+  // use up all memory. A worker that has grown past 1 GB is replaced between test files. CI (4 vCPU, 16 GB, several
+  // projects in parallel with coverage) needs the same limits.
+  // They are set here and not as arguments in nx.json: Jest keeps the first of duplicated flags, so an argument there
+  // would silently win over a `--maxWorkers` passed on the command line.
+  maxWorkers: 2,
+  workerIdleMemoryLimit: '1GB',
 };

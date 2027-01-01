@@ -11,8 +11,8 @@ export const CONTAINER_MANAGER_HISTORY_MAX_POINTS = 60;
 /** Image ids from `docker image ls --no-trunc` (`sha256:<hex>`), also short hex. */
 export const DOCKER_IMAGE_ID_PATTERN = /^(sha256:)?[a-f0-9]{12,64}$/i;
 
-/** Docker network ids are hex. */
-export const DOCKER_NETWORK_ID_PATTERN = /^[a-f0-9]{12,64}$/i;
+/** Docker network ids are hex; overlay networks of a swarm have base 36 ids. */
+export const DOCKER_NETWORK_ID_PATTERN = /^([a-f0-9]{12,64}|[a-z0-9]{20,30})$/i;
 
 /** Docker volume names (`[a-zA-Z0-9][a-zA-Z0-9_.-]+`). */
 export const DOCKER_VOLUME_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,254}$/;
@@ -30,6 +30,18 @@ export const CONTAINER_OWNER_MODULE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
 export const CONTAINER_OWNER_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 /** Exit code of a host-side ownership refusal (the resource carries an owner label). */
 export const CONTAINER_OWNED_EXIT_CODE = 42;
+/** What has the name on the server does not belong to the add-on that asks for it. */
+export const CONTAINER_FOREIGN_EXIT_CODE = 48;
+/** Exit code of a refused change to a container that belongs to a swarm service. */
+export const CONTAINER_TASK_EXIT_CODE = 44;
+export const CONTAINER_MANAGER_SWARM_TASK_CODE = 'CONTAINER_MANAGER_SWARM_TASK';
+/** Exit code of a refused limit change to a container of a compose project. */
+export const CONTAINER_COMPOSE_EXIT_CODE = 45;
+export const CONTAINER_MANAGER_COMPOSE_CONTAINER_CODE = 'CONTAINER_MANAGER_COMPOSE_CONTAINER';
+/** API error codes of compose files that are not read: larger than allowed, too much work, or no worker is free. */
+export const CONTAINER_COMPOSE_TOO_LARGE_CODE = 'CONTAINER_COMPOSE_TOO_LARGE';
+export const CONTAINER_COMPOSE_TOO_COMPLEX_CODE = 'CONTAINER_COMPOSE_TOO_COMPLEX';
+export const CONTAINER_COMPOSE_BUSY_CODE = 'CONTAINER_COMPOSE_BUSY';
 /** API error code of a refused change to a resource another add-on manages. */
 export const CONTAINER_MANAGER_OWNED_BY_MODULE_CODE = 'CONTAINER_MANAGER_OWNED_BY_MODULE';
 /** Informational origin of a project created from a template (`<module>:<app>@<version>`). */

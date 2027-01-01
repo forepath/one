@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.compose-file-fields__env-masked {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-tertiary-bg);
+
+  pre {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+}

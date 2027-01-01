@@ -3,6 +3,10 @@
     <fpc-alert [flush]="true" variant="danger" [message]="err" />
   }
 
+  @if (resources()?.host?.memoryOvercommitted) {
+    <fpc-alert flush variant="warning" [message]="overcommitText" data-testid="container-manager-overcommit" />
+  }
+
   <div class="container-manager-tab__layout flex-grow-1 min-h-0">
     @if (showMain()) {
       <div class="container-manager-tab__main min-h-0">
@@ -83,47 +87,12 @@
                   } @else if (editor.files; as files) {
                     <p class="small text-body-secondary font-monospace mb-3">{{ files.configFiles[0] }}</p>
                   }
-                  <fpc-form-field i18n-label="@@featureContainerManager-composeFile" label="Compose file">
-                    <framework-monaco-editor-wrapper
-                      [value]="composeYaml"
-                      (valueChange)="composeYaml = $event"
-                      language="yaml"
-                      editorHeight="24rem"
-                      data-testid="container-manager-compose-yaml"
-                    ></framework-monaco-editor-wrapper>
-                  </fpc-form-field>
-                  <fpc-form-field
-                    i18n-label="@@featureContainerManager-envFile"
-                    label=".env (optional)"
-                    i18n-hint="@@featureContainerManager-envFileHint"
-                    hint="Variables for the compose file. Stored encrypted; empty removes the file."
-                  >
-                    @if (editor.name !== null && !envRevealed()) {
-                      <!-- Editing: values stay masked until revealed (keys and comments stay readable). -->
-                      <div class="container-manager-tab__env-masked" data-testid="container-manager-compose-env-masked">
-                        <pre class="mb-0">{{ maskedEnv() || noEnvText }}</pre>
-                        <fpc-button
-                          size="sm"
-                          variant="secondary"
-                          iconOnly
-                          [title]="showEnvLabel"
-                          [ariaLabel]="showEnvLabel"
-                          (clicked)="envRevealed.set(true)"
-                          data-testid="container-manager-compose-env-reveal"
-                        >
-                          <i class="bi bi-eye" aria-hidden="true"></i>
-                        </fpc-button>
-                      </div>
-                    } @else {
-                      <framework-monaco-editor-wrapper
-                        [value]="composeEnv"
-                        (valueChange)="composeEnv = $event"
-                        language="ini"
-                        editorHeight="8rem"
-                        data-testid="container-manager-compose-env"
-                      ></framework-monaco-editor-wrapper>
-                    }
-                  </fpc-form-field>
+                  <framework-compose-file-fields
+                    [(yaml)]="composeYaml"
+                    [(env)]="composeEnv"
+                    [envRevealed]="editor.name === null || envRevealed()"
+                    (envRevealedChange)="envRevealed.set($event)"
+                  />
                   <div class="d-flex flex-wrap gap-3 mb-3">
                     <fpc-form-check
                       checkId="cmComposePull"
@@ -149,7 +118,7 @@
                     <fpc-button
                       variant="primary"
                       [disabled]="
-                        !composeYaml.trim() ||
+                        !composeYaml().trim() ||
                         (editor.name === null && !composeNameValid()) ||
                         isPending('compose', editor.name ?? 'new')
                       "
@@ -162,6 +131,15 @@
                   </div>
                 }
               </fpc-panel>
+            } @else if (swarmOpen() && serviceSwarm(); as overview) {
+              <framework-service-swarm-panel
+                [subscriptionId]="subscriptionId"
+                [itemId]="itemId"
+                [adminMode]="adminMode"
+                [overview]="overview"
+                [foreign]="resources()?.swarm === 'foreign'"
+                (changed)="loadSwarm()"
+              />
             } @else {
               <!-- Container: facts + actions, usage, monitoring, links, logs -->
               @if (selectedContainer(); as container) {
@@ -174,14 +152,25 @@
                       <ng-container
                         *ngTemplateOutlet="copyButton; context: { $implicit: container.name }"
                       ></ng-container>
+                      <fpc-button
+                        variant="secondary"
+                        iconOnly
+                        [title]="lockedTitle(container) ?? limitsLabel"
+                        [ariaLabel]="limitsLabel"
+                        [disabled]="!containerLimitsTarget(container) || isPending('container', container.id)"
+                        (clicked)="openLimits(containerLimitsTarget(container))"
+                        data-testid="container-manager-limits"
+                      >
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                      </fpc-button>
                       @if (!isRunning(container)) {
                         <fpc-button
                           class="fpc-action-solid"
                           variant="success"
                           iconOnly
-                          [title]="container.owner ? ownedTitle(container.owner) : startLabel"
+                          [title]="lockedTitle(container) ?? startLabel"
                           [ariaLabel]="startLabel"
-                          [disabled]="!!container.owner || isPending('container', container.id)"
+                          [disabled]="!!lockedTitle(container) || isPending('container', container.id)"
                           (clicked)="containerAction(container, 'start')"
                           data-testid="container-manager-start"
                         >
@@ -192,9 +181,9 @@
                           class="fpc-action-solid"
                           variant="danger"
                           iconOnly
-                          [title]="container.owner ? ownedTitle(container.owner) : stopLabel"
+                          [title]="lockedTitle(container) ?? stopLabel"
                           [ariaLabel]="stopLabel"
-                          [disabled]="!!container.owner || isPending('container', container.id)"
+                          [disabled]="!!lockedTitle(container) || isPending('container', container.id)"
                           (clicked)="containerAction(container, 'stop')"
                           data-testid="container-manager-stop"
                         >
@@ -205,9 +194,9 @@
                         class="fpc-action-solid"
                         variant="warning"
                         iconOnly
-                        [title]="container.owner ? ownedTitle(container.owner) : restartLabel"
+                        [title]="lockedTitle(container) ?? restartLabel"
                         [ariaLabel]="restartLabel"
-                        [disabled]="!!container.owner || isPending('container', container.id)"
+                        [disabled]="!!lockedTitle(container) || isPending('container', container.id)"
                         (clicked)="containerAction(container, 'restart')"
                         data-testid="container-manager-restart"
                       >
@@ -240,7 +229,10 @@
                   <fpc-panel title="Resource usage" i18n-title="@@featureContainerManager-statsTitle" [span]="2">
                     <dl class="row small mb-0">
                       <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-cpu">CPU</dt>
-                      <dd class="col-sm-9">{{ formatPercent(stats.cpuPercent) }}</dd>
+                      <dd class="col-sm-9">
+                        {{ formatPercent(stats.cpuPercent) }}
+                        <span class="text-body-secondary">({{ cpuLimitText(container) }})</span>
+                      </dd>
                       <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-memory">Memory</dt>
                       <dd class="col-sm-9">
                         {{ formatPercent(stats.memoryPercent) }}
@@ -251,6 +243,12 @@
                           }
                           )
                         }
+                        <span class="text-body-secondary">({{ memoryLimitText(container) }})</span>
+                      </dd>
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-pids">Processes</dt>
+                      <dd class="col-sm-9">
+                        {{ stats.pids ?? '-' }}
+                        <span class="text-body-secondary">({{ pidsLimitText(container) }})</span>
                       </dd>
                       <dt class="col-sm-3 text-body-secondary" i18n="@@featureContainerManager-network">Network</dt>
                       <dd class="col-sm-9">
@@ -415,7 +413,7 @@
                   @if (project.owner; as owner) {
                     <fpc-alert
                       flush
-                      variant="info"
+                      [variant]="owner.leftOver ? 'warning' : 'info'"
                       [message]="ownedTitle(owner)"
                       data-testid="container-manager-compose-owner"
                     />
@@ -440,6 +438,17 @@
                       <i class="bi bi-pencil" aria-hidden="true"></i>
                     </fpc-button>
                     <fpc-button
+                      variant="secondary"
+                      iconOnly
+                      [title]="project.owner ? ownedTitle(project.owner) : limitsLabel"
+                      [ariaLabel]="limitsLabel"
+                      [disabled]="!composeLimitsTarget(project) || isPending('compose', project.name)"
+                      (clicked)="openLimits(composeLimitsTarget(project))"
+                      data-testid="container-manager-compose-limits"
+                    >
+                      <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                    </fpc-button>
+                    <fpc-button
                       class="fpc-action-solid"
                       variant="warning"
                       iconOnly
@@ -456,10 +465,12 @@
                       class="fpc-action-solid"
                       variant="danger"
                       iconOnly
-                      [title]="project.owner ? ownedTitle(project.owner) : removeComposeLabel"
+                      [title]="
+                        project.owner && !composeRemovable(project) ? ownedTitle(project.owner) : removeComposeLabel
+                      "
                       [ariaLabel]="removeComposeLabel"
-                      [disabled]="!!project.owner || isPending('compose', project.name)"
-                      (clicked)="openRemoveCompose(project.name)"
+                      [disabled]="!composeRemovable(project) || isPending('compose', project.name)"
+                      (clicked)="openRemoveCompose(project)"
                       data-testid="container-manager-compose-remove"
                     >
                       <i class="bi bi-trash" aria-hidden="true"></i>
@@ -675,8 +686,41 @@
             i18n-message="@@featureContainerManager-noMatches"
           />
         } @else {
+          @if (swarmRow() && !searchQuery().trim()) {
+            <fpc-list-header [title]="swarmTitle" data-testid="container-manager-group-swarm" />
+            <fpc-list [flush]="true">
+              <fpc-list-item
+                nowrap
+                [clickable]="true"
+                [active]="swarmOpen()"
+                (selected)="openSwarm()"
+                data-testid="container-manager-row-swarm"
+              >
+                <span fpcListItemTitle fpcTruncateTitle class="container-manager-tab__row-title">{{
+                  swarmRow()?.title
+                }}</span>
+                @if (swarmRow()?.meta; as meta) {
+                  <span fpcListItemMeta fpcTruncateTitle class="container-manager-tab__row-meta">{{ meta }}</span>
+                }
+                @if (swarmRow()?.state; as state) {
+                  <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
+                    <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
+                  </span>
+                }
+              </fpc-list-item>
+            </fpc-list>
+          }
           @for (group of groups(); track group.type) {
             <fpc-list-header [title]="group.title" [attr.data-testid]="'container-manager-group-' + group.type" />
+            @if (group.type === 'container' && hostText(); as text) {
+              <p
+                class="small text-body-secondary text-truncate mb-0 px-3 py-2 border-bottom"
+                [title]="text"
+                data-testid="container-manager-host"
+              >
+                {{ text }}
+              </p>
+            }
             <ng-container *ngTemplateOutlet="rowList; context: { $implicit: group.rows }"></ng-container>
           }
         }
@@ -820,6 +864,12 @@
   <p i18n="@@featureContainerManager-removeComposeText">
     Stops and removes the containers and networks of {{ composeTarget() }} (docker compose down).
   </p>
+  @if (removeComposeLeftOver(); as owner) {
+    <p data-testid="container-manager-remove-compose-left-over" i18n="@@featureContainerManager-leftOverRemoveText">
+      This project is left over from {{ owner.label }}. It may still be running. If you keep the volumes and want to
+      install the application again, note the passwords from its .env file first.
+    </p>
+  }
   <fpc-item-card
     class="d-block"
     title="Options"
@@ -844,3 +894,11 @@
     </fpc-button>
   </div>
 </fpc-modal>
+
+<framework-container-limits-modal
+  [(open)]="limitsOpen"
+  [target]="limitsTarget()"
+  [adminMode]="adminMode"
+  [server]="resources()?.host ?? null"
+  (saved)="refresh()"
+/>

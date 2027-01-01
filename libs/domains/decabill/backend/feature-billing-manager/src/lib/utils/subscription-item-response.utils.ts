@@ -8,6 +8,7 @@ import { resolveItemProvider } from './provider-selection.utils';
 import type { ServerInfo } from './provisioning.utils';
 import { normalizeProvisioningService } from './scripts/script-dispatch.utils';
 import { providerKindOf } from './service-kind.utils';
+import { serviceDefaultName } from './service-name.utils';
 
 export function mapSubscriptionItemToResponse(
   item: {
@@ -27,6 +28,7 @@ export function mapSubscriptionItemToResponse(
     leftInCustomerCloudAt?: Date | null;
   },
   stacks?: Pick<IntegratedStackRegistryService, 'resolve'>,
+  planName?: string | null,
 ): SubscriptionItemResponseDto {
   const hasServiceType = item.serviceTypeId != null;
   const serviceKind = providerKindOf(resolveItemProvider(item));
@@ -37,6 +39,7 @@ export function mapSubscriptionItemToResponse(
       : undefined;
   // Label and features come from the stack itself (registry); custom, none and unloaded stacks have none.
   const stack = service ? stacks?.resolve(service) : undefined;
+  const defaultName = serviceDefaultName(item, planName);
 
   return {
     id: item.id,
@@ -47,6 +50,7 @@ export function mapSubscriptionItemToResponse(
     provisioningStatus: item.provisioningStatus,
     hostname: item.hostname,
     displayName: item.displayName ?? null,
+    ...(defaultName ? { defaultName } : {}),
     ...(service ? { service } : {}),
     ...(stack
       ? {

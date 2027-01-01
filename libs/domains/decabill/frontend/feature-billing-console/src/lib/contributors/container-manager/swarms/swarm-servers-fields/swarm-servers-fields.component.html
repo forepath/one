@@ -1,0 +1,31 @@
+<div class="d-flex flex-column gap-3">
+  <fpc-form-field [label]="t.servers">
+    <fpc-check-picker
+      idPrefix="swarmServers"
+      [items]="serverItems()"
+      [selected]="selected()"
+      [selectAll]="false"
+      [disabled]="disabled()"
+      [searchPlaceholder]="t.searchServers"
+      [emptyText]="t.noServers"
+      emptyIcon="hdd-network"
+      (selectedChange)="selectServers($event)"
+      data-testid="swarm-servers"
+    />
+  </fpc-form-field>
+  @if (selected().length > 0) {
+    <fpc-form-field [label]="t.managers" [hint]="managersHint()">
+      <fpc-check-picker
+        idPrefix="swarmManagers"
+        [items]="managerItems()"
+        [selected]="managers()"
+        [selectAll]="false"
+        [disabled]="disabled()"
+        [searchPlaceholder]="t.searchServers"
+        emptyIcon="hdd-network"
+        (selectedChange)="managers.set($event)"
+        data-testid="swarm-managers"
+      />
+    </fpc-form-field>
+  }
+</div>

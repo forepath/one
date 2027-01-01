@@ -1,0 +1,5 @@
+// As high as the tab's scroll area, so the last panel of a view fills it.
+:host {
+  display: block;
+  height: 100%;
+}

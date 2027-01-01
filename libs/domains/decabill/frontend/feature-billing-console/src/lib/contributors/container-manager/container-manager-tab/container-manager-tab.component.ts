@@ -1,4 +1,4 @@
-import { CommonModule, formatDate } from '@angular/common';
+import { CommonModule, formatDate, formatNumber } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,7 +16,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import type { MetricRange } from '@forepath/decabill/frontend/data-access-billing-console';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
@@ -67,14 +67,19 @@ import type {
   ApexXAxis,
 } from 'ng-apexcharts';
 import { NgApexchartsModule } from 'ng-apexcharts';
+import { interval, type Subscription } from 'rxjs';
 
 import { BILLING_CHART_RESPONSIVE } from '../../../billing-chart';
-import { MonacoEditorWrapperComponent } from '../../../monaco-editor-wrapper/monaco-editor-wrapper.component';
 import { EmptyChartComponent } from '../../../shared/empty-chart/empty-chart.component';
 import { highlightLogLine } from '../../../shared/log-output/log-highlight';
 import { MetricRangeSelectorComponent } from '../../../shared/metric-range-selector/metric-range-selector.component';
 import { ComposeDraftHandoffService } from '../../compose-draft-handoff.service';
 import { toastContributorFeedback } from '../../contributor-feedback';
+import { ComposeFileFieldsComponent } from '../compose-file-fields/compose-file-fields.component';
+import {
+  ContainerLimitsModalComponent,
+  type ContainerLimitsTarget,
+} from '../container-limits-modal/container-limits-modal.component';
 import type {
   ContainerManagerComposeProject,
   ContainerManagerContainer,
@@ -88,7 +93,11 @@ import type {
   ContainerManagerOwner,
   ContainerManagerVolume,
 } from '../container-manager.types';
+import { ServiceSwarmPanelComponent } from '../service-swarm-panel/service-swarm-panel.component';
 import { ContainerManagerFacade } from '../state/container-manager.facade';
+import { nodeState, roleLabels } from '../swarms/container-swarms.labels';
+import { ContainerSwarmsService } from '../swarms/container-swarms.service';
+import type { ServiceSwarm } from '../swarms/container-swarms.types';
 
 import { containerPortsText } from './container-manager-ports.utils';
 import {
@@ -97,7 +106,6 @@ import {
   formatBytes,
   formatPercent,
   isInternalNetwork,
-  maskEnvValues,
   parseDockerDate,
   shortImageId,
   type ContainerStatusKind,
@@ -112,6 +120,8 @@ const NEW_COMPOSE_TEMPLATE = `services:
     ports:
       - "8080:80"
 `;
+/** How often the swarm of the server is looked up while the tab is open. */
+const SWARM_POLL_MS = 15_000;
 /** Pixels from bottom still treated as "pinned" for auto-scroll. */
 const LOGS_STICK_BOTTOM_THRESHOLD_PX = 32;
 /** Datetime x-axis of the history charts (ranges up to 30 days: dates instead of times on long ranges). */
@@ -147,7 +157,9 @@ const CONTAINER_STATE_ICONS: Record<ContainerStatusKind, string> = {
     FormsModule,
     NgApexchartsModule,
     MetricRangeSelectorComponent,
-    MonacoEditorWrapperComponent,
+    ComposeFileFieldsComponent,
+    ContainerLimitsModalComponent,
+    ServiceSwarmPanelComponent,
     FpcDatePipe,
     FpcAlertComponent,
     FpcBadgeComponent,
@@ -186,6 +198,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   private readonly composeDraftHandoff = inject(ComposeDraftHandoffService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly notify = inject(NotifyService);
+  private readonly swarms = inject(ContainerSwarmsService);
   private readonly logsViewport = viewChild<ElementRef<HTMLPreElement>>('logsViewport');
   private readonly locale = inject(LOCALE_ID);
 
@@ -224,8 +237,8 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
   // Compose editor fields (filled from the host files when an existing project opens).
   composeName = '';
-  composeYaml = '';
-  composeEnv = '';
+  readonly composeYaml = signal('');
+  readonly composeEnv = signal('');
   composePull = false;
   composeRenewVolumes = false;
   private composeFilesLoadedFor: string | null = null;
@@ -233,15 +246,29 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   // Redeploy / remove dialogs of a compose project.
   readonly redeployOpen = signal(false);
   readonly removeComposeOpen = signal(false);
+  /** Add-on the project to remove is left over from. */
+  readonly removeComposeLeftOver = signal<ContainerManagerOwner | null>(null);
   readonly composeTarget = signal<string | null>(null);
   redeployPull = false;
   redeployRenewVolumes = false;
   removeComposeVolumes = false;
 
+  // Resource limits.
+  readonly limitsOpen = signal(false);
+  readonly limitsTarget = signal<ContainerLimitsTarget | null>(null);
+  readonly limitsLabel = $localize`:@@featureContainerManager-limitsTitle:Resource limits`;
+  readonly overcommitText = $localize`:@@featureContainerManager-overcommit:The memory limits of the running containers add up to more than the server has. If they are used up, the server ends processes.`;
+  private readonly noLimitText = $localize`:@@featureContainerManager-noLimit:no limit`;
+
+  // Swarm of this server.
+  readonly serviceSwarm = signal<ServiceSwarm | null>(null);
+  readonly swarmOpen = signal(false);
+  readonly swarmTitle = $localize`:@@featureContainerSwarm-groupSwarm:Swarm`;
+  private readonly roles = roleLabels();
+  private swarmRequest?: Subscription;
+
   readonly noDockerText = $localize`:@@featureContainerManager-noDocker:Docker is not installed on this host.`;
   readonly installingDockerText = $localize`:@@featureContainerManager-installingDocker:Installing Docker. This can take a few minutes; the list refreshes on its own.`;
-  readonly showEnvLabel = $localize`:@@featureContainerManager-showEnv:Show values`;
-  readonly noEnvText = $localize`:@@featureContainerManager-noEnv:No .env file`;
   /** The .env of an existing project stays masked until revealed. */
   readonly envRevealed = signal(false);
   readonly newComposeLabel = $localize`:@@featureContainerManager-newCompose:New compose project`;
@@ -278,6 +305,10 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   composeNotes: string[] = [];
 
   ownedTitle(owner: ContainerManagerOwner): string {
+    if (owner.leftOver) {
+      return $localize`:@@featureContainerManager-leftOverTitle:Left over from ${owner.label}:module:, which does not know this project on this server any more. You can only remove it.`;
+    }
+
     return $localize`:@@featureContainerManager-ownedTitle:Managed by ${owner.label}:module:. Change it there.`;
   }
 
@@ -309,6 +340,45 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
       : 0;
   });
 
+  /** Row of the swarm group; null: the server neither is in a swarm nor can be. */
+  readonly swarmRow = computed((): { title: string; meta: string; state: FpcTableState | null } | null => {
+    const overview = this.serviceSwarm();
+
+    if (!overview) return null;
+
+    if (overview.swarm && overview.node) {
+      return {
+        title: overview.swarm.name,
+        meta: this.roles[overview.node.role],
+        state: nodeState(overview.node),
+      };
+    }
+
+    if (this.resources()?.swarm === 'foreign') {
+      return {
+        title: $localize`:@@featureContainerSwarm-foreignRow:Set up outside of the console`,
+        meta: '',
+        state: null,
+      };
+    }
+
+    return overview.available
+      ? { title: $localize`:@@featureContainerSwarm-noneRow:Not in a swarm`, meta: '', state: null }
+      : null;
+  });
+  /** What the limits of the running containers add up to. */
+  readonly hostText = computed(() => {
+    const host = this.resources()?.host;
+
+    if (!host || (host.limitedMemoryBytes === 0 && host.unlimitedCount === 0)) return null;
+
+    const memory = $localize`:@@featureContainerManager-hostLimits:Memory limits: ${formatBytes(host.limitedMemoryBytes)}:limited: of ${formatBytes(host.memoryBytes)}:total:`;
+
+    return host.unlimitedCount > 0
+      ? `${memory}, ${$localize`:@@featureContainerManager-hostUnlimited:without a limit: ${host.unlimitedCount}:count:`}`
+      : memory;
+  });
+
   readonly selectedCompose = computed(() => this.find('compose') as ContainerManagerComposeProject | null);
   readonly selectedContainer = computed(() => this.find('container') as ContainerManagerContainer | null);
   readonly selectedImage = computed(() => this.find('image') as ContainerManagerImage | null);
@@ -316,7 +386,10 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   readonly selectedNetwork = computed(() => this.find('network') as ContainerManagerNetwork | null);
   /** The details column shows once a resource is open (or the compose editor). */
   readonly showMain = computed(
-    () => this.composeEditor() != null || (this.selected() != null && this.find(this.selected()!.type) != null),
+    () =>
+      this.composeEditor() != null ||
+      (this.swarmOpen() && this.serviceSwarm() != null) ||
+      (this.selected() != null && this.find(this.selected()!.type) != null),
   );
 
   readonly cpuChart = computed(() => this.buildCpuChart(this.statsHistoryPoints()));
@@ -327,6 +400,9 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.facade.clear());
+    interval(SWARM_POLL_MS)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.loadSwarm());
     // Failed actions become error toasts; while the compose editor is open its errors stay inline above it.
     toastContributorFeedback({
       notify: this.notify,
@@ -344,8 +420,8 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
       if (files && this.composeFilesLoadedFor !== files.name) {
         this.composeFilesLoadedFor = files.name;
         this.composeName = files.name;
-        this.composeYaml = files.composeYaml;
-        this.composeEnv = files.env;
+        this.composeYaml.set(files.composeYaml);
+        this.composeEnv.set(files.env);
       }
 
       if (!editor) {
@@ -385,6 +461,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
   open(ref: ContainerManagerResourceRef): void {
     this.stickLogsToBottom = true;
+    this.swarmOpen.set(false);
     this.facade.select(ref);
     this.sidebarOpen.set(false);
   }
@@ -397,6 +474,76 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
   refresh(): void {
     this.facade.reload();
+    this.loadSwarm();
+  }
+
+  openSwarm(): void {
+    this.facade.closeComposeEditor();
+    this.facade.select(null);
+    this.swarmOpen.set(true);
+    this.sidebarOpen.set(false);
+  }
+
+  /** Without an answer the group stays as it is: the containers do not depend on it. */
+  loadSwarm(): void {
+    if (!this.enteredKey) return;
+
+    this.swarmRequest?.unsubscribe();
+    this.swarmRequest = this.swarms
+      .ofService(this.subscriptionId, this.itemId, this.adminMode)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (overview) => this.serviceSwarm.set(overview), error: () => undefined });
+  }
+
+  /** Why a container cannot be changed here; null: it can. */
+  lockedTitle({ owner, swarm }: ContainerManagerContainer): string | null {
+    if (owner) return this.ownedTitle(owner);
+
+    return swarm
+      ? $localize`:@@featureContainerSwarm-errorTask:This container belongs to a swarm. Change its service there.`
+      : null;
+  }
+
+  /** Containers of a compose project get their limits from its file. */
+  containerLimitsTarget(container: ContainerManagerContainer): ContainerLimitsTarget | null {
+    if (this.lockedTitle(container)) return null;
+
+    if (container.composeProject) {
+      const project = this.resources()?.composeProjects.find(({ name }) => name === container.composeProject);
+
+      return project ? this.composeLimitsTarget(project) : null;
+    }
+
+    return { kind: 'container', subscriptionId: this.subscriptionId, itemId: this.itemId, container };
+  }
+
+  composeLimitsTarget(project: ContainerManagerComposeProject): ContainerLimitsTarget | null {
+    return project.owner || !this.composeEditable(project)
+      ? null
+      : { kind: 'compose', subscriptionId: this.subscriptionId, itemId: this.itemId, name: project.name };
+  }
+
+  openLimits(target: ContainerLimitsTarget | null): void {
+    if (!target) return;
+
+    this.limitsTarget.set(target);
+    this.limitsOpen.set(true);
+  }
+
+  cpuLimitText({ limits }: ContainerManagerContainer): string {
+    return this.limitText(limits?.cpus == null ? null : formatNumber(limits.cpus, this.locale, '1.0-2'));
+  }
+
+  memoryLimitText({ limits }: ContainerManagerContainer): string {
+    return this.limitText(limits?.memoryBytes == null ? null : formatBytes(limits.memoryBytes));
+  }
+
+  pidsLimitText({ limits }: ContainerManagerContainer): string {
+    return this.limitText(limits?.pids == null ? null : String(limits.pids));
+  }
+
+  private limitText(value: string | null): string {
+    return value === null ? this.noLimitText : $localize`:@@featureContainerManager-limitValue:limit ${value}:value:`;
   }
 
   setStatsRange(range: MetricRange): void {
@@ -493,23 +640,19 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
     this.composeNotes = [];
     this.envRevealed.set(true);
     this.composeName = '';
-    this.composeYaml = NEW_COMPOSE_TEMPLATE;
-    this.composeEnv = '';
+    this.composeYaml.set(NEW_COMPOSE_TEMPLATE);
+    this.composeEnv.set('');
     this.composePull = true;
     this.composeRenewVolumes = false;
+    this.swarmOpen.set(false);
     this.facade.openComposeEditor(null);
     this.sidebarOpen.set(false);
   }
 
-  /** `.env` with every value replaced by dots (keys and comments stay readable). */
-  maskedEnv(): string {
-    return maskEnvValues(this.composeEnv);
-  }
-
   editCompose(name: string): void {
     this.envRevealed.set(false);
-    this.composeYaml = '';
-    this.composeEnv = '';
+    this.composeYaml.set('');
+    this.composeEnv.set('');
     this.composePull = false;
     this.composeRenewVolumes = false;
     this.facade.openComposeEditor(name);
@@ -527,8 +670,8 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
     const create = editor.name === null;
 
     this.facade.saveCompose(create ? this.composeName.trim() : editor.name!, create, {
-      composeYaml: this.composeYaml,
-      env: this.composeEnv,
+      composeYaml: this.composeYaml(),
+      env: this.composeEnv(),
       pull: this.composePull,
       renewVolumes: this.composeRenewVolumes,
       ...(create && this.composeOrigin ? { origin: this.composeOrigin } : {}),
@@ -556,8 +699,14 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
     this.redeployOpen.set(false);
   }
 
-  openRemoveCompose(name: string): void {
+  /** A project of an add-on is removed there, unless the add-on does not know it any more. */
+  composeRemovable({ owner }: ContainerManagerComposeProject): boolean {
+    return !owner || !!owner.leftOver;
+  }
+
+  openRemoveCompose({ name, owner }: ContainerManagerComposeProject): void {
     this.composeTarget.set(name);
+    this.removeComposeLeftOver.set(owner?.leftOver ? owner : null);
     this.removeComposeVolumes = false;
     this.removeComposeOpen.set(true);
   }
@@ -623,7 +772,13 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
     return [
       { key: 'state', label: $localize`:@@featureContainerManager-factState:State`, value: container.status || null },
       { key: 'image', label: $localize`:@@featureContainerManager-colImage:Image`, value: container.image },
-      { key: 'compose', label: $localize`:@@featureContainerManager-factCompose:Compose project` },
+      container.swarm
+        ? {
+            key: 'swarm',
+            label: $localize`:@@featureContainerSwarm-factService:Service of the swarm`,
+            value: container.swarm.service,
+          }
+        : { key: 'compose', label: $localize`:@@featureContainerManager-factCompose:Compose project` },
       {
         key: 'health',
         label: $localize`:@@featureContainerManager-factHealth:Health check`,
@@ -735,6 +890,20 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
           ? $localize`:@@featureContainerManager-yes:Yes`
           : $localize`:@@featureContainerManager-no:No`,
       },
+      ...(network.driver === 'overlay'
+        ? [
+            {
+              key: 'attachable',
+              label: $localize`:@@featureContainerManager-factAttachable:Single containers can join`,
+              value: network.attachable
+                ? $localize`:@@featureContainerManager-yes:Yes`
+                : $localize`:@@featureContainerManager-no:No`,
+            },
+          ]
+        : []),
+      ...(network.stack
+        ? [{ key: 'stack', label: $localize`:@@featureContainerSwarm-colStack:Stack`, value: network.stack }]
+        : []),
       { key: 'id', label: $localize`:@@featureContainerManager-factId:ID`, value: network.id.slice(0, 12), mono: true },
     ];
   }
@@ -844,10 +1013,17 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
         return {
           ref: { type, id: container.id },
           title: container.name,
-          meta: container.image,
+          meta: container.swarm ? container.swarm.service : container.image,
           aside: container.stats ? formatPercent(container.stats.cpuPercent) : null,
           state: this.containerState(container),
-          haystack: [container.name, container.image, container.status, container.composeProject ?? '', container.id]
+          haystack: [
+            container.name,
+            container.image,
+            container.status,
+            container.composeProject ?? '',
+            container.swarm?.service ?? '',
+            container.id,
+          ]
             .join(' ')
             .toLowerCase(),
         };
@@ -929,6 +1105,9 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
     this.enteredKey = key;
     this.facade.enter(subscriptionId, itemId, this.adminMode);
+    this.swarmOpen.set(false);
+    this.serviceSwarm.set(null);
+    this.loadSwarm();
 
     // A draft handed over by another add-on (Application Store advanced mode) opens the new-project editor prefilled.
     const draft = this.composeDraftHandoff.take(subscriptionId, itemId);
@@ -936,8 +1115,8 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
     if (draft) {
       this.newCompose();
       this.composeName = draft.name;
-      this.composeYaml = draft.composeYaml;
-      this.composeEnv = draft.env;
+      this.composeYaml.set(draft.composeYaml);
+      this.composeEnv.set(draft.env);
       this.composeOrigin = draft.origin ?? null;
       this.composeNotes = draft.notes ?? [];
       this.envRevealed.set(false);

@@ -33,7 +33,7 @@ import {
 import type { Subscription } from 'rxjs';
 
 import { formatMetricBytes } from '../../../service-detail-page/service-metrics-section/service-metrics.format';
-import { backupErrorMessage, scopeLabels } from '../backup-manager.labels';
+import { backupErrorMessage, scopeLabels, volumeLabel } from '../backup-manager.labels';
 import { BackupManagerService } from '../backup-manager.service';
 import type {
   Backup,
@@ -120,7 +120,6 @@ export class BackupRestoreModalComponent {
     safety: $localize`:@@featureBackups-safetyBackup:Back up what gets replaced first`,
     serverWarning: $localize`:@@featureBackups-serverWarning:The entire server is replaced with the state of this backup and restarts at the end. Applications are not available meanwhile. Network, boot and SSH settings of the server stay as they are. The destination needs the same operating system version.`,
     confirmServer: $localize`:@@featureBackups-confirmServer:Yes, replace everything on this server`,
-    cancel: $localize`:@@featureBackups-cancel:Cancel`,
     start: $localize`:@@featureBackups-startRestore:Start restore`,
     startedText: $localize`:@@featureBackups-restoreStarted:The restore has started. The Restores list shows its progress.`,
   };
@@ -174,7 +173,11 @@ export class BackupRestoreModalComponent {
           hint: project.volumes.join(', ') || null,
         }));
       case 'volumes':
-        return (detail?.volumes ?? []).map((name) => ({ id: name, label: name }));
+        return (detail?.volumes ?? []).map((name) => {
+          const label = volumeLabel(detail, name);
+
+          return { id: name, label, hint: label === name ? null : name };
+        });
       case 'dump':
         return (detail?.dumps ?? []).map((dump) => ({ id: dump.id, label: dump.file, hint: dump.project }));
       default:

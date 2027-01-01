@@ -185,6 +185,7 @@ export * from './lib/node-agents/services/node-agent-maintenance.job-handler';
 export * from './lib/services/server-teardown.service';
 export * from './lib/services/node-execution.service';
 export * from './lib/metrics/addon-metrics-collector.service';
+export * from './lib/metrics/alert-rules.types';
 export * from './lib/metrics/service-metrics.types';
 export * from './lib/dns/entities/dns-zone-grant.entity';
 export * from './lib/contributors/dns-manager/entities/dns-label-hold.entity';
@@ -199,6 +200,12 @@ export * from './lib/entities/contributor-job-run.entity';
 export * from './lib/contributors/container-manager/entities/container-stats-sample.entity';
 export * from './lib/contributors/container-manager/entities/container-stats-summary.entity';
 export * from './lib/contributors/container-manager/entities/container-compose-project.entity';
+export * from './lib/contributors/container-manager/entities/container-swarm.entity';
+export * from './lib/contributors/container-manager/entities/container-swarm-node.entity';
+export * from './lib/contributors/container-manager/entities/container-swarm-stack.entity';
+export * from './lib/contributors/container-manager/entities/container-swarm-change.entity';
+export * from './lib/contributors/container-manager/entities/container-swarm-volume.entity';
+export * from './lib/contributors/container-manager/entities/container-swarm-volume-copy.entity';
 export * from './lib/entities/addon.entity';
 export * from './lib/entities/addon-meter.entity';
 export * from './lib/entities/service-type-meter.entity';
@@ -395,6 +402,10 @@ export * from './lib/contributors/network-manager/entities/network-manager-summa
 export * from './lib/contributors/network-manager/entities/network-manager-rule.entity';
 export * from './lib/contributors/network-manager/entities/network-manager-entry.entity';
 export * from './lib/contributors/network-manager/entities/network-manager-change.entity';
+export * from './lib/contributors/network-manager/entities/network-manager-ips.entity';
+export * from './lib/contributors/network-manager/entities/network-manager-preset-assignment.entity';
+export * from './lib/contributors/network-manager/entities/network-manager-preset-rollout.entity';
+export * from './lib/contributors/network-manager/entities/network-manager-preset.entity';
 export * from './lib/contributors/network-manager/services/network-manager-module-api.service';
 export * from './lib/contributors/network-manager/utils/network-manager-interface-owners.utils';
 export type {
@@ -409,6 +420,9 @@ export * from './lib/contributors/application-store/entities/app-store-repositor
 export * from './lib/contributors/application-store/entities/app-store-template-version.entity';
 export * from './lib/contributors/application-store/entities/app-store-installation.entity';
 export * from './lib/contributors/application-store/entities/app-store-operation.entity';
+export * from './lib/contributors/application-store/entities/app-store-web-cleanup.entity';
+export * from './lib/contributors/application-store/entities/app-store-web-entry.entity';
+export * from './lib/contributors/application-store/entities/app-store-web-name.entity';
 export * from './lib/contributors/backup-manager/entities/backup-target.entity';
 export * from './lib/contributors/backup-manager/entities/backup-plan.entity';
 export * from './lib/contributors/backup-manager/entities/backup-set.entity';
@@ -424,6 +438,17 @@ export * from './lib/contributors/interconnect/entities/interconnect-peering.ent
 export * from './lib/contributors/interconnect/entities/interconnect-change.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-ula.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-summary.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-network-use.entity';
+export * from './lib/contributors/alert-manager/entities/alert-manager.entities';
+export {
+  ALERT_DELIVERY_CONCURRENCY,
+  ALERT_DELIVERY_QUEUE_NAME,
+} from './lib/contributors/alert-manager/constants/alert-manager.constants';
+export {
+  AlertDeliveryBusyError,
+  type AlertDeliveryJobPayload,
+  AlertDeliveryService,
+} from './lib/contributors/alert-manager/services/alert-delivery.service';
 export * from './lib/contributors/interconnect/constants/interconnect.constants';
 export * from './lib/contributors/interconnect/interconnect.contributor.module';
 export * from './lib/contributors/interconnect/dto/interconnect.dto';

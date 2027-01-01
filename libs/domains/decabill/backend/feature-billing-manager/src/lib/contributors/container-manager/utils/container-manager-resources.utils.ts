@@ -1,7 +1,13 @@
-import { CONTAINER_OWNER_LABEL, CONTAINER_OWNER_MODULE_PATTERN } from '../constants/container-manager.constants';
+import {
+  CONTAINER_OWNER_LABEL,
+  CONTAINER_OWNER_MODULE_PATTERN,
+  CONTAINER_OWNER_REF_LABEL,
+} from '../constants/container-manager.constants';
+import { SWARM_DEFAULT_NETWORK, SWARM_MARKER_FILE } from '../constants/container-swarm.constants';
 import type {
   ContainerManagerComposeProjectDto,
   ContainerManagerContainerDto,
+  ContainerManagerHostDto,
   ContainerManagerImageDto,
   ContainerManagerMountDto,
   ContainerManagerNetworkDto,
@@ -9,22 +15,30 @@ import type {
   ContainerManagerPortDto,
   ContainerManagerResourcesResponseDto,
   ContainerManagerResourceStatsDto,
+  ContainerManagerSwarmTaskDto,
   ContainerManagerVolumeDto,
 } from '../dto/container-manager.dto';
+
+import { parseProjectOwners, type ComposeOwner } from './container-manager-compose.utils';
+import { limitsFromHostConfig } from './container-manager-limits.utils';
 
 /** Compose labels set by `docker compose` on containers, networks and volumes. */
 const COMPOSE_PROJECT_LABEL = 'com.docker.compose.project';
 const COMPOSE_SERVICE_LABEL = 'com.docker.compose.service';
 const COMPOSE_WORKING_DIR_LABEL = 'com.docker.compose.project.working_dir';
 const COMPOSE_CONFIG_FILES_LABEL = 'com.docker.compose.project.config_files';
-/** Networks Docker creates itself; they cannot be removed. */
-const BUILTIN_NETWORKS = new Set(['bridge', 'host', 'none']);
+/** Labels Docker sets on the containers and networks of a swarm. */
+const STACK_LABEL = 'com.docker.stack.namespace';
+const SWARM_SERVICE_LABEL = 'com.docker.swarm.service.name';
+const SWARM_TASK_LABEL = 'com.docker.swarm.task.name';
+/** Networks Docker or the swarm create themselves; they cannot be removed. */
+const BUILTIN_NETWORKS = new Set(['bridge', 'host', 'none', 'ingress', 'docker_gwbridge', SWARM_DEFAULT_NETWORK]);
 
 /** Exit code of the listing when the Docker daemon does not answer (binary present). */
 export const DOCKER_NOT_RUNNING_EXIT_CODE = 125;
 
 /** Sections of the one SSH command that lists every resource (see `CONTAINER_MANAGER_RESOURCES_COMMAND`). */
-export const RESOURCE_SECTIONS = ['ps', 'inspect', 'stats', 'images', 'volumes', 'networks'] as const;
+export const RESOURCE_SECTIONS = ['info', 'marker', 'ps', 'inspect', 'stats', 'images', 'volumes', 'networks'] as const;
 export type ResourceSection = (typeof RESOURCE_SECTIONS)[number];
 
 /**
@@ -35,6 +49,8 @@ export const CONTAINER_MANAGER_RESOURCES_COMMAND = [
   // Without these checks a missing binary or a stopped daemon would look like an empty host (the id lists stay empty).
   `command -v docker >/dev/null 2>&1 || exit 127`,
   `docker info >/dev/null 2>&1 || { echo 'docker: daemon not reachable' >&2; exit ${DOCKER_NOT_RUNNING_EXIT_CODE}; }`,
+  `echo '@@info'; docker info --format '{{json .}}'`,
+  `echo '@@marker'; cat ${SWARM_MARKER_FILE} 2>/dev/null; echo`,
   `echo '@@ps'; docker ps -a --no-trunc --format '{{json .}}'`,
   `echo '@@inspect'; ids=$(docker ps -aq --no-trunc); if [ -n "$ids" ]; then docker inspect $ids; else echo '[]'; fi`,
   `echo '@@stats'; docker stats --no-stream --no-trunc --format '{{json .}}'`,
@@ -135,6 +151,12 @@ function parsePercent(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+function count(value: unknown): number | null {
+  const parsed = Number.parseInt(String(value ?? ''), 10);
+
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 function splitPair(raw: unknown): [number | null, number | null] {
   const parts = String(raw ?? '')
     .split('/')
@@ -158,6 +180,7 @@ export function mapStatsRow(row: Record<string, unknown>): ContainerManagerResou
     blockWriteBytes,
     networkRxBytes,
     networkTxBytes,
+    pids: count(row['PIDs']),
   };
 }
 
@@ -244,6 +267,8 @@ export function buildResourcesResponse(
   resolveOwnerLabel?: ContainerOwnerLabelResolver,
 ): ContainerManagerResourcesResponseDto {
   const sections = splitResourceSections(raw);
+  const info = parseNdjson(sections.info)[0] ?? {};
+  const host = { cpus: Number(info['NCPU']) || 0, memoryBytes: Number(info['MemTotal']) || 0 };
   const psByName = new Map<string, Record<string, unknown>>();
 
   for (const row of parseNdjson(sections.ps)) {
@@ -287,6 +312,8 @@ export function buildResourcesResponse(
       mounts: mapMounts(inspected['Mounts']),
       stats: statsByName.get(name) ?? null,
       owner: ownerFromLabels(labels, resolveOwnerLabel),
+      limits: limitsFromHostConfig(record(inspected['HostConfig']), host),
+      swarm: swarmTask(labels),
     };
   });
   const containersByImage = new Map<string, string[]>();
@@ -373,6 +400,8 @@ export function buildResourcesResponse(
         scope: str(inspected['Scope']) ?? '',
         internal: inspected['Internal'] === true,
         builtin: BUILTIN_NETWORKS.has(name),
+        attachable: inspected['Scope'] !== 'swarm' || inspected['Attachable'] === true,
+        stack: labels[STACK_LABEL] ?? null,
         subnets: ipamConfig.map((config) => str(config['Subnet'])).filter((value): value is string => !!value),
         gateways: ipamConfig.map((config) => str(config['Gateway'])).filter((value): value is string => !!value),
         composeProject: labels[COMPOSE_PROJECT_LABEL] ?? null,
@@ -385,6 +414,8 @@ export function buildResourcesResponse(
   });
 
   return {
+    host: host.memoryBytes > 0 ? hostTotals(host, containers) : null,
+    swarm: swarmMembership(info, sections.marker),
     composeProjects: buildComposeProjects(containers, volumes, networks, parseJsonArray(sections.inspect)),
     containers: containers.sort((a, b) => a.name.localeCompare(b.name)),
     images: [...images.values()].sort((a, b) => (a.tags[0] ?? a.id).localeCompare(b.tags[0] ?? b.id)),
@@ -392,6 +423,69 @@ export function buildResourcesResponse(
     networks: networks.sort((a, b) => a.name.localeCompare(b.name)),
     collectedAt,
   };
+}
+
+function swarmTask(labels: Record<string, string>): ContainerManagerSwarmTaskDto | null {
+  const service = labels[SWARM_SERVICE_LABEL];
+
+  return service ? { stack: labels[STACK_LABEL] ?? null, service, task: labels[SWARM_TASK_LABEL] ?? service } : null;
+}
+
+/** Whether the server is in a swarm, and in one of Decabill's (marker: `<swarm id> <node id>`). */
+function swarmMembership(
+  info: Record<string, unknown>,
+  marker: string | undefined,
+): ContainerManagerResourcesResponseDto['swarm'] {
+  const swarm = record(info['Swarm']);
+  const state = str(swarm['LocalNodeState']) ?? 'inactive';
+
+  if (state === 'inactive') return 'none';
+
+  const [swarmId, nodeId] = (marker ?? '').trim().split(/\s+/);
+
+  return swarmId && (!nodeId || nodeId === swarm['NodeID']) ? 'decabill' : 'foreign';
+}
+
+function hostTotals(
+  host: { cpus: number; memoryBytes: number },
+  containers: readonly ContainerManagerContainerDto[],
+): ContainerManagerHostDto {
+  const running = containers.filter((container) => container.state === 'running');
+  const sum = (key: 'cpus' | 'memoryBytes') =>
+    running.reduce((total, container) => total + (container.limits?.[key] ?? 0), 0);
+  const limitedMemoryBytes = sum('memoryBytes');
+
+  return {
+    ...host,
+    limitedCpus: Math.round(sum('cpus') * 1000) / 1000,
+    limitedMemoryBytes,
+    unlimitedCount: running.filter((container) => !container.limits?.memoryBytes).length,
+    memoryOvercommitted: limitedMemoryBytes > host.memoryBytes,
+  };
+}
+
+/** Owners of the containers of every compose project; projects with a container that belongs to nobody are left out. */
+export function projectOwnersOf(raw: string): Map<string, ComposeOwner[]> {
+  const lines = new Map<string, string[]>();
+
+  for (const entry of parseJsonArray(splitResourceSections(raw).inspect)) {
+    const labels = labelsOf(record(entry['Config'])['Labels']);
+    const project = labels[COMPOSE_PROJECT_LABEL];
+
+    if (!project) continue;
+
+    const line = `${labels[CONTAINER_OWNER_LABEL] ?? ''}/${labels[CONTAINER_OWNER_REF_LABEL] ?? ''}`;
+
+    lines.set(project, [...(lines.get(project) ?? []), line]);
+  }
+
+  return new Map(
+    [...lines].flatMap(([project, found]) => {
+      const owners = parseProjectOwners(found);
+
+      return owners ? [[project, owners] as const] : [];
+    }),
+  );
 }
 
 /** Compose projects aggregated from the compose labels of containers, volumes and networks. */

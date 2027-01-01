@@ -56,6 +56,26 @@ export const BACKUP_ERROR_LABELS: Record<BackupErrorCode, { en: string; de: stri
     de: 'Ein Projekt oder Volume mit diesem Namen ist bereits vorhanden.',
   },
   docker_missing: { en: 'Docker does not run on the server.', de: 'Docker läuft nicht auf dem Server.' },
+  swarm_task_running: {
+    en: 'Running swarm tasks use this data. Scale their services to 0 and restore again.',
+    de: 'Laufende Swarm-Tasks verwenden diese Daten. Skalieren Sie ihre Dienste auf 0 und starten Sie die Wiederherstellung erneut.',
+  },
+  swarm_member: {
+    en: 'The server is a member of a Docker swarm. Remove it from the swarm and restore again.',
+    de: 'Der Server ist Mitglied eines Docker-Swarms. Entfernen Sie ihn aus dem Swarm und starten Sie die Wiederherstellung erneut.',
+  },
+  volume_conflict: {
+    en: 'The server has another volume with the name of a locked swarm volume. Remove it and restore again.',
+    de: 'Auf dem Server gibt es ein anderes Volume mit dem Namen eines gesperrten Swarm-Volumes. Entfernen Sie es und starten Sie die Wiederherstellung erneut.',
+  },
+  volume_incomplete: {
+    en: 'The files belong to a swarm volume that is missing or blocked. Restore the entire volume.',
+    de: 'Die Dateien gehören zu einem Swarm-Volume, das fehlt oder gesperrt ist. Stellen Sie das gesamte Volume wieder her.',
+  },
+  database_closed: {
+    en: 'A database could not be imported, and its earlier data could not be put back. It stays closed: scale the service to 0 and restore its volume again.',
+    de: 'Eine Datenbank konnte nicht eingespielt und ihre vorherigen Daten konnten nicht zurückgeholt werden. Sie bleibt geschlossen: Skalieren Sie den Dienst auf 0 und stellen Sie sein Volume erneut wieder her.',
+  },
   restore_failed: { en: 'The restore did not complete.', de: 'Die Wiederherstellung wurde nicht abgeschlossen.' },
   safety_backup_failed: {
     en: 'The backup before the restore failed.',

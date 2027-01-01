@@ -99,5 +99,5 @@ export const markSshAccessGranted = createAction(
 
 export const setSubscriptionItemDisplayName = createAction(
   '[Subscription Server Info] Set Subscription Item Display Name',
-  props<{ subscriptionId: string; displayName: string | null }>(),
+  props<{ subscriptionId: string; itemId: string; displayName: string | null }>(),
 );

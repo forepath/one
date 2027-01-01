@@ -3,6 +3,8 @@ import { parse } from 'yaml';
 import { WEB_COMPOSE, webContext, webManifest } from './__fixtures__';
 import { parseEnvFile } from './env-file';
 import { renderInstallation } from './render';
+import { renderSwarmInstallation } from './render-swarm';
+import type { AppLimitOverrides } from './resources';
 
 describe('renderInstallation', () => {
   const base = {
@@ -33,6 +35,26 @@ describe('renderInstallation', () => {
     expect(result.composeYaml).not.toContain('p$ss');
     expect(parseEnvFile(result.env).get('DB_PASSWORD')).toBe('p$ss');
     expect(result.env).toContain("DB_PASSWORD='p$ss'");
+  });
+
+  it('applies the suggested limits, the overrides, or none for older installations', () => {
+    const composeYaml = WEB_COMPOSE.replace(
+      /^( {2}web:\n)/m,
+      '$1    deploy: { resources: { limits: { cpus: "0.5", memory: 256M }, reservations: { memory: 64M } } }\n',
+    );
+    const deployOf = (limits?: AppLimitOverrides) =>
+      parse(renderInstallation({ ...base, composeYaml, ...(limits ? { limits } : {}) }).composeYaml).services.web
+        .deploy;
+
+    expect(deployOf({}).resources).toEqual({
+      limits: { cpus: '0.5', memory: '256M' },
+      reservations: { memory: '64M' },
+    });
+    expect(deployOf({ web: { cpus: null, memoryBytes: 1024 ** 3, pids: 200 } }).resources.limits).toEqual({
+      memory: '1G',
+      pids: 200,
+    });
+    expect(deployOf().resources).toEqual({ reservations: { memory: '64M' } });
   });
 
   it('publishes ports as chosen', () => {
@@ -115,6 +137,19 @@ describe('renderInstallation', () => {
     expect(label({ owner: { module: 'application-store', ref: 'inst-2' } })).not.toBe(label());
     expect(label({}, 'db')).toBeUndefined();
     expect(label({ composeYaml: WEB_COMPOSE })).toBeUndefined();
+  });
+
+  it.each([
+    ['service', WEB_COMPOSE.replace('\n  web:', '\n  As-victim-web: { image: x }\n  web:')],
+    ['hostname', WEB_COMPOSE.replace('\n  web:', '\n  web:\n    hostname: as-victim-web')],
+    ['hostname', WEB_COMPOSE.replace('\n  web:', '\n  web:\n    hostname: "{{.Node.Hostname}}"')],
+    [
+      'alias',
+      WEB_COMPOSE.replace('\n  web:', '\n  web:\n    networks: { default: { aliases: [DECABILL-web-gateway] } }'),
+    ],
+  ])('never renders a name of another application: %s', (key, composeYaml) => {
+    expect(() => renderInstallation({ ...base, composeYaml })).toThrow(`the ${key}`);
+    expect(() => renderSwarmInstallation({ ...base, composeYaml })).toThrow(`the ${key}`);
   });
 
   it('renders detached projects without owner labels and refuses unsafe names', () => {

@@ -28,7 +28,7 @@
     [searchPlaceholder]="t.search"
     showFilterButton
     [(filtersOpen)]="filtersOpen"
-    [filtersActive]="category() ? 1 : 0"
+    [filtersActive]="(category() ? 1 : 0) + (target() ? 1 : 0)"
     (filtersApplied)="applyFilters()"
     (filtersCleared)="clearFilters()"
     [loading]="loading()"
@@ -70,6 +70,21 @@
       </fpc-form-control>
     </fpc-form-field>
 
+    <fpc-form-field fpcDataTableFilters forId="appStoreTarget" [label]="t.target">
+      <fpc-form-control
+        controlType="select"
+        controlId="appStoreTarget"
+        name="appStoreTarget"
+        [(ngModel)]="targetDraft"
+        data-testid="app-store-target"
+      >
+        <option value="">{{ t.allTargets }}</option>
+        <option value="server">{{ targetNames.server }}</option>
+        <option value="swarm">{{ targetNames.swarm }}</option>
+        <option value="both">{{ t.bothTargets }}</option>
+      </fpc-form-control>
+    </fpc-form-field>
+
     <ng-template fpcTableCell="app" let-row>
       <div class="d-flex align-items-center gap-3 min-w-0">
         <framework-app-store-icon
@@ -97,7 +112,7 @@
     </ng-template>
 
     <span fpcDataTableEmpty>
-      <fpc-empty-state size="sm" icon="grid-3x3-gap" [message]="category() ? t.noMatches : t.empty" />
+      <fpc-empty-state size="sm" icon="grid-3x3-gap" [message]="category() || target() ? t.noMatches : t.empty" />
     </span>
   </fpc-data-table>
 </div>

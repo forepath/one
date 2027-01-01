@@ -1,0 +1,16 @@
+<fpc-confirm-dialog
+  [open]="open()"
+  (openChange)="close($event)"
+  [title]="t.title"
+  [message]="message()"
+  [confirmLabel]="t.confirm"
+  danger
+  (confirmed)="confirm()"
+  data-testid="container-swarm-local-data"
+>
+  <ul class="mt-3 mb-0 overflow-auto" style="max-height: 14rem">
+    @for (line of lines(); track line.id) {
+      <li class="text-break" data-testid="container-swarm-local-data-volume">{{ line.text }}</li>
+    }
+  </ul>
+</fpc-confirm-dialog>

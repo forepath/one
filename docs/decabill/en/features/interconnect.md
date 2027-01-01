@@ -144,6 +144,8 @@ The mesh traffic policy lives in its own nftables table `inet decabill_ic` (file
 
 Forwarded traffic (hubs, gateways, peering gateways) follows the same rules, also traffic that enters the mesh from another interface of the server (for example an announced LAN), so the default policy `deny` applies in both directions; servers that do not forward for a network drop forwarded traffic of it. `PUT …/policy` replaces the whole ordered list.
 
+Add-ons can open ports between members for their own use, for example a Docker swarm of the [Containers](./container-manager.md) add-on. The policy shows these openings as locked entries under **Opened by add-ons**. While a network is used this way, its members in use cannot leave and the network cannot be deleted (`409`, `INTERCONNECT_IN_USE`). They come before peerings and rules: open only for the servers of the use, over the connections of this network, and closed for everybody else, including peered networks and other networks of the same server.
+
 ### Network integration
 
 Interconnect never touches the firewall or the network configuration of the server itself. Every host change is one owned change through `NetworkManagerModuleApi.applyOwnedChange` (owner module `interconnect`, reference = link or member id), so it shares the per-service lock, the host lock `/run/decabill-network-change.lock`, commit-confirm with the automatic rollback and the Network change history (kinds `interconnect.*`). The Network add-on owns for Interconnect:

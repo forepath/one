@@ -105,6 +105,16 @@ describe('DomainDetailComponent', () => {
     expect(['domain-renew', 'domain-auth-code', 'domain-nameservers-edit'].some(none.has)).toBe(false);
   });
 
+  it.each([false, true])('names the domain first (administration: %s)', (adminMode) => {
+    const text = (more: Partial<RegisteredDomain>) =>
+      create(more, adminMode).fixture.nativeElement.querySelector('[data-testid="domain-details"]').textContent;
+
+    expect(create({}, adminMode).component.detailItems()[0]).toMatchObject({ value: 'example.com', hint: null });
+    expect(text({ name: 'xn--mller-kva.example', displayName: 'müller.example' })).toMatch(
+      /Domain\s*müller\.example\s*xn--mller-kva\.example/,
+    );
+  });
+
   it('never offers the transfer code to staff', () => {
     expect(create({}, true).has('domain-auth-code')).toBe(false);
   });

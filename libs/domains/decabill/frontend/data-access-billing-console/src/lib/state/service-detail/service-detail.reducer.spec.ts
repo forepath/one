@@ -55,6 +55,15 @@ describe('serviceDetailReducer', () => {
     expect(loadedHistory.history).toEqual(history);
   });
 
+  it('drops the previous service on enter, but keeps the same one while it reloads', () => {
+    const shown = { ...initialServiceDetailState, detail, history };
+    const reloaded = serviceDetailReducer(shown, enterServiceDetail({ subscriptionId: 'sub-1', itemId: 'item-1' }));
+    const other = serviceDetailReducer(shown, enterServiceDetail({ subscriptionId: 'sub-1', itemId: 'item-2' }));
+
+    expect([reloaded.detail, reloaded.history]).toEqual([detail, history]);
+    expect([other.detail, other.history]).toEqual([null, null]);
+  });
+
   it('stores failures and renaming state', () => {
     const detailFailed = serviceDetailReducer(
       { ...initialServiceDetailState, loadingDetail: true },

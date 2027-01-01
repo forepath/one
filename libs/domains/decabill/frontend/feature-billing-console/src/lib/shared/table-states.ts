@@ -1,3 +1,9 @@
+import {
+  isBillingServerOff,
+  isBillingServerOnline,
+  type CustomerServiceListItem,
+  type ServerInfoResponse,
+} from '@forepath/decabill/frontend/data-access-billing-console';
 import type { FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import {
@@ -95,6 +101,41 @@ export function timeEntryBillingState(isBilled: boolean): FpcTableState {
 
 export function provisioningState(status: string | null | undefined): FpcTableState {
   return { label: getProvisioningStatusLabel(status), tone: getProvisioningStatusBadgeTone(status) };
+}
+
+/** Power state of a server at its provider. */
+export function serverRunState(info: Pick<ServerInfoResponse, 'status' | 'metadata'>): FpcTableState {
+  if (isBillingServerOnline(info)) {
+    return { label: $localize`:@@featureOverview-serverStatusOnline:Online`, tone: 'success', icon: 'play-fill' };
+  }
+
+  if (isBillingServerOff(info)) {
+    return { label: $localize`:@@featureOverview-serverStatusOff:Stopped`, tone: 'danger', icon: 'stop-fill' };
+  }
+
+  return {
+    label: $localize`:@@featureOverview-serverStatusUpdatingLabel:Updating`,
+    tone: 'info',
+    icon: 'hourglass-split',
+  };
+}
+
+/** One state per service: suspended, setting up / failed, power state, or active (domains, state not known yet). */
+export function customerServiceState(
+  service: Pick<CustomerServiceListItem, 'suspended' | 'provisioningStatus' | 'serverInfo'>,
+): FpcTableState & { icon: string } {
+  if (service.suspended) return { icon: 'pause-circle-fill', ...suspendedState() };
+
+  if (service.provisioningStatus === 'active' && service.serverInfo) {
+    return { icon: 'hourglass-split', ...serverRunState(service.serverInfo) };
+  }
+
+  const icons = { pending: 'hourglass-split', failed: 'exclamation-triangle-fill', active: 'check-circle-fill' };
+
+  return {
+    ...provisioningState(service.provisioningStatus),
+    icon: icons[service.provisioningStatus] ?? 'question-circle',
+  };
 }
 
 export function backorderState(status: string | null | undefined): FpcTableState {

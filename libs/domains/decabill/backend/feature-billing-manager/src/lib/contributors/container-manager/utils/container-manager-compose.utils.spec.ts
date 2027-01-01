@@ -1,13 +1,21 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import {
   COMPOSE_INVALID_EXIT_CODE,
+  composeClaimScript,
   composeDeployInput,
   composeDeployScript,
+  composeForgetScript,
   composeReadScript,
   composeRemoveScript,
   isComposeProjectName,
   isSafeHostPath,
   parseComposeLsEntry,
   parseComposeReadOutput,
+  parseProjectOwners,
   setsOwnershipLabel,
 } from './container-manager-compose.utils';
 
@@ -40,7 +48,7 @@ describe('container manager compose scripts', () => {
 
     expect(parseComposeReadOutput(output)).toEqual({ composeYaml: 'services: {}\n', env: 'A=1' });
     expect(parseComposeReadOutput('@@compose\nc2VydmljZXM6IHt9\n@@env\n\n').env).toBe('');
-    expect(composeReadScript(shop)).toContain(`base64 -w0 '/opt/compose/shop/compose.yaml'`);
+    expect(composeReadScript(shop)).toContain(`head -c 131073 '/opt/compose/shop/compose.yaml' | base64 -w0`);
   });
 
   it('reads the files from stdin, validates before installing and keeps file content off the command line', () => {
@@ -78,8 +86,15 @@ describe('container manager compose scripts', () => {
   it('takes volumes and the directory only when asked, and only under /opt/compose', () => {
     expect(composeRemoveScript(shop, {})).not.toMatch(/--volumes|rm -rf/);
     expect(composeRemoveScript(shop, { volumes: true, removeDirectory: true })).toMatch(
-      /down --remove-orphans --volumes\nrm -rf -- '\/opt\/compose\/shop'/,
+      /down --remove-orphans --volumes <\/dev\/null\); fi\nrm -rf -- '\/opt\/compose\/shop'$/,
     );
+    // Somebody else's folder, with a project that only has the name.
+    expect(
+      composeRemoveScript(
+        { name: 'shop', directory: '/opt/compose/shared', configFiles: ['/opt/compose/shared/compose.yaml'] },
+        { removeDirectory: true },
+      ),
+    ).not.toContain('rm -rf');
     expect(
       composeRemoveScript(
         { name: 'demo', directory: '/srv/demo', configFiles: ['/srv/demo/compose.yaml'] },
@@ -88,6 +103,137 @@ describe('container manager compose scripts', () => {
         },
       ),
     ).not.toContain('rm -rf');
+  });
+
+  describe('a project of somebody else with the same name', () => {
+    const owner = { module: 'application-store', ref: 'inst-1' };
+    let root: string;
+
+    beforeEach(() => {
+      root = mkdtempSync(join(tmpdir(), 'compose-'));
+      mkdirSync(join(root, 'as-blog'));
+      writeFileSync(join(root, 'as-blog', 'compose.yaml'), 'services: {}\n');
+    });
+    afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+    /** Runs a script with a Docker that only writes down what would change something. */
+    const run = (script: string, containers: string, volumes: Record<string, string> = {}) => {
+      writeFileSync(
+        join(root, 'docker'),
+        `#!/bin/sh
+case "$1 $2" in
+  'ps -a') printf '${containers}' ;;
+  'volume inspect') case "$*" in
+${Object.entries(volumes)
+  .map(([name, label]) => `    *' ${name}') echo '${label}' ;;`)
+  .join('\n')}
+    *) exit 1 ;; esac ;;
+  'compose '*) echo "$*" >> '${root}/changes' ;;
+esac\n`,
+        { mode: 0o755 },
+      );
+
+      const { status, stderr } = spawnSync('sh', ['-c', script.replaceAll('/opt/compose', root)], {
+        env: { ...process.env, PATH: `${root}:${process.env['PATH']}` },
+        encoding: 'utf8',
+      });
+
+      return { status, stderr: stderr.trim(), changed: existsSync(join(root, 'changes')) };
+    };
+    const blog = {
+      name: 'as-blog',
+      directory: '/opt/compose/as-blog',
+      configFiles: ['/opt/compose/as-blog/compose.yaml'],
+    };
+    const own = 'application-store/inst-1\\n';
+
+    it('is never removed, with or without a label of the add-on', () => {
+      const remove = (containers: string) =>
+        run(composeRemoveScript(blog, { volumes: true, removeDirectory: true }, { owner }), containers);
+
+      for (const [containers, text] of [
+        ['/\\n/\\n', 'foreign:all'],
+        ['application-store/inst-2\\n', 'foreign:all'],
+        ['', 'foreign:all'],
+        [`${own}/\\n`, 'foreign:some'],
+      ]) {
+        expect(remove(containers)).toEqual({ status: 48, stderr: text, changed: false });
+        expect(existsSync(join(root, 'as-blog', 'compose.yaml'))).toBe(true);
+      }
+
+      expect(remove(own + own)).toMatchObject({ status: 0, changed: true });
+      expect(existsSync(join(root, 'as-blog'))).toBe(false);
+    });
+
+    it('is not taken over, and neither are its volumes and its folder', () => {
+      const claim = (containers: string, volumes: Record<string, string> = {}) =>
+        run(composeClaimScript('as-blog', ['as-blog_data'], { owner }), containers, volumes);
+
+      expect(claim('/\\n')).toMatchObject({ status: 48, stderr: expect.stringContaining('compose project named') });
+      expect(claim(`${own}/\\n`)).toMatchObject({
+        status: 48,
+        stderr: expect.stringContaining('has containers that do not belong to it'),
+      });
+      expect(claim('')).toMatchObject({ status: 48, stderr: expect.stringContaining('is not empty') });
+
+      // Left by an installation that was interrupted.
+      writeFileSync(
+        join(root, 'as-blog', 'compose.yaml'),
+        'services: { a: { labels:\n  io.decabill.owner: application-store } }\n',
+      );
+      expect(claim(own, { 'as-blog_data': 'application-store' }).status).toBe(0);
+      expect(claim('', { 'as-blog_data': '' })).toMatchObject({
+        status: 48,
+        stderr: expect.stringContaining('volume named as-blog_data'),
+      });
+
+      rmSync(join(root, 'as-blog'), { recursive: true });
+      expect(claim('').status).toBe(0);
+    });
+
+    it('passes for former owners only when they were named', () => {
+      const leftOver = [{ module: 'application-store', ref: 'inst-0' }];
+      const remove = (containers: string) => run(composeRemoveScript(blog, {}, { leftOver }), containers).status;
+
+      expect(remove('application-store/inst-0\\n')).toBe(0);
+      expect(remove('application-store/inst-0\\napplication-store/inst-1\\n')).toBe(48);
+      expect(remove('application-store/inst-0\\n/\\n')).toBe(48);
+      expect(
+        run(composeClaimScript('as-other', [], { owner, leftOver }), 'application-store/inst-0\\n' + own).status,
+      ).toBe(0);
+    });
+
+    it('takes back its own files only as long as they are the same', () => {
+      const file = join(root, 'as-blog', 'compose.yaml');
+      const forget = (text: string) => {
+        spawnSync('sh', ['-c', composeForgetScript('as-blog', true).replaceAll('/opt/compose', root)], {
+          input: composeDeployInput({ composeYaml: text, env: '' }),
+        });
+
+        return existsSync(file);
+      };
+
+      expect(forget('services: { other: {} }\n')).toBe(true);
+      expect(forget('services: {}\n')).toBe(false);
+      expect(existsSync(join(root, 'as-blog'))).toBe(false);
+    });
+
+    it('a folder without a project is not overwritten by a new project of the customer', () => {
+      expect(run(composeClaimScript('as-blog', [], {}), '').status).toBe(48);
+      rmSync(join(root, 'as-blog', 'compose.yaml'));
+      expect(run(composeClaimScript('as-blog', [], {}), '').status).toBe(0);
+    });
+  });
+
+  it('reads the owners of a project, or nothing in doubt', () => {
+    expect(parseProjectOwners(['application-store/a', 'application-store/a', 'x/b', ''])).toEqual([
+      { module: 'application-store', ref: 'a' },
+      { module: 'x', ref: 'b' },
+    ]);
+
+    for (const lines of [[], [''], ['/'], ['application-store/a', '/'], ['application-store/'], ['a/b/c']]) {
+      expect(parseProjectOwners(lines)).toBeNull();
+    }
   });
 
   it('detects reserved ownership labels, also escaped or interpolated', () => {

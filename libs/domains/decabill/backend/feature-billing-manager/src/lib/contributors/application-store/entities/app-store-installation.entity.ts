@@ -1,4 +1,4 @@
-import type { PortBinding } from '@forepath/decabill/shared/util-app-store';
+import type { AppLimitOverrides, PortBinding, WebRoute } from '@forepath/decabill/shared/util-app-store';
 import { createAes256GcmTransformer, createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import {
   Column,
@@ -12,7 +12,9 @@ import {
 } from 'typeorm';
 
 import { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import type { AppInstallationStatus } from '../constants/application-store.constants';
+import type { AppInstallationStatus, AppInstallationStatusCode } from '../constants/application-store.constants';
+
+import type { WebEntryServer } from './app-store-web-entry.entity';
 
 /** How an installation publishes its ports, HTTP endpoints and dependencies (no secrets). */
 export interface AppInstallationBindings {
@@ -33,15 +35,18 @@ export interface AppInstallationBindings {
   >;
   dependencies: Record<string, { mode: 'bundled' | 'app'; installationId?: string }>;
   networks: string[];
+  /** Resource limits that differ from the template's suggestions; missing: installed before limits existed, has none. */
+  limits?: AppLimitOverrides;
 }
 
 /**
- * Application installed from the store on one service: a Container Manager compose project owned by the store
- * (`as-<name>`). Values (customer input, generated secrets), outputs and the rendered files are encrypted at rest
+ * Application installed from the store on one service (a Container Manager compose project owned by the store,
+ * `as-<name>`) or in a swarm (a stack of that name; `swarmId` instead of the service). Values (customer input, generated secrets), outputs and the rendered files are encrypted at rest
  * (AES-256-GCM); the previous render is kept for an automatic rollback of failed updates.
  */
 @Entity('billing_app_store_installations')
 @Index('uq_billing_app_store_installations_item_name', ['subscriptionItemId', 'name'], { unique: true })
+@Index('uq_billing_app_store_installations_swarm_name', ['swarmId', 'name'], { unique: true })
 @Index('idx_billing_app_store_installations_subscription', ['subscriptionId'])
 @Index('idx_billing_app_store_installations_user', ['userId'])
 export class AppStoreInstallationEntity {
@@ -51,11 +56,17 @@ export class AppStoreInstallationEntity {
   @Column({ type: 'varchar', length: 64, name: 'tenant_id', default: 'default' })
   tenantId!: string;
 
-  @Column({ type: 'uuid', name: 'subscription_id' })
-  subscriptionId!: string;
+  /** Null in a swarm. */
+  @Column({ type: 'uuid', name: 'subscription_id', nullable: true })
+  subscriptionId!: string | null;
 
-  @Column({ type: 'uuid', name: 'subscription_item_id' })
-  subscriptionItemId!: string;
+  /** Null in a swarm. */
+  @Column({ type: 'uuid', name: 'subscription_item_id', nullable: true })
+  subscriptionItemId!: string | null;
+
+  /** Swarm of the Containers add-on; null on a server. */
+  @Column({ type: 'uuid', name: 'swarm_id', nullable: true })
+  swarmId!: string | null;
 
   @ManyToOne(() => SubscriptionItemEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'subscription_item_id' })
@@ -96,6 +107,26 @@ export class AppStoreInstallationEntity {
 
   @Column({ type: 'varchar', length: 500, name: 'status_message', nullable: true })
   statusMessage!: string | null;
+
+  /** Reason for the status (swarms). */
+  @Column({ type: 'varchar', length: 32, name: 'status_code', nullable: true })
+  statusCode!: AppInstallationStatusCode | null;
+
+  /** Web addresses of the running version, for its gateway on the swarm's entry server. */
+  @Column({ type: 'jsonb', name: 'routes', default: () => "'[]'" })
+  routes!: WebRoute[];
+
+  /** Entry server its DNS records and random addresses belong to; null: it has none. */
+  @Column({ type: 'jsonb', name: 'web_server', nullable: true })
+  webServer!: WebEntryServer | null;
+
+  /** Hash of its web gateway on every server that has one, by service. */
+  @Column({ type: 'jsonb', name: 'gateways', default: () => "'{}'" })
+  gateways!: Record<string, string>;
+
+  /** Why its web addresses do not work; the other applications of the swarm are not concerned. */
+  @Column({ type: 'varchar', length: 500, name: 'web_error', nullable: true })
+  webError!: string | null;
 
   /** Values the customer entered. */
   @Column({ type: 'text', name: 'user_values', transformer: createJsonAes256GcmTransformer() })
@@ -155,3 +186,12 @@ export class AppStoreInstallationEntity {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 }
+
+/** Installation on a server. */
+export type AppStoreServerInstallation = AppStoreInstallationEntity & {
+  subscriptionId: string;
+  subscriptionItemId: string;
+};
+
+/** Installation in a swarm. */
+export type AppStoreSwarmInstallation = AppStoreInstallationEntity & { swarmId: string };

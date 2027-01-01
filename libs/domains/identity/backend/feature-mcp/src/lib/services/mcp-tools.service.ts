@@ -673,8 +673,16 @@ async function untilAborted<T>(work: Promise<T>, signal: AbortSignal, reason: ()
 }
 
 /** Whether the body switches an option on. */
+/** `name` may lead into objects and lists: `volumes.startEmpty` is set when any of the volumes sets it. */
 function isSet(body: unknown, name: string): boolean {
-  const value = isRecord(body) ? body[name] : undefined;
+  if (Array.isArray(body)) return body.some((entry) => isSet(entry, name));
+
+  if (!isRecord(body)) return false;
+
+  const [key = '', ...rest] = name.split('.');
+  const value = body[key];
+
+  if (rest.length > 0) return isSet(value, rest.join('.'));
 
   return Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && value !== false;
 }

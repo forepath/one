@@ -8,7 +8,7 @@ import type {
   ServicePlanArticleMode,
   ShopStockStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
+import type { FpcBadgeTone, FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from '../billing-country-options';
 import { formatBillingMoney } from '../billing-format';
@@ -242,4 +242,23 @@ export function deliveryAddressLines(address: DeliveryAddressSnapshot | null | u
   ];
 
   return lines.map(([text, kind]) => ({ text: (text ?? '').trim(), kind })).filter((line) => line.text.length > 0);
+}
+
+const ARTICLE_ORDER_STATUS_ICONS: Record<ArticleOrderStatus, string> = {
+  pending_confirmation: 'hourglass-split',
+  backordered: 'clock-history',
+  confirmed: 'check2',
+  shipped: 'truck',
+  partially_rejected: 'exclamation-triangle',
+  declined: 'x-circle',
+  cancelled: 'slash-circle',
+  withdrawn: 'box-arrow-left',
+};
+
+export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
+  return {
+    label: getArticleOrderStatusLabel(status),
+    tone: getArticleOrderStatusBadgeTone(status),
+    icon: ARTICLE_ORDER_STATUS_ICONS[status],
+  };
 }

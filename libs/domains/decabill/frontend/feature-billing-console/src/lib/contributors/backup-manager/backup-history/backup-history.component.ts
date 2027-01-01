@@ -102,7 +102,6 @@ export class BackupHistoryComponent {
     delete: $localize`:@@featureBackups-deleteBackup:Delete backup`,
     deleteText: $localize`:@@featureBackups-deleteBackupText:The backup and its data on the target are deleted. This cannot be undone.`,
     keepData: $localize`:@@featureBackups-keepData:Only remove the entry here and leave the data on the target`,
-    cancel: $localize`:@@featureBackups-cancel:Cancel`,
     deleted: $localize`:@@featureBackups-backupDeleted:The backup is being deleted.`,
     canceled: $localize`:@@featureBackups-backupCanceled:The backup was canceled.`,
   };

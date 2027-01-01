@@ -1,0 +1,101 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="swarm() ? t.edit : t.create"
+  [guardClose]="busy()"
+  data-testid="swarm-form"
+>
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="swarm-form-error" />
+  }
+  <fpc-item-card class="d-block" [title]="t.details">
+    <div class="row g-3">
+      @if (choosesCustomer()) {
+        <div class="col-12">
+          <fpc-form-field forId="swarmCustomer" [label]="t.customer" required>
+            <framework-billing-admin-user-select
+              inputId="swarmCustomer"
+              [selectedUserId]="customer()"
+              (selectedUserIdChange)="chooseCustomer($event || '')"
+              data-testid="swarm-form-customer"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-12">
+        <fpc-form-field
+          forId="swarmName"
+          [label]="t.name"
+          required
+          [error]="name && !nameValid() ? t.invalidName : null"
+        >
+          <fpc-form-control
+            controlId="swarmName"
+            name="swarmName"
+            [(ngModel)]="name"
+            [maxLength]="64"
+            data-testid="swarm-form-name"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field forId="swarmDescription" [label]="t.description">
+          <fpc-form-control
+            controlType="textarea"
+            [rows]="2"
+            controlId="swarmDescription"
+            name="swarmDescription"
+            [(ngModel)]="description"
+            [maxLength]="500"
+          />
+        </fpc-form-field>
+      </div>
+      @if (!swarm() && options(); as available) {
+        <div class="col-12">
+          @if (available.networks.length === 0) {
+            <fpc-alert class="mb-0" variant="info" [message]="t.noNetworks" data-testid="swarm-form-no-networks" />
+          } @else {
+            <fpc-form-field forId="swarmNetwork" [label]="t.network" [hint]="t.networkHint" required>
+              <fpc-form-control
+                controlType="select"
+                controlId="swarmNetwork"
+                name="swarmNetwork"
+                [ngModel]="networkId()"
+                (ngModelChange)="chooseNetwork($event)"
+                data-testid="swarm-form-network"
+              >
+                @for (network of available.networks; track network.id) {
+                  <option [value]="network.id">{{ network.name }} ({{ network.ipv4Cidr }})</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          }
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  @if (!swarm() && networkId()) {
+    <fpc-item-card class="d-block mt-3" [title]="t.servers">
+      <framework-swarm-servers-fields
+        needsManager
+        [options]="options()"
+        [networkId]="networkId()"
+        [disabled]="busy()"
+        [(selected)]="selected"
+        [(managers)]="managers"
+      />
+    </fpc-item-card>
+    <p class="small text-body-secondary mb-0 mt-3">{{ t.plannedHint }}</p>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!valid() || busy()"
+      [loading]="busy()"
+      (clicked)="save()"
+      data-testid="swarm-form-save"
+    >
+      {{ swarm() ? t.save : t.create }}
+    </fpc-button>
+  </div>
+</fpc-modal>

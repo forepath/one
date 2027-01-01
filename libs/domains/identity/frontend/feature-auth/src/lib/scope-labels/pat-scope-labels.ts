@@ -111,6 +111,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-notifications-label:Notifications`,
       description: $localize`:@@identityPatScope-notifications-description:Your own notification history: read, mark as read and remove`,
     },
+    search: {
+      label: $localize`:@@identityPatScope-search-label:Quick search`,
+      description: $localize`:@@identityPatScope-search-description:Search across all kinds of records; finds only what the other scopes of the token cover`,
+    },
     catalog: {
       label: $localize`:@@identityPatScope-catalog-label:Catalog`,
       description: $localize`:@@identityPatScope-catalog-description:Service plans, types, options and prices`,
@@ -254,6 +258,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
     backups: {
       label: $localize`:@@identityPatScope-backups-label:Backups`,
       description: $localize`:@@identityPatScope-backups-description:Backup targets, plans, backups and restores of services (Backups add-on)`,
+    },
+    alerts: {
+      label: $localize`:@@identityPatScope-alerts-label:Alerts`,
+      description: $localize`:@@identityPatScope-alerts-description:Alerts, channels, presets and history of services (Alerts add-on)`,
     },
     cost_centers: {
       label: $localize`:@@identityPatScope-cost_centers-label:Cost centers`,

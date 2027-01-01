@@ -30,6 +30,8 @@ export interface SubscriptionWithServerInfo {
   serviceTypeName?: string;
   /** Customer-defined display name for the tracked item. */
   displayName?: string | null;
+  /** Name without an alias: plan name, or the domain of a domain service. */
+  defaultName?: string | null;
   /** Suspended services reject every customer action. */
   suspended?: boolean;
   suspensionCause?: ServiceSuspensionCause | null;
@@ -145,6 +147,9 @@ export const selectSubscriptionsWithServerInfo = createSelector(
         sshAccessGranted: sshAccessGrantedBySubscriptionId[subscription.id] === true,
         serviceTypeName: serviceTypeNameBySubscriptionId[subscription.id],
         displayName: trackedItemLabels.displayNames[subscription.id],
+        defaultName:
+          subscription.items?.find((item) => item.id === activeItemIdBySubscriptionId[subscription.id])?.defaultName ??
+          subscription.planName,
         suspended: !!trackedItemLabels.suspensionCauses[subscription.id],
         suspensionCause: trackedItemLabels.suspensionCauses[subscription.id] ?? null,
       })),

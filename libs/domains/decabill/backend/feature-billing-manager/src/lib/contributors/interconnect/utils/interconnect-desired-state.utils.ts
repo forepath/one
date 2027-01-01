@@ -89,6 +89,14 @@ export interface DesiredPolicyRule extends InterconnectPolicyRuleSpec {
   networkId: string;
 }
 
+/** What another add-on runs between members of a network (see InterconnectNetworkUseEntity). */
+export interface DesiredNetworkUse {
+  networkId: string;
+  moduleKey: string;
+  memberIds: readonly string[];
+  ports: readonly { protocol: 'tcp' | 'udp'; portFrom: number; portTo: number }[];
+}
+
 export interface DesiredPeering {
   id: string;
   networkAId: string;
@@ -122,6 +130,7 @@ export interface HostDesiredStateInput {
   links: readonly DesiredLink[];
   subnets: readonly DesiredSubnet[];
   policyRules: readonly DesiredPolicyRule[];
+  networkUses?: readonly DesiredNetworkUse[];
   peerings?: readonly DesiredPeering[];
   bgpPeers?: readonly DesiredBgpPeer[];
   /**
@@ -187,6 +196,20 @@ export interface HostPolicyRule {
   sources: string[] | null;
   destinations: string[] | null;
   comment: string;
+}
+
+/** Ports another add-on uses between members of a network, as far as this host is concerned. */
+export interface HostNetworkUse {
+  module: string;
+  /** IPv4 addresses of the members of the use. */
+  members: string[];
+  ports: { protocol: 'tcp' | 'udp'; portFrom: number; portTo: number }[];
+  /** Mesh interfaces of the network (without those of peerings). */
+  interfaces: string[];
+  /** The host takes part: the ports are closed for everybody else on all its mesh interfaces. */
+  local: boolean;
+  /** The host passes on traffic of the network (hub / gateway). */
+  forwards: boolean;
 }
 
 /** Mesh policy of one network on this host (its `dic-*` interfaces). */
@@ -265,6 +288,8 @@ export interface HostDesiredState {
   links: HostLinkState[];
   addresses: HostAddress[];
   routes: HostRoute[];
+  /** Uses of other add-ons, ahead of peerings and policies. */
+  uses: HostNetworkUse[];
   policy: HostPolicyNetwork[];
   peeringPolicy: HostPeeringPolicy[];
   openings: InterconnectOwnedRule[];
@@ -322,6 +347,45 @@ export const INTERCONNECT_TRANSIT_ROUTE_METRIC = 200;
 export const INTERCONNECT_ADDRESS_ANNOUNCE_METRIC = 100;
 
 // ---- helpers ----
+
+/**
+ * What the uses of its networks mean for one server: `local` when it takes part itself (its ports are open for the
+ * other members of the use and closed on every mesh interface), `forwards` when it passes on traffic between them.
+ */
+function hostNetworkUses(
+  uses: readonly DesiredNetworkUse[],
+  local: DesiredMember,
+  membersById: ReadonlyMap<string, DesiredMember>,
+  interfaces: readonly string[],
+  forwards: boolean,
+): HostNetworkUse[] {
+  return uses.flatMap((use) => {
+    if (use.networkId !== local.networkId || interfaces.length === 0) return [];
+
+    const takesPart = use.memberIds.includes(local.id);
+    // Docker and the like only talk over the IPv4 address: IPv6 stays closed.
+    const members = collapseCidrs(
+      use.memberIds.flatMap((id) => {
+        const member = membersById.get(id);
+
+        return member ? [`${member.ipv4Address}/32`] : [];
+      }),
+    );
+
+    if (members.length === 0 || (!takesPart && !forwards)) return [];
+
+    return [
+      {
+        module: use.moduleKey,
+        members,
+        ports: use.ports.map((port) => ({ ...port })),
+        interfaces: [...new Set(interfaces)],
+        local: takesPart,
+        forwards,
+      },
+    ];
+  });
+}
 
 function memberAddresses(member: DesiredMember): string[] {
   return [`${member.ipv4Address}/32`, ...(member.ipv6Address ? [`${member.ipv6Address}/128`] : [])];
@@ -435,6 +499,7 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
   const openings: InterconnectOwnedRule[] = [];
   const entries: InterconnectOwnedEntry[] = [];
   const policy: HostPolicyNetwork[] = [];
+  const uses: HostNetworkUse[] = [];
   const peeringPolicy: HostPeeringPolicy[] = [];
   const forwarding = { ipv4: false, ipv6: false };
   const addRoute = (destination: string, iface: string, metric: number) => {
@@ -495,6 +560,7 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
       local.role === 'gateway' ||
       peerings.some((peering) => peering.gatewayAMemberId === local.id || peering.gatewayBMemberId === local.id);
     const interfaces: string[] = [];
+    const ownInterfaces: string[] = [];
 
     for (const link of ownLinks) {
       const isA = link.memberAId === local.id;
@@ -588,6 +654,8 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
         wireguard,
       });
       interfaces.push(link.interfaceName);
+
+      if (!link.peeringId) ownInterfaces.push(link.interfaceName);
 
       for (const address of memberAddresses(local)) {
         addresses.push({ interface: link.interfaceName, cidr: address });
@@ -736,32 +804,41 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
       }
     }
 
+    uses.push(...hostNetworkUses(input.networkUses ?? [], local, membersById, ownInterfaces, forwards));
+
     if (interfaces.length > 0) {
       policy.push({
         networkId: network.id,
         interfaces: [...new Set(interfaces)],
         defaultPolicy: network.defaultPolicy,
-        rules: input.policyRules
-          .filter((rule) => rule.networkId === network.id)
-          .flatMap((rule): HostPolicyRule[] => {
-            const sources = resolvePolicyRef(rule.sourceKind, rule.sourceRef, membersById, subnetsById);
-            const destinations = resolvePolicyRef(rule.destinationKind, rule.destinationRef, membersById, subnetsById);
+        rules: [
+          ...input.policyRules
+            .filter((rule) => rule.networkId === network.id)
+            .flatMap((rule): HostPolicyRule[] => {
+              const sources = resolvePolicyRef(rule.sourceKind, rule.sourceRef, membersById, subnetsById);
+              const destinations = resolvePolicyRef(
+                rule.destinationKind,
+                rule.destinationRef,
+                membersById,
+                subnetsById,
+              );
 
-            // A rule whose member / subnet is gone never matches.
-            if (sources === 'unresolved' || destinations === 'unresolved') return [];
+              // A rule whose member / subnet is gone never matches.
+              if (sources === 'unresolved' || destinations === 'unresolved') return [];
 
-            return [
-              {
-                action: rule.action === 'allow' ? 'accept' : 'drop',
-                protocol: rule.protocol,
-                portFrom: rule.portFrom,
-                portTo: rule.portTo,
-                sources: sources ? collapseCidrs(sources) : null,
-                destinations: destinations ? collapseCidrs(destinations) : null,
-                comment: rule.comment,
-              },
-            ];
-          }),
+              return [
+                {
+                  action: rule.action === 'allow' ? 'accept' : 'drop',
+                  protocol: rule.protocol,
+                  portFrom: rule.portFrom,
+                  portTo: rule.portTo,
+                  sources: sources ? collapseCidrs(sources) : null,
+                  destinations: destinations ? collapseCidrs(destinations) : null,
+                  comment: rule.comment,
+                },
+              ];
+            }),
+        ],
         forwards,
       });
     }
@@ -783,6 +860,7 @@ export function computeHostDesiredState(input: HostDesiredStateInput): HostDesir
     routes: [...routes.values()].sort((a, b) =>
       a.destination === b.destination ? a.metric - b.metric : a.destination < b.destination ? -1 : 1,
     ),
+    uses,
     policy,
     peeringPolicy,
     openings,

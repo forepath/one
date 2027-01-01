@@ -1,0 +1,249 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="alert-channels-page">
+  <fpc-page-header [title]="t.title">
+    @if (!adminMode) {
+      <a
+        fpcPageHeaderBreadcrumbs
+        routerLink="/dashboard"
+        [queryParams]="{ tab: 'modules' }"
+        class="small text-decoration-none d-inline-flex align-items-center"
+      >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        <span>{{ t.backToDashboard }}</span>
+      </a>
+    }
+  </fpc-page-header>
+  <fpc-tab-group
+    class="flex-shrink-0"
+    [activeId]="view()"
+    (activeIdChange)="view.set($event === 'history' ? 'history' : 'channels')"
+  >
+    <fpc-tab id="channels" [label]="t.channels" />
+    <fpc-tab id="history" [label]="t.history" />
+  </fpc-tab-group>
+  @if (view() === 'history') {
+    <framework-alert-history [adminMode]="adminMode" [(userId)]="userId" />
+  } @else {
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="t.title"
+      [columns]="columns"
+      [rows]="rows()"
+      paging="client"
+      persistKey="decabill-alert-channels"
+      [(query)]="searchQuery"
+      [searchPlaceholder]="t.search"
+      [showFilterButton]="adminMode"
+      [(filtersOpen)]="filtersOpen"
+      [filtersActive]="userId() ? 1 : 0"
+      (filtersApplied)="filtersOpen.set(false)"
+      (filtersCleared)="filterCustomer('')"
+      [loading]="loading()"
+      refreshable
+      (refresh)="reload()"
+      [error]="error()"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openForm($event)"
+      emptyIcon="bell"
+      data-testid="alert-channels"
+    >
+      @if (adminMode) {
+        <fpc-form-field fpcDataTableFilters forId="alertChannelsCustomer" [label]="t.customer">
+          <framework-billing-admin-user-select
+            inputId="alertChannelsCustomer"
+            [selectedUserId]="userId()"
+            (selectedUserIdChange)="filterCustomer($event || '')"
+          />
+        </fpc-form-field>
+      }
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [title]="t.create"
+        [ariaLabel]="t.create"
+        (clicked)="openForm(null)"
+        data-testid="alert-channel-create"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <ng-template fpcTableCell="name" let-row>
+        <span class="fw-medium">{{ channelName(row) }}</span>
+        @if (row.isDefault) {
+          <fpc-badge size="sm" tone="primary" class="ms-1" data-testid="alert-channel-default">{{
+            t.default
+          }}</fpc-badge>
+        }
+      </ng-template>
+      <span fpcDataTableEmpty>
+        <fpc-empty-state size="sm" icon="bell" [message]="t.empty" />
+      </span>
+    </fpc-data-table>
+  }
+</div>
+
+<fpc-modal [closable]="!busy()" [(open)]="formOpen" [title]="selected() ? t.editTitle : t.create" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="alert-channel-form">
+    @if (formError(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="t.channel">
+      <div class="d-flex flex-column gap-3">
+        @if (adminMode && !selected()) {
+          <fpc-form-field forId="alertChannelCustomer" [label]="t.customer" required>
+            <framework-billing-admin-user-select
+              inputId="alertChannelCustomer"
+              [selectedUserId]="form.userId"
+              (selectedUserIdChange)="form.userId = $event || ''"
+            />
+          </fpc-form-field>
+        }
+        @if (selected()?.kind === 'login_email') {
+          <p class="mb-0">{{ t.loginEmailText }}</p>
+        } @else {
+          <fpc-form-field forId="alertChannelKind" [label]="t.kind">
+            <fpc-form-control
+              controlType="select"
+              controlId="alertChannelKind"
+              name="alertChannelKind"
+              [disabled]="!!selected()"
+              [(ngModel)]="form.kind"
+              data-testid="alert-channel-kind"
+            >
+              @for (option of kindOptions; track option[0]) {
+                <option [value]="option[0]">{{ option[1] }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+          <fpc-form-field forId="alertChannelName" [label]="t.name" required>
+            <fpc-form-control
+              controlId="alertChannelName"
+              name="alertChannelName"
+              [(ngModel)]="form.name"
+              data-testid="alert-channel-name"
+            />
+          </fpc-form-field>
+          @if (form.kind === 'email') {
+            <fpc-form-field forId="alertChannelEmail" [label]="t.email" [hint]="t.emailHint" required>
+              <fpc-form-control
+                controlId="alertChannelEmail"
+                name="alertChannelEmail"
+                inputType="email"
+                autocomplete="off"
+                [(ngModel)]="form.email"
+                data-testid="alert-channel-email"
+              />
+            </fpc-form-field>
+          } @else {
+            <fpc-form-field
+              forId="alertChannelUrl"
+              [label]="t.url"
+              [hint]="form.kind === 'webhook' ? t.urlHintWebhook : t.urlHintChat"
+              [required]="!selected()"
+            >
+              <fpc-form-control
+                controlId="alertChannelUrl"
+                name="alertChannelUrl"
+                autocomplete="off"
+                [placeholder]="selected() ? t.urlStored : 'https://'"
+                [(ngModel)]="form.url"
+                data-testid="alert-channel-url"
+              />
+            </fpc-form-field>
+          }
+        }
+        @if (selected()) {
+          <fpc-form-switch
+            switchId="alertChannelEnabled"
+            [label]="t.enabled"
+            [checked]="form.enabled"
+            (checkedChange)="form.enabled = $event"
+          />
+        }
+        <fpc-form-switch
+          switchId="alertChannelResolved"
+          [label]="t.sendResolved"
+          [checked]="form.sendResolved"
+          (checkedChange)="form.sendResolved = $event"
+        />
+      </div>
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!canSave()"
+      (clicked)="save()"
+      data-testid="alert-channel-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>
+
+<fpc-modal [(open)]="codeOpen" [title]="t.confirmAction" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="alert-channel-confirm">
+    @if (codeError(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <p class="mb-0">
+      {{ t.confirmText }} <strong class="text-break">{{ selected()?.address }}</strong>
+    </p>
+    <fpc-form-field forId="alertChannelCode" [label]="t.code" required>
+      <fpc-form-control
+        controlId="alertChannelCode"
+        name="alertChannelCode"
+        autocomplete="one-time-code"
+        [(ngModel)]="code"
+        (keydown.enter)="confirmCode()"
+        data-testid="alert-channel-code"
+      />
+    </fpc-form-field>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="requestCode()">{{ t.resend }}</fpc-button>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!code.trim()"
+      (clicked)="confirmCode()"
+      data-testid="alert-channel-code-confirm"
+      >{{ t.confirm }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>
+
+<fpc-modal [open]="secretOpen()" (openChange)="closeSecret()" [title]="t.secretTitle">
+  <div class="d-flex flex-column gap-3">
+    <p class="mb-0">{{ t.secretText }}</p>
+    <code
+      class="d-block p-2 bg-body-tertiary rounded user-select-all text-break"
+      data-testid="alert-channel-signing-secret"
+      >{{ secret() }}</code
+    >
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" (clicked)="copySecret()">
+      <i class="bi bi-clipboard me-1" aria-hidden="true"></i>{{ t.copy }}
+    </fpc-button>
+  </ng-container>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="rotateOpen"
+  [title]="t.rotate"
+  [message]="t.rotateText"
+  [confirmLabel]="t.rotate"
+  warning
+  (confirmed)="rotateSecret()"
+  (cancelled)="rotateOpen.set(false)"
+/>
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="t.delete"
+  [message]="t.deleteText"
+  [confirmLabel]="t.delete"
+  danger
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteOpen.set(false)"
+/>

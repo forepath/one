@@ -35,6 +35,7 @@ describe('interconnect entities and repositories', () => {
       'billing_interconnect_changes',
       'billing_interconnect_links',
       'billing_interconnect_members',
+      'billing_interconnect_network_uses',
       'billing_interconnect_networks',
       'billing_interconnect_peerings',
       'billing_interconnect_policy_rules',
@@ -42,13 +43,13 @@ describe('interconnect entities and repositories', () => {
       'billing_interconnect_summaries',
       'billing_interconnect_ula',
     ]);
-    expect(INTERCONNECT_REPOSITORIES).toHaveLength(10);
+    expect(INTERCONNECT_REPOSITORIES).toHaveLength(11);
 
     const tenantColumns = getMetadataArgsStorage().columns.filter(
       (column) => (INTERCONNECT_ENTITIES as unknown[]).includes(column.target) && column.options.name === 'tenant_id',
     );
 
-    expect(tenantColumns).toHaveLength(10);
+    expect(tenantColumns).toHaveLength(11);
   });
 
   it('scopes lookups by tenant and member on either link side', async () => {

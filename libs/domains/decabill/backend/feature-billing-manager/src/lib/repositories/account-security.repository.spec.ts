@@ -16,6 +16,13 @@ describe('AccountSecurityRepository', () => {
     expect(dataSource.query.mock.calls[0][1]).toEqual(['u1', 't1']);
   });
 
+  it('counts unused backup codes in the current tenant only', async () => {
+    dataSource.query.mockResolvedValueOnce([{ count: '3' }]);
+
+    await expect(runWithTenantId('t1', () => repository.countUnusedBackupCodes('u1'))).resolves.toBe(3);
+    expect(dataSource.query.mock.calls[0]).toEqual([expect.stringContaining('u.tenant_id = $2'), ['u1', 't1']]);
+  });
+
   it('summarises the security state without secrets', async () => {
     dataSource.query
       .mockResolvedValueOnce([

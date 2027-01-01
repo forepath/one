@@ -128,7 +128,6 @@ export class AppStoreRepositoriesPageComponent implements OnInit {
     publicListing: $localize`:@@featureAppStore-publicListing:List the applications publicly, for example on a website`,
     publicAll: $localize`:@@featureAppStore-publicAll:List every application`,
     publicApps: $localize`:@@featureAppStore-publicApps:Listed applications`,
-    cancel: $localize`:@@featureAppStore-cancel:Cancel`,
     save: $localize`:@@featureAppStore-save:Save`,
     synced: $localize`:@@featureAppStore-repositorySynced:The repository was fetched.`,
     saved: $localize`:@@featureAppStore-repositorySaved:The repository was saved.`,

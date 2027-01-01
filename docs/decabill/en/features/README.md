@@ -27,6 +27,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: unsent documents, overdue items, incomplete profiles, bookings and setup suggestions, with silencing
 - **[Notifications](./notifications.md)** Toasts for every result and live event, a tab-local notification center behind the bell, optional desktop notifications and customer events for staff
 - **[MCP server](./mcp-server.md)** Built-in MCP server: AI clients such as Claude or Cursor work with the rights of one access token, with access rules and an activity list for administrators
+- **[Quick search](./quick-search.md)** One search in the top bar for pages, services and records, in the customer area and the administration
 - **Customer Profiles** Self-service and admin billing metadata required for ordering
 - **[Employee Profiles](./employee-profiles.md)** Admin-only staff records of admins and managers with `EMP-` numbers, shown in the top bar in admin mode, with a detail page of the employee's records and account
 - **VAT and tax treatment** EU place-of-supply modes, VIES VAT ID validation, OSS threshold, reverse charge
@@ -41,13 +42,14 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Customer OS image selection](./customer-os-image-selection.md)** Operating system image per order: plan defaults, customer choice from allowed images, OS compatibility of scripts, addons and stacks
 - **[DNS](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS add-on for customer records
 - **[Domains](./domains.md)** Domains through OpenSRS, Dynadot, ResellerInterface and Cloudflare Registrar: register, transfer, connect, renew, with one subscription per domain
-- **[Containers](./container-manager.md)** Docker resources, compose projects, logs and actions of a service
+- **[Containers](./container-manager.md)** Docker resources, compose projects, resource limits, logs and actions of a service; Docker swarms across several servers
 - **[Antivirus](./antivirus.md)** ClamAV on the server: signature database, on-demand and scheduled scans, quarantine
 - **[Updates](./update-manager.md)** Package managers of the server: pending updates, upgrades, holds, automatic updates and reboots
-- **[Network](./network-manager.md)** Firewall rules, interfaces, addresses, routes and NAT of the server with automatic rollback
+- **[Network](./network-manager.md)** Firewall rules, IDS / IPS (Fail2Ban), presets for several services, interfaces, addresses, routes and NAT of the server with automatic rollback
 - **[Interconnect](./interconnect.md)** Private networks across a customer's servers and devices: WireGuard mesh or hub and spoke, dynamic routing, peering between customers
 - **[Application Store](./application-store.md)** Ready-made applications from signed template repositories: generated secrets, hostnames, ports, dependencies, updates with rollback
 - **[Backups](./backups.md)** Encrypted nightly backups to the customer's own storage (S3, SFTP, FTPS, FTP, WebDAV) with restore
+- **[Alerts](./alerts.md)** Alerts on server values, usage and add-on conditions by email, webhook, Slack, Discord and Microsoft Teams
 - **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
 - **[Node agent](./node-agent.md)** Agent on provisioned servers: scripts and later operations over an outbound, end-to-end encrypted connection instead of cloud-init and SSH
 - **Scripts** Admin-managed Docker templates for the custom service kind
@@ -475,6 +477,8 @@ Docker host insights of a service.
 
 - Compose projects, containers, images, volumes and networks with usage history and logs
 - Start, stop and restart containers, remove unused images, volumes and networks; compose deploys
+- CPU, memory and process limits per container and compose service
+- Docker swarms over the servers of an Interconnect network: define, join, leave, nodes, stacks and services
 - Installs Docker when missing; integrated add-on (`container-manager`)
 
 ### [Antivirus](./antivirus.md)
@@ -540,6 +544,17 @@ Encrypted backups of servers, folders, Compose projects, volumes and application
 - Several plans per service: incremental or full, schedule, retention, live database exports
 - Restore of files, volumes, projects or the entire server to the same or another service, with a safety backup first
 - Works on every provider; recovery kit to open backups without Decabill; `backup.*`, `backup_restore.*` and `backup_target.*` webhooks; scopes `backups:*`
+
+### [Alerts](./alerts.md)
+
+Alerts on the values and conditions of a service.
+
+**Key Capabilities**:
+
+- Alerts on Monitoring charts, containers and usage with threshold, duration, severity and reminders; predefined alerts of providers and add-ons
+- Channels: email, signed webhook, Slack, Discord and Microsoft Teams, each with a test message
+- Presets for several services, provided by administrators or created by customers
+- `alert.triggered` and `alert.resolved` webhooks; scopes `alerts:*`
 
 ### [Service metrics](./service-metrics.md)
 

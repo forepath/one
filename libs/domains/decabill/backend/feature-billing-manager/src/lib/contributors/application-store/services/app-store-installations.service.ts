@@ -6,12 +6,19 @@ import {
   normalizeText,
   satisfiesRange,
   type TemplateManifest,
+  type TemplateTarget,
+  templateTargets,
 } from '@forepath/decabill/shared/util-app-store';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { generateNameCandidate } from '../../../utils/hostname-generator.utils';
 import { isOsImageCompatible } from '../../../utils/os-image.utils';
+import {
+  ContainerSwarmModuleApi,
+  type OwnedStackInfo,
+  type SwarmInfo,
+} from '../../container-manager/services/container-swarm-module-api.service';
 import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import {
   APP_STORE_ERROR_CODES,
@@ -30,13 +37,20 @@ import type {
   AppStoreServiceOverviewDto,
   AppStoreServiceTargetDto,
 } from '../dto/application-store.dto';
-import type { AppStoreInstallationEntity } from '../entities/app-store-installation.entity';
+import type { AppStoreInstallationEntity, AppStoreServerInstallation } from '../entities/app-store-installation.entity';
 import type { AppStoreOperationEntity } from '../entities/app-store-operation.entity';
+import type { AppStoreTemplateVersionEntity } from '../entities/app-store-template-version.entity';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
 import { AppStoreOperationsRepository } from '../repositories/app-store-operations.repository';
+import {
+  AppStoreSwarmChangesRepository,
+  SwarmChangeConflict,
+} from '../repositories/app-store-swarm-changes.repository';
+import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
+import { onlySettles } from '../utils/app-store-swarm-operation.utils';
 
 import { AppStoreAccessService, type AppStoreActor, type AppStoreServiceContext } from './app-store-access.service';
-import { AppStoreCatalogService } from './app-store-catalog.service';
+import { AppStoreCatalogService, notInstallableText } from './app-store-catalog.service';
 import { AppStoreHostOptionsService } from './app-store-host-options.service';
 import { AppStoreOperationsService } from './app-store-operations.service';
 import { AppStorePlannerService } from './app-store-planner.service';
@@ -44,12 +58,31 @@ import { AppStorePlannerService } from './app-store-planner.service';
 const MASK = '••••••••';
 const MAX_VALUES = 200;
 
-function conflict(code: string, message: string): ConflictException {
-  return new ConflictException({ statusCode: 409, error: 'Conflict', code, message });
+/** As the check before saving answers it, for the request that came a moment later. */
+export function hostnameTaken(fqdn = ''): ConflictException {
+  const message = `${fqdn} is already used on this server`;
+
+  return conflict(APP_STORE_ERROR_CODES.invalidValues, message, { issues: [{ key: 'http', message }] });
+}
+
+export function conflict(code: string, message: string, details: object = {}): ConflictException {
+  return new ConflictException({ statusCode: 409, error: 'Conflict', code, message, ...details });
+}
+
+/** The template is made for the place it goes to. */
+export function assertTarget(manifest: TemplateManifest, target: TemplateTarget): void {
+  if (templateTargets(manifest).includes(target)) return;
+
+  throw conflict(
+    APP_STORE_ERROR_CODES.targetUnsupported,
+    target === 'swarm'
+      ? 'This version of the application cannot run in a swarm'
+      : 'This version of the application only runs in a swarm',
+  );
 }
 
 /** Customer values from a request: string values of known shape only. */
-function sanitizeValues(values: Record<string, unknown> | undefined): Record<string, string> {
+export function sanitizeValues(values: Record<string, unknown> | undefined): Record<string, string> {
   const result: Record<string, string> = {};
 
   if (!values) return result;
@@ -87,7 +120,10 @@ export class AppStoreInstallationsService {
     private readonly runner: AppStoreOperationsService,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly hostOptions: AppStoreHostOptionsService,
+    private readonly changes: AppStoreSwarmChangesRepository,
     @Optional() private readonly dnsApi?: DnsManagerModuleApi,
+    @Optional() private readonly swarms?: ContainerSwarmModuleApi,
+    @Optional() private readonly webEntries?: AppStoreWebEntriesRepository,
   ) {}
 
   // ---- Reading ----
@@ -105,7 +141,11 @@ export class AppStoreInstallationsService {
    * service only, so nothing is reserved: a name taken in the meantime is refused by the install like a typed one.
    */
   async suggestName(itemId: string): Promise<string> {
-    const taken = new Set((await this.installations.findByItem(itemId)).map((row) => row.name));
+    return this.freeName(await this.installations.findByItem(itemId));
+  }
+
+  freeName(rows: ReadonlyArray<{ name: string }>): string {
+    const taken = new Set(rows.map((row) => row.name));
 
     taken.add(INGRESS_INSTALLATION_NAME);
 
@@ -131,7 +171,7 @@ export class AppStoreInstallationsService {
     );
 
     return {
-      installations: await Promise.all(rows.map((row) => this.toDto(row, false))),
+      installations: await this.toDtos(rows),
       modules: {
         dnsManager: service.modules.dnsManager,
         networkManager: service.modules.networkManager,
@@ -139,20 +179,31 @@ export class AppStoreInstallationsService {
       },
       serviceFqdn: await this.access.serviceFqdn(service.item),
       serviceHostnameUsedBy: serviceUser?.name ?? null,
-      dnsGrants:
-        service.modules.dnsManager && this.dnsApi
-          ? (await this.dnsApi.overview(subscriptionId, itemId, actor).catch(() => ({ grants: [] }))).grants
-              .filter((grant) => grant.writable)
-              .map((grant) => ({
-                id: grant.id,
-                root: grant.root,
-                zoneKind: grant.zone.kind,
-                zoneStatus: grant.zone.status,
-              }))
-          : [],
+      dnsGrants: await this.writableDomains(service, actor),
       randomHostnames: await this.planner.randomHostnamesAvailable(service),
       limits: { maxInstallations: appStoreMaxInstallationsPerService() },
     };
+  }
+
+  /** Domains an application can get a name in. */
+  async writableDomains(
+    service: AppStoreServiceContext,
+    actor: AppStoreActor,
+  ): Promise<AppStoreServiceOverviewDto['dnsGrants']> {
+    if (!service.modules.dnsManager || !this.dnsApi) return [];
+
+    const overview = await this.dnsApi
+      .overview(service.subscription.id, service.item.id, actor)
+      .catch(() => ({ grants: [] }));
+
+    return overview.grants
+      .filter((grant) => grant.writable)
+      .map((grant) => ({
+        id: grant.id,
+        root: grant.root,
+        zoneKind: grant.zone.kind,
+        zoneStatus: grant.zone.status,
+      }));
   }
 
   async get(
@@ -183,7 +234,7 @@ export class AppStoreInstallationsService {
 
   /** Every installation of the customer (store page). */
   async listForUser(userId: string): Promise<AppInstallationDto[]> {
-    return await Promise.all((await this.installations.findByUser(userId)).map((row) => this.toDto(row, false)));
+    return await this.toDtos(await this.installations.findByUser(userId));
   }
 
   /** Every installation of the tenant (admin page), optionally of one customer. */
@@ -192,7 +243,7 @@ export class AppStoreInstallationsService {
       ? await this.installations.findByUser(filter.userId)
       : await this.installations.findAll();
 
-    return await Promise.all(rows.map((row) => this.toDto(row, false)));
+    return await this.toDtos(rows);
   }
 
   /** Services of the customer the store can install on (store wizard), with template compatibility. */
@@ -256,7 +307,7 @@ export class AppStoreInstallationsService {
     const template = await this.catalog.requireVersion(dto.repositoryId, dto.app, dto.version);
     const app = await this.catalog.getApp(dto.repositoryId, dto.app);
 
-    this.assertInstallable(template.installable, app.role, template.manifest, service);
+    this.assertInstallable(template, app.role, service);
 
     if (await this.installations.findByItemAndName(itemId, name)) {
       throw conflict(
@@ -272,6 +323,7 @@ export class AppStoreInstallationsService {
     const id = randomUUID();
     const bindings = await this.planner.buildBindings(template.manifest, dto, service, actor, undefined, 'app', {
       leaseFor: id,
+      composeYaml: template.composeYaml,
     });
     const project = this.planner.projectName(name);
     const userValues = sanitizeValues(dto.values);
@@ -291,7 +343,7 @@ export class AppStoreInstallationsService {
         await this.planner.releaseLeases(itemId, id).catch(() => undefined);
         throw error;
       });
-    const installation = await this.installations.create({
+    const installation = await this.saved(itemId, id, [], {
       id,
       subscriptionId,
       subscriptionItemId: itemId,
@@ -332,9 +384,11 @@ export class AppStoreInstallationsService {
     const template = await this.catalog.requireVersion(dto.repositoryId, dto.app, dto.version);
     const app = await this.catalog.getApp(dto.repositoryId, dto.app);
 
-    this.assertInstallable(template.installable, app.role, template.manifest, service);
+    this.assertInstallable(template, app.role, service);
 
-    const bindings = await this.planner.buildBindings(template.manifest, dto, service, actor);
+    const bindings = await this.planner.buildBindings(template.manifest, dto, service, actor, undefined, 'app', {
+      composeYaml: template.composeYaml,
+    });
     const name = dto.name?.trim() || (await this.suggestName(itemId));
     const planned = await this.planner.plan({
       installation: { id: randomUUID(), name, project: name, role: 'app' },
@@ -393,7 +447,7 @@ export class AppStoreInstallationsService {
       actor,
       { installationId: installation.id, bindings: installation.bindings },
       'app',
-      { leaseFor: installation.id },
+      { leaseFor: installation.id, composeYaml: template.composeYaml },
     );
     const keepLeases = Object.values(installation.bindings.http).map((entry) => entry.fqdn);
     const userValues = { ...installation.userValues, ...sanitizeValues(dto.values) };
@@ -428,7 +482,7 @@ export class AppStoreInstallationsService {
     installation.values = planned.values;
     installation.regenerate = [];
     installation.status = 'updating';
-    await this.installations.save(installation);
+    await this.saved(itemId, installation.id, keepLeases, installation);
     await this.runner.enqueue(installation, 'reconfigure', {}, this.actorOf(actor));
     this.runner.kick();
 
@@ -453,6 +507,8 @@ export class AppStoreInstallationsService {
       throw conflict(APP_STORE_ERROR_CODES.notInstallable, `Version ${version} cannot be installed`);
     }
 
+    assertTarget(template.manifest, 'server');
+
     if (compareSemVer(version, installation.version) <= 0) {
       throw conflict(APP_STORE_ERROR_CODES.updateNotAllowed, 'Only newer versions can be installed as an update');
     }
@@ -475,7 +531,7 @@ export class AppStoreInstallationsService {
         bindings: installation.bindings,
       },
       installation.role,
-      { leaseFor: installation.id },
+      { leaseFor: installation.id, composeYaml: template.composeYaml },
     );
     const keepLeases = Object.values(installation.bindings.http).map((entry) => entry.fqdn);
 
@@ -497,7 +553,7 @@ export class AppStoreInstallationsService {
 
     installation.bindings = bindings;
     installation.status = 'updating';
-    await this.installations.save(installation);
+    await this.saved(itemId, installation.id, keepLeases, installation);
     await this.runner.enqueue(installation, 'update', { targetVersion: version }, this.actorOf(actor));
     this.runner.kick();
 
@@ -551,6 +607,18 @@ export class AppStoreInstallationsService {
       const http = others.find((other) => Object.values(other.bindings.http ?? {}).some((entry) => entry.enabled));
 
       if (http) throw conflict(APP_STORE_ERROR_CODES.dependencyInUse, `${http.name} is published through the ingress`);
+
+      const swarmIds = ((await this.webEntries?.findByServer(itemId)) ?? []).map((entry) => entry.swarmId);
+      const swarmApp = (swarmIds.length > 0 ? await this.installations.findBySwarms(swarmIds) : []).find((other) =>
+        Object.values(other.bindings.http ?? {}).some((entry) => entry.enabled),
+      );
+
+      if (swarmApp) {
+        throw conflict(
+          APP_STORE_ERROR_CODES.dependencyInUse,
+          `${swarmApp.name} in a swarm is published through the ingress of this server`,
+        );
+      }
     }
 
     if (dto.deleteData && dto.confirm?.trim() !== installation.name) {
@@ -578,32 +646,57 @@ export class AppStoreInstallationsService {
 
   // ---- Internals ----
 
+  /** Saves the row, unless an application of a swarm took one of its host names on this server meanwhile. */
+  private async saved(
+    itemId: string,
+    installationId: string,
+    keepLeases: readonly string[],
+    row: Partial<AppStoreInstallationEntity>,
+  ): Promise<AppStoreInstallationEntity> {
+    try {
+      return await this.changes.saveOnServer({ ...row, subscriptionItemId: itemId });
+    } catch (error) {
+      await this.planner.releaseLeases(itemId, installationId, keepLeases).catch(() => undefined);
+
+      if (error instanceof SwarmChangeConflict) {
+        throw error.reason === 'hostname_taken'
+          ? hostnameTaken(error.fqdn)
+          : conflict(
+              APP_STORE_ERROR_CODES.nameTaken,
+              'An application with this name is already installed on this service',
+            );
+      }
+
+      throw error;
+    }
+  }
+
   private assertInstallable(
-    installable: boolean,
+    template: AppStoreTemplateVersionEntity,
     role: 'app' | 'ingress',
-    manifest: TemplateManifest,
     service: AppStoreServiceContext,
   ): void {
-    if (!installable) {
-      throw conflict(
-        APP_STORE_ERROR_CODES.notInstallable,
-        'This version did not pass the policy check and cannot be installed',
-      );
-    }
+    if (!template.installable) throw conflict(APP_STORE_ERROR_CODES.notInstallable, notInstallableText(template));
 
     if (role !== 'app') throw new BadRequestException('The shared ingress is installed by the store itself');
+
+    assertTarget(template.manifest, 'server');
 
     const osImage =
       typeof service.item.configSnapshot?.['osImage'] === 'string'
         ? String(service.item.configSnapshot['osImage'])
         : null;
 
-    if (manifest.compatibleOsImages && osImage && !isOsImageCompatible(osImage, manifest.compatibleOsImages)) {
+    if (
+      template.manifest.compatibleOsImages &&
+      osImage &&
+      !isOsImageCompatible(osImage, template.manifest.compatibleOsImages)
+    ) {
       throw new BadRequestException(`This application does not support the server's operating system (${osImage})`);
     }
   }
 
-  private async require(itemId: string, installationId: string): Promise<AppStoreInstallationEntity> {
+  private async require(itemId: string, installationId: string): Promise<AppStoreServerInstallation> {
     const installation = await this.installations.findByItemAndId(itemId, installationId);
 
     if (!installation) throw new NotFoundException('Installation not found');
@@ -616,7 +709,7 @@ export class AppStoreInstallationsService {
     itemId: string,
     installationId: string,
     options: { allowFailed?: boolean } = {},
-  ): Promise<AppStoreInstallationEntity> {
+  ): Promise<AppStoreServerInstallation> {
     const installation = await this.require(itemId, installationId);
 
     if (await this.operationsRepository.findOpenByInstallation(installation.id)) {
@@ -634,7 +727,38 @@ export class AppStoreInstallationsService {
     return { actorUserId: actor.actorUserId ?? actor.userId, asAdmin: actor.asAdmin === true };
   }
 
+  /** Names of servers and swarms are read once for all rows. */
+  async toDtos(
+    rows: readonly AppStoreInstallationEntity[],
+    options: { reveal?: boolean } = {},
+  ): Promise<AppInstallationDto[]> {
+    const itemIds = rows.flatMap(({ subscriptionItemId }) => (subscriptionItemId ? [subscriptionItemId] : []));
+    const swarmIds = [...new Set(rows.flatMap(({ swarmId }) => (swarmId ? [swarmId] : [])))];
+    const [serverNames, swarms, stacks] = await Promise.all([
+      itemIds.length > 0 ? this.access.serverNames([...new Set(itemIds)]) : new Map<string, string>(),
+      swarmIds.length > 0 ? this.swarms?.findByIds(swarmIds) : [],
+      swarmIds.length > 0 ? this.swarms?.ownedStacks(swarmIds, APP_STORE_MODULE_KEY) : undefined,
+    ]);
+    const places = { serverNames, swarms: swarms ?? [], stacks: stacks ?? new Map<string, OwnedStackInfo>() };
+
+    return await Promise.all(rows.map((row) => this.describe(row, options.reveal === true, places)));
+  }
+
   private async toDto(row: AppStoreInstallationEntity, reveal: boolean): Promise<AppInstallationDto> {
+    return (await this.toDtos([row], { reveal }))[0] as AppInstallationDto;
+  }
+
+  private async describe(
+    row: AppStoreInstallationEntity,
+    reveal: boolean,
+    places: {
+      serverNames: ReadonlyMap<string, string>;
+      swarms: readonly SwarmInfo[];
+      stacks: ReadonlyMap<string, OwnedStackInfo>;
+    },
+  ): Promise<AppInstallationDto> {
+    const target: TemplateTarget = row.swarmId ? 'swarm' : 'server';
+    const stack = places.stacks.get(row.id);
     let title = null;
     let updateAvailable: string | null = null;
     let manifest: TemplateManifest | null = null;
@@ -647,7 +771,10 @@ export class AppStoreInstallationsService {
 
         const newer = app.versions.find(
           (version) =>
-            version.installable && compareSemVer(version.version, row.version) > 0 && version.channel === 'stable',
+            version.installable &&
+            (version.targets ?? ['server']).includes(target) &&
+            compareSemVer(version.version, row.version) > 0 &&
+            version.channel === 'stable',
         );
 
         updateAvailable = newer?.version ?? null;
@@ -677,6 +804,17 @@ export class AppStoreInstallationsService {
       id: row.id,
       subscriptionId: row.subscriptionId,
       itemId: row.subscriptionItemId,
+      serverName: places.serverNames.get(row.subscriptionItemId ?? '') ?? null,
+      target,
+      swarm: row.swarmId
+        ? {
+            id: row.swarmId,
+            name: places.swarms.find(({ id }) => id === row.swarmId)?.name ?? null,
+            stackId: stack?.id ?? null,
+            openVolumes: stack?.openVolumes ?? 0,
+            uncheckedServers: stack?.uncheckedServers ?? [],
+          }
+        : null,
       repositoryId: row.repositoryId,
       repositoryName: row.repositoryName,
       app: row.app,
@@ -688,6 +826,7 @@ export class AppStoreInstallationsService {
       role: row.role,
       status: row.status,
       statusMessage: row.statusMessage,
+      statusCode: row.statusCode ?? null,
       takedownReason: row.takedownReason,
       updateAvailable,
       runningCount: row.runningCount,
@@ -699,19 +838,27 @@ export class AppStoreInstallationsService {
         ...output,
         value: output.secret && !reveal && output.value ? MASK : output.value,
       })),
-      pendingOperation: pending ? { id: pending.id, kind: pending.kind, status: pending.status } : null,
+      pendingOperation: pending
+        ? {
+            id: pending.id,
+            kind: pending.kind,
+            status: pending.status,
+            ...(row.swarmId ? { settling: onlySettles(pending) } : {}),
+          }
+        : null,
       lastDeployedAt: row.lastDeployedAt?.toISOString() ?? null,
       createdAt: row.createdAt.toISOString(),
     };
   }
 
-  private toOperationDto(operation: AppStoreOperationEntity): AppOperationDto {
+  toOperationDto(operation: AppStoreOperationEntity): AppOperationDto {
     return {
       id: operation.id,
       kind: operation.kind,
       status: operation.status,
       params: operation.params as Record<string, unknown>,
       error: operation.error,
+      errorCode: operation.errorCode ?? null,
       log: operation.log,
       queuedAt: operation.queuedAt.toISOString(),
       startedAt: operation.startedAt?.toISOString() ?? null,

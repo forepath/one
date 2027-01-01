@@ -60,7 +60,7 @@ function baseDoc(
 export function mapSubscriptionToSearchDocument(
   subscription: SubscriptionEntity,
   tenantId: string,
-  extras?: { planName?: string | null; userEmail?: string | null },
+  extras?: { planName?: string | null; userEmail?: string | null; serviceNames?: string | null },
 ): BillingSearchDocument {
   return baseDoc('subscriptions', subscription.id, tenantId, {
     number: text(subscription.number),
@@ -69,6 +69,7 @@ export function mapSubscriptionToSearchDocument(
     userId: text(subscription.userId),
     planId: text(subscription.planId),
     planName: text(extras?.planName ?? undefined),
+    serviceNames: text(extras?.serviceNames ?? undefined),
     userEmail: text(extras?.userEmail ?? undefined),
   });
 }

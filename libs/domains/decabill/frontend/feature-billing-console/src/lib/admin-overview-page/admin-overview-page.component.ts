@@ -24,6 +24,7 @@ import {
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
+  FpcButtonComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcFormControlComponent,
@@ -121,6 +122,7 @@ const DEFAULT_RANGE_DAYS = 30;
     FxNoticeComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
+    FpcButtonComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,

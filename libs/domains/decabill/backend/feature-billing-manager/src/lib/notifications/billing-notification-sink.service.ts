@@ -29,6 +29,17 @@ export function billingModuleNoticeNamespace(moduleKey: string): string {
   return moduleKey.trim().toLowerCase().replace(/-/g, '_');
 }
 
+/** A module reported a condition of a service (`raised`) or ended it (`resolved`). */
+export interface BillingModuleConditionSignal {
+  state: 'raised' | 'resolved';
+  moduleKey: string;
+  code: string;
+  subscriptionId: string;
+  itemId: string;
+  /** What the module says about it (only `raised`). */
+  message?: BillingModuleNotice['defaultMessage'];
+}
+
 /** Severities of notices that report a problem (stored with a resolve key until the module resolves them). */
 const PROBLEM_SEVERITIES = new Set<BillingModuleNotice['severity']>(['warning', 'danger']);
 
@@ -79,6 +90,8 @@ export class BillingNotificationSinkService {
   private readonly logger = new Logger(BillingNotificationSinkService.name);
   /** Observers of module state changes (the action center registrar refreshes the to-dos of the tenant). */
   private readonly stateListeners = new Set<(scopeKey: string) => void>();
+  /** Observers of raised and resolved conditions (the Alerts add-on follows them with its predefined rules). */
+  private readonly conditionListeners = new Set<(signal: BillingModuleConditionSignal) => Promise<void>>();
 
   constructor(
     private readonly publisher: BillingNotificationPublisher,
@@ -126,6 +139,38 @@ export class BillingNotificationSinkService {
   }
 
   /**
+   * Observes conditions of services, in the tenant context of the notice: every warning or danger notice (also when the
+   * notification itself is rate limited) and every resolution (also when no notification was open). Returns the
+   * unsubscribe function.
+   */
+  onCondition(listener: (signal: BillingModuleConditionSignal) => Promise<void>): () => void {
+    this.conditionListeners.add(listener);
+
+    return () => this.conditionListeners.delete(listener);
+  }
+
+  /** Observers are best effort: they never delay or fail a notice. */
+  private signalCondition(
+    state: BillingModuleConditionSignal['state'],
+    moduleKey: string,
+    code: string,
+    target: { subscriptionId?: string; itemId?: string },
+    message?: BillingModuleNotice['defaultMessage'],
+  ): void {
+    const { subscriptionId, itemId } = target;
+
+    if (!subscriptionId || !itemId) return;
+
+    for (const listener of this.conditionListeners) {
+      void listener({ state, moduleKey, code, subscriptionId, itemId, ...(message ? { message } : {}) }).catch(
+        (error: unknown) => {
+          this.logger.warn(`Observer of ${code} failed: ${(error as Error)?.message ?? error}`);
+        },
+      );
+    }
+  }
+
+  /**
    * A stored module state that to-dos derive from changed (e.g. an Antivirus or Update Manager summary): connected
    * consoles of the tenant refresh their action center. The tenant is `scopeKey` or the current one (the same tenant
    * the module sinks of the collect publish in: collects run in the request or job of their service's tenant).
@@ -154,6 +199,10 @@ export class BillingNotificationSinkService {
 
     if (target === null) {
       return false;
+    }
+
+    if (PROBLEM_SEVERITIES.has(notice.severity)) {
+      this.signalCondition('raised', moduleKey, notice.code, target, notice.defaultMessage);
     }
 
     const scopeKey = getTenantIdOrDefault();
@@ -223,6 +272,8 @@ export class BillingNotificationSinkService {
     if (target === null) {
       return 0;
     }
+
+    this.signalCondition('resolved', moduleKey, valid.code, target);
 
     const resolved = await this.resolveCondition(
       moduleKey,

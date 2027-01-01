@@ -1,0 +1,31 @@
+<div class="fpc-sidebar-section__header" aria-hidden="true">{{ label() }}</div>
+<div class="fpc-sidebar-section__items" [style.--fpc-sidebar-section-rows]="paged() ? pageSize() : null">
+  <ng-content />
+</div>
+@if (paged()) {
+  <div class="fpc-sidebar-section__pager">
+    <button
+      type="button"
+      class="fpc-sidebar-section__page-button"
+      [disabled]="page() <= 1"
+      [attr.aria-label]="previousLabel()"
+      [title]="previousLabel()"
+      data-testid="sidebar-section-previous"
+      (click)="go(page() - 1)"
+    >
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <span class="fpc-sidebar-section__position" aria-live="polite">{{ page() }} / {{ pageCount() }}</span>
+    <button
+      type="button"
+      class="fpc-sidebar-section__page-button"
+      [disabled]="page() >= pageCount()"
+      [attr.aria-label]="nextLabel()"
+      [title]="nextLabel()"
+      data-testid="sidebar-section-next"
+      (click)="go(page() + 1)"
+    >
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+}

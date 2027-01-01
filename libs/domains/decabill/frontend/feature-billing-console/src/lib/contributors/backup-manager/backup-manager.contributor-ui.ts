@@ -8,6 +8,7 @@ import {
   BACKUPS_TAB_ID,
 } from './backup-manager.constants';
 import { backupNotificationPresenters } from './backup-manager.notifications';
+import { backupQuickSearchKinds } from './backup-manager.quick-search';
 import { BackupTargetsPageComponent } from './backup-targets-page/backup-targets-page.component';
 import { BackupsPageComponent } from './backups-page/backups-page.component';
 import { BackupsTabComponent } from './backups-tab/backups-tab.component';
@@ -19,6 +20,7 @@ const admin = { [BACKUPS_ADMIN_ROUTE_DATA_KEY]: true };
  * customers and admins, setting labels and notifications.
  */
 export const backupManagerContributorUi: ContributorUiModule = {
+  quickSearchKinds: backupQuickSearchKinds,
   tabComponents: { [BACKUPS_TAB_ID]: BackupsTabComponent },
   tabLabels: () => ({ [BACKUPS_TAB_ID]: $localize`:@@decabillNotifications-sourceBackups:Backups` }),
   pages: {

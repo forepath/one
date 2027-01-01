@@ -1,0 +1,71 @@
+:host {
+  --fpc-step-gauge-color: var(--bs-secondary-color);
+
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+:host([data-tone='success']) {
+  --fpc-step-gauge-color: var(--bs-success);
+}
+
+:host([data-tone='warning']) {
+  --fpc-step-gauge-color: var(--bs-warning);
+}
+
+:host([data-tone='danger']) {
+  --fpc-step-gauge-color: var(--bs-danger);
+}
+
+:host([data-tone='info']) {
+  --fpc-step-gauge-color: var(--bs-info);
+}
+
+.fpc-step-gauge__svg {
+  display: block;
+  width: 100%;
+}
+
+.fpc-step-gauge__segment {
+  fill: none;
+  stroke: var(--bs-secondary-bg, var(--bs-border-color));
+  transition: stroke 0.35s ease;
+}
+
+.fpc-step-gauge__segment--filled {
+  stroke: var(--fpc-step-gauge-color);
+}
+
+// Inside the arc, on its base line; long names wrap upwards.
+.fpc-step-gauge__label {
+  position: absolute;
+  right: 14%;
+  bottom: 0;
+  left: 14%;
+  color: var(--bs-body-color);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+:host(.fpc-step-gauge--loading) .fpc-step-gauge__svg {
+  animation: fpc-step-gauge-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes fpc-step-gauge-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fpc-step-gauge__segment {
+    transition: none;
+  }
+
+  :host(.fpc-step-gauge--loading) .fpc-step-gauge__svg {
+    animation: none;
+  }
+}

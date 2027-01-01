@@ -2,6 +2,7 @@ import type { BackupRestoreEntity } from '../entities/backup-restore.entity';
 import type { BackupProjectRef, BackupRunEntity, BackupVolumeRef } from '../entities/backup-run.entity';
 
 import type { RestoreDump, RestoreScriptInput } from './backup-restore-script.utils';
+import { type RestoreVolume, volumeOrigin } from './backup-volume-labels.utils';
 
 /** Script input of a restore: only entries the backup really contains end up in it. */
 export function restoreScriptInput(
@@ -20,6 +21,7 @@ export function restoreScriptInput(
   switch (selection.scope) {
     case 'server':
       projects = allProjects;
+      volumes = allVolumes.filter((volume) => volume.id);
       dumps = selection.importDatabases ? allDumps : [];
       break;
 
@@ -37,6 +39,10 @@ export function restoreScriptInput(
 
     case 'volumes':
       volumes = allVolumes.filter((volume) => selection.entries.includes(volume.name));
+      // The files of a swarm task were copied while it ran: its export is needed for them.
+      dumps = selection.importDatabases
+        ? allDumps.filter((dump) => dump.service && dump.volume && selection.entries.includes(dump.volume))
+        : [];
       break;
     case 'dump':
       dumps = allDumps.filter((dump) => selection.entries.includes(dump.id));
@@ -52,7 +58,17 @@ export function restoreScriptInput(
     paths: selection.scope === 'files' ? selection.entries : [],
     folder: selection.folder,
     projects,
-    volumes,
+    volumes: volumes.map((volume): RestoreVolume => {
+      const origin = volume.id || volume.labels ? undefined : volumeOrigin(volume, allProjects);
+
+      return origin ? { ...volume, origin } : volume;
+    }),
+    containerFolders: [
+      ...new Set([
+        ...allProjects.flatMap((project) => [project.directory, ...project.binds]),
+        ...allVolumes.map((volume) => volume.mountpoint),
+      ]),
+    ].filter((folder) => folder.startsWith('/')),
     dumps: dumps.map(
       (dump): RestoreDump => ({
         snapshotId: dump.id,
@@ -60,6 +76,8 @@ export function restoreScriptInput(
         engine: dump.engine ?? 'postgres',
         container: dump.container ?? null,
         project: dump.project ?? null,
+        ...(dump.service ? { service: dump.service, volume: dump.volume ?? null } : {}),
+        ...(dump.size ? { size: dump.size } : {}),
       }),
     ),
     importDatabases: selection.importDatabases,

@@ -62,6 +62,7 @@ export const DECABILL_ACTION_TYPES = {
   servicesBackupsFailed: 'decabill.services.backups_failed',
   servicesBackupsOverdue: 'decabill.services.backups_overdue',
   servicesBackupsNoTarget: 'decabill.services.backups_no_target',
+  servicesAlertsActive: 'decabill.services.alerts_active',
   // domains (Domain add-on)
   domainsOrderFailed: 'decabill.domains.order_failed',
   domainsRenewalFailed: 'decabill.domains.renewal_failed',

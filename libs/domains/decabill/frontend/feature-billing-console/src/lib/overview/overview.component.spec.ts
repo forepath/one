@@ -176,3 +176,72 @@ describe('OverviewComponent (instances pager, X-12)', () => {
     expect(withRows.instancesHasNext()).toBe(true);
   });
 });
+
+describe('OverviewComponent (tabs)', () => {
+  const load = jest.fn();
+  const connect = jest.fn();
+  const navigate = jest.fn();
+  const create = (tab: string | null, status?: string) => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        DatePipe,
+        {
+          provide: ENVIRONMENT,
+          useValue: {
+            billing: { urls: { websocket: 'http://localhost:8081' } },
+            cookieConsent: { urls: { status } },
+          },
+        },
+        { provide: Router, useValue: { navigate } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap(tab ? { tab } : {})) } },
+        { provide: ContributorNavigationFacade, useValue: { customerEntries$: of([]) } },
+        { provide: SubscriptionItemsService, useValue: stub() },
+        { provide: SubscriptionServerInfoFacade, useValue: stub() },
+        { provide: SubscriptionsFacade, useValue: stub({ loadSubscriptions: load }) },
+        { provide: BillingDashboardSocketFacade, useValue: stub({ connect }) },
+        { provide: BackordersFacade, useValue: stub() },
+        { provide: ProjectsFacade, useValue: stub() },
+        { provide: CustomerProfileFacade, useValue: stub() },
+        { provide: InvoicesFacade, useValue: stub() },
+        { provide: ShopFacade, useValue: stub() },
+        { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
+      ],
+    });
+    const component = TestBed.runInInjectionContext(() => new OverviewComponent());
+
+    TestBed.tick();
+
+    return component;
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('opens the first tab without loading services or their live states', () => {
+    expect(create(null).activeTab()).toBe('home');
+    expect(create('unknown').activeTab()).toBe('home');
+    // No add-on areas: the Modules tab does not exist.
+    expect(create('modules').activeTab()).toBe('home');
+    expect(load).not.toHaveBeenCalled();
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it('loads the services once their tab is open', () => {
+    expect(create('services').activeTab()).toBe('services');
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the tab in the URL, except for the first one', () => {
+    const component = create(null);
+
+    for (const id of ['services', 'modules', 'home']) component.onTabChange(id);
+
+    expect(navigate.mock.calls.map(([, extras]) => extras.queryParams.tab)).toEqual(['services', 'modules', null]);
+  });
+
+  it('offers the status page only when one is configured', () => {
+    expect(create(null).statusUrl).toBeNull();
+    expect(create(null, 'https://status.example.com').statusUrl).toBe('https://status.example.com');
+  });
+});

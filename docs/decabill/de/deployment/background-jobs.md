@@ -32,6 +32,8 @@ Die Registrierung der Jobs (Queue-Namen, Wiederholungsintervalle, Job-Namen) bef
 ### Queue
 
 - **Queue-Name:** `billing` (`BILLING_QUEUE_NAME`)
+- **Add-on-Jobs:** `billing-contributors` (`CONTRIBUTOR_COLLECT_QUEUE_NAME`), mit eigenem Worker und fester Parallelität von 10. Jedes Add-on hat pro Mandant einen eigenen Einzel-Job: Seine Jobs laufen nacheinander, verschiedene Add-ons laufen parallel. Ein Add-on, das auf einen nicht antwortenden Server wartet, hält weder die anderen Add-ons noch die Abrechnung auf.
+- **Alarmmeldungen:** `billing-alerts` (`ALERT_DELIVERY_QUEUE_NAME`), mit eigenem Worker und fester Parallelität von 5, weil die Empfänger Kunden gehören und langsam antworten können. Höchstens zwei Anfragen eines Kunden laufen gleichzeitig.
 
 ### Koordinator-Jobs (wiederkehrend)
 

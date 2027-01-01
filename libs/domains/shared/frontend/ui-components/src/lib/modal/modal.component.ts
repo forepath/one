@@ -55,6 +55,8 @@ const MODAL_TRANSITION_MS = 150;
  *
  * Import `FpcModalFooterDirective` alongside this component when using a footer slot.
  *
+ * Initial focus: the element marked `data-autofocus` (e.g. a search field), else the dialog itself.
+ *
  * Open/close uses Bootstrap's fade classes: mount -> paint -> add `show`, and on close remove
  * `show` then unmount after the transition so enter/exit animate instead of popping.
  *
@@ -277,12 +279,21 @@ export class FpcModalComponent implements OnDestroy {
           this.openFrame = requestAnimationFrame(() => {
             this.openFrame = null;
             this.shown.set(true);
-            this.dialog()?.nativeElement.focus();
+            this.focusInitially();
           });
         });
       },
       { injector: this.injector },
     );
+  }
+
+  /** Focus that is already inside stays there (set by the content while the modal opened). */
+  private focusInitially(): void {
+    const dialog = this.dialog()?.nativeElement;
+
+    if (!dialog || dialog.contains(this.document.activeElement)) return;
+
+    (dialog.querySelector<HTMLElement>('[data-autofocus]') ?? dialog).focus();
   }
 
   private beginClose(): void {

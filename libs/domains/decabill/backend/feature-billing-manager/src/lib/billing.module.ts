@@ -108,6 +108,7 @@ import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
 import { AgenstraManagerContributorModule } from './contributors/agenstra-manager/agenstra-manager.contributor.module';
+import { AlertManagerContributorModule } from './contributors/alert-manager/alert-manager.contributor.module';
 import { AntivirusContributorModule } from './contributors/antivirus/antivirus.contributor.module';
 import { AwsContributorModule } from './contributors/aws/aws.contributor.module';
 import { AzureContributorModule } from './contributors/azure/azure.contributor.module';
@@ -183,6 +184,13 @@ import { CostCenterAllocationService } from './cost-centers/services/cost-center
 import { CostCenterLedgerService } from './cost-centers/services/cost-center-ledger.service';
 import { CostCenterResolverService } from './cost-centers/services/cost-center-resolver.service';
 import { CostCentersAdminService } from './cost-centers/services/cost-centers-admin.service';
+import { CustomerAccountStandingController } from './customer-account-standing/customer-account-standing.controller';
+import { CustomerAccountStandingService } from './customer-account-standing/customer-account-standing.service';
+import { CustomerAccountTasksSource } from './customer-tasks/customer-account-tasks.source';
+import { CustomerServiceTasksSource } from './customer-tasks/customer-service-tasks.source';
+import { CustomerTaskChecksRepository } from './customer-tasks/customer-task-checks.repository';
+import { CustomerTasksController } from './customer-tasks/customer-tasks.controller';
+import { CustomerTasksService } from './customer-tasks/customer-tasks.service';
 import { AdminCustomerDnsAccountsController } from './dns/controllers/admin-customer-dns-accounts.controller';
 import { AdminDnsZonesController } from './dns/controllers/admin-dns-zones.controller';
 import { CustomerDnsAccountsController } from './dns/controllers/customer-dns-accounts.controller';
@@ -472,6 +480,8 @@ import { PLAN_PRICE_MIGRATE_ENQUEUE } from './queue/plan-price-migrate-enqueue.t
 import { SpoolerEnqueueAdapter } from './queue/spooler-enqueue.adapter';
 import { VatIdValidationEnqueueAdapter } from './queue/vat-id-validation-enqueue.adapter';
 import { VAT_ID_VALIDATION_ENQUEUE } from './queue/vat-id-validation-enqueue.token';
+import { QuickSearchController } from './quick-search/quick-search.controller';
+import { QuickSearchService } from './quick-search/quick-search.service';
 import { AccountSecurityRepository } from './repositories/account-security.repository';
 import { AddonMetersRepository } from './repositories/addon-meters.repository';
 import { AddonsRepository } from './repositories/addons.repository';
@@ -568,6 +578,7 @@ import { CustomerCurrencyService } from './services/customer-currency.service';
 import { CustomerProfilesAdminService } from './services/customer-profiles-admin.service';
 import { CustomerProfilesService } from './services/customer-profiles.service';
 import { CustomerReferencesService } from './services/customer-references.service';
+import { CustomerServicesService } from './services/customer-services.service';
 import { DatevBookingMapperService } from './services/datev-booking-mapper.service';
 import { DatevCreditorAccountService } from './services/datev-creditor-account.service';
 import { DatevCreditorMapperService } from './services/datev-creditor-mapper.service';
@@ -995,6 +1006,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionsController,
     BackordersController,
     PricingController,
+    CustomerAccountStandingController,
+    CustomerTasksController,
+    QuickSearchController,
     InvoicesController,
     PromotionsController,
     AdminPromotionsController,
@@ -1474,6 +1488,13 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProvisioningDispatchService,
     ProviderCatalogDispatchService,
     SubscriptionItemServerService,
+    CustomerServicesService,
+    CustomerAccountStandingService,
+    CustomerAccountTasksSource,
+    CustomerServiceTasksSource,
+    CustomerTaskChecksRepository,
+    CustomerTasksService,
+    QuickSearchService,
     PricingService,
     PlanPricingPreviewService,
     PublicDomainEndingsService,
@@ -1824,6 +1845,7 @@ export class BillingModule implements OnModuleInit {
       imports: nestModules,
       exports: [
         ContainerManagerContributorModule,
+        AlertManagerContributorModule,
         DnsManagerContributorModule,
         AntivirusContributorModule,
         UpdateManagerContributorModule,

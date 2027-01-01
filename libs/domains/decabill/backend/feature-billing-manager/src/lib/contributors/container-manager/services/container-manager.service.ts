@@ -24,10 +24,14 @@ import { NodeExecutionService, type NodeExecResult } from '../../../services/nod
 import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
 import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
+  CONTAINER_COMPOSE_EXIT_CODE,
+  CONTAINER_MANAGER_COMPOSE_CONTAINER_CODE,
   CONTAINER_MANAGER_HISTORY_MAX_POINTS,
   CONTAINER_MANAGER_MODULE_KEY,
   CONTAINER_MANAGER_OWNED_BY_MODULE_CODE,
+  CONTAINER_MANAGER_SWARM_TASK_CODE,
   CONTAINER_OWNED_EXIT_CODE,
+  CONTAINER_TASK_EXIT_CODE,
   DOCKER_CONTAINER_ID_PATTERN,
   DOCKER_IMAGE_ID_PATTERN,
   DOCKER_NETWORK_ID_PATTERN,
@@ -37,26 +41,37 @@ import type {
   ContainerManagerContainersResponseDto,
   ContainerManagerLogsResponseDto,
   ContainerManagerActionResponseDto,
+  ContainerManagerComposeProjectDto,
   ContainerManagerContainerAction,
   ContainerManagerOwnerDto,
   ContainerManagerResourcesResponseDto,
   ContainerManagerStatsHistoryResponseDto,
 } from '../dto/container-manager.dto';
+import type { ContainerLimitsDto } from '../dto/container-swarm.dto';
+import type { ContainerComposeProjectEntity } from '../entities/container-compose-project.entity';
 import { ContainerComposeProjectsRepository } from '../repositories/container-compose-projects.repository';
 import { ContainerStatsSamplesRepository } from '../repositories/container-stats-samples.repository';
 import { ContainerStatsSummariesRepository } from '../repositories/container-stats-summaries.repository';
-import { ownedGuardScript, parseOwnedRefusal } from '../utils/container-manager-compose.utils';
+import { ServerReachability } from '../utils/background-work.utils';
+import {
+  ownedGuardScript,
+  parseOwnedRefusal,
+  swarmTaskGuardScript,
+  type ComposeOwner,
+} from '../utils/container-manager-compose.utils';
 import {
   DOCKER_NOT_INSTALLED_CODE,
   DOCKER_NOT_RUNNING_CODE,
   isDockerMissing,
 } from '../utils/container-manager-docker.utils';
+import { checkedContainerLimits, clipLogOutput, containerLimitsScript } from '../utils/container-manager-limits.utils';
 import {
   buildResourcesResponse,
   CONTAINER_MANAGER_RESOURCES_COMMAND,
   DOCKER_NOT_RUNNING_EXIT_CODE,
   mapStatsRow,
   parseNdjson,
+  projectOwnersOf,
 } from '../utils/container-manager-resources.utils';
 
 import { ContainerManagerDockerService } from './container-manager-docker.service';
@@ -66,12 +81,19 @@ const SHORT_CONTAINER_ID_LENGTH = 12;
 const DEFAULT_SSH_TIMEOUT_MS = 60_000;
 const DEFAULT_LOG_TAIL = 200;
 const MAX_LOG_TAIL = 500;
-/** Soft cap on combined log payload returned to clients. */
-const MAX_LOG_PAYLOAD_CHARS = 256_000;
+
+/**
+ * Asked by this add-on of the one that owns compose projects: does it still know one of the owners of this project on
+ * this server? What it knows on another server counts as no: an owner belongs to one server for good, and a copy of its
+ * project does nothing for it here.
+ */
+export type OwnerLookup = (itemId: string, project: string, refs: readonly string[]) => Promise<boolean>;
 
 @Injectable()
 export class ContainerManagerService {
   private readonly logger = new Logger(ContainerManagerService.name);
+  private readonly reachability = new ServerReachability();
+  private readonly ownerLookups = new Map<string, OwnerLookup>();
 
   constructor(
     private readonly subscriptionsRepository: SubscriptionsRepository,
@@ -91,6 +113,30 @@ export class ContainerManagerService {
   /** Owner of a resource another add-on manages (display label from the module registry). */
   ownerOf(module: string): ContainerManagerOwnerDto {
     return { module, label: this.addonModuleRegistry.get(module)?.displayName ?? module };
+  }
+
+  registerOwnerLookup(module: string, lookup: OwnerLookup): void {
+    this.ownerLookups.set(module, lookup);
+  }
+
+  /** All owners of a project are of one add-on, and it does not know any of them on this server. In doubt: no. */
+  async areLeftOver(itemId: string, project: string, owners: readonly ComposeOwner[]): Promise<boolean> {
+    const module = owners[0]?.module ?? '';
+    const known = this.ownerLookups.get(module);
+
+    if (!known || owners.some((owner) => owner.module !== module)) return false;
+
+    try {
+      return !(await known(
+        itemId,
+        project,
+        owners.map(({ ref }) => ref),
+      ));
+    } catch (error: unknown) {
+      this.logger.warn(`Owners of ${project} not looked up: ${error instanceof Error ? error.message : String(error)}`);
+
+      return false;
+    }
   }
 
   async getCachedSummary(itemId: string): Promise<{
@@ -199,7 +245,7 @@ export class ContainerManagerService {
     try {
       // Merge stderr into stdout so container stderr lines are included in one stream.
       const raw = await this.execDockerJson(item, `docker logs --timestamps --tail ${tail} ${safeContainerId} 2>&1`);
-      const { lines, truncated } = this.normalizeLogOutput(raw);
+      const { lines, truncated } = clipLogOutput(raw);
 
       return {
         containerId: safeContainerId,
@@ -263,13 +309,16 @@ export class ContainerManagerService {
         new Date().toISOString(),
         (module) => this.ownerOf(module).label,
       );
-
       // Stored owners cover projects whose resources lost their labels (e.g. nothing running yet).
-      for (const stored of (await this.composeProjects?.findOwnedByItem(itemId)) ?? []) {
+      const owned = (await this.composeProjects?.findOwnedByItem(itemId)) ?? [];
+
+      for (const stored of owned) {
         const project = response.composeProjects.find((entry) => entry.name === stored.name);
 
         if (project && !project.owner && stored.ownerModule) project.owner = this.ownerOf(stored.ownerModule);
       }
+
+      await this.markLeftOver(itemId, response.composeProjects, result.stdout ?? '', owned);
 
       return response;
     } catch (error: unknown) {
@@ -279,6 +328,29 @@ export class ContainerManagerService {
 
       await this.publishCollectionFailed(subscriptionId, itemId, error);
       throw new BadRequestException('Unable to collect Docker resources');
+    }
+  }
+
+  private async markLeftOver(
+    itemId: string,
+    projects: readonly ContainerManagerComposeProjectDto[],
+    raw: string,
+    owned: readonly ContainerComposeProjectEntity[],
+  ): Promise<void> {
+    if (!projects.some((project) => project.owner)) return;
+
+    const owners = projectOwnersOf(raw);
+
+    for (const { name, owner } of projects) {
+      const running = owners.get(name);
+
+      if (!owner || !running) continue;
+
+      const stored = owned.find((project) => project.name === name);
+      const recorded =
+        stored?.ownerModule && stored.ownerRef ? [{ module: stored.ownerModule, ref: stored.ownerRef }] : [];
+
+      if (await this.areLeftOver(itemId, name, [...running, ...recorded])) owner.leftOver = true;
     }
   }
 
@@ -296,7 +368,33 @@ export class ContainerManagerService {
       action,
       resourceType: 'container',
       resourceId: safeId,
-      command: `${ownedGuardScript({ kind: 'container', id: safeId })}\ndocker ${action} ${safeId}`,
+      command: [
+        ownedGuardScript({ kind: 'container', id: safeId }),
+        swarmTaskGuardScript(safeId),
+        `docker ${action} ${safeId}`,
+      ].join('\n'),
+    });
+  }
+
+  /** Changes the limits of a running container that belongs to no compose project (those keep them in their file). */
+  async updateContainerLimits(
+    subscriptionId: string,
+    itemId: string,
+    containerId: string,
+    limits: ContainerLimitsDto,
+    options: { userId?: string; asAdmin?: boolean; actorUserId?: string },
+  ): Promise<ContainerManagerActionResponseDto> {
+    const safeId = this.assertSafeDockerContainerId(containerId);
+
+    return await this.performAction(subscriptionId, itemId, options, {
+      action: 'limits',
+      resourceType: 'container',
+      resourceId: safeId,
+      command: [
+        ownedGuardScript({ kind: 'container', id: safeId }),
+        swarmTaskGuardScript(safeId),
+        containerLimitsScript(safeId, checkedContainerLimits(limits)),
+      ].join('\n'),
     });
   }
 
@@ -346,6 +444,24 @@ export class ContainerManagerService {
         code: CONTAINER_MANAGER_OWNED_BY_MODULE_CODE,
         message: `Managed by ${owner.label}`,
         owner,
+      });
+    }
+
+    if (result.code === CONTAINER_TASK_EXIT_CODE) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: CONTAINER_MANAGER_SWARM_TASK_CODE,
+        message: 'The container belongs to a swarm service: change the service instead',
+      });
+    }
+
+    if (result.code === CONTAINER_COMPOSE_EXIT_CODE) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        code: CONTAINER_MANAGER_COMPOSE_CONTAINER_CODE,
+        message: 'The container belongs to a compose project: change the limits of the project instead',
       });
     }
 
@@ -403,7 +519,8 @@ export class ContainerManagerService {
 
   /**
    * Runs a command on the service's host: through its node agent when connected, otherwise over SSH (waits for sshd
-   * first, literal public IP only, as before). `input` becomes the command's stdin (data stays off the command line).
+   * first, literal public IP only, as before). `input` becomes the command's stdin (data stays off the command line);
+   * `sensitive`: input or output carry secrets, nothing of it is kept in the agent's history.
    */
   async runOnHost(
     item: SubscriptionItemEntity,
@@ -411,8 +528,9 @@ export class ContainerManagerService {
     timeoutMs = DEFAULT_SSH_TIMEOUT_MS,
     waitForSshMs = DEFAULT_SSH_TIMEOUT_MS,
     input?: string,
+    options: { sensitive?: boolean } = {},
   ): Promise<NodeExecResult> {
-    const stdin = input !== undefined ? { input } : {};
+    const stdin = { ...(input !== undefined ? { input } : {}), ...options };
 
     if (await this.nodeExecution.usesAgent(item)) {
       return await this.nodeExecution.exec(item, command, { purpose: 'container-manager', timeoutMs, ...stdin });
@@ -422,13 +540,22 @@ export class ContainerManagerService {
 
     this.requirePrivateKey(item);
 
-    return await this.nodeExecution.exec(item, command, {
-      purpose: 'container-manager',
-      timeoutMs,
-      sshHost: host,
-      waitForSshMs,
-      ...stdin,
-    });
+    return await this.reachability.ask(
+      item.id,
+      async () =>
+        await this.nodeExecution.exec(item, command, {
+          purpose: 'container-manager',
+          timeoutMs,
+          sshHost: host,
+          waitForSshMs,
+          ...stdin,
+        }),
+    );
+  }
+
+  /** Something else shows that the server runs again. */
+  serverIsBack(itemId: string): void {
+    this.reachability.isBack(itemId);
   }
 
   /** Throws the client errors of an unreachable host (no agent; no SSH key or public IP). */
@@ -610,26 +737,6 @@ export class ContainerManagerService {
     }
 
     return Math.min(rounded, MAX_LOG_TAIL);
-  }
-
-  private normalizeLogOutput(raw: string): { lines: string[]; truncated: boolean } {
-    const normalized = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    let truncated = false;
-    let payload = normalized;
-
-    if (payload.length > MAX_LOG_PAYLOAD_CHARS) {
-      truncated = true;
-      payload = payload.slice(payload.length - MAX_LOG_PAYLOAD_CHARS);
-      const firstNewline = payload.indexOf('\n');
-
-      if (firstNewline >= 0 && firstNewline < payload.length - 1) {
-        payload = payload.slice(firstNewline + 1);
-      }
-    }
-
-    const lines = payload.split('\n').filter((line, index, all) => !(index === all.length - 1 && line === ''));
-
-    return { lines, truncated };
   }
 
   private async execDockerJson(item: SubscriptionItemEntity, command: string): Promise<string> {

@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject, input } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   createDefaultMeterHistoryFilters,
   fillPeriodSeriesPoints,
@@ -22,9 +22,12 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexFill, ApexStroke, ApexXAxis } from 'ng-apexcharts';
 import { NgApexchartsModule } from 'ng-apexcharts';
+import { of, switchMap } from 'rxjs';
 
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../../billing-chart';
 import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
+import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
+import { maxWithLines, meterThresholdLines, thresholdAnnotations } from '../alert-thresholds/alert-thresholds.utils';
 
 import { USAGE_METER_RANGES, usageMeterFilters, usageMeterRangeOf, type UsageMeterRange } from './usage-meters-range';
 
@@ -51,9 +54,28 @@ import { USAGE_METER_RANGES, usageMeterFilters, usageMeterRangeOf, type UsageMet
 export class UsageMetersSectionComponent {
   readonly history = input.required<SubscriptionMeterHistory>();
   readonly adminMode = input(false);
+  /** Item whose alert thresholds are drawn; without it the charts have no lines. */
+  readonly itemId = input('');
 
   private readonly facade = inject(ServiceDetailFacade);
   private readonly datePipe = inject(DatePipe);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly thresholdService = inject(AlertThresholdsService);
+  private readonly subscriptionId = computed(() => this.history().subscriptionId);
+  private readonly service = computed(
+    () => ({ subscriptionId: this.subscriptionId(), itemId: this.itemId(), adminMode: this.adminMode() }),
+    {
+      equal: (a, b) => a.subscriptionId === b.subscriptionId && a.itemId === b.itemId && a.adminMode === b.adminMode,
+    },
+  );
+  private readonly thresholds = toSignal(
+    toObservable(this.service).pipe(
+      switchMap(({ subscriptionId, itemId, adminMode }) =>
+        itemId ? this.thresholdService.thresholds(subscriptionId, itemId, adminMode) : of([]),
+      ),
+    ),
+    { initialValue: [] },
+  );
 
   readonly ranges = USAGE_METER_RANGES;
   readonly loading = toSignal(this.facade.loadingHistory$, { initialValue: false });
@@ -75,6 +97,7 @@ export class UsageMetersSectionComponent {
   private chartOf(meter: MeterHistorySeries, { from, to, groupBy }: SubscriptionMeterHistory) {
     const points = fillPeriodSeriesPoints(meter.series, from, to, groupBy, (period) => ({ period, value: 0 }));
     const dateFormat = groupBy === 'month' ? 'MMM y' : 'MMM d';
+    const lines = meterThresholdLines(this.thresholds(), meter, this.locale);
     const unitSuffix = meter.unitLabel ? ` ${meter.unitLabel}` : '';
 
     return {
@@ -92,9 +115,11 @@ export class UsageMetersSectionComponent {
       ) as ApexXAxis,
       yaxis: {
         min: 0,
+        ...(lines.length > 0 ? { max: (max: number) => maxWithLines(max, lines) } : {}),
         labels: { style: FPC_CHART_LABEL_STYLE, formatter: (value: number) => `${value}${unitSuffix}` },
       },
       grid: FPC_CHART_GRID,
+      annotations: thresholdAnnotations(lines),
       responsive: BILLING_CHART_RESPONSIVE,
     };
   }

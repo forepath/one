@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
@@ -11,18 +11,23 @@ import {
   networkManagerCollectConcurrency,
 } from '../constants/network-manager.settings';
 import { NetworkManagerChangesRepository } from '../repositories/network-manager-changes.repository';
+import type { NetworkHostState } from '../utils/network-manager-overview.utils';
 
+import { NetworkManagerIpsService } from './network-manager-ips.service';
 import { NetworkManagerService } from './network-manager.service';
 
-/** Periodic job: summary per service, unconfirmed changes the host rolled back, change history retention. */
+/** Periodic job: summary and IDS / IPS per service, unconfirmed changes the host rolled back, change history retention. */
 @Injectable()
 export class NetworkManagerCollectService {
+  private readonly logger = new Logger(NetworkManagerCollectService.name);
+
   constructor(
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly changesRepository: NetworkManagerChangesRepository,
     private readonly nodeExecution: NodeExecutionService,
     private readonly networkManager: NetworkManagerService,
+    private readonly ips: NetworkManagerIpsService,
   ) {}
 
   async collectTenant(ctx: ContributorJobContext): Promise<void> {
@@ -31,7 +36,9 @@ export class NetworkManagerCollectService {
 
     await mapWithConcurrency(eligible, networkManagerCollectConcurrency(), async (item) => {
       try {
-        await this.networkManager.collectItem(item);
+        const state = await this.networkManager.collectItem(item);
+
+        await this.collectIps(item, state);
       } catch (error: unknown) {
         await this.networkManager.notifyCollectionFailed(item.subscriptionId, item.id, error);
       }
@@ -41,6 +48,17 @@ export class NetworkManagerCollectService {
     await this.changesRepository.deleteFinishedOlderThan(
       new Date(ctx.now.getTime() - networkManagerChangeRetentionMs()),
     );
+  }
+
+  /** A problem with IDS / IPS is not a failed collection of the network state. */
+  private async collectIps(item: SubscriptionItemEntity, state: NetworkHostState): Promise<void> {
+    try {
+      await this.ips.collectItem(item, state);
+    } catch (error: unknown) {
+      this.logger.warn(
+        `IDS / IPS collection of item ${item.id} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   private async filterEligible(items: SubscriptionItemEntity[]): Promise<SubscriptionItemEntity[]> {

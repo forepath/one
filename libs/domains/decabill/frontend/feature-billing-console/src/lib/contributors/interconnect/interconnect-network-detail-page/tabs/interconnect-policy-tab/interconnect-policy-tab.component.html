@@ -10,7 +10,7 @@
         @if (writable()) {
           <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="t.actions">
             <fpc-button
-              variant="dark"
+              variant="secondary"
               iconOnly
               [title]="t.reset"
               [ariaLabel]="t.reset"
@@ -52,6 +52,19 @@
         </fpc-form-field>
         @if (!valid()) {
           <fpc-alert flush variant="warning" class="d-block mt-3" [message]="t.invalid" />
+        }
+        @if (lockedRules().length > 0) {
+          <fpc-form-field class="d-block mt-3" [label]="t.uses" [hint]="t.usesHint">
+            <fpc-list class="border rounded overflow-hidden" [flush]="true" data-testid="interconnect-policy-uses">
+              @for (rule of lockedRules(); track rule.id) {
+                <fpc-list-item nowrap>
+                  <span fpcListItemTitle class="text-truncate">{{ rule.label }}</span>
+                  <span fpcListItemMeta class="text-truncate">{{ rule.members }}</span>
+                  <span fpcListItemActions class="small text-body-secondary font-monospace">{{ rule.ports }}</span>
+                </fpc-list-item>
+              }
+            </fpc-list>
+          </fpc-form-field>
         }
         <fpc-list-editor
           layout="rows"

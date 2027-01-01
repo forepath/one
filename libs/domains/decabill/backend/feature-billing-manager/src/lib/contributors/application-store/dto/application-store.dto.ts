@@ -1,4 +1,14 @@
-import type { LintIssue, LocalizedTextValue, PortBinding, PortMode } from '@forepath/decabill/shared/util-app-store';
+import type {
+  AppLimitOverrides,
+  AppServiceLimits,
+  AppServiceSuggestion,
+  LintIssue,
+  LocalizedTextValue,
+  PortBinding,
+  PortMode,
+  TemplateTarget,
+} from '@forepath/decabill/shared/util-app-store';
+import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -12,12 +22,24 @@ import {
   Matches,
   MaxLength,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
 
-import type {
-  AppInstallationStatus,
-  AppOperationKind,
-  AppOperationStatus,
+import { MAX_SWARM_STACK_VOLUMES } from '../../container-manager/constants/container-swarm-volumes.constants';
+import type { SwarmState } from '../../container-manager/constants/container-swarm.constants';
+import {
+  SwarmStackVolumeChoiceDto,
+  type SwarmStackVolumeDto,
+} from '../../container-manager/dto/container-swarm-volume.dto';
+import {
+  APP_STORE_WEB_ENTRY_MODES,
+  type AppInstallationStatus,
+  type AppInstallationStatusCode,
+  type AppOperationKind,
+  type AppOperationStatus,
+  type AppStoreEntryProblem,
+  type AppStoreSwarmBlocker,
+  type AppStoreWebEntryMode,
 } from '../constants/application-store.constants';
 
 // ---- Requests ----
@@ -58,6 +80,14 @@ export class AppInstallationBindingsDto {
   @IsString({ each: true })
   @Matches(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}$/, { each: true })
   networks?: string[];
+
+  /**
+   * `{ <service>: { cpus, memoryBytes, pids } }`, null: no limit. Left out: the suggestions of the template (new
+   * installation) or no change.
+   */
+  @IsOptional()
+  @IsObject()
+  limits?: Record<string, Partial<AppServiceLimits>>;
 }
 
 export class AppInstallationCreateDto extends AppInstallationBindingsDto {
@@ -82,6 +112,14 @@ export class AppInstallationCreateDto extends AppInstallationBindingsDto {
   @IsOptional()
   @IsObject()
   values?: Record<string, string>;
+
+  /** Swarms: choices for volumes with local data. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_SWARM_STACK_VOLUMES)
+  @ValidateNested({ each: true })
+  @Type(() => SwarmStackVolumeChoiceDto)
+  volumes?: SwarmStackVolumeChoiceDto[];
 }
 
 export class AppInstallationChangeDto extends AppInstallationBindingsDto {
@@ -95,12 +133,28 @@ export class AppInstallationChangeDto extends AppInstallationBindingsDto {
   @ArrayMaxSize(50)
   @Matches(/^[A-Z][A-Z0-9_]{0,63}$/, { each: true })
   regenerate?: string[];
+
+  /** Swarms: choices for volumes with local data. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_SWARM_STACK_VOLUMES)
+  @ValidateNested({ each: true })
+  @Type(() => SwarmStackVolumeChoiceDto)
+  volumes?: SwarmStackVolumeChoiceDto[];
 }
 
 export class AppInstallationUpdateDto {
   @IsString()
   @MaxLength(64)
   version!: string;
+
+  /** Swarms: choices for volumes with local data. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_SWARM_STACK_VOLUMES)
+  @ValidateNested({ each: true })
+  @Type(() => SwarmStackVolumeChoiceDto)
+  volumes?: SwarmStackVolumeChoiceDto[];
 }
 
 export class AppInstallationRemoveDto {
@@ -114,6 +168,18 @@ export class AppInstallationRemoveDto {
   @IsString()
   @MaxLength(41)
   confirm?: string;
+}
+
+/** Servers that receive the web addresses of a swarm; `single` takes at most one. */
+export class AppStoreWebEntryUpdateDto {
+  @IsIn(APP_STORE_WEB_ENTRY_MODES)
+  mode!: AppStoreWebEntryMode;
+
+  /** Services of the servers; empty: none. */
+  @IsArray()
+  @ArrayMaxSize(1)
+  @IsUUID('4', { each: true })
+  servers!: string[];
 }
 
 export class AppStoreRepositoryCreateDto {
@@ -201,6 +267,8 @@ export interface AppStoreVersionSummaryDto {
   appVersion: string;
   channel: 'stable' | 'beta';
   installable: boolean;
+  /** Where it runs. */
+  targets: TemplateTarget[];
   deprecated: string | null;
 }
 
@@ -222,6 +290,8 @@ export interface AppStoreAppDto {
   hasIcon: boolean;
   /** Newest installable stable version (else newest installable). */
   latestVersion: string | null;
+  /** Where the latest version runs. */
+  targets: TemplateTarget[];
   versions: AppStoreVersionSummaryDto[];
 }
 
@@ -235,6 +305,8 @@ export interface PublicApplicationDto {
   homepage: string | null;
   /** Upstream version of the newest installable template. */
   appVersion: string;
+  /** Where it runs: on a single server, in a swarm. */
+  targets: TemplateTarget[];
   /** SVG as `data:` URI; null without an icon. */
   icon: string | null;
   /** What the app needs at least; null when the template does not say. */
@@ -267,10 +339,13 @@ export interface AppStoreTemplateDto {
   appVersion: string;
   channel: 'stable' | 'beta';
   installable: boolean;
+  targets: TemplateTarget[];
   readme: LocalizedTextValue | null;
   releaseNotes: LocalizedTextValue | null;
   requires: { modules: string[]; host: string[] };
   resources: { minMemoryMb?: number; minCpus?: number; minDiskGb?: number } | null;
+  /** Suggested limits of every service. */
+  limits: AppServiceSuggestion[];
   compatibleOsImages: string[] | null;
   env: AppStoreEnvFieldDto[];
   ports: Array<{
@@ -299,6 +374,8 @@ export interface AppStoreTemplateDto {
     version: string | null;
     label: LocalizedTextValue | null;
     bundled: boolean;
+    /** Services that are left out when an installed application is used instead. */
+    bundledServices: string[];
     default: 'bundled' | 'app';
   }>;
   outputs: Array<{ key: string; label: LocalizedTextValue | null; secret: boolean }>;
@@ -310,8 +387,23 @@ export interface AppStoreTemplateDto {
 
 export interface AppInstallationDto {
   id: string;
-  subscriptionId: string;
-  itemId: string;
+  /** Null in a swarm. */
+  subscriptionId: string | null;
+  itemId: string | null;
+  /** Name of the server; null in a swarm. */
+  serverName: string | null;
+  target: TemplateTarget;
+  /**
+   * `openVolumes`: volumes of the stack that wait for a decision. `uncheckedServers`: names of servers that do not
+   * answer and therefore could not be searched for their data.
+   */
+  swarm: {
+    id: string;
+    name: string | null;
+    stackId: string | null;
+    openVolumes: number;
+    uncheckedServers: string[];
+  } | null;
   repositoryId: string | null;
   repositoryName: string;
   app: string;
@@ -323,6 +415,8 @@ export interface AppInstallationDto {
   role: 'app' | 'ingress';
   status: AppInstallationStatus;
   statusMessage: string | null;
+  /** Reason for translations (swarms). */
+  statusCode: AppInstallationStatusCode | null;
   takedownReason: string | null;
   /** Newer installable version the installation may update to. */
   updateAvailable: string | null;
@@ -342,11 +436,19 @@ export interface AppInstallationDto {
     >;
     dependencies: Record<string, { mode: 'bundled' | 'app'; installationId?: string }>;
     networks: string[];
+    /** Limits that differ from the suggestions of the version; missing: the application has none. */
+    limits?: AppLimitOverrides;
   };
   /** Customer-entered values (secrets masked unless revealed). */
   values: Record<string, string>;
   outputs: Array<{ key: string; value: string; secret: boolean }>;
-  pendingOperation: { id: string; kind: AppOperationKind; status: AppOperationStatus } | null;
+  pendingOperation: {
+    id: string;
+    kind: AppOperationKind;
+    status: AppOperationStatus;
+    /** Swarms: only waits for its containers. A change, another entry server or the removal can take its place. */
+    settling?: boolean;
+  } | null;
   lastDeployedAt: string | null;
   createdAt: string;
 }
@@ -357,6 +459,8 @@ export interface AppOperationDto {
   status: AppOperationStatus;
   params: Record<string, unknown>;
   error: string | null;
+  /** `replaced`: a newer change took its place while it was waiting. */
+  errorCode: AppInstallationStatusCode | 'replaced' | null;
   log: string | null;
   queuedAt: string;
   startedAt: string | null;
@@ -374,6 +478,8 @@ export interface AppStoreHostOptionsDto {
   }> | null;
   /** Existing Docker networks applications can join (no Docker or add-on networks); null when they could not be read. */
   networks: Array<{ name: string; driver: string; scope: string; internal: boolean; project: string | null }> | null;
+  /** What the server has and what its containers may use already; null when it could not be read. */
+  resources: { cpus: number; memoryBytes: number; limitedMemoryBytes: number } | null;
   /** Free installation name for the form (`adjective-noun`, not reserved). */
   suggestedName: string;
 }
@@ -401,6 +507,79 @@ export interface AppStoreServiceTargetDto {
   compatible: boolean;
   modules: { dnsManager: boolean; networkManager: boolean; interconnect: boolean };
 }
+
+// ---- Swarms ----
+
+export interface AppStoreSwarmTargetDto {
+  swarmId: string;
+  name: string;
+  state: SwarmState;
+  /** Applications can be installed; those of a swarm that has not started yet follow when it does. */
+  available: boolean;
+  blocker: AppStoreSwarmBlocker | null;
+  /** The template runs in swarms (true without a template in the request). */
+  compatible: boolean;
+  /** It has a server that receives web addresses. */
+  webEntry: boolean;
+}
+
+export interface AppStoreWebEntryDto {
+  mode: AppStoreWebEntryMode;
+  servers: Array<{
+    itemId: string;
+    subscriptionId: string;
+    name: string;
+    publicIpv4: string | null;
+    state: 'ready' | 'pending' | 'problem';
+    problem: AppStoreEntryProblem | null;
+    error: string | null;
+  }>;
+  /** Web addresses that lead to the entry server. */
+  hostnames: Array<{
+    installationId: string;
+    installationName: string;
+    endpoint: string;
+    kind: 'service' | 'random' | 'dns' | 'custom';
+    fqdn: string;
+  }>;
+}
+
+export interface AppStoreSwarmOverviewDto {
+  swarm: { id: string; name: string; state: SwarmState; started: boolean; sharedNetwork: string };
+  installations: AppInstallationDto[];
+  /** Null: applications can be installed and changed. Removing them is always possible. */
+  blocker: AppStoreSwarmBlocker | null;
+  /** DNS: of the entry server; the others: on every server of the swarm. */
+  modules: { dnsManager: boolean; networkManager: boolean; interconnect: boolean };
+  webEntry: AppStoreWebEntryDto;
+  entryOptions: Array<{
+    subscriptionId: string;
+    itemId: string;
+    name: string;
+    problem: AppStoreEntryProblem | null;
+  }>;
+  /** Host name of the entry server, and the application that uses it. */
+  serviceFqdn: string | null;
+  serviceHostnameUsedBy: string | null;
+  dnsGrants: AppStoreServiceOverviewDto['dnsGrants'];
+  randomHostnames: boolean;
+  suggestedName: string;
+  limits: { maxInstallations: number };
+}
+
+export interface AppStoreSwarmPreviewDto {
+  name: string;
+  project: string;
+  /** Stack without an owner, for the stack editor of the Containers add-on. */
+  composeYaml: string;
+  env: string;
+  origin: string;
+  warnings: string[];
+  /** Local data of the installation itself, and what has to be decided about it. */
+  volumes: SwarmStackVolumeDto[];
+}
+
+export type AppStoreEntryNameReason = 'name_in_use' | 'domain_missing' | 'no_hostname' | 'no_address' | 'needs_entry';
 
 export interface AppInstallationPreviewDto {
   project: string;

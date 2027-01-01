@@ -17,6 +17,7 @@ import {
   DNS_MANAGER_TAB_ID,
 } from './constants/dns-manager.constants';
 import { DNS_MANAGER_SETTINGS } from './constants/dns-manager.settings';
+import { DNS_QUICK_SEARCH } from './dns-manager.quick-search';
 import type { DnsDomainChecksService } from './services/dns-domain-checks.service';
 import type { DnsDomainsService } from './services/dns-domains.service';
 import type { DnsManagerService } from './services/dns-manager.service';
@@ -73,6 +74,7 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
         },
       ],
       settings: DNS_MANAGER_SETTINGS,
+      quickSearch: DNS_QUICK_SEARCH,
       serviceTabs: [{ id: DNS_MANAGER_TAB_ID, label: 'DNS', order: 110 }],
       navigationEntries: domains
         ? [

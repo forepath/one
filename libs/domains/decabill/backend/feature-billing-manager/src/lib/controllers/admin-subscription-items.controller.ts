@@ -75,6 +75,7 @@ export class AdminSubscriptionItemsController {
       subscriptionId,
       itemId,
       dto.displayName ?? null,
+      userInfo.userId,
     );
   }
 

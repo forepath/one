@@ -17,6 +17,7 @@ import { NotifyService } from '@forepath/shared/frontend/data-access-notificatio
 import {
   FpcAlertComponent,
   FpcButtonComponent,
+  FpcButtonGroupComponent,
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
   FpcBadgeComponent,
@@ -77,6 +78,7 @@ const emptyDsRecord = () => ({ keyTag: '', algorithm: '13', digestType: '2', dig
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
+    FpcButtonGroupComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
@@ -111,6 +113,7 @@ export class DomainDetailComponent {
   readonly contactsTitle = $localize`:@@featureDomains-tabContacts:Contacts`;
   readonly historyTitle = $localize`:@@featureDomains-historyTitle:History`;
   readonly refreshLabel = $localize`:@@featureDomains-refresh:Read from the registrar again`;
+  readonly actionsLabel = $localize`:@@featureDomains-actions:Actions of the domain`;
   readonly renewLabel = $localize`:@@featureDomains-renewNow:Renew now`;
   readonly nameserversLabel = $localize`:@@featureDomains-changeNameservers:Change nameservers`;
   readonly editContactsLabel = $localize`:@@featureDomains-changeContacts:Change contacts`;
@@ -143,6 +146,13 @@ export class DomainDetailComponent {
     if (!domain) return [];
 
     return [
+      {
+        key: 'name',
+        label: $localize`:@@featureDomains-colDomain:Domain`,
+        value: domain.displayName,
+        // Special characters: the technical name, as DNS records and certificates use it.
+        hint: domain.name !== domain.displayName ? domain.name : null,
+      },
       { key: 'status', label: $localize`:@@featureDomains-colStatus:Status`, value: domainStatusLabel(domain.status) },
       {
         key: 'registrar',

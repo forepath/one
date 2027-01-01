@@ -678,8 +678,8 @@
         <source>Automatic updates, scans and firewall, in your plan or as add-ons</source>
         </trans-unit>
       <trans-unit id="featureSpirde-compare-spirde-monitoring" datatype="html">
-        <source>Built in for every server</source>
-        </trans-unit>
+        <source>Built in for every server, alerts as an add-on</source>
+      </trans-unit>
       <trans-unit id="featureSpirde-compare-spirde-place" datatype="html">
         <source>Our cloud or your own account, several providers</source>
         </trans-unit>
@@ -1386,8 +1386,8 @@
         <source>Managed server: features and add-ons</source>
         </trans-unit>
       <trans-unit id="featureSpirde-features-meta-description" datatype="html">
-        <source>Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what Spirde takes care of on your server.</source>
-        </trans-unit>
+        <source>Monitoring, alerts, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what Spirde takes care of on your server.</source>
+      </trans-unit>
       <trans-unit id="featureSpirde-features-meta-keywords" datatype="html">
         <source>managed server features, patch management, server backup, server monitoring, managed firewall, private network</source>
         </trans-unit>
@@ -2004,7 +2004,7 @@
         <source> Terms for Spirde managed hosting and related services under German and European Union law. </source>
         </trans-unit>
       <trans-unit id="featureSpirdeLegalTerms-lastUpdated" datatype="html">
-        <source> Last updated: December 28, 2026 </source>
+        <source> Last updated: December 31, 2026 </source>
         </trans-unit>
       <trans-unit id="featurePortalPrivacy-generalInfo" datatype="html">
         <source>General Information</source>
@@ -2159,6 +2159,9 @@
       <trans-unit id="featureSpirdeLegalTerms-conductDesc2" datatype="html">
         <source> You are obliged to keep access credentials confidential, to inform us without undue delay of security incidents that may affect our systems, and to cooperate reasonably in troubleshooting. </source>
         </trans-unit>
+      <trans-unit id="featureSpirdeLegalTerms-conductAlertsDesc" datatype="html">
+        <source> With the Alerts function, you decide which recipients receive messages about your services, for example email addresses, webhooks, or chat services such as Slack, Discord, or Microsoft Teams. We send the messages to these recipients on your instruction. They may contain names, status information, and measured values of your services. You ensure that you are allowed to use the recipients and that they may receive this information. For chat services and other external recipients, the terms of their providers apply. These providers are not subprocessors engaged by us. Alerts support your own monitoring but do not replace it. We do not guarantee that a message arrives or arrives in time, because delivery also depends on third parties. Our liability under these Terms remains unaffected. </source>
+      </trans-unit>
       <trans-unit id="featureSpirdeLegalTerms-conductDesc3" datatype="html">
         <source> We may take proportionate countermeasures, including suspension of access, if you materially breach these obligations or if continued provision would expose us to undue legal or security risk. </source>
         </trans-unit>
@@ -2643,8 +2646,8 @@
         <source>Managed features</source>
         </trans-unit>
       <trans-unit id="featureSpirde-res-i-managed-text" datatype="html">
-        <source>Updates, antivirus, backups, firewall, monitoring and applications: the same functions Spirde offers.</source>
-        </trans-unit>
+        <source>Updates, antivirus, backups, firewall, monitoring, alerts and applications: the same functions Spirde offers.</source>
+      </trans-unit>
       <trans-unit id="featureSpirde-res-i-billing" datatype="html">
         <source>Billing and accounting</source>
         </trans-unit>
@@ -2841,20 +2844,20 @@
         <source>Firewall and network</source>
         </trans-unit>
       <trans-unit id="featureSpirde-feature-network-text" datatype="html">
-        <source>Firewall rules, interfaces and routes in the browser. If a change locks the server out, it restores the previous state by itself.</source>
-        </trans-unit>
+        <source>Firewall rules, interfaces and routes in the browser, with presets for all your servers. Fail2Ban blocks repeated attacks, and a change that locks the server out is undone by itself.</source>
+      </trans-unit>
       <trans-unit id="featureSpirde-feature-apps" datatype="html">
         <source>Applications</source>
         </trans-unit>
       <trans-unit id="featureSpirde-feature-apps-text" datatype="html">
-        <source>Install open source software with a few clicks, with generated passwords, HTTPS and updates from a signed catalog.</source>
-        </trans-unit>
+        <source>Install open source software with a few clicks, with generated passwords, HTTPS, suggested memory and CPU limits and updates from a signed catalog.</source>
+      </trans-unit>
       <trans-unit id="featureSpirde-feature-containers" datatype="html">
         <source>Containers</source>
         </trans-unit>
       <trans-unit id="featureSpirde-feature-containers-text" datatype="html">
-        <source>Every Docker project, image, volume and network of the server, with logs, usage history and the actions you need.</source>
-        </trans-unit>
+        <source>Every Docker project, image, volume and network of the server, with logs, usage history and limits. Join several servers into a Docker Swarm over their private network and install applications there as well.</source>
+      </trans-unit>
       <trans-unit id="featureSpirde-feature-dns" datatype="html">
         <source>DNS</source>
         </trans-unit>
@@ -3133,6 +3136,15 @@
       </trans-unit>
       <trans-unit id="featureSpirde-domains-cta-lead" datatype="html">
         <source>Tell us which one you need, or how many domains you want to bring along.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-feature-alerts-text" datatype="html">
+        <source>Get a message before it matters: when memory, disk or usage passes your limit, by email, Slack, Discord, Microsoft Teams or webhook.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-feature-alerts" datatype="html">
+        <source>Alerts</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-addon-alerts-text" datatype="html">
+        <source>Alerts on server metrics and usage by email, webhook, Slack, Discord and Microsoft Teams.</source>
       </trans-unit>
     </body>
   </file>

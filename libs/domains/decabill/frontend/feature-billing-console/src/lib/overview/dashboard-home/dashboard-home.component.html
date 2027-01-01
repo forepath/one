@@ -1,0 +1,108 @@
+<fpc-panel-grid class="dashboard-home" [columns]="3" fill data-testid="dashboard-home">
+  <fpc-panel class="dashboard-home__panel" [title]="tasksTitle" [span]="2" flush scroll data-testid="dashboard-tasks">
+    <fpc-button
+      fpcPanelActions
+      variant="secondary"
+      iconOnly
+      [disabled]="tasksLoading()"
+      [title]="refreshLabel"
+      [ariaLabel]="refreshLabel"
+      (clicked)="loadTasks()"
+      data-testid="dashboard-tasks-refresh"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </fpc-button>
+    @if (tasks(); as rows) {
+      @if (rows.length > 0) {
+        <ul class="list-unstyled mb-0">
+          @for (row of rows; track row.key) {
+            <li
+              class="dashboard-home__row"
+              [class.dashboard-home__row--done]="row.task.checkedUntil"
+              data-testid="dashboard-task"
+            >
+              <fpc-form-check
+                [checked]="!!row.task.checkedUntil"
+                (checkedChange)="toggle(row, $event)"
+                [ariaLabel]="row.title"
+              />
+              <i
+                class="dashboard-home__severity dashboard-home__severity--{{ row.task.severity }} bi bi-{{ row.icon }}"
+                role="img"
+                [attr.aria-label]="row.severityLabel"
+                [title]="row.severityLabel"
+              ></i>
+              <a class="dashboard-home__title" [routerLink]="row.link" [title]="row.title">{{ row.title }}</a>
+              @if (row.meta) {
+                <span class="dashboard-home__meta">{{ row.meta }}</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <fpc-empty-state
+          size="sm"
+          icon="check2-circle"
+          message="Nothing to do right now"
+          i18n-message="@@featureOverview-noTasks"
+        />
+      }
+    } @else if (tasksFailed()) {
+      <fpc-empty-state
+        size="sm"
+        icon="exclamation-triangle"
+        message="Tasks could not be loaded"
+        i18n-message="@@featureOverview-tasksFailed"
+      />
+    } @else {
+      <fpc-empty-state size="sm" loading />
+    }
+  </fpc-panel>
+
+  <fpc-panel class="dashboard-home__panel" [title]="standingTitle" flush scroll data-testid="dashboard-standing">
+    @if (standingFailed()) {
+      <fpc-empty-state
+        size="sm"
+        icon="exclamation-triangle"
+        message="Your account could not be checked"
+        i18n-message="@@featureOverview-standingFailed"
+      />
+    } @else {
+      <div class="dashboard-home__standing">
+        <fpc-step-gauge
+          [label]="standingTitle"
+          [step]="standing()?.step ?? 0"
+          [stepLabel]="standing()?.stepLabel ?? ''"
+          [tone]="standing()?.tone ?? 'neutral'"
+          [loading]="!standing()"
+          data-testid="standing-gauge"
+        />
+        <span class="dashboard-home__summary" data-testid="standing-summary">{{ standing()?.summary }}</span>
+      </div>
+      <ul class="list-unstyled mb-0">
+        @for (row of standing()?.rows; track row.id) {
+          <li class="dashboard-home__row" [attr.data-testid]="'standing-' + row.id">
+            <i class="bi bi-{{ row.icon }} text-body-secondary" aria-hidden="true"></i>
+            <a
+              class="dashboard-home__title"
+              [routerLink]="row.link"
+              [queryParams]="row.queryParams"
+              [title]="row.title"
+              >{{ row.label }}</a
+            >
+            @if (row.reason) {
+              <span class="dashboard-home__meta">{{ row.reason }}</span>
+            }
+            <fpc-badge [tone]="row.state.tone" [icon]="row.state.icon ?? null" iconOnly [label]="row.state.label" />
+          </li>
+        } @empty {
+          @for (row of placeholderRows; track row) {
+            <li class="dashboard-home__row placeholder-glow" aria-hidden="true">
+              <span class="placeholder col-7"></span>
+            </li>
+          }
+        }
+      </ul>
+    }
+  </fpc-panel>
+</fpc-panel-grid>

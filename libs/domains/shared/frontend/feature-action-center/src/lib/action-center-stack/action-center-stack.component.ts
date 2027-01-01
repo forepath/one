@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { ActionCenterGroup, ActionCenterItem } from '@forepath/shared/frontend/data-access-action-center';
-import { FpcBadgeComponent, FpcButtonComponent, type FpcBadgeColor } from '@forepath/shared/frontend/ui-components';
+import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 
 import {
   ActionCenterSilenceMenuComponent,
@@ -15,12 +15,6 @@ export interface ActionCenterStackSilence extends ActionCenterSilenceChoice {
   itemId: string | null;
 }
 
-const SEVERITY_COLOR: Record<ActionCenterGroup['severity'], FpcBadgeColor> = {
-  danger: 'danger',
-  warning: 'warning',
-  info: 'primary',
-};
-
 /**
  * One item type of the action center as a row of the panel list: it shows the type, its count and the newest
  * record. Expanding lists the records with their own links and silence menus. Setup suggestions (`highlight`) render
@@ -29,7 +23,7 @@ const SEVERITY_COLOR: Record<ActionCenterGroup['severity'], FpcBadgeColor> = {
 @Component({
   selector: 'shared-action-center-stack',
   standalone: true,
-  imports: [FpcBadgeComponent, FpcButtonComponent, ActionCenterSilenceMenuComponent],
+  imports: [FpcButtonComponent, ActionCenterSilenceMenuComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './action-center-stack.component.html',
   styleUrl: './action-center-stack.component.scss',
@@ -67,7 +61,6 @@ export class ActionCenterStackComponent {
   protected readonly topItem = computed(() => this.openItems()[0] ?? null);
   /** Records beyond the listed ones (the panel lists up to 25; the linked page shows all). */
   protected readonly hiddenCount = computed(() => Math.max(0, this.group().openCount - this.openItems().length));
-  protected readonly badgeColor = computed(() => SEVERITY_COLOR[this.group().severity]);
   protected readonly canExpand = computed(() => !this.highlight() && this.openItems().length > 1);
   protected readonly actionLabel = computed(
     () =>

@@ -16,6 +16,7 @@ import {
   BillingCapabilitiesFacade,
   CartFacade,
   ContributorNavigationFacade,
+  CustomerServicesFacade,
   CustomerProfileFacade,
   EmployeeProfileFacade,
   OffersFacade,
@@ -70,11 +71,15 @@ import {
 import type { ContributorNavItem } from '../contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import { CustomerEventsPreferenceComponent } from '../notifications/customer-events-preference/customer-events-preference.component';
+import type { QuickSearchNavEntry } from '../quick-search/quick-search-pages';
+import { QuickSearchComponent } from '../quick-search/quick-search.component';
 import { ThemeService } from '../theme.service';
 
 import { CONSOLE_MODE_HOME, isAppsAdminUrl, isMcpAdminUrl, nextConsoleMode, type ConsoleMode } from './console-mode';
 import { extensionsNavItems, isContributorPageUrl } from './contributor-page-nav';
+import { customerNavItems } from './customer-nav';
 import { contributorNavLinkActive } from './nav-link-active';
+import { SidebarAreasComponent } from './sidebar-areas/sidebar-areas.component';
 
 @Component({
   selector: 'framework-billing-console-container',
@@ -101,6 +106,8 @@ import { contributorNavLinkActive } from './nav-link-active';
     NotificationToastHostComponent,
     CartPanelComponent,
     CartToggleComponent,
+    SidebarAreasComponent,
+    QuickSearchComponent,
   ],
   styleUrl: './container.component.scss',
   templateUrl: './container.component.html',
@@ -119,6 +126,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   private readonly notificationCenterFacade = inject(NotificationCenterFacade);
   private readonly cartFacade = inject(CartFacade);
   private readonly contributorNavigationFacade = inject(ContributorNavigationFacade);
+  private readonly customerServicesFacade = inject(CustomerServicesFacade);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -165,6 +173,17 @@ export class BillingConsoleContainerComponent implements OnInit {
   readonly contributorCustomerNavItems = collectContributorNavItems(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
 
   private readonly contributorPages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+
+  /** Fixed pages of the customer sidebar. */
+  readonly customerNavItems = customerNavItems();
+
+  /** Add-on pages of the customer (sidebar area "Modules"). */
+  private readonly addonCustomerNavItems = toSignal(
+    this.contributorNavigationFacade.customerEntries$.pipe(
+      map((entries) => contributorPageNavItems(entries, this.contributorPages.customer, 'customer')),
+    ),
+    { initialValue: [] as ContributorNavItem[] },
+  );
 
   /** Add-on entries of the admin "Extensions" area. */
   private readonly addonAdminNavItems = toSignal(
@@ -328,6 +347,7 @@ export class BillingConsoleContainerComponent implements OnInit {
 
   modePopoverOpen = false;
 
+  private readonly modulesLabel = $localize`:@@featureOverview-tabAddons:Modules`;
   readonly accountPopoverAriaLabel = $localize`:@@featureContainer-accountTitle:Account`;
 
   /** Account popover (above Admin): the user's own security settings, tokens and authorized apps. */
@@ -522,6 +542,7 @@ export class BillingConsoleContainerComponent implements OnInit {
           this.customerProfileFacade.clearCustomerProfile();
           this.offersFacade.clearOffers();
           this.contributorNavigationFacade.clear();
+          this.customerServicesFacade.clear();
         }
       });
 
@@ -1076,6 +1097,20 @@ export class BillingConsoleContainerComponent implements OnInit {
     return fpcSidebarNavEntries(groups);
   });
 
+  /** Every navigation entry the user sees in either mode: the quick search finds these and the pages below them. */
+  readonly quickSearchNavigation = computed<QuickSearchNavEntry[]>(() => [
+    ...[...this.customerNavItems, ...this.contributorCustomerNavItems].map((item) => ({ item })),
+    ...this.addonCustomerNavItems().map((item) => ({ item, group: this.modulesLabel })),
+    ...this.allAccountNavItems.map((item) => ({ item, group: this.accountPopoverAriaLabel })),
+    ...(this.actionCenterAvailable()
+      ? this.adminNavEntries().flatMap((entry) =>
+          entry.kind === 'item'
+            ? [{ item: entry.item }]
+            : entry.group.items.map((item) => ({ item, group: entry.group.label })),
+        )
+      : []),
+  ]);
+
   /** Key of the admin area whose popover is open (one at a time). */
   readonly openNavGroup = signal<string | null>(null);
 
@@ -1086,9 +1121,6 @@ export class BillingConsoleContainerComponent implements OnInit {
     ),
     { initialValue: this.router.url },
   );
-
-  /** Orders entry: `/orders/…`, the service pages of a subscription (`/subscriptions/:id/services/:itemId`) and add-on pages (`/addons/…`). */
-  readonly isOrdersRouteActive = computed(() => this.isOrdersNavUrl(this.currentUrl()));
 
   setNavGroupOpen(key: string, open: boolean): void {
     this.openNavGroup.update((current) => (open ? key : current === key ? null : current));
@@ -1115,18 +1147,6 @@ export class BillingConsoleContainerComponent implements OnInit {
     if (mode === this.consoleMode()) return;
 
     void this.router.navigate(CONSOLE_MODE_HOME[mode]);
-  }
-
-  private isOrdersNavUrl(url: string): boolean {
-    const path = url.split(/[?#]/)[0] ?? url;
-
-    // Add-on pages (`/addons/<id>`, e.g. Interconnect's networks) belong to ordered services like the service pages.
-    return (
-      path === '/orders' ||
-      path.startsWith('/orders/') ||
-      path.startsWith('/subscriptions/') ||
-      path.startsWith('/addons/')
-    );
   }
 
   private isAccountNavUrl(url: string): boolean {

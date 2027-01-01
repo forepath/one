@@ -1,5 +1,6 @@
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideRouter, RouterLink } from '@angular/router';
 import {
   AdminOverviewFacade,
   BillingCapabilitiesFacade,
@@ -110,6 +111,14 @@ function allOverview(): AdminOverviewResponse {
   };
 }
 
+/** Target of the icon button in a section's header. */
+function pageLink(fixture: ComponentFixture<unknown>, section: string): string | undefined {
+  return fixture.debugElement
+    .query(By.css(`${section} fpc-button`))
+    ?.injector.get(RouterLink)
+    .urlTree?.toString();
+}
+
 describe('AdminOverviewPageComponent', () => {
   let overview$: BehaviorSubject<AdminOverviewResponse | null>;
   let error$: BehaviorSubject<string | null>;
@@ -207,7 +216,7 @@ describe('AdminOverviewPageComponent', () => {
   });
 
   it('renders the key figures, sections and page links of the home tenant', () => {
-    const { el } = render();
+    const { el, fixture } = render();
 
     expect(el.querySelector('[data-testid="admin-overview-kpi-customers"]')?.textContent?.trim()).toBe('3');
     expect(el.querySelectorAll('[data-testid^="admin-overview-section-"]')).toHaveLength(9);
@@ -215,13 +224,9 @@ describe('AdminOverviewPageComponent', () => {
     expect(el.querySelector('[data-testid="admin-overview-kpi-to-ship"]')?.textContent).toContain('6');
     expect(el.querySelector('[data-testid="admin-overview-kpi-to-ship"]')?.textContent).toContain('To ship');
     expect(el.querySelector('[data-testid="admin-overview-kpi-on-the-way"]')?.textContent).toContain('3');
-    expect(el.querySelector('[data-testid="admin-overview-section-goods"] a')?.getAttribute('href')).toBe(
-      '/administration/article-orders',
-    );
+    expect(pageLink(fixture, '[data-testid="admin-overview-section-goods"]')).toBe('/administration/article-orders');
     expect(el.querySelector('[data-testid="admin-overview-section-shipments"]')?.textContent).toContain('Being packed');
-    expect(el.querySelector('[data-testid="admin-overview-section-inventory"] a')?.getAttribute('href')).toBe(
-      '/administration/inventory',
-    );
+    expect(pageLink(fixture, '[data-testid="admin-overview-section-inventory"]')).toBe('/administration/inventory');
     expect(el.querySelector('[data-testid="admin-overview-result"]')?.textContent).toContain('120');
     expect(el.querySelector('[data-testid="admin-overview-tenant-switch"]')).toBeNull();
     expect(el.querySelector('[data-testid="admin-overview-tenants-table"]')).toBeNull();
@@ -291,7 +296,7 @@ describe('AdminOverviewPageComponent', () => {
     fixture.detectChanges();
 
     expect(page.showPageLinks()).toBe(false);
-    expect(el.querySelector('[data-testid="admin-overview-section-inventory"] a')).toBeNull();
+    expect(el.querySelector('[data-testid="admin-overview-section-inventory"] fpc-button')).toBeNull();
   });
 
   it('shows combined numbers, the tenant revenue chart and the tenant table for all tenants', () => {

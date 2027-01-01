@@ -140,6 +140,7 @@ export class BackupRunnerService {
       status: 'queued',
       contents: plan.contents,
       stopContainers: plan.stopContainers,
+      pauseSeconds: plan.pauseContainers ? plan.maxPauseSeconds : null,
       actorUserId,
       queuedAt: new Date(),
     });
@@ -254,6 +255,7 @@ export class BackupRunnerService {
       runId: run.id,
       ...contents,
       stopContainers: run.stopContainers,
+      pauseSeconds: run.pauseSeconds ?? null,
       createSet: !set.initialized,
       check:
         target.type === 'ftp' ||
@@ -469,12 +471,9 @@ export class BackupRunnerService {
       });
     }
 
-    if (result.hostKeys.length > 0) {
-      const target = await this.targets.findById(set.targetId);
-
-      if (target?.type === 'sftp' && !target.config.hostKeys?.length) {
-        await this.targets.update(target.id, { config: { ...target.config, hostKeys: result.hostKeys } });
-      }
+    // The run names the server it used: the target may point to another one by now.
+    if (result.hostKeys.length > 0 && result.hostKeyServer) {
+      await this.targets.pinHostKeys(set.targetId, result.hostKeyServer, result.hostKeys);
     }
   }
 
@@ -582,7 +581,10 @@ export class BackupRunnerService {
       if (result.state === 'lost' || (result.state === 'unknown' && age > UNKNOWN_GRACE_MS)) {
         await this.recoverOnHost(context.item, restore.id);
 
-        return await this.failRestore(restore, 'interrupted', result);
+        return await this.failRestore(restore, 'interrupted', {
+          ...result,
+          warnings: [...new Set([...result.warnings, ...result.left])],
+        });
       }
 
       await this.restores.transition(restore.id, 'running', { log: result.log });

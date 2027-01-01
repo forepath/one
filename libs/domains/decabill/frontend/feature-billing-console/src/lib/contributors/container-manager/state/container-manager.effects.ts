@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { catchError, filter, map, of, switchMap, takeUntil, timer, withLatestFrom } from 'rxjs';
 
 import { ContainerManagerService } from '../container-manager.service';
+import { knownContainersError } from '../swarms/container-swarms.labels';
 
 import {
   clearContainerManager,
@@ -47,6 +48,10 @@ const DOCKER_INSTALL_POLL_MS = 20_000;
 
 /** HTTP errors carry the API message in `error.message`; everything else falls back to a generic text. */
 export function normalizeContainerManagerError(error: unknown): string {
+  const known = knownContainersError(error);
+
+  if (known) return known;
+
   const apiMessage = (error as { error?: { message?: unknown } })?.error?.message;
 
   if (typeof apiMessage === 'string' && apiMessage.trim()) return apiMessage;

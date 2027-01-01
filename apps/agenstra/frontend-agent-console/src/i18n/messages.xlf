@@ -14206,6 +14206,30 @@
       <trans-unit id="webhookEvent-domain-ended-description" datatype="html">
         <source>The contract of a domain ended.</source>
       </trans-unit>
+      <trans-unit id="identityPatScope-alerts-label" datatype="html">
+        <source>Alerts</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-alerts-description" datatype="html">
+        <source>Alerts, channels, presets and history of services (Alerts add-on)</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-triggered-label" datatype="html">
+        <source>Alert started</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-triggered-description" datatype="html">
+        <source>Sent when an alert of a service starts.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-resolved-label" datatype="html">
+        <source>Alert ended</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-alert-resolved-description" datatype="html">
+        <source>Sent when an alert of a service ends.</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-search-label" datatype="html">
+        <source>Quick search</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-search-description" datatype="html">
+        <source>Search across all kinds of records; finds only what the other scopes of the token cover</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

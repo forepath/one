@@ -83,6 +83,11 @@ export const BACKUP_ERROR_CODES = [
   'os_mismatch',
   'project_exists',
   'docker_missing',
+  'swarm_task_running',
+  'swarm_member',
+  'volume_conflict',
+  'volume_incomplete',
+  'database_closed',
   'restore_failed',
   'safety_backup_failed',
   'interrupted',
@@ -109,6 +114,11 @@ export const BACKUP_EXIT_CODES: Record<number, BackupErrorCode> = {
   34: 'project_exists',
   35: 'docker_missing',
   36: 'restore_failed',
+  37: 'swarm_task_running',
+  38: 'swarm_member',
+  39: 'volume_conflict',
+  40: 'volume_incomplete',
+  41: 'database_closed',
 };
 
 export function backupExitCode(code: BackupErrorCode): number {
@@ -153,6 +163,11 @@ export const DEFAULT_BACKUP_RETENTION: BackupRetention = { daily: 7, weekly: 4, 
 export const BACKUP_HOURLY_STEPS = [1, 2, 3, 4, 6, 8, 12] as const;
 export const BACKUP_DEFAULT_PLAN_NAME = 'Nightly';
 
+/** Longest pause of containers for a consistent copy (seconds). */
+export const BACKUP_PAUSE_MIN_SECONDS = 5;
+export const BACKUP_PAUSE_MAX_SECONDS = 300;
+export const BACKUP_PAUSE_DEFAULT_SECONDS = 60;
+
 export const BACKUP_MAX_TARGETS_PER_CUSTOMER = 50;
 export const BACKUP_MAX_PLANS_PER_SERVICE = 20;
 export const BACKUP_MAX_ENTRIES = 64;
@@ -164,6 +179,16 @@ export const BACKUP_CACHE_DIR = '/var/cache/decabill-backup';
 export const BACKUP_STATE_DIR = '/var/lib/decabill/backup-manager';
 /** tmpfs: credentials of a run live here only while it runs. */
 export const BACKUP_SECRETS_DIR = '/run/decabill-backup';
+/** Always empty; only a restore sees the server below it, in a mount namespace of its own. Never removed with its content. */
+export const BACKUP_VIEW_DIR = '/run/decabill-backup-view';
+/** Lets one backup, restore or cleanup run on a server at a time. */
+export const BACKUP_LOCK_PATH = '/run/decabill-backup.lock';
+/** Copies made for backups with paused containers; one folder per run. */
+export const BACKUP_COPY_DIR = `${BACKUP_STATE_DIR}/copy`;
+/** Removes such copies at the start of the server, when a backup ended with it. */
+export const BACKUP_TMPFILES_PATH = '/etc/tmpfiles.d/decabill-backup.conf';
+/** Locked volumes of swarm services (written by the Containers add-on). */
+export const BACKUP_VOLUMES_DIR = '/var/lib/decabill/volumes';
 export const BACKUP_FINISH_UNIT = 'decabill-backup-finish.service';
 
 export const BACKUP_RESTIC_VERSION = '0.20.0';

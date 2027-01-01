@@ -3,6 +3,7 @@ import {
   collectContributorNavItems,
   collectContributorNgrx,
   collectContributorPages,
+  collectContributorPageTabs,
   collectContributorRoutes,
   collectContributorTabComponents,
   contributorPageLink,
@@ -219,5 +220,17 @@ describe('contributor UI registry merge', () => {
         ),
       ).toEqual([]);
     });
+  });
+
+  it('collects the tabs modules add to pages of others (first wins per id)', () => {
+    const tab = (id: string, label: string) => ({ id, label, component: class {} as never });
+    const tabs = collectContributorPageTabs([
+      { pageTabs: { swarms: [tab('apps', 'first')] } },
+      {},
+      { pageTabs: { swarms: [tab('apps', 'second'), tab('more', 'More')], other: [tab('apps', 'Other')] } },
+    ]);
+
+    expect(tabs['swarms'].map(({ label }) => label)).toEqual(['first', 'More']);
+    expect(tabs['other']).toHaveLength(1);
   });
 });

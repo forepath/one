@@ -2,6 +2,7 @@ import type { BillingAddonModule } from '../../services/addon-module-registry.se
 import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
 import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
 
+import { APP_STORE_QUICK_SEARCH } from './application-store.quick-search';
 import {
   APP_STORE_ADDON_KEY,
   APP_STORE_COLLECT_JOB,
@@ -25,12 +26,14 @@ import {
 } from './constants/application-store.settings';
 import type { AppStoreLifecycleService } from './services/app-store-lifecycle.service';
 import type { AppStoreOperationsService } from './services/app-store-operations.service';
+import type { AppStoreSwarmOperationsService } from './services/app-store-swarm-operations.service';
 import type { AppStoreSyncService } from './services/app-store-sync.service';
 
 export interface AppStoreModuleDeps {
   lifecycle?: AppStoreLifecycleService;
   sync?: AppStoreSyncService;
   runner?: AppStoreOperationsService;
+  swarmRunner?: AppStoreSwarmOperationsService;
 }
 
 /** Sync job period: repositories are refreshed per their own interval; the job only checks what is due. */
@@ -43,7 +46,7 @@ const SYNC_CHECK_INTERVAL_MS = 5 * 60_000;
  * rules are read-only in the other add-ons.
  */
 export function createBuiltinAddonModules(deps: AppStoreModuleDeps = {}): BillingAddonModule[] {
-  const { lifecycle, sync, runner } = deps;
+  const { lifecycle, sync, runner, swarmRunner } = deps;
 
   return [
     {
@@ -60,6 +63,7 @@ export function createBuiltinAddonModules(deps: AppStoreModuleDeps = {}): Billin
       requiredModules: [{ moduleKey: APP_STORE_REQUIRED_MODULE_KEY }, { moduleKey: APP_STORE_NETWORK_MODULE_KEY }],
       optionalModules: [{ moduleKey: APP_STORE_DNS_MODULE_KEY }],
       settings: APP_STORE_SETTINGS,
+      quickSearch: APP_STORE_QUICK_SEARCH,
       serviceTabs: [{ id: APP_STORE_TAB_ID, label: 'Applications', order: 105 }],
       navigationEntries: [
         {
@@ -95,7 +99,9 @@ export function createBuiltinAddonModules(deps: AppStoreModuleDeps = {}): Billin
               {
                 key: APP_STORE_RECONCILE_JOB,
                 intervalMs: clampContributorJobIntervalMs(appStoreReconcileIntervalMs()),
-                run: () => runner.reconcileTenant(),
+                run: async () => {
+                  await Promise.all([runner.reconcileTenant(), swarmRunner?.reconcileTenant()]);
+                },
               },
             ]
           : []),
@@ -104,7 +110,9 @@ export function createBuiltinAddonModules(deps: AppStoreModuleDeps = {}): Billin
               {
                 key: APP_STORE_COLLECT_JOB,
                 intervalMs: clampContributorJobIntervalMs(appStoreCollectIntervalMs()),
-                run: () => lifecycle.collectTenant(),
+                run: async () => {
+                  await Promise.all([lifecycle.collectTenant(), swarmRunner?.collectTenant()]);
+                },
               },
             ]
           : []),

@@ -14,6 +14,7 @@ import {
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
   FpcAlertComponent,
+  FpcButtonComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcFormControlComponent,
@@ -108,6 +109,7 @@ const DEFAULT_RANGE_DAYS = 30;
     WorkspaceSwitchTableComponent,
     FpcModalComponent,
     FpcAlertComponent,
+    FpcButtonComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,

@@ -30,4 +30,6 @@ export interface McpPrincipal {
   tenantId: string;
   clientAddress: string;
   language?: string;
+  /** Areas administrators switched off for MCP; passed on to routes that return records of several areas. */
+  blockedAreas?: readonly string[];
 }

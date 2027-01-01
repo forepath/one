@@ -1,0 +1,41 @@
+<!-- Field-like trigger (as in the documentation): icon only on narrow bars, label and shortcut from lg. -->
+<button
+  type="button"
+  class="fpc-top-bar__search"
+  [title]="triggerTitle"
+  [attr.aria-label]="placeholder"
+  aria-haspopup="dialog"
+  aria-keyshortcuts="Control+K Meta+K"
+  [attr.aria-expanded]="open()"
+  (click)="openPalette()"
+  data-testid="quick-search-trigger"
+>
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <span class="fpc-top-bar__search-text d-none d-lg-inline">{{ placeholder }}</span>
+  <kbd class="fpc-top-bar__search-key d-none d-lg-inline">Ctrl K</kbd>
+</button>
+
+<fpc-command-palette
+  [open]="open()"
+  (openChange)="onOpenChange($event)"
+  [(query)]="query"
+  [groups]="groups()"
+  [loading]="loading()"
+  [title]="title"
+  [placeholder]="placeholder"
+  [inputLabel]="placeholder"
+  (itemActivate)="onActivate($event)"
+>
+  <fpc-empty-state fpcCommandPaletteEmpty size="sm" icon="search" [message]="emptyMessage()" />
+  <div fpcCommandPaletteFooter class="d-flex align-items-center gap-3">
+    <span class="d-none d-md-inline-flex align-items-center gap-2" aria-hidden="true">
+      <kbd class="quick-search__key">↑</kbd><kbd class="quick-search__key">↓</kbd>
+      <kbd class="quick-search__key">Enter</kbd>
+      <kbd class="quick-search__key">Ctrl + Enter</kbd>
+    </span>
+    @if (failureMessage(); as message) {
+      <span class="ms-auto" data-testid="quick-search-failure">{{ message }}</span>
+    }
+    <span class="visually-hidden" role="status" data-testid="quick-search-status">{{ statusMessage() }}</span>
+  </div>
+</fpc-command-palette>

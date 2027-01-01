@@ -17,6 +17,7 @@ import type {
   ContainerManagerResourcesResponse,
   ContainerManagerStatsHistoryResponse,
 } from './container-manager.types';
+import type { ComposeServiceLimits, ContainerLimits } from './swarms/container-swarms.types';
 
 /** URL segment of each removable resource type. */
 const REMOVABLE_PATHS: Record<ContainerManagerRemovableType, string> = {
@@ -186,6 +187,46 @@ export class ContainerManagerService {
     return this.http.delete<ContainerManagerActionResponse>(
       `${this.basePath(subscriptionId, itemId, adminMode)}/compose/${encodeURIComponent(name)}`,
       { params: new HttpParams().set('volumes', String(volumes)) },
+    );
+  }
+
+  /** Changes the limits of a running container without recreating it. */
+  updateContainerLimits(
+    subscriptionId: string,
+    itemId: string,
+    containerId: string,
+    limits: ContainerLimits,
+    adminMode = false,
+  ): Observable<ContainerManagerActionResponse> {
+    return this.http.put<ContainerManagerActionResponse>(
+      `${this.basePath(subscriptionId, itemId, adminMode)}/containers/${encodeURIComponent(containerId)}/limits`,
+      limits,
+    );
+  }
+
+  /** Limits of every service in the compose file of a project. */
+  getComposeLimits(
+    subscriptionId: string,
+    itemId: string,
+    name: string,
+    adminMode = false,
+  ): Observable<{ services: ComposeServiceLimits[] }> {
+    return this.http.get<{ services: ComposeServiceLimits[] }>(
+      `${this.basePath(subscriptionId, itemId, adminMode)}/compose/${encodeURIComponent(name)}/limits`,
+    );
+  }
+
+  /** Writes limits into the compose file and applies it. */
+  updateComposeLimits(
+    subscriptionId: string,
+    itemId: string,
+    name: string,
+    services: Record<string, ContainerLimits>,
+    adminMode = false,
+  ): Observable<ContainerManagerActionResponse> {
+    return this.http.put<ContainerManagerActionResponse>(
+      `${this.basePath(subscriptionId, itemId, adminMode)}/compose/${encodeURIComponent(name)}/limits`,
+      { services },
     );
   }
 

@@ -764,12 +764,8 @@
       </div>
     </fpc-item-card>
   }
-  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
-    @if (uploadDone()) {
-      <fpc-button variant="secondary" (clicked)="uploadOpen.set(false)">
-        <span i18n="@@featureAccountingBanking-close">Close</span>
-      </fpc-button>
-    } @else {
+  @if (!uploadDone()) {
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
         (clicked)="submitUpload()"
@@ -782,8 +778,8 @@
           <span i18n="@@featureAccountingBanking-uploadSubmit">Upload</span>
         }
       </fpc-button>
-    }
-  </div>
+    </div>
+  }
 </fpc-modal>
 
 <!-- Import detail -->

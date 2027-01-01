@@ -1,0 +1,41 @@
+<fpc-form-field i18n-label="@@featureContainerManager-composeFile" label="Compose file">
+  <framework-monaco-editor-wrapper
+    [value]="yaml()"
+    (valueChange)="yaml.set($event)"
+    [readOnly]="readOnly()"
+    language="yaml"
+    editorHeight="24rem"
+    [attr.data-testid]="testIdPrefix() + '-yaml'"
+  ></framework-monaco-editor-wrapper>
+</fpc-form-field>
+<fpc-form-field
+  i18n-label="@@featureContainerManager-envFile"
+  label=".env (optional)"
+  [hint]="readOnly() ? null : envHint"
+>
+  @if (!envRevealed()) {
+    <div class="compose-file-fields__env-masked" [attr.data-testid]="testIdPrefix() + '-env-masked'">
+      <pre class="mb-0">{{ maskedEnv() || noEnvText }}</pre>
+      <fpc-button
+        size="sm"
+        variant="secondary"
+        iconOnly
+        [title]="showEnvLabel"
+        [ariaLabel]="showEnvLabel"
+        (clicked)="envRevealed.set(true)"
+        [attr.data-testid]="testIdPrefix() + '-env-reveal'"
+      >
+        <i class="bi bi-eye" aria-hidden="true"></i>
+      </fpc-button>
+    </div>
+  } @else {
+    <framework-monaco-editor-wrapper
+      [value]="env()"
+      (valueChange)="env.set($event)"
+      [readOnly]="readOnly()"
+      language="ini"
+      editorHeight="8rem"
+      [attr.data-testid]="testIdPrefix() + '-env'"
+    ></framework-monaco-editor-wrapper>
+  }
+</fpc-form-field>

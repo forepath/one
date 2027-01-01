@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import { ProvisioningStatus } from '../../../entities/subscription-item.entity';
@@ -21,6 +22,7 @@ import {
   INTERCONNECT_ENDPOINT_UNREACHABLE_CODE,
   INTERCONNECT_FOREIGN_FRR_CONFIG_CODE,
   INTERCONNECT_HUB_REQUIRED_CODE,
+  INTERCONNECT_IN_USE_CODE,
   INTERCONNECT_LIMIT_REACHED_CODE,
   INTERCONNECT_PEERING_LINK_READ_ONLY_CODE,
   INTERCONNECT_MODULE_KEY,
@@ -63,6 +65,7 @@ import type {
   InterconnectNetworkDetailDto,
   InterconnectNetworkDto,
   InterconnectNetworkListDto,
+  InterconnectNetworkUseDto,
   InterconnectNetworkUpdateDto,
   InterconnectPolicyDto,
   InterconnectPolicyReplaceDto,
@@ -87,6 +90,7 @@ import { InterconnectBgpPeersRepository } from '../repositories/interconnect-bgp
 import { InterconnectChangesRepository } from '../repositories/interconnect-changes.repository';
 import { InterconnectLinksRepository } from '../repositories/interconnect-links.repository';
 import { InterconnectMembersRepository } from '../repositories/interconnect-members.repository';
+import { InterconnectNetworkUsesRepository } from '../repositories/interconnect-network-uses.repository';
 import { InterconnectNetworksRepository } from '../repositories/interconnect-networks.repository';
 import { InterconnectPeeringsRepository } from '../repositories/interconnect-peerings.repository';
 import { InterconnectPolicyRulesRepository } from '../repositories/interconnect-policy-rules.repository';
@@ -183,6 +187,7 @@ export class InterconnectNetworksService {
     private readonly secrets: InterconnectTransitSecretsService,
     private readonly events: InterconnectEventsService,
     private readonly audit: InterconnectAuditService,
+    @Optional() private readonly usesRepository?: InterconnectNetworkUsesRepository,
   ) {}
 
   // ---- networks ----
@@ -293,6 +298,7 @@ export class InterconnectNetworksService {
       members: members.map(toMemberDto),
       links: links.map((link) => toLinkDto(link, linkView(network.id, members, peerings, options))),
       subnets: subnets.map(toSubnetDto),
+      uses: await this.usesOf(network.id),
       warnings,
     };
   }
@@ -449,6 +455,8 @@ export class InterconnectNetworksService {
     const members = await this.membersRepository.findByNetworkId(network.id);
 
     for (const member of members) await this.access.assertMemberHostWritable(member, options);
+
+    await this.assertNotInUse(network.id);
 
     const itemIds = await this.reconciler.itemIdsOfNetworks([network.id]);
     const peerings = await this.peeringsRepository.findByNetworkId(network.id);
@@ -716,6 +724,7 @@ export class InterconnectNetworksService {
     const member = await this.requireMember(network.id, memberId);
 
     await this.access.assertMemberHostWritable(member, options);
+    await this.assertNotInUse(network.id, member.id);
 
     const members = await this.membersRepository.findByNetworkId(network.id);
     const remaining = members.filter((entry) => entry.id !== member.id);
@@ -1161,6 +1170,7 @@ export class InterconnectNetworksService {
 
     return {
       defaultPolicy: network.defaultPolicy,
+      uses: await this.usesOf(network.id),
       rules: (await this.policyRulesRepository.findByNetworkId(network.id)).map(toPolicyRuleDto),
     };
   }
@@ -1756,6 +1766,31 @@ export class InterconnectNetworksService {
     if (!a || !b) throw new NotFoundException('Link not found');
 
     return [a, b];
+  }
+
+  private async usesOf(networkId: string): Promise<InterconnectNetworkUseDto[]> {
+    return ((await this.usesRepository?.findByNetworkIds([networkId])) ?? []).map((use) => ({
+      module: use.moduleKey,
+      label: use.label,
+      memberIds: use.memberIds,
+      ports: use.ports.map(
+        (port) =>
+          `${port.portFrom === port.portTo ? port.portFrom : `${port.portFrom}-${port.portTo}`}/${port.protocol}`,
+      ),
+    }));
+  }
+
+  /** Refuses deleting a network, or removing a member, that another add-on uses. */
+  private async assertNotInUse(networkId: string, memberId?: string): Promise<void> {
+    const use = (await this.usesOf(networkId)).find((entry) => !memberId || entry.memberIds.includes(memberId));
+
+    if (use) {
+      throw new ConflictException({
+        message: `${memberId ? 'The server' : 'The network'} is used by ${use.label}`,
+        code: INTERCONNECT_IN_USE_CODE,
+        usedBy: use.label,
+      });
+    }
   }
 
   private triggerMember(member: InterconnectMemberEntity): void {

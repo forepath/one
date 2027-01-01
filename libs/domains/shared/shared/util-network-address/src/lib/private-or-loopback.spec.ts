@@ -48,6 +48,8 @@ describe('isPrivateOrLoopbackHost', () => {
       '::7f00:1',
       '64:ff9b::a9fe:a9fe',
       '64:ff9b::127.0.0.1',
+      '64:ff9b:1::1',
+      '64:ff9b:1:ffff::808:808',
       '2002:7f00:1::',
       '2002:a9fe:a9fe::1',
       '2001:0:4136:e378:8000:63bf:80ff:fffe',
@@ -66,6 +68,7 @@ describe('isPrivateOrLoopbackHost', () => {
       '2a00:1450:4001:82a::200e',
       '::ffff:8.8.8.8',
       '64:ff9b::808:808',
+      '64:ff9b:2::1',
       '2002:808:808::1',
     ])('allows public %s', (ip) => {
       expect(isPrivateOrLoopbackIp(ip)).toBe(false);

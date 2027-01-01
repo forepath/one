@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { MigrationInterface } from 'typeorm';
 
+import type { AddonCustomerTask, AddonCustomerTasksContext } from '../customer-tasks/customer-tasks.types';
 import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-collect.types';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
+import type { AlertDatasetProvider, DeclaredAlertRule } from '../metrics/alert-rules.types';
 import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
+import type { QuickSearchSource } from '../quick-search/quick-search.source';
 import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { AddonConfigFieldDefinition } from '../utils/addon-config.utils';
 import type { AddonNavigationEntryDefinition } from '../utils/addon-navigation.utils';
@@ -215,6 +218,13 @@ export interface BillingAddonModule {
    */
   getMetrics?(ctx: AddonMetricsContext, query: MetricQuery): Promise<MetricChart[]>;
   /**
+   * Predefined alert rules for services with this add-on active. Evaluated only while the Alerts add-on is active on
+   * the same service; customers can switch them off but not change them.
+   */
+  readonly alertRules?: readonly DeclaredAlertRule[];
+  /** Optional datasets for alert rules besides the charts of `getMetrics` (e.g. one per container). */
+  readonly alertDatasets?: AlertDatasetProvider;
+  /**
    * Console settings of the module (Administration → Settings → Add-ons → <name>, one tab per module named after
    * `displayName`), with the same rules as provider settings. Read them per call inside the tenant context.
    */
@@ -236,6 +246,20 @@ export interface BillingAddonModule {
    * while the add-on is active. Keep it cheap: cached values only, no remote calls.
    */
   getServiceSummary?(ctx: AddonMetricsContext): Promise<Record<string, unknown> | null>;
+  /**
+   * Things the customer should do about this module, shown as tasks on their dashboard until the cause is gone (e.g.
+   * firing alerts). Types start with `<key>.`; the console words them (`customerTaskPresenters` of its contributor).
+   * Each task names the read scope of its data, so access tokens without that scope do not get it.
+   * Report the given services only, from stored state: at most two seconds, no remote calls.
+   */
+  getCustomerTasks?(ctx: AddonCustomerTasksContext): Promise<AddonCustomerTask[]>;
+  /**
+   * Kinds of records the console's quick search finds, one source per area. Types start with `<key>.`; the console
+   * names and links them (`quickSearchKinds` of its contributor). Every source names the navigation entry (`page`) it
+   * belongs to and is only asked while the caller has that page. Its query must carry the conditions of the list route
+   * (tenant, owner, visibility), its scopes must be the ones of that route.
+   */
+  readonly quickSearch?: readonly QuickSearchSource[];
 }
 
 /** Seed of an integrated module's catalog add-on (only used when the tenant has none yet). */

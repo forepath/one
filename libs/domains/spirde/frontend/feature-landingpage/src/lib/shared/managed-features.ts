@@ -9,6 +9,13 @@ export const MANAGED_FEATURES = {
     title: $localize`:@@featureSpirde-feature-monitoring:Monitoring`,
     text: $localize`:@@featureSpirde-feature-monitoring-text:CPU, network, disk and container usage as charts, from the last hour to the last 30 days, right next to the service.`,
   },
+  alerts: {
+    visual: 'alerts',
+    addon: 'alert-manager',
+    icon: 'bell',
+    title: $localize`:@@featureSpirde-feature-alerts:Alerts`,
+    text: $localize`:@@featureSpirde-feature-alerts-text:Get a message before it matters: when memory, disk or usage passes your limit, by email, Slack, Discord, Microsoft Teams or webhook.`,
+  },
   updates: {
     visual: 'updates',
     addon: 'update-manager',
@@ -35,21 +42,21 @@ export const MANAGED_FEATURES = {
     addon: 'network-manager',
     icon: 'bricks',
     title: $localize`:@@featureSpirde-feature-network:Firewall and network`,
-    text: $localize`:@@featureSpirde-feature-network-text:Firewall rules, interfaces and routes in the browser. If a change locks the server out, it restores the previous state by itself.`,
+    text: $localize`:@@featureSpirde-feature-network-text:Firewall rules, interfaces and routes in the browser, with presets for all your servers. Fail2Ban blocks repeated attacks, and a change that locks the server out is undone by itself.`,
   },
   apps: {
     visual: 'apps',
     addon: 'application-store',
     icon: 'grid',
     title: $localize`:@@featureSpirde-feature-apps:Applications`,
-    text: $localize`:@@featureSpirde-feature-apps-text:Install open source software with a few clicks, with generated passwords, HTTPS and updates from a signed catalog.`,
+    text: $localize`:@@featureSpirde-feature-apps-text:Install open source software with a few clicks, with generated passwords, HTTPS, suggested memory and CPU limits and updates from a signed catalog.`,
   },
   containers: {
     visual: 'containers',
     addon: 'container-manager',
     icon: 'box-seam',
     title: $localize`:@@featureSpirde-feature-containers:Containers`,
-    text: $localize`:@@featureSpirde-feature-containers-text:Every Docker project, image, volume and network of the server, with logs, usage history and the actions you need.`,
+    text: $localize`:@@featureSpirde-feature-containers-text:Every Docker project, image, volume and network of the server, with logs, usage history and limits. Join several servers into a Docker Swarm over their private network and install applications there as well.`,
   },
   dns: {
     visual: 'dns',

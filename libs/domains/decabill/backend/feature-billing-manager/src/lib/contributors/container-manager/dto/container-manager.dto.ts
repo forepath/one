@@ -1,3 +1,5 @@
+import type { ContainerLimits } from '../utils/container-compose-document.utils';
+
 export interface ContainerManagerResourceStatsDto {
   cpuPercent: number | null;
   memoryUsageBytes: number | null;
@@ -7,6 +9,15 @@ export interface ContainerManagerResourceStatsDto {
   blockWriteBytes: number | null;
   networkRxBytes: number | null;
   networkTxBytes: number | null;
+  /** Processes and threads. */
+  pids?: number | null;
+}
+
+/** Service of a swarm a container belongs to: changed there, not on this server. */
+export interface ContainerManagerSwarmTaskDto {
+  stack: string | null;
+  service: string;
+  task: string;
 }
 
 export interface ContainerManagerPortDto {
@@ -31,6 +42,8 @@ export interface ContainerManagerMountDto {
 export interface ContainerManagerOwnerDto {
   module: string;
   label: string;
+  /** Compose projects only: the add-on does not know it on this server any more, so it can be removed here. */
+  leftOver?: true;
 }
 
 export interface ContainerManagerContainerDto {
@@ -55,6 +68,10 @@ export interface ContainerManagerContainerDto {
   mounts?: ContainerManagerMountDto[];
   /** Set when another add-on manages the container (resource listing only). */
   owner?: ContainerManagerOwnerDto | null;
+  /** Limits of the container (resource listing only); null: none. */
+  limits?: ContainerLimits;
+  /** Set for containers a swarm runs here (resource listing only). */
+  swarm?: ContainerManagerSwarmTaskDto | null;
 }
 
 export interface ContainerManagerContainersResponseDto {
@@ -118,8 +135,12 @@ export interface ContainerManagerNetworkDto {
   driver: string;
   scope: string;
   internal: boolean;
-  /** Docker's own networks (`bridge`, `host`, `none`): cannot be removed. */
+  /** Networks of Docker or of the swarm itself (`bridge`, `ingress`, ...): cannot be removed. */
   builtin: boolean;
+  /** Single containers can join (always, except for overlay networks that do not allow it). */
+  attachable: boolean;
+  /** Stack of a swarm the network belongs to. */
+  stack: string | null;
   subnets: string[];
   gateways: string[];
   composeProject: string | null;
@@ -141,7 +162,22 @@ export interface ContainerManagerComposeProjectDto {
   owner: ContainerManagerOwnerDto | null;
 }
 
+/** What the server has and what the limits of its running containers add up to. */
+export interface ContainerManagerHostDto {
+  cpus: number;
+  memoryBytes: number;
+  limitedCpus: number;
+  limitedMemoryBytes: number;
+  /** Running containers without a memory limit. */
+  unlimitedCount: number;
+  /** The memory limits add up to more than the server has. */
+  memoryOvercommitted: boolean;
+}
+
 export interface ContainerManagerResourcesResponseDto {
+  host: ContainerManagerHostDto | null;
+  /** `foreign`: set up on the server by somebody else; Decabill does not touch it. */
+  swarm: 'none' | 'decabill' | 'foreign';
   composeProjects: ContainerManagerComposeProjectDto[];
   containers: ContainerManagerContainerDto[];
   images: ContainerManagerImageDto[];
@@ -155,7 +191,7 @@ export type ContainerManagerContainerAction = (typeof CONTAINER_MANAGER_CONTAINE
 
 /** Result of a container action or a resource removal. */
 export interface ContainerManagerActionResponseDto {
-  action: 'start' | 'stop' | 'restart' | 'remove' | 'create' | 'update' | 'redeploy';
+  action: 'start' | 'stop' | 'restart' | 'remove' | 'create' | 'update' | 'redeploy' | 'limits';
   resourceType: 'container' | 'image' | 'volume' | 'network' | 'compose';
   resourceId: string;
   performedAt: string;

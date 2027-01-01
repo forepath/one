@@ -114,7 +114,6 @@ export class DocumentDefinitionEditorComponent {
 
   readonly blocksLabel = $localize`:@@featureDocumentsEditor-blocks:Content`;
   readonly addBlockLabel = $localize`:@@featureDocumentsEditor-addBlock:Add block`;
-  readonly cancelLabel = $localize`:@@featureDocumentsEditor-cancelAdd:Cancel`;
   readonly addLabel = $localize`:@@featureDocumentsEditor-addBlockSubmit:Add`;
   readonly emptyBlocksText = $localize`:@@featureDocumentsEditor-noBlocks:No content yet.`;
   readonly signatureRolesLabel = $localize`:@@featureDocumentsEditor-signatureRoles:Signers`;

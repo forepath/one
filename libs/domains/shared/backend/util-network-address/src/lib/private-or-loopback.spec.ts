@@ -13,6 +13,11 @@ describe('isPrivateOrLoopbackIp', () => {
     expect(isPrivateOrLoopbackIp('::ffff:203.0.113.1')).toBe(false);
   });
 
+  it('detects local-use NAT64 (RFC 8215), but not the range after it', () => {
+    expect(isPrivateOrLoopbackIp('64:ff9b:1:ffff::808:808')).toBe(true);
+    expect(isPrivateOrLoopbackIp('64:ff9b:2::1')).toBe(false);
+  });
+
   it('detects IPv6 loopback and ULA', () => {
     expect(isPrivateOrLoopbackIp('::1')).toBe(true);
     expect(isPrivateOrLoopbackIp('fd12::1')).toBe(true);

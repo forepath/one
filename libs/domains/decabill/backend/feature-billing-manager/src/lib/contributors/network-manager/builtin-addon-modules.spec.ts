@@ -1,3 +1,5 @@
+import { ALERT_RULE_KEY_PATTERN } from '../../metrics/alert-rules.types';
+
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 
 describe('Network Manager createBuiltinAddonModules', () => {
@@ -24,6 +26,66 @@ describe('Network Manager createBuiltinAddonModules', () => {
       'BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS',
     ]);
     expect(module.jobs).toEqual([]);
+    expect(module.getMetrics).toBeUndefined();
+  });
+
+  it('has the two preset pages for customers and admins', () => {
+    const [module] = createBuiltinAddonModules();
+
+    expect(module.navigationEntries?.map((entry) => `${entry.area}:${entry.id}`)).toEqual([
+      'customer:firewall-presets',
+      'customer:ips-presets',
+      'admin:firewall-presets',
+      'admin:ips-presets',
+    ]);
+  });
+
+  it('declares alert rules on its own charts and notices', () => {
+    const [module] = createBuiltinAddonModules();
+    const rules = module.alertRules ?? [];
+
+    expect(new Set(rules.map((rule) => rule.key)).size).toBe(rules.length);
+
+    for (const rule of rules) {
+      expect(rule.key).toMatch(ALERT_RULE_KEY_PATTERN);
+
+      if (rule.condition.type === 'notice') {
+        expect(rule.condition.code).toMatch(/^network_manager\./);
+      } else {
+        expect(rule.condition.dataset).toEqual(
+          expect.objectContaining({ kind: 'chart', sourceKey: 'network-manager' }),
+        );
+      }
+    }
+  });
+
+  it('collects, resumes rollouts and delivers charts; the teardown covers IDS / IPS first', async () => {
+    const order: string[] = [];
+    const ips = {
+      getMetrics: jest.fn().mockResolvedValue([]),
+      resumeRemovals: jest.fn().mockResolvedValue(undefined),
+      teardown: jest.fn(async () => void order.push('ips')),
+    };
+    const rollout = { resumeTenant: jest.fn().mockResolvedValue(undefined) };
+    const networkManager = { teardown: jest.fn(async () => void order.push('network')) };
+    const [module] = createBuiltinAddonModules({
+      ips: ips as never,
+      rollout: rollout as never,
+      collectService: { collectTenant: jest.fn() } as never,
+      networkManager: networkManager as never,
+    });
+
+    expect(module.jobs?.map((job) => job.key)).toEqual(['collect-network', 'preset-rollout']);
+    await module.jobs?.[1].run({} as never);
+    expect(rollout.resumeTenant).toHaveBeenCalled();
+    expect(ips.resumeRemovals).toHaveBeenCalled();
+
+    const query = { from: new Date(0), to: new Date(1) } as never;
+
+    await module.getMetrics?.({ subscriptionId: 'sub-1', subscriptionItemId: 'item-1' } as never, query);
+    expect(ips.getMetrics).toHaveBeenCalledWith('sub-1', 'item-1', query);
+    await module.teardown({ subscriptionId: 'sub-1', teardownReason: 'subscription-teardown' } as never);
+    expect(order).toEqual(['ips', 'network']);
   });
 
   it('starts the install on activation and passes the teardown reason', async () => {

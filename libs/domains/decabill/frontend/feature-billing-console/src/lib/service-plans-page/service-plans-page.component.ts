@@ -365,7 +365,7 @@ export class ServicePlansPageComponent implements OnInit {
   readonly plansError = signal<string | null>(null);
   private plansRequest?: Subscription;
   /** Search / page / page size of the table; every change loads one page from the API. */
-  readonly paging = dbServerPaging((query) => this.loadPlansPage(query));
+  readonly paging = dbServerPaging((query) => this.loadPlansPage(query), { url: '' });
   private readonly providerDetailsList = toSignal(this.typesFacade.getProviderDetails$(), {
     initialValue: [] as ProviderDetail[],
   });

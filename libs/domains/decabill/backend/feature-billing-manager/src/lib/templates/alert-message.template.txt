@@ -1,0 +1,17 @@
+{{{title}}}
+
+{{#if isTest}}
+{{{t "email.alertMessage.test"}}}
+{{else}}
+{{#each facts}}
+{{{label}}}: {{{value}}}
+{{/each}}
+
+{{#if isResolved}}
+{{{t "email.alertMessage.resolved"}}}
+{{else}}
+{{{t "email.alertMessage.action"}}}
+{{/if}}
+{{/if}}
+
+{{{t "email.alertMessage.hint"}}}

@@ -13,17 +13,21 @@ Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (C
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `domain`, `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` oder `backups`). Unbekannte Tabs fallen auf `details` zurück.
+Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `domain`, `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store`, `backups` oder `alert-manager`). Unbekannte Tabs fallen auf `details` zurück.
 
 Deep Links für Kunden kommen auch aus der Spalte mit den Cloud-Instanzen im Dashboard. Admins gelangen über den Unterabschnitt mit den verschachtelten Services in der Abonnementliste (`/administration/subscriptions`) hierher; das Admin-Dashboard verlinkt keine einzelnen Services. Live bereitgestellte Elemente bleiben geöffnet, solange die Entfernung nur geplant ist (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel` und andere nicht endgültige Live-Status). Elemente **gekündigter** Abonnements, fehlgeschlagene Elemente und aktive Elemente ohne Live-Provider werden als **Entfernt** angezeigt (bzw. **Wird entfernt**, solange der Rückbau in der Queue steht, die Provider-Referenz aber noch existiert) und können diese Seite **nicht** mehr öffnen, sobald die Instanz weg ist (die Oberfläche blendet die Aktion aus; die API liefert 404). Das Kunden-Dashboard listet dieselben Live-Instanzen weiterhin auf, bis sie abgebaut sind.
 
 ## Anzeigename
 
-Jede Abonnementposition kann einen optionalen abweichenden Anzeigenamen `displayName` speichern (`billing_subscription_items.display_name`).
+Jeder Dienst kann einen eigenen Namen tragen (`displayName`, gespeichert in `billing_subscription_items.display_name`).
 
-- Standardbezeichnung: `serviceTypeName` aus dem Katalog (oder die integrierte Serviceart).
-- Der abweichende Name erscheint überall dort, wo diese Bezeichnung angezeigt wird (Dashboard, Unterabschnitte von Abonnements / Verträgen, Kopfzeile der Detailseite, WebSocket-Status-Payloads).
-- Die Abonnementreferenz (`SUB-*`) ändert sich dadurch **nicht**.
+- Ohne eigenen Namen erscheint ein Dienst mit seinem Tarifnamen, Domain-Dienste mit ihrer Domain (`defaultName`).
+- Mit eigenem Namen steht dieser zuerst, darunter kleiner der Tarifname (oder die Domain): in der Seitenleiste, im Dashboard, in den Abonnementlisten und auf der Dienstseite. Auch die Abonnementsuche findet eigene Namen.
+- Höchstens 255 Zeichen. Zeilenumbrüche und Steuerzeichen werden abgelehnt.
+- Dienste lassen sich benennen, sobald es sie gibt, auch während der Einrichtung oder nach einer fehlgeschlagenen Einrichtung. Beendete Dienste behalten ihren letzten Namen.
+- Kunden benennen ihre eigenen Dienste (`subscriptions:write`), jedoch nicht, solange ein Dienst gesperrt ist. Admins und Manager können jeden Dienst des Mandanten benennen.
+- Der eigene Name erscheint nie auf Rechnungen, Angeboten oder Verträgen und ändert die Abonnementreferenz (`SUB-*`) **nicht**.
+- Jede Änderung löst den Webhook `subscription.service.renamed` aus und erzeugt einen Eintrag im Audit-Log.
 
 ### API
 
@@ -39,7 +43,15 @@ Senden Sie `null` oder eine leere bzw. nur aus Leerzeichen bestehende Zeichenket
 
 ### Oberfläche
 
-Das Umbenennen direkt im Titel folgt dem Muster der Projekt-Tickets: Titel anklicken → Eingabefeld → beim Verlassen des Feldes wird gespeichert. Ein Papierkorb-Symbol leert den Entwurf; wird das Feld mit leerem Entwurf verlassen, gilt wieder der Standardname.
+Auf der Dienstseite macht der Stift neben dem Titel (oder ein Klick auf den Titel) daraus ein Eingabefeld; beim Verlassen wird gespeichert. Der Papierkorb entfernt den Namen sofort, ein leer verlassenes Feld ebenso: Dann gilt wieder der Standardname. In den Listen öffnet **Umbenennen** im Zeilenmenü eines Dienstes einen Dialog (für Kunden und Admins).
+
+## Dienste in der Seitenleiste
+
+Unter den festen Seiten zeigt die Seitenleiste für Kunden ihre **Dienste** und darunter alle **Module** (die Add-on-Bereiche, die auch im Tab Module des Dashboards stehen). Leere Abschnitte sind ausgeblendet, und im Administrationsmodus erscheinen sie nicht.
+
+- Es sind höchstens fünf Dienste gleichzeitig sichtbar, nach Namen sortiert. Ab sechs Diensten stehen darunter Schaltflächen für vorherige und nächste Dienste mit der Position (`2 / 4`). Die Liste beginnt auf der Seite des geöffneten Dienstes, sonst auf der zuletzt gezeigten.
+- Jeder Eintrag zeigt den Namen, unter einem eigenen Namen den Tarif oder die Domain, und ein Symbol für den Zustand: läuft, gestoppt, wird eingerichtet, fehlgeschlagen oder gesperrt.
+- Die Seitenleiste nutzt eine einzige kleine Anfrage, `GET /subscriptions/services` (`subscriptions:read`), mit den zuletzt bekannten Zuständen aus der Datenbank. Zustände, die älter als fünf Minuten sind, werden im Hintergrund aktualisiert, und nur für die sichtbaren Dienste.
 
 ## Detail-API
 
@@ -77,8 +89,8 @@ Die optionalen Hooks `suspendServer` / `unsuspendServer` des Providers erledigen
 ### Was eine Sperrung blockiert
 
 - Kunden sehen den Service als gesperrt mit seiner Ursache: `suspensionCause` ist `payment` (Mahnwesen) oder `administrative` (Admin); den Begründungstext des Admins sehen sie nie.
-- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container, DNS, Antivirus, Updates, Netzwerk, Interconnect und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
-- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container, DNS, Antivirus, Updates, Netzwerk, Interconnect, Application Store, Backups, Kündigen).
+- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container, DNS, Antivirus, Updates, Netzwerk, Interconnect, Application Store, Backups, Alarme und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
+- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container, DNS, Antivirus, Updates, Netzwerk, Interconnect, Application Store, Backups, Alarme, Kündigen).
 - Hintergrund-Jobs, die den Server per SSH erreichen (Updates integrierter Stacks, Datenerfassung von Container, Antivirus, Updates und Netzwerk), überspringen gesperrte Services. Interconnect lässt die Mesh-Verbindungen eines gesperrten Service bestehen und markiert seine Mitglieder als `unreachable`, bis die Sperrung aufgehoben ist.
 
 ### Quellen und Aufhebung

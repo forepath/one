@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
@@ -10,6 +10,7 @@ import type {
   SubscriptionItemResponse,
   SubscriptionSshAccessKeyResponse,
 } from '../types/billing.types';
+import type { CustomerServiceList, CustomerServiceListQuery } from '../types/customer-services.types';
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +25,17 @@ export class SubscriptionItemsService {
 
   listSubscriptionItems(subscriptionId: string): Observable<SubscriptionItemResponse[]> {
     return this.http.get<SubscriptionItemResponse[]>(`${this.apiUrl}/subscriptions/${subscriptionId}/items`);
+  }
+
+  /** The customer's own services with their last known state (sidebar). */
+  listServices(query: CustomerServiceListQuery): Observable<CustomerServiceList> {
+    let params = new HttpParams();
+
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) params = params.set(key, String(value));
+    }
+
+    return this.http.get<CustomerServiceList>(`${this.apiUrl}/subscriptions/services`, { params });
   }
 
   getItemDetail(subscriptionId: string, itemId: string): Observable<SubscriptionItemDetailResponse> {

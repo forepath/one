@@ -55,7 +55,7 @@ function parseRooms(rooms: readonly string[]): RoomIds {
 /**
  * Users behind the rooms of a Decabill in-app event, resolved when the event is stored (scope = tenant id):
  * `user:<id>` = that account, `profile:<id>` = the profile's owner, `staff:admins` = unlocked admins and managers,
- * `staff:customer-events` = unlocked admins and managers with the "customer events" preference on (default on).
+ * `staff:customer-events` = unlocked admins and managers with the "customer events" preference on (default off).
  * One query per room kind, always bound to the tenant; deduped and capped.
  */
 @Injectable()
@@ -124,12 +124,12 @@ export class BillingInAppRecipientsResolver implements InAppNotificationRecipien
 
     if (customerEventsOnly) {
       query
-        .leftJoin(
+        .innerJoin(
           'billing_user_notification_preferences',
           'pref',
           'pref.tenant_id = u.tenant_id AND pref.user_id = u.id',
         )
-        .andWhere('(pref.user_id IS NULL OR pref.customer_events = true)');
+        .andWhere('pref.customer_events = true');
     }
 
     const rows = await query.getRawMany<{ id: string }>();

@@ -1141,11 +1141,7 @@ export class AdminBillingPageComponent implements OnInit {
       this.mobilePanel.set('invoices');
       this.refreshTaxRates(this.embeddedUserId() ?? undefined);
     } else {
-      // Deep link into the supplier perspective (e.g. payables from the action center).
-      if (this.route?.snapshot.queryParamMap.get('perspective') === 'supplier') {
-        this.onBillingPerspectiveChange('supplier');
-      }
-
+      this.followPerspectiveLinks();
       this.restoreFilters();
       this.setDefaultDates(false);
       this.adminBillingFacade.loadSummary();
@@ -1236,6 +1232,26 @@ export class AdminBillingPageComponent implements OnInit {
     this.billNowUserId = '';
     showBillingModal(this.billNowModalOpen);
     queueMicrotask(() => this.billNowUserSelect?.reset());
+  }
+
+  /**
+   * Deep links into a perspective (`?perspective=supplier&sinv-q=`, e.g. from the action center or the quick search),
+   * also while the page is open. Searching in the other perspective's list does not switch back.
+   */
+  private followPerspectiveLinks(): void {
+    let last = '';
+
+    this.route?.queryParamMap?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const perspective = params.get('perspective');
+
+      if (perspective !== 'customer' && perspective !== 'supplier') return;
+
+      const link = `${perspective} ${params.get(perspective === 'supplier' ? 'sinv-q' : 'inv-q') ?? ''}`;
+
+      if (link !== last && perspective !== this.billingPerspective()) this.onBillingPerspectiveChange(perspective);
+
+      last = link;
+    });
   }
 
   onBillingPerspectiveChange(perspective: AdminBillingPerspective): void {

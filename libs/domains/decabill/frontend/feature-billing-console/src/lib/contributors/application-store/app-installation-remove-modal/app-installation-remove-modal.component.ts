@@ -24,8 +24,9 @@ import {
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
 
-import { appStoreErrorMessage } from '../application-store.labels';
+import { appStoreErrorMessage, settlingText } from '../application-store.labels';
 import { ApplicationStoreService } from '../application-store.service';
+import { placeOf } from '../application-store.targets';
 import type { AppInstallation } from '../application-store.types';
 
 /** Removes an installation; deleting its data (volumes) needs the typed installation name. */
@@ -60,11 +61,12 @@ export class AppInstallationRemoveModalComponent {
     title: $localize`:@@featureAppStore-removeTitle:Remove the application`,
     deleteData: $localize`:@@featureAppStore-deleteData:Delete its data (volumes) as well`,
     deleteDataWarning: $localize`:@@featureAppStore-deleteDataWarning:The data cannot be restored afterwards.`,
-    cancel: $localize`:@@featureAppStore-cancel:Cancel`,
     remove: $localize`:@@featureAppStore-removeAction:Remove`,
+    deleteDataSwarm: $localize`:@@featureAppStore-deleteDataWarningSwarm:The data cannot be restored afterwards. If a server does not answer, the removal fails and can be repeated later.`,
     started: $localize`:@@featureAppStore-removeStarted:The application is being removed.`,
   };
 
+  readonly settlingText = settlingText;
   readonly deleteData = signal(false);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -83,7 +85,11 @@ export class AppInstallationRemoveModalComponent {
   }
 
   text(): string {
-    const name = this.installation().name;
+    const { name, swarm } = this.installation();
+
+    if (swarm) {
+      return $localize`:@@featureAppStore-removeTextSwarm:${name}:name: is stopped and removed from the swarm, with its DNS records and web addresses. Its data stays on the servers unless you delete it. An application installed later under the same name continues with it; for that, note down its passwords first.`;
+    }
 
     return $localize`:@@featureAppStore-removeText:${name}:name: is stopped and removed from the server, with its DNS records and firewall openings. Its data is kept unless you delete it.`;
   }
@@ -100,8 +106,7 @@ export class AppInstallationRemoveModalComponent {
     this.busy.set(true);
     this.service
       .remove(
-        row.subscriptionId,
-        row.itemId,
+        placeOf(row),
         row.id,
         this.deleteData() ? { deleteData: true, confirm: this.confirm.trim() } : {},
         this.adminMode(),

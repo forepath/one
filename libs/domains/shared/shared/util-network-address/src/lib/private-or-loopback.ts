@@ -20,10 +20,11 @@ const BLOCKED_IPV4: ReadonlyArray<readonly [string, number]> = [
   ['224.0.0.0', 4],
   ['240.0.0.0', 4],
 ];
-/** Non-public IPv6 space: unspecified, loopback, discard, ULA, link-local, site-local, multicast. */
+/** Non-public IPv6 space: unspecified, loopback, local-use NAT64 (RFC 8215), discard, ULA, link-local, site-local, multicast. */
 const BLOCKED_IPV6: ReadonlyArray<readonly [string, number]> = [
   ['::', 128],
   ['::1', 128],
+  ['64:ff9b:1::', 48],
   ['100::', 64],
   ['fc00::', 7],
   ['fe80::', 10],

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, type Params } from '@angular/router';
 import {
   AdminBillingFacade,
   AdminBillingService,
@@ -11,7 +12,7 @@ import {
   InvoicesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
-import { of } from 'rxjs';
+import { BehaviorSubject, map, of } from 'rxjs';
 
 import { AdminBillingPageComponent } from './admin-billing-page.component';
 
@@ -220,5 +221,27 @@ describe('AdminBillingPageComponent (embedded in a profile)', () => {
 
     expect(supplierFacade['loadInvoices']).toHaveBeenCalled();
     expect(supplierFacade['loadInvoices'].mock.calls.every(([q]) => !('supplierId' in q))).toBe(true);
+  });
+
+  it('follows links into a perspective while it is open, and keeps the one the user chose afterwards', () => {
+    const params = new BehaviorSubject<Params>({ perspective: 'supplier', 'sinv-q': 'R-1' });
+    const queryParamMap = params.pipe(map((value) => convertToParamMap(value)));
+
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { queryParamMap, snapshot: { queryParamMap: convertToParamMap({}) } },
+    });
+    const component = create();
+
+    expect(component.billingPerspective()).toBe('supplier');
+
+    component.onBillingPerspectiveTabChange('customer');
+    params.next({ perspective: 'supplier', 'sinv-q': 'R-1', 'inv-q': 'typed' });
+    expect(component.billingPerspective()).toBe('customer');
+
+    params.next({ perspective: 'supplier', 'sinv-q': 'R-2' });
+    expect(component.billingPerspective()).toBe('supplier');
+
+    params.next({ perspective: 'customer', 'inv-q': 'INV-1' });
+    expect(component.billingPerspective()).toBe('customer');
   });
 });

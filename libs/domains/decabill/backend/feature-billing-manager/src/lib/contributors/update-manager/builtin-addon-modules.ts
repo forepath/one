@@ -65,6 +65,22 @@ export function createBuiltinAddonModules(deps: UpdateManagerModuleDeps = {}): B
         },
       ],
       settings: UPDATE_MANAGER_SETTINGS,
+      // Follow the notices of the add-on; checked only on services with the Alerts add-on.
+      alertRules: [
+        {
+          key: 'reboot-required',
+          name: { en: 'Reboot required', de: 'Neustart erforderlich' },
+          severity: 'warning',
+          condition: { type: 'notice', code: 'update_manager.reboot_required' },
+        },
+        {
+          key: 'security-updates-pending',
+          name: { en: 'Security updates pending', de: 'Sicherheitsupdates ausstehend' },
+          severity: 'warning',
+          condition: { type: 'notice', code: 'update_manager.security_updates_pending' },
+          enabledByDefault: false,
+        },
+      ],
       serviceTabs: [{ id: UPDATE_MANAGER_TAB_ID, label: 'Updates', order: 130 }],
       jobs: collectService
         ? [

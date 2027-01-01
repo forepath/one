@@ -1,4 +1,4 @@
-<fpc-modal [(open)]="open" [title]="t.title" [guardClose]="busy()">
+<fpc-modal [closable]="!busy()" [(open)]="open" [title]="t.title" [guardClose]="busy()">
   <div class="d-flex flex-column gap-3" data-testid="backup-recovery-kit">
     @if (error(); as message) {
       <fpc-alert flush variant="danger" [message]="message" />
@@ -39,7 +39,6 @@
     }
   </div>
   <ng-container *fpcModalFooter>
-    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="open.set(false)">{{ t.cancel }}</fpc-button>
     <fpc-button
       variant="primary"
       [loading]="busy()"

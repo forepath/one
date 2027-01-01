@@ -104,6 +104,64 @@ describe('AppStorePlannerService', () => {
       http: { web: { enabled: true, kind: 'service', fqdn: 'abc.spirde.com' } },
       dependencies: { cache: { mode: 'bundled' } },
       networks: [],
+      limits: {},
+    });
+  });
+
+  describe('resource limits', () => {
+    const LIMITED = COMPOSE.replace(
+      '    image: valkey/valkey:9.0.6',
+      '    image: valkey/valkey:9.0.6\n    deploy: { resources: { limits: { memory: 256M, pids: 100 } } }',
+    );
+    const MIB = 1024 * 1024;
+    const suggestion = { cpus: null, memoryBytes: 256 * MIB, pids: 100 };
+    const none = { cpus: null, memoryBytes: null, pids: null };
+    /** `stored`: limits of an installed application (null: installed before limits existed); left out: new. */
+    const plan = (limits: object | undefined, stored?: object | null) =>
+      planner.buildBindings(
+        MANIFEST,
+        (limits ? { limits } : {}) as never,
+        service as never,
+        actor,
+        stored === undefined
+          ? undefined
+          : {
+              installationId: 'inst-1',
+              bindings: {
+                ports: {},
+                http: {},
+                dependencies: {},
+                networks: [],
+                ...(stored ? { limits: stored } : {}),
+              } as never,
+            },
+        'app',
+        { composeYaml: LIMITED },
+      );
+
+    it('stores only what differs from the suggestions', async () => {
+      const web = { cpus: 0.5, memoryBytes: 512 * MIB, pids: null };
+
+      expect((await plan({ web, cache: suggestion })).limits).toEqual({ web });
+      expect((await plan({ cache: none })).limits).toEqual({ cache: none });
+      expect((await plan({ unknown: web })).limits).toEqual({});
+    });
+
+    it('keeps the overrides of an installation and leaves installations without limits alone', async () => {
+      expect((await plan(undefined, { cache: none })).limits).toEqual({ cache: none });
+      expect((await plan({ web: none }, { cache: none })).limits).toEqual({ cache: none });
+      expect((await plan(undefined, null)).limits).toBeUndefined();
+
+      // The first limits of an older installation do not switch on the suggestions of its other services.
+      const web = { cpus: 1, memoryBytes: null, pids: null };
+
+      expect((await plan({ web }, null)).limits).toEqual({ web, cache: none });
+    });
+
+    it('refuses limits Docker would refuse', async () => {
+      await expect(plan({ web: { cpus: null, memoryBytes: 1024, pids: null } })).rejects.toMatchObject({
+        response: { issues: [{ key: 'limits.web' }] },
+      });
     });
   });
 
@@ -365,6 +423,36 @@ ports:
     // Without a choice the planner falls back to the DNS Manager, which needs a grant.
     expect(await issuesOf({})).toEqual(['http.web']);
     expect(await issuesOf({ http: { web: { kind: 'service' } } })).toEqual(['http.web']);
+  });
+
+  it('lets two applications that share a name from before change, and nobody new join them', async () => {
+    const http = (fqdn: string, kind = 'custom') => ({ web: { enabled: true, kind, fqdn } });
+    const change = (former: object | undefined, requested: object) =>
+      planner.buildBindings(
+        MANIFEST,
+        { http: requested } as never,
+        service as never,
+        actor,
+        former && {
+          installationId: 'inst-1',
+          bindings: { ports: {}, http: former, dependencies: {}, networks: [] } as never,
+        },
+      );
+
+    for (const [kind, name] of [
+      ['custom', 'shop.example.org'],
+      ['service', 'abc.spirde.com'],
+    ]) {
+      const same = http(name, kind);
+
+      installations['findByItem'].mockResolvedValue([
+        { id: 'inst-2', name: 'other', bindings: { ports: {}, http: same, dependencies: {}, networks: [] } },
+      ]);
+
+      await expect(change(same, same)).resolves.toMatchObject({ http: same });
+      await expect(change(undefined, same)).rejects.toBeInstanceOf(BadRequestException);
+      await expect(change(http('own.example.org'), same)).rejects.toBeInstanceOf(BadRequestException);
+    }
   });
 
   it('accepts only matching, running installations as dependencies', async () => {

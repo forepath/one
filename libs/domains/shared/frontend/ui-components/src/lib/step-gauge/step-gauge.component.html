@@ -1,0 +1,11 @@
+<svg class="fpc-step-gauge__svg" [attr.viewBox]="viewBox" aria-hidden="true" focusable="false">
+  @for (segment of segments(); track $index) {
+    <path
+      class="fpc-step-gauge__segment"
+      [class.fpc-step-gauge__segment--filled]="segment.filled"
+      [attr.d]="segment.path"
+      [attr.stroke-width]="strokeWidth"
+    />
+  }
+</svg>
+<span class="fpc-step-gauge__label" aria-hidden="true">{{ loading() ? '' : stepLabel() }}</span>

@@ -20,6 +20,7 @@ export function interconnectErrorMessages(): Record<InterconnectErrorCode, strin
     INTERCONNECT_WIREGUARD_UNAVAILABLE: $localize`:@@featureInterconnect-errorWireguardUnavailable:WireGuard is not available on this server. Use GRE or VXLAN links instead.`,
     INTERCONNECT_ENDPOINT_INVALID: $localize`:@@featureInterconnect-errorEndpointInvalid:The selected endpoint is not an address of this server. Reload the link and choose again.`,
     INTERCONNECT_ENDPOINT_UNREACHABLE: $localize`:@@featureInterconnect-errorEndpointUnreachable:The two ends cannot reach each other over the selected endpoints. Choose addresses of the same family (and in the same private network for private addresses).`,
+    INTERCONNECT_IN_USE: $localize`:@@featureInterconnect-errorInUse:A swarm runs on this network. Let the server leave the swarm first, or dissolve the swarm.`,
   };
 }
 

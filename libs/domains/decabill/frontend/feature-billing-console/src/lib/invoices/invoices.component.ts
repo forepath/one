@@ -97,6 +97,7 @@ import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagerTotal, dbServerPaging, type DbPageQuery } from '../shared/server-paging';
+import { openTabFromLink } from '../shared/tab-from-link';
 import { invoiceState } from '../shared/table-states';
 
 type CustomerBillingMobilePanel = 'openOverdue' | 'history';
@@ -296,6 +297,8 @@ export class InvoicesComponent implements OnInit {
   private readonly defaultMinCheckoutPaymentAmount = 1;
 
   constructor() {
+    openTabFromLink({ open: 'openOverdue', history: 'history' } as const, (tab) => this.mobilePanel.set(tab));
+
     // A tab switch loads the shown tab's current page (the hidden tab does not query).
     let firstPanel = true;
 

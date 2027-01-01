@@ -32,7 +32,16 @@ export interface BillingSearchDocument {
 }
 
 export const BILLING_SEARCH_FIELDS: Record<BillingSearchEntityType, string[]> = {
-  subscriptions: ['number', 'customerOrderReference', 'status', 'planName', 'userEmail', 'userId', 'id'],
+  subscriptions: [
+    'number',
+    'customerOrderReference',
+    'status',
+    'planName',
+    'serviceNames',
+    'userEmail',
+    'userId',
+    'id',
+  ],
   invoices: ['invoiceNumber', 'subscriptionNumber', 'customerOrderReference', 'userEmail', 'status', 'userId', 'id'],
   projects: ['name', 'description', 'customerOrderReference', 'status', 'userId', 'id'],
   tickets: ['title', 'content', 'status', 'priority', 'projectId', 'id'],

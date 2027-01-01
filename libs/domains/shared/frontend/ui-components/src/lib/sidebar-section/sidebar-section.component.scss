@@ -1,0 +1,103 @@
+:host {
+  display: block;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// Stays at the top of the rail while its section scrolls; the next section pushes it out.
+.fpc-sidebar-section__header {
+  position: sticky;
+  top: 0;
+  z-index: var(--fpc-z-sticky-local, 2);
+  container-type: scroll-state;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // Covers the rows scrolling below, in the colour the rail has at its top edge.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(var(--fpc-sidebar-shade), var(--fpc-sidebar-shade)) var(--bs-tertiary-bg);
+  }
+}
+
+// In its normal place the rail's wash shows through; browsers without this query keep the plain background.
+@container not scroll-state(stuck: top) {
+  .fpc-sidebar-section__header::before {
+    background: none;
+  }
+}
+
+.fpc-sidebar-section__items {
+  min-height: calc(var(--fpc-sidebar-section-rows, 0) * var(--fpc-sidebar-item-height));
+}
+
+.fpc-sidebar-section__pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2rem;
+  padding-inline: 0.5rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+}
+
+.fpc-sidebar-section__page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-border-radius);
+  background: transparent;
+  color: inherit;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background-color: var(--sidebar-item-hover-bg);
+    color: var(--bs-body-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-focus-ring-color, rgb(13 110 253 / 0.25));
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.fpc-sidebar-section__position {
+  font-variant-numeric: tabular-nums;
+}
+
+// Collapsed rail: the divider alone separates the sections, the two chevrons share the icon column.
+:host-context(.fpc-sidebar--collapsed) {
+  .fpc-sidebar-section__header {
+    display: none;
+  }
+
+  .fpc-sidebar-section__pager {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .fpc-sidebar-section__position {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}

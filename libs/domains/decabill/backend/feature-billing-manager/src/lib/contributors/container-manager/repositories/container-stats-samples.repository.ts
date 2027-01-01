@@ -86,6 +86,45 @@ export class ContainerStatsSamplesRepository {
     }));
   }
 
+  /** Names of the containers with samples since `since`. */
+  async findContainerNames(itemId: string, since: Date): Promise<string[]> {
+    const rows: Array<{ name: string | null }> = await this.repository.query(
+      `
+      SELECT DISTINCT "stats"->>'containerName' AS "name"
+      FROM "billing_container_stats_samples"
+      WHERE "tenant_id" = $1 AND "item_id" = $2 AND "collected_at" >= $3
+      `,
+      [getRequiredTenantId(), itemId, since],
+    );
+
+    return rows.flatMap((row) => (row.name ? [row.name] : []));
+  }
+
+  /** One value of the containers of these names over time (their average, when several ran at once). */
+  async findNamedPoints(
+    itemId: string,
+    names: readonly string[],
+    field: 'cpuPercent' | 'memoryPercent' | 'memoryUsageBytes',
+    from: Date,
+    to: Date,
+  ): Promise<Array<[number, number]>> {
+    if (names.length === 0) return [];
+
+    const rows: Array<{ at: Date; value: string | null }> = await this.repository.query(
+      `
+      SELECT "collected_at" AS "at", avg(("stats"->>$6)::double precision) AS "value"
+      FROM "billing_container_stats_samples"
+      WHERE "tenant_id" = $1 AND "item_id" = $2 AND "stats"->>'containerName' = ANY($3)
+        AND "collected_at" BETWEEN $4 AND $5
+      GROUP BY 1
+      ORDER BY 1
+      `,
+      [getRequiredTenantId(), itemId, [...names], from, to, field],
+    );
+
+    return rows.flatMap((row) => (row.value === null ? [] : [[new Date(row.at).getTime(), Number(row.value)]]));
+  }
+
   async findLatestPoints(
     itemId: string,
     containerId: string,

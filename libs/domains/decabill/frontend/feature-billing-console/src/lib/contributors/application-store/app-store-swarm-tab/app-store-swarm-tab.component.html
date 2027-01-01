@@ -1,0 +1,49 @@
+@if (error(); as message) {
+  <fpc-alert flush variant="danger" [message]="message" data-testid="app-store-swarm-error" />
+}
+@if (blockedText(); as text) {
+  <fpc-alert flush variant="warning" [message]="text" data-testid="app-store-swarm-blocked" />
+} @else if (full()) {
+  <fpc-alert flush variant="info" [message]="t.limitReached" />
+} @else if (overview() && !overview()?.swarm?.started) {
+  <fpc-alert flush variant="info" [message]="t.waits" data-testid="app-store-swarm-waits" />
+}
+@if (entryDown(); as text) {
+  <fpc-alert flush variant="danger" [message]="text" data-testid="app-store-entry-down">
+    <fpc-button
+      fpcAlertActions
+      size="sm"
+      variant="secondary"
+      (clicked)="entryOpen.set(true)"
+      data-testid="app-store-entry-down-choose"
+      >{{ t.chooseEntry }}</fpc-button
+    >
+  </fpc-alert>
+} @else if (entryProblem(); as text) {
+  <fpc-alert flush variant="warning" [message]="text" data-testid="app-store-entry-problem" />
+} @else if (entryServer()?.state === 'pending' && overview()?.swarm?.started) {
+  <fpc-alert flush variant="info" [message]="t.pending" />
+}
+
+<framework-app-installations-table
+  [place]="place()"
+  [overview]="overview()"
+  [entryServer]="entryServer()"
+  [adminMode]="adminMode()"
+  [loading]="loading()"
+  [canInstall]="canInstall()"
+  [blocked]="!!blockedText()"
+  persistKey="decabill-app-store-swarm-installations"
+  testId="app-store-swarm"
+  (refresh)="reload()"
+  (webEntry)="entryOpen.set(true)"
+/>
+
+@if (overview(); as current) {
+  <framework-app-web-entry-modal
+    [(open)]="entryOpen"
+    [overview]="current"
+    [adminMode]="adminMode()"
+    (saved)="show($event)"
+  />
+}

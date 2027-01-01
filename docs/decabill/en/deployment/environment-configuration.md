@@ -522,6 +522,14 @@ These variables control repeatable **coordinator** intervals in milliseconds:
 | `BILLING_BACKUPS_MAX_HOURS`                      | `24`            | Longest run of a backup or restore (hours)                                        |
 | `BILLING_BACKUPS_HISTORY_DAYS`                   | `90`            | Failed and canceled backup history retention (days)                               |
 | `BILLING_BACKUPS_SAFETY_DAYS`                    | `14`            | Safety backups made before a restore: retention (days)                            |
+| `BILLING_ALERTS_MAX_CHANNELS`                    | `20`            | Alerts: Channels per customer besides the login email                             |
+| `BILLING_ALERTS_MAX_PRESETS`                     | `20`            | Alerts: Presets per customer                                                      |
+| `BILLING_ALERTS_MAX_RULES`                       | `50`            | Alerts: Own alerts and alerts of presets per service                              |
+| `BILLING_ALERTS_MESSAGES_PER_HOUR`               | `60`            | Alerts: Messages per channel and hour                                             |
+| `BILLING_ALERTS_CUSTOMER_MESSAGES_PER_HOUR`      | `200`           | Alerts: Messages per customer and hour, over all channels                         |
+| `BILLING_ALERTS_HISTORY_DAYS`                    | `90`            | Alerts: Ended alerts and messages older than this are deleted                     |
+| `BILLING_ALERTS_CONCURRENCY`                     | `4`             | Alerts: Services checked in parallel                                              |
+| `BILLING_ALERTS_PROVIDER_CALLS`                  | `30`            | Alerts: Requests to providers within a minute; every period read counts           |
 | `REMINDER_SCHEDULER_INTERVAL`                    | `3600000`       | Renewal reminders                                                                 |
 | `REMINDER_SCHEDULER_BATCH_SIZE`                  | `100`           | Reminder batch size                                                               |
 | `REMINDER_DAYS`                                  | `3`             | Days before renewal to remind                                                     |

@@ -9,8 +9,10 @@ import {
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcListComponent,
   FpcListEditorComponent,
   FpcListEditorItemDirective,
+  FpcListItemComponent,
   FpcPanelComponent,
   FpcPanelGridComponent,
 } from '@forepath/shared/frontend/ui-components';
@@ -19,6 +21,7 @@ import { INTERCONNECT_MAX_COMMENT_LENGTH, INTERCONNECT_MAX_POLICY_RULES } from '
 import { endpointKindLabels, policyActionLabels, policyDefaultLabels } from '../../../interconnect.labels';
 import type { InterconnectNetworkDetail, InterconnectPolicyDefault } from '../../../interconnect.types';
 import {
+  memberNames,
   newPolicyRow,
   policyRowValid,
   toPolicyInput,
@@ -45,8 +48,10 @@ import { InterconnectFacade } from '../../../state/interconnect.facade';
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcListComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,
+    FpcListItemComponent,
     FpcPanelComponent,
     FpcPanelGridComponent,
   ],
@@ -97,10 +102,23 @@ export class InterconnectPolicyTabComponent {
     cidrPlaceholder: '10.200.1.0/24',
     invalid: $localize`:@@featureInterconnect-policyInvalid:Check the highlighted rules: ports need TCP or UDP, members and subnets must be chosen, ranges in CIDR notation.`,
     rule: $localize`:@@featureInterconnect-rule:Rule`,
+    uses: $localize`:@@featureInterconnect-policyUses:Opened by add-ons`,
+    usesHint: $localize`:@@featureInterconnect-policyUsesHint:Applied between these members before the rules; cannot be changed here.`,
     readOnlyHint: $localize`:@@featureInterconnect-policyReadOnly:The policy is applied on every member of the network.`,
   };
 
   readonly policy = computed(() => this.sections()?.policy ?? null);
+  /** Traffic add-ons need between members (a swarm): always allowed, shown read-only. */
+  readonly lockedRules = computed(() => {
+    const names = memberNames(this.detail().members);
+
+    return (this.policy()?.uses ?? []).map((use, index) => ({
+      id: `${use.module}-${index}`,
+      label: use.label,
+      members: use.memberIds.map((id) => names.get(id) ?? '-').join(', '),
+      ports: use.ports.join(', '),
+    }));
+  });
   readonly loading = computed(() => !!this.sectionLoading()?.policy && !this.policy());
   readonly error = computed(() => (this.sectionErrors() as Record<string, string | undefined>)['policy'] ?? null);
   readonly busy = computed(() => this.pending() !== null);

@@ -46,6 +46,8 @@ A target belongs to a customer and serves all of their services. The first targe
 | FTP    | Server, port, folder; the console warns, because the login travels unencrypted | User name and password                      |
 | WebDAV | URL, folder                                                                    | User name and password (optional)           |
 
+The connection test and every backup compare the SFTP host key in the same way. Only the key types that are stored are used: one stored key is enough, even if the server offers more types. If the server shows a different key, or no longer offers any stored type, the access is refused until you enter the new key. To enter a key yourself, paste the line from the key file of the server, for example `ssh-ed25519 AAAA...`. The stored keys belong to the server and port: they stay when only the folder or the login changes, and are removed when the server or port changes. Over the API, leave out `hostKeys` to keep them; an empty list removes them, and the next connection trusts the key the server shows.
+
 **Test connection** runs on the server of one of the customer's services, never from Decabill: it writes a small file, reads it back and deletes it. When the address of a target changes, the login has to be entered again, so stored credentials only ever go to the server they were entered for.
 
 A target that a plan is pinned to, or that a backup or restore is using, cannot be deleted. Deleting a target removes it and the list of its backups from Decabill; the data on the target stays.
@@ -54,14 +56,14 @@ A target that a plan is pinned to, or that a backup or restore is using, cannot 
 
 A plan says **what** is backed up, **when**, **where to** and **how long** it is kept. A service can have up to 20 plans.
 
-| Part      | Options                                                                                                                                                           |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contents  | Entire server, or any mix of folders, applications, Compose projects and Docker volumes; entries to leave out                                                     |
-| Schedule  | Every 1, 2, 3, 4, 6, 8 or 12 hours, daily, weekly or monthly, in a time zone of choice                                                                            |
-| Target    | **Default target** (follows when the default changes) or a fixed target. Older backups stay on the target they were made on                                       |
-| Method    | **Incremental** (only changes are stored; optionally a new complete copy every week, month or quarter) or **Full** (every backup is a complete, independent copy) |
-| Retention | Number of daily, weekly and monthly backups (default 7, 4 and 3). Backups from the last 24 hours always stay                                                      |
-| Option    | Stop containers while their files are copied (off by default)                                                                                                     |
+| Part       | Options                                                                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Contents   | Entire server, or any mix of folders, applications, Compose projects and Docker volumes; entries to leave out                                                                                                            |
+| Schedule   | Every 1, 2, 3, 4, 6, 8 or 12 hours, daily, weekly or monthly, in a time zone of choice                                                                                                                                   |
+| Target     | **Default target** (follows when the default changes) or a fixed target. Older backups stay on the target they were made on                                                                                              |
+| Method     | **Incremental** (only changes are stored; optionally a new complete copy every week, month or quarter) or **Full** (every backup is a complete, independent copy)                                                        |
+| Retention  | Number of daily, weekly and monthly backups (default 7, 4 and 3). Backups from the last 24 hours always stay                                                                                                             |
+| Containers | Keep running (default), [pause for a consistent copy](#consistent-copy-with-paused-containers) or stop until everything is uploaded. Tasks of a [swarm](#servers-in-a-docker-swarm) are never stopped, but can be paused |
 
 Activating the add-on creates the plan **Nightly**: entire server, incremental, default target, at a time between 01:00 and 05:00 that is spread over the services. Without a target the plan stays enabled and shows **Waiting for a target**; the tab, the summary and the staff to-do list point it out. It starts on its own once a target exists.
 
@@ -72,6 +74,42 @@ Activating the add-on creates the plan **Nightly**: entire server, incremental, 
 - **Databases** are exported while they run: PostgreSQL, MySQL, MariaDB and MongoDB in containers and, for the entire server, on the server itself. When an export fails, the backup is **completed with notes**; the files of the database are part of it either way.
 
 Every backup set is checked after the upload on FTP and FTPS targets and once a week on the others. When a check finds errors, the next backup starts a new complete copy.
+
+Volumes that another folder on the server backs (`bind` driver options, and the volumes of swarm services that Decabill pins to a server) are read from that folder. Docker shows their data at the usual mount point only while a container uses them; an empty mount point is never saved as if it were the data. When the folder of a pinned volume is missing or was emptied, the backup says so in its notes, and fails if there was nothing else to save.
+
+### Links in folders of containers
+
+A container can replace a folder in its volumes with a link to any place on the server. Backups and restores run as root, so Decabill never follows such a link:
+
+- **Links are stored as links.** What they point to is not part of the backup unless its folder is selected as well.
+- **Left out:** a selected folder that can only be reached through a link in a folder that containers can write to. The backup is completed with a note that names it. Select the folder the link leads to instead.
+- **Restores are refused** when such a link decides where the files would go. Choose another folder.
+- Links outside of these folders, for example `/srv/data` on another disk, work as usual. Only links that lead to `/etc`, `/root/.ssh` or `/var/spool` are never followed, except for links directly in `/`, `/etc` or `/var`, such as `/etc/init.d` on Red Hat systems: select the real folder.
+- **Containers that are gone:** Decabill remembers which folders were connected to containers at the time of a backup or restore, at most 5,000. A link stays unsafe after its container was removed. A container that came and went between two backups is not known.
+- **Docker must answer:** when Docker is installed but does not answer, nothing is backed up or restored, because the folders of the containers are not known. This does not apply when you switched Docker off on purpose, or to the restore of an entire server.
+- **Second path to the same folder:** if you connect a folder of a container to another place yourself (`mount --bind`), Decabill cannot tell that containers write there. Select the original folder.
+
+### Network drives
+
+A network drive whose server does not answer is left out, and everything else is backed up. A note names it when it is part of the selection. Restores to such a drive are refused.
+
+### Consistent copy with paused containers
+
+Files that change during the copy may not match each other afterwards. With **Pause containers for a consistent copy** (per plan, off by default) all files come from the same moment, and the containers only stand still for seconds:
+
+1. Databases are exported as always.
+2. The data is copied to a second place on the server while everything runs, and once more what changed meanwhile.
+3. All containers that can write to this data are paused, also swarm tasks. Only the last changes are copied, then the containers go on.
+4. The backup is uploaded from the copy, and the copy is removed.
+
+- **A paused copy is like the state after a power cut.** Databases can usually start from it, but nothing was closed properly. The database exports stay the main backup of databases.
+- **Longest pause**: 5 to 300 seconds, 60 by default. A timer on the server ends the pause, also when the backup is killed, the connection drops or Decabill is not reachable. A restart of the server ends it as well.
+- **Free disk space**: the second copy needs room for the data plus a reserve (5 % of the disk, at least 1 GiB). Without it nothing is paused.
+- **Not consistent**: when the time is not enough, a container was replaced or resumed during the pause, the space is missing or the copy fails, the containers go on and the backup is completed with a note that names the reason. Its files are then like those of a backup without the pause.
+- **Replaced folder**: a folder that a container replaces with a link in the meantime is never copied from its new place. If that happens before the copy begins, the folder is copied without the pause, and the notes name it.
+- Containers that somebody else paused stay paused. While they are, their databases cannot be exported.
+- Data on network storage is not copied to the server; the notes name such folders. With the entire server, network mounts are not part of the backup at all.
+- Stopping and pausing exclude each other. Plans without the option work as before.
 
 ## Restore
 
@@ -87,7 +125,87 @@ Every restore can go to the **same service or another service of the same custom
 
 An **entire-server** restore keeps what the destination needs to stay reachable: boot loader and kernel, disks, network, host name, SSH access and keys, and everything Decabill manages (for example the node agent). Files in `/mnt` and `/media`, where attached disks usually lie, are left out as well; the restore says so, and they can be restored as files. It needs an explicit confirmation in the console.
 
+Containers that belong to no Compose project are not started again after an entire-server restore, because their start command is not part of the backup. Their volumes and folders are back: start them yourself.
+
 To bring back the data of a database container, restore its **project**: its export is imported before the applications connect.
+
+If a project cannot be restored completely, its containers stay stopped, because part of its files are old and part are new. A note names the project, also when the restore was cut off (for example by a restart of the server): restore it again, or start it in Containers as it is. When a restore ends before it wrote anything, the containers start again by themselves.
+
+### Servers in a Docker swarm
+
+Tasks of a swarm run as containers on a server, but only the swarm decides about them: Docker replaces a stopped task at once. Decabill therefore never stops or starts them.
+
+| Part                                                    | In the backup of a server                                                                                                                                                                         |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Volumes on this server                                  | Yes, copied while the tasks run or with [paused containers](#consistent-copy-with-paused-containers). With **stop containers**, the tasks run on and the backup names their services in its notes |
+| Databases of tasks on this server                       | Yes, as an export; it is the better source than the copied files                                                                                                                                  |
+| Tasks, volumes and databases on other servers           | No. Every server of the swarm needs its own plan                                                                                                                                                  |
+| Compose file and `.env` of a stack                      | No. They are stored in Decabill, not on the server; keep a copy elsewhere                                                                                                                         |
+| The swarm itself (membership, services, networks, keys) | No                                                                                                                                                                                                |
+
+To restore data of a stack:
+
+1. Scale the services that use the volume to 0 in the [swarm](./container-manager.md). As long as one of their tasks runs, restoring the volume, or files in it, is refused before anything changes. This includes services that fail and start again and again. If a task starts while a normal volume is written, the restore ends as failed and names the service: scale it to 0 and restore again. A global service cannot be scaled: remove its stack and deploy it again afterwards.
+2. Restore the volume on the server that holds it.
+3. Scale the services up again.
+4. For databases, the export is left in `/var/lib/decabill/backup-manager/exports` on the server, because no task runs that could take it. Import it when the copied files are not usable, for example for PostgreSQL with `docker exec -i <container> psql -U <user> -d postgres < <file>`. If a task of the service already runs again on the restored volume, Decabill imports the export into it: other connections to the database are closed and new ones kept out until it is done. See [When an import fails](#when-an-import-fails).
+
+Volumes that Decabill pins to a server are locked during the restore: their services cannot start until all data is there. If the restore fails or the server restarts in between, they stay down instead of starting with empty or half restored data. Restore again to open the lock. A completed restore notes on the server when it ran and how old the backup is; the [swarm](./container-manager.md#move-local-data-to-another-server) uses this when a service moves. When it breaks off before anything was written, for example because the target cannot be reached, everything is put back as it was and the service can start.
+
+Single files and folders in such a volume are restored under the same lock. This is refused when the volume is missing or blocked, because a few files do not make it complete: restore the entire volume then.
+
+#### When an import fails
+
+- **Earlier data back:** when the export cannot be imported into the running task, Decabill imports the data from before again and only then lets connections in. The restore reports this as a note.
+- **Task replaced:** when the container restarts or the swarm replaces it before the import, nothing is imported, and the new container opens with the earlier data. When it happens during the import, Decabill puts the earlier data back; a volume that Decabill pins to the server stays blocked instead.
+- **Database closed:** when the earlier data cannot be put back either, or the restore breaks off during the import, nobody gets into the half filled database, and the restore ends as failed. A volume that Decabill pins to the server is blocked in addition. To get out of it, scale the service to 0 and restore the volume again.
+- **Not imported:** services on the network of the server (`host`) are left alone, because their connections cannot be kept out without cutting off the server. The export stays on the server.
+- **Health check:** a health check that logs in to the database fails while it is closed, and the swarm would replace the container in the middle of the import. Decabill tries the check first and imports nothing when it fails. To use the backup, scale the service to 0 and restore the volume; checks such as `pg_isready` do not log in and work.
+- **Too little disk space:** before the import, Decabill saves the data the database holds now. If there is no room for it (5 % of the disk, at most 1 GiB, always stay free), nothing is imported and the restore reports it as a note. A restore whose own exports do not fit ends as failed before anything is changed.
+- **Incomplete export:** an export that was cut off is never imported, and nothing is removed for it. Decabill notes the size of each export with the backup and compares it before the import; for older backups without it, only the end of the export is checked.
+- **Several exports for one database:** when a backup holds exports of several tasks of a service and only one of them runs on this server, only the export of that task is imported. The others stay on the server, and the restore reports it as a note. This also holds when the swarm replaces the task in the middle of the import.
+- **Changed password:** an export of an entire database server brings its passwords along. When the password in the settings of the service no longer works after the import, the restore reports this as a note. Change one of them so that they match.
+
+The exports, and the data from before when an import had begun, stay in `/var/lib/decabill/backup-manager/exports`. The names of these copies contain the time (UTC) and begin with what became of the data:
+
+| Name               | Meaning                                                                                                   | Removed                                                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `put-back-…`       | The import failed, and this data was put back into the database completely. The copy is only a precaution | After 14 days, by the next backup or database import                                                                       |
+| `before-restore-…` | The restore was not completed. This copy may be all that is left of the data from before                  | Never by Decabill. The log of each backup names their number and size. Delete them yourself when they are no longer needed |
+
+After an import that worked, its copy is removed at once. PostgreSQL is closed with other login rules that apply only in the running container; `pg_hba.conf` in the data folder is never changed. MySQL, MariaDB and MongoDB are closed on the network, and MySQL and MariaDB are read-only as well: a program inside the database container with administrator rights can still write to them. Every lock ends with the container: a volume that is not pinned by Decabill is open again after a restart of the container, also with half imported data.
+
+The state of the swarm in Docker's folder (membership and keys, usually `/var/lib/docker/swarm`) is never replaced; folders above it are restored without it.
+
+#### Move a swarm service to another server
+
+A service with local data is pinned to one server, and its data does not move by itself. The way there is a backup:
+
+1. Scale the service to 0, so that nothing is written anymore.
+2. Back up its volumes, and wait until the backup is completed without notes about them.
+3. Restore the volumes with **another service** as destination: the server the service should move to. The volumes keep their ID there; folders mounted by path come back at the same path.
+4. Use **Move to another server** for the volumes in the tab **Volumes** of the [swarm](./container-manager.md#move-local-data-to-another-server); this changes the pin of the service. This is refused as long as the data is not on the new server.
+5. Scale the service up again and check the data.
+
+The old volume stays on the old server and counts as outdated from then on. Delete it when it is no longer needed. If the old server is down, skip the backup and restore the latest one; switch the old server off first, so that the service never runs twice.
+
+An **entire-server** restore to a member of a swarm is refused: remove the server from the swarm first. The restored server is not part of a swarm, whatever it was before. Add it to the swarm again and deploy the stacks; exports of their databases are in the folder above. Volumes that were pinned to the server come back with their data and ID.
+
+### Applications after the loss of a server
+
+Restored volumes keep the information about which project or application they belong to. Older backups do not contain it; it is then taken from the Compose file in the backup if it clearly declares the volume. Otherwise the volume is created without it, and the store refuses to install an application on it.
+
+**The service is still the same** (for example its server was repaired): restore the application or the entire server. The store still knows the application, so updating, redeploying and removing work as before.
+
+**The data goes to a new service:** the application runs there after the restore, but the store of the new service does not know it. To manage it in the store again:
+
+1. Order the new service with the add-ons Backups, Containers and Application Store.
+2. Restore the application (**Projects**) or the entire server with the new service as destination. Check that the application works. After restoring only its project, its web address answers again after step 5, because the store then installs the shared Traefik.
+3. Write down the passwords and keys from the `.env` file of the project (`/opt/compose/as-<name>/.env`). Installing the application again overwrites this file, the restored database only accepts the old passwords, and some applications cannot read their data without the old keys.
+4. Remove the project in **Containers** without its volumes. Installing over the running copy is refused.
+5. Install the same application in the same version and under the same name in the store, and enter the old passwords and keys. It continues with the restored volumes.
+
+If you only restored the volumes, nothing runs yet: continue with step 5. Update the application only after it works again.
 
 ### Recovery kit
 
@@ -153,7 +271,7 @@ With a connected [node agent](./node-agent.md), every command runs through the a
 - Decabill never connects to a target itself; tests run on the customer's own server
 - Customer routes require ownership of the service, target or backup (404 otherwise); admin routes require ADMIN or MANAGER plus `backups:admin`
 - Customers can only restore to their own services; both the source and the destination are checked
-- Folders are checked against system locations before a restore; names and paths are quoted and passed literally
+- Folders are checked against system locations before a restore, and again on the server, where links show the real destination; links that a container could have made are never followed, not even when it makes them during a backup or restore; names and paths are quoted and passed literally
 - Write access to a target is enough to delete the backups on it. Use a bucket with versioning or object lock where that matters. See [DR-011](../security/accepted-risks.md#dr-011-backups-to-customer-storage)
 
 ## Notifications

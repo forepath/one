@@ -116,13 +116,14 @@ export class SpirdeHomeComponent {
 
   readonly modules: readonly SpirdeModule[] = [
     { ...MANAGED_FEATURES.monitoring, wide: true },
+    MANAGED_FEATURES.alerts,
     MANAGED_FEATURES.updates,
     MANAGED_FEATURES.antivirus,
     MANAGED_FEATURES.apps,
     MANAGED_FEATURES.containers,
-    { ...MANAGED_FEATURES.backups, wide: true },
-    { ...MANAGED_FEATURES.interconnect, wide: true },
+    MANAGED_FEATURES.backups,
     MANAGED_FEATURES.network,
+    { ...MANAGED_FEATURES.interconnect, wide: true },
     MANAGED_FEATURES.dns,
   ];
 

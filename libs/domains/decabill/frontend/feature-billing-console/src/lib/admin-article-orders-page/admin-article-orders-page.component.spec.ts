@@ -3,7 +3,9 @@ import { AdminArticleOrdersFacade, type ArticleOrder } from '@forepath/decabill/
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 
-import { AdminArticleOrdersPageComponent, articleOrderState } from './admin-article-orders-page.component';
+import { articleOrderState } from '../shop/shop-labels';
+
+import { AdminArticleOrdersPageComponent } from './admin-article-orders-page.component';
 
 // The delivery address lines pull in the country list (i18n-iso-countries JSON locales), not needed here.
 jest.mock('../billing-country-options', () => ({

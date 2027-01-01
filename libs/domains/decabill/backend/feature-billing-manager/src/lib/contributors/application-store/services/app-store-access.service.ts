@@ -107,17 +107,27 @@ export class AppStoreAccessService {
     );
   }
 
+  /** Names of servers for lists: given by the customer, else the host name, else the subscription number. */
+  async serverNames(itemIds: readonly string[]): Promise<Map<string, string>> {
+    const items = await this.subscriptionItemsRepository.findByIdsWithSubscription(itemIds);
+    const zoneIds = items.flatMap(({ displayName, dnsZoneId }) => (!displayName && dnsZoneId ? [dnsZoneId] : []));
+    const zones = new Map(
+      (await this.zonesRepository.findByIds([...new Set(zoneIds)])).map((zone) => [zone.id, zone.name]),
+    );
+
+    return new Map(
+      items.map((item) => [
+        item.id,
+        item.displayName || fqdnOf(item, zones.get(item.dnsZoneId ?? '')) || item.subscription?.number || item.id,
+      ]),
+    );
+  }
+
   /** `hostname.zone` of the service (null without a hostname). */
   async serviceFqdn(item: Pick<SubscriptionItemEntity, 'hostname' | 'dnsZoneId'>): Promise<string | null> {
-    if (!item.hostname) return null;
-
-    if (item.dnsZoneId) {
-      const zone = await this.zonesRepository.findById(item.dnsZoneId);
-
-      if (zone) return `${item.hostname}.${zone.name}`.toLowerCase();
-    }
-
-    return `${item.hostname}.${normalizeZoneName(process.env['DNS_BASE_DOMAIN']) ?? LEGACY_DEFAULT_BASE_DOMAIN}`.toLowerCase();
+    return item.hostname && item.dnsZoneId
+      ? fqdnOf(item, (await this.zonesRepository.findById(item.dnsZoneId))?.name)
+      : fqdnOf(item);
   }
 
   publicIpv4(item: Pick<SubscriptionItemEntity, 'serverInfoSnapshot'>): string {
@@ -125,4 +135,10 @@ export class AppStoreAccessService {
 
     return typeof ip === 'string' && /^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip.trim()) ? ip.trim() : '';
   }
+}
+
+function fqdnOf(item: Pick<SubscriptionItemEntity, 'hostname'>, zoneName?: string): string | null {
+  return item.hostname
+    ? `${item.hostname}.${zoneName ?? normalizeZoneName(process.env['DNS_BASE_DOMAIN']) ?? LEGACY_DEFAULT_BASE_DOMAIN}`.toLowerCase()
+    : null;
 }

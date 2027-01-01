@@ -419,6 +419,32 @@ describe('InterconnectNetworkDetailPageComponent', () => {
     expect(testId(el, 'interconnect-link-read-only')).not.toBeNull();
   });
 
+  it('policy: shows what add-ons opened, read-only', () => {
+    const { fixture, el } = setup();
+
+    facade.sections$.next({
+      policy: {
+        defaultPolicy: 'deny',
+        rules: [],
+        uses: [
+          {
+            module: 'container-manager',
+            label: 'Swarm production',
+            memberIds: [HUB_ID],
+            ports: ['2377/tcp', '4789/udp'],
+          },
+        ],
+      },
+    } as never);
+    fixture.componentInstance.onTabChange('policy');
+    fixture.detectChanges();
+
+    const text = testId(el, 'interconnect-policy-uses')?.textContent;
+
+    expect(text).toContain('Swarm production');
+    expect(text).toContain('2377/tcp, 4789/udp');
+  });
+
   it('policy: edits and saves the ordered rules', () => {
     const { fixture } = setup();
 

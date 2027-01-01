@@ -46,3 +46,7 @@ npx nx run agenstra-agent-context-mcp:build   # esbuild bundle → dist/apps/age
 npx nx test agenstra-agent-context-mcp
 npx nx run agenstra-backend-agent-manager:worker-container-image   # copies the bundle into the worker image
 ```
+
+## License
+
+This application is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.

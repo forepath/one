@@ -16,6 +16,7 @@ env:
 `);
 
 describe('AppStoreInstallationsService', () => {
+  let changes: { saveOnServer: jest.Mock };
   let installations: Record<string, jest.Mock>;
   let operations: Record<string, jest.Mock>;
   let runner: Record<string, jest.Mock>;
@@ -61,7 +62,6 @@ describe('AppStoreInstallationsService', () => {
     installations = {
       findByItemAndName: jest.fn(async () => null),
       countByItem: jest.fn(async () => 0),
-      create: jest.fn(async (data) => ({ ...stored, ...data, createdAt: new Date() })),
       findByItem: jest.fn(async () => [stored]),
       findAll: jest.fn(async () => [stored]),
       findByUser: jest.fn(async () => [stored]),
@@ -70,6 +70,7 @@ describe('AppStoreInstallationsService', () => {
       updateStatus: jest.fn(),
       save: jest.fn(async (entity) => entity),
     };
+    changes = { saveOnServer: jest.fn(async (data) => ({ ...stored, ...data, createdAt: new Date() })) };
     operations = {
       findOpenByInstallation: jest.fn(async () => null),
       findRecentByInstallation: jest.fn(async () => []),
@@ -96,12 +97,14 @@ describe('AppStoreInstallationsService', () => {
       {
         assertService: jest.fn(async () => serviceContext),
         serviceFqdn: jest.fn(async () => 'abc.spirde.com'),
+        serverNames: jest.fn(async () => new Map([['item-1', 'Web shop']])),
       } as never,
       catalog as never,
       planner as never,
       runner as never,
       { findLiveProvisionedWithActiveModule: jest.fn(async () => []) } as never,
       { load: jest.fn(async () => ({ addresses: [], networks: [] })) } as never,
+      changes as never,
     );
   });
 
@@ -126,7 +129,7 @@ describe('AppStoreInstallationsService', () => {
 
     await service.create('sub-1', 'item-1', { ...create, name: undefined } as never, { userId: 'user-1' });
 
-    expect(installations['create']).toHaveBeenCalledWith(
+    expect(changes.saveOnServer).toHaveBeenCalledWith(
       expect.objectContaining({ name: expect.stringMatching(/^[a-z]+-[a-z]+(-[0-9]+)?$/) }),
     );
   });
@@ -134,7 +137,7 @@ describe('AppStoreInstallationsService', () => {
   it('stores the planned values (generated secrets fixed at request time) and queues the install', async () => {
     await service.create('sub-1', 'item-1', create as never, { userId: 'user-1' });
 
-    expect(installations['create']).toHaveBeenCalledWith(
+    expect(changes.saveOnServer).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'cache',
         project: 'as-cache',
@@ -181,7 +184,26 @@ describe('AppStoreInstallationsService', () => {
     await expect(service.create('sub-1', 'item-1', create as never, { userId: 'user-1' })).rejects.toThrow(
       'operating system',
     );
-    expect(installations['create']).not.toHaveBeenCalled();
+    expect(changes.saveOnServer).not.toHaveBeenCalled();
+  });
+
+  it('refuses templates that only run in swarms', async () => {
+    catalog['requireVersion'].mockResolvedValue({
+      installable: true,
+      manifest: { ...manifest, targets: ['swarm'] },
+      composeYaml: 'c',
+      version: '1.0.0',
+    });
+    await expect(service.create('sub-1', 'item-1', create, { userId: 'user-1' })).rejects.toMatchObject({
+      response: expect.objectContaining({ code: 'APP_STORE_TARGET_UNSUPPORTED' }),
+    });
+    expect(changes.saveOnServer).not.toHaveBeenCalled();
+  });
+
+  it('names the server of an installation', async () => {
+    await expect(service.listAll()).resolves.toEqual([
+      expect.objectContaining({ target: 'server', serverName: 'Web shop', swarm: null, statusCode: null }),
+    ]);
   });
 
   it('rejects malformed values', async () => {
@@ -248,6 +270,32 @@ describe('AppStoreInstallationsService', () => {
 });
 
 describe('AppStoreLifecycleService', () => {
+  it('keeps the add-on on a server that receives the web addresses of a swarm', async () => {
+    const webEntry = { serverGoes: jest.fn(async () => undefined) };
+    const lifecycle = new AppStoreLifecycleService(
+      { findBySubscription: jest.fn(async () => []) } as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      undefined,
+      undefined,
+      { findAll: jest.fn(async () => [{ servers: [{ subscriptionId: 'sub-1', itemId: 'item-1' }] }]) } as never,
+      webEntry as never,
+    );
+    const guard = (subscriptionId: string) =>
+      lifecycle.canDeactivate({
+        subscriptionId,
+        addonId: 'x',
+        moduleKey: 'application-store',
+        activeModuleKeys: [],
+        phase: 'config-change',
+      });
+
+    await expect(guard('sub-1')).resolves.toMatchObject({ allowed: false, code: 'APP_STORE_DEPENDENCY_IN_USE' });
+    await expect(guard('sub-2')).resolves.toEqual({ allowed: true });
+  });
+
   it('refuses removing the add-on while applications are installed (the ingress alone does not count)', async () => {
     const rows = [
       { id: 'a', subscriptionItemId: 'item-1', role: 'ingress', name: 'ingress' },

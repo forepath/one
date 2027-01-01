@@ -7,6 +7,14 @@
     [appearance]="(isAuthenticated$ | async) ? 'console' : 'landing'"
     [brandAlt]="productName"
   >
+    @if (signedIn()) {
+      <framework-quick-search
+        [navigation]="quickSearchNavigation()"
+        [mode]="consoleMode()"
+        [canAccessAdministration]="actionCenterAvailable()"
+        [canAccessAdminOnly]="canAccessAdminOnlyAdministration()"
+      />
+    }
     @if (headerCustomerNumber(); as customerNumber) {
       <!-- Hover / focus shows the copy icon; click (or Enter / Space) copies, then a check mark shows for a moment. -->
       <fpc-badge
@@ -124,80 +132,21 @@
     >
       <!-- Sidebar items follow the console mode (Mode switch in the footer): customer pages or administration. -->
       @if (consoleMode() === 'user') {
-        <a
-          routerLink="/dashboard"
-          routerLinkActive="active"
-          class="sidebar__item"
-          i18n-title="@@featureContainer-overviewTitle"
-          title="Dashboard"
-        >
-          <i class="bi bi-speedometer2"></i>
-          <span class="small" i18n="@@featureContainer-overview">Dashboard</span>
-        </a>
-        <a
-          routerLink="/orders"
-          class="sidebar__item"
-          [class.active]="isOrdersRouteActive()"
-          i18n-title="@@featureContainer-ordersTitle"
-          title="Orders"
-        >
-          <i class="bi bi-bag"></i>
-          <span class="small" i18n="@@featureContainer-orders">Orders</span>
-        </a>
-        <a
-          routerLink="/promotions"
-          routerLinkActive="active"
-          class="sidebar__item"
-          i18n-title="@@featureContainer-promotionsTitle"
-          title="Promotions"
-        >
-          <i class="bi bi-tag"></i>
-          <span class="small" i18n="@@featureContainer-promotions">Promotions</span>
-        </a>
-        <a
-          routerLink="/offers"
-          routerLinkActive="active"
-          class="sidebar__item position-relative"
-          i18n-title="@@featureContainer-offersTitle"
-          title="Offers"
-        >
-          <i class="bi bi-file-earmark-text"></i>
-          <span class="small" i18n="@@featureContainer-offers">Offers</span>
-          @if (offersPendingBadge() > 0) {
-            <fpc-notification-indicator placement="absolute" />
-          }
-        </a>
-        <a
-          routerLink="/invoices"
-          routerLinkActive="active"
-          class="sidebar__item"
-          i18n-title="@@featureContainer-invoicesTitle"
-          title="Invoices"
-        >
-          <i class="bi bi-receipt"></i>
-          <span class="small" i18n="@@featureContainer-invoices">Billing</span>
-        </a>
-        <a
-          routerLink="/documents"
-          routerLinkActive="active"
-          class="sidebar__item"
-          i18n-title="@@featureContainer-documentsTitle"
-          title="Documents"
-          data-testid="sidebar-documents"
-        >
-          <i class="bi bi-file-earmark-check"></i>
-          <span class="small" i18n="@@featureContainer-documents">Documents</span>
-        </a>
-        <a
-          routerLink="/projects"
-          routerLinkActive="active"
-          class="sidebar__item"
-          i18n-title="@@featureContainer-projectsTitle"
-          title="Projects"
-        >
-          <i class="bi bi-kanban"></i>
-          <span class="small" i18n="@@featureContainer-projects">Projects</span>
-        </a>
+        @for (item of customerNavItems; track item.navKey) {
+          <a
+            [routerLink]="item.routerLink"
+            class="sidebar__item position-relative"
+            [class.active]="isNavLinkActive(item)"
+            [title]="item.title"
+            [attr.data-testid]="'sidebar-' + item.navKey"
+          >
+            <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+            <span class="small">{{ item.label }}</span>
+            @if (item.navKey === 'offers' && offersPendingBadge() > 0) {
+              <fpc-notification-indicator placement="absolute" />
+            }
+          </a>
+        }
         @for (item of contributorCustomerNavItems; track item.routerLink.join('/')) {
           <a
             [routerLink]="item.routerLink"
@@ -209,6 +158,9 @@
             <i class="bi {{ item.icon }}" aria-hidden="true"></i>
             <span class="small">{{ item.label }}</span>
           </a>
+        }
+        @if (isAuthenticated$ | async) {
+          <framework-sidebar-areas />
         }
       } @else {
         <!-- Overview directly, then one item per area; it opens a popover with the area's pages. -->

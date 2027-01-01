@@ -19,7 +19,7 @@ The switch **Desktop notifications** at the bottom of the notification center en
 
 ## Customer events for admins and managers
 
-Admins and managers see a second switch, **Customer events**, below it: with it on (the default), they also receive the live events of all customers of the tenant (threats found, failed provisioning, failed payments, ...). The choice is stored per user (`GET` / `PATCH /notification-preferences`, PAT scope `employee_profile:admin`) and applies to every open tab right away. Recipients are fixed when an event is stored: turning the switch on later does not add past customer events to the history.
+Admins and managers see a second switch, **Customer events**, below it: it is off by default. With it on, they also receive the live events of all customers of the tenant (threats found, failed provisioning, failed payments, ...). The choice is stored per user (`GET` / `PATCH /notification-preferences`, PAT scope `employee_profile:admin`) and applies to every open tab right away. Recipients are fixed when an event is stored: turning the switch on later does not add past customer events to the history.
 
 ## Live events
 
@@ -35,6 +35,7 @@ Besides the console's own feedback, the billing manager pushes events over the S
 | `app_installation.installed` / `.updated` / `.uninstalled` / `.failed` / `.taken_down`                                                                            | Success, success, info, error, warning (failed ends with the next successful operation)          | Customer, staff (customer events)                    |
 | `app_repository.sync_failed`                                                                                                                                      | Warning (ends with the next successful sync)                                                     | Staff                                                |
 | `backup.failed` / `backup.overdue`, `backup_restore.completed` / `.failed`, `backup_target.missing`                                                               | Error, warning, success, error, warning (failed and overdue end with the next successful backup) | Customer, staff (customer events)                    |
+| `alert.triggered` / `alert.resolved`                                                                                                                              | Severity of the alert, success (ends when the alert ends; quiet for alerts on an add-on notice)  | Customer, staff (customer events)                    |
 | `dns_zone.activated`, `dns_zone.expiring` / `.expired` / `.records_left`                                                                                          | Success, warning                                                                                 | Customer, staff (customer events)                    |
 | `domain.activated` / `.renewed`, `domain.failed` / `.renewal_failed` / `.expired`, `domain.expiring` / `.verification_required` / `.transfer_out`, `domain.ended` | Success, error, warning, info                                                                    | Customer, staff (customer events)                    |
 | `customer_dns_account.verification_failed`                                                                                                                        | Error (ends when the account is verified again)                                                  | Customer, staff (customer events)                    |
@@ -138,3 +139,15 @@ context.notify?.resolve?.({
 ```
 
 Open notices of that code and target turn resolved for all recipients, and the webhook event `addon.notice_resolved` is published. With `recovery`, a success notice `<code>.resolved` (for example `backup.failed.resolved`) goes to the same recipients as well. Both happen only when a notice was open. The integrated add-ons resolve their notices this way (`antivirus.daemon_inactive`, `antivirus.signatures_outdated`, `update_manager.security_updates_pending`, `update_manager.reboot_required`).
+
+Notices of Containers and Network:
+
+| Notice                                                                                                                                                               | Severity |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `container_manager.swarm_started`, `container_manager.swarm_recovered`                                                                                               | Success  |
+| `container_manager.swarm_node_problem`, `container_manager.swarm_stack_failed`, `container_manager.swarm_majority_at_risk`, `container_manager.swarm_volume_waiting` | Warning  |
+| `container_manager.swarm_unreachable`, `container_manager.swarm_volume_missing`, `container_manager.swarm_volume_outdated`                                           | Error    |
+| `network_manager.ips_inactive`                                                                                                                                       | Error    |
+| `network_manager.ips_setup_failed`, `network_manager.preset_failed`                                                                                                  | Warning  |
+
+All but the first are followed by a recovery notice (`<code>.resolved`). Messages of [Alerts](./alerts.md) do not use the notification routing of the customer: they go to the alert channels.

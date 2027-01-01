@@ -17,6 +17,15 @@
         />
       </svg>
     }
+    @case ('alerts') {
+      <svg viewBox="0 0 400 130" preserveAspectRatio="none">
+        <path class="visual__limit" d="M0,44H400" />
+        <path class="visual__line visual__line--soft" d="M0,100C40,96 70,104 110,92S180,78 215,60 250,44 262,44" />
+        <path class="visual__line" d="M262,44C280,22 300,20 318,26S338,40 342,44" />
+        <path class="visual__line visual__line--soft" d="M342,44C356,72 376,88 400,90" />
+      </svg>
+      <span class="visual__bell"><i class="bi bi-bell-fill"></i></span>
+    }
     @case ('updates') {
       <ul>
         @for (name of updates; track name) {

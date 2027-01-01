@@ -30,7 +30,8 @@ import { useSpirdePageMeta } from '../shared/page-meta';
 })
 export class SpirdeFeaturesComponent {
   readonly operation: readonly SpirdeModule[] = [
-    MANAGED_FEATURES.monitoring,
+    { ...MANAGED_FEATURES.monitoring, wide: true },
+    MANAGED_FEATURES.alerts,
     MANAGED_FEATURES.updates,
     MANAGED_FEATURES.antivirus,
     MANAGED_FEATURES.backups,
@@ -95,7 +96,7 @@ export class SpirdeFeaturesComponent {
   constructor() {
     useSpirdePageMeta({
       title: $localize`:@@featureSpirde-features-meta-title:Managed server: features and add-ons`,
-      description: $localize`:@@featureSpirde-features-meta-description:Monitoring, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what Spirde takes care of on your server.`,
+      description: $localize`:@@featureSpirde-features-meta-description:Monitoring, alerts, updates, antivirus, backups, firewall, DNS, private networks, containers and applications: what Spirde takes care of on your server.`,
       keywords: $localize`:@@featureSpirde-features-meta-keywords:managed server features, patch management, server backup, server monitoring, managed firewall, private network`,
     });
   }

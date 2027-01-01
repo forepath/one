@@ -142,7 +142,16 @@
 
         @for (section of sections(); track section.id) {
           <fpc-panel [title]="section.title" [attr.data-testid]="'admin-overview-section-' + section.id">
-            <a fpcPanelActions class="small text-decoration-none" [routerLink]="section.link">{{ openLabel }}</a>
+            <fpc-button
+              fpcPanelActions
+              variant="secondary"
+              iconOnly
+              [routerLink]="section.link"
+              [title]="openLabel"
+              [ariaLabel]="openLabel"
+            >
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </fpc-button>
             <fpc-key-value-list [items]="section.items" />
           </fpc-panel>
         }

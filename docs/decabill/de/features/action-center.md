@@ -14,7 +14,7 @@ Eine Glühbirne in der oberen Leiste (`bi-lightbulb`) zeigt die Anzahl offener T
 - **Öffnen** / **Einrichten** führt zur Seite des Typs, ein Datensatz zum Datensatz selbst (z. B. zur Abrechnungsseite, gefiltert nach der Rechnungsnummer). Wenn Sie ein To-do auswählen, wechselt die Console in den Modus der Zielseite, sodass Admins und Manager die Aufgabenzentrale auch im Benutzermodus nutzen können.
 - Die Liste aktualisiert sich live ohne Neuladen. Die Glühbirne (oder Escape) schließt das Panel wieder; auf Smartphones schließt es sich zusätzlich nach der Auswahl eines To-dos.
 
-Glühbirne und Seitenleiste sehen Admins und Manager in beiden Console-Modi (Benutzer- und Adminmodus), reguläre Benutzer nie.
+Glühbirne und Seitenleiste sehen Admins und Manager in beiden Console-Modi (Benutzer- und Adminmodus), reguläre Benutzer nie. Kunden haben ihre eigene Aufgabenliste auf dem [Dashboard](./dashboard-and-server-control.md).
 
 ## To-dos
 
@@ -69,6 +69,7 @@ Glühbirne und Seitenleiste sehen Admins und Manager in beiden Console-Modi (Ben
 | Abonnements       | `decabill.services.backups_failed`                | Das letzte Backup eines Plans ist fehlgeschlagen (Backups, mit Anzahl der Pläne; Gefahr)                                                             | alle   |
 | Abonnements       | `decabill.services.backups_overdue`               | Ein Backup-Plan hatte doppelt so lange wie sein Intervall kein verwendbares Backup (Backups, mit Anzahl der Pläne; Warnung)                          | alle   |
 | Abonnements       | `decabill.services.backups_no_target`             | Backups sind aktiv, aber der Kunde hat kein Backup-Ziel (Warnung)                                                                                    | alle   |
+| Abonnements       | `decabill.services.alerts_active`                 | Kritische Alarme eines Services sind aktiv (Alarme, mit ihrer Anzahl; Gefahr)                                                                        | alle   |
 | Abonnements       | `decabill.domains.order_failed`                   | Domain-Bestellungen, die der Registrar abgelehnt hat (Gefahr)                                                                                        | alle   |
 | Abonnements       | `decabill.domains.renewal_failed`                 | Domains, die nicht verlängert werden konnten (Gefahr)                                                                                                | alle   |
 | Abonnements       | `decabill.domains.order_blocked`                  | Domain-Bestellungen, die auf das Registrar-Konto des Betreibers warten, zum Beispiel wegen Guthaben, Zugangsdaten oder gesperrter Adresse (Gefahr)   | alle   |

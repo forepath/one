@@ -228,6 +228,16 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Application problem: ${asString(ctx.installationName)}`,
     (ctx) => ({ installationName: asString(ctx.installationName) }),
   ),
+  'backup-failed': subject(
+    'email.backupFailed.subject',
+    (ctx) => `Backup failed: ${asString(ctx.serviceName)}`,
+    (ctx) => ({ serviceName: asString(ctx.serviceName) }),
+  ),
+  'backup-overdue': subject(
+    'email.backupOverdue.subject',
+    (ctx) => `Backup overdue: ${asString(ctx.serviceName)}`,
+    (ctx) => ({ serviceName: asString(ctx.serviceName) }),
+  ),
   'interconnect-peering-revoked': subject(
     'email.interconnectPeeringRevoked.subject',
     (ctx) => `Network peering revoked: ${asString(ctx.networkName)}`,
@@ -303,6 +313,12 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Document expired: ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
     documentParams,
   ),
+  'alert-message': subject(
+    'email.alertMessage.subject',
+    (ctx) => asString(ctx.title),
+    (ctx) => ({ title: asString(ctx.title) }),
+  ),
+  'alert-channel-code': subject('email.alertChannelCode.subject', () => 'Confirm this address for alerts'),
   'notification-routing-changed': subject(
     'email.notificationRoutingChanged.subject',
     () => 'Your notification routing was changed',
@@ -347,6 +363,8 @@ export const BILLING_EMAIL_EVENTS = [
   'app_installation.failed',
   'backup.failed',
   'backup.overdue',
+  'alert.channel_message',
+  'alert.channel_code_requested',
   'domain.activated',
   'domain.failed',
   'domain.renewal_failed',

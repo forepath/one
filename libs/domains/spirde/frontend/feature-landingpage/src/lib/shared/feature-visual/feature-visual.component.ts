@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export type SpirdeVisualKind =
   | 'monitoring'
+  | 'alerts'
   | 'updates'
   | 'antivirus'
   | 'backups'

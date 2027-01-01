@@ -78,6 +78,8 @@ describe('SubscriptionItemServerService', () => {
     expiresAt: '2026-12-12T11:00:00.000Z',
   };
   const scriptDeliveryService = { getDeliveryStatus: jest.fn().mockResolvedValue(scriptDelivery) };
+  const auditLog = { log: jest.fn().mockResolvedValue(undefined) };
+  const searchIndex = { scheduleSubscriptionRefresh: jest.fn() };
   const service = new SubscriptionItemServerService(
     subscriptionService as never,
     subscriptionsRepository as never,
@@ -94,6 +96,12 @@ describe('SubscriptionItemServerService', () => {
     scriptsRepository as never,
     serviceSuspension as never,
     scriptDeliveryService as never,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    auditLog as never,
+    searchIndex as never,
   );
 
   beforeEach(() => {
@@ -580,16 +588,71 @@ describe('SubscriptionItemServerService', () => {
       expect(subscriptionItemsRepository.updateDisplayName).not.toHaveBeenCalled();
     });
 
-    it('rejects non-active items', async () => {
-      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
-        ...item,
-        provisioningStatus: ProvisioningStatus.FAILED,
+    it.each([ProvisioningStatus.PENDING, ProvisioningStatus.FAILED])(
+      'names services that are not running yet (%s)',
+      async (provisioningStatus) => {
+        const waiting = { ...item, provisioningStatus, providerReference: undefined };
+
+        subscriptionItemsRepository.findByIdAndSubscriptionId
+          .mockResolvedValueOnce(waiting)
+          .mockResolvedValueOnce({ ...waiting, displayName: 'Name' });
+
+        const result = await service.updateDisplayName('sub-1', 'item-1', 'user-1', 'Name');
+
+        expect(result).toMatchObject({ displayName: 'Name', defaultName: 'Starter' });
+      },
+    );
+
+    it('refuses services of ended subscriptions', async () => {
+      subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'sub-1',
+        userId: 'user-1',
+        planId: 'plan-1',
+        status: SubscriptionStatus.CANCELED,
       });
 
-      await expect(service.updateDisplayName('sub-1', 'item-1', 'user-1', 'Name')).rejects.toBeInstanceOf(
+      await expect(service.updateDisplayNameAsAdmin('sub-1', 'item-1', 'Name')).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(subscriptionItemsRepository.updateDisplayName).not.toHaveBeenCalled();
+    });
+
+    it('refuses line breaks', async () => {
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue(item);
+
+      await expect(service.updateDisplayName('sub-1', 'item-1', 'user-1', 'a\nb')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('lets admins rename suspended services, customers not', async () => {
+      serviceSuspension.assertItemNotSuspended.mockRejectedValueOnce(new ConflictException('suspended'));
+
+      await expect(service.updateDisplayName('sub-1', 'item-1', 'user-1', 'Name')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({ ...item, suspendedAt: new Date() });
+      await service.updateDisplayNameAsAdmin('sub-1', 'item-1', 'Name', 'admin-1');
+
+      expect(subscriptionItemsRepository.updateDisplayName).toHaveBeenCalledTimes(1);
+      expect(auditLog.log).toHaveBeenCalledWith(
+        expect.objectContaining({ context: expect.objectContaining({ actorUserId: 'admin-1', displayName: 'Name' }) }),
+      );
+      expect(searchIndex.scheduleSubscriptionRefresh).toHaveBeenCalledWith('sub-1');
+    });
+
+    it('restores the domain when the alias of a domain service is cleared', async () => {
+      registerProviderKind('test-registrar', 'domain');
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        ...item,
+        displayName: 'Shop domain',
+        configSnapshot: { provider: 'test-registrar', domain: 'example.com' },
+      });
+
+      await service.updateDisplayName('sub-1', 'item-1', 'user-1', null);
+
+      expect(subscriptionItemsRepository.updateDisplayName).toHaveBeenCalledWith('item-1', 'example.com');
     });
   });
 

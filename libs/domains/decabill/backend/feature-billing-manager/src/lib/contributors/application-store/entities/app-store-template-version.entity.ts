@@ -35,6 +35,10 @@ export class AppStoreTemplateVersionEntity {
   @Column({ type: 'text', name: 'compose_yaml' })
   composeYaml!: string;
 
+  /** Replaces `compose.yaml` in swarms; null: the same file serves both. */
+  @Column({ type: 'text', name: 'compose_swarm_yaml', nullable: true })
+  composeSwarmYaml!: string | null;
+
   @Column({ type: 'text', name: 'readme_en', nullable: true })
   readmeEn!: string | null;
 

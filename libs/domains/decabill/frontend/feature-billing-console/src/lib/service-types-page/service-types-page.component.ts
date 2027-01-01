@@ -180,7 +180,7 @@ export class ServiceTypesPageComponent implements OnInit {
   readonly serviceTypesError = signal<string | null>(null);
   private serviceTypesRequest?: Subscription;
   /** Search / page / page size of the table; every change loads one page from the API. */
-  readonly paging = dbServerPaging((query) => this.loadServiceTypesPage(query));
+  readonly paging = dbServerPaging((query) => this.loadServiceTypesPage(query), { url: '' });
   private readonly providerDetails = toSignal(this.facade.getProviderDetails$(), {
     initialValue: [] as ProviderDetail[],
   });
