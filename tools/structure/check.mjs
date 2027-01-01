@@ -21,6 +21,7 @@ const {
   updateLicense,
   updateReadme,
 } = require('./lib/licenses.cjs');
+const { checkPackages } = require('./lib/packages.cjs');
 const here = dirname(fileURLToPath(import.meta.url));
 const workspace = resolve(here, '../..');
 const recordedFile = join(here, 'known-violations.json');
@@ -57,6 +58,7 @@ if (update) {
 problems.push(
   ...roots.flatMap((root) => checkLicense(workspace, root)),
   ...checkReadme(workspace, roots),
+  ...['', ...roots].flatMap((root) => checkPackages(workspace, root)),
 );
 problems.push(...checkAgentRules(workspace, { update }));
 
