@@ -1,4 +1,4 @@
-import { Public, RequireScopes } from '@forepath/identity/backend';
+import { Public, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -53,6 +53,7 @@ function templateQuery(repositoryId?: string, app?: string, version?: string) {
  * (`applications:read`; changes `applications:write`). Contributor modules own fixed controller paths, so everything
  * without a service lives here.
  */
+@SignedIn()
 @Controller('contributor/addon/application-store')
 export class ApplicationStoreController {
   constructor(
@@ -67,7 +68,7 @@ export class ApplicationStoreController {
    * Contributor modules own fixed controller paths, so the public list lives here instead of under `public/`.
    */
   @Get('public-apps')
-  @Public()
+  @Public({ reason: 'The website shows the applications', protectedBy: 'only published applications, and request limit' })
   @Throttle(PUBLIC_APPS_THROTTLE)
   @Header('Cache-Control', 'public, max-age=300')
   @Header('Vary', 'X-Tenant, Origin')

@@ -11,6 +11,7 @@ import {
   type AgentGraphSearchResponse,
   type AgentGraphStatus,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -45,6 +46,7 @@ import { AgentGraphService } from '../services/agent-graph.service';
  * Environment graphs for the agent-controller (user-facing API; protected by the manager's global auth guards).
  * The controller enforces workspace membership and user scopes before proxying here.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/graph')
 export class AgentsGraphController {
   constructor(
@@ -205,6 +207,7 @@ export class AgentsGraphController {
 }
 
 /** Workspace composition: the controller passes the environments it verified as members of one workspace. */
+@ServiceAccess()
 @Controller('graphs')
 export class AgentGraphsComposeController {
   constructor(private readonly graphs: AgentGraphService) {}

@@ -21,6 +21,7 @@ import {
   type AgentTaskControllerResponse,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { authenticateServiceSocket, OidcTokenVerifier } from '@forepath/identity/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { BadRequestException, Logger, NotFoundException, OnModuleInit, Optional } from '@nestjs/common';
 import {
@@ -365,6 +366,7 @@ function toAgentEventEnvelopeBase(
  * Handles WebSocket connections, authentication, and chat message broadcasting.
  * Authenticates sessions exclusively against the database-backed agent management system.
  */
+@LiveConnection({ access: 'service' })
 @WebSocketGateway({
   namespace: process.env.WEBSOCKET_NAMESPACE || 'socket/agents',
   cors: {

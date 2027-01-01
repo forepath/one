@@ -31,7 +31,7 @@ const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
 
 @Controller('public/service-plan-offerings')
-@Public()
+@Public({ reason: 'The website shows the plans', protectedBy: 'only published plans' })
 export class PublicServicePlanOfferingsController {
   constructor(
     private readonly servicePlansRepository: ServicePlansRepository,

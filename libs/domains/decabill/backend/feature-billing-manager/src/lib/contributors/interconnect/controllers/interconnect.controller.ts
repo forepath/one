@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -63,6 +63,7 @@ export const INTERCONNECT_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_000 }
  * Interconnect add-on of theirs says so). Changes are audited as `interconnect.<resource>.<action>` and published as
  * `addon.action_performed`; host work runs in the background through the Network Manager pipeline.
  */
+@SignedIn()
 @Controller('contributor/addon/interconnect')
 export class InterconnectController {
   constructor(

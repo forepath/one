@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -29,6 +29,7 @@ import { BackupTargetsService } from '../services/backup-targets.service';
 import { customerActor, uuidPipe } from './backup-controller.utils';
 
 /** Backup targets, backups and restores of the caller's services (`backups:read`; changes `backups:write`). */
+@SignedIn()
 @Controller('contributor/addon/backup-manager')
 export class BackupsController {
   constructor(

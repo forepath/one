@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -33,6 +33,7 @@ function customerOffersWindow(limit?: number, offset?: number): { limit: number;
   };
 }
 
+@SignedIn()
 @Controller('offers')
 export class OffersController {
   constructor(

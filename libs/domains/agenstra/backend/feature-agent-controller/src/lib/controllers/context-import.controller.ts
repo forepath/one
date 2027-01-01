@@ -6,12 +6,7 @@
  * from list/get connection APIs. The scheduler runs only
  * configs loaded from the database and does not accept arbitrary client IDs from HTTP.
  */
-import {
-  getUserFromRequest,
-  isAdministrativeRole,
-  type RequestWithUser,
-  RequireScopes,
-} from '@forepath/identity/backend';
+import { getUserFromRequest, isAdministrativeRole, type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -47,6 +42,7 @@ import { ExternalImportConfigService } from '../services/external-import-config.
 import { ExternalImportSyncMarkerService } from '../services/external-import-sync-marker.service';
 import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
+@SignedIn()
 @Controller('connections/atlassian')
 @RequireScopes('connections:admin')
 export class ContextImportController {

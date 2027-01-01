@@ -13,6 +13,7 @@ import {
   type InAppNotificationSocketAuthResult,
   type InAppNotificationViewer,
 } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
@@ -27,6 +28,7 @@ import { ClientsService } from '../services/clients.service';
  * managers (they may access every workspace; workspace events are sent to that room as well). Sessions are
  * re-validated periodically and after membership / role changes.
  */
+@LiveConnection({ access: 'interactive' })
 @WebSocketGateway({
   namespace: process.env.NOTIFICATIONS_WEBSOCKET_NAMESPACE || IN_APP_NOTIFICATIONS_DEFAULT_NAMESPACE,
   cors: { origin: resolveWebsocketCorsOrigin() },

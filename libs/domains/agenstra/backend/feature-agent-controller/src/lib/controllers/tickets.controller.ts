@@ -1,4 +1,4 @@
-import { RequireScopes, type RequestWithUser } from '@forepath/identity/backend';
+import { type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -27,6 +27,7 @@ import {
 import { TicketStatus } from '../entities/ticket.enums';
 import { TicketsService } from '../services/tickets.service';
 
+@SignedIn()
 @Controller('tickets')
 export class TicketsController {
   constructor(private readonly ticketsService: TicketsService) {}

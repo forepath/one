@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -19,6 +19,7 @@ import { customerActor, uuidPipe } from './network-controller.utils';
 import { NETWORK_MANAGER_WRITE_THROTTLE } from './network-manager.controller';
 
 /** Firewall and IDS / IPS presets of the caller; provided presets are read-only. */
+@SignedIn()
 @Controller('contributor/addon/network-manager')
 export class NetworkPresetsController {
   constructor(private readonly presets: NetworkManagerPresetsService) {}

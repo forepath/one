@@ -1,43 +1,71 @@
-// archiver ships ESM only; controllers are loaded for metadata, never executed.
-jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
-
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { auditPatRouteScopes, collectControllerClasses } from '@forepath/identity/backend';
+import { BILLING_MCP_OPTIONS, BILLING_PAT_SCOPES } from '@forepath/decabill/backend';
+import { auditPatRouteScopes, UserRole } from '@forepath/identity/backend';
 import { buildCatalog, discoverPatRoutes, findUndescribedRoutes } from '@forepath/identity/backend/feature-mcp';
+import { collectAccess, compareAccessList, findAccessProblems } from '@forepath/shared/backend/util-access';
 import { parse } from 'yaml';
 
-import { BILLING_MCP_OPTIONS } from '../mcp/billing-mcp.options';
+const ENVIRONMENT = {
+  AUTHENTICATION_METHOD: 'users',
+  CACHE_CLIENT: 'ioredis',
+  SAML_IDP_CERT: 'test',
+  SAML_IDP_SSO_URL: 'https://idp.test/sso',
+  SAML_SP_ACS_URL: 'https://app.test/acs',
+  SAML_FRONTEND_CALLBACK_URL: 'https://app.test/callback',
+};
+/** These check in the code that the user is an administrator. */
+const ADMIN_IN_CODE = /^(UpdatesController|WebhookEndpointsController)_/;
+const SPEC_DIRECTORY = join(__dirname, '../../../../../libs/domains/decabill/backend/feature-billing-manager/spec');
 
-import { BILLING_PAT_SCOPES } from './billing-pat.scopes';
+describe('access to the application', () => {
+  const before = { ...process.env };
+  let access: Awaited<ReturnType<typeof collectAccess>>;
 
-const libDir = join(__dirname, '..');
+  beforeAll(async () => {
+    Object.assign(process.env, ENVIRONMENT);
+    const { AppModule } = await import('./app.module');
 
-function findControllerFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
+    access = await collectAccess(AppModule.register());
+  }, 180_000);
 
-    if (entry.isDirectory()) {
-      return findControllerFiles(path);
-    }
-
-    return /\.controllers?\.ts$/.test(entry.name) ? [path] : [];
+  afterAll(() => {
+    process.env = before;
   });
-}
 
-describe('Decabill PAT route scopes', () => {
-  const modules = findControllerFiles(libDir).map((file) => require(file) as Record<string, unknown>);
-  const controllers = collectControllerClasses(modules);
+  it('finds the routes and live connections of all modules', () => {
+    expect(access.routes.length).toBeGreaterThan(1390);
+    expect(access.live).toHaveLength(6);
+  });
 
-  it('loads the controllers', () => {
-    expect(controllers.length).toBeGreaterThan(30);
+  it('knows who may use each of them', () => {
+    expect(findAccessProblems(access.routes, access.live)).toEqual([]);
+  });
+
+  it('also knows it for the other ways to sign in', async () => {
+    const { createBillingOidcAuthModule, createBillingSamlAuthModule } = await import('@forepath/decabill/backend');
+
+    for (const module of [createBillingOidcAuthModule(), createBillingSamlAuthModule()]) {
+      const { routes, live } = await collectAccess(module);
+
+      expect(routes.length).toBeGreaterThan(5);
+      expect(findAccessProblems(routes, live)).toEqual([]);
+    }
+  });
+
+  // Every difference has to be intended. The README of util-access says how to write the list again.
+  it('is the same as in access-list.txt', () => {
+    const { stored, current } = compareAccessList(join(__dirname, '../../access-list.txt'), access);
+
+    expect(current).toEqual(stored);
   });
 
   it('declares cataloged, level-consistent scopes on every PAT-reachable route', () => {
     expect(
-      auditPatRouteScopes(controllers, {
+      auditPatRouteScopes(access.controllers, {
         catalog: BILLING_PAT_SCOPES,
+        inCodeAdminControllers: access.controllers.filter(({ name }) => ADMIN_IN_CODE.test(name)),
         // Admin enforced in services via ensureProjectAdmin (controllers also serve customers).
         inCodeAdminRoutes: [
           'ProjectMilestonesController.create',
@@ -57,11 +85,36 @@ describe('Decabill PAT route scopes', () => {
     ).toEqual([]);
   });
 
+  describe('roles', () => {
+    /** Managers may not change the settings of a tenant, nor the records of employees. */
+    const adminOnly =
+      /^(AdminBillingSettings|AdminEmployeeProfiles|AdminSigningKeys|IdentityApps|McpSettings)Controller\./;
+    const gated = () =>
+      access.routes.filter(({ roles }) => roles.includes(UserRole.ADMIN) || roles.includes(UserRole.MANAGER));
+
+    it('opens every admin route to managers, except the settings and employees', () => {
+      expect(gated().length).toBeGreaterThan(700);
+      expect(
+        gated()
+          .filter(({ handler, roles }) => adminOnly.test(handler) === roles.includes(UserRole.MANAGER))
+          .map(({ route, roles }) => `${route}: ${roles.join(', ')}`),
+      ).toEqual([]);
+    });
+
+    it('never opens a route to managers but not to administrators', () => {
+      expect(gated().filter(({ roles }) => !roles.includes(UserRole.ADMIN))).toEqual([]);
+    });
+  });
+
   describe('MCP operations', () => {
-    const spec = (name: string) => parse(readFileSync(join(__dirname, '../../../spec', name), 'utf8')) as unknown;
+    const spec = (name: string) => parse(readFileSync(join(SPEC_DIRECTORY, name), 'utf8')) as unknown;
     const openApi = spec('openapi.yaml');
     const asyncApi = spec('asyncapi.yaml') as { channels: Record<string, unknown> };
-    const routes = discoverPatRoutes(controllers);
+    let routes: ReturnType<typeof discoverPatRoutes>;
+
+    beforeAll(() => {
+      routes = discoverPatRoutes(access.controllers);
+    });
 
     it('describes every PAT-reachable route in the OpenAPI document', () => {
       expect(findUndescribedRoutes(routes, openApi)).toEqual([]);

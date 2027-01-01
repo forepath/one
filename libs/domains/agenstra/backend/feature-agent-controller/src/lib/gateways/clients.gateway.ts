@@ -20,6 +20,7 @@ import {
   socketRoomsForUser,
   socketScopeDeniedMessage,
 } from '@forepath/identity/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { createCorrelationAwareSocketIoClient } from '@forepath/shared/backend/util-http-context';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { BadRequestException, Logger, Optional } from '@nestjs/common';
@@ -144,6 +145,11 @@ const CLIENT_ENVIRONMENT_PROGRESS_EVENT = 'environmentProgress';
  * Handles WebSocket connections, authentication, and client context setup.
  * Authenticates sessions exclusively against the database-backed client management system.
  */
+@LiveConnection({
+  access: 'signedIn',
+  inbound: CLIENTS_SOCKET_INBOUND_SCOPES,
+  outbound: CLIENTS_SOCKET_OUTBOUND_SCOPES,
+})
 @WebSocketGateway({
   namespace: process.env.WEBSOCKET_NAMESPACE || 'socket/clients',
   cors: {

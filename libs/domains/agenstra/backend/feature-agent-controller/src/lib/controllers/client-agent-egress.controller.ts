@@ -2,9 +2,10 @@ import type { AgentEgressDetailsDto } from '@forepath/agenstra/backend/feature-a
 import { evaluateEgressDestination } from '@forepath/agenstra/shared/util-opencode-config';
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureWorkspaceManagementAccess,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
@@ -58,6 +59,7 @@ export function parseEgressDestination(raw: string): { host: string; scheme: 'ht
  * Exposes layered policy details (hosts, message filter patterns), so access matches the agent
  * configuration endpoints: `clients:read` plus workspace management access.
  */
+@SignedIn()
 @Controller('clients/:id/agents/:agentId/egress')
 export class ClientAgentEgressController {
   constructor(

@@ -340,6 +340,12 @@
       ],
       "@forepath/decabill/backend/feature-node-agent": [
         "libs/domains/decabill/backend/feature-node-agent/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-access": [
+        "libs/domains/shared/backend/util-access/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-access": [
+        "libs/domains/shared/frontend/util-access/src/index.ts"
       ]
     },
     "strict": false,

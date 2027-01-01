@@ -1,4 +1,4 @@
-import { getMissingPatScopes, RequireScopes } from '@forepath/identity/backend';
+import { getMissingPatScopes, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -11,6 +11,7 @@ import type { CustomerTaskView } from './customer-tasks.types';
 const WRITE_THROTTLE = { default: { limit: 60, ttl: 60_000 } };
 
 /** The signed-in user's own tasks as a customer. The role is never looked at: staff get no tenant-wide to-dos here. */
+@SignedIn()
 @Controller('customer-tasks')
 @RequireScopes('notifications:write')
 export class CustomerTasksController {

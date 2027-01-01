@@ -1,4 +1,4 @@
-import { RequireScopes, getUserFromRequest, type RequestWithUser } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Controller, ForbiddenException, Get, ParseIntPipe, Query, Req } from '@nestjs/common';
 
 import { ChatDirection } from '../entities/statistics-chat-io.entity';
@@ -11,6 +11,7 @@ import { StatisticsQueryService } from '../services/statistics-query.service';
  * All endpoints resolve accessible client IDs via ClientsService.getAccessibleClientIds.
  * When clientId query param is provided, validates the user has access to that client.
  */
+@SignedIn()
 @Controller('statistics')
 @RequireScopes('statistics:read')
 export class StatisticsController {

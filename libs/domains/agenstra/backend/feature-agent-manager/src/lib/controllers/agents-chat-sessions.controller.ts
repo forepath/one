@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -21,6 +22,7 @@ import { AgentChatSessionsService } from '../services/agent-chat-sessions.servic
 /**
  * Controller for user-visible chat sessions nested under an agent.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/chats')
 export class AgentsChatSessionsController {
   constructor(private readonly agentChatSessionsService: AgentChatSessionsService) {}

@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 
 import { RunVerifierCommandsDto, RunVerifierCommandsResponseDto } from '../dto/run-verifier-commands.dto';
@@ -6,6 +7,7 @@ import { AgentsVerificationService } from '../services/agents-verification.servi
 /**
  * Bounded shell execution inside agent containers for ticket automation verification.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/automation')
 export class AgentsVerificationController {
   constructor(private readonly agentsVerificationService: AgentsVerificationService) {}

@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 
 import {
@@ -9,6 +10,7 @@ import {
 } from '../dto/agent-opencode-config.dto';
 import { OpenCodeConfigSyncService } from '../providers/opencode/opencode-config-sync.service';
 
+@ServiceAccess()
 @Controller('agents/:id/opencode/config')
 export class AgentsOpencodeConfigController {
   constructor(private readonly syncService: OpenCodeConfigSyncService) {}

@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -24,6 +24,7 @@ import { AlertPresetsService } from '../services/alert-presets.service';
 import { customerActor, uuidPipe } from './alert-controller.utils';
 
 /** Alert channels, presets and history of the caller (`alerts:read`; changes `alerts:write`). */
+@SignedIn()
 @Controller('contributor/addon/alert-manager')
 export class AlertsController {
   constructor(

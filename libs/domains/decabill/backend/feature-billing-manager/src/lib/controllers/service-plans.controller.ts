@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { normalizeDiskSizeGb } from '@forepath/shared/backend/util-cloud-providers';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
@@ -146,6 +146,7 @@ function hasCustomCustomerCloudPricing(plan: ServicePlanEntity): boolean {
   );
 }
 
+@SignedIn()
 @Controller('service-plans')
 export class ServicePlansController {
   private readonly logger = new Logger(ServicePlansController.name);

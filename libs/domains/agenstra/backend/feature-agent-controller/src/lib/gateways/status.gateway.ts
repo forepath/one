@@ -5,6 +5,7 @@ import {
   UserRole,
   type SocketUserInfo,
 } from '@forepath/identity/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { Logger } from '@nestjs/common';
 import {
@@ -19,7 +20,11 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
-import { AGENSTRA_WEBSOCKETS, STATUS_SOCKET_INBOUND_SCOPES } from '../auth/agenstra-websocket.scopes';
+import {
+  AGENSTRA_WEBSOCKETS,
+  STATUS_SOCKET_INBOUND_SCOPES,
+  STATUS_SOCKET_OUTBOUND_SCOPES,
+} from '../auth/agenstra-websocket.scopes';
 import {
   MarkChatSessionReadPayload,
   MarkEnvironmentReadPayload,
@@ -57,6 +62,7 @@ export function provisioningPollIntervalMs(): number {
 
 type StatusSocket = Socket & { data: { userInfo?: SocketUserInfo } };
 
+@LiveConnection({ access: 'signedIn', inbound: STATUS_SOCKET_INBOUND_SCOPES, outbound: STATUS_SOCKET_OUTBOUND_SCOPES })
 @WebSocketGateway({
   namespace: process.env.STATUS_WEBSOCKET_NAMESPACE || 'socket/status',
   cors: {

@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -56,6 +56,7 @@ const REMOVABLE_RESOURCE_PATHS: Record<string, 'image' | 'volume' | 'network'> =
   networks: 'network',
 };
 
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/container-manager')
 export class ContainerManagerController {
   constructor(

@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
 import { ServerInfoResponseDto } from '../dto/server-info-response.dto';
@@ -12,6 +12,7 @@ import { SubscriptionItemServerService } from '../services/subscription-item-ser
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { toServerInfoResponse } from '../utils/subscription-item-response.utils';
 
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items')
 export class SubscriptionItemsController {
   constructor(private readonly subscriptionItemServerService: SubscriptionItemServerService) {}

@@ -1,8 +1,9 @@
 import {
   ClientUsersRepository,
   ensureClientAccess,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
@@ -15,6 +16,7 @@ import { StatisticsQueryService } from '../services/statistics-query.service';
  * Controller for client-scoped statistics endpoints.
  * All endpoints require access to the client via ensureClientAccess.
  */
+@SignedIn()
 @Controller('clients/:clientId/statistics')
 @RequireScopes('statistics:read')
 export class ClientStatisticsController {

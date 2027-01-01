@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -41,6 +41,7 @@ function customerId(req: RequestWithUser): string {
 }
 
 /** The caller's own accounts at DNS providers. Credentials are write-only. */
+@SignedIn()
 @Controller('customer-dns-accounts')
 export class CustomerDnsAccountsController {
   constructor(private readonly accounts: CustomerDnsAccountsService) {}

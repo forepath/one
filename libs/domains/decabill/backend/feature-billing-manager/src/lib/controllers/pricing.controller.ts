@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Post, Req } from '@nestjs/common';
 
 import { PricingPreviewDto } from '../dto/pricing-preview.dto';
@@ -9,6 +9,7 @@ import { TaxPreviewService } from '../services/tax-preview.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { canViewInternalPricing, withoutInternalPricing } from '../utils/internal-pricing-visibility.util';
 
+@SignedIn()
 @Controller('pricing')
 @RequireScopes('catalog:read')
 export class PricingController {

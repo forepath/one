@@ -1,4 +1,4 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
 import {
@@ -25,6 +25,7 @@ function parseRange(raw: string | undefined): MetricRange {
 }
 
 /** Standard metric charts of a service (provider + add-ons) for its owner. */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/metrics')
 export class ServiceMetricsController {
   constructor(private readonly metrics: ServiceMetricsService) {}

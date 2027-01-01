@@ -1,4 +1,5 @@
 import { registerMcpOpenApiDocument } from '@forepath/identity/backend/feature-mcp';
+import { allowMissingMarking, collectAccess } from '@forepath/shared/backend/util-access';
 import {
   handleDynamicProviderError,
   loadProviderModule,
@@ -82,6 +83,10 @@ export async function loadContributorNestModulesFromEnv(
       }
 
       collected.push({ source, sourceKey, nestModule });
+
+      const { controllers, gateways } = await collectAccess(nestModule);
+
+      allowMissingMarking([...controllers, ...gateways]);
 
       // Optional: describes the plugin's routes for the MCP server (names, parameters, access types).
       if (moduleExports['openapi'] && typeof moduleExports['openapi'] === 'object') {

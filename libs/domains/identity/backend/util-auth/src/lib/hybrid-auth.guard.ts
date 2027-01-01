@@ -1,10 +1,10 @@
+import { IS_PUBLIC_KEY } from '@forepath/shared/backend/util-access';
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { CanActivate, ExecutionContext, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 
 import { API_KEY_PRINCIPAL_ID, getAuthenticationMethod, MTLS_PRINCIPAL_ID } from './authentication-method';
 import { isBullBoardRequestPath } from './bull-board-request-path';
-import { IS_PUBLIC_KEY } from './decorators/public.decorator';
 import { authenticateMtls } from './mtls/mtls-authenticator';
 import { getMtlsConfig, MtlsConfigurationError } from './mtls/mtls.config';
 import { OidcAuthGuard } from './oidc/oidc-auth.guard';

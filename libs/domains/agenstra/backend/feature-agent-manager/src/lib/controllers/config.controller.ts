@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Controller, Get, Optional } from '@nestjs/common';
 
 import { ConfigResponseDto } from '../dto/config-response.dto';
@@ -8,6 +9,7 @@ import { IsolationCapabilitiesService } from '../services/isolation-capabilities
  * Controller for configuration endpoints.
  * Provides access to configuration parameters.
  */
+@ServiceAccess()
 @Controller('config')
 export class ConfigController {
   constructor(

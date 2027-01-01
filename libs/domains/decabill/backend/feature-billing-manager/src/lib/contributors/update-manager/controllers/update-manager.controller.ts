@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -35,6 +35,7 @@ import { UpdateManagerService, type UpdateManagerAccessOptions } from '../servic
 export const UPDATE_MANAGER_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_000 } };
 
 /** Customer API of the Update Manager add-on (own services; `system_updates:read` / `system_updates:write`). */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/update-manager')
 export class UpdateManagerController {
   constructor(private readonly updateManager: UpdateManagerService) {}

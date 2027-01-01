@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -50,6 +50,7 @@ import { customerActor, leaveOptions, uuidPipe } from './container-controller.ut
 import { CONTAINER_MANAGER_WRITE_THROTTLE } from './container-manager.controller';
 
 /** Docker swarms across the caller's servers. Changes are stored first and reach the servers in the background. */
+@SignedIn()
 @Controller('contributor/addon/container-manager')
 export class ContainerSwarmsController {
   constructor(

@@ -22,7 +22,7 @@ class GoodController {
   }
 
   @Get('public')
-  @Public()
+  @Public({ reason: 'test', protectedBy: 'nothing' })
   open(): string {
     return '';
   }

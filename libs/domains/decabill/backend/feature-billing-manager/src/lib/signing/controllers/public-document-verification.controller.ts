@@ -25,7 +25,10 @@ export const PUBLIC_DOCUMENT_VERIFICATION_THROTTLE = { default: { limit: 10, ttl
  * Document ID. Answers contain no personal data beyond the uploaded file's own signatures; uploads are not stored.
  */
 @Controller('public/documents/verify')
-@Public()
+@Public({
+  reason: 'Everybody can check the signature of a document',
+  protectedBy: 'returns the result of the check only, and request limit',
+})
 @Throttle(PUBLIC_DOCUMENT_VERIFICATION_THROTTLE)
 export class PublicDocumentVerificationController {
   constructor(private readonly verification: DocumentVerificationService) {}

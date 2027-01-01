@@ -84,6 +84,12 @@ describe('enqueue adapters', () => {
     expect(last()).toEqual({ queue: 'output', name: 'spooler.unit', id: 'spooler.s1' });
 
     await new VatIdValidationEnqueueAdapter(jobs).enqueueUnit({ profileId: 'p1', userId: 'u1', vatId: 'DE1' });
-    expect(last()).toEqual({ queue: 'accounting', name: 'vat-id-validation.unit', id: 'vat-id-validation.p1.DE1' });
+    expect(last()).toEqual({
+      queue: 'accounting',
+      name: 'vat-id-validation.unit',
+      id: expect.stringMatching(/^vat-id-validation\.p1\.[0-9a-f]{24}$/),
+    });
+    // The Queues page shows the id, so the VAT id itself is not in it
+    expect(last().id).not.toContain('DE1');
   });
 });

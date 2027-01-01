@@ -1,9 +1,11 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Put } from '@nestjs/common';
 
 import { UpsertWorkspaceConfigurationOverrideDto } from '../dto/upsert-workspace-configuration-override.dto';
 import { WorkspaceConfigurationSettingResponseDto } from '../dto/workspace-configuration-setting-response.dto';
 import { WorkspaceConfigurationOverridesService } from '../services/workspace-configuration-overrides.service';
 
+@ServiceAccess()
 @Controller('configuration-overrides')
 export class WorkspaceConfigurationOverridesController {
   constructor(private readonly service: WorkspaceConfigurationOverridesService) {}

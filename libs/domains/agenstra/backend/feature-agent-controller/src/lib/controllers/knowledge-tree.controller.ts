@@ -1,4 +1,4 @@
-import { RequireScopes, type RequestWithUser } from '@forepath/identity/backend';
+import { type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -29,6 +29,7 @@ import {
 import { KnowledgeRelationSourceType } from '../entities/knowledge-node.enums';
 import { KnowledgeTreeService } from '../services/knowledge-tree.service';
 
+@SignedIn()
 @Controller('knowledge')
 export class KnowledgeTreeController {
   constructor(private readonly knowledgeTreeService: KnowledgeTreeService) {}

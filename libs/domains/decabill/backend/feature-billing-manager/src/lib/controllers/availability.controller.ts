@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
 
 import { AvailabilityCheckDto } from '../dto/availability-check.dto';
@@ -9,6 +9,7 @@ import { isProviderUsable, resolveOrderProvider } from '../utils/provider-availa
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
+@SignedIn()
 @Controller('availability')
 @RequireScopes('subscriptions:write')
 export class AvailabilityController {

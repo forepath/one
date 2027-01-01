@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -37,6 +37,7 @@ export const DNS_MANAGER_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_000 } 
 const uuid = new ParseUUIDPipe({ version: '4' });
 
 /** DNS Manager add-on (service tab) for the owning customer. */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/dns-manager')
 export class DnsManagerController {
   constructor(private readonly dnsManager: DnsManagerService) {}

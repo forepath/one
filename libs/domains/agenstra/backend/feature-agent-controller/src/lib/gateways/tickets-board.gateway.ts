@@ -7,6 +7,7 @@ import {
   socketRoomsForUser,
   type SocketUserInfo,
 } from '@forepath/identity/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { ForbiddenException, Logger } from '@nestjs/common';
 import {
@@ -33,6 +34,11 @@ interface SetClientPayload {
   clientId?: string;
 }
 
+@LiveConnection({
+  access: 'signedIn',
+  inbound: TICKETS_SOCKET_INBOUND_SCOPES,
+  outbound: TICKETS_SOCKET_OUTBOUND_SCOPES,
+})
 @WebSocketGateway({
   namespace: process.env.TICKETS_WEBSOCKET_NAMESPACE || 'socket/tickets',
   cors: {

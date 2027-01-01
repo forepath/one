@@ -292,6 +292,7 @@ describe('${type}', () => {
       '.controller.ts',
       ({ className: type, name }) => `import { Controller } from '@nestjs/common';
 
+// Say who may call each route: @UsersRoles, @SignedIn, @RequireInteractiveSession, @ServiceAccess or @Public.
 @Controller('${name}')
 export class ${type} {}
 `,

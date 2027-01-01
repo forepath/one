@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -34,6 +34,7 @@ const uuid = new ParseUUIDPipe({ version: '4' });
  * Domains page: the caller's own domains, independent of a service, and the subdomains of their services
  * (`dns:read`; changes `dns:write`). Records of subdomains are changed through the service's DNS routes.
  */
+@SignedIn()
 @Controller('contributor/addon/dns-manager')
 export class DnsDomainsController {
   constructor(private readonly domains: DnsDomainsService) {}

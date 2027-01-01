@@ -13,6 +13,7 @@ import {
   type ActionCenterSocketAuthResult,
   type ActionCenterViewer,
 } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
@@ -22,6 +23,7 @@ import type { Socket } from 'socket.io';
  * app tokens and the static credential are rejected. Sessions are re-validated periodically (token expiry /
  * revocation, lock, current role in the users table).
  */
+@LiveConnection({ access: 'admin' })
 @WebSocketGateway({
   namespace: process.env.ACTION_CENTER_WEBSOCKET_NAMESPACE || ACTION_CENTER_DEFAULT_NAMESPACE,
   cors: { origin: resolveWebsocketCorsOrigin() },

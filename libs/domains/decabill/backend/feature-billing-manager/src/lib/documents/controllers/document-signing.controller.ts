@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   Body,
@@ -44,6 +44,7 @@ function customerSigner(req: RequestWithUser): AccountSigner {
 }
 
 /** Customers signing their documents (party of kind customer whose account is the caller). */
+@SignedIn()
 @Controller('documents')
 export class DocumentSigningController {
   constructor(private readonly accountSigning: DocumentSigningAccountService) {}

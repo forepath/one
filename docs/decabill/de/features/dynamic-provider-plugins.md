@@ -94,7 +94,7 @@ Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean, Vultr, Akamai (
 - `contributor/{source}/{sourceKey}`, wobei `{source}` `addon`, `integrated`, `script` oder `provider` ist
 - `admin/billing/contributor/{source}/{sourceKey}`
 
-Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werden bei der Registrierung abgelehnt. Plugin-Routen werden **nicht** automatisch in die eigene `openapi.yaml` übernommen. Im [MCP-Server](./mcp-server.md) erscheinen sie automatisch; exportieren Sie neben `nestModule` ein OpenAPI-Dokument als **`openapi`**, um ihnen dort Namen, Beschreibungen und Parameter zu geben. `x-mcp-access: read` oder `delete` an einer Operation überschreibt die aus der Methode abgeleitete Zugriffsart (`GET` liest, `DELETE` löscht, alles andere schreibt). Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` und Decorators für die Admin-Rolle deklarieren.
+Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werden bei der Registrierung abgelehnt. Plugin-Routen werden **nicht** automatisch in die eigene `openapi.yaml` übernommen. Im [MCP-Server](./mcp-server.md) erscheinen sie automatisch; exportieren Sie neben `nestModule` ein OpenAPI-Dokument als **`openapi`**, um ihnen dort Namen, Beschreibungen und Parameter zu geben. `x-mcp-access: read` oder `delete` an einer Operation überschreibt die aus der Methode abgeleitete Zugriffsart (`GET` liest, `DELETE` löscht, alles andere schreibt). Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` deklarieren und für jede Route angeben, wer sie aufrufen darf: `@UsersRoles` für Administratoren, `@SignedIn` für alle angemeldeten Benutzer, `@RequireInteractiveSession` nur für Browser-Sitzungen oder `@Public({ reason, protectedBy })`. Pakete ohne diese Angabe funktionieren weiter (alle angemeldeten Benutzer dürfen die Route aufrufen, wie bisher), und das Protokoll nennt ihre Routen beim Start.
 
 Die Angular-Oberfläche kann zur Laufzeit keine unbekannten Bundles laden (keine Module Federation). Contributor-Tabs, Seiten (`pages`), zusätzliche Routen, NgRx und Navigationseinträge werden **zur Build-Zeit** eingebunden (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in der Billing Console). Ein `DYNAMIC_FRONTEND_*` gibt es nicht.
 
@@ -348,7 +348,7 @@ Ist der Plugin-Pfad gesetzt, führt der Start vor `main.js` das Skript `install-
 - Installationen aus privaten Registries erfordern eine vom Betreiber bereitgestellte `.npmrc` oder eingebundene Tokens
 - Plugin-HTTP läuft mit den Rechten des Worker- bzw. API-Prozesses (gleiche `DYNAMIC_*`-Vertrauensgrenze)
 - Controller-Pfade von Contributors stehen auf einer Erlaubnisliste; Plugins können `/invoices` oder `/admin/billing` nicht belegen
-- Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` / Decorators für die Admin-Rolle verwenden
+- Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` verwenden und für jede Route angeben, wer sie aufrufen darf
 
 ## Beispiel für Docker Compose
 

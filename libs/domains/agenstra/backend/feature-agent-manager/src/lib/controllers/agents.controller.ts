@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -25,6 +26,7 @@ import { EnvironmentProgressService } from '../services/environment-progress.ser
  * Controller for agent management endpoints.
  * Provides CRUD operations for agents.
  */
+@ServiceAccess()
 @Controller('agents')
 export class AgentsController {
   constructor(

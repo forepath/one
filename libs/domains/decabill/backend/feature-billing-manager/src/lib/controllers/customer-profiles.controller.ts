@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Put, Req } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
@@ -14,6 +14,7 @@ import { CustomerProfilesService } from '../services/customer-profiles.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { buildCustomerCurrencyInfo } from '../utils/customer-currency-info.util';
 
+@SignedIn()
 @Controller('customer-profile')
 @RequireScopes('customer_profile:write')
 export class CustomerProfilesController {

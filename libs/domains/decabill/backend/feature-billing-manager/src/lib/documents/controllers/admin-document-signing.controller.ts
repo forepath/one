@@ -1,4 +1,4 @@
-import { isAdministrativeRole, RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { isAdministrativeRole, RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   Body,
@@ -55,6 +55,7 @@ function employeeSigner(req: RequestWithUser): AccountSigner {
  * Employees sign their own requests with documents:read / documents:write (not an admin scope); the admin / manager role
  * is checked in code (`requireEmployee`). The paper upload on a signer's behalf is a real admin route.
  */
+@SignedIn()
 @Controller('admin/billing/documents')
 export class AdminDocumentSigningController {
   constructor(

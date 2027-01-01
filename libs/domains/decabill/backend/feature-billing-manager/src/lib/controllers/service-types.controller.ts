@@ -1,4 +1,4 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
 import {
@@ -68,6 +68,7 @@ import {
 import { allowsAnyServerType } from '../utils/provider-server-type.utils';
 import { isUsablePrice } from '../utils/server-type-billing.utils';
 
+@SignedIn()
 @Controller('service-types')
 export class ServiceTypesController {
   constructor(

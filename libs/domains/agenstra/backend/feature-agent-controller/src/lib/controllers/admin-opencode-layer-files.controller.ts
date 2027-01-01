@@ -3,6 +3,7 @@ import {
   isAdministrativeRole,
   type RequestWithUser,
   RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 
@@ -14,6 +15,7 @@ import {
 } from '../dto/opencode-layer-file.dto';
 import { OpencodeLayerFilesService } from '../services/opencode-layer-files.service';
 
+@SignedIn()
 @Controller('admin/opencode/config/files')
 @RequireScopes('clients:admin')
 export class AdminOpencodeLayerFilesController {

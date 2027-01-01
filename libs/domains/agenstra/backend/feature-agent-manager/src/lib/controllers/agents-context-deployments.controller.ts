@@ -12,7 +12,7 @@ import {
   type DeploymentRunLogs,
   type DeploymentWorkflowSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Public } from '@forepath/identity/backend';
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -62,13 +62,13 @@ function sameString(value: unknown, expected: string): boolean {
 /**
  * Agent-facing deployments API used by the worker `agenstra` MCP server (`agenstra_deployments_*` tools).
  *
- * Same trust model as the context API: user auth guards are bypassed (`@Public`) and callers authenticate
+ * Same trust model as the context API: user auth guards are bypassed (`@ServiceAccess`) and callers authenticate
  * with the per-agent context token. Every request is bound to the authenticated agent; the controller only exposes
  * the workflows available to it (global or assigned). Run actions (trigger / cancel) additionally need the context
  * ticket of the prompt and are decided per session ({@link AgentDeploymentActionsService}); workflows the agent
  * creates / changes are assigned to itself only and wait for approval by a workspace admin (controller).
  */
-@Public()
+@ServiceAccess('token of the agent')
 @Controller(`${AGENSTRA_CONTEXT_API_ROUTE}/${AGENSTRA_DEPLOYMENTS_API_SEGMENT}`)
 export class AgentsContextDeploymentsController {
   constructor(

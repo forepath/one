@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Get, ParseIntPipe, Post, Query, Req } from '@nestjs/common';
 import { IsEnum, IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, ValidateIf } from 'class-validator';
 
@@ -52,6 +52,7 @@ class RedeemPromotionBodyDto implements RedeemPromotionDto {
   currency?: string;
 }
 
+@SignedIn()
 @Controller('promotions')
 @RequireScopes('promotions:read')
 export class PromotionsController {

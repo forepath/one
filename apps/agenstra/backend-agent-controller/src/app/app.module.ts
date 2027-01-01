@@ -21,6 +21,7 @@ import {
 import { McpModule } from '@forepath/identity/backend/feature-mcp';
 import { MonitoringModule } from '@forepath/shared/backend';
 import { getTypeOrmOptionsForQueueRole } from '@forepath/shared/backend';
+import { AccessCheckModule } from '@forepath/shared/backend/util-access';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -42,6 +43,7 @@ const patAuthOptions = {
   imports: [
     TypeOrmModule.forRoot(getTypeOrmOptionsForQueueRole(typeormConfig)),
     ControllerQueueModule,
+    AccessCheckModule,
     ThrottlerModule.forRoot(getRateLimitConfig()),
     ...(authMethod === 'oidc' ? [OidcAuthModule.register(patAuthOptions)] : []),
     ...(authMethod === 'saml' ? [SamlAuthModule.register(patAuthOptions)] : []),

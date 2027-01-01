@@ -1,8 +1,9 @@
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureWorkspaceManagementAccess,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
 
@@ -15,6 +16,7 @@ import {
 import { ClientsRepository } from '../repositories/clients.repository';
 import { OpencodeLayerFilesService } from '../services/opencode-layer-files.service';
 
+@SignedIn()
 @Controller('clients/:id/opencode/config/files')
 export class ClientOpencodeLayerFilesController {
   constructor(

@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 
 import {
@@ -13,6 +14,7 @@ import { OpenCodeConfigSyncService } from '../providers/opencode/opencode-config
  * Live OpenCode MCP status + interactive OAuth for a running Environment (agent).
  * Proxies OpenCode `GET /mcp` and `/mcp/{name}/auth*`.
  */
+@ServiceAccess()
 @Controller('agents/:id/opencode/mcp')
 export class AgentsOpencodeMcpController {
   constructor(private readonly syncService: OpenCodeConfigSyncService) {}

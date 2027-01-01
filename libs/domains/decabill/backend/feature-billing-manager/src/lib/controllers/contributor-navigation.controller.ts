@@ -1,4 +1,4 @@
-import { isAdministrativeRole, RequireScopes } from '@forepath/identity/backend';
+import { isAdministrativeRole, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Req } from '@nestjs/common';
 
 import { ContributorNavigationResponseDto } from '../dto/contributor-navigation-response.dto';
@@ -9,6 +9,7 @@ import { getUserFromRequest, type RequestWithUser } from '../utils/billing-acces
  * Sidebar entries contributed by add-on modules for the signed-in user (host route, not a contributor controller).
  * Admin entries are only resolved for admins and managers.
  */
+@SignedIn()
 @Controller('contributor/navigation')
 export class ContributorNavigationController {
   constructor(private readonly addonNavigation: AddonNavigationService) {}

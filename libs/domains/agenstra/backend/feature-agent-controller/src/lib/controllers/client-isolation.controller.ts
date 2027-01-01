@@ -1,9 +1,10 @@
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureClientAccess,
   ensureWorkspaceManagementAccess,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
@@ -14,6 +15,7 @@ import { ClientIsolationService } from '../services/client-isolation.service';
 /**
  * Container isolation levels (standard Docker / gVisor sandbox) of a workspace host.
  */
+@SignedIn()
 @Controller('clients/:id/isolation')
 export class ClientIsolationController {
   constructor(

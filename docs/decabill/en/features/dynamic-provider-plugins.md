@@ -94,7 +94,7 @@ First-party **provisioning providers** (Hetzner, DigitalOcean, Vultr, Akamai (Li
 - `contributor/{source}/{sourceKey}` where `{source}` is `addon`, `integrated`, `script`, or `provider`
 - `admin/billing/contributor/{source}/{sourceKey}`
 
-Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. They appear in the [MCP server](./mcp-server.md) automatically; export an OpenAPI document as **`openapi`** next to `nestModule` to give them names, descriptions and parameters there. `x-mcp-access: read` or `delete` on an operation overrides the access type derived from the method (`GET` reads, `DELETE` deletes, everything else writes). Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and admin role decorators.
+Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. They appear in the [MCP server](./mcp-server.md) automatically; export an OpenAPI document as **`openapi`** next to `nestModule` to give them names, descriptions and parameters there. `x-mcp-access: read` or `delete` on an operation overrides the access type derived from the method (`GET` reads, `DELETE` deletes, everything else writes). Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and say who may call each route: `@UsersRoles` for administrators, `@SignedIn` for every signed-in user, `@RequireInteractiveSession` for browser sessions only, or `@Public({ reason, protectedBy })`. Packages without this marking keep working (every signed-in user may call the route, as before), and the log names their routes at the start.
 
 Angular UI cannot load unknown bundles at runtime (no Module Federation). Contributor tabs, pages (`pages`), extra routes, NgRx, and nav entries are **compile-time** (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in the billing console). There is no `DYNAMIC_FRONTEND_*`.
 
@@ -348,7 +348,7 @@ Startup runs `install-provider-plugins.js` before `main.js` when the plugin path
 - Private registry installs require operator-supplied `.npmrc` or token mounts
 - Plugin HTTP runs with worker/API process privilege (same `DYNAMIC_*` trust boundary)
 - Contributor controller paths are allowlisted; plugins cannot bind `/invoices` or `/admin/billing`
-- Global `TenantUserGuard` still applies; plugin controllers must use `@RequireScopes` / admin role decorators
+- Global `TenantUserGuard` still applies; plugin controllers must use `@RequireScopes` and say who may call each route
 
 ## Docker Compose Example
 

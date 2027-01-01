@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 
 import type { HostIsolationCapabilitiesDto } from '../dto/container-isolation.dto';
@@ -6,6 +7,7 @@ import { IsolationCapabilitiesService } from '../services/isolation-capabilities
 /**
  * Container isolation capabilities of this agent manager host.
  */
+@ServiceAccess()
 @Controller('isolation')
 export class IsolationController {
   constructor(private readonly isolationCapabilities: IsolationCapabilitiesService) {}

@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   getTenantIdOrDefault,
   InAppNotificationStoreService,
@@ -33,6 +33,7 @@ export const IN_APP_NOTIFICATIONS_WRITE_THROTTLE = { default: { limit: 120, ttl:
  * user's open consoles. Personal access tokens need `notifications:read` / `notifications:write`; the static
  * credential has no account and gets 403.
  */
+@SignedIn()
 @Controller('in-app-notifications')
 @RequireScopes('notifications:write')
 export class BillingInAppNotificationsController {

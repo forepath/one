@@ -1,4 +1,4 @@
-import { Public } from '@forepath/identity/backend';
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Controller, Get, Headers, HttpCode, NotFoundException, Param, Post, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
@@ -24,7 +24,7 @@ const NOT_FOUND_MESSAGE = 'Not found';
  * after the checksum matched. Payload content never appears in logs.
  */
 @Controller([SCRIPT_PAYLOADS_PUBLIC_PATH, LEGACY_CLOUD_INIT_PAYLOADS_PUBLIC_PATH])
-@Public()
+@ServiceAccess('secret token of the script, for one server')
 @Throttle(PUBLIC_SCRIPT_PAYLOAD_THROTTLE)
 export class PublicScriptPayloadsController {
   constructor(private readonly scriptDeliveryService: ScriptDeliveryService) {}

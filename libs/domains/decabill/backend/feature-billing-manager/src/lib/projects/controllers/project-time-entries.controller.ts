@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -24,6 +24,7 @@ import {
 } from '../dto/project-time-entry.dto';
 import { ProjectTimeEntriesService } from '../services/project-time-entries.service';
 
+@SignedIn()
 @Controller('projects/:projectId/time-entries')
 export class ProjectTimeEntriesController {
   constructor(private readonly timeEntriesService: ProjectTimeEntriesService) {}

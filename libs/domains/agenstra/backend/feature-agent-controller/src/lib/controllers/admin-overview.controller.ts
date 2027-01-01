@@ -1,4 +1,5 @@
 import {
+  SignedIn,
   getUserFromRequest,
   isAdministrativeRole,
   type RequestWithUser,
@@ -15,6 +16,7 @@ import { ClientsService } from '../services/clients.service';
  * controllers). The workspaces in scope are those the caller may access: every workspace for console admins and
  * managers, member workspaces for PATs (no console-admin bypass for `amr: pat`).
  */
+@SignedIn()
 @Controller('admin/overview')
 @RequireScopes('statistics:admin')
 export class AdminOverviewController {

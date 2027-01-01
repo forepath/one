@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 
 import {
@@ -8,6 +8,7 @@ import {
 import { OpencodeProviderDto, OpencodeProvidersListDto } from '../dto/opencode-providers.dto';
 import { OpencodeProvidersCatalogService } from '../services/opencode-providers-catalog.service';
 
+@SignedIn()
 @Controller('opencode/providers')
 @RequireScopes('clients:read')
 export class OpencodeProvidersController {

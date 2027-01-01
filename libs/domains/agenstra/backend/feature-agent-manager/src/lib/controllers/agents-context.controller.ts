@@ -13,7 +13,7 @@ import {
   type AgentContextMountsResponse,
   type AgentContextSearchResponse,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Public } from '@forepath/identity/backend';
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -86,9 +86,9 @@ function sameRefs(requested: unknown, refs: string[]): boolean {
  *
  * Not reachable with user credentials: callers authenticate with the per-agent context token
  * (`Authorization: Bearer`, `x-agenstra-agent-id`) and every context route additionally needs a
- * context ticket minted for that same agent. User auth guards are bypassed on purpose (`@Public`).
+ * context ticket minted for that same agent. User auth guards are bypassed on purpose (`@ServiceAccess`).
  */
-@Public()
+@ServiceAccess('token of the agent')
 @Controller(AGENSTRA_CONTEXT_API_ROUTE)
 export class AgentsContextController {
   constructor(

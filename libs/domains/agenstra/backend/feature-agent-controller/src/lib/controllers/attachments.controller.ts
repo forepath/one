@@ -1,9 +1,10 @@
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureClientAccess,
   getUserFromRequest,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
@@ -45,6 +46,7 @@ function contentDispositionAttachment(filename: string): string {
   return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
+@SignedIn()
 @Controller()
 export class AttachmentsController {
   constructor(

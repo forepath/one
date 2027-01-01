@@ -1,4 +1,4 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 
 import type { InventoryWithdrawalRequestResponseDto } from '../../inventory/dto/inventory.dto';
@@ -21,6 +21,7 @@ import { ShipmentsService } from '../services/shipments.service';
 const UUID = new ParseUUIDPipe({ version: '4' });
 
 /** The caller's shipped and delivered shipments (open ones are still being packed). */
+@SignedIn()
 @Controller('shipments')
 export class ShipmentsController {
   constructor(private readonly shipments: ShipmentsService) {}

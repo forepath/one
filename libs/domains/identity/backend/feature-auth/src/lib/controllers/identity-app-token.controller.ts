@@ -17,7 +17,10 @@ const AUTH_SECRET_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 export class IdentityAppTokenController {
   constructor(private readonly authorizationService: IdentityAppAuthorizationService) {}
 
-  @Public()
+  @Public({
+    reason: 'Exchanges the code of an app for a session',
+    protectedBy: 'single-use code, app secret and request limit',
+  })
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('token')
   @HttpCode(HttpStatus.OK)

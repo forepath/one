@@ -1503,6 +1503,37 @@ paths:
           description: Self-lock is not allowed
         '404':
           description: User not found
+  /users/{id}/sessions/revoke:
+    post:
+      summary: Sign a user out everywhere (admin or manager)
+      operationId: revokeUserSessions
+      x-mcp-access: delete
+      security:
+        - bearerAuth: [users:admin]
+      description: >
+        Ends every interactive session and app session of the account and invalidates its access tokens. Personal
+        access tokens stay valid (locking the account revokes them too). Not allowed for the caller's own account;
+        managers can only act on regular user accounts. Publishes `user.updated` with `changed: [sessions_revoked]`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Sessions ended
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+        '400':
+          description: Not allowed for the own account
+        '403':
+          description: Not allowed for the caller's role, or insufficient token scope
+        '404':
+          description: User not found
   /users/{id}/unlock:
     post:
       summary: Unlock user account (admin or manager)

@@ -1,7 +1,6 @@
-import { IS_PUBLIC_KEY, isAdminPatScope, parsePatScope, USERS_ROLES_KEY, UserRole } from '@forepath/identity/backend';
+import { IS_PUBLIC_KEY, isAdminPatScope, parsePatScope, REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY, UserRole, USERS_ROLES_KEY } from '@forepath/identity/backend';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
-import { REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY } from '../constants/pat.constants';
 
 type ControllerClass = abstract new (...args: never[]) => unknown;
 

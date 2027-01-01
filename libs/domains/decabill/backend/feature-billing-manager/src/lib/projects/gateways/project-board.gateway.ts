@@ -6,6 +6,7 @@ import {
   UserRole,
 } from '@forepath/identity/backend';
 import { getOrInitSocketTenantId, readIncomingTenantIdFromHandshake, runWithTenantId } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { ForbiddenException, Logger } from '@nestjs/common';
 import {
@@ -36,6 +37,11 @@ interface SetProjectPayload {
 
 type ProjectSocket = Socket & { data: { userInfo?: SocketUserInfo; tenantId?: string } };
 
+@LiveConnection({
+  access: 'signedIn',
+  inbound: PROJECTS_SOCKET_INBOUND_SCOPES,
+  outbound: projectsSocketOutboundScopes(false),
+})
 @WebSocketGateway({
   namespace: process.env.PROJECTS_WEBSOCKET_NAMESPACE || 'socket/projects',
   cors: {

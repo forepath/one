@@ -15,10 +15,6 @@ export const IDENTITY_RAW_PAT_BEARER_PATHS = 'IDENTITY_RAW_PAT_BEARER_PATHS';
  */
 export const PAT_LOOKUP_PREFIX_LENGTH = 15;
 
-export const REQUIRE_SCOPES_KEY = 'identity.require_scopes';
-
-export const REQUIRE_PASSWORD_SESSION_KEY = 'identity.require_password_session';
-
 /**
  * Precomputed bcrypt of a fixed string for timing-safe compares when a PAT is unknown
  * or when interactive login rejects `fp_pat_` secrets (cost 12).

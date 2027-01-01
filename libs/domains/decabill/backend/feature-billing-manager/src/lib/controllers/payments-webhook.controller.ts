@@ -14,7 +14,7 @@ export class PaymentsWebhookController {
 
   constructor(private readonly paymentOrchestrationService: PaymentOrchestrationService) {}
 
-  @Public()
+  @Public({ reason: 'The payment provider reports payments', protectedBy: 'signature of the sender' })
   @Post('stripe')
   async handleStripe(
     @Req() req: RawBodyRequest,

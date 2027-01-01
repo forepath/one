@@ -14,6 +14,7 @@ import {
   type InAppNotificationSocketAuthResult,
   type InAppNotificationViewer,
 } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
@@ -34,6 +35,7 @@ import { UserNotificationPreferencesRepository } from './preferences/user-notifi
  * `staff:customer-events` for admins / managers with the "customer events" preference (default on). Sessions are
  * re-validated periodically and on preference / role / profile changes.
  */
+@LiveConnection({ access: 'interactive' })
 @WebSocketGateway({
   namespace: process.env.NOTIFICATIONS_WEBSOCKET_NAMESPACE || IN_APP_NOTIFICATIONS_DEFAULT_NAMESPACE,
   cors: { origin: resolveWebsocketCorsOrigin() },

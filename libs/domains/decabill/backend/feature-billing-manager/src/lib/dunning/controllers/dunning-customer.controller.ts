@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Controller,
@@ -18,6 +18,7 @@ import { DunningViewService } from '../services/dunning-view.service';
 import { DunningService } from '../services/dunning.service';
 
 /** Customers: dunning state, charges and notices of their own invoices (read-only). */
+@SignedIn()
 @Controller('invoices')
 export class DunningCustomerController {
   constructor(

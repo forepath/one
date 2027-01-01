@@ -17,19 +17,7 @@ import {
   UpdateChatSessionDto,
   UpdateEnvironmentVariableDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import {
-  AddClientUserDto,
-  checkClientAccess,
-  ClientUserResponseDto,
-  ClientUsersRepository,
-  ClientUsersService,
-  ensureClientAccess,
-  ensureWorkspaceManagementAccess,
-  getUserFromRequest,
-  RequireScopes,
-  type RequestWithUser,
-  UserRole,
-} from '@forepath/identity/backend';
+import { AddClientUserDto, checkClientAccess, ClientUserResponseDto, ClientUsersRepository, ClientUsersService, ensureClientAccess, ensureWorkspaceManagementAccess, getUserFromRequest, type RequestWithUser, RequireScopes, SignedIn, UserRole } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -85,6 +73,7 @@ import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
  * Controller for client management endpoints.
  * Provides CRUD operations for clients and proxied agent operations.
  */
+@SignedIn()
 @Controller('clients')
 export class ClientsController {
   constructor(

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-01T19:22:50.095Z",
+  "generatedAt": "2027-01-01T22:48:34.877Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -39,7 +39,8 @@
         "tags": [
           "domain:forepath",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -60,7 +61,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -81,7 +83,8 @@
         "tags": [
           "domain:forepath",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -102,7 +105,8 @@
         "tags": [
           "domain:decabill",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:busl"
         ],
         "type": "lib",
         "targets": [
@@ -124,7 +128,8 @@
           "npm:private",
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -145,7 +150,8 @@
         "tags": [
           "domain:agenstra",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:busl"
         ],
         "type": "lib",
         "targets": [
@@ -166,7 +172,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -187,7 +194,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -208,7 +216,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -229,7 +238,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -250,7 +260,8 @@
         "tags": [
           "domain:agenstra",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:busl"
         ],
         "type": "lib",
         "targets": [
@@ -273,7 +284,8 @@
           "npm:private",
           "domain:agenstra",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -295,7 +307,8 @@
         "tags": [
           "domain:decabill",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:busl"
         ],
         "type": "lib",
         "targets": [
@@ -316,7 +329,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -337,7 +351,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -358,7 +373,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -379,7 +395,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -400,7 +417,8 @@
         "tags": [
           "domain:decabill",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -423,7 +441,8 @@
           "npm:private",
           "domain:decabill",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -445,7 +464,8 @@
         "tags": [
           "domain:agenstra",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:busl"
         ],
         "type": "lib",
         "targets": [
@@ -467,7 +487,8 @@
           "npm:private",
           "domain:agenstra",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -490,7 +511,8 @@
           "npm:private",
           "domain:agenstra",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -512,7 +534,8 @@
         "tags": [
           "domain:agenstra",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -535,7 +558,8 @@
         "tags": [
           "domain:agenstra",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:busl"
         ],
         "type": "lib",
         "targets": [
@@ -556,7 +580,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -577,7 +602,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -598,7 +624,8 @@
         "tags": [
           "domain:agenstra",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -619,7 +646,8 @@
         "tags": [
           "domain:decabill",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -640,7 +668,8 @@
         "tags": [
           "domain:forepath",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -661,7 +690,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -683,7 +713,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -704,7 +735,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -725,7 +757,8 @@
         "tags": [
           "domain:agenstra",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -747,7 +780,8 @@
         "tags": [
           "domain:agenstra",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -768,7 +802,8 @@
         "tags": [
           "domain:agenstra",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -790,7 +825,8 @@
           "npm:private",
           "domain:agenstra",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -804,6 +840,28 @@
       }
     },
     {
+      "id": "project:decabill-backend-util-billing-access",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-backend-util-billing-access",
+        "root": "libs/domains/decabill/backend/util-billing-access",
+        "tags": [
+          "domain:decabill",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:decabill-frontend-data-access-portal",
       "type": "lib",
       "attrs": {
@@ -812,7 +870,8 @@
         "tags": [
           "domain:decabill",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -833,7 +892,8 @@
         "tags": [
           "domain:decabill",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -854,7 +914,8 @@
         "tags": [
           "domain:forepath",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -875,7 +936,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -896,7 +958,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -917,7 +980,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -938,7 +1002,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -959,7 +1024,8 @@
         "tags": [
           "domain:decabill",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:busl"
         ],
         "type": "lib",
         "targets": [
@@ -972,6 +1038,28 @@
       }
     },
     {
+      "id": "project:decabill-frontend-ui-billing-format",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-frontend-ui-billing-format",
+        "root": "libs/domains/decabill/frontend/ui-billing-format",
+        "tags": [
+          "domain:decabill",
+          "scope:frontend",
+          "type:ui",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "ui"
+      }
+    },
+    {
       "id": "project:shared-backend-util-cloud-providers",
       "type": "lib",
       "attrs": {
@@ -980,28 +1068,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
-        ],
-        "type": "lib",
-        "targets": [
-          "lint",
-          "test"
-        ],
-        "domain": "shared",
-        "context": "backend",
-        "featureGroup": "util"
-      }
-    },
-    {
-      "id": "project:shared-backend-util-network-address",
-      "type": "lib",
-      "attrs": {
-        "name": "shared-backend-util-network-address",
-        "root": "libs/domains/shared/backend/util-network-address",
-        "tags": [
-          "domain:shared",
-          "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1022,7 +1090,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1043,7 +1112,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1064,7 +1134,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1085,7 +1156,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1106,7 +1178,8 @@
         "tags": [
           "domain:spirde",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -1119,6 +1192,50 @@
       }
     },
     {
+      "id": "project:decabill-backend-util-booking-date",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-backend-util-booking-date",
+        "root": "libs/domains/decabill/backend/util-booking-date",
+        "tags": [
+          "domain:decabill",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:decabill-backend-util-tenant-query",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-backend-util-tenant-query",
+        "root": "libs/domains/decabill/backend/util-tenant-query",
+        "tags": [
+          "domain:decabill",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:identity-frontend-data-access-auth",
       "type": "lib",
       "attrs": {
@@ -1127,7 +1244,8 @@
         "tags": [
           "domain:identity",
           "scope:frontend",
-          "type:data-access"
+          "type:data-access",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1140,6 +1258,28 @@
       }
     },
     {
+      "id": "project:shared-backend-util-currency-input",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-currency-input",
+        "root": "libs/domains/shared/backend/util-currency-input",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-frontend-util-configuration",
       "type": "lib",
       "attrs": {
@@ -1148,7 +1288,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1169,7 +1310,8 @@
         "tags": [
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1191,7 +1333,8 @@
           "npm:private",
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1213,7 +1356,8 @@
         "tags": [
           "domain:spirde",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -1234,7 +1378,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1247,6 +1392,72 @@
       }
     },
     {
+      "id": "project:shared-backend-util-vnc-websocket",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-vnc-websocket",
+        "root": "libs/domains/shared/backend/util-vnc-websocket",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-frontend-util-number-input",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-number-input",
+        "root": "libs/domains/shared/frontend/util-number-input",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-shared-util-checkbox-tasks",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-shared-util-checkbox-tasks",
+        "root": "libs/domains/shared/shared/util-checkbox-tasks",
+        "tags": [
+          "domain:shared",
+          "scope:shared",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "shared",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-backend-util-file-storage",
       "type": "lib",
       "attrs": {
@@ -1255,7 +1466,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1277,7 +1489,8 @@
           "npm:private",
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1299,7 +1512,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1320,7 +1534,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1341,7 +1556,8 @@
         "tags": [
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1354,6 +1570,28 @@
       }
     },
     {
+      "id": "project:shared-backend-util-keyed-queue",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-keyed-queue",
+        "root": "libs/domains/shared/backend/util-keyed-queue",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-backend-util-redis-cache",
       "type": "lib",
       "attrs": {
@@ -1362,7 +1600,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1383,7 +1622,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1396,6 +1636,28 @@
       }
     },
     {
+      "id": "project:shared-frontend-util-modal-flow",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-modal-flow",
+        "root": "libs/domains/shared/frontend/util-modal-flow",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-shared-util-release-keys",
       "type": "lib",
       "attrs": {
@@ -1405,7 +1667,8 @@
           "npm:private",
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1428,7 +1691,8 @@
           "npm:private",
           "domain:decabill",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1450,7 +1714,8 @@
         "tags": [
           "domain:identity",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1471,7 +1736,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1492,7 +1758,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1513,7 +1780,8 @@
         "tags": [
           "domain:identity",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1527,6 +1795,28 @@
       }
     },
     {
+      "id": "project:shared-backend-util-hostnames",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-hostnames",
+        "root": "libs/domains/shared/backend/util-hostnames",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-frontend-ui-components",
       "type": "lib",
       "attrs": {
@@ -1536,7 +1826,8 @@
           "npm:public",
           "domain:shared",
           "scope:frontend",
-          "type:ui"
+          "type:ui",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1553,6 +1844,50 @@
       }
     },
     {
+      "id": "project:shared-frontend-util-download",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-download",
+        "root": "libs/domains/shared/frontend/util-download",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-frontend-util-versions",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-versions",
+        "root": "libs/domains/shared/frontend/util-versions",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:identity-backend-feature-mcp",
       "type": "lib",
       "attrs": {
@@ -1561,7 +1896,8 @@
         "tags": [
           "domain:identity",
           "scope:backend",
-          "type:feature"
+          "type:feature",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1574,6 +1910,28 @@
       }
     },
     {
+      "id": "project:shared-backend-util-database",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-database",
+        "root": "libs/domains/shared/backend/util-database",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-backend-util-security",
       "type": "lib",
       "attrs": {
@@ -1583,13 +1941,58 @@
           "npm:private",
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
           "lint",
           "test",
           "build"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-backend-util-tcp-port",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-tcp-port",
+        "root": "libs/domains/shared/backend/util-tcp-port",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-backend-util-versions",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-versions",
+        "root": "libs/domains/shared/backend/util-versions",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
         ],
         "domain": "shared",
         "context": "backend",
@@ -1605,7 +2008,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:feature"
+          "type:feature",
+          "license:source-available"
         ],
         "type": "lib",
         "targets": [
@@ -1618,6 +2022,28 @@
       }
     },
     {
+      "id": "project:shared-shared-util-iso-dates",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-shared-util-iso-dates",
+        "root": "libs/domains/shared/shared/util-iso-dates",
+        "tags": [
+          "domain:shared",
+          "scope:shared",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "shared",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-shared-util-otel-core",
       "type": "lib",
       "attrs": {
@@ -1627,7 +2053,8 @@
           "npm:private",
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1649,7 +2076,8 @@
         "tags": [
           "domain:identity",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1662,6 +2090,54 @@
       }
     },
     {
+      "id": "project:shared-area-queues-backend",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-area-queues-backend",
+        "root": "libs/domains/shared/areas/queues/backend",
+        "tags": [
+          "npm:private",
+          "domain:shared",
+          "scope:backend",
+          "type:area",
+          "area:queues",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "area"
+      }
+    },
+    {
+      "id": "project:shared-area-queues-console",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-area-queues-console",
+        "root": "libs/domains/shared/areas/queues/console",
+        "tags": [
+          "npm:private",
+          "domain:shared",
+          "scope:frontend",
+          "type:area",
+          "area:queues",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "area"
+      }
+    },
+    {
       "id": "project:shared-backend-util-webhook",
       "type": "lib",
       "attrs": {
@@ -1670,7 +2146,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1683,6 +2160,28 @@
       }
     },
     {
+      "id": "project:shared-frontend-util-access",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-access",
+        "root": "libs/domains/shared/frontend/util-access",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-shared-util-currency",
       "type": "lib",
       "attrs": {
@@ -1691,7 +2190,8 @@
         "tags": [
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1713,7 +2213,8 @@
           "npm:private",
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1727,6 +2228,50 @@
       }
     },
     {
+      "id": "project:agenstra-frontend-ui-texts",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-frontend-ui-texts",
+        "root": "libs/domains/agenstra/frontend/ui-texts",
+        "tags": [
+          "domain:agenstra",
+          "scope:frontend",
+          "type:ui",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "frontend",
+        "featureGroup": "ui"
+      }
+    },
+    {
+      "id": "project:decabill-frontend-ui-texts",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-frontend-ui-texts",
+        "root": "libs/domains/decabill/frontend/ui-texts",
+        "tags": [
+          "domain:decabill",
+          "scope:frontend",
+          "type:ui",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "ui"
+      }
+    },
+    {
       "id": "project:identity-backend-util-auth",
       "type": "lib",
       "attrs": {
@@ -1736,7 +2281,8 @@
           "npm:private",
           "domain:identity",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1751,16 +2297,17 @@
       }
     },
     {
-      "id": "project:shared-backend-util-crypto",
+      "id": "project:shared-backend-util-access",
       "type": "lib",
       "attrs": {
-        "name": "shared-backend-util-crypto",
-        "root": "libs/domains/shared/backend/util-crypto",
+        "name": "shared-backend-util-access",
+        "root": "libs/domains/shared/backend/util-access",
         "tags": [
           "npm:private",
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1774,6 +2321,52 @@
       }
     },
     {
+      "id": "project:shared-backend-util-crypto",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-crypto",
+        "root": "libs/domains/shared/backend/util-crypto",
+        "tags": [
+          "npm:private",
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test",
+          "build"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-frontend-util-theme",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-theme",
+        "root": "libs/domains/shared/frontend/util-theme",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-shared-util-barcode",
       "type": "lib",
       "attrs": {
@@ -1782,7 +2375,8 @@
         "tags": [
           "domain:shared",
           "scope:shared",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1804,7 +2398,8 @@
           "npm:private",
           "domain:agenstra",
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:busl"
         ],
         "type": "app",
         "targets": [
@@ -1841,7 +2436,8 @@
         "tags": [
           "domain:agenstra",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -1872,7 +2468,8 @@
         "tags": [
           "domain:decabill",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:busl"
         ],
         "type": "app",
         "targets": [
@@ -1904,7 +2501,8 @@
         "tags": [
           "domain:forepath",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -1935,7 +2533,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1956,7 +2555,8 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1969,6 +2569,28 @@
       }
     },
     {
+      "id": "project:shared-frontend-util-live",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-live",
+        "root": "libs/domains/shared/frontend/util-live",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
       "id": "project:shared-frontend-util-meta",
       "type": "lib",
       "attrs": {
@@ -1977,7 +2599,8 @@
         "tags": [
           "domain:shared",
           "scope:frontend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -1999,7 +2622,8 @@
           "npm:private",
           "domain:decabill",
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:agpl"
         ],
         "type": "app",
         "targets": [
@@ -2036,7 +2660,30 @@
         "tags": [
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "backend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-backend-util-live",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-backend-util-live",
+        "root": "libs/domains/shared/backend/util-live",
+        "tags": [
+          "domain:shared",
+          "scope:backend",
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -2058,7 +2705,8 @@
           "npm:private",
           "domain:shared",
           "scope:backend",
-          "type:util"
+          "type:util",
+          "license:agpl"
         ],
         "type": "lib",
         "targets": [
@@ -2080,7 +2728,8 @@
         "tags": [
           "domain:agenstra",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:busl"
         ],
         "type": "app",
         "targets": [
@@ -2113,7 +2762,8 @@
           "npm:private",
           "domain:decabill",
           "type:app",
-          "scope:native"
+          "scope:native",
+          "license:busl"
         ],
         "type": "app",
         "targets": [
@@ -2133,6 +2783,30 @@
       }
     },
     {
+      "id": "project:shared-area-queues-api",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-area-queues-api",
+        "root": "libs/domains/shared/areas/queues/api",
+        "tags": [
+          "npm:private",
+          "domain:shared",
+          "scope:shared",
+          "type:api",
+          "area:queues",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "shared",
+        "featureGroup": "api"
+      }
+    },
+    {
       "id": "project:spirde-frontend-billing-console",
       "type": "app",
       "attrs": {
@@ -2141,7 +2815,8 @@
         "tags": [
           "domain:spirde",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2173,7 +2848,8 @@
           "npm:private",
           "domain:agenstra",
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:agpl"
         ],
         "type": "app",
         "targets": [
@@ -2215,7 +2891,8 @@
           "npm:private",
           "domain:forepath",
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2249,7 +2926,8 @@
         "tags": [
           "type:app",
           "scope:backend",
-          "scope:frontend"
+          "scope:frontend",
+          "license:agpl"
         ],
         "type": "app",
         "targets": [
@@ -2270,7 +2948,8 @@
         "tags": [
           "domain:agenstra",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2302,7 +2981,8 @@
           "npm:private",
           "domain:agenstra",
           "type:app",
-          "scope:native"
+          "scope:native",
+          "license:busl"
         ],
         "type": "app",
         "targets": [
@@ -2330,7 +3010,8 @@
         "tags": [
           "domain:decabill",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2361,7 +3042,8 @@
         "tags": [
           "domain:forepath",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2393,7 +3075,8 @@
           "npm:private",
           "domain:decabill",
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:busl"
         ],
         "type": "app",
         "targets": [
@@ -2420,7 +3103,8 @@
         "tags": [
           "domain:spirde",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2451,7 +3135,8 @@
         "tags": [
           "domain:agenstra",
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:agpl"
         ],
         "type": "app",
         "targets": [
@@ -2473,7 +3158,8 @@
         "tags": [
           "domain:agenstra",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2504,7 +3190,8 @@
         "tags": [
           "domain:decabill",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2535,7 +3222,8 @@
         "tags": [
           "domain:shared",
           "type:app",
-          "scope:frontend"
+          "scope:frontend",
+          "license:source-available"
         ],
         "type": "app",
         "targets": [
@@ -2556,7 +3244,8 @@
         "tags": [
           "npm:private",
           "type:tool",
-          "scope:repo"
+          "scope:repo",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2576,7 +3265,8 @@
         "root": "apps/shared/mcp-devkit",
         "tags": [
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:agpl"
         ],
         "type": "app",
         "targets": [
@@ -2604,7 +3294,8 @@
         "tags": [
           "npm:private",
           "type:tool",
-          "scope:repo"
+          "scope:repo",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2624,7 +3315,8 @@
         "root": "apps/shared/mcp-proxy",
         "tags": [
           "type:app",
-          "scope:backend"
+          "scope:backend",
+          "license:agpl"
         ],
         "type": "app",
         "targets": [
@@ -2650,7 +3342,8 @@
         "name": "eslint-rules",
         "root": "tools/eslint-rules",
         "tags": [
-          "npm:private"
+          "npm:private",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2667,7 +3360,8 @@
         "root": "tools/structure",
         "tags": [
           "type:tool",
-          "scope:repo"
+          "scope:repo",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2685,7 +3379,8 @@
         "root": "tools/agent",
         "tags": [
           "type:tool",
-          "scope:repo"
+          "scope:repo",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2701,7 +3396,8 @@
         "name": "graph",
         "root": "tools/graph",
         "tags": [
-          "npm:private"
+          "npm:private",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2723,7 +3419,8 @@
         "name": "code",
         "root": "tools/code",
         "tags": [
-          "npm:private"
+          "npm:private",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2742,7 +3439,8 @@
         "root": "tools/docs",
         "tags": [
           "type:tool",
-          "scope:repo"
+          "scope:repo",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2762,13 +3460,32 @@
         "tags": [
           "npm:private",
           "type:tool",
-          "scope:sbom"
+          "scope:sbom",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
           "lint",
           "test",
           "build"
+        ]
+      }
+    },
+    {
+      "id": "project:e2e-tools",
+      "type": "tool",
+      "attrs": {
+        "name": "e2e-tools",
+        "root": "tools/e2e",
+        "tags": [
+          "type:tool",
+          "scope:repo",
+          "license:agpl"
+        ],
+        "type": "tool",
+        "targets": [
+          "lint",
+          "test"
         ]
       }
     },
@@ -2780,7 +3497,8 @@
         "root": "tools/seo",
         "tags": [
           "type:tool",
-          "scope:repo"
+          "scope:repo",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -2798,7 +3516,8 @@
         "name": "ai",
         "root": "tools/ai",
         "tags": [
-          "npm:private"
+          "npm:private",
+          "license:agpl"
         ],
         "type": "tool",
         "targets": [
@@ -3248,6 +3967,14 @@
       }
     },
     {
+      "id": "package:semver",
+      "type": "package",
+      "attrs": {
+        "name": "semver",
+        "version": "7.8.5"
+      }
+    },
+    {
       "id": "package:socket.io",
       "type": "package",
       "attrs": {
@@ -3552,6 +4279,14 @@
       }
     },
     {
+      "id": "package:@jest/globals",
+      "type": "package",
+      "attrs": {
+        "name": "@jest/globals",
+        "version": "30.3.0"
+      }
+    },
+    {
       "id": "package:@pdf-lib/fontkit",
       "type": "package",
       "attrs": {
@@ -3589,6 +4324,14 @@
       "attrs": {
         "name": "iconv-lite",
         "version": "0.7.3"
+      }
+    },
+    {
+      "id": "package:js-yaml",
+      "type": "package",
+      "attrs": {
+        "name": "js-yaml",
+        "version": "4.3.3"
       }
     },
     {
@@ -9099,15 +9842,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/service-detail-page/alert-thresholds/alert-thresholds.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-feature-billing-console"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/theme.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/theme.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-feature-billing-console"
       }
@@ -19889,15 +20623,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/frontend/feature-agent-console/src/lib/theme.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/frontend/feature-agent-console/src/lib/theme.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-frontend-feature-agent-console"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/shared/util-opencode-providers/README.md",
       "type": "readme",
       "attrs": {
@@ -21311,6 +22036,15 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-change-notifier.service.ts",
       "type": "service",
       "attrs": {
@@ -21487,6 +22221,15 @@
         "path": "libs/domains/agenstra/shared/util-opencode-config/README.md",
         "languageOrKind": "md",
         "projectName": "agenstra-shared-util-opencode-config"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/util-billing-access/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/util-billing-access/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-backend-util-billing-access"
       }
     },
     {
@@ -21884,12 +22627,12 @@
       }
     },
     {
-      "id": "file:libs/domains/shared/backend/util-network-address/README.md",
+      "id": "file:libs/domains/decabill/frontend/ui-billing-format/README.md",
       "type": "readme",
       "attrs": {
-        "path": "libs/domains/shared/backend/util-network-address/README.md",
+        "path": "libs/domains/decabill/frontend/ui-billing-format/README.md",
         "languageOrKind": "md",
-        "projectName": "shared-backend-util-network-address"
+        "projectName": "decabill-frontend-ui-billing-format"
       }
     },
     {
@@ -21991,6 +22734,24 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/util-booking-date/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/util-booking-date/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-backend-util-booking-date"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/util-tenant-query/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/util-tenant-query/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-backend-util-tenant-query"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/frontend/data-access-auth/README.md",
       "type": "readme",
       "attrs": {
@@ -22087,6 +22848,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/util-currency-input/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-currency-input/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-currency-input"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/frontend/util-configuration/README.md",
       "type": "readme",
       "attrs": {
@@ -22156,6 +22926,33 @@
         "path": "libs/domains/shared/backend/feature-monitoring/src/lib/monitoring.module.ts",
         "languageOrKind": "ts",
         "projectName": "shared-backend-feature-monitoring"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-vnc-websocket/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-vnc-websocket/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-vnc-websocket"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-number-input/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-number-input/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-number-input"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/shared/util-checkbox-tasks/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/shared/util-checkbox-tasks/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-shared-util-checkbox-tasks"
       }
     },
     {
@@ -22294,6 +23091,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/util-keyed-queue/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-keyed-queue/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-keyed-queue"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-redis-cache/README.md",
       "type": "readme",
       "attrs": {
@@ -22327,6 +23133,15 @@
         "path": "libs/domains/shared/frontend/feature-updates/README.md",
         "languageOrKind": "md",
         "projectName": "shared-frontend-feature-updates"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-modal-flow/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-modal-flow/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-modal-flow"
       }
     },
     {
@@ -22843,6 +23658,15 @@
       }
     },
     {
+      "id": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "type": "gateway",
+      "attrs": {
+        "path": "libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+        "languageOrKind": "ts",
+        "projectName": "identity-backend-feature-auth"
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/feature-auth/src/lib/guards/external-identity-auth.guard.ts",
       "type": "guard",
       "attrs": {
@@ -23131,6 +23955,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/util-hostnames/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-hostnames/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-hostnames"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/frontend/ui-components/README.md",
       "type": "readme",
       "attrs": {
@@ -23155,6 +23988,24 @@
         "path": "libs/domains/shared/frontend/ui-components/src/lib/density/density.service.ts",
         "languageOrKind": "ts",
         "projectName": "shared-frontend-ui-components"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-download/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-download/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-download"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-versions/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-versions/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-versions"
       }
     },
     {
@@ -23284,12 +24135,66 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/util-database/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-database/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-database"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-security/README.md",
       "type": "readme",
       "attrs": {
         "path": "libs/domains/shared/backend/util-security/README.md",
         "languageOrKind": "md",
         "projectName": "shared-backend-util-security"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-tcp-port/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-tcp-port/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-tcp-port"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-versions/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-versions/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-versions"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-versions/src/lib/entry-lock.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-versions/src/lib/entry-lock.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-versions"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-versions/src/lib/version-check.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-versions/src/lib/version-check.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-versions"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-versions/src/lib/versions.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-versions/src/lib/versions.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-versions"
       }
     },
     {
@@ -23338,12 +24243,12 @@
       }
     },
     {
-      "id": "file:libs/domains/shared/frontend/feature-docs/src/lib/services/theme.service.ts",
-      "type": "service",
+      "id": "file:libs/domains/shared/shared/util-iso-dates/README.md",
+      "type": "readme",
       "attrs": {
-        "path": "libs/domains/shared/frontend/feature-docs/src/lib/services/theme.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "shared-frontend-feature-docs"
+        "path": "libs/domains/shared/shared/util-iso-dates/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-shared-util-iso-dates"
       }
     },
     {
@@ -23374,6 +24279,113 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/areas/queues/backend/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/backend/src/controllers/queues.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/src/controllers/queues.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/backend/src/dto/list-queue-jobs.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/src/dto/list-queue-jobs.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/backend/src/guards/queues.guard.ts",
+      "type": "guard",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/src/guards/queues.guard.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/backend/src/services/queue-jobs.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/src/services/queue-jobs.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/backend/src/services/queue-notices.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/src/services/queue-notices.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/backend/src/services/queue-overview.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/src/services/queue-overview.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/backend/src/services/queue-schedules.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/backend/src/services/queue-schedules.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/console/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/console/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-area-queues-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/console/src/services/queues.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/console/src/services/queues.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/console/src/state/queues",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/console/src/state/queues",
+        "languageOrKind": "ts",
+        "projectName": "shared-area-queues-console",
+        "sliceName": "queues",
+        "memberFiles": [
+          "queues.actions.ts",
+          "queues.effects.ts",
+          "queues.facade.ts",
+          "queues.reducer.ts",
+          "queues.selectors.ts"
+        ]
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-webhook/README.md",
       "type": "readme",
       "attrs": {
@@ -23392,6 +24404,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/frontend/util-access/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-access/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-access"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/shared/util-currency/README.md",
       "type": "readme",
       "attrs": {
@@ -23407,6 +24428,24 @@
         "path": "libs/domains/shared/shared/util-security/README.md",
         "languageOrKind": "md",
         "projectName": "shared-shared-util-security"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/frontend/ui-texts/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/frontend/ui-texts/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-frontend-ui-texts"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/ui-texts/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/ui-texts/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-frontend-ui-texts"
       }
     },
     {
@@ -23608,12 +24647,48 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/util-access/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-access/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-access"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-access/src/lib/access-check.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-access/src/lib/access-check.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-access"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-crypto/README.md",
       "type": "readme",
       "attrs": {
         "path": "libs/domains/shared/backend/util-crypto/README.md",
         "languageOrKind": "md",
         "projectName": "shared-backend-util-crypto"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-theme/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-theme/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-theme"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-theme/src/lib/theme.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-theme/src/lib/theme.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-util-theme"
       }
     },
     {
@@ -23689,6 +24764,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-activity.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-queue/src/lib/jobs/job-activity.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-queue"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-dispatcher.service.ts",
       "type": "service",
       "attrs": {
@@ -23752,6 +24836,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/frontend/util-live/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-live/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-live"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/frontend/util-meta/README.md",
       "type": "readme",
       "attrs": {
@@ -23788,12 +24881,66 @@
       }
     },
     {
+      "id": "file:apps/decabill/backend-billing-manager/src/queue/node-agent-groups.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "apps/decabill/backend-billing-manager/src/queue/node-agent-groups.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/util-i18n/README.md",
       "type": "readme",
       "attrs": {
         "path": "libs/domains/shared/backend/util-i18n/README.md",
         "languageOrKind": "md",
         "projectName": "shared-backend-util-i18n"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-live/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-live/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-backend-util-live"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-live/src/lib/live-bus.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-live/src/lib/live-bus.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-live"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-live/src/lib/live-registry.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-live/src/lib/live-registry.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-live"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-live/src/lib/live.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-live/src/lib/live.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-live"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/util-live/src/lib/live.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/util-live/src/lib/live.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-util-live"
       }
     },
     {
@@ -23812,6 +24959,15 @@
         "path": "libs/domains/shared/backend/util-otel/src/lib/otel.module.ts",
         "languageOrKind": "ts",
         "projectName": "shared-backend-util-otel"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/areas/queues/api/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/areas/queues/api/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-area-queues-api"
       }
     },
     {
@@ -23947,6 +25103,15 @@
         "path": "tools/code/src/lib/mcp/SKILL.md",
         "languageOrKind": "md",
         "projectName": "code"
+      }
+    },
+    {
+      "id": "file:tools/e2e/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "tools/e2e/README.md",
+        "languageOrKind": "md",
+        "projectName": "e2e-tools"
       }
     },
     {
@@ -25305,6 +26470,14 @@
       }
     },
     {
+      "id": "file:docs/agenstra/de/features/queues.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/agenstra/de/features/queues.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/agenstra/de/features/search-indexes.md",
       "type": "doc",
       "attrs": {
@@ -25917,6 +27090,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/agenstra/en/features/opentelemetry.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/agenstra/en/features/queues.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/agenstra/en/features/queues.md",
         "languageOrKind": "md"
       }
     },
@@ -26685,6 +27866,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/de/features/public-withdrawal.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/de/features/queues.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/de/features/queues.md",
         "languageOrKind": "md"
       }
     },
@@ -27553,6 +28742,14 @@
       }
     },
     {
+      "id": "file:docs/decabill/en/features/queues.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/en/features/queues.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/decabill/en/features/quick-search.md",
       "type": "doc",
       "attrs": {
@@ -28367,6 +29564,24 @@
       }
     },
     {
+      "id": "api:channel:live/watch",
+      "type": "channel",
+      "attrs": {
+        "pathOrChannel": "live/watch",
+        "summary": "What the open page shows (client to server). Always the complete list; the answer names the allowed areas.",
+        "specKind": "asyncapi"
+      }
+    },
+    {
+      "id": "api:channel:live/changed",
+      "type": "channel",
+      "attrs": {
+        "pathOrChannel": "live/changed",
+        "summary": "Entries that the account may read have changed (server to client). Load them again through the REST API.",
+        "specKind": "asyncapi"
+      }
+    },
+    {
       "id": "api:channel:notifications/notification",
       "type": "channel",
       "attrs": {
@@ -29019,6 +30234,17 @@
         "pathOrChannel": "/users/{id}/lock",
         "operationId": "lockUser",
         "summary": "Lock user account (admin or manager)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/users/{id}/sessions/revoke",
+        "operationId": "revokeUserSessions",
+        "summary": "Sign a user out everywhere (admin or manager)",
         "specKind": "openapi"
       }
     },
@@ -31318,6 +32544,72 @@
         "pathOrChannel": "/admin/webhooks/{id}/deliveries",
         "operationId": "listAgenstraWebhookDeliveries",
         "summary": "List webhook deliveries (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/queues",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/queues",
+        "operationId": "getAgenstraQueuesOverview",
+        "summary": "Queues, services and their state (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/queues/schedules",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/queues/schedules",
+        "operationId": "listAgenstraQueueSchedules",
+        "summary": "All schedules with their last and next run (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/queues/schedules/{name}/run",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/queues/schedules/{name}/run",
+        "operationId": "runAgenstraQueueSchedule",
+        "summary": "Run a schedule now (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/queues/{queue}/jobs",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/queues/{queue}/jobs",
+        "operationId": "listAgenstraQueueJobs",
+        "summary": "Jobs of a queue, newest first (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/queues/{queue}/jobs/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/queues/{queue}/jobs/{id}",
+        "operationId": "getAgenstraQueueJob",
+        "summary": "One job with its notes (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/queues/{queue}/jobs/{id}/retry",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/queues/{queue}/jobs/{id}/retry",
+        "operationId": "retryAgenstraQueueJob",
+        "summary": "Retry a failed job (admin)",
         "specKind": "openapi"
       }
     },
@@ -33912,17 +35204,6 @@
         "pathOrChannel": "/mcp/{tenant}",
         "operationId": "callTenantMcp",
         "summary": "MCP endpoint of a tenant",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/users/{id}/sessions/revoke",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/users/{id}/sessions/revoke",
-        "operationId": "revokeUserSessions",
-        "summary": "Sign a user out everywhere (admin or manager)",
         "specKind": "openapi"
       }
     },
@@ -38928,6 +40209,72 @@
         "pathOrChannel": "/admin/billing/webhooks/{id}/deliveries",
         "operationId": "listAdminWebhookDeliveries",
         "summary": "List webhook deliveries (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/queues",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/queues",
+        "operationId": "getBillingQueuesOverview",
+        "summary": "Queues, services and their state (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/queues/schedules",
+        "operationId": "listBillingQueueSchedules",
+        "summary": "All schedules with their last and next run (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/queues/schedules/{name}/run",
+        "operationId": "runBillingQueueSchedule",
+        "summary": "Run a schedule now (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/queues/{queue}/jobs",
+        "operationId": "listBillingQueueJobs",
+        "summary": "Jobs of a queue, newest first (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/queues/{queue}/jobs/{id}",
+        "operationId": "getBillingQueueJob",
+        "summary": "One job with its notes (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/queues/{queue}/jobs/{id}/retry",
+        "operationId": "retryBillingQueueJob",
+        "summary": "Retry a failed job (admin)",
         "specKind": "openapi"
       }
     },
@@ -57136,6 +58483,66 @@
       }
     },
     {
+      "id": "concept:agenstra-warteschlangen-agenstra",
+      "type": "concept",
+      "attrs": {
+        "title": "Warteschlangen (Agenstra)",
+        "docPath": "docs/agenstra/de/features/queues.md",
+        "sectionAnchor": "warteschlangen-agenstra",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-was-sie-sehen",
+      "type": "concept",
+      "attrs": {
+        "title": "Was Sie sehen",
+        "docPath": "docs/agenstra/de/features/queues.md",
+        "sectionAnchor": "was-sie-sehen",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-starten-und-wiederholen",
+      "type": "concept",
+      "attrs": {
+        "title": "Starten und wiederholen",
+        "docPath": "docs/agenstra/de/features/queues.md",
+        "sectionAnchor": "starten-und-wiederholen",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-was-nicht-gezeigt-wird",
+      "type": "concept",
+      "attrs": {
+        "title": "Was nicht gezeigt wird",
+        "docPath": "docs/agenstra/de/features/queues.md",
+        "sectionAnchor": "was-nicht-gezeigt-wird",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-status-eines-dienstes",
+      "type": "concept",
+      "attrs": {
+        "title": "Status eines Dienstes",
+        "docPath": "docs/agenstra/de/features/queues.md",
+        "sectionAnchor": "status-eines-dienstes",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-weitere-dokumentation",
+      "type": "concept",
+      "attrs": {
+        "title": "Weitere Dokumentation",
+        "docPath": "docs/agenstra/de/features/queues.md",
+        "sectionAnchor": "weitere-dokumentation",
+        "domain": "agenstra"
+      }
+    },
+    {
       "id": "concept:agenstra-suchindizes-agenstra",
       "type": "concept",
       "attrs": {
@@ -61722,6 +63129,56 @@
         "title": "Optional OTLP export",
         "docPath": "docs/agenstra/en/features/opentelemetry.md",
         "sectionAnchor": "optional-otlp-export",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-queues-agenstra",
+      "type": "concept",
+      "attrs": {
+        "title": "Queues (Agenstra)",
+        "docPath": "docs/agenstra/en/features/queues.md",
+        "sectionAnchor": "queues-agenstra",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-what-you-see",
+      "type": "concept",
+      "attrs": {
+        "title": "What you see",
+        "docPath": "docs/agenstra/en/features/queues.md",
+        "sectionAnchor": "what-you-see",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-run-and-retry",
+      "type": "concept",
+      "attrs": {
+        "title": "Run and retry",
+        "docPath": "docs/agenstra/en/features/queues.md",
+        "sectionAnchor": "run-and-retry",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-what-is-not-shown",
+      "type": "concept",
+      "attrs": {
+        "title": "What is not shown",
+        "docPath": "docs/agenstra/en/features/queues.md",
+        "sectionAnchor": "what-is-not-shown",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-state-of-a-service",
+      "type": "concept",
+      "attrs": {
+        "title": "State of a service",
+        "docPath": "docs/agenstra/en/features/queues.md",
+        "sectionAnchor": "state-of-a-service",
         "domain": "agenstra"
       }
     },
@@ -69142,6 +70599,66 @@
         "title": "Öffentliche API",
         "docPath": "docs/decabill/de/features/public-withdrawal.md",
         "sectionAnchor": "ffentliche-api",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-warteschlangen-decabill",
+      "type": "concept",
+      "attrs": {
+        "title": "Warteschlangen (Decabill)",
+        "docPath": "docs/decabill/de/features/queues.md",
+        "sectionAnchor": "warteschlangen-decabill",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-was-sie-sehen",
+      "type": "concept",
+      "attrs": {
+        "title": "Was Sie sehen",
+        "docPath": "docs/decabill/de/features/queues.md",
+        "sectionAnchor": "was-sie-sehen",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-starten-und-wiederholen",
+      "type": "concept",
+      "attrs": {
+        "title": "Starten und wiederholen",
+        "docPath": "docs/decabill/de/features/queues.md",
+        "sectionAnchor": "starten-und-wiederholen",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-was-nicht-gezeigt-wird",
+      "type": "concept",
+      "attrs": {
+        "title": "Was nicht gezeigt wird",
+        "docPath": "docs/decabill/de/features/queues.md",
+        "sectionAnchor": "was-nicht-gezeigt-wird",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-status-eines-dienstes",
+      "type": "concept",
+      "attrs": {
+        "title": "Status eines Dienstes",
+        "docPath": "docs/decabill/de/features/queues.md",
+        "sectionAnchor": "status-eines-dienstes",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-weitere-dokumentation",
+      "type": "concept",
+      "attrs": {
+        "title": "Weitere Dokumentation",
+        "docPath": "docs/decabill/de/features/queues.md",
+        "sectionAnchor": "weitere-dokumentation",
         "domain": "decabill"
       }
     },
@@ -76596,6 +78113,56 @@
       }
     },
     {
+      "id": "concept:decabill-queues-decabill",
+      "type": "concept",
+      "attrs": {
+        "title": "Queues (Decabill)",
+        "docPath": "docs/decabill/en/features/queues.md",
+        "sectionAnchor": "queues-decabill",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-what-you-see",
+      "type": "concept",
+      "attrs": {
+        "title": "What you see",
+        "docPath": "docs/decabill/en/features/queues.md",
+        "sectionAnchor": "what-you-see",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-run-and-retry",
+      "type": "concept",
+      "attrs": {
+        "title": "Run and retry",
+        "docPath": "docs/decabill/en/features/queues.md",
+        "sectionAnchor": "run-and-retry",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-what-is-not-shown",
+      "type": "concept",
+      "attrs": {
+        "title": "What is not shown",
+        "docPath": "docs/decabill/en/features/queues.md",
+        "sectionAnchor": "what-is-not-shown",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-state-of-a-service",
+      "type": "concept",
+      "attrs": {
+        "title": "State of a service",
+        "docPath": "docs/decabill/en/features/queues.md",
+        "sectionAnchor": "state-of-a-service",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-quick-search",
       "type": "concept",
       "attrs": {
@@ -78886,6 +80453,16 @@
       }
     },
     {
+      "id": "feature-group:ui",
+      "type": "feature-group",
+      "attrs": {
+        "name": "ui",
+        "kind": "feature-group",
+        "label": "feature group",
+        "source": "tag"
+      }
+    },
+    {
       "id": "domain:spirde",
       "type": "domain",
       "attrs": {
@@ -78906,10 +80483,10 @@
       }
     },
     {
-      "id": "feature-group:ui",
+      "id": "feature-group:area",
       "type": "feature-group",
       "attrs": {
-        "name": "ui",
+        "name": "area",
         "kind": "feature-group",
         "label": "feature group",
         "source": "tag"
@@ -78936,6 +80513,16 @@
       }
     },
     {
+      "id": "feature-group:api",
+      "type": "feature-group",
+      "attrs": {
+        "name": "api",
+        "kind": "feature-group",
+        "label": "feature group",
+        "source": "tag"
+      }
+    },
+    {
       "id": "domain:port-allocation-md",
       "type": "domain",
       "attrs": {
@@ -78949,12 +80536,22 @@
   "edges": [
     {
       "from": "project:forepath-backend-feature-communication-manager",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-backend-feature-communication-manager",
       "to": "project:shared-backend-util-otel",
       "type": "depends_on"
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "project:decabill-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "project:shared-frontend-util-download",
       "type": "depends_on"
     },
     {
@@ -78980,6 +80577,11 @@
     {
       "from": "project:agenstra-frontend-data-access-agent-console",
       "to": "project:agenstra-shared-util-opencode-config",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-data-access-agent-console",
+      "to": "project:shared-frontend-util-download",
       "type": "depends_on"
     },
     {
@@ -79044,12 +80646,12 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "project:shared-shared-util-network-address",
+      "to": "project:shared-backend-util-access",
       "type": "depends_on"
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "project:identity-backend-feature-mcp",
+      "to": "project:shared-shared-util-network-address",
       "type": "depends_on"
     },
     {
@@ -79089,6 +80691,21 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:shared-backend-util-vnc-websocket",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:identity-backend-feature-mcp",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:shared-backend-util-otel",
       "type": "depends_on"
     },
@@ -79113,6 +80730,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:shared-shared-util-checkbox-tasks",
+      "type": "depends_on"
+    },
+    {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:decabill-frontend-data-access-billing-console",
       "type": "depends_on"
@@ -79129,7 +80751,32 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:decabill-frontend-ui-billing-format",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:decabill-frontend-ui-texts",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-util-modal-flow",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-util-download",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-util-theme",
       "type": "depends_on"
     },
     {
@@ -79145,6 +80792,11 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-feature-action-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-util-number-input",
       "type": "depends_on"
     },
     {
@@ -79259,7 +80911,22 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "project:shared-backend-util-settings-overrides",
+      "to": "project:decabill-backend-util-billing-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:decabill-backend-util-booking-date",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-currency-input",
       "type": "depends_on"
     },
     {
@@ -79269,12 +80936,32 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-shared-util-iso-dates",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-database",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-shared-util-network-address",
       "type": "depends_on"
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "project:identity-backend-feature-mcp",
+      "to": "project:decabill-backend-util-tenant-query",
       "type": "depends_on"
     },
     {
@@ -79299,12 +80986,17 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "project:shared-backend-util-security",
+      "to": "project:shared-backend-util-hostnames",
       "type": "depends_on"
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-backend-util-queue",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-tcp-port",
       "type": "depends_on"
     },
     {
@@ -79320,6 +81012,21 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-shared-util-barcode",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:identity-backend-feature-mcp",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-shared-util-checkbox-tasks",
       "type": "depends_on"
     },
     {
@@ -79340,6 +81047,11 @@
     {
       "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:agenstra-frontend-data-access-agent-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:agenstra-frontend-ui-texts",
       "type": "depends_on"
     },
     {
@@ -79394,7 +81106,22 @@
     },
     {
       "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:shared-frontend-util-modal-flow",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:shared-frontend-data-access-updates",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:shared-frontend-util-theme",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:shared-frontend-util-download",
       "type": "depends_on"
     },
     {
@@ -79429,7 +81156,17 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "project:shared-shared-util-network-address",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "project:shared-backend-util-vnc-websocket",
       "type": "depends_on"
     },
     {
@@ -79440,6 +81177,11 @@
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "project:agenstra-shared-util-opencode-mcp-servers",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "project:shared-backend-util-keyed-queue",
       "type": "depends_on"
     },
     {
@@ -79653,6 +81395,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-backend-util-billing-access",
+      "to": "project:identity-backend-util-auth",
+      "type": "depends_on"
+    },
+    {
       "from": "project:decabill-frontend-data-access-portal",
       "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
@@ -79689,6 +81436,11 @@
     },
     {
       "from": "project:shared-backend-feature-notifications",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
       "to": "project:shared-backend-util-email",
       "type": "depends_on"
     },
@@ -79704,12 +81456,12 @@
     },
     {
       "from": "project:shared-backend-feature-notifications",
-      "to": "project:shared-backend-util-queue",
+      "to": "project:shared-backend-util-live",
       "type": "depends_on"
     },
     {
       "from": "project:shared-backend-feature-notifications",
-      "to": "project:shared-backend-util-redis-cache",
+      "to": "project:shared-backend-util-queue",
       "type": "depends_on"
     },
     {
@@ -79725,6 +81477,11 @@
     {
       "from": "project:decabill-backend-feature-node-agent",
       "to": "project:decabill-shared-util-node-agent-protocol",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-ui-billing-format",
+      "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
     {
@@ -79808,6 +81565,16 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-backend-util-booking-date",
+      "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-util-tenant-query",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
       "from": "project:identity-frontend-data-access-auth",
       "to": "project:shared-shared-util-security",
       "type": "depends_on"
@@ -79818,6 +81585,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:shared-backend-util-currency-input",
+      "to": "project:shared-shared-util-currency",
+      "type": "depends_on"
+    },
+    {
       "from": "project:spirde-frontend-util-configuration",
       "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
@@ -79825,6 +81597,11 @@
     {
       "from": "project:shared-backend-feature-monitoring",
       "to": "project:identity-backend-util-auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-feature-monitoring",
+      "to": "project:shared-backend-util-access",
       "type": "depends_on"
     },
     {
@@ -79904,6 +81681,11 @@
     },
     {
       "from": "project:identity-frontend-feature-auth",
+      "to": "project:shared-frontend-util-download",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-frontend-feature-auth",
       "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
     },
@@ -79924,6 +81706,11 @@
     },
     {
       "from": "project:shared-backend-feature-updates",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-feature-updates",
       "to": "project:shared-backend-util-opensearch",
       "type": "depends_on"
     },
@@ -79939,6 +81726,16 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "project:identity-backend-util-auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "project:shared-shared-util-security",
       "type": "depends_on"
     },
@@ -79949,12 +81746,17 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
-      "to": "project:shared-backend-util-http-context",
+      "to": "project:shared-backend-util-access",
       "type": "depends_on"
     },
     {
       "from": "project:identity-backend-feature-auth",
-      "to": "project:identity-backend-util-auth",
+      "to": "project:shared-shared-util-network-address",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
     {
@@ -79963,8 +81765,28 @@
       "type": "depends_on"
     },
     {
+      "from": "project:shared-backend-util-database",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
       "from": "project:shared-backend-util-security",
       "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "project:shared-backend-util-crypto",
       "type": "depends_on"
     },
     {
@@ -79980,6 +81802,11 @@
     {
       "from": "project:shared-frontend-feature-docs",
       "to": "project:shared-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-feature-docs",
+      "to": "project:shared-frontend-util-theme",
       "type": "depends_on"
     },
     {
@@ -80018,6 +81845,71 @@
       "type": "depends_on"
     },
     {
+      "from": "project:shared-area-queues-backend",
+      "to": "project:shared-area-queues-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "project:shared-backend-feature-updates",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "project:shared-backend-util-queue",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "project:shared-area-queues-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "project:shared-frontend-data-access-updates",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "project:shared-frontend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "project:shared-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
       "from": "project:shared-backend-util-webhook",
       "to": "project:shared-backend-util-security",
       "type": "depends_on"
@@ -80030,6 +81922,21 @@
     {
       "from": "project:shared-backend-util-webhook",
       "to": "project:shared-shared-util-network-address",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-ui-texts",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-ui-texts",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-backend-util-auth",
+      "to": "project:shared-backend-util-access",
       "type": "depends_on"
     },
     {
@@ -80079,6 +81986,16 @@
     },
     {
       "from": "project:agenstra-backend-agent-controller",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "project:shared-backend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
       "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
@@ -80095,6 +82012,16 @@
     {
       "from": "project:agenstra-backend-agent-controller",
       "to": "project:shared-backend-util-webhook",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "project:shared-area-queues-backend",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "project:shared-backend-util-live",
       "type": "depends_on"
     },
     {
@@ -80174,7 +82101,17 @@
     },
     {
       "from": "project:decabill-frontend-billing-console",
+      "to": "project:shared-frontend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
       "to": "project:decabill-frontend-data-access-billing-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "project:shared-area-queues-console",
       "type": "depends_on"
     },
     {
@@ -80200,6 +82137,11 @@
     {
       "from": "project:decabill-frontend-billing-console",
       "to": "project:decabill-frontend-feature-billing-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "project:shared-frontend-util-access",
       "type": "depends_on"
     },
     {
@@ -80294,6 +82236,16 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:shared-backend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
@@ -80314,12 +82266,32 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
+      "to": "project:shared-area-queues-backend",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-backend-util-dynamic-provider-registry",
       "type": "depends_on"
     },
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "project:shared-backend-util-queue",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "project:shared-backend-util-redis-cache",
       "type": "depends_on"
     },
     {
@@ -80374,7 +82346,17 @@
     },
     {
       "from": "project:agenstra-frontend-agent-console",
+      "to": "project:shared-frontend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
       "to": "project:agenstra-frontend-data-access-agent-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "project:shared-area-queues-console",
       "type": "depends_on"
     },
     {
@@ -80395,6 +82377,11 @@
     {
       "from": "project:agenstra-frontend-agent-console",
       "to": "project:agenstra-frontend-feature-agent-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "project:shared-frontend-util-access",
       "type": "depends_on"
     },
     {
@@ -80459,6 +82446,16 @@
     },
     {
       "from": "project:agenstra-backend-agent-manager",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
+      "to": "project:shared-backend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
       "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
@@ -80480,6 +82477,11 @@
     {
       "from": "project:forepath-backend-communication",
       "to": "project:forepath-backend-feature-communication-manager",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:forepath-backend-communication",
+      "to": "project:shared-backend-util-access",
       "type": "depends_on"
     },
     {
@@ -81020,6 +83022,11 @@
     {
       "from": "project:agenstra-backend-agent-controller",
       "to": "package:rxjs",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "package:semver",
       "type": "depends_on"
     },
     {
@@ -81689,6 +83696,11 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
+      "to": "package:@jest/globals",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
       "to": "package:@modelcontextprotocol/server",
       "type": "depends_on"
     },
@@ -81899,6 +83911,11 @@
     },
     {
       "from": "project:decabill-backend-billing-manager",
+      "to": "package:js-yaml",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
       "to": "package:jsonwebtoken",
       "type": "depends_on"
     },
@@ -81955,6 +83972,11 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "package:rxjs",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "package:semver",
       "type": "depends_on"
     },
     {
@@ -86440,11 +88462,6 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/service-detail-page/alert-thresholds/alert-thresholds.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-feature-billing-console",
-      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/theme.service.ts",
       "type": "contains"
     },
     {
@@ -92408,11 +94425,6 @@
       "type": "contains"
     },
     {
-      "from": "project:agenstra-frontend-feature-agent-console",
-      "to": "file:libs/domains/agenstra/frontend/feature-agent-console/src/lib/theme.service.ts",
-      "type": "contains"
-    },
-    {
       "from": "project:agenstra-shared-util-opencode-providers",
       "to": "file:libs/domains/agenstra/shared/util-opencode-providers/README.md",
       "type": "contains"
@@ -93199,6 +95211,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-change-notifier.service.ts",
       "type": "contains"
     },
@@ -93290,6 +95307,11 @@
     {
       "from": "project:agenstra-shared-util-opencode-config",
       "to": "file:libs/domains/agenstra/shared/util-opencode-config/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-util-billing-access",
+      "to": "file:libs/domains/decabill/backend/util-billing-access/README.md",
       "type": "contains"
     },
     {
@@ -93503,8 +95525,8 @@
       "type": "contains"
     },
     {
-      "from": "project:shared-backend-util-network-address",
-      "to": "file:libs/domains/shared/backend/util-network-address/README.md",
+      "from": "project:decabill-frontend-ui-billing-format",
+      "to": "file:libs/domains/decabill/frontend/ui-billing-format/README.md",
       "type": "contains"
     },
     {
@@ -93558,6 +95580,16 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-backend-util-booking-date",
+      "to": "file:libs/domains/decabill/backend/util-booking-date/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-util-tenant-query",
+      "to": "file:libs/domains/decabill/backend/util-tenant-query/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:identity-frontend-data-access-auth",
       "to": "file:libs/domains/identity/frontend/data-access-auth/README.md",
       "type": "contains"
@@ -93590,6 +95622,11 @@
     {
       "from": "project:identity-frontend-data-access-auth",
       "to": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/personal-access-tokens",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-currency-input",
+      "to": "file:libs/domains/shared/backend/util-currency-input/README.md",
       "type": "contains"
     },
     {
@@ -93630,6 +95667,21 @@
     {
       "from": "project:shared-backend-feature-monitoring",
       "to": "file:libs/domains/shared/backend/feature-monitoring/src/lib/monitoring.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-vnc-websocket",
+      "to": "file:libs/domains/shared/backend/util-vnc-websocket/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-number-input",
+      "to": "file:libs/domains/shared/frontend/util-number-input/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-shared-util-checkbox-tasks",
+      "to": "file:libs/domains/shared/shared/util-checkbox-tasks/README.md",
       "type": "contains"
     },
     {
@@ -93708,6 +95760,11 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-backend-util-keyed-queue",
+      "to": "file:libs/domains/shared/backend/util-keyed-queue/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-util-redis-cache",
       "to": "file:libs/domains/shared/backend/util-redis-cache/README.md",
       "type": "contains"
@@ -93725,6 +95782,11 @@
     {
       "from": "project:shared-frontend-feature-updates",
       "to": "file:libs/domains/shared/frontend/feature-updates/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-modal-flow",
+      "to": "file:libs/domains/shared/frontend/util-modal-flow/README.md",
       "type": "contains"
     },
     {
@@ -94014,6 +96076,11 @@
     },
     {
       "from": "project:identity-backend-feature-auth",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/guards/external-identity-auth.guard.ts",
       "type": "contains"
     },
@@ -94173,6 +96240,11 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-backend-util-hostnames",
+      "to": "file:libs/domains/shared/backend/util-hostnames/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-frontend-ui-components",
       "to": "file:libs/domains/shared/frontend/ui-components/README.md",
       "type": "contains"
@@ -94185,6 +96257,16 @@
     {
       "from": "project:shared-frontend-ui-components",
       "to": "file:libs/domains/shared/frontend/ui-components/src/lib/density/density.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-download",
+      "to": "file:libs/domains/shared/frontend/util-download/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-versions",
+      "to": "file:libs/domains/shared/frontend/util-versions/README.md",
       "type": "contains"
     },
     {
@@ -94258,8 +96340,38 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-backend-util-database",
+      "to": "file:libs/domains/shared/backend/util-database/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-util-security",
       "to": "file:libs/domains/shared/backend/util-security/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-tcp-port",
+      "to": "file:libs/domains/shared/backend/util-tcp-port/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "file:libs/domains/shared/backend/util-versions/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "file:libs/domains/shared/backend/util-versions/src/lib/entry-lock.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "file:libs/domains/shared/backend/util-versions/src/lib/version-check.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "file:libs/domains/shared/backend/util-versions/src/lib/versions.module.ts",
       "type": "contains"
     },
     {
@@ -94288,8 +96400,8 @@
       "type": "contains"
     },
     {
-      "from": "project:shared-frontend-feature-docs",
-      "to": "file:libs/domains/shared/frontend/feature-docs/src/lib/services/theme.service.ts",
+      "from": "project:shared-shared-util-iso-dates",
+      "to": "file:libs/domains/shared/shared/util-iso-dates/README.md",
       "type": "contains"
     },
     {
@@ -94308,6 +96420,61 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/controllers/queues.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/dto/list-queue-jobs.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/guards/queues.guard.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/services/queue-jobs.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/services/queue-notices.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/services/queue-overview.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/services/queue-schedules.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "file:libs/domains/shared/areas/queues/console/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "file:libs/domains/shared/areas/queues/console/src/services/queues.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "file:libs/domains/shared/areas/queues/console/src/state/queues",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-util-webhook",
       "to": "file:libs/domains/shared/backend/util-webhook/README.md",
       "type": "contains"
@@ -94318,6 +96485,11 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-frontend-util-access",
+      "to": "file:libs/domains/shared/frontend/util-access/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-shared-util-currency",
       "to": "file:libs/domains/shared/shared/util-currency/README.md",
       "type": "contains"
@@ -94325,6 +96497,16 @@
     {
       "from": "project:shared-shared-util-security",
       "to": "file:libs/domains/shared/shared/util-security/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-frontend-ui-texts",
+      "to": "file:libs/domains/agenstra/frontend/ui-texts/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-ui-texts",
+      "to": "file:libs/domains/decabill/frontend/ui-texts/README.md",
       "type": "contains"
     },
     {
@@ -94438,8 +96620,28 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-backend-util-access",
+      "to": "file:libs/domains/shared/backend/util-access/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-access",
+      "to": "file:libs/domains/shared/backend/util-access/src/lib/access-check.module.ts",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-util-crypto",
       "to": "file:libs/domains/shared/backend/util-crypto/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-theme",
+      "to": "file:libs/domains/shared/frontend/util-theme/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-theme",
+      "to": "file:libs/domains/shared/frontend/util-theme/src/lib/theme.service.ts",
       "type": "contains"
     },
     {
@@ -94484,6 +96686,11 @@
     },
     {
       "from": "project:shared-backend-util-queue",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-activity.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-queue",
       "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-dispatcher.service.ts",
       "type": "contains"
     },
@@ -94518,6 +96725,11 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-frontend-util-live",
+      "to": "file:libs/domains/shared/frontend/util-live/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-frontend-util-meta",
       "to": "file:libs/domains/shared/frontend/util-meta/README.md",
       "type": "contains"
@@ -94538,8 +96750,38 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "file:apps/decabill/backend-billing-manager/src/queue/node-agent-groups.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-util-i18n",
       "to": "file:libs/domains/shared/backend/util-i18n/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "file:libs/domains/shared/backend/util-live/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live-bus.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live-registry.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live.service.ts",
       "type": "contains"
     },
     {
@@ -94550,6 +96792,11 @@
     {
       "from": "project:shared-backend-util-otel",
       "to": "file:libs/domains/shared/backend/util-otel/src/lib/otel.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-area-queues-api",
+      "to": "file:libs/domains/shared/areas/queues/api/README.md",
       "type": "contains"
     },
     {
@@ -94625,6 +96872,11 @@
     {
       "from": "project:code",
       "to": "file:tools/code/src/lib/mcp/SKILL.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:e2e-tools",
+      "to": "file:tools/e2e/README.md",
       "type": "contains"
     },
     {
@@ -95219,6 +97471,16 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml",
+      "to": "api:channel:live/watch",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml",
+      "to": "api:channel:live/changed",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml",
       "to": "api:channel:notifications/notification",
       "type": "contains"
     },
@@ -95515,6 +97777,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:POST:/users/{id}/lock",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
       "type": "contains"
     },
     {
@@ -96564,6 +98831,36 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/queues/schedules",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/queues/schedules/{name}/run",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/queues/{queue}/jobs",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/queues/{queue}/jobs/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/queues/{queue}/jobs/{id}/retry",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/updates",
       "type": "contains"
     },
@@ -97310,6 +99607,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml",
       "to": "api:channel:billing/cartUpdated",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml",
+      "to": "api:channel:live/watch",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml",
+      "to": "api:channel:live/changed",
       "type": "contains"
     },
     {
@@ -100475,6 +102782,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/billing/webhooks/{id}/deliveries",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/queues",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
       "type": "contains"
     },
     {
@@ -110208,6 +112545,46 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-warteschlangen-agenstra",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-zugriff",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-was-sie-sehen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-starten-und-wiederholen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-was-nicht-gezeigt-wird",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-status-eines-dienstes",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "concept:agenstra-weitere-dokumentation",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/agenstra/de/features/search-indexes.md",
       "to": "concept:agenstra-suchindizes-agenstra",
       "type": "contains"
@@ -114285,6 +116662,46 @@
     {
       "from": "file:docs/agenstra/en/features/opentelemetry.md",
       "to": "concept:agenstra-api-reference",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-queues-agenstra",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-access",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-what-you-see",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-run-and-retry",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-what-is-not-shown",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-state-of-a-service",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
+      "to": "concept:agenstra-related-documentation",
       "type": "contains"
     },
     {
@@ -119645,6 +122062,46 @@
     {
       "from": "file:docs/decabill/de/features/public-withdrawal.md",
       "to": "concept:decabill-weiterf-hrende-dokumentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-warteschlangen-decabill",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-zugriff",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-was-sie-sehen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-starten-und-wiederholen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-was-nicht-gezeigt-wird",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-status-eines-dienstes",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
+      "to": "concept:decabill-weitere-dokumentation",
       "type": "contains"
     },
     {
@@ -125679,6 +128136,46 @@
     },
     {
       "from": "file:docs/decabill/en/features/public-withdrawal.md",
+      "to": "concept:decabill-related-documentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
+      "to": "concept:decabill-queues-decabill",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
+      "to": "concept:decabill-access",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
+      "to": "concept:decabill-what-you-see",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
+      "to": "concept:decabill-run-and-retry",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
+      "to": "concept:decabill-what-is-not-shown",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
+      "to": "concept:decabill-state-of-a-service",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
+      "to": "concept:decabill-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
       "to": "concept:decabill-related-documentation",
       "type": "contains"
     },
@@ -137709,6 +140206,66 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/queues",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/updates",
       "type": "implements"
     },
@@ -144960,6 +147517,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/webhooks/{id}/deliveries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
       "type": "implements"
     },
     {
@@ -152574,6 +155161,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/updates",
       "type": "implements"
     },
@@ -156600,6 +159217,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/webhooks/{id}/deliveries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
       "type": "implements"
     },
     {
@@ -161280,6 +163927,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/webhooks/{id}/deliveries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/schedules",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/schedules/{name}/run",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/queues/{queue}/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/queues/{queue}/jobs/{id}/retry",
       "type": "implements"
     },
     {
@@ -167454,6 +170131,16 @@
     },
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/users.controller.ts",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/users.controller.ts",
       "to": "api:HTTP:POST:/users/{id}/unlock",
       "type": "implements"
     },
@@ -167490,16 +170177,6 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/users.controller.ts",
-      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
-      "type": "implements"
-    },
-    {
-      "from": "project:identity-backend-feature-auth",
-      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
       "type": "implements"
     },
     {
@@ -167570,6 +170247,26 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:channel:node-agents/frame",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "to": "api:channel:live/watch",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:channel:live/watch",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "to": "api:channel:live/changed",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:channel:live/changed",
       "type": "implements"
     },
     {
@@ -168835,6 +171532,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/client-agent-proxy.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/workspace-graph-change-notifier.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/client-agent-proxy.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/agent-manager-instance-scrape.service.ts",
       "type": "injects"
     },
     {
@@ -182218,6 +184920,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/vnc.gateway.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
       "type": "injects"
@@ -182275,6 +184982,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/providers/opencode/opencode-config-sync.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-graph-references.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/providers/opencode/opencode-config-sync.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
       "type": "injects"
     },
     {
@@ -182668,6 +185380,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/instance-status.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
       "type": "injects"
@@ -182770,6 +185487,11 @@
     {
       "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
       "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live.service.ts",
       "type": "injects"
     },
     {
@@ -182940,6 +185662,26 @@
     {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/users.controller.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/users.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live-bus.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/socket-auth.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
       "type": "injects"
     },
     {
@@ -183213,8 +185955,73 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/shared/backend/util-versions/src/lib/version-check.service.ts",
+      "to": "file:libs/domains/shared/backend/util-versions/src/lib/entry-lock.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/controllers/queues.controller.ts",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/services/queue-overview.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/controllers/queues.controller.ts",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/services/queue-jobs.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/controllers/queues.controller.ts",
+      "to": "file:libs/domains/shared/areas/queues/backend/src/services/queue-schedules.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/services/queue-jobs.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/services/queue-jobs.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-activity.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/services/queue-notices.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-activity.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/services/queue-notices.service.ts",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/services/queue-overview.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/areas/queues/backend/src/services/queue-schedules.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-activity.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-schedules.service.ts",
       "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:apps/decabill/backend-billing-manager/src/queue/node-agent-groups.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/repositories/node-agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/util-live/src/lib/live.service.ts",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live-bus.service.ts",
       "type": "injects"
     },
     {
@@ -183870,6 +186677,11 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
       "type": "provides"
     },
     {
@@ -186519,6 +189331,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/gateways/live.gateway.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/guards/tenant-user.guard.ts",
       "type": "provides"
     },
@@ -188419,6 +191236,11 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/modules/agents.module.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/modules/agents.module.ts",
       "to": "file:libs/domains/identity/backend/util-auth/src/lib/password.service.ts",
       "type": "provides"
     },
@@ -188555,6 +191377,16 @@
     {
       "from": "file:libs/domains/shared/backend/util-opensearch/src/lib/opensearch.module.ts",
       "to": "file:libs/domains/shared/backend/util-opensearch/src/lib/opensearch.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/util-versions/src/lib/versions.module.ts",
+      "to": "file:libs/domains/shared/backend/util-versions/src/lib/entry-lock.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/util-versions/src/lib/versions.module.ts",
+      "to": "file:libs/domains/shared/backend/util-versions/src/lib/version-check.service.ts",
       "type": "provides"
     },
     {
@@ -191363,6 +194195,11 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/shared/areas/queues/console/src/state/queues",
+      "to": "file:libs/domains/shared/areas/queues/console/src/services/queues.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/invoices",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/invoices.service.ts",
       "type": "injects"
@@ -192418,6 +195255,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-valkey-oder-redis-und-umgebungsvariablen-der-queue",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-bull-board",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-agent-controller",
       "to": "project:agenstra-backend-agent-controller",
       "type": "documents"
@@ -192488,6 +195335,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-valkey-oder-redis-und-bullmq-hintergrund-jobs",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-ports",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
@@ -192535,6 +195387,11 @@
     {
       "from": "concept:agenstra-build-specific-project",
       "to": "project:agenstra-backend-agent-manager",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-checkliste-installationskapazit-t",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -192600,6 +195457,11 @@
     {
       "from": "concept:agenstra-agent-manager-host",
       "to": "api:HTTP:POST:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-netzwerk-und-externe-abh-ngigkeiten",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -193524,37 +196386,12 @@
     },
     {
       "from": "concept:agenstra-api",
-      "to": "api:HTTP:GET:/clients",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-api",
-      "to": "api:HTTP:POST:/clients",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-api",
-      "to": "api:HTTP:GET:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-api",
-      "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-api",
-      "to": "api:HTTP:GET:/config",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-api",
-      "to": "api:HTTP:GET:/isolation",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-api",
-      "to": "api:HTTP:POST:/isolation/probe",
+      "to": "api:HTTP:GET:/admin/queues/schedules",
       "type": "documents"
     },
     {
@@ -195058,6 +197895,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-valkey-or-redis-and-queue-environment-variables",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-docker-socket-mount",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
@@ -195100,6 +197942,16 @@
     {
       "from": "concept:agenstra-frontend-applications-express-ssr",
       "to": "api:HTTP:GET:/config",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-valkey-or-redis-and-bullmq-background-jobs",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-install-capacity-checklist",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -195155,6 +198007,11 @@
     {
       "from": "concept:agenstra-platform-prerequisites",
       "to": "api:HTTP:POST:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-network-and-external-dependencies",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -197408,6 +200265,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-queue-rollen",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-docker-image",
       "to": "project:decabill-backend-billing-manager",
       "type": "documents"
@@ -197505,6 +200367,11 @@
     {
       "from": "concept:decabill-generate-typescript-client-from-openapi",
       "to": "project:decabill-backend-billing-manager",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bull-board-lokal",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -197683,6 +200550,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-valkey-oder-redis-und-umgebungsvariablen-der-queue",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bull-board",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-container-konfiguration",
       "to": "api:HTTP:GET:/config",
       "type": "documents"
@@ -197730,6 +200607,11 @@
     {
       "from": "concept:decabill-frontend-anwendungen-express-ssr",
       "to": "api:HTTP:GET:/config",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-valkey-oder-redis-und-bullmq-hintergrund-jobs",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -197818,6 +200700,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-checkliste-installationskapazit-t",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-checkliste-installationspr-fung",
       "to": "api:HTTP:GET:/health",
       "type": "documents"
@@ -197828,8 +200715,18 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-sicherheitsaspekte",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-backend-billing-manager-nach-queue-rolle",
       "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-netzwerk-und-externe-abh-ngigkeiten",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -198879,12 +201776,12 @@
     },
     {
       "from": "concept:decabill-sicherheitsfunktionen",
-      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
       "type": "documents"
     },
     {
       "from": "concept:decabill-sicherheitsfunktionen",
-      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
       "type": "documents"
     },
     {
@@ -205178,13 +208075,33 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-schnelle-fehlerbehebung",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-verbindungsprobleme",
       "to": "project:decabill-backend-billing-manager",
       "type": "documents"
     },
     {
+      "from": "concept:decabill-probleme-mit-stripe-und-zahlungen",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-hintergrund-jobs-und-valkey",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-billing-manager-api-local",
       "to": "project:decabill-backend-billing-manager",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bull-board-und-queue-debugging",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -205783,6 +208700,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-queue-roles",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-major-api-areas",
       "to": "api:HTTP:POST:/auth/login",
       "type": "documents"
@@ -205855,6 +208777,11 @@
     {
       "from": "concept:decabill-major-api-areas",
       "to": "api:HTTP:POST:/admin/billing/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bull-board-local",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -205993,6 +208920,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-valkey-or-redis-and-queue-environment-variables",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-container-configuration",
       "to": "api:HTTP:GET:/config",
       "type": "documents"
@@ -206023,6 +208955,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-valkey-or-redis-and-bullmq-background-jobs",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-install-capacity-checklist",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-install-verification-checklist",
       "to": "api:HTTP:GET:/health",
       "type": "documents"
@@ -206035,6 +208977,11 @@
     {
       "from": "concept:decabill-pre-deployment-checklist",
       "to": "api:HTTP:GET:/health",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-security-considerations",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -206055,6 +209002,11 @@
     {
       "from": "concept:decabill-backend-billing-manager-by-queue-role",
       "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-network-and-external-dependencies",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -206864,12 +209816,12 @@
     },
     {
       "from": "concept:decabill-security-features",
-      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
       "type": "documents"
     },
     {
       "from": "concept:decabill-security-features",
-      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
       "type": "documents"
     },
     {
@@ -212723,6 +215675,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-quick-troubleshooting",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-connection-issues",
       "to": "project:decabill-backend-billing-manager",
       "type": "documents"
@@ -212733,6 +215690,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-stripe-and-payment-issues",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-background-jobs-and-valkey",
+      "to": "api:HTTP:GET:/admin/queues",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-provisioning-issues",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
@@ -212740,6 +215707,11 @@
     {
       "from": "concept:decabill-bull-board-and-queue-debugging",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bull-board-and-queue-debugging",
+      "to": "api:HTTP:GET:/admin/queues",
       "type": "documents"
     },
     {
@@ -213358,6 +216330,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:decabill-backend-util-billing-access",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-billing-access",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-billing-access",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:decabill-frontend-data-access-portal",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -213478,6 +216465,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:decabill-frontend-ui-billing-format",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-billing-format",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-billing-format",
+      "to": "feature-group:ui",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-util-cloud-providers",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -213489,21 +216491,6 @@
     },
     {
       "from": "project:shared-backend-util-cloud-providers",
-      "to": "feature-group:util",
-      "type": "belongs_to"
-    },
-    {
-      "from": "project:shared-backend-util-network-address",
-      "to": "domain:shared",
-      "type": "belongs_to"
-    },
-    {
-      "from": "project:shared-backend-util-network-address",
-      "to": "context:backend",
-      "type": "belongs_to"
-    },
-    {
-      "from": "project:shared-backend-util-network-address",
       "to": "feature-group:util",
       "type": "belongs_to"
     },
@@ -213580,6 +216567,36 @@
     {
       "from": "project:spirde-frontend-feature-landingpage",
       "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-booking-date",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-booking-date",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-booking-date",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-tenant-query",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-tenant-query",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-backend-util-tenant-query",
+      "to": "feature-group:util",
       "type": "belongs_to"
     },
     {
@@ -213598,6 +216615,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-backend-util-currency-input",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-currency-input",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-currency-input",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-frontend-util-configuration",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -213673,6 +216705,51 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-backend-util-vnc-websocket",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-vnc-websocket",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-vnc-websocket",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-number-input",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-number-input",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-number-input",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-checkbox-tasks",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-checkbox-tasks",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-checkbox-tasks",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-util-file-storage",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -213748,6 +216825,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-backend-util-keyed-queue",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-keyed-queue",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-keyed-queue",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-util-redis-cache",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -213775,6 +216867,21 @@
     {
       "from": "project:shared-frontend-feature-updates",
       "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-modal-flow",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-modal-flow",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-modal-flow",
+      "to": "feature-group:util",
       "type": "belongs_to"
     },
     {
@@ -213865,6 +216972,21 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-hostnames",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-hostnames",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-hostnames",
+      "to": "feature-group:util",
       "type": "belongs_to"
     },
     {
@@ -213883,6 +217005,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-frontend-util-download",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-download",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-download",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-versions",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-versions",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-versions",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:identity-backend-feature-mcp",
       "to": "domain:identity",
       "type": "belongs_to"
@@ -213898,6 +217050,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-backend-util-database",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-database",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-database",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-util-security",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -213909,6 +217076,36 @@
     },
     {
       "from": "project:shared-backend-util-security",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-tcp-port",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-tcp-port",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-tcp-port",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-versions",
       "to": "feature-group:util",
       "type": "belongs_to"
     },
@@ -213928,6 +217125,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-shared-util-iso-dates",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-iso-dates",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-shared-util-iso-dates",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-shared-util-otel-core",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -213958,6 +217170,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-area-queues-backend",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-backend",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-console",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-util-webhook",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -213973,6 +217215,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-frontend-util-access",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-access",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-access",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-shared-util-currency",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -214000,6 +217257,36 @@
     {
       "from": "project:shared-shared-util-security",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-frontend-ui-texts",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-frontend-ui-texts",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-frontend-ui-texts",
+      "to": "feature-group:ui",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-texts",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-texts",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-frontend-ui-texts",
+      "to": "feature-group:ui",
       "type": "belongs_to"
     },
     {
@@ -214018,6 +217305,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-backend-util-access",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-access",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-access",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-backend-util-crypto",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -214029,6 +217331,21 @@
     },
     {
       "from": "project:shared-backend-util-crypto",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-theme",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-theme",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-theme",
       "to": "feature-group:util",
       "type": "belongs_to"
     },
@@ -214138,6 +217455,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-frontend-util-live",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-live",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-live",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:shared-frontend-util-meta",
       "to": "domain:shared",
       "type": "belongs_to"
@@ -214179,6 +217511,21 @@
     },
     {
       "from": "project:shared-backend-util-i18n",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-live",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-backend-util-live",
       "to": "feature-group:util",
       "type": "belongs_to"
     },
@@ -214225,6 +217572,21 @@
     {
       "from": "project:decabill-native-billing-console",
       "to": "feature-group:app",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-api",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-api",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-area-queues-api",
+      "to": "feature-group:api",
       "type": "belongs_to"
     },
     {
@@ -214748,6 +218110,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "file:docs/agenstra/de/features/queues.md",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "file:docs/agenstra/de/features/search-indexes.md",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -215129,6 +218496,11 @@
     },
     {
       "from": "file:docs/agenstra/en/features/opentelemetry.md",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/queues.md",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -215609,6 +218981,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/public-withdrawal.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/de/features/queues.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -216149,6 +219526,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/public-withdrawal.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/en/features/queues.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -218468,6 +221850,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:agenstra-warteschlangen-agenstra",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-was-sie-sehen",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-starten-und-wiederholen",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-was-nicht-gezeigt-wird",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-status-eines-dienstes",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-weitere-dokumentation",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:agenstra-suchindizes-agenstra",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -220759,6 +224171,31 @@
     },
     {
       "from": "concept:agenstra-optional-otlp-export",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-queues-agenstra",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-what-you-see",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-run-and-retry",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-what-is-not-shown",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-state-of-a-service",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -224469,6 +227906,36 @@
     },
     {
       "from": "concept:decabill-ffentliche-api",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-warteschlangen-decabill",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-was-sie-sehen",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-starten-und-wiederholen",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-was-nicht-gezeigt-wird",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-status-eines-dienstes",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-weitere-dokumentation",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -228194,6 +231661,31 @@
     },
     {
       "from": "concept:decabill-public-api",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-queues-decabill",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-what-you-see",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-run-and-retry",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-what-is-not-shown",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-state-of-a-service",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

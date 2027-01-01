@@ -1,8 +1,12 @@
-import { getMissingPatScopes, IS_PUBLIC_KEY, usesLocalUserAccounts } from '@forepath/identity/backend';
+import {
+  getMissingPatScopes,
+  IS_PUBLIC_KEY,
+  REQUIRE_PASSWORD_SESSION_KEY,
+  REQUIRE_SCOPES_KEY,
+  usesLocalUserAccounts,
+} from '@forepath/identity/backend';
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-
-import { REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY } from '../constants/pat.constants';
 
 import type { AuthenticatedUsersRequestUser } from './users-auth.guard';
 

@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -38,6 +38,7 @@ export const ANTIVIRUS_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_000 } };
  * Antivirus of a customer's own service (ClamAV): status, scans, findings, quarantine, schedule and setup. Every write
  * is audited as `antivirus.<resource>.<action>` and announced with the `addon.action_performed` webhook.
  */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/antivirus')
 export class AntivirusController {
   constructor(private readonly antivirusService: AntivirusService) {}

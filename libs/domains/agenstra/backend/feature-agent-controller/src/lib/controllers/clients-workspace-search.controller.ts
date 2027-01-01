@@ -1,8 +1,9 @@
 import {
   ClientUsersRepository,
   ensureClientAccess,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
@@ -20,6 +21,7 @@ import { ClientAgentFileSystemProxyService } from '../services/client-agent-file
 /**
  * Workspace code search against controller-owned OpenSearch corpora (per clientId+agentId).
  */
+@SignedIn()
 @Controller('clients/:id/agents/:agentId/workspace-search')
 export class ClientsWorkspaceSearchController {
   constructor(

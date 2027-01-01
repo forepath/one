@@ -16,3 +16,4 @@ export * from './feature-action-center/src';
 export * from './util-opensearch/src';
 export * from './util-file-storage/src';
 export * from './feature-agent-harness/src';
+export * from './util-access/src';

@@ -1,4 +1,5 @@
 import { normalizeEffectiveMessageFilters } from '@forepath/agenstra/shared/util-opencode-config';
+import { ServiceAccess } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query } from '@nestjs/common';
 
 import { EGRESS_EVENTS_MAX_PAGE_SIZE } from '../constants/egress-guard.constants';
@@ -38,6 +39,7 @@ function toEventDto(event: AgentEgressEventEntity): AgentEgressEventDto {
  * Egress guard (web traffic filtering) status and decision events.
  * `GET /egress/events` is the controller's ingestion feed (monotonic `seq` cursor).
  */
+@ServiceAccess()
 @Controller()
 export class AgentsEgressController {
   constructor(

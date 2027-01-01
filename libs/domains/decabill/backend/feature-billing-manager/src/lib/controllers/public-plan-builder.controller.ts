@@ -15,7 +15,7 @@ export const PUBLIC_PLAN_BUILDER_THROTTLE = { default: { limit: 60, ttl: 60_000 
 
 /** Price calculator of a public plan for websites: its options and the price of a selection. Read only. */
 @Controller('public/service-plan-offerings/:planId')
-@Public()
+@Public({ reason: 'The website calculates prices', protectedBy: 'only published plans, and request limit' })
 @Throttle(PUBLIC_PLAN_BUILDER_THROTTLE)
 export class PublicPlanBuilderController {
   constructor(private readonly builder: PublicPlanBuilderService) {}

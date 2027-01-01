@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -22,6 +22,7 @@ import {
 } from '../dto/project-milestone.dto';
 import { ProjectMilestonesService } from '../services/project-milestones.service';
 
+@SignedIn()
 @Controller('projects/:projectId/milestones')
 export class ProjectMilestonesController {
   constructor(private readonly milestonesService: ProjectMilestonesService) {}

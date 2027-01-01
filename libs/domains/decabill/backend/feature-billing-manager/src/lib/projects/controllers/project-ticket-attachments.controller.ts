@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   Controller,
@@ -59,6 +59,7 @@ export function contentDispositionAttachment(filename: string): string {
   return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
+@SignedIn()
 @Controller('projects/:projectId/tickets/:ticketId/attachments')
 export class ProjectTicketAttachmentsController {
   private readonly logger = new Logger(ProjectTicketAttachmentsController.name);

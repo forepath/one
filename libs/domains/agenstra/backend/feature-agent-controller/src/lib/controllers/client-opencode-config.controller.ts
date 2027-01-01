@@ -6,10 +6,11 @@ import {
 } from '@forepath/agenstra/shared/util-opencode-config';
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureWorkspaceManagementAccess,
   getUserFromRequest,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -57,6 +58,7 @@ import {
 } from '../utils/mcp-oauth-callback.util';
 import { assertNoCredentialKeysInConfig } from '../utils/opencode-config-credentials.utils';
 
+@SignedIn()
 @Controller('clients/:id')
 export class ClientOpencodeConfigController {
   private readonly logger = new Logger(ClientOpencodeConfigController.name);

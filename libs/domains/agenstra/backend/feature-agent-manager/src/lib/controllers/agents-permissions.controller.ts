@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -24,6 +25,7 @@ import { AgentDeploymentActionsService } from '../services/agent-deployment-acti
  * HTTP endpoints for OpenCode permission and question replies.
  * Controller proxies these; ChatFilter stack is untouched.
  */
+@ServiceAccess()
 @Controller('agents')
 export class AgentsPermissionsController {
   constructor(

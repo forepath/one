@@ -8,6 +8,7 @@ import {
   isAdministrativeRole,
   type RequestWithUser,
   RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import {
   Body,
@@ -32,6 +33,7 @@ import {
 } from '../dto/deployments/deployment-connection.dto';
 import { DeploymentConnectionsService } from '../services/deployment-connections.service';
 
+@SignedIn()
 @Controller('connections/deployments')
 @RequireScopes('connections:admin')
 export class DeploymentConnectionsController {

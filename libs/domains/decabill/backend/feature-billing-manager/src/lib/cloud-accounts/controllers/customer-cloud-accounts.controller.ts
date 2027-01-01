@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -43,6 +43,7 @@ function customerId(req: RequestWithUser): string {
 }
 
 /** The caller's own cloud provider accounts ("bring your own cloud"). Credentials are write-only. */
+@SignedIn()
 @Controller('customer-cloud-accounts')
 export class CustomerCloudAccountsController {
   constructor(private readonly accounts: CustomerCloudAccountsService) {}

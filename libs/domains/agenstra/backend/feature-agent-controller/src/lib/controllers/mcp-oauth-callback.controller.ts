@@ -26,7 +26,10 @@ export class McpOAuthCallbackController {
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
-  @Public()
+  @Public({
+    reason: 'The browser comes back from the sign-in of another provider',
+    protectedBy: 'single-use state of the sign-in',
+  })
   @Get('callback')
   async callback(
     @Param('clientId', new ParseUUIDPipe({ version: '4' })) clientId: string,

@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Req } from '@nestjs/common';
 
 import { UsageSummaryDto } from '../dto/usage-summary.dto';
@@ -6,6 +6,7 @@ import { SubscriptionService } from '../services/subscription.service';
 import { UsageService } from '../services/usage.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
+@SignedIn()
 @Controller('usage')
 export class UsageController {
   constructor(

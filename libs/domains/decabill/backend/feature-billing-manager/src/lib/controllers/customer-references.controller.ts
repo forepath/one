@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
@@ -64,6 +64,7 @@ export function sendReferenceDocument(
 }
 
 /** The caller's own references ("your reference") and their documents. */
+@SignedIn()
 @Controller('customer-references')
 export class CustomerReferencesController {
   constructor(

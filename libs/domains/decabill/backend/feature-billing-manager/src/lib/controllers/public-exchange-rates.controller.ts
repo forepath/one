@@ -10,7 +10,7 @@ import type { PublicExchangeRatesDto } from '../dto/public-exchange-rates.dto';
  * Public data only: ECB reference rates and the operator's manual rates, no tenant data besides the default currency.
  */
 @Controller('public/exchange-rates')
-@Public()
+@Public({ reason: 'The website shows prices in other currencies', protectedBy: 'only public exchange rates' })
 export class PublicExchangeRatesController {
   constructor(private readonly fx: AccountingFxService) {}
 

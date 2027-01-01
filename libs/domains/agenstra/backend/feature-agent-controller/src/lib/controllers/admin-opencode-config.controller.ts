@@ -3,6 +3,7 @@ import {
   isAdministrativeRole,
   type RequestWithUser,
   RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Body, Controller, ForbiddenException, Get, Logger, Optional, Put, Req } from '@nestjs/common';
 
@@ -12,6 +13,7 @@ import { OpencodeConfigSyncTargetsService } from '../services/opencode-config-sy
 import { OpencodeConfigService } from '../services/opencode-config.service';
 import { hasAgentConfigChanges, summarizeAgentConfigChange } from '../utils/agent-config-change.utils';
 
+@SignedIn()
 @Controller('admin/opencode/config')
 @RequireScopes('clients:admin')
 export class AdminOpencodeConfigController {

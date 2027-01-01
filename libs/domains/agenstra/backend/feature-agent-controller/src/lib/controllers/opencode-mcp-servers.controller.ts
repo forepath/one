@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 
 import {
@@ -8,6 +8,7 @@ import {
 import { OpencodeMcpServerDto, OpencodeMcpServersListDto } from '../dto/opencode-mcp-servers.dto';
 import { OpencodeMcpServersCatalogService } from '../services/opencode-mcp-servers-catalog.service';
 
+@SignedIn()
 @Controller('opencode/mcp-servers')
 @RequireScopes('clients:read')
 export class OpencodeMcpServersController {

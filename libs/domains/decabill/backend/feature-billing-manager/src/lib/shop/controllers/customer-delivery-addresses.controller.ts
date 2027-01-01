@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -23,6 +23,7 @@ import {
 import { DeliveryAddressesService } from '../services/delivery-addresses.service';
 
 /** The calling customer's saved delivery addresses (goods of article orders and plans with articles). */
+@SignedIn()
 @Controller('customer-profile/delivery-addresses')
 @RequireScopes('customer_profile:write')
 export class CustomerDeliveryAddressesController {

@@ -1,8 +1,9 @@
 import {
   ClientUsersRepository,
   ensureClientAccess,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -26,6 +27,7 @@ import { ChatPlanService, type ChatPlanListState } from '../services/chat-plan.s
 
 const CHAT_PLAN_LIST_STATES: readonly ChatPlanListState[] = ['editable', 'readonly'];
 
+@SignedIn()
 @Controller('clients/:id/agents/:agentId')
 export class ChatPlanController {
   constructor(

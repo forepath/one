@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Controller,
@@ -29,6 +29,7 @@ function requireUserId(req: RequestWithUser): string {
 }
 
 /** Documents of the signed-in customer (signer, copy recipient, shared with the customer). */
+@SignedIn()
 @Controller('documents')
 export class DocumentsController {
   constructor(private readonly service: DocumentsCustomerService) {}

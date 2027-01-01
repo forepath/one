@@ -1,8 +1,7 @@
+import { USERS_ROLES_KEY } from '@forepath/shared/backend/util-access';
 import { SetMetadata } from '@nestjs/common';
 
 import { UserRole } from '../entities/user.entity';
-
-export const USERS_ROLES_KEY = 'users.roles';
 
 /**
  * Decorator for app-level role checking (users table / JWT payload).

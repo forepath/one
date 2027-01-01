@@ -1,4 +1,4 @@
-import { isAdministrativeRole, RequireScopes } from '@forepath/identity/backend';
+import { isAdministrativeRole, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -51,6 +51,7 @@ function parseBackorderStatuses(status?: string): BackorderStatus[] | undefined 
   return values as BackorderStatus[];
 }
 
+@SignedIn()
 @Controller('backorders')
 export class BackordersController {
   constructor(

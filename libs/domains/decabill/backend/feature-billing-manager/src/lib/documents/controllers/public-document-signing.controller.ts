@@ -41,7 +41,7 @@ export const PUBLIC_DOCUMENT_SIGNING_THROTTLE = { default: { limit: 10, ttl: 60_
  * and never send the URL (with its token) as referrer.
  */
 @Controller('public/documents/sign')
-@Public()
+@Public({ reason: 'Signers do not need an account', protectedBy: 'secret link, one-time code and request limit' })
 @Throttle(PUBLIC_DOCUMENT_SIGNING_THROTTLE)
 export class PublicDocumentSigningController {
   constructor(private readonly publicSigning: PublicDocumentSigningService) {}

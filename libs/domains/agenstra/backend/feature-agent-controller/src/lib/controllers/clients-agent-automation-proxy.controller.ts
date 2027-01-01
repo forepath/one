@@ -5,8 +5,9 @@ import {
 import {
   ClientUsersRepository,
   ensureClientAccess,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Body, Controller, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
@@ -16,6 +17,7 @@ import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.s
 /**
  * Proxies ticket-automation verification HTTP calls to the client's agent-manager.
  */
+@SignedIn()
 @Controller('clients/:clientId/agents/:agentId/automation')
 export class ClientsAgentAutomationProxyController {
   constructor(

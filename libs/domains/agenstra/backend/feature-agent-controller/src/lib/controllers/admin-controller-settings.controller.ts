@@ -1,4 +1,10 @@
-import { RequireScopes, UserRole, getUserFromRequest, type RequestWithUser } from '@forepath/identity/backend';
+import {
+  getUserFromRequest,
+  type RequestWithUser,
+  RequireScopes,
+  SignedIn,
+  UserRole,
+} from '@forepath/identity/backend';
 import type { SettingsOverviewResponse, SettingStateView } from '@forepath/shared/backend/util-settings-overrides';
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Put, Req } from '@nestjs/common';
 
@@ -9,6 +15,7 @@ import { ControllerSettingsService } from '../services/controller-settings.servi
  * Administration → Settings: overrides of controller environment variables.
  * Admin-only: system settings are excluded from the manager role on purpose.
  */
+@SignedIn()
 @Controller('admin/settings')
 @RequireScopes('clients:admin')
 export class AdminControllerSettingsController {

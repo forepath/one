@@ -9,15 +9,17 @@ alwaysApply: false
 
 Every route has one of five kinds of access:
 
-| Access | Who gets in | What the service has to do |
-| ------ | ----------- | -------------------------- |
-| `admin` | Administrators, and managers where allowed | Nothing more |
-| `signedIn` | Every signed-in user | Check whom the record belongs to |
-| `interactive` | Only people in a browser session, no tokens | The same |
-| `service` | Another of our backends, or an enrolled server | Check the identity of the sender |
-| `public` | Everyone | Give a reason, set a request limit, name what protects it |
+| Access | Marking | Who gets in | What the service has to do |
+| ------ | ------- | ----------- | -------------------------- |
+| `admin` | `@UsersRoles(...)` | Administrators, and managers where allowed | Nothing more |
+| `signedIn` | `@SignedIn()` | Every signed-in user | Check whom the record belongs to |
+| `interactive` | `@RequireInteractiveSession()` | Only people in a browser session, no tokens | The same |
+| `service` | `@ServiceAccess(...)` | Another of our backends, or an enrolled server | Check the identity of the sender |
+| `public` | `@Public({ reason, protectedBy })` | Everyone | Set a request limit |
 
-- **Without a role a route is open to every signed-in user.** The guards cannot know who owns a record, so the service checks it.
+- **Without a marking the application does not start.** The markings are in `libs/domains/shared/backend/util-access`. Live connections use `@LiveConnection`.
+- **Access list:** `access-list.txt` in the folder of each backend shows who may call what. Its test fails if a line changes. Write the list again only if the change is intended.
+- **The guards cannot know who owns a record,** so the service checks it.
 - **Other tenants:** every query contains the tenant. An entry of somebody else gets the same answer as a missing one.
 - **Access tokens:** a route for them names its permission with `@RequireScopes`.
 - **Moving code never changes who has access.** Guards and decorators move together with the route.

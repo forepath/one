@@ -5,8 +5,9 @@ import {
   ClientUsersRepository,
   ensureClientAccess,
   getUserFromRequest,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import {
   All,
@@ -150,6 +151,7 @@ function toConversationItem(message: ChatSessionMessage) {
  * Turns run in a visible chat session (primary by default, selectable via `X-Agenstra-Chat-Id`, `chat_id`,
  * `conversation` or `previous_response_id`) with the chat's interactive permissions and message filters.
  */
+@SignedIn()
 @Controller('clients/:id/agents/:agentId/openai/v1')
 @UseGuards(OpenAiCompatibleEnabledGuard)
 @UseFilters(OpenAiCompatibleExceptionFilter)

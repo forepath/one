@@ -1,5 +1,4 @@
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import { Public as HybridPublic } from '@forepath/identity/backend/util-auth/core';
+import { Public } from '@forepath/shared/backend/util-access';
 import { Controller, Get } from '@nestjs/common';
 
 /**
@@ -14,14 +13,16 @@ export interface HealthResponseDto {
  * Controller for health check endpoints.
  * Provides health status for monitoring and load balancer checks.
  */
-@HybridPublic()
+@Public({
+  reason: 'Monitoring has to work before anybody signs in',
+  protectedBy: 'only returns the state and the time',
+})
 @Controller('health')
 export class HealthController {
   /**
    * Get health status of the application.
    * @returns Health status with timestamp
    */
-  @HybridPublic()
   @Get()
   getHealth(): HealthResponseDto {
     return {

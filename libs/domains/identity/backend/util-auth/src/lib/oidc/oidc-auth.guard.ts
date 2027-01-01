@@ -1,10 +1,10 @@
+import { IS_PUBLIC_KEY } from '@forepath/shared/backend/util-access';
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
 import { getAuthenticationMethod } from '../authentication-method';
 import { isBullBoardRequestPath } from '../bull-board-request-path';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { getHttpRequestPath } from '../http-request-path.util';
 import { isOtelMetricsRequestPath } from '../otel-metrics-request-path';
 

@@ -1,4 +1,4 @@
-import { getInternalMcpBlockedAreas, RequireScopes } from '@forepath/identity/backend';
+import { getInternalMcpBlockedAreas, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -14,6 +14,7 @@ const SEARCH_THROTTLE = { default: { limit: 120, ttl: 60_000 } };
  * Quick search of the console and of the MCP server. `search:read` only opens the route: which records an access token
  * finds is decided for every kind by the scope of its list route (see `maySearch`).
  */
+@SignedIn()
 @Controller('quick-search')
 @RequireScopes('search:read')
 export class QuickSearchController {

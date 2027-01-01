@@ -9,6 +9,7 @@ import {
 } from '@forepath/identity/backend';
 import { UsersRepository } from '@forepath/identity/backend';
 import { getOrInitSocketTenantId, readIncomingTenantIdFromHandshake, runWithTenantId } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { Logger, Optional } from '@nestjs/common';
 import {
@@ -114,6 +115,11 @@ type BillingSocket = Socket & {
  * Handles WebSocket connections, authentication, and billing status updates.
  * Authenticates sessions exclusively against the database-backed billing management system.
  */
+@LiveConnection({
+  access: 'signedIn',
+  inbound: BILLING_SOCKET_INBOUND_SCOPES,
+  outbound: BILLING_SOCKET_OUTBOUND_SCOPES,
+})
 @WebSocketGateway({
   namespace: process.env.WEBSOCKET_NAMESPACE || 'socket/billing',
   cors: {

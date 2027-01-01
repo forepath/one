@@ -1,4 +1,4 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -54,6 +54,7 @@ export class InvoicesSummaryResponseDto {
   historyCount!: number;
 }
 
+@SignedIn()
 @Controller('invoices')
 export class InvoicesController {
   constructor(

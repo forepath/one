@@ -1,4 +1,5 @@
 import {
+  SignedIn,
   getMissingPatScopes,
   getUserFromRequest,
   RequireScopes,
@@ -22,6 +23,7 @@ import { ClientsService } from '../services/clients.service';
  * admin overview, PATs get no console-admin bypass: their view only holds items of workspaces the token's user is a
  * member of (instance-wide items stay). The static credential has no user (no silences) and gets no view.
  */
+@SignedIn()
 @Controller('admin/action-center')
 @RequireScopes('action_center:admin')
 export class AdminActionCenterController {

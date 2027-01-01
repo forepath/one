@@ -1,4 +1,4 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, Res, StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 
@@ -34,6 +34,7 @@ import { requireUserId } from './customer-delivery-addresses.controller';
 const UUID = new ParseUUIDPipe({ version: '4' });
 
 /** Customer shop catalog: sellable articles, article presentation of plans, pictures. */
+@SignedIn()
 @Controller('shop')
 export class ShopCatalogController {
   constructor(
@@ -96,6 +97,7 @@ export class ShopCatalogController {
 }
 
 /** The calling customer's article orders. */
+@SignedIn()
 @Controller('article-orders')
 export class ArticleOrdersController {
   constructor(

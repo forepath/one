@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, Header, HttpCode, HttpStatus, Param, Post, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -18,6 +18,7 @@ import { BackupRunsService } from '../services/backup-runs.service';
 import { customerActor, uuidPipe } from './backup-controller.utils';
 
 /** The "Backups" tab of the caller's own service (`backups:read`; changes `backups:write`). */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/backup-manager')
 export class BackupServiceController {
   constructor(

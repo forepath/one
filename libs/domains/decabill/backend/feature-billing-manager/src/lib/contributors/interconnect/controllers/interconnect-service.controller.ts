@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Controller,
@@ -20,6 +20,7 @@ import { InterconnectServiceOverviewService } from '../services/interconnect-ser
 import { INTERCONNECT_WRITE_THROTTLE } from './interconnect.controller';
 
 /** The "Interconnect" tab of the caller's own service (`interconnect:read`; refresh / retry `interconnect:write`). */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/interconnect')
 export class InterconnectServiceController {
   constructor(private readonly overview: InterconnectServiceOverviewService) {}

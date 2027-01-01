@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -59,6 +59,7 @@ export const NETWORK_MANAGER_WRITE_THROTTLE = { default: { limit: 30, ttl: 60_00
  * catalog add-on may make it read-only for customers). Every change is audited as `network_manager.<type>.<action>`
  * and published as `addon.action_performed`; confirmed changes as `network_change.applied`.
  */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/network-manager')
 export class NetworkManagerController {
   constructor(

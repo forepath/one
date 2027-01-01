@@ -31,7 +31,7 @@ export class PostalWebhookController {
 
   constructor(private readonly postalLetterService: PostalLetterService) {}
 
-  @Public()
+  @Public({ reason: 'The postal service reports the state of letters', protectedBy: 'signature of the sender' })
   @Post(':provider')
   @HttpCode(200)
   async handle(@Param('provider') provider: string, @Req() req: RawBodyRequest): Promise<{ received: boolean }> {

@@ -6,6 +6,7 @@ import {
   type SocketUserInfo,
 } from '@forepath/identity/backend';
 import { readIncomingTenantIdFromHandshake, runWithTenantId } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { Logger, OnModuleDestroy } from '@nestjs/common';
 import {
@@ -41,6 +42,11 @@ type InventorySocket = Socket & { data: { userInfo?: SocketUserInfo; tenantId?: 
  * Interactive admins join the tenant room on `subscribeInventory`; machine tokens additionally need
  * `websocket:inventory:read` + `inventory:admin` and only receive events their scopes permit.
  */
+@LiveConnection({
+  access: 'admin',
+  inbound: INVENTORY_SOCKET_INBOUND_SCOPES,
+  outbound: INVENTORY_SOCKET_OUTBOUND_SCOPES,
+})
 @WebSocketGateway({
   namespace: process.env.INVENTORY_WEBSOCKET_NAMESPACE || 'socket/inventory',
   cors: {

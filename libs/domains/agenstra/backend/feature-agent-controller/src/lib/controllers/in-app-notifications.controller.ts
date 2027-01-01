@@ -1,4 +1,4 @@
-import { getUserFromRequest, RequireScopes, type RequestWithUser } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   INSTANCE_SCOPE_KEY,
   InAppNotificationStoreService,
@@ -30,6 +30,7 @@ import {
  * history. The static credential (API key) has no user and is rejected. Read / remove / clear are pushed to all the
  * user's sockets (`notificationState`).
  */
+@SignedIn()
 @Controller('in-app-notifications')
 export class InAppNotificationsController {
   constructor(private readonly store: InAppNotificationStoreService) {}

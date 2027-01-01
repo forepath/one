@@ -14,8 +14,9 @@ import {
 import {
   ClientUsersRepository,
   ensureClientAccess,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { isSafeGitRef } from '@forepath/shared/shared/util-security';
 import {
@@ -49,6 +50,7 @@ function assertSafeBranchParam(branch: string): void {
  * Controller for proxied agent VCS (Version Control System) operations.
  * Provides endpoints that proxy VCS requests to client endpoints.
  */
+@SignedIn()
 @Controller('clients/:clientId/agents/:agentId/vcs')
 export class ClientsVcsController {
   constructor(

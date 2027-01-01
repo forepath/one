@@ -1,4 +1,4 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -56,6 +56,7 @@ export class UpdateServicePlanImageDto {
  * Catalog pictures of service plans: managed by admins and managers, read by everyone who can read the catalog
  * (customers only for active plans).
  */
+@SignedIn()
 @Controller('service-plans/:planId/images')
 export class ServicePlanImagesController {
   constructor(private readonly images: ServicePlanImagesService) {}

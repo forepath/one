@@ -16,7 +16,7 @@ export * from './lib/rate-limit.config';
 
 // Phase 2a: New exports
 export * from './lib/client-access.utils';
-export * from './lib/decorators/public.decorator';
+export * from '@forepath/shared/backend/util-access';
 export * from './lib/decorators/users-roles.decorator';
 export * from './lib/entities/authentication-type.enum';
 export * from './lib/entities/client-user.entity';

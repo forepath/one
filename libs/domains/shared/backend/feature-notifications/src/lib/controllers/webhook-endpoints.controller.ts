@@ -1,3 +1,4 @@
+import { REQUIRE_SCOPES_KEY, SignedIn } from '@forepath/shared/backend/util-access';
 import {
   Body,
   Controller,
@@ -32,9 +33,6 @@ import { WebhookDeliveriesRepository } from '../repositories/webhook-deliveries.
 import { NotificationDispatcherService } from '../services/notification-dispatcher.service';
 import { WebhookDeliveryService } from '../services/webhook-delivery.service';
 import { WebhookEndpointService } from '../services/webhook-endpoint.service';
-
-/** Must match identity `REQUIRE_SCOPES_KEY` (avoid shared→identity dependency). */
-const REQUIRE_SCOPES_KEY = 'identity.require_scopes';
 
 export class WebhookEndpointsController {
   constructor(
@@ -169,6 +167,7 @@ export class WebhookEndpointsController {
 }
 
 export function createWebhookEndpointsController(controllerPath: string): typeof WebhookEndpointsController {
+  @SignedIn()
   @Controller(controllerPath)
   @SetMetadata(REQUIRE_SCOPES_KEY, ['webhooks:admin'])
   class ConfiguredWebhookEndpointsController extends WebhookEndpointsController {}

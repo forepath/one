@@ -11,11 +11,12 @@ import type {
 } from '@forepath/agenstra/shared/util-opencode-config';
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureClientAccess,
   ensureWorkspaceManagementAccess,
   getUserFromRequest,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import {
   Body,
@@ -58,6 +59,7 @@ const DEPLOYMENT_WORKFLOW_APPROVAL_FILTER = { pending: 'pending', approved: 'app
  * Workflows proposed or changed by an environment (MCP) are pending until a workspace admin approves them (`approval`,
  * or saving the complete editor form with `PUT`); nobody can start runs of a pending workflow.
  */
+@SignedIn()
 @Controller('clients/:clientId/deployments')
 export class ClientDeploymentsController {
   constructor(

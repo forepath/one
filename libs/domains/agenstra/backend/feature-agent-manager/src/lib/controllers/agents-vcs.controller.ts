@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -29,6 +30,7 @@ import { AgentsVcsService } from '../services/agents-vcs.service';
  * Controller for agent VCS (Version Control System) operations.
  * Provides endpoints for git operations in agent containers.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/vcs')
 export class AgentsVcsController {
   constructor(private readonly agentsVcsService: AgentsVcsService) {}

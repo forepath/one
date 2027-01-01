@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -20,6 +20,7 @@ import { AppStoreInstallationsService } from '../services/app-store-installation
 import { customerActor } from './app-store-controller.utils';
 
 /** The "Applications" tab of the caller's own service (`applications:read`; changes `applications:write`). */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/application-store')
 export class ApplicationStoreServiceController {
   constructor(private readonly installations: AppStoreInstallationsService) {}

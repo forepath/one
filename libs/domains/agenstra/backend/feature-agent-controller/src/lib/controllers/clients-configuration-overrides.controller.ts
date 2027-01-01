@@ -4,16 +4,18 @@ import {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureWorkspaceManagementAccess,
   getUserFromRequest,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Put, Req } from '@nestjs/common';
 
 import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientWorkspaceConfigurationOverridesProxyService } from '../services/client-workspace-configuration-overrides-proxy.service';
 
+@SignedIn()
 @Controller('clients/:id/configuration-overrides')
 export class ClientsConfigurationOverridesController {
   constructor(

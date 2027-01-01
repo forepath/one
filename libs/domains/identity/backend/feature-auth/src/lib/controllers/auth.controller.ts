@@ -55,7 +55,7 @@ const AUTH_EMAIL_THROTTLE = { default: { limit: 5, ttl: 60_000 } };
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Public()
+  @Public({ reason: 'Part of the sign-in', protectedBy: 'password, second factor and request limit' })
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -66,14 +66,14 @@ export class AuthController {
   }
 
   /** Answers 409 for an existing email (the console relies on it); rate limited per client address. */
-  @Public()
+  @Public({ reason: 'New users create their account', protectedBy: 'confirmation by email and request limit' })
   @Throttle(AUTH_EMAIL_THROTTLE)
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     return this.authService.register(dto.email, dto.password);
   }
 
-  @Public()
+  @Public({ reason: 'New users confirm their address', protectedBy: 'one-time code and request limit' })
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('confirm-email')
   @HttpCode(HttpStatus.OK)
@@ -81,7 +81,10 @@ export class AuthController {
     return this.authService.confirmEmail(dto.email, dto.code);
   }
 
-  @Public()
+  @Public({
+    reason: 'Users who forgot their password cannot sign in',
+    protectedBy: 'the same answer for unknown addresses, and request limit',
+  })
   @Throttle(AUTH_EMAIL_THROTTLE)
   @Post('request-password-reset')
   @HttpCode(HttpStatus.OK)
@@ -89,7 +92,7 @@ export class AuthController {
     return this.authService.requestPasswordReset(dto.email);
   }
 
-  @Public()
+  @Public({ reason: 'Users who forgot their password cannot sign in', protectedBy: 'one-time code and request limit' })
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)

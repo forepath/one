@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -40,6 +40,7 @@ export const CART_PROMOTION_CODE_THROTTLE = { default: { limit: 10, ttl: 60_000 
  * The calling customer's shopping cart (always the caller's own: no ids of other customers are accepted) and its
  * checkout.
  */
+@SignedIn()
 @Controller('cart')
 @RequireScopes('cart:write')
 export class CartController {

@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -30,6 +30,7 @@ import { ProjectTicketsService } from '../services/project-tickets.service';
 
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+@SignedIn()
 @Controller('projects/:projectId/tickets')
 export class ProjectTicketsController {
   constructor(private readonly ticketsService: ProjectTicketsService) {}

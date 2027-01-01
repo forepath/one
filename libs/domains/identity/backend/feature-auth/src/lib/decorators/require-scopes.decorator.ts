@@ -1,6 +1,5 @@
+import { REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY } from '@forepath/identity/backend';
 import { SetMetadata } from '@nestjs/common';
-
-import { REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY } from '../constants/pat.constants';
 
 /**
  * Require the listed PAT scopes when the JWT was issued via personal access token.

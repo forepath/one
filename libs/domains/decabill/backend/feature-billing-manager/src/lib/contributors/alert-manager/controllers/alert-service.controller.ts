@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
@@ -18,6 +18,7 @@ import { AlertRulesService } from '../services/alert-rules.service';
 import { customerActor, uuidPipe } from './alert-controller.utils';
 
 /** The "Alerts" tab of the caller's own service (`alerts:read`; changes `alerts:write`). */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/alert-manager')
 export class AlertServiceController {
   constructor(private readonly rules: AlertRulesService) {}

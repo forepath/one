@@ -16,8 +16,9 @@ import {
   ClientUsersRepository,
   ensureClientAccess,
   getUserFromRequest,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 
@@ -52,6 +53,7 @@ const CHATS_SCOPE = 'agent_chats:read';
  * limits them to the workspace's own environments. Graph data mirrors other resources, so PAT callers also need
  * the scopes of the mirrored resource (files, chats, tickets, knowledge).
  */
+@SignedIn()
 @Controller()
 export class ClientsGraphController {
   constructor(

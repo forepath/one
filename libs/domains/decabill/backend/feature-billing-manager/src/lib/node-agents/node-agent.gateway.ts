@@ -1,5 +1,6 @@
 import { NODE_AGENT_SOCKET_NAMESPACE } from '@forepath/decabill/shared/util-node-agent-protocol';
 import { readIncomingTenantIdFromHandshake } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { Logger } from '@nestjs/common';
 import {
   ConnectedSocket,
@@ -34,6 +35,7 @@ type NodeAgentSocket = Socket & { data: NodeAgentSocketData };
  * NodeAgentSessionsService.authenticate). Payloads are end-to-end encrypted inside `frame` events; agents are not
  * browsers, so no CORS origin is allowed.
  */
+@LiveConnection({ access: 'service' })
 @WebSocketGateway({
   namespace: process.env['NODE_AGENT_WEBSOCKET_NAMESPACE'] || NODE_AGENT_SOCKET_NAMESPACE,
   cors: { origin: false },

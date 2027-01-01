@@ -1,0 +1,1442 @@
+ALL /mcp/:tenant: signedIn, scopes mcp:write, limit 240 per 60 s
+ALL /mcp: signedIn, scopes mcp:write, limit 240 per 60 s
+DELETE /addons/:id/meters/:meterId: admin (admin, manager), scopes catalog:admin
+DELETE /addons/:id: admin (admin, manager), scopes catalog:admin
+DELETE /admin/billing/accounting/accounts/:accountId: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+DELETE /admin/billing/accounting/banking/csv-mappings/:id: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+DELETE /admin/billing/accounting/banking/rules/:id: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+DELETE /admin/billing/accounting/journal/:entryId/links/:linkId: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+DELETE /admin/billing/action-center/silences/:silenceId: admin (admin, manager), scopes action_center:admin
+DELETE /admin/billing/contributor/addon/alert-manager/channels/:id: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+DELETE /admin/billing/contributor/addon/alert-manager/presets/:id/services/:itemId: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+DELETE /admin/billing/contributor/addon/alert-manager/presets/:id: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+DELETE /admin/billing/contributor/addon/application-store/repositories/:repositoryId: admin (admin, manager), scopes applications:admin
+DELETE /admin/billing/contributor/addon/backup-manager/backups/:id: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+DELETE /admin/billing/contributor/addon/backup-manager/targets/:id: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+DELETE /admin/billing/contributor/addon/container-manager/swarms/:swarmId/nodes/:nodeId: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+DELETE /admin/billing/contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+DELETE /admin/billing/contributor/addon/container-manager/swarms/:swarmId/volumes/:volumeId: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+DELETE /admin/billing/contributor/addon/container-manager/swarms/:swarmId: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+DELETE /admin/billing/contributor/addon/dns-manager/zones/:id/records/:recordId: admin (admin, manager), scopes dns:admin
+DELETE /admin/billing/contributor/addon/dns-manager/zones/:id/services/:grantId: admin (admin, manager), scopes dns:admin
+DELETE /admin/billing/contributor/addon/interconnect/networks/:networkId/members/:memberId: admin (admin, manager), scopes interconnect:admin
+DELETE /admin/billing/contributor/addon/interconnect/networks/:networkId/peerings/:peeringId: admin (admin, manager), scopes interconnect:admin
+DELETE /admin/billing/contributor/addon/interconnect/networks/:networkId/routing/bgp-peers/:peerId: admin (admin, manager), scopes interconnect:admin
+DELETE /admin/billing/contributor/addon/interconnect/networks/:networkId/subnets/:subnetId: admin (admin, manager), scopes interconnect:admin
+DELETE /admin/billing/contributor/addon/interconnect/networks/:networkId: admin (admin, manager), scopes interconnect:admin
+DELETE /admin/billing/contributor/addon/network-manager/presets/:id: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+DELETE /admin/billing/cost-centers/:id/budgets/:year: admin (admin, manager), scopes cost_centers:admin
+DELETE /admin/billing/cost-centers/:id: admin (admin, manager), scopes cost_centers:admin
+DELETE /admin/billing/cost-centers/allocation-keys/:id: admin (admin, manager), scopes cost_centers:admin
+DELETE /admin/billing/customer-profiles/:id/data/:key: admin (admin, manager), scopes customer_profile:admin
+DELETE /admin/billing/customer-profiles/:id: admin (admin, manager), scopes customer_profile:admin
+DELETE /admin/billing/customer-references/:id: admin (admin, manager), scopes references:admin
+DELETE /admin/billing/customer-references/documents/:documentId: admin (admin, manager), scopes references:admin
+DELETE /admin/billing/dns/zones/:id: admin (admin, manager), scopes dns:admin
+DELETE /admin/billing/documents/:id/links/:linkId: admin (admin, manager), scopes documents:admin
+DELETE /admin/billing/documents/:id: admin (admin, manager), scopes documents:admin
+DELETE /admin/billing/dunning/levels: admin (admin, manager), scopes dunning:admin
+DELETE /admin/billing/employee-profiles/:id/data/:key: admin (admin), scopes employee_profile:admin
+DELETE /admin/billing/employee-profiles/:id: admin (admin), scopes employee_profile:admin
+DELETE /admin/billing/inventory/articles/:articleId/images/:imageId: admin (admin, manager), scopes inventory:admin
+DELETE /admin/billing/inventory/articles/:id: admin (admin, manager), scopes inventory:admin
+DELETE /admin/billing/inventory/compartments/:id: admin (admin, manager), scopes inventory:admin
+DELETE /admin/billing/inventory/stock/:id: admin (admin, manager), scopes inventory:admin
+DELETE /admin/billing/inventory/warehouses/:id: admin (admin, manager), scopes inventory:admin
+DELETE /admin/billing/invoices/:invoiceRefId: admin (admin, manager), scopes invoices:admin
+DELETE /admin/billing/offers/:id: admin (admin, manager), scopes offers:admin
+DELETE /admin/billing/projects/:id: admin (admin, manager), scopes projects:admin
+DELETE /admin/billing/promotions/:id: admin (admin, manager), scopes promotions:admin
+DELETE /admin/billing/settings/:settingKey: admin (admin), scopes settings:admin
+DELETE /admin/billing/shipments/:id: admin (admin, manager), scopes inventory:admin
+DELETE /admin/billing/shipping-zones/:id: admin (admin, manager), scopes inventory:admin
+DELETE /admin/billing/subscriptions/:id/meter-entries/:entryId: admin (admin, manager), scopes usage:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/backup-manager/plans/:planId: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/:resourceType/:resourceId: admin (admin, manager), scopes subscriptions:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name: admin (admin, manager), scopes subscriptions:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records/:recordId: admin (admin, manager), scopes dns:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId: admin (admin, manager), scopes dns:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/addresses/:entryId: admin (admin, manager), scopes network:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/bonds/:entryId: admin (admin, manager), scopes network:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/rules/:ruleId: admin (admin, manager), scopes network:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/masquerades/:entryId: admin (admin, manager), scopes network:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/presets/:assignmentId: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/routes/:entryId: admin (admin, manager), scopes network:admin
+DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/vlans/:entryId: admin (admin, manager), scopes network:admin
+DELETE /admin/billing/supplier-invoices/:id/supporting-documents/:documentId: admin (admin, manager), scopes supplier_invoices:admin
+DELETE /admin/billing/supplier-invoices/:id: admin (admin, manager), scopes supplier_invoices:admin
+DELETE /admin/billing/supplier-profiles/:id/data/:key: admin (admin, manager), scopes supplier_profile:admin
+DELETE /admin/billing/supplier-profiles/:id: admin (admin, manager), scopes supplier_profile:admin
+DELETE /admin/billing/vehicles/:id: admin (admin, manager), scopes vehicles:admin
+DELETE /admin/billing/vehicles/accidents/:id: admin (admin, manager), scopes vehicles:admin
+DELETE /admin/billing/vehicles/attachments/:id: admin (admin, manager), scopes vehicles:admin
+DELETE /admin/billing/vehicles/licence-checks/:id: admin (admin, manager), scopes vehicles:admin
+DELETE /admin/billing/vehicles/maintenance/items/:id: admin (admin, manager), scopes vehicles:admin
+DELETE /admin/billing/vehicles/maintenance/records/:id: admin (admin, manager), scopes vehicles:admin
+DELETE /admin/billing/webhooks/:id: signedIn, scopes webhooks:admin
+DELETE /apps/:id/grants/:grantId: admin (admin, no tokens), guards UsersAuthGuard
+DELETE /apps/:id/grants: admin (admin, no tokens), guards UsersAuthGuard
+DELETE /apps/:id: admin (admin, no tokens), guards UsersAuthGuard
+DELETE /auth/2fa/email: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+DELETE /auth/2fa/totp: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+DELETE /auth/2fa/webauthn/credentials/:id: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+DELETE /auth/apps/grants/:grantId: interactive (no tokens), guards UsersAuthGuard
+DELETE /auth/tokens/:id: interactive (no tokens), guards UsersAuthGuard
+DELETE /cart/items/:id/promotion-code: signedIn, scopes cart:write
+DELETE /cart/items/:id: signedIn, scopes cart:write
+DELETE /cart: signedIn, scopes cart:write
+DELETE /contributor/addon/alert-manager/channels/:id: signedIn, scopes alerts:write, limit 30 per 60 s
+DELETE /contributor/addon/alert-manager/presets/:id/services/:itemId: signedIn, scopes alerts:write, limit 30 per 60 s
+DELETE /contributor/addon/alert-manager/presets/:id: signedIn, scopes alerts:write, limit 30 per 60 s
+DELETE /contributor/addon/backup-manager/backups/:id: signedIn, scopes backups:write, limit 20 per 60 s
+DELETE /contributor/addon/backup-manager/targets/:id: signedIn, scopes backups:write, limit 20 per 60 s
+DELETE /contributor/addon/container-manager/swarms/:swarmId/nodes/:nodeId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+DELETE /contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+DELETE /contributor/addon/container-manager/swarms/:swarmId/volumes/:volumeId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+DELETE /contributor/addon/container-manager/swarms/:swarmId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+DELETE /contributor/addon/dns-manager/zones/:id/records/:recordId: signedIn, scopes dns:write, limit 30 per 60 s
+DELETE /contributor/addon/dns-manager/zones/:id/services/:grantId: signedIn, scopes dns:write, limit 30 per 60 s
+DELETE /contributor/addon/dns-manager/zones/:id: signedIn, scopes dns:write, limit 30 per 60 s
+DELETE /contributor/addon/domain-manager/contacts/:id: signedIn, scopes domain_contacts:write, limit 30 per 60 s
+DELETE /contributor/addon/interconnect/networks/:networkId/members/:memberId: signedIn, scopes interconnect:write, limit 30 per 60 s
+DELETE /contributor/addon/interconnect/networks/:networkId/peerings/:peeringId: signedIn, scopes interconnect:write, limit 30 per 60 s
+DELETE /contributor/addon/interconnect/networks/:networkId/routing/bgp-peers/:peerId: signedIn, scopes interconnect:write, limit 30 per 60 s
+DELETE /contributor/addon/interconnect/networks/:networkId/subnets/:subnetId: signedIn, scopes interconnect:write, limit 30 per 60 s
+DELETE /contributor/addon/interconnect/networks/:networkId: signedIn, scopes interconnect:write, limit 30 per 60 s
+DELETE /contributor/addon/network-manager/presets/:id: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /customer-cloud-accounts/:id: signedIn, scopes cloud_accounts:write
+DELETE /customer-dns-accounts/:id: signedIn, scopes cloud_accounts:write
+DELETE /customer-profile/delivery-addresses/:id: signedIn, scopes customer_profile:write
+DELETE /customer-references/:id: signedIn, scopes references:write
+DELETE /customer-references/documents/:documentId: signedIn, scopes references:write
+DELETE /customer-tasks/:type/:itemId/check: signedIn, scopes notifications:write, limit 60 per 60 s
+DELETE /in-app-notifications/:id: signedIn, scopes notifications:write, limit 120 per 60 s
+DELETE /in-app-notifications: signedIn, scopes notifications:write, limit 120 per 60 s
+DELETE /meters/:id: admin (admin, manager), scopes catalog:admin
+DELETE /projects/:projectId/milestones/:id: signedIn, scopes milestones:admin
+DELETE /projects/:projectId/tickets/:id: signedIn, scopes tickets:admin
+DELETE /projects/:projectId/tickets/:ticketId/attachments/:attachmentId: signedIn, scopes attachments:admin
+DELETE /projects/:projectId/time-entries/:id: signedIn, scopes time_entries:admin
+DELETE /scripts/:id: admin (admin, manager), scopes catalog:admin
+DELETE /service-plans/:id/meters/:meterId: admin (admin, manager), scopes catalog:admin
+DELETE /service-plans/:id: admin (admin, manager), scopes catalog:admin
+DELETE /service-plans/:planId/images/:imageId: admin (admin, manager), scopes catalog:admin
+DELETE /service-types/:id/meters/:meterId: admin (admin, manager), scopes catalog:admin
+DELETE /service-types/:id: admin (admin, manager), scopes catalog:admin
+DELETE /subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId: signedIn, scopes alerts:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/backup-manager/plans/:planId: signedIn, scopes backups:write, limit 20 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/container-manager/:resourceType/:resourceId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name: signedIn, scopes subscriptions:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records/:recordId: signedIn, scopes dns:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId: signedIn, scopes dns:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/network-manager/addresses/:entryId: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/network-manager/bonds/:entryId: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/rules/:ruleId: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/network-manager/masquerades/:entryId: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/network-manager/presets/:assignmentId: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/network-manager/routes/:entryId: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /subscriptions/:subscriptionId/items/:itemId/network-manager/vlans/:entryId: signedIn, scopes network:write, limit 30 per 60 s
+DELETE /users/:id/2fa/totp: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+DELETE /users/:id/2fa/webauthn: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+DELETE /users/:id: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+DELETE /users/:userId/tokens/:tokenId: admin (admin, manager, no tokens), guards UsersAuthGuard
+GET /addons/:id/meters: admin (admin, manager), scopes catalog:admin
+GET /addons/:id: admin (admin, manager), scopes catalog:admin
+GET /addons/modules: admin (admin, manager), scopes catalog:admin
+GET /addons: admin (admin, manager), scopes catalog:admin
+GET /admin/billing/accounting/accounts/:accountId/ledger: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/assets/:id: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/assets/schedule: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/assets: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/accounts: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/csv-mappings: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/csv-presets: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/imports/:id/file: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/imports/:id: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/imports: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/rules: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/statistics: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/transactions/:id/suggestions: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/banking/transactions: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/chart-templates: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/charts/:chartId/accounts: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/charts/:chartId/tax-codes: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/charts: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/exports: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/fiscal-years: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/fx-rates: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/journal/:entryId: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/journal/by-link: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/journal/reference-label: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/journal/statistics: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/journal: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/open-items: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/overview: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/posting-issues: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/receipts/:storedFileId: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/statements: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/trial-balance: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/vat-returns/:id/csv: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/vat-returns/:id: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/vat-returns/definitions: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/vat-returns/statistics: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/accounting/vat-returns: admin (admin, manager), scopes accounting_audit:admin, guards AccountingEnabledGuard
+GET /admin/billing/action-center: admin (admin, manager), scopes action_center:admin
+GET /admin/billing/article-orders/:id: admin (admin, manager), scopes orders:admin
+GET /admin/billing/article-orders/summary: admin (admin, manager), scopes orders:admin
+GET /admin/billing/article-orders: admin (admin, manager), scopes orders:admin
+GET /admin/billing/backorders/summary: admin (admin, manager), scopes subscriptions:admin + orders:admin
+GET /admin/billing/backorders: admin (admin, manager), scopes subscriptions:admin + orders:admin
+GET /admin/billing/capabilities: admin (admin, manager), scopes billing:admin
+GET /admin/billing/catalog-prices/preview: admin (admin, manager), scopes catalog:admin
+GET /admin/billing/collection/cases/:caseId/file: admin (admin, manager), scopes collection:admin
+GET /admin/billing/collection/cases/:caseId: admin (admin, manager), scopes collection:admin
+GET /admin/billing/collection/cases: admin (admin, manager), scopes collection:admin
+GET /admin/billing/contributor/addon/alert-manager/channels: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/contributor/addon/alert-manager/incidents: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/contributor/addon/alert-manager/presets/:id: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/contributor/addon/alert-manager/presets: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/contributor/addon/alert-manager/services: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/contributor/addon/application-store/catalog/:repositoryId/:app/icon: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/application-store/catalog/:repositoryId/:app/versions/:version: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/application-store/catalog: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/application-store/installations: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/application-store/repositories: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/:installationId/operations: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/:installationId: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/application-store/swarms/:swarmId: admin (admin, manager), scopes applications:admin
+GET /admin/billing/contributor/addon/backup-manager/backups/:id/browse: admin (admin, manager), scopes backups:admin, limit 60 per 60 s
+GET /admin/billing/contributor/addon/backup-manager/backups/:id: admin (admin, manager), scopes backups:admin
+GET /admin/billing/contributor/addon/backup-manager/backups: admin (admin, manager), scopes backups:admin
+GET /admin/billing/contributor/addon/backup-manager/restores/:id: admin (admin, manager), scopes backups:admin
+GET /admin/billing/contributor/addon/backup-manager/restores: admin (admin, manager), scopes backups:admin
+GET /admin/billing/contributor/addon/backup-manager/services: admin (admin, manager), scopes backups:admin
+GET /admin/billing/contributor/addon/backup-manager/targets/:id: admin (admin, manager), scopes backups:admin
+GET /admin/billing/contributor/addon/backup-manager/targets: admin (admin, manager), scopes backups:admin
+GET /admin/billing/contributor/addon/container-manager/swarms/:swarmId/history: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/container-manager/swarms/:swarmId/recovery: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+GET /admin/billing/contributor/addon/container-manager/swarms/:swarmId/services/:serviceId/logs: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/container-manager/swarms/:swarmId/services: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/container-manager/swarms/:swarmId/volumes: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/container-manager/swarms/:swarmId: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/container-manager/swarms/options: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/container-manager/swarms: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/contributor/addon/dns-manager/zones/:id/assignable-services: admin (admin, manager), scopes dns:admin
+GET /admin/billing/contributor/addon/dns-manager/zones/:id/records: admin (admin, manager), scopes dns:admin
+GET /admin/billing/contributor/addon/dns-manager/zones/:id: admin (admin, manager), scopes dns:admin
+GET /admin/billing/contributor/addon/domain-manager/contacts: admin (admin, manager), scopes domain_contacts:admin
+GET /admin/billing/contributor/addon/domain-manager/domains/:id/operations: admin (admin, manager), scopes domains:admin
+GET /admin/billing/contributor/addon/domain-manager/domains/:id: admin (admin, manager), scopes domains:admin
+GET /admin/billing/contributor/addon/domain-manager/domains: admin (admin, manager), scopes domains:admin
+GET /admin/billing/contributor/addon/domain-manager/subscriptions/:subscriptionId/domain: admin (admin, manager), scopes domains:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/external-members/:memberId/config: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/history: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/links/:linkId/endpoint-candidates: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/links: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/members/:memberId/subnet-candidates: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/peerings: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/policy: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/routing: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId/subnets: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks/:networkId: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/networks: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/interconnect/services: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/contributor/addon/network-manager/presets/:id: admin (admin, manager), scopes network:admin
+GET /admin/billing/contributor/addon/network-manager/presets: admin (admin, manager), scopes network:admin
+GET /admin/billing/contributor/addon/network-manager/services: admin (admin, manager), scopes network:admin
+GET /admin/billing/cost-centers/:id: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/allocation-keys: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/allocation-runs: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/assignment-targets/coverage: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/assignment-targets: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/bookings/export: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/bookings: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/statistics: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers/summary: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/cost-centers: admin (admin, manager), scopes cost_centers:admin
+GET /admin/billing/customer-cloud-accounts/:id/services: admin (admin, manager), scopes cloud_accounts:admin
+GET /admin/billing/customer-cloud-accounts/:id: admin (admin, manager), scopes cloud_accounts:admin
+GET /admin/billing/customer-cloud-accounts/choices: admin (admin, manager), scopes cloud_accounts:admin
+GET /admin/billing/customer-cloud-accounts: admin (admin, manager), scopes cloud_accounts:admin
+GET /admin/billing/customer-dns-accounts/:id/domains: admin (admin, manager), scopes cloud_accounts:admin
+GET /admin/billing/customer-dns-accounts/:id: admin (admin, manager), scopes cloud_accounts:admin
+GET /admin/billing/customer-dns-accounts: admin (admin, manager), scopes cloud_accounts:admin
+GET /admin/billing/customer-profiles/:id/overview: admin (admin, manager), scopes customer_profile:admin
+GET /admin/billing/customer-profiles/:id/trust-score: admin (admin, manager), scopes customer_profile:admin
+GET /admin/billing/customer-profiles/:id: admin (admin, manager), scopes customer_profile:admin
+GET /admin/billing/customer-profiles: admin (admin, manager), scopes customer_profile:admin
+GET /admin/billing/customer-references/:id: admin (admin, manager), scopes references:admin
+GET /admin/billing/customer-references/documents/:documentId/download: admin (admin, manager), scopes references:admin
+GET /admin/billing/customer-references: admin (admin, manager), scopes references:admin
+GET /admin/billing/datev-exports/:exportId/download: admin (admin, manager), scopes datev:admin, guards DatevExportEnabledGuard
+GET /admin/billing/datev-exports/:exportId: admin (admin, manager), scopes datev:admin, guards DatevExportEnabledGuard
+GET /admin/billing/datev-exports: admin (admin, manager), scopes datev:admin, guards DatevExportEnabledGuard
+GET /admin/billing/dns/plans/:planId/zones: admin (admin, manager), scopes dns:admin
+GET /admin/billing/dns/providers: admin (admin, manager), scopes dns:admin
+GET /admin/billing/dns/zones/:id/plans: admin (admin, manager), scopes dns:admin
+GET /admin/billing/dns/zones/:id: admin (admin, manager), scopes dns:admin
+GET /admin/billing/dns/zones: admin (admin, manager), scopes dns:admin
+GET /admin/billing/document-building-blocks/:id/versions/:versionId: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-building-blocks/:id/versions: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-building-blocks/:id: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-building-blocks: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-sources/:storedFileId: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-templates/:id/versions/:versionId/specimen: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-templates/:id/versions/:versionId: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-templates/:id/versions: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-templates/:id: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-templates: admin (admin, manager), scopes documents:admin
+GET /admin/billing/document-terms/defaults: admin (admin, manager), scopes billing:admin
+GET /admin/billing/documents/:id/content: admin (admin, manager), scopes documents:admin
+GET /admin/billing/documents/:id/final: admin (admin, manager), scopes documents:admin
+GET /admin/billing/documents/:id/signing/content: signedIn, scopes documents:read
+GET /admin/billing/documents/:id/signing: signedIn, scopes documents:read
+GET /admin/billing/documents/:id: admin (admin, manager), scopes documents:admin
+GET /admin/billing/documents: admin (admin, manager), scopes documents:admin
+GET /admin/billing/dunning/cases: admin (admin, manager), scopes dunning:admin
+GET /admin/billing/dunning/levels: admin (admin, manager), scopes dunning:admin
+GET /admin/billing/dunning/notices/:noticeId/pdf: admin (admin, manager), scopes dunning:admin
+GET /admin/billing/dunning/overview: admin (admin, manager), scopes dunning:admin
+GET /admin/billing/employee-profiles/:id/overview: admin (admin), scopes employee_profile:admin
+GET /admin/billing/employee-profiles/:id/time-entries: admin (admin), scopes employee_profile:admin
+GET /admin/billing/employee-profiles/:id/trust-score: admin (admin), scopes employee_profile:admin
+GET /admin/billing/employee-profiles/:id: admin (admin), scopes employee_profile:admin
+GET /admin/billing/employee-profiles: admin (admin), scopes employee_profile:admin
+GET /admin/billing/exchange-rates/overview: admin (admin, manager), scopes billing:admin
+GET /admin/billing/exchange-rates: admin (admin, manager), scopes billing:admin
+GET /admin/billing/files/archive: admin (admin, manager), scopes files:admin
+GET /admin/billing/files/by-document-id: admin (admin, manager), scopes files:admin
+GET /admin/billing/files/download: admin (admin, manager), scopes files:admin
+GET /admin/billing/files: admin (admin, manager), scopes files:admin
+GET /admin/billing/inventory/articles/:articleId/images/:imageId/content: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/articles/:articleId/images: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/articles/:id/stock: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/articles/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/articles: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/compartments/:id/stock: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/compartments/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/compartments: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/labels/owner: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/lendings/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/lendings: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/movements/:id/pdf: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/movements/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/movements: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/serial-units: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/stock/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/summary: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/warehouses/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/warehouses: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/withdrawal-requests/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/inventory/withdrawal-requests: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/invoices/:invoiceRefId/audit-logs: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices/:invoiceRefId/dunning: admin (admin, manager), scopes dunning:admin
+GET /admin/billing/invoices/:invoiceRefId/effort-report/pdf: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices/:invoiceRefId/einvoice: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices/:invoiceRefId/pdf: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices/:invoiceRefId/settlements: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices/:invoiceRefId/void-document/pdf: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices/:invoiceRefId: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices/open-overdue: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/invoices: admin (admin, manager), scopes invoices:admin
+GET /admin/billing/node-agents: admin (admin, manager), scopes nodes:admin
+GET /admin/billing/offers/:id/audit-logs: admin (admin, manager), scopes offers:admin
+GET /admin/billing/offers/:id/confirmation/pdf: admin (admin, manager), scopes offers:admin
+GET /admin/billing/offers/:id/pdf: admin (admin, manager), scopes offers:admin
+GET /admin/billing/offers/:id: admin (admin, manager), scopes offers:admin
+GET /admin/billing/offers/statistics: admin (admin, manager), scopes offers:admin
+GET /admin/billing/offers: admin (admin, manager), scopes offers:admin
+GET /admin/billing/overview: admin (admin, manager), scopes billing:admin
+GET /admin/billing/projects/:id/statistics: admin (admin, manager), scopes projects:admin
+GET /admin/billing/projects/:id/summary: admin (admin, manager), scopes projects:admin
+GET /admin/billing/projects/:id/unbilled-effort-bounds: admin (admin, manager), scopes projects:admin
+GET /admin/billing/projects/:id/unbilled-time-bounds: admin (admin, manager), scopes projects:admin
+GET /admin/billing/projects/:id: admin (admin, manager), scopes projects:admin
+GET /admin/billing/projects/statistics: admin (admin, manager), scopes projects:admin
+GET /admin/billing/projects: admin (admin, manager), scopes projects:admin
+GET /admin/billing/promotions/:id/redemptions: admin (admin, manager), scopes promotions:admin
+GET /admin/billing/promotions/:id: admin (admin, manager), scopes promotions:admin
+GET /admin/billing/promotions: admin (admin, manager), scopes promotions:admin
+GET /admin/billing/settings: admin (admin), scopes settings:admin
+GET /admin/billing/shipments/:id/candidates: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/shipments/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/shipments/for-request/:requestId: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/shipments/summary: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/shipments: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/shipping-zones/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/shipping-zones: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/signing-keys/root-certificates: admin (admin), scopes documents:admin
+GET /admin/billing/signing-keys: admin (admin), scopes documents:admin
+GET /admin/billing/spooler/jobs/:id/file: admin (admin, manager), scopes spooler:admin
+GET /admin/billing/spooler/jobs/:id: admin (admin, manager), scopes spooler:admin
+GET /admin/billing/spooler/jobs: admin (admin, manager), scopes spooler:admin
+GET /admin/billing/statistics/by-country: admin (admin, manager), scopes billing:admin
+GET /admin/billing/statistics/by-product: admin (admin, manager), scopes billing:admin
+GET /admin/billing/statistics/dunning: admin (admin, manager), scopes billing:admin
+GET /admin/billing/statistics/summary: admin (admin, manager), scopes billing:admin
+GET /admin/billing/subscriptions/:id/meter-entries: admin (admin, manager), scopes usage:admin
+GET /admin/billing/subscriptions/:id/meters/history: admin (admin, manager), scopes usage:admin
+GET /admin/billing/subscriptions/:id/meters: admin (admin, manager), scopes usage:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/datasets: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/thresholds: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager: admin (admin, manager), scopes alerts:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/quarantine: admin (admin, manager), scopes antivirus:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/scans/:scanId: admin (admin, manager), scopes antivirus:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus: admin (admin, manager), scopes antivirus:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/host-options: admin (admin, manager), scopes applications:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/operations: admin (admin, manager), scopes applications:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId: admin (admin, manager), scopes applications:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store: admin (admin, manager), scopes applications:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/backup-manager/content-options: admin (admin, manager), scopes backups:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/backup-manager: admin (admin, manager), scopes backups:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name/limits: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/logs: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/stats-history: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/containers: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/resources: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/swarm: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records: admin (admin, manager), scopes dns:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager: admin (admin, manager), scopes dns:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/interconnect: admin (admin, manager), scopes interconnect:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/metrics: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/ips: admin (admin, manager), scopes network:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/presets: admin (admin, manager), scopes network:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager: admin (admin, manager), scopes network:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/node-agent/actions: admin (admin, manager), scopes nodes:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/node-agent: admin (admin, manager), scopes nodes:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/server-info: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/ssh-access-key: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/history: admin (admin, manager), scopes system_updates:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/overview: admin (admin, manager), scopes system_updates:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/runs/:runId: admin (admin, manager), scopes system_updates:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/runs: admin (admin, manager), scopes system_updates:admin
+GET /admin/billing/subscriptions/:subscriptionId/items/:itemId: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/subscriptions: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/summary: admin (admin, manager), scopes billing:admin
+GET /admin/billing/supplier-invoices/:id/audit-logs: admin (admin, manager), scopes supplier_invoices:admin
+GET /admin/billing/supplier-invoices/:id/document: admin (admin, manager), scopes supplier_invoices:admin
+GET /admin/billing/supplier-invoices/:id/supporting-documents/:documentId/download: admin (admin, manager), scopes supplier_invoices:admin
+GET /admin/billing/supplier-invoices/:id/supporting-documents: admin (admin, manager), scopes supplier_invoices:admin
+GET /admin/billing/supplier-invoices/:id: admin (admin, manager), scopes supplier_invoices:admin
+GET /admin/billing/supplier-invoices/statistics: admin (admin, manager), scopes supplier_invoices:admin
+GET /admin/billing/supplier-invoices: admin (admin, manager), scopes supplier_invoices:admin
+GET /admin/billing/supplier-profiles/:id/overview: admin (admin, manager), scopes supplier_profile:admin
+GET /admin/billing/supplier-profiles/:id/trust-score: admin (admin, manager), scopes supplier_profile:admin
+GET /admin/billing/supplier-profiles/:id: admin (admin, manager), scopes supplier_profile:admin
+GET /admin/billing/supplier-profiles/:supplierId/contracts: admin (admin, manager), scopes supplier_profile:admin
+GET /admin/billing/supplier-profiles: admin (admin, manager), scopes supplier_profile:admin
+GET /admin/billing/updates/status: signedIn, scopes updates:admin
+GET /admin/billing/updates: signedIn, scopes updates:admin
+GET /admin/billing/users/:userId/subscriptions: admin (admin, manager), scopes subscriptions:admin
+GET /admin/billing/vehicle-trips/:id/revisions: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicle-trips/:id/track: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicle-trips/:id: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicle-trips: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicles/:id/logbook: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicles/:id: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/accidents/:id/report: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/accidents/:id: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/accidents: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/attachments/:id/download: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/attachments/:id/preview: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/attachments/:ownerType/:ownerId: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/drivers: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/fuel-entries/:id: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/fuel-entries: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/geo/config: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicles/geo/reverse: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicles/geo/search: admin (admin, manager), scopes vehicle_trips:admin
+GET /admin/billing/vehicles/licence-checks: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/maintenance/items: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/maintenance/records: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/statistics: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles/summary: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/vehicles: admin (admin, manager), scopes vehicles:admin
+GET /admin/billing/webhooks/:id/deliveries: signedIn, scopes webhooks:admin
+GET /admin/billing/webhooks/:id: signedIn, scopes webhooks:admin
+GET /admin/billing/webhooks/event-types: signedIn, scopes webhooks:admin
+GET /admin/billing/webhooks: signedIn, scopes webhooks:admin
+GET /apps/:id/grants: admin (admin, no tokens), guards UsersAuthGuard
+GET /apps/:id: admin (admin, no tokens), guards UsersAuthGuard
+GET /apps: admin (admin, no tokens), guards UsersAuthGuard
+GET /article-orders/:id: signedIn, scopes orders:read
+GET /article-orders/summary: signedIn, scopes orders:read
+GET /article-orders: signedIn, scopes orders:read
+GET /auth/2fa/webauthn/credentials: interactive (no tokens), guards UsersAuthGuard
+GET /auth/2fa: interactive (no tokens), guards UsersAuthGuard
+GET /auth/apps/authorize: interactive (no tokens), guards UsersAuthGuard
+GET /auth/apps/grants: interactive (no tokens), guards UsersAuthGuard
+GET /auth/role: interactive (no tokens), guards UsersAuthGuard
+GET /auth/token-scopes: interactive (no tokens), guards UsersAuthGuard
+GET /auth/tokens: interactive (no tokens), guards UsersAuthGuard
+GET /backorders: signedIn, scopes subscriptions:read
+GET /cart/summary: signedIn, scopes cart:read
+GET /cart: signedIn, scopes cart:read
+GET /contributor/addon/alert-manager/channels: signedIn, scopes alerts:read
+GET /contributor/addon/alert-manager/incidents: signedIn, scopes alerts:read
+GET /contributor/addon/alert-manager/presets/:id: signedIn, scopes alerts:read
+GET /contributor/addon/alert-manager/presets: signedIn, scopes alerts:read
+GET /contributor/addon/alert-manager/services: signedIn, scopes alerts:read
+GET /contributor/addon/application-store/catalog/:repositoryId/:app/icon: signedIn, scopes applications:read
+GET /contributor/addon/application-store/catalog/:repositoryId/:app/versions/:version: signedIn, scopes applications:read
+GET /contributor/addon/application-store/catalog/:repositoryId/:app: signedIn, scopes applications:read
+GET /contributor/addon/application-store/catalog: signedIn, scopes applications:read
+GET /contributor/addon/application-store/installations: signedIn, scopes applications:read
+GET /contributor/addon/application-store/public-apps: public, limit 30 per 60 s, protected by only published applications, and request limit
+GET /contributor/addon/application-store/swarm-targets: signedIn, scopes applications:read
+GET /contributor/addon/application-store/swarms/:swarmId/installations/:installationId/operations: signedIn, scopes applications:read
+GET /contributor/addon/application-store/swarms/:swarmId/installations/:installationId: signedIn, scopes applications:read
+GET /contributor/addon/application-store/swarms/:swarmId: signedIn, scopes applications:read
+GET /contributor/addon/application-store/targets: signedIn, scopes applications:read
+GET /contributor/addon/backup-manager/backups/:id/browse: signedIn, scopes backups:read, limit 60 per 60 s
+GET /contributor/addon/backup-manager/backups/:id: signedIn, scopes backups:read
+GET /contributor/addon/backup-manager/backups: signedIn, scopes backups:read
+GET /contributor/addon/backup-manager/restores/:id: signedIn, scopes backups:read
+GET /contributor/addon/backup-manager/restores: signedIn, scopes backups:read
+GET /contributor/addon/backup-manager/services: signedIn, scopes backups:read
+GET /contributor/addon/backup-manager/targets/:id: signedIn, scopes backups:read
+GET /contributor/addon/backup-manager/targets: signedIn, scopes backups:read
+GET /contributor/addon/container-manager/swarms/:swarmId/history: signedIn, scopes subscriptions:read
+GET /contributor/addon/container-manager/swarms/:swarmId/recovery: signedIn, scopes subscriptions:read, limit 30 per 60 s
+GET /contributor/addon/container-manager/swarms/:swarmId/services/:serviceId/logs: signedIn, scopes subscriptions:read
+GET /contributor/addon/container-manager/swarms/:swarmId/services: signedIn, scopes subscriptions:read
+GET /contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId: signedIn, scopes subscriptions:write
+GET /contributor/addon/container-manager/swarms/:swarmId/volumes: signedIn, scopes subscriptions:read
+GET /contributor/addon/container-manager/swarms/:swarmId: signedIn, scopes subscriptions:read
+GET /contributor/addon/container-manager/swarms/options: signedIn, scopes subscriptions:read
+GET /contributor/addon/container-manager/swarms: signedIn, scopes subscriptions:read
+GET /contributor/addon/dns-manager/zones/:id/assignable-services: signedIn, scopes dns:read
+GET /contributor/addon/dns-manager/zones/:id/records: signedIn, scopes dns:read
+GET /contributor/addon/dns-manager/zones/:id: signedIn, scopes dns:read
+GET /contributor/addon/dns-manager/zones: signedIn, scopes dns:read
+GET /contributor/addon/domain-manager/accounts/:accountId/domains: signedIn, scopes domains:read, limit 30 per 60 s
+GET /contributor/addon/domain-manager/contacts/:id: signedIn, scopes domain_contacts:read
+GET /contributor/addon/domain-manager/contacts: signedIn, scopes domain_contacts:read
+GET /contributor/addon/domain-manager/domains/:id/operations: signedIn, scopes domains:read
+GET /contributor/addon/domain-manager/domains/:id: signedIn, scopes domains:read
+GET /contributor/addon/domain-manager/domains: signedIn, scopes domains:read
+GET /contributor/addon/domain-manager/plans/:planId/tlds: signedIn, scopes domains:read
+GET /contributor/addon/domain-manager/plans: signedIn, scopes domains:read
+GET /contributor/addon/domain-manager/subscriptions/:subscriptionId/domain: signedIn, scopes domains:read
+GET /contributor/addon/interconnect/networks/:networkId/external-members/:memberId/config: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/history: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/links/:linkId/endpoint-candidates: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/links: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/members/:memberId/subnet-candidates: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/peerings: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/policy: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/routing: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId/subnets: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks/:networkId: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/networks: signedIn, scopes interconnect:read
+GET /contributor/addon/interconnect/services: signedIn, scopes interconnect:read
+GET /contributor/addon/network-manager/presets/:id: signedIn, scopes network:read
+GET /contributor/addon/network-manager/presets: signedIn, scopes network:read
+GET /contributor/addon/network-manager/services: signedIn, scopes network:read
+GET /contributor/navigation: signedIn, scopes subscriptions:read
+GET /customer-account-standing: signedIn, scopes customer_profile:read + invoices:read
+GET /customer-cloud-accounts/:id/services: signedIn, scopes cloud_accounts:read
+GET /customer-cloud-accounts/:id: signedIn, scopes cloud_accounts:read
+GET /customer-cloud-accounts/choices: signedIn, scopes cloud_accounts:read
+GET /customer-cloud-accounts/options: signedIn, scopes cloud_accounts:read
+GET /customer-cloud-accounts: signedIn, scopes cloud_accounts:read
+GET /customer-dns-accounts/:id/domains: signedIn, scopes cloud_accounts:read
+GET /customer-dns-accounts/:id/zones: signedIn, scopes cloud_accounts:read, limit 20 per 60 s
+GET /customer-dns-accounts/:id: signedIn, scopes cloud_accounts:read
+GET /customer-dns-accounts/options: signedIn, scopes cloud_accounts:read
+GET /customer-dns-accounts: signedIn, scopes cloud_accounts:read
+GET /customer-profile/delivery-addresses: signedIn, scopes customer_profile:read
+GET /customer-profile: signedIn, scopes customer_profile:read
+GET /customer-references/:id: signedIn, scopes references:read
+GET /customer-references/documents/:documentId/download: signedIn, scopes references:read
+GET /customer-references: signedIn, scopes references:read
+GET /customer-tasks: signedIn, scopes notifications:read
+GET /documents/:id/content: signedIn, scopes documents:read
+GET /documents/:id/final: signedIn, scopes documents:read
+GET /documents/:id/signing/content: signedIn, scopes documents:read
+GET /documents/:id/signing: signedIn, scopes documents:read
+GET /documents/:id: signedIn, scopes documents:read
+GET /documents: signedIn, scopes documents:read
+GET /employee-profile: admin (admin, manager), scopes employee_profile:admin
+GET /health: public, protected by only returns the state and the time
+GET /in-app-notifications: signedIn, scopes notifications:read
+GET /integrated-stacks: admin (admin, manager), scopes catalog:admin
+GET /invoices/:subscriptionId/ref/:invoiceRefId/effort-report/pdf: signedIn, scopes invoices:read
+GET /invoices/:subscriptionId/ref/:invoiceRefId/pdf: signedIn, scopes invoices:read
+GET /invoices/:subscriptionId/ref/:invoiceRefId/void-document/pdf: signedIn, scopes invoices:read
+GET /invoices/:subscriptionId/ref/:invoiceRefId: signedIn, scopes invoices:read
+GET /invoices/:subscriptionId: signedIn, scopes invoices:read
+GET /invoices/history: signedIn, scopes invoices:read
+GET /invoices/open-overdue: signedIn, scopes invoices:read
+GET /invoices/ref/:invoiceRefId/dunning-notices/:noticeId/pdf: signedIn, scopes invoices:read
+GET /invoices/ref/:invoiceRefId/dunning: signedIn, scopes invoices:read
+GET /invoices/ref/:invoiceRefId/effort-report/pdf: signedIn, scopes invoices:read
+GET /invoices/ref/:invoiceRefId/einvoice: signedIn, scopes invoices:read
+GET /invoices/ref/:invoiceRefId/pdf: signedIn, scopes invoices:read
+GET /invoices/ref/:invoiceRefId/void-document/pdf: signedIn, scopes invoices:read
+GET /invoices/ref/:invoiceRefId: signedIn, scopes invoices:read
+GET /invoices/summary: signedIn, scopes invoices:read
+GET /mcp-settings/activity: admin (admin, no tokens)
+GET /mcp-settings/operations: admin (admin, no tokens)
+GET /mcp-settings: admin (admin, no tokens)
+GET /meters/:id: admin (admin, manager), scopes catalog:admin
+GET /meters: admin (admin, manager), scopes catalog:admin
+GET /notification-preferences: admin (admin, manager), scopes employee_profile:admin
+GET /offers/:offerRefId/confirmation/pdf: signedIn, scopes offers:read
+GET /offers/:offerRefId/pdf: signedIn, scopes offers:read
+GET /offers/:offerRefId: signedIn, scopes offers:read
+GET /offers/history: signedIn, scopes offers:read
+GET /offers/pending: signedIn, scopes offers:read
+GET /offers/summary: signedIn, scopes offers:read
+GET /projects/:id/summary: signedIn, scopes projects:read
+GET /projects/:id: signedIn, scopes projects:read
+GET /projects/:projectId/milestones: signedIn, scopes milestones:read
+GET /projects/:projectId/tickets/:id/activity: signedIn, scopes tickets:read
+GET /projects/:projectId/tickets/:id/comments: signedIn, scopes tickets:read
+GET /projects/:projectId/tickets/:id: signedIn, scopes tickets:read
+GET /projects/:projectId/tickets/:ticketId/attachments/:attachmentId/download: signedIn, scopes attachments:read
+GET /projects/:projectId/tickets/:ticketId/attachments: signedIn, scopes attachments:read
+GET /projects/:projectId/tickets: signedIn, scopes tickets:read
+GET /projects/:projectId/time-entries: signedIn, scopes time_entries:read
+GET /projects/:projectId/trips: signedIn, scopes vehicle_trips:read
+GET /projects/summary: signedIn, scopes projects:read
+GET /projects: signedIn, scopes projects:read
+GET /promotions/active: signedIn, scopes promotions:read
+GET /promotions/redemptions: signedIn, scopes promotions:read
+GET /public/cloud-init/payloads/:id: service, limit 60 per 60 s, protected by secret token of the script, for one server
+GET /public/documents/sign/:token/content: public, limit 10 per 60 s, protected by secret link, one-time code and request limit
+GET /public/documents/sign/:token: public, limit 10 per 60 s, protected by secret link, one-time code and request limit
+GET /public/documents/verify/document-id: public, limit 10 per 60 s, protected by returns the result of the check only, and request limit
+GET /public/domain-endings: public, limit 30 per 60 s, protected by only published plans, and request limit
+GET /public/exchange-rates: public, protected by only public exchange rates
+GET /public/node-agent/bundle: public, limit 30 per 60 s, protected by contains only public code, and request limit
+GET /public/scripts/payloads/:id: service, limit 60 per 60 s, protected by secret token of the script, for one server
+GET /public/service-plan-offerings/:planId/options: public, limit 60 per 60 s, protected by only published plans, and request limit
+GET /public/service-plan-offerings/cheapest: public, protected by only published plans
+GET /public/service-plan-offerings: public, protected by only published plans
+GET /public/withdrawal/addressee: public, limit 10 per 60 s, protected by one-time code by email and request limit
+GET /quick-search: signedIn, scopes search:read, limit 120 per 60 s
+GET /scripts/:id: admin (admin, manager), scopes catalog:admin
+GET /scripts: admin (admin, manager), scopes catalog:admin
+GET /service-plan-prices/:planId: admin (admin, manager), scopes catalog:admin
+GET /service-plan-prices/changes: admin (admin, manager), scopes catalog:admin
+GET /service-plans/:id/addons: signedIn, scopes catalog:read
+GET /service-plans/:id/meters: signedIn, scopes catalog:read
+GET /service-plans/:id/order-provisioning-options: signedIn, scopes catalog:read
+GET /service-plans/:id/scripts/:scriptId/order-fields: signedIn, scopes catalog:read
+GET /service-plans/:id: signedIn, scopes catalog:read
+GET /service-plans/:planId/images/:imageId/content: signedIn, scopes catalog:read
+GET /service-plans/:planId/images: admin (admin, manager), scopes catalog:admin
+GET /service-plans: signedIn, scopes catalog:read
+GET /service-types/:id/meters: signedIn, scopes catalog:read
+GET /service-types/:id: signedIn, scopes catalog:read
+GET /service-types/providers/:providerId/locations: signedIn, scopes catalog:read
+GET /service-types/providers/:providerId/os-images: signedIn, scopes catalog:read
+GET /service-types/providers/:providerId/server-types: signedIn, scopes catalog:read
+GET /service-types/providers: signedIn, scopes catalog:read
+GET /service-types: signedIn, scopes catalog:read
+GET /shipments/:id: signedIn, scopes orders:read
+GET /shipments/summary: signedIn, scopes orders:read
+GET /shipments: signedIn, scopes orders:read
+GET /shop/articles/:id/images/:imageId: signedIn, scopes catalog:read
+GET /shop/articles/:id: signedIn, scopes catalog:read
+GET /shop/articles: signedIn, scopes catalog:read
+GET /shop/plan-articles/:planId: signedIn, scopes catalog:read
+GET /shop/shipping-preview: signedIn, scopes catalog:read
+GET /subscriptions/:id/config-change/eligibility: signedIn, scopes subscriptions:read
+GET /subscriptions/:id/meters/history: signedIn, scopes subscriptions:read
+GET /subscriptions/:id/meters: signedIn, scopes subscriptions:read
+GET /subscriptions/:id: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/alert-manager/datasets: signedIn, scopes alerts:read
+GET /subscriptions/:subscriptionId/items/:itemId/alert-manager/thresholds: signedIn, scopes alerts:read
+GET /subscriptions/:subscriptionId/items/:itemId/alert-manager: signedIn, scopes alerts:read
+GET /subscriptions/:subscriptionId/items/:itemId/antivirus/quarantine: signedIn, scopes antivirus:read
+GET /subscriptions/:subscriptionId/items/:itemId/antivirus/scans/:scanId: signedIn, scopes antivirus:read
+GET /subscriptions/:subscriptionId/items/:itemId/antivirus: signedIn, scopes antivirus:read
+GET /subscriptions/:subscriptionId/items/:itemId/application-store/host-options: signedIn, scopes applications:read
+GET /subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/operations: signedIn, scopes applications:read
+GET /subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId: signedIn, scopes applications:read
+GET /subscriptions/:subscriptionId/items/:itemId/application-store: signedIn, scopes applications:read
+GET /subscriptions/:subscriptionId/items/:itemId/backup-manager/content-options: signedIn, scopes backups:read
+GET /subscriptions/:subscriptionId/items/:itemId/backup-manager: signedIn, scopes backups:read
+GET /subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name/limits: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name: signedIn, scopes subscriptions:write
+GET /subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/logs: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/stats-history: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/container-manager/containers: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/container-manager/resources: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/container-manager/swarm: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records: signedIn, scopes dns:read
+GET /subscriptions/:subscriptionId/items/:itemId/dns-manager: signedIn, scopes dns:read
+GET /subscriptions/:subscriptionId/items/:itemId/interconnect: signedIn, scopes interconnect:read
+GET /subscriptions/:subscriptionId/items/:itemId/metrics: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/network-manager/ips: signedIn, scopes network:read
+GET /subscriptions/:subscriptionId/items/:itemId/network-manager/presets: signedIn, scopes network:read
+GET /subscriptions/:subscriptionId/items/:itemId/network-manager: signedIn, scopes network:read
+GET /subscriptions/:subscriptionId/items/:itemId/node-agent/actions: signedIn, scopes nodes:read
+GET /subscriptions/:subscriptionId/items/:itemId/node-agent: signedIn, scopes nodes:read
+GET /subscriptions/:subscriptionId/items/:itemId/server-info: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items/:itemId/ssh-access-key: signedIn, scopes subscriptions:write
+GET /subscriptions/:subscriptionId/items/:itemId/update-manager/history: signedIn, scopes system_updates:read
+GET /subscriptions/:subscriptionId/items/:itemId/update-manager/overview: signedIn, scopes system_updates:read
+GET /subscriptions/:subscriptionId/items/:itemId/update-manager/runs/:runId: signedIn, scopes system_updates:read
+GET /subscriptions/:subscriptionId/items/:itemId/update-manager/runs: signedIn, scopes system_updates:read
+GET /subscriptions/:subscriptionId/items/:itemId: signedIn, scopes subscriptions:read
+GET /subscriptions/:subscriptionId/items: signedIn, scopes subscriptions:read
+GET /subscriptions/services: signedIn, scopes subscriptions:read
+GET /subscriptions/summary: signedIn, scopes subscriptions:read
+GET /subscriptions: signedIn, scopes subscriptions:read
+GET /usage/summary/:subscriptionId: signedIn, scopes usage:read
+GET /users/:id: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+GET /users/:userId/tokens: admin (admin, manager, no tokens), guards UsersAuthGuard
+GET /users: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+LIVE socket/action-center: admin
+LIVE socket/billing in subscribeCart: scopes websocket:billing:read + cart:read
+LIVE socket/billing in subscribeDashboardStatus: scopes websocket:billing:read + subscriptions:read
+LIVE socket/billing in subscribeSubscriptionMeters: scopes websocket:billing:read + subscriptions:read
+LIVE socket/billing in unsubscribeDashboardStatus: scopes websocket:billing:read
+LIVE socket/billing in unsubscribeSubscriptionMeters: scopes websocket:billing:read
+LIVE socket/billing out cartUpdated: scopes cart:read
+LIVE socket/billing out dashboardStatusUpdate: scopes subscriptions:read
+LIVE socket/billing out error: scopes none
+LIVE socket/billing out meterSummaryUpdate: scopes subscriptions:read
+LIVE socket/billing: signedIn
+LIVE socket/inventory in subscribeInventory: scopes websocket:inventory:read + inventory:admin
+LIVE socket/inventory in unsubscribeInventory: scopes websocket:inventory:read
+LIVE socket/inventory out articleRemoved: scopes inventory:admin
+LIVE socket/inventory out articleUpsert: scopes inventory:admin
+LIVE socket/inventory out compartmentRemoved: scopes inventory:admin
+LIVE socket/inventory out compartmentUpsert: scopes inventory:admin
+LIVE socket/inventory out error: scopes none
+LIVE socket/inventory out lendingUpsert: scopes inventory:admin
+LIVE socket/inventory out movementCreated: scopes inventory:admin
+LIVE socket/inventory out requestUpsert: scopes inventory:admin
+LIVE socket/inventory out requestsChanged: scopes inventory:admin
+LIVE socket/inventory out serialUnitsChanged: scopes inventory:admin
+LIVE socket/inventory out stockRemoved: scopes inventory:admin
+LIVE socket/inventory out stockUpsert: scopes inventory:admin
+LIVE socket/inventory out subscribeInventorySuccess: scopes none
+LIVE socket/inventory out warehouseRemoved: scopes inventory:admin
+LIVE socket/inventory out warehouseUpsert: scopes inventory:admin
+LIVE socket/inventory: admin
+LIVE socket/node-agents in frame: no tokens
+LIVE socket/node-agents: service
+LIVE socket/notifications: interactive
+LIVE socket/projects in setProject: scopes websocket:projects:read + projects:read
+LIVE socket/projects out error: scopes none
+LIVE socket/projects out milestoneRemoved: scopes milestones:read
+LIVE socket/projects out milestoneUpsert: scopes milestones:read
+LIVE socket/projects out projectSummaryChanged: scopes projects:read
+LIVE socket/projects out setProjectSuccess: scopes none
+LIVE socket/projects out ticketActivityCreated: scopes tickets:read
+LIVE socket/projects out ticketCommentCreated: scopes tickets:read
+LIVE socket/projects out ticketRemoved: scopes tickets:read
+LIVE socket/projects out ticketUpsert: scopes tickets:read
+LIVE socket/projects out timeEntryRemoved: scopes time_entries:read
+LIVE socket/projects out timeEntryUpsert: scopes time_entries:read
+LIVE socket/projects: signedIn
+PATCH /admin/billing/accounting/accounts/:accountId: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+PATCH /admin/billing/accounting/banking/accounts/:id: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+PATCH /admin/billing/accounting/banking/csv-mappings/:id: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+PATCH /admin/billing/accounting/fiscal-years/:id/chart: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+PATCH /admin/billing/accounting/tax-codes/:taxCodeId: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+PATCH /admin/billing/contributor/addon/container-manager/swarms/:swarmId/nodes/:nodeId: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+PATCH /admin/billing/contributor/addon/container-manager/swarms/:swarmId: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+PATCH /admin/billing/contributor/addon/interconnect/networks/:networkId/links/:linkId: admin (admin, manager), scopes interconnect:admin
+PATCH /admin/billing/contributor/addon/interconnect/networks/:networkId/members/:memberId: admin (admin, manager), scopes interconnect:admin
+PATCH /admin/billing/contributor/addon/interconnect/networks/:networkId/routing/bgp-peers/:peerId: admin (admin, manager), scopes interconnect:admin
+PATCH /admin/billing/contributor/addon/interconnect/networks/:networkId/subnets/:subnetId: admin (admin, manager), scopes interconnect:admin
+PATCH /admin/billing/contributor/addon/interconnect/networks/:networkId: admin (admin, manager), scopes interconnect:admin
+PATCH /admin/billing/customer-cloud-accounts/:id: admin (admin, manager), scopes cloud_accounts:admin
+PATCH /admin/billing/customer-dns-accounts/:id: admin (admin, manager), scopes cloud_accounts:admin
+PATCH /admin/billing/customer-references/:id: admin (admin, manager), scopes references:admin
+PATCH /admin/billing/inventory/articles/:articleId/images/:imageId: admin (admin, manager), scopes inventory:admin
+PATCH /admin/billing/offers/:id/invoices/:invoiceId: admin (admin, manager), scopes offers:admin + invoices:admin
+PATCH /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/bonds/:entryId: admin (admin, manager), scopes network:admin
+PATCH /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/vlans/:entryId: admin (admin, manager), scopes network:admin
+PATCH /apps/:id: admin (admin, no tokens), guards UsersAuthGuard
+PATCH /auth/2fa/webauthn/credentials/:id: interactive (no tokens), guards UsersAuthGuard
+PATCH /auth/tokens/:id: interactive (no tokens), guards UsersAuthGuard
+PATCH /cart/items/:id: signedIn, scopes cart:write
+PATCH /contributor/addon/container-manager/swarms/:swarmId/nodes/:nodeId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+PATCH /contributor/addon/container-manager/swarms/:swarmId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+PATCH /contributor/addon/interconnect/networks/:networkId/links/:linkId: signedIn, scopes interconnect:write, limit 30 per 60 s
+PATCH /contributor/addon/interconnect/networks/:networkId/members/:memberId: signedIn, scopes interconnect:write, limit 30 per 60 s
+PATCH /contributor/addon/interconnect/networks/:networkId/routing/bgp-peers/:peerId: signedIn, scopes interconnect:write, limit 30 per 60 s
+PATCH /contributor/addon/interconnect/networks/:networkId/subnets/:subnetId: signedIn, scopes interconnect:write, limit 30 per 60 s
+PATCH /contributor/addon/interconnect/networks/:networkId: signedIn, scopes interconnect:write, limit 30 per 60 s
+PATCH /customer-cloud-accounts/:id: signedIn, scopes cloud_accounts:write, limit 20 per 60 s
+PATCH /customer-dns-accounts/:id: signedIn, scopes cloud_accounts:write, limit 20 per 60 s
+PATCH /customer-references/:id: signedIn, scopes references:write
+PATCH /notification-preferences: admin (admin, manager), scopes employee_profile:admin
+PATCH /service-plans/:planId/images/:imageId: admin (admin, manager), scopes catalog:admin
+PATCH /subscriptions/:subscriptionId/items/:itemId/network-manager/bonds/:entryId: signedIn, scopes network:write, limit 30 per 60 s
+PATCH /subscriptions/:subscriptionId/items/:itemId/network-manager/vlans/:entryId: signedIn, scopes network:write, limit 30 per 60 s
+POST /addons/:id/meters/:meterId: admin (admin, manager), scopes catalog:admin
+POST /addons/:id/meters: admin (admin, manager), scopes catalog:admin
+POST /addons/:id: admin (admin, manager), scopes catalog:admin
+POST /addons: admin (admin, manager), scopes catalog:admin
+POST /admin/billing/accounting/assets/:id/dispose: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/assets/depreciation-run: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/assets: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/accounts: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/csv-mappings: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/imports/:id/file/spool: admin (admin, manager), scopes accounting_audit:admin + spooler:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/imports/:id/rollback: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/imports: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/processor-sync: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/rules: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/transactions/:id/ignore: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/transactions/:id/match: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/banking/transactions/:id/unmatch: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/catch-up: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/charts/:chartId/accounts/import: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/charts/:chartId/accounts: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/charts/:chartId/tax-codes: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/charts: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/exports/spool: admin (admin, manager), scopes accounting_audit:admin + spooler:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/fiscal-years/:id/close/preview: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/fiscal-years/:id/close: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/fiscal-years: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/fx-rates/fetch: admin (admin, manager), scopes exchange_rates:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/fx-rates: admin (admin, manager), scopes exchange_rates:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/journal/:entryId/links: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/journal/:entryId/receipts: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/journal/:entryId/reverse: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/journal: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/periods/:id/lock: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/receipts/:storedFileId/spool: admin (admin, manager), scopes accounting_audit:admin + spooler:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/vat-returns/:id/csv/spool: admin (admin, manager), scopes accounting_audit:admin + spooler:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/vat-returns/:id/payment: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/vat-returns/:id/submit: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/accounting/vat-returns/compute: admin (admin, manager), scopes accounting:admin, guards AccountingEnabledGuard
+POST /admin/billing/action-center/silences: admin (admin, manager), scopes action_center:admin
+POST /admin/billing/article-orders/:id/close: admin (admin, manager), scopes orders:admin
+POST /admin/billing/article-orders/:id/confirm: admin (admin, manager), scopes orders:admin
+POST /admin/billing/article-orders/:id/decline: admin (admin, manager), scopes orders:admin
+POST /admin/billing/article-orders/:id/retry: admin (admin, manager), scopes orders:admin
+POST /admin/billing/article-orders/:id/withdraw: admin (admin, manager), scopes orders:admin
+POST /admin/billing/bill-now: admin (admin, manager), scopes billing:admin
+POST /admin/billing/collection/cases/:caseId/close: admin (admin, manager), scopes collection:admin
+POST /admin/billing/collection/cases/:caseId/file/spool: admin (admin, manager), scopes collection:admin + spooler:admin
+POST /admin/billing/collection/cases/:caseId/notes: admin (admin, manager), scopes collection:admin
+POST /admin/billing/collection/cases/:caseId/payouts: admin (admin, manager), scopes collection:admin
+POST /admin/billing/collection/cases/:caseId/retry: admin (admin, manager), scopes collection:admin
+POST /admin/billing/contributor/addon/alert-manager/channels/:id/code: admin (admin, manager), scopes alerts:admin, limit 6 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/channels/:id/confirm: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/channels/:id/default: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/channels/:id/secret: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/channels/:id/test: admin (admin, manager), scopes alerts:admin, limit 6 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/channels: admin (admin, manager), scopes alerts:admin, limit 6 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/presets/:id/services/:itemId/update: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/presets/:id/services: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/alert-manager/presets: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/application-store/repositories/:repositoryId/sync: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/application-store/repositories: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/:installationId/redeploy: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/:installationId/remove: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/:installationId/reveal: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/:installationId/update: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/preview: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations: admin (admin, manager), scopes applications:admin
+POST /admin/billing/contributor/addon/backup-manager/backups/:id/cancel: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/contributor/addon/backup-manager/backups/:id/restore: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/contributor/addon/backup-manager/restores/:id/cancel: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/contributor/addon/backup-manager/targets/:id/default: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/contributor/addon/backup-manager/targets/:id/test: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/contributor/addon/backup-manager/targets: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/nodes: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/recovery: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/retry: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/services/:serviceId/restart: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/services/:serviceId/scale: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId/redeploy: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/stacks/preview: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/stacks: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/volumes/:volumeId/decision: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms/:swarmId/volumes/:volumeId/move: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/container-manager/swarms: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/dns-manager/zones/:id/records: admin (admin, manager), scopes dns:admin
+POST /admin/billing/contributor/addon/dns-manager/zones/:id/services: admin (admin, manager), scopes dns:admin
+POST /admin/billing/contributor/addon/domain-manager/domains/:id/refresh: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/domain-manager/domains/:id/renew: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/domain-manager/domains/:id/retry: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/domain-manager/domains/:id/verification-email: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/links/:linkId/psk/rotate: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/members/external: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/members/servers: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/peerings/:peeringId/confirm-prefixes: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/peerings/:peeringId/reject-prefixes: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/peerings: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/routing/bgp-peers: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/interconnect/networks/:networkId/subnets: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/contributor/addon/network-manager/presets/:id/rollout: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/network-manager/presets/:id/services: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/contributor/addon/network-manager/presets: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/cost-centers/:id: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/allocation-keys/:id/preview: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/allocation-keys/:id/run: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/allocation-keys/:id: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/allocation-keys: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/allocation-runs/:id/reverse: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/assignments: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/bookings/export/spool: admin (admin, manager), scopes cost_centers:admin + spooler:admin
+POST /admin/billing/cost-centers/reallocations/:groupId/reverse: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/reallocations: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/rebuild: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers/sync: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/cost-centers: admin (admin, manager), scopes cost_centers:admin
+POST /admin/billing/customer-cloud-accounts/:id/verify: admin (admin, manager), scopes cloud_accounts:admin, limit 20 per 60 s
+POST /admin/billing/customer-dns-accounts/:id/verify: admin (admin, manager), scopes cloud_accounts:admin, limit 20 per 60 s
+POST /admin/billing/customer-profiles/:id/auto-billing/disable: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id/auto-billing/enable: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id/auto-billing/setup: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id/data/:key: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id/data: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id/trust-score/recompute: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id/vat-id/mark-validated: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id/vat-id/revalidate: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles/:id: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-profiles: admin (admin, manager), scopes customer_profile:admin
+POST /admin/billing/customer-references/:id/documents: admin (admin, manager), scopes references:admin
+POST /admin/billing/customer-references: admin (admin, manager), scopes references:admin
+POST /admin/billing/datev-exports/:exportId/download/spool: admin (admin, manager), scopes datev:admin + spooler:admin, guards DatevExportEnabledGuard
+POST /admin/billing/datev-exports: admin (admin, manager), scopes datev:admin, guards DatevExportEnabledGuard
+POST /admin/billing/dns/zones/:id/verify: admin (admin, manager), scopes dns:admin
+POST /admin/billing/dns/zones/:id: admin (admin, manager), scopes dns:admin
+POST /admin/billing/dns/zones: admin (admin, manager), scopes dns:admin
+POST /admin/billing/document-building-blocks/:id/archive: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-building-blocks/:id/publish: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-building-blocks/:id/unarchive: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-building-blocks: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-sources: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-templates/:id/archive: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-templates/:id/preview: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-templates/:id/publish: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-templates/:id/unarchive: admin (admin, manager), scopes documents:admin
+POST /admin/billing/document-templates: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/deliver: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/links: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/parties/:partyId/paper: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/parties/:partyId/replace: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/pdf/spool: admin (admin, manager), scopes documents:admin + spooler:admin
+POST /admin/billing/documents/:id/preview: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/resend/:partyId: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/send: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents/:id/signing/confirm: signedIn, scopes documents:write
+POST /admin/billing/documents/:id/signing/decline: signedIn, scopes documents:write
+POST /admin/billing/documents/:id/signing/paper: signedIn, scopes documents:write
+POST /admin/billing/documents/:id/signing/request-code: signedIn, scopes documents:write
+POST /admin/billing/documents/:id/signing/sign: signedIn, scopes documents:write
+POST /admin/billing/documents/:id/void: admin (admin, manager), scopes documents:admin
+POST /admin/billing/documents: admin (admin, manager), scopes documents:admin
+POST /admin/billing/dunning/notices/:noticeId/mark-sent: admin (admin, manager), scopes dunning:admin
+POST /admin/billing/dunning/notices/:noticeId/pdf/spool: admin (admin, manager), scopes dunning:admin + spooler:admin
+POST /admin/billing/dunning/notices/:noticeId/send-letter: admin (admin, manager), scopes dunning:admin + letters:admin
+POST /admin/billing/dunning/notices/:noticeId/send: admin (admin, manager), scopes dunning:admin
+POST /admin/billing/dunning/release: admin (admin, manager), scopes dunning:admin
+POST /admin/billing/employee-profiles/:id/data/:key: admin (admin), scopes employee_profile:admin
+POST /admin/billing/employee-profiles/:id/data: admin (admin), scopes employee_profile:admin
+POST /admin/billing/employee-profiles/:id/revalue: admin (admin), scopes employee_profile:admin
+POST /admin/billing/employee-profiles/:id/trust-score/recompute: admin (admin), scopes employee_profile:admin
+POST /admin/billing/employee-profiles/:id: admin (admin), scopes employee_profile:admin
+POST /admin/billing/employee-profiles: admin (admin), scopes employee_profile:admin
+POST /admin/billing/exchange-rates/fetch: admin (admin, manager), scopes exchange_rates:admin
+POST /admin/billing/exchange-rates: admin (admin, manager), scopes exchange_rates:admin
+POST /admin/billing/files/verify: admin (admin, manager), scopes files:admin
+POST /admin/billing/inventory/articles/:articleId/images: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/articles/:id: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/articles: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/compartments/:id: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/labels/spool: admin (admin, manager), scopes inventory:admin + spooler:admin
+POST /admin/billing/inventory/labels: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/lendings/:id/return: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/lendings: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/movements/:id/pdf/spool: admin (admin, manager), scopes inventory:admin + spooler:admin
+POST /admin/billing/inventory/movements/putaway: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/movements/transfer: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/movements/withdrawal: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/stock: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/warehouses/:id/compartments: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/warehouses/:id: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/warehouses: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/withdrawal-requests/:id/accept: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/inventory/withdrawal-requests/:id/reject: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/invoices/:invoiceRefId/collection/handover: admin (admin, manager), scopes collection:admin
+POST /admin/billing/invoices/:invoiceRefId/documents/spool: admin (admin, manager), scopes invoices:admin + spooler:admin
+POST /admin/billing/invoices/:invoiceRefId/dunning/notices: admin (admin, manager), scopes dunning:admin
+POST /admin/billing/invoices/:invoiceRefId/dunning/pause: admin (admin, manager), scopes dunning:admin
+POST /admin/billing/invoices/:invoiceRefId/dunning/resume: admin (admin, manager), scopes dunning:admin
+POST /admin/billing/invoices/:invoiceRefId/dunning/waive: admin (admin, manager), scopes dunning:admin
+POST /admin/billing/invoices/:invoiceRefId/issue: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/mark-credit-note-sent: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/mark-paid: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/mark-sent: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/mark-unpaid: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/refund: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/send-credit-note-letter: admin (admin, manager), scopes invoices:admin + letters:admin
+POST /admin/billing/invoices/:invoiceRefId/send-credit-note: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/send-letter: admin (admin, manager), scopes invoices:admin + letters:admin
+POST /admin/billing/invoices/:invoiceRefId/send: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/void: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId/write-off: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/:invoiceRefId: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/invoices/manual: admin (admin, manager), scopes invoices:admin
+POST /admin/billing/offers/:id/accept: admin (admin, manager), scopes offers:admin
+POST /admin/billing/offers/:id/archive: admin (admin, manager), scopes offers:admin
+POST /admin/billing/offers/:id/confirmation/pdf/spool: admin (admin, manager), scopes offers:admin + spooler:admin
+POST /admin/billing/offers/:id/confirmation/send-letter: admin (admin, manager), scopes offers:admin + letters:admin
+POST /admin/billing/offers/:id/confirmation/send: admin (admin, manager), scopes offers:admin
+POST /admin/billing/offers/:id/decline: admin (admin, manager), scopes offers:admin
+POST /admin/billing/offers/:id/invoices/:invoiceId/issue: admin (admin, manager), scopes offers:admin + invoices:admin
+POST /admin/billing/offers/:id/mark-sent: admin (admin, manager), scopes offers:admin
+POST /admin/billing/offers/:id/pdf/spool: admin (admin, manager), scopes offers:admin + spooler:admin
+POST /admin/billing/offers/:id/revoke: admin (admin, manager), scopes offers:admin
+POST /admin/billing/offers/:id/send-letter: admin (admin, manager), scopes offers:admin + letters:admin
+POST /admin/billing/offers/:id/send: admin (admin, manager), scopes offers:admin
+POST /admin/billing/offers: admin (admin, manager), scopes offers:admin
+POST /admin/billing/projects/:id/bill-effort: admin (admin, manager), scopes projects:admin
+POST /admin/billing/projects/:id/bill-time: admin (admin, manager), scopes projects:admin
+POST /admin/billing/projects/:id/effort-report/spool: admin (admin, manager), scopes projects:admin + spooler:admin
+POST /admin/billing/projects/:id/effort-report: admin (admin, manager), scopes projects:admin
+POST /admin/billing/projects/:id: admin (admin, manager), scopes projects:admin
+POST /admin/billing/projects: admin (admin, manager), scopes projects:admin
+POST /admin/billing/promotions: admin (admin, manager), scopes promotions:admin
+POST /admin/billing/shipments/:id/carrier-cost: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/shipments/:id/deliver: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/shipments/:id/requests/:requestId/remove: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/shipments/:id/requests: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/shipments/:id/ship: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/shipments/:id: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/shipments: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/shipping-zones: admin (admin, manager), scopes inventory:admin
+POST /admin/billing/signing-keys/platform/rotate: admin (admin), scopes documents:admin
+POST /admin/billing/spooler/jobs/:id/cancel: admin (admin, manager), scopes spooler:admin
+POST /admin/billing/spooler/jobs/:id/retry: admin (admin, manager), scopes spooler:admin
+POST /admin/billing/subscriptions/:id/cancel: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:id/confirm: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:id/decline: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:id/instant-cancel: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:id/meter-entries/:entryId: admin (admin, manager), scopes usage:admin
+POST /admin/billing/subscriptions/:id/meter-entries: admin (admin, manager), scopes usage:admin
+POST /admin/billing/subscriptions/:id/resume: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:id/withdraw: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/mark-server-deleted: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/reset-ssh-host-key: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/restart: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/retry-server-deletion: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/start: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/stop: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/suspend: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/actions/unsuspend: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/rules: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/install: admin (admin, manager), scopes antivirus:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/quarantine/:entryId/:action: admin (admin, manager), scopes antivirus:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/scans/:scanId/cancel: admin (admin, manager), scopes antivirus:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/scans/:scanId/findings/:findingId/:action: admin (admin, manager), scopes antivirus:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/scans: admin (admin, manager), scopes antivirus:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/signatures/update: admin (admin, manager), scopes antivirus:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/redeploy: admin (admin, manager), scopes applications:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/remove: admin (admin, manager), scopes applications:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/reveal: admin (admin, manager), scopes applications:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/update: admin (admin, manager), scopes applications:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/preview: admin (admin, manager), scopes applications:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations: admin (admin, manager), scopes applications:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/backup-manager/plans/:planId/run: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/backup-manager/plans: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/backup-manager/setup: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name/redeploy: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/compose: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/:action: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/docker/install: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/display-name: admin (admin, manager), scopes subscriptions:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records: admin (admin, manager), scopes dns:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId: admin (admin, manager), scopes dns:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/grants: admin (admin, manager), scopes dns:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/zones: admin (admin, manager), scopes dns:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/interconnect/refresh: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/interconnect/retry: admin (admin, manager), scopes interconnect:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/addresses: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/bonds: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/disable: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/enable: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/rules: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/ips/block: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/ips/disable: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/ips/enable: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/ips/unblock: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/masquerades: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/presets/:assignmentId/update: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/presets: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/routes: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/tooling/install: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/vlans: admin (admin, manager), scopes network:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/node-agent/install: admin (admin, manager), scopes nodes:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/node-agent/probe: admin (admin, manager), scopes nodes:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/node-agent/revoke: admin (admin, manager), scopes nodes:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/node-agent/update: admin (admin, manager), scopes nodes:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/packages/hold: admin (admin, manager), scopes system_updates:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/packages/install: admin (admin, manager), scopes system_updates:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/packages/remove: admin (admin, manager), scopes system_updates:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/reboot: admin (admin, manager), scopes system_updates:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/refresh: admin (admin, manager), scopes system_updates:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/tooling/install: admin (admin, manager), scopes system_updates:admin
+POST /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/upgrade: admin (admin, manager), scopes system_updates:admin
+POST /admin/billing/supplier-invoices/:id/document/spool: admin (admin, manager), scopes supplier_invoices:admin + spooler:admin
+POST /admin/billing/supplier-invoices/:id/issue: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-invoices/:id/mark-paid: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-invoices/:id/mark-unpaid: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-invoices/:id/supporting-documents: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-invoices/:id/void: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-invoices/:id: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-invoices/parse-document: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-invoices: admin (admin, manager), scopes supplier_invoices:admin
+POST /admin/billing/supplier-profiles/:id/data/:key: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/supplier-profiles/:id/data: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/supplier-profiles/:id/trust-score/recompute: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/supplier-profiles/:id/vat-id/mark-validated: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/supplier-profiles/:id/vat-id/revalidate: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/supplier-profiles/:id: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/supplier-profiles/:supplierId/contracts/get-or-create: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/supplier-profiles: admin (admin, manager), scopes supplier_profile:admin
+POST /admin/billing/tax/preview: admin (admin, manager), scopes billing:admin
+POST /admin/billing/updates/check: signedIn, scopes updates:admin
+POST /admin/billing/vehicle-telematics/positions: admin (admin, manager), scopes vehicle_telematics:admin
+POST /admin/billing/vehicle-trips/:id/track: admin (admin, manager), scopes vehicle_trips:admin
+POST /admin/billing/vehicle-trips/:id/void: admin (admin, manager), scopes vehicle_trips:admin
+POST /admin/billing/vehicle-trips/:id: admin (admin, manager), scopes vehicle_trips:admin
+POST /admin/billing/vehicle-trips/import-gpx: admin (admin, manager), scopes vehicle_trips:admin
+POST /admin/billing/vehicle-trips: admin (admin, manager), scopes vehicle_trips:admin
+POST /admin/billing/vehicles/:id/logbook/spool: admin (admin, manager), scopes vehicle_trips:admin + spooler:admin
+POST /admin/billing/vehicles/:id/odometer: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/:id: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/accidents/:id/report/spool: admin (admin, manager), scopes vehicles:admin + spooler:admin
+POST /admin/billing/vehicles/accidents/:id: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/accidents: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/attachments/:id/spool: admin (admin, manager), scopes vehicles:admin + spooler:admin
+POST /admin/billing/vehicles/attachments/:ownerType/:ownerId: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/fuel-entries/:id/void: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/fuel-entries/:id: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/fuel-entries: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/licence-checks: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/maintenance/items/:id/complete: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/maintenance/items/:id: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/maintenance/items: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles/maintenance/records: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/vehicles: admin (admin, manager), scopes vehicles:admin
+POST /admin/billing/webhooks/:id/rotate-secret: signedIn, scopes webhooks:admin
+POST /admin/billing/webhooks/:id/test: signedIn, scopes webhooks:admin
+POST /admin/billing/webhooks: signedIn, scopes webhooks:admin
+POST /admin/usage/record: admin (admin, manager), scopes usage:admin
+POST /apps/:id/secret: admin (admin, no tokens), guards UsersAuthGuard
+POST /apps: admin (admin, no tokens), guards UsersAuthGuard
+POST /article-orders/:id/cancel: signedIn, scopes orders:write
+POST /article-orders/:id/withdraw: signedIn, scopes orders:write
+POST /article-orders/preview: signedIn, scopes catalog:read
+POST /article-orders: signedIn, scopes orders:write
+POST /auth/2fa/backup-codes: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/email/enable: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/totp/confirm: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/totp/setup: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/webauthn/registration/options: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/webauthn/registration: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/apps/authorize: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/apps/token: public, limit 10 per 60 s, protected by single-use code, app secret and request limit
+POST /auth/change-password: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/confirm-email: public, limit 10 per 60 s, protected by one-time code and request limit
+POST /auth/login: public, limit 10 per 60 s, protected by password, second factor and request limit
+POST /auth/logout: interactive (no tokens), guards UsersAuthGuard
+POST /auth/refresh: public, limit 30 per 60 s, protected by refresh token, used once
+POST /auth/register: public, limit 5 per 60 s, protected by confirmation by email and request limit
+POST /auth/request-password-reset: public, limit 5 per 60 s, protected by the same answer for unknown addresses, and request limit
+POST /auth/reset-password: public, limit 10 per 60 s, protected by one-time code and request limit
+POST /auth/token: public, limit 10 per 60 s, protected by access token and request limit
+POST /auth/tokens: interactive (no tokens), guards UsersAuthGuard
+POST /availability/alternatives: signedIn, scopes subscriptions:write
+POST /availability/check: signedIn, scopes subscriptions:write
+POST /backorders/:id/cancel: signedIn, scopes subscriptions:write
+POST /backorders/:id/retry: signedIn, scopes subscriptions:write
+POST /cart/checkout: signedIn, scopes cart:write, limit 5 per 60 s
+POST /cart/items: signedIn, scopes cart:write
+POST /cart/promotion-code: signedIn, scopes cart:write, limit 10 per 60 s
+POST /contributor/addon/alert-manager/channels/:id/code: signedIn, scopes alerts:write, limit 6 per 60 s
+POST /contributor/addon/alert-manager/channels/:id/confirm: signedIn, scopes alerts:write, limit 30 per 60 s
+POST /contributor/addon/alert-manager/channels/:id/default: signedIn, scopes alerts:write, limit 30 per 60 s
+POST /contributor/addon/alert-manager/channels/:id/secret: signedIn, scopes alerts:write, limit 30 per 60 s
+POST /contributor/addon/alert-manager/channels/:id/test: signedIn, scopes alerts:write, limit 6 per 60 s
+POST /contributor/addon/alert-manager/channels: signedIn, scopes alerts:write, limit 6 per 60 s
+POST /contributor/addon/alert-manager/presets/:id/services/:itemId/update: signedIn, scopes alerts:write, limit 30 per 60 s
+POST /contributor/addon/alert-manager/presets/:id/services: signedIn, scopes alerts:write, limit 30 per 60 s
+POST /contributor/addon/alert-manager/presets: signedIn, scopes alerts:write, limit 30 per 60 s
+POST /contributor/addon/application-store/swarms/:swarmId/installations/:installationId/redeploy: signedIn, scopes applications:write, limit 20 per 60 s
+POST /contributor/addon/application-store/swarms/:swarmId/installations/:installationId/remove: signedIn, scopes applications:write, limit 20 per 60 s
+POST /contributor/addon/application-store/swarms/:swarmId/installations/:installationId/reveal: signedIn, scopes applications:write, limit 20 per 60 s
+POST /contributor/addon/application-store/swarms/:swarmId/installations/:installationId/update: signedIn, scopes applications:write, limit 20 per 60 s
+POST /contributor/addon/application-store/swarms/:swarmId/installations/preview: signedIn, scopes applications:write, limit 20 per 60 s
+POST /contributor/addon/application-store/swarms/:swarmId/installations: signedIn, scopes applications:write, limit 20 per 60 s
+POST /contributor/addon/backup-manager/backups/:id/cancel: signedIn, scopes backups:write, limit 20 per 60 s
+POST /contributor/addon/backup-manager/backups/:id/restore: signedIn, scopes backups:write, limit 20 per 60 s
+POST /contributor/addon/backup-manager/restores/:id/cancel: signedIn, scopes backups:write, limit 20 per 60 s
+POST /contributor/addon/backup-manager/targets/:id/default: signedIn, scopes backups:write, limit 20 per 60 s
+POST /contributor/addon/backup-manager/targets/:id/test: signedIn, scopes backups:write, limit 20 per 60 s
+POST /contributor/addon/backup-manager/targets: signedIn, scopes backups:write, limit 20 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/nodes: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/recovery: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/retry: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/services/:serviceId/restart: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/services/:serviceId/scale: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId/redeploy: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/stacks/preview: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/stacks: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/volumes/:volumeId/decision: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms/:swarmId/volumes/:volumeId/move: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/container-manager/swarms: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /contributor/addon/dns-manager/zones/:id/records: signedIn, scopes dns:write, limit 30 per 60 s
+POST /contributor/addon/dns-manager/zones/:id/services: signedIn, scopes dns:write, limit 30 per 60 s
+POST /contributor/addon/dns-manager/zones/:id/verify: signedIn, scopes dns:write, limit 30 per 60 s
+POST /contributor/addon/dns-manager/zones: signedIn, scopes dns:write, limit 30 per 60 s
+POST /contributor/addon/domain-manager/check: signedIn, scopes domains:read, limit 30 per 60 s
+POST /contributor/addon/domain-manager/contacts: signedIn, scopes domain_contacts:write, limit 30 per 60 s
+POST /contributor/addon/domain-manager/domains/:id/auth-code: interactive (no tokens), scopes domains:write, limit 30 per 60 s
+POST /contributor/addon/domain-manager/domains/:id/refresh: signedIn, scopes domains:write, limit 30 per 60 s
+POST /contributor/addon/domain-manager/domains/:id/renew: signedIn, scopes domains:write, limit 30 per 60 s
+POST /contributor/addon/domain-manager/domains/:id/retry: signedIn, scopes domains:write, limit 30 per 60 s
+POST /contributor/addon/domain-manager/domains/:id/verification-email: signedIn, scopes domains:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/links/:linkId/psk/rotate: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/members/external: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/members/servers: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/peerings/:peeringId/confirm-prefixes: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/peerings/:peeringId/reject-prefixes: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/peerings: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/routing/bgp-peers: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks/:networkId/subnets: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/networks: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/interconnect/peerings/accept: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /contributor/addon/network-manager/presets/:id/rollout: signedIn, scopes network:write, limit 30 per 60 s
+POST /contributor/addon/network-manager/presets/:id/services: signedIn, scopes network:write, limit 30 per 60 s
+POST /contributor/addon/network-manager/presets: signedIn, scopes network:write, limit 30 per 60 s
+POST /customer-cloud-accounts/:id/verify: signedIn, scopes cloud_accounts:write, limit 20 per 60 s
+POST /customer-cloud-accounts: signedIn, scopes cloud_accounts:write, limit 20 per 60 s
+POST /customer-dns-accounts/:id/verify: signedIn, scopes cloud_accounts:write, limit 20 per 60 s
+POST /customer-dns-accounts: signedIn, scopes cloud_accounts:write, limit 20 per 60 s
+POST /customer-profile/auto-billing/disable: signedIn, scopes customer_profile:write
+POST /customer-profile/auto-billing/enable: signedIn, scopes customer_profile:write
+POST /customer-profile/auto-billing/setup: signedIn, scopes customer_profile:write
+POST /customer-profile/delivery-addresses/:id/default: signedIn, scopes customer_profile:write
+POST /customer-profile/delivery-addresses: signedIn, scopes customer_profile:write
+POST /customer-profile/vat-id/revalidate: signedIn, scopes customer_profile:write
+POST /customer-profile: signedIn, scopes customer_profile:write
+POST /customer-references/:id/documents: signedIn, scopes references:write
+POST /customer-references: signedIn, scopes references:write
+POST /documents/:id/signing/confirm: signedIn, scopes documents:write
+POST /documents/:id/signing/decline: signedIn, scopes documents:write
+POST /documents/:id/signing/paper: signedIn, scopes documents:write
+POST /documents/:id/signing/request-code: signedIn, scopes documents:write
+POST /documents/:id/signing/sign: signedIn, scopes documents:write
+POST /in-app-notifications/read: signedIn, scopes notifications:write, limit 120 per 60 s
+POST /invoices/:subscriptionId/ref/:invoiceRefId/pay: signedIn, scopes invoices:write
+POST /invoices/:subscriptionId/ref/:invoiceRefId/void: admin (admin, manager), scopes invoices:admin
+POST /invoices/:subscriptionId: admin (admin, manager), scopes invoices:admin
+POST /invoices/ref/:invoiceRefId/pay: signedIn, scopes invoices:write
+POST /meters/:id: admin (admin, manager), scopes catalog:admin
+POST /meters: admin (admin, manager), scopes catalog:admin
+POST /offers/:offerRefId/accept: signedIn, scopes offers:write
+POST /offers/:offerRefId/decline: signedIn, scopes offers:write
+POST /pricing/preview: signedIn, scopes catalog:read
+POST /pricing/tax-preview: signedIn, scopes catalog:read
+POST /projects/:projectId/milestones/:id/lock: signedIn, scopes milestones:admin
+POST /projects/:projectId/milestones/:id: signedIn, scopes milestones:admin
+POST /projects/:projectId/milestones: signedIn, scopes milestones:admin
+POST /projects/:projectId/tickets/:id/comments: signedIn, scopes tickets:write
+POST /projects/:projectId/tickets/:id: signedIn, scopes tickets:admin
+POST /projects/:projectId/tickets/:ticketId/attachments: signedIn, scopes attachments:admin
+POST /projects/:projectId/tickets: signedIn, scopes tickets:admin
+POST /projects/:projectId/time-entries/:id: signedIn, scopes time_entries:admin
+POST /projects/:projectId/time-entries: signedIn, scopes time_entries:admin
+POST /promotions/redeem: signedIn, scopes promotions:write
+POST /promotions/validate: signedIn, scopes promotions:read
+POST /public/cloud-init/payloads/:id/ack: service, limit 60 per 60 s, protected by secret token of the script, for one server
+POST /public/documents/sign/:token/decline: public, limit 10 per 60 s, protected by secret link, one-time code and request limit
+POST /public/documents/sign/:token/paper: public, limit 10 per 60 s, protected by secret link, one-time code and request limit
+POST /public/documents/sign/:token/request-code: public, limit 10 per 60 s, protected by secret link, one-time code and request limit
+POST /public/documents/sign/:token/sign: public, limit 10 per 60 s, protected by secret link, one-time code and request limit
+POST /public/documents/sign/:token/verify-code: public, limit 10 per 60 s, protected by secret link, one-time code and request limit
+POST /public/documents/verify: public, limit 10 per 60 s, protected by returns the result of the check only, and request limit
+POST /public/node-agent/enroll: service, limit 30 per 60 s, protected by one-time enrollment token and proof of the key
+POST /public/scripts/payloads/:id/ack: service, limit 60 per 60 s, protected by secret token of the script, for one server
+POST /public/service-plan-offerings/:planId/estimate: public, limit 60 per 60 s, protected by only published plans, and request limit
+POST /public/withdrawal/confirm: public, limit 10 per 60 s, protected by one-time code by email and request limit
+POST /public/withdrawal/request: public, limit 10 per 60 s, protected by one-time code by email and request limit
+POST /public/withdrawal/verify-code: public, limit 10 per 60 s, protected by one-time code by email and request limit
+POST /scripts/:id: admin (admin, manager), scopes catalog:admin
+POST /scripts: admin (admin, manager), scopes catalog:admin
+POST /service-plans/:id/meters/:meterId: admin (admin, manager), scopes catalog:admin
+POST /service-plans/:id/meters: admin (admin, manager), scopes catalog:admin
+POST /service-plans/:id: admin (admin, manager), scopes catalog:admin
+POST /service-plans/:planId/images: admin (admin, manager), scopes catalog:admin
+POST /service-plans: admin (admin, manager), scopes catalog:admin
+POST /service-types/:id/meters/:meterId: admin (admin, manager), scopes catalog:admin
+POST /service-types/:id/meters: admin (admin, manager), scopes catalog:admin
+POST /service-types/:id: admin (admin, manager), scopes catalog:admin
+POST /service-types: admin (admin, manager), scopes catalog:admin
+POST /subscriptions/:id/cancel: signedIn, scopes subscriptions:write
+POST /subscriptions/:id/config-change/preview: signedIn, scopes subscriptions:read
+POST /subscriptions/:id/config-change: signedIn, scopes subscriptions:write
+POST /subscriptions/:id/resume: signedIn, scopes subscriptions:write
+POST /subscriptions/:id/withdraw: signedIn, scopes subscriptions:write
+POST /subscriptions/:subscriptionId/items/:itemId/actions/restart: signedIn, scopes subscriptions:write
+POST /subscriptions/:subscriptionId/items/:itemId/actions/start: signedIn, scopes subscriptions:write
+POST /subscriptions/:subscriptionId/items/:itemId/actions/stop: signedIn, scopes subscriptions:write
+POST /subscriptions/:subscriptionId/items/:itemId/alert-manager/rules: signedIn, scopes alerts:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/antivirus/install: signedIn, scopes antivirus:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/antivirus/quarantine/:entryId/:action: signedIn, scopes antivirus:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/antivirus/scans/:scanId/cancel: signedIn, scopes antivirus:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/antivirus/scans/:scanId/findings/:findingId/:action: signedIn, scopes antivirus:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/antivirus/scans: signedIn, scopes antivirus:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/antivirus/signatures/update: signedIn, scopes antivirus:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/redeploy: signedIn, scopes applications:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/remove: signedIn, scopes applications:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/reveal: signedIn, scopes applications:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId/update: signedIn, scopes applications:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/application-store/installations/preview: signedIn, scopes applications:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/application-store/installations: signedIn, scopes applications:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/backup-manager/plans/:planId/run: signedIn, scopes backups:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/backup-manager/plans: signedIn, scopes backups:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/backup-manager/recovery-kit: signedIn, scopes backups:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/backup-manager/setup: signedIn, scopes backups:write, limit 20 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name/redeploy: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/container-manager/compose: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/:action: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/container-manager/docker/install: signedIn, scopes subscriptions:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/display-name: signedIn, scopes subscriptions:write
+POST /subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records: signedIn, scopes dns:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/dns-manager/subdomains/suggest: signedIn, scopes dns:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/dns-manager/subdomains: signedIn, scopes dns:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/dns-manager/zones: signedIn, scopes dns:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/interconnect/refresh: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/interconnect/retry: signedIn, scopes interconnect:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/addresses: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/bonds: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/disable: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/enable: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/firewall/rules: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/ips/block: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/ips/disable: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/ips/enable: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/ips/unblock: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/masquerades: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/presets/:assignmentId/update: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/presets: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/routes: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/tooling/install: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/network-manager/vlans: signedIn, scopes network:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/update-manager/packages/hold: signedIn, scopes system_updates:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/update-manager/packages/install: signedIn, scopes system_updates:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/update-manager/packages/remove: signedIn, scopes system_updates:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/update-manager/reboot: signedIn, scopes system_updates:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/update-manager/refresh: signedIn, scopes system_updates:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/update-manager/tooling/install: signedIn, scopes system_updates:write, limit 30 per 60 s
+POST /subscriptions/:subscriptionId/items/:itemId/update-manager/upgrade: signedIn, scopes system_updates:write, limit 30 per 60 s
+POST /subscriptions: signedIn, scopes subscriptions:write
+POST /users/:id/confirm-email: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id/lock: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id/sessions/revoke: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id/unlock: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /webhooks/collection/:provider: public, protected by signature of the sender
+POST /webhooks/payments/stripe: public, protected by signature of the sender
+POST /webhooks/postal/:provider: public, protected by signature of the sender
+PUT /admin/billing/contributor/addon/alert-manager/channels/:id: admin (admin, manager), scopes alerts:admin, limit 6 per 60 s
+PUT /admin/billing/contributor/addon/alert-manager/presets/:id: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/application-store/repositories/:repositoryId: admin (admin, manager), scopes applications:admin
+PUT /admin/billing/contributor/addon/application-store/swarms/:swarmId/installations/:installationId: admin (admin, manager), scopes applications:admin
+PUT /admin/billing/contributor/addon/application-store/swarms/:swarmId/web-entry: admin (admin, manager), scopes applications:admin
+PUT /admin/billing/contributor/addon/backup-manager/targets/:id: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+PUT /admin/billing/contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId/limits: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId: admin (admin, manager), scopes subscriptions:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/dns-manager/zones/:id/records/:recordId: admin (admin, manager), scopes dns:admin
+PUT /admin/billing/contributor/addon/domain-manager/domains/:id/contacts: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/domain-manager/domains/:id/dnssec: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/domain-manager/domains/:id/lock: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/domain-manager/domains/:id/nameservers: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/domain-manager/domains/:id/privacy: admin (admin, manager), scopes domains:admin, limit 30 per 60 s
+PUT /admin/billing/contributor/addon/interconnect/networks/:networkId/peerings/:peeringId: admin (admin, manager), scopes interconnect:admin
+PUT /admin/billing/contributor/addon/interconnect/networks/:networkId/policy: admin (admin, manager), scopes interconnect:admin
+PUT /admin/billing/contributor/addon/interconnect/networks/:networkId/routing: admin (admin, manager), scopes interconnect:admin
+PUT /admin/billing/contributor/addon/network-manager/presets/:id: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+PUT /admin/billing/cost-centers/:id/budgets/:year: admin (admin, manager), scopes cost_centers:admin
+PUT /admin/billing/customer-profiles/:id/currency: admin (admin, manager), scopes customer_profile:admin
+PUT /admin/billing/dns/plans/:planId/zones: admin (admin, manager), scopes dns:admin
+PUT /admin/billing/dns/zones/:id/plans: admin (admin, manager), scopes dns:admin
+PUT /admin/billing/document-building-blocks/:id: admin (admin, manager), scopes documents:admin
+PUT /admin/billing/document-templates/:id: admin (admin, manager), scopes documents:admin
+PUT /admin/billing/documents/:id: admin (admin, manager), scopes documents:admin
+PUT /admin/billing/dunning/customers/:userId/block: admin (admin, manager), scopes dunning:admin
+PUT /admin/billing/dunning/levels: admin (admin, manager), scopes dunning:admin
+PUT /admin/billing/offers/:id: admin (admin, manager), scopes offers:admin
+PUT /admin/billing/promotions/:id: admin (admin, manager), scopes promotions:admin
+PUT /admin/billing/settings/:settingKey: admin (admin), scopes settings:admin
+PUT /admin/billing/shipping-zones/:id: admin (admin, manager), scopes inventory:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId/enabled: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId/mute: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/schedule: admin (admin, manager), scopes antivirus:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/antivirus/settings: admin (admin, manager), scopes antivirus:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId: admin (admin, manager), scopes applications:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/backup-manager/plans/:planId: admin (admin, manager), scopes backups:admin, limit 20 per 60 s
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name/limits: admin (admin, manager), scopes subscriptions:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name: admin (admin, manager), scopes subscriptions:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/limits: admin (admin, manager), scopes subscriptions:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records/:recordId: admin (admin, manager), scopes dns:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/forwarding: admin (admin, manager), scopes network:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/interfaces/:interfaceName/state: admin (admin, manager), scopes network:admin
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/ips/settings: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/presets/:assignmentId/overrides: admin (admin, manager), scopes network:admin, limit 30 per 60 s
+PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/automatic-updates: admin (admin, manager), scopes system_updates:admin
+PUT /admin/billing/subscriptions/:subscriptionId/references: admin (admin, manager), scopes subscriptions:admin
+PUT /admin/billing/webhooks/:id: signedIn, scopes webhooks:admin
+PUT /cart: signedIn, scopes cart:write
+PUT /contributor/addon/alert-manager/channels/:id: signedIn, scopes alerts:write, limit 6 per 60 s
+PUT /contributor/addon/alert-manager/presets/:id: signedIn, scopes alerts:write, limit 30 per 60 s
+PUT /contributor/addon/application-store/swarms/:swarmId/installations/:installationId: signedIn, scopes applications:write, limit 20 per 60 s
+PUT /contributor/addon/application-store/swarms/:swarmId/web-entry: signedIn, scopes applications:write, limit 20 per 60 s
+PUT /contributor/addon/backup-manager/targets/:id: signedIn, scopes backups:write, limit 20 per 60 s
+PUT /contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId/limits: signedIn, scopes subscriptions:write, limit 30 per 60 s
+PUT /contributor/addon/container-manager/swarms/:swarmId/stacks/:stackId: signedIn, scopes subscriptions:write, limit 30 per 60 s
+PUT /contributor/addon/dns-manager/zones/:id/records/:recordId: signedIn, scopes dns:write, limit 30 per 60 s
+PUT /contributor/addon/domain-manager/contacts/:id: signedIn, scopes domain_contacts:write, limit 30 per 60 s
+PUT /contributor/addon/domain-manager/domains/:id/contacts: signedIn, scopes domains:write, limit 30 per 60 s
+PUT /contributor/addon/domain-manager/domains/:id/dnssec: signedIn, scopes domains:write, limit 30 per 60 s
+PUT /contributor/addon/domain-manager/domains/:id/lock: signedIn, scopes domains:write, limit 30 per 60 s
+PUT /contributor/addon/domain-manager/domains/:id/nameservers: signedIn, scopes domains:write, limit 30 per 60 s
+PUT /contributor/addon/domain-manager/domains/:id/privacy: signedIn, scopes domains:write, limit 30 per 60 s
+PUT /contributor/addon/interconnect/networks/:networkId/peerings/:peeringId: signedIn, scopes interconnect:write, limit 30 per 60 s
+PUT /contributor/addon/interconnect/networks/:networkId/policy: signedIn, scopes interconnect:write, limit 30 per 60 s
+PUT /contributor/addon/interconnect/networks/:networkId/routing: signedIn, scopes interconnect:write, limit 30 per 60 s
+PUT /contributor/addon/network-manager/presets/:id: signedIn, scopes network:write, limit 30 per 60 s
+PUT /customer-profile/currency: signedIn, scopes customer_profile:write
+PUT /customer-profile/delivery-addresses/:id: signedIn, scopes customer_profile:write
+PUT /customer-tasks/:type/:itemId/check: signedIn, scopes notifications:write, limit 60 per 60 s
+PUT /integrated-stacks/:key/child-addons: admin (admin, manager), scopes catalog:admin
+PUT /mcp-settings: admin (admin, no tokens)
+PUT /subscriptions/:id/references: signedIn, scopes subscriptions:write
+PUT /subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId/enabled: signedIn, scopes alerts:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId/mute: signedIn, scopes alerts:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId: signedIn, scopes alerts:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/antivirus/schedule: signedIn, scopes antivirus:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/antivirus/settings: signedIn, scopes antivirus:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/application-store/installations/:installationId: signedIn, scopes applications:write, limit 20 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/backup-manager/plans/:planId: signedIn, scopes backups:write, limit 20 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name/limits: signedIn, scopes subscriptions:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/container-manager/compose/:name: signedIn, scopes subscriptions:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/container-manager/containers/:containerId/limits: signedIn, scopes subscriptions:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/dns-manager/grants/:grantId/records/:recordId: signedIn, scopes dns:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/network-manager/forwarding: signedIn, scopes network:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/network-manager/interfaces/:interfaceName/state: signedIn, scopes network:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/network-manager/ips/settings: signedIn, scopes network:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/network-manager/presets/:assignmentId/overrides: signedIn, scopes network:write, limit 30 per 60 s
+PUT /subscriptions/:subscriptionId/items/:itemId/update-manager/automatic-updates: signedIn, scopes system_updates:write, limit 30 per 60 s

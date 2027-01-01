@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -40,6 +40,7 @@ import { customerReferencesFromPayload } from '../utils/customer-reference.utils
 import { assertDomainOrderConfirmed } from '../utils/domain-plan.utils';
 import { parseMeterHistoryDateRange } from '../utils/meter-history-date.util';
 
+@SignedIn()
 @Controller('subscriptions')
 export class SubscriptionsController {
   constructor(

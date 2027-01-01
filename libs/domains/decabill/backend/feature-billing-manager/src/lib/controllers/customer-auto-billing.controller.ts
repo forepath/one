@@ -1,4 +1,4 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Controller, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
 
 import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
@@ -8,6 +8,7 @@ import { PaymentProcessorFactory } from '../payment-processors/payment-processor
 import { AutoBillingService } from '../services/auto-billing.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
+@SignedIn()
 @Controller('customer-profile/auto-billing')
 @RequireScopes('customer_profile:write')
 export class CustomerAutoBillingController {

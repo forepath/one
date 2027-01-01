@@ -1,4 +1,4 @@
-import { RequireScopes, type RequestWithUser } from '@forepath/identity/backend';
+import { type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -22,6 +22,7 @@ import { AgentTasksService } from '../services/agent-tasks.service';
  * Recurring agent tasks of a workspace. Tasks are prompts the agent runs unattended, so every route requires
  * the chat scope (and workspace access, checked in {@link AgentTasksService}).
  */
+@SignedIn()
 @Controller('clients/:clientId')
 export class AgentTasksController {
   constructor(private readonly agentTasksService: AgentTasksService) {}

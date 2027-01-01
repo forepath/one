@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -29,6 +30,7 @@ import { AgentFileSystemService } from '../services/agent-file-system.service';
  * The agent-controller never forwards end-user file requests here — user file access goes through
  * `agents/:agentId/files`, which is confined to the agent workspace.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/system-files')
 export class AgentsSystemFilesController {
   constructor(private readonly agentFileSystemService: AgentFileSystemService) {}

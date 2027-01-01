@@ -14,3 +14,4 @@ export * from './data-access-updates/src';
 export * from './feature-updates/src';
 export * from './ui-components/src';
 export * from './data-access-agent-harness/src';
+export * from './util-access/src';

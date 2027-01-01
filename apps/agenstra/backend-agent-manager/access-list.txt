@@ -1,0 +1,144 @@
+DELETE /agent-context/deployments/workflows/:workflowId: service, protected by token of the agent
+DELETE /agent-context/tasks/:taskId: service, protected by token of the agent
+DELETE /agents/:agentId/chats/:chatId: service
+DELETE /agents/:agentId/environment/:id: service
+DELETE /agents/:agentId/environment: service
+DELETE /agents/:agentId/files/*path: service
+DELETE /agents/:agentId/system-files/*path: service
+DELETE /agents/:agentId/vcs/branches/:branch: service
+DELETE /agents/:id/opencode/mcp/:name/auth: service
+DELETE /agents/:id: service
+DELETE /configuration-overrides/:settingKey: service
+GET /agent-context/deployments/actions/:requestId: service, protected by token of the agent
+GET /agent-context/deployments/connections: service, protected by token of the agent
+GET /agent-context/deployments/runs/:runId/logs: service, protected by token of the agent
+GET /agent-context/deployments/runs/:runId: service, protected by token of the agent
+GET /agent-context/deployments/runs: service, protected by token of the agent
+GET /agent-context/deployments/workflows/:workflowId: service, protected by token of the agent
+GET /agent-context/deployments/workflows: service, protected by token of the agent
+GET /agent-context/graphs/document: service, protected by token of the agent
+GET /agent-context/graphs/environments: service, protected by token of the agent
+GET /agent-context/graphs/file: service, protected by token of the agent
+GET /agent-context/graphs/neighbors: service, protected by token of the agent
+GET /agent-context/graphs/nodes: service, protected by token of the agent
+GET /agent-context/graphs/overview: service, protected by token of the agent
+GET /agent-context/graphs/path: service, protected by token of the agent
+GET /agent-context/graphs/references: service, protected by token of the agent
+GET /agent-context/graphs/search: service, protected by token of the agent
+GET /agent-context/handoffs/:handoffId: service, protected by token of the agent
+GET /agent-context/handoffs/agents/:agentId/profile: service, protected by token of the agent
+GET /agent-context/handoffs/agents: service, protected by token of the agent
+GET /agent-context/health: service, protected by token of the agent
+GET /agent-context/tasks/:taskId: service, protected by token of the agent
+GET /agent-context/tasks: service, protected by token of the agent
+GET /agent-context/tickets/:ticket/access-requests/:requestId: service, protected by token of the agent
+GET /agent-context/tickets/:ticket/changes/:requestId: service, protected by token of the agent
+GET /agent-context/tickets/:ticket/items/:ref: service, protected by token of the agent
+GET /agent-context/tickets/:ticket/mounts: service, protected by token of the agent
+GET /agent-context/tickets/:ticket/search: service, protected by token of the agent
+GET /agent-context/tickets/:ticket: service, protected by token of the agent
+GET /agents/:agentId/chats/:chatId/messages: service
+GET /agents/:agentId/chats/:chatId: service
+GET /agents/:agentId/chats/count: service
+GET /agents/:agentId/chats: service
+GET /agents/:agentId/environment/count: service
+GET /agents/:agentId/environment: service
+GET /agents/:agentId/files/*path: service
+GET /agents/:agentId/files: service
+GET /agents/:agentId/graph/digest: service
+GET /agents/:agentId/graph/file: service
+GET /agents/:agentId/graph/neighbors: service
+GET /agents/:agentId/graph/nodes: service
+GET /agents/:agentId/graph/overview: service
+GET /agents/:agentId/graph/path: service
+GET /agents/:agentId/graph/references: service
+GET /agents/:agentId/graph/search: service
+GET /agents/:agentId/graph/status: service
+GET /agents/:agentId/graph: service
+GET /agents/:agentId/system-files: service
+GET /agents/:agentId/vcs/branches: service
+GET /agents/:agentId/vcs/diff: service
+GET /agents/:agentId/vcs/status: service
+GET /agents/:id/egress: service
+GET /agents/:id/messages/latest-agent: service
+GET /agents/:id/models: service
+GET /agents/:id/opencode/config/agents: service
+GET /agents/:id/opencode/config/commands: service
+GET /agents/:id/opencode/config: service
+GET /agents/:id/opencode/mcp: service
+GET /agents/:id: service
+GET /agents/progress: service
+GET /agents: service
+GET /config: service
+GET /configuration-overrides: service
+GET /egress/events: service
+GET /health: public, protected by only returns the state and the time
+GET /instance-status: service
+GET /isolation: service
+HEAD /agents/:agentId/files/*path: service
+LIVE socket/agents in chat: no tokens
+LIVE socket/agents in closeTerminal: no tokens
+LIVE socket/agents in createTerminal: no tokens
+LIVE socket/agents in enhanceChat: no tokens
+LIVE socket/agents in fileUpdate: no tokens
+LIVE socket/agents in generateTicketBody: no tokens
+LIVE socket/agents in login: no tokens
+LIVE socket/agents in logout: no tokens
+LIVE socket/agents in restoreChat: no tokens
+LIVE socket/agents in terminalInput: no tokens
+LIVE socket/agents in terminalResize: no tokens
+LIVE socket/agents: service
+PATCH /agent-context/deployments/workflows/:workflowId: service, protected by token of the agent
+PATCH /agent-context/tasks/:taskId: service, protected by token of the agent
+PATCH /agents/:agentId/files/*path: service
+POST /agent-context/client-tools/:ticket/calls/:callId/wait: service, protected by token of the agent
+POST /agent-context/client-tools/:ticket/calls: service, protected by token of the agent
+POST /agent-context/deployments/runs/:runId/cancel: service, protected by token of the agent
+POST /agent-context/deployments/workflows/:workflowId/sync: service, protected by token of the agent
+POST /agent-context/deployments/workflows/:workflowId/trigger: service, protected by token of the agent
+POST /agent-context/deployments/workflows: service, protected by token of the agent
+POST /agent-context/graphs/refresh: service, protected by token of the agent
+POST /agent-context/handoffs/:handoffId/response: service, protected by token of the agent
+POST /agent-context/handoffs: service, protected by token of the agent
+POST /agent-context/tasks/:taskId/runs: service, protected by token of the agent
+POST /agent-context/tasks: service, protected by token of the agent
+POST /agent-context/tickets/:ticket/access-requests: service, protected by token of the agent
+POST /agent-context/tickets/:ticket/changes: service, protected by token of the agent
+POST /agents/:agentId/automation/verify-commands: service
+POST /agents/:agentId/chats: service
+POST /agents/:agentId/environment: service
+POST /agents/:agentId/files/*path: service
+POST /agents/:agentId/graph/refresh: service
+POST /agents/:agentId/system-files/*path: service
+POST /agents/:agentId/vcs/branches/:branch/switch: service
+POST /agents/:agentId/vcs/branches: service
+POST /agents/:agentId/vcs/commit: service
+POST /agents/:agentId/vcs/conflicts/resolve: service
+POST /agents/:agentId/vcs/fetch: service
+POST /agents/:agentId/vcs/pull: service
+POST /agents/:agentId/vcs/push: service
+POST /agents/:agentId/vcs/rebase: service
+POST /agents/:agentId/vcs/stage: service
+POST /agents/:agentId/vcs/unstage: service
+POST /agents/:agentId/vcs/workspace/prepare-clean: service
+POST /agents/:agentId/vnc/sessions: service
+POST /agents/:agentId/workspace-index/rebuild-signal: service
+POST /agents/:id/opencode/config/sync: service
+POST /agents/:id/opencode/mcp/:name/auth/callback: service
+POST /agents/:id/opencode/mcp/:name/auth: service
+POST /agents/:id/permissions/:permissionId/reply: service
+POST /agents/:id/questions/:questionId/reply: service
+POST /agents/:id/restart: service
+POST /agents/:id/start: service
+POST /agents/:id/stop: service
+POST /agents/:id: service
+POST /agents: service
+POST /graphs/compose: service
+POST /isolation/probe: service
+PUT /agent-context/handoffs/profile: service, protected by token of the agent
+PUT /agents/:agentId/chats/:chatId: service
+PUT /agents/:agentId/environment/:id: service
+PUT /agents/:agentId/files/*path: service
+PUT /agents/:agentId/system-files/*path: service
+PUT /agents/:id/opencode/config: service
+PUT /configuration-overrides/:settingKey: service

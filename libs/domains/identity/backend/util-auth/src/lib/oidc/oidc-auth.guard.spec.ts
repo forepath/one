@@ -1,7 +1,6 @@
+import { IS_PUBLIC_KEY } from '@forepath/shared/backend/util-access';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
 import { OidcAuthGuard } from './oidc-auth.guard';
 import type { OidcTokenVerifier } from './oidc-token-verifier.service';

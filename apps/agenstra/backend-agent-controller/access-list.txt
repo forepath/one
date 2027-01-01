@@ -1,0 +1,390 @@
+ALL /clients/:id/agents/:agentId/openai/v1/*path: signedIn, scopes agents:read, guards OpenAiCompatibleEnabledGuard
+ALL /mcp/:tenant: signedIn, scopes mcp:write, limit 240 per 60 s
+ALL /mcp: signedIn, scopes mcp:write, limit 240 per 60 s
+DELETE /admin/action-center/silences/:silenceId: signedIn, scopes action_center:admin
+DELETE /admin/opencode/config/files/*path: signedIn, scopes clients:admin
+DELETE /admin/settings/:settingKey: signedIn, scopes clients:admin
+DELETE /admin/webhooks/:id: signedIn, scopes webhooks:admin
+DELETE /apps/:id/grants/:grantId: admin (admin, no tokens), guards UsersAuthGuard
+DELETE /apps/:id/grants: admin (admin, no tokens), guards UsersAuthGuard
+DELETE /apps/:id: admin (admin, no tokens), guards UsersAuthGuard
+DELETE /auth/2fa/email: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+DELETE /auth/2fa/totp: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+DELETE /auth/2fa/webauthn/credentials/:id: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+DELETE /auth/apps/grants/:grantId: interactive (no tokens), guards UsersAuthGuard
+DELETE /auth/tokens/:id: interactive (no tokens), guards UsersAuthGuard
+DELETE /clients/:clientId/agents/:agentId/tasks/:taskId: signedIn, scopes agent_chats:write
+DELETE /clients/:clientId/agents/:agentId/vcs/branches/:branch: signedIn, scopes agent_vcs:write
+DELETE /clients/:clientId/deployments/workflows/:workflowId: signedIn, scopes deployments:write
+DELETE /clients/:id/agents/:agentId/chats/:chatId: signedIn, scopes agent_chats:write
+DELETE /clients/:id/agents/:agentId/environment/:envVarId: signedIn, scopes agent_environment:write
+DELETE /clients/:id/agents/:agentId/environment: signedIn, scopes agent_environment:write
+DELETE /clients/:id/agents/:agentId/files/*path: signedIn, scopes agent_files:write
+DELETE /clients/:id/agents/:agentId/openai/v1/conversations/:conversationId: signedIn, scopes agent_chats:write, guards OpenAiCompatibleEnabledGuard
+DELETE /clients/:id/agents/:agentId/opencode/mcp/:name/auth: signedIn, scopes clients:write
+DELETE /clients/:id/agents/:agentId: signedIn, scopes agents:write
+DELETE /clients/:id/configuration-overrides/:settingKey: signedIn, scopes clients:write
+DELETE /clients/:id/opencode/config/files/*path: signedIn, scopes clients:write
+DELETE /clients/:id/provisioning: signedIn, scopes clients:write
+DELETE /clients/:id/users/:relationshipId: signedIn, scopes clients:write
+DELETE /clients/:id: signedIn, scopes clients:write
+DELETE /connections/atlassian/configs/:id/markers: signedIn, scopes connections:admin
+DELETE /connections/atlassian/configs/:id: signedIn, scopes connections:admin
+DELETE /connections/atlassian/connections/:id: signedIn, scopes connections:admin
+DELETE /connections/deployments/:id: signedIn, scopes connections:admin
+DELETE /in-app-notifications/:id: signedIn, scopes notifications:write
+DELETE /in-app-notifications: signedIn, scopes notifications:write
+DELETE /knowledge/:id/attachments/:attachmentId: signedIn, scopes attachments:write
+DELETE /knowledge/:id: signedIn, scopes knowledge:write
+DELETE /knowledge/relations/:id: signedIn, scopes knowledge:write
+DELETE /tickets/:id/attachments/:attachmentId: signedIn, scopes attachments:write
+DELETE /tickets/:id: signedIn, scopes tickets:write
+DELETE /users/:id/2fa/totp: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+DELETE /users/:id/2fa/webauthn: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+DELETE /users/:id: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+DELETE /users/:userId/tokens/:tokenId: admin (admin, manager, no tokens), guards UsersAuthGuard
+GET /admin/action-center: signedIn, scopes action_center:admin
+GET /admin/opencode/config/files/*path: signedIn, scopes clients:admin
+GET /admin/opencode/config/files: signedIn, scopes clients:admin
+GET /admin/opencode/config: signedIn, scopes clients:admin
+GET /admin/overview: signedIn, scopes statistics:admin
+GET /admin/settings: signedIn, scopes clients:admin
+GET /admin/updates/status: signedIn, scopes updates:admin
+GET /admin/updates: signedIn, scopes updates:admin
+GET /admin/webhooks/:id/deliveries: signedIn, scopes webhooks:admin
+GET /admin/webhooks/:id: signedIn, scopes webhooks:admin
+GET /admin/webhooks/event-types: signedIn, scopes webhooks:admin
+GET /admin/webhooks: signedIn, scopes webhooks:admin
+GET /apps/:id/grants: admin (admin, no tokens), guards UsersAuthGuard
+GET /apps/:id: admin (admin, no tokens), guards UsersAuthGuard
+GET /apps: admin (admin, no tokens), guards UsersAuthGuard
+GET /attachments/:id/download: signedIn, scopes attachments:read
+GET /auth/2fa/webauthn/credentials: interactive (no tokens), guards UsersAuthGuard
+GET /auth/2fa: interactive (no tokens), guards UsersAuthGuard
+GET /auth/apps/authorize: interactive (no tokens), guards UsersAuthGuard
+GET /auth/apps/grants: interactive (no tokens), guards UsersAuthGuard
+GET /auth/role: interactive (no tokens), guards UsersAuthGuard
+GET /auth/token-scopes: interactive (no tokens), guards UsersAuthGuard
+GET /auth/tokens: interactive (no tokens), guards UsersAuthGuard
+GET /clients/:clientId/agent-autonomy/enabled-agent-ids: signedIn, scopes agents:read
+GET /clients/:clientId/agent-tasks: signedIn, scopes agent_chats:read
+GET /clients/:clientId/agents/:agentId/autonomy: signedIn, scopes agents:read
+GET /clients/:clientId/agents/:agentId/opencode/mcp/:name/oauth/callback: public, protected by single-use state of the sign-in
+GET /clients/:clientId/agents/:agentId/tasks/:taskId/runs: signedIn, scopes agent_chats:read
+GET /clients/:clientId/agents/:agentId/tasks/:taskId: signedIn, scopes agent_chats:read
+GET /clients/:clientId/agents/:agentId/vcs/branches: signedIn, scopes agent_vcs:read
+GET /clients/:clientId/agents/:agentId/vcs/diff: signedIn, scopes agent_vcs:read
+GET /clients/:clientId/agents/:agentId/vcs/status: signedIn, scopes agent_vcs:read
+GET /clients/:clientId/deployments/connections/:connectionId/branches: signedIn, scopes deployments:write
+GET /clients/:clientId/deployments/connections/:connectionId/repositories: signedIn, scopes deployments:write
+GET /clients/:clientId/deployments/connections/:connectionId/workflows: signedIn, scopes deployments:write
+GET /clients/:clientId/deployments/connections: signedIn, scopes deployments:write
+GET /clients/:clientId/deployments/runs/:runId/logs: signedIn, scopes deployments:read
+GET /clients/:clientId/deployments/runs/:runId: signedIn, scopes deployments:read
+GET /clients/:clientId/deployments/runs: signedIn, scopes deployments:read
+GET /clients/:clientId/deployments/workflows/:workflowId: signedIn, scopes deployments:read
+GET /clients/:clientId/deployments/workflows: signedIn, scopes deployments:read
+GET /clients/:clientId/statistics/chat-io: signedIn, scopes statistics:read
+GET /clients/:clientId/statistics/egress-events: signedIn, scopes statistics:read
+GET /clients/:clientId/statistics/entity-events: signedIn, scopes statistics:read
+GET /clients/:clientId/statistics/filter-drops: signedIn, scopes statistics:read
+GET /clients/:clientId/statistics/filter-flags: signedIn, scopes statistics:read
+GET /clients/:clientId/statistics/summary: signedIn, scopes statistics:read
+GET /clients/:id/agents/:agentId/chats/:chatId/messages: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/chats/:chatId/plans: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/chats/:chatId: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/chats/count: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/chats: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/egress: signedIn, scopes clients:read
+GET /clients/:id/agents/:agentId/environment/count: signedIn, scopes agent_environment:read
+GET /clients/:id/agents/:agentId/environment: signedIn, scopes agent_environment:read
+GET /clients/:id/agents/:agentId/files/*path: signedIn, scopes agent_files:read
+GET /clients/:id/agents/:agentId/files: signedIn, scopes agent_files:read
+GET /clients/:id/agents/:agentId/graph/file: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph/neighbors: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph/nodes: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph/overview: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph/path: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph/references: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph/search: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph/status: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/graph: signedIn, scopes graph:read
+GET /clients/:id/agents/:agentId/models: signedIn, scopes agents:read
+GET /clients/:id/agents/:agentId/openai/v1/conversations/:conversationId/items/:itemId: signedIn, scopes agent_chats:read, guards OpenAiCompatibleEnabledGuard
+GET /clients/:id/agents/:agentId/openai/v1/conversations/:conversationId/items: signedIn, scopes agent_chats:read, guards OpenAiCompatibleEnabledGuard
+GET /clients/:id/agents/:agentId/openai/v1/conversations/:conversationId: signedIn, scopes agent_chats:read, guards OpenAiCompatibleEnabledGuard
+GET /clients/:id/agents/:agentId/openai/v1/models/*model: signedIn, scopes agents:read, guards OpenAiCompatibleEnabledGuard
+GET /clients/:id/agents/:agentId/openai/v1/models: signedIn, scopes agents:read, guards OpenAiCompatibleEnabledGuard
+GET /clients/:id/agents/:agentId/opencode/config/agents: signedIn, scopes clients:read
+GET /clients/:id/agents/:agentId/opencode/config/commands: signedIn, scopes clients:read
+GET /clients/:id/agents/:agentId/opencode/config: signedIn, scopes clients:read
+GET /clients/:id/agents/:agentId/opencode/mcp: signedIn, scopes clients:read
+GET /clients/:id/agents/:agentId/plans/:planId/activity: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/plans/:planId: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/plans: signedIn, scopes agent_chats:read
+GET /clients/:id/agents/:agentId/workspace-search/status: signedIn, scopes agent_files:read
+GET /clients/:id/agents/:agentId/workspace-search: signedIn, scopes agent_files:read
+GET /clients/:id/agents/:agentId: signedIn, scopes agents:read
+GET /clients/:id/agents/progress: signedIn, scopes agents:read
+GET /clients/:id/agents: signedIn, scopes agents:read
+GET /clients/:id/configuration-overrides: signedIn, scopes clients:read
+GET /clients/:id/graph/snapshot: signedIn, scopes graph:read
+GET /clients/:id/graph: signedIn, scopes graph:read
+GET /clients/:id/isolation: signedIn, scopes clients:read
+GET /clients/:id/opencode/config/files/*path: signedIn, scopes clients:read
+GET /clients/:id/opencode/config/files: signedIn, scopes clients:read
+GET /clients/:id/opencode/config: signedIn, scopes clients:read
+GET /clients/:id/ping: signedIn, scopes clients:read
+GET /clients/:id/provisioning/info: signedIn, scopes clients:read
+GET /clients/:id/users: signedIn, scopes clients:read
+GET /clients/:id: signedIn, scopes clients:read
+GET /clients/provisioning/providers/:providerType/locations: signedIn, scopes clients:read
+GET /clients/provisioning/providers/:providerType/server-types: signedIn, scopes clients:read
+GET /clients/provisioning/providers: signedIn, scopes clients:read
+GET /clients: signedIn, scopes clients:read
+GET /connections/atlassian/configs/:id: signedIn, scopes connections:admin
+GET /connections/atlassian/configs: signedIn, scopes connections:admin
+GET /connections/atlassian/connections/:id: signedIn, scopes connections:admin
+GET /connections/atlassian/connections: signedIn, scopes connections:admin
+GET /connections/deployments/:id: signedIn, scopes connections:admin
+GET /connections/deployments: signedIn, scopes connections:admin
+GET /graph/global/status: signedIn, scopes graph:read
+GET /graph/global: signedIn, scopes graph:read
+GET /health: public, protected by only returns the state and the time
+GET /in-app-notifications: signedIn, scopes notifications:read
+GET /knowledge/:id/activity: signedIn, scopes knowledge:read
+GET /knowledge/:id/attachments: signedIn, scopes attachments:read
+GET /knowledge/:id: signedIn, scopes knowledge:read
+GET /knowledge/by-sha: signedIn, scopes knowledge:read
+GET /knowledge/relations/prompt-context: signedIn, scopes knowledge:read
+GET /knowledge/relations: signedIn, scopes knowledge:read
+GET /knowledge/tree: signedIn, scopes knowledge:read
+GET /knowledge: signedIn, scopes knowledge:read
+GET /mcp-settings/activity: admin (admin, no tokens)
+GET /mcp-settings/operations: admin (admin, no tokens)
+GET /mcp-settings: admin (admin, no tokens)
+GET /opencode/mcp-servers/:name: signedIn, scopes clients:read
+GET /opencode/mcp-servers: signedIn, scopes clients:read
+GET /opencode/providers/:id: signedIn, scopes clients:read
+GET /opencode/providers: signedIn, scopes clients:read
+GET /statistics/chat-io: signedIn, scopes statistics:read
+GET /statistics/egress-events: signedIn, scopes statistics:read
+GET /statistics/entity-events: signedIn, scopes statistics:read
+GET /statistics/filter-drops: signedIn, scopes statistics:read
+GET /statistics/filter-flags: signedIn, scopes statistics:read
+GET /statistics/summary: signedIn, scopes statistics:read
+GET /tickets/:id/activity: signedIn, scopes tickets:read
+GET /tickets/:id/attachments: signedIn, scopes attachments:read
+GET /tickets/:id/comments: signedIn, scopes tickets:read
+GET /tickets/:id/prototype-prompt: signedIn, scopes tickets:read
+GET /tickets/:id: signedIn, scopes tickets:read
+GET /tickets/:ticketId/automation/runs/:runId: signedIn, scopes tickets:read
+GET /tickets/:ticketId/automation/runs: signedIn, scopes tickets:read
+GET /tickets/:ticketId/automation: signedIn, scopes tickets:read
+GET /tickets: signedIn, scopes tickets:read
+GET /users/:id: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+GET /users/:userId/tokens: admin (admin, manager, no tokens), guards UsersAuthGuard
+GET /users: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+HEAD /clients/:id/agents/:agentId/files/*path: signedIn, scopes agent_files:read
+LIVE socket/action-center: admin
+LIVE socket/clients in cancelChatPlan: scopes websocket:clients:write + agent_chats:write
+LIVE socket/clients in createChatPlan: scopes websocket:clients:write + agent_chats:write
+LIVE socket/clients in executeChatPlan: scopes websocket:clients:write + agent_chats:write
+LIVE socket/clients in forward: scopes websocket:clients:read
+LIVE socket/clients in refineChatPlan: scopes websocket:clients:write + agent_chats:write
+LIVE socket/clients in retryChatPlan: scopes websocket:clients:write + agent_chats:write
+LIVE socket/clients in setClient: scopes websocket:clients:read + clients:read
+LIVE socket/clients out agentTaskRemoved: scopes agent_chats:read
+LIVE socket/clients out agentTaskRunChatUpsert: scopes agent_chats:read
+LIVE socket/clients out agentTaskUpsert: scopes agent_chats:read
+LIVE socket/clients out chatEnhanceResult: scopes agent_chats:write
+LIVE socket/clients out chatEvent: scopes agent_chats:read
+LIVE socket/clients out chatMessage: scopes agent_chats:read
+LIVE socket/clients out chatMessageBatch: scopes agent_chats:read
+LIVE socket/clients out chatPlanUpsert: scopes agent_chats:read
+LIVE socket/clients out containerStats: scopes agents:read
+LIVE socket/clients out deploymentRunUpsert: scopes deployments:read
+LIVE socket/clients out deploymentWorkflowRemoved: scopes deployments:read
+LIVE socket/clients out deploymentWorkflowUpsert: scopes deployments:read
+LIVE socket/clients out egressStatusChanged: scopes clients:read
+LIVE socket/clients out environmentProgress: scopes agents:read
+LIVE socket/clients out error: scopes none
+LIVE socket/clients out fileUpdateNotification: scopes agent_files:read
+LIVE socket/clients out forwardAck: scopes none
+LIVE socket/clients out gitStateChanged: scopes agent_vcs:read
+LIVE socket/clients out loginError: scopes agents:read
+LIVE socket/clients out loginSuccess: scopes agents:read
+LIVE socket/clients out logoutSuccess: scopes agents:read
+LIVE socket/clients out messageFilterResult: scopes agent_chats:read
+LIVE socket/clients out opencodeConfigSynced: scopes agents:read
+LIVE socket/clients out remoteDisconnected: scopes none
+LIVE socket/clients out remoteReconnectError: scopes none
+LIVE socket/clients out remoteReconnectFailed: scopes none
+LIVE socket/clients out remoteReconnected: scopes none
+LIVE socket/clients out remoteReconnecting: scopes none
+LIVE socket/clients out restoreChatSuccess: scopes agent_chats:read
+LIVE socket/clients out setClientSuccess: scopes none
+LIVE socket/clients out ticketAutomationRunChatUpsert: scopes agent_chats:read + tickets:read
+LIVE socket/clients out ticketBodyResult: scopes tickets:write
+LIVE socket/clients out ticketChatTicketUpsert: scopes tickets:read
+LIVE socket/clients out workspaceIndexChanged: scopes agent_files:read
+LIVE socket/clients out workspaceIndexRebuildRequired: scopes agent_files:read
+LIVE socket/clients: signedIn
+LIVE socket/notifications: interactive
+LIVE socket/pages in setClient: scopes websocket:pages:read + knowledge:read
+LIVE socket/pages out error: scopes none
+LIVE socket/pages out knowledgePageActivityCreated: scopes knowledge:read
+LIVE socket/pages out knowledgeRelationChanged: scopes knowledge:read + tickets:read
+LIVE socket/pages out knowledgeTreeChanged: scopes knowledge:read
+LIVE socket/pages out setClientSuccess: scopes none
+LIVE socket/pages: signedIn
+LIVE socket/status in markChatSessionRead: scopes websocket:status:write + agent_chats:read
+LIVE socket/status in markEnvironmentRead: scopes websocket:status:write + agent_chats:read
+LIVE socket/status in setActiveEnvironment: scopes websocket:status:write + agent_chats:read
+LIVE socket/status out error: scopes none
+LIVE socket/status out statusPatch: scopes agents:read + agent_chats:read + agent_vcs:read
+LIVE socket/status out statusSnapshot: scopes agents:read + agent_chats:read + agent_vcs:read
+LIVE socket/status: signedIn
+LIVE socket/tickets in setClient: scopes websocket:tickets:read + tickets:read
+LIVE socket/tickets out error: scopes none
+LIVE socket/tickets out knowledgeRelationChanged: scopes tickets:read + knowledge:read
+LIVE socket/tickets out setClientSuccess: scopes none
+LIVE socket/tickets out ticketActivityCreated: scopes tickets:read
+LIVE socket/tickets out ticketAutomationRunStepAppended: scopes tickets:read
+LIVE socket/tickets out ticketAutomationRunUpsert: scopes tickets:read
+LIVE socket/tickets out ticketAutomationUpsert: scopes tickets:read
+LIVE socket/tickets out ticketCommentCreated: scopes tickets:read
+LIVE socket/tickets out ticketRemoved: scopes tickets:read
+LIVE socket/tickets out ticketUpsert: scopes tickets:read
+LIVE socket/tickets: signedIn
+PATCH /apps/:id: admin (admin, no tokens), guards UsersAuthGuard
+PATCH /auth/2fa/webauthn/credentials/:id: interactive (no tokens), guards UsersAuthGuard
+PATCH /auth/tokens/:id: interactive (no tokens), guards UsersAuthGuard
+PATCH /clients/:clientId/agents/:agentId/tasks/:taskId: signedIn, scopes agent_chats:write
+PATCH /clients/:id/agents/:agentId/files/*path: signedIn, scopes agent_files:write
+PATCH /clients/:id/agents/:agentId/plans/:planId: signedIn, scopes agent_chats:write
+PATCH /knowledge/:id: signedIn, scopes knowledge:write
+PATCH /tickets/:id: signedIn, scopes tickets:write
+PATCH /tickets/:ticketId/automation: signedIn, scopes tickets:write
+POST /admin/action-center/silences: signedIn, scopes action_center:admin
+POST /admin/opencode/config/files/ensure: signedIn, scopes clients:admin
+POST /admin/opencode/config/files: signedIn, scopes clients:admin
+POST /admin/updates/check: signedIn, scopes updates:admin
+POST /admin/webhooks/:id/rotate-secret: signedIn, scopes webhooks:admin
+POST /admin/webhooks/:id/test: signedIn, scopes webhooks:admin
+POST /admin/webhooks: signedIn, scopes webhooks:admin
+POST /apps/:id/secret: admin (admin, no tokens), guards UsersAuthGuard
+POST /apps: admin (admin, no tokens), guards UsersAuthGuard
+POST /attachments/chat: signedIn, scopes attachments:write, limit 30 per 60 s
+POST /auth/2fa/backup-codes: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/email/enable: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/totp/confirm: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/totp/setup: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/webauthn/registration/options: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/2fa/webauthn/registration: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/apps/authorize: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/apps/token: public, limit 10 per 60 s, protected by single-use code, app secret and request limit
+POST /auth/change-password: interactive (no tokens), guards UsersAuthGuard, limit 10 per 60 s
+POST /auth/confirm-email: public, limit 10 per 60 s, protected by one-time code and request limit
+POST /auth/login: public, limit 10 per 60 s, protected by password, second factor and request limit
+POST /auth/logout: interactive (no tokens), guards UsersAuthGuard
+POST /auth/refresh: public, limit 30 per 60 s, protected by refresh token, used once
+POST /auth/register: public, limit 5 per 60 s, protected by confirmation by email and request limit
+POST /auth/request-password-reset: public, limit 5 per 60 s, protected by the same answer for unknown addresses, and request limit
+POST /auth/reset-password: public, limit 10 per 60 s, protected by one-time code and request limit
+POST /auth/token: public, limit 10 per 60 s, protected by access token and request limit
+POST /auth/tokens: interactive (no tokens), guards UsersAuthGuard
+POST /clients/:clientId/agents/:agentId/automation/verify-commands: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/tasks/:taskId/approval: signedIn, scopes agent_chats:write
+POST /clients/:clientId/agents/:agentId/tasks/:taskId/runs: signedIn, scopes agent_chats:write
+POST /clients/:clientId/agents/:agentId/tasks: signedIn, scopes agent_chats:write
+POST /clients/:clientId/agents/:agentId/vcs/branches/:branch/switch: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/branches: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/commit: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/conflicts/resolve: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/fetch: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/pull: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/push: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/rebase: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/stage: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/unstage: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/agents/:agentId/vcs/workspace/prepare-clean: signedIn, scopes agent_vcs:write
+POST /clients/:clientId/deployments/runs/:runId/cancel: signedIn, scopes deployments:write
+POST /clients/:clientId/deployments/workflows/:workflowId/approval: signedIn, scopes deployments:write
+POST /clients/:clientId/deployments/workflows/:workflowId/sync: signedIn, scopes deployments:write, limit 20 per 60 s
+POST /clients/:clientId/deployments/workflows/:workflowId/trigger: signedIn, scopes deployments:write, limit 20 per 60 s
+POST /clients/:clientId/deployments/workflows: signedIn, scopes deployments:write
+POST /clients/:id/agents/:agentId/chats: signedIn, scopes agent_chats:write
+POST /clients/:id/agents/:agentId/egress/evaluate: signedIn, scopes clients:read
+POST /clients/:id/agents/:agentId/environment: signedIn, scopes agent_environment:write
+POST /clients/:id/agents/:agentId/files/*path: signedIn, scopes agent_files:write
+POST /clients/:id/agents/:agentId/graph/refresh: signedIn, scopes graph:write
+POST /clients/:id/agents/:agentId/openai/v1/chat/completions: signedIn, scopes agent_chats:write, guards OpenAiCompatibleEnabledGuard, limit 60 per 60 s
+POST /clients/:id/agents/:agentId/openai/v1/conversations/:conversationId: signedIn, scopes agent_chats:write, guards OpenAiCompatibleEnabledGuard
+POST /clients/:id/agents/:agentId/openai/v1/conversations: signedIn, scopes agent_chats:write, guards OpenAiCompatibleEnabledGuard
+POST /clients/:id/agents/:agentId/openai/v1/responses: signedIn, scopes agent_chats:write, guards OpenAiCompatibleEnabledGuard, limit 60 per 60 s
+POST /clients/:id/agents/:agentId/opencode/mcp/:name/auth/callback: signedIn, scopes clients:write
+POST /clients/:id/agents/:agentId/opencode/mcp/:name/auth: signedIn, scopes clients:write
+POST /clients/:id/agents/:agentId/permissions/:permissionId/reply: signedIn, scopes agents:write
+POST /clients/:id/agents/:agentId/plans/:planId/cancel: signedIn, scopes agent_chats:write
+POST /clients/:id/agents/:agentId/questions/:questionId/reply: signedIn, scopes agents:write
+POST /clients/:id/agents/:agentId/restart: signedIn, scopes agents:write
+POST /clients/:id/agents/:agentId/start: signedIn, scopes agents:write
+POST /clients/:id/agents/:agentId/stop: signedIn, scopes agents:write
+POST /clients/:id/agents/:agentId/vnc/sessions: signedIn, scopes agent_vnc:write + websocket:vnc:write
+POST /clients/:id/agents/:agentId/workspace-search/reindex: signedIn, scopes agent_files:write, limit 5 per 60 s
+POST /clients/:id/agents/:agentId: signedIn, scopes agents:write
+POST /clients/:id/agents: signedIn, scopes agents:write
+POST /clients/:id/graph/snapshot/refresh: signedIn, scopes graph:write
+POST /clients/:id/isolation/probe: signedIn, scopes clients:write
+POST /clients/:id/opencode/config/files/ensure: signedIn, scopes clients:write
+POST /clients/:id/opencode/config/files: signedIn, scopes clients:write
+POST /clients/:id/users: signedIn, scopes clients:write
+POST /clients/:id: signedIn, scopes clients:write
+POST /clients/provisioning/provision: signedIn, scopes clients:write, limit 5 per 60 s
+POST /clients: signedIn, scopes clients:write
+POST /connections/atlassian/configs/:id/run: signedIn, scopes connections:admin, limit 10 per 60 s
+POST /connections/atlassian/configs: signedIn, scopes connections:admin
+POST /connections/atlassian/connections/:id/test: signedIn, scopes connections:admin, limit 10 per 60 s
+POST /connections/atlassian/connections: signedIn, scopes connections:admin
+POST /connections/deployments/:id/test: signedIn, scopes connections:admin
+POST /connections/deployments: signedIn, scopes connections:admin
+POST /in-app-notifications/read: signedIn, scopes notifications:write
+POST /knowledge/:id/attachments: signedIn, scopes attachments:write, limit 30 per 60 s
+POST /knowledge/:id/duplicate: signedIn, scopes knowledge:write
+POST /knowledge/:id/reorder: signedIn, scopes knowledge:write
+POST /knowledge/relations: signedIn, scopes knowledge:write
+POST /knowledge/upload: signedIn, scopes knowledge:write, limit 30 per 60 s
+POST /knowledge: signedIn, scopes knowledge:write
+POST /tickets/:id/apply-generated-body: signedIn, scopes tickets:write
+POST /tickets/:id/attachments: signedIn, scopes attachments:write, limit 30 per 60 s
+POST /tickets/:id/body-generation-sessions: signedIn, scopes tickets:write
+POST /tickets/:id/comments: signedIn, scopes tickets:write
+POST /tickets/:id/migrate: signedIn, scopes tickets:write
+POST /tickets/:ticketId/automation/approve: signedIn, scopes tickets:write
+POST /tickets/:ticketId/automation/runs/:runId/cancel: signedIn, scopes tickets:write
+POST /tickets/:ticketId/automation/unapprove: signedIn, scopes tickets:write
+POST /tickets: signedIn, scopes tickets:write
+POST /users/:id/confirm-email: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id/lock: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id/sessions/revoke: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id/unlock: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users/:id: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+POST /users: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
+PUT /admin/opencode/config/files/*path: signedIn, scopes clients:admin
+PUT /admin/opencode/config: signedIn, scopes clients:admin
+PUT /admin/settings/:settingKey: signedIn, scopes clients:admin
+PUT /admin/webhooks/:id: signedIn, scopes webhooks:admin
+PUT /clients/:clientId/agents/:agentId/autonomy: signedIn, scopes agents:write
+PUT /clients/:clientId/deployments/workflows/:workflowId: signedIn, scopes deployments:write
+PUT /clients/:id/agents/:agentId/chats/:chatId: signedIn, scopes agent_chats:write
+PUT /clients/:id/agents/:agentId/environment/:envVarId: signedIn, scopes agent_environment:write
+PUT /clients/:id/agents/:agentId/files/*path: signedIn, scopes agent_files:write
+PUT /clients/:id/agents/:agentId/opencode/config: signedIn, scopes clients:write
+PUT /clients/:id/configuration-overrides/:settingKey: signedIn, scopes clients:write
+PUT /clients/:id/opencode/config/files/*path: signedIn, scopes clients:write
+PUT /clients/:id/opencode/config: signedIn, scopes clients:write
+PUT /connections/atlassian/configs/:id: signedIn, scopes connections:admin
+PUT /connections/atlassian/connections/:id: signedIn, scopes connections:admin
+PUT /connections/deployments/:id: signedIn, scopes connections:admin
+PUT /mcp-settings: admin (admin, no tokens)

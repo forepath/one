@@ -1,4 +1,4 @@
-import { RequireInteractiveSession, RequireScopes } from '@forepath/identity/backend';
+import { RequireInteractiveSession, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -44,6 +44,7 @@ import { DomainsService } from '../services/domains.service';
 const uuid = new ParseUUIDPipe({ version: '4' });
 
 /** The caller's domains and contacts (`domains:*`, `domain_contacts:*`). Orders go through the normal order routes. */
+@SignedIn()
 @Controller('contributor/addon/domain-manager')
 export class DomainsController {
   constructor(

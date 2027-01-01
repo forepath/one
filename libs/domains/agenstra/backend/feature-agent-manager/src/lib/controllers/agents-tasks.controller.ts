@@ -7,7 +7,7 @@ import {
   type AgentTaskRunNowResponse,
   type AgentTaskSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Public } from '@forepath/identity/backend';
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 
 import { parseAgentTaskCreate, parseAgentTaskId, parseAgentTaskUpdate } from '../dto/agent-task.dto';
@@ -18,11 +18,11 @@ import { authenticateAgentContextCall } from '../utils/agent-context-auth.utils'
 /**
  * Agent-facing task API used by the worker `agenstra` MCP server (`agenstra_tasks_*` tools).
  *
- * Same trust model as the context API: user auth guards are bypassed (`@Public`) and callers authenticate
+ * Same trust model as the context API: user auth guards are bypassed (`@ServiceAccess`) and callers authenticate
  * with the per-agent context token. Every request is bound to the authenticated agent, so an agent can
  * only manage its own tasks.
  */
-@Public()
+@ServiceAccess('token of the agent')
 @Controller(`${AGENSTRA_CONTEXT_API_ROUTE}/${AGENSTRA_TASKS_API_SEGMENT}`)
 export class AgentsTasksController {
   constructor(

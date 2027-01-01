@@ -1,4 +1,4 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Controller,
@@ -29,6 +29,7 @@ import { NodeAgentAdminService } from '../services/node-agent-admin.service';
 const STATUSES: NodeAgentStatus[] = ['awaiting_enrollment', 'enrolled', 'revoked'];
 
 /** Node agent of an own service: status and action history (no script output). */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/node-agent')
 export class NodeAgentController {
   constructor(private readonly nodeAgents: NodeAgentAdminService) {}
