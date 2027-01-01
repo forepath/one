@@ -154,6 +154,16 @@ See **[Project Board](../features/project-board.md)**.
 
 Namespace: **`socket/notifications`** (env: `NOTIFICATIONS_WEBSOCKET_NAMESPACE`). Interactive console sessions only (personal access tokens, app tokens and the static API key are refused); rooms are joined on the server side. Admins and managers switch customer events with `GET` / `PATCH /notification-preferences`. The stored history (30 days, at most 500 per user) is served by `GET /in-app-notifications`, `POST /in-app-notifications/read` and `DELETE /in-app-notifications[/{id}]` (scopes `notifications:read` / `notifications:write`); see [Notifications](../features/notifications.md#stored-history).
 
+### Live updates namespace (`live`)
+
+The console opens one Socket.IO connection per browser tab to **`socket/live`** (`LIVE_WEBSOCKET_NAMESPACE`). When an entry changes, no matter whether by a person, a background job or a webhook, the console gets a notice and loads the entry again through the REST API. The connection never carries contents.
+
+- **Client to server**: `watch` with `{ watches: [{ area, id? }] }` is the complete list of what the open page shows. The answer names the areas that the account may watch.
+- **Server to client**: `changed` with `{ changes: [{ area, id?, action }] }`, where `action` is `created`, `updated` or `deleted`. Without an `id`, several entries of the area have changed.
+- **Access**: an account only learns about entries that it may read. Access tokens need `websocket:live:read` and the read scope of the area. The session is checked every 30 seconds and right after a change of role or a lock.
+- **Without a connection**, open pages load again every 60 seconds.
+- **Several API processes** share the notices through the key-value store.
+
 ## Using the Specifications
 
 ### Swagger Editor

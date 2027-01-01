@@ -66,6 +66,10 @@ servers:
     description: >-
       Socket.IO namespace /socket/notifications (NOTIFICATIONS_WEBSOCKET_NAMESPACE) on shared PORT; interactive console
       sessions only
+  live:
+    host: localhost:3200
+    protocol: ws
+    description: Socket.IO namespace /socket/live (LIVE_WEBSOCKET_NAMESPACE) on shared PORT
   nodeAgents:
     host: localhost:3200
     protocol: ws
@@ -132,6 +136,18 @@ channels:
     messages:
       cartUpdatedEvent:
         $ref: '#/components/messages/CartUpdated'
+  live/watch:
+    address: live/watch
+    description: What the open page shows (client to server). Always the complete list; the answer names the allowed areas.
+    messages:
+      watchCommand:
+        $ref: '#/components/messages/LiveWatch'
+  live/changed:
+    address: live/changed
+    description: Entries that the account may read have changed (server to client). Load them again through the REST API.
+    messages:
+      changedEvent:
+        $ref: '#/components/messages/LiveChanged'
   notifications/notification:
     address: notifications/notification
     description: One live notification for the socket's account (server to client only).
@@ -466,6 +482,40 @@ operations:
       $ref: '#/channels/inventory~1serialUnitsChanged'
 components:
   messages:
+    LiveWatch:
+      name: watch
+      payload:
+        type: object
+        required: [watches]
+        properties:
+          watches:
+            type: array
+            maxItems: 100
+            items:
+              type: object
+              required: [area]
+              properties:
+                area: { type: string }
+                id: { type: string, description: Only this entry }
+    LiveChanged:
+      name: changed
+      payload:
+        type: object
+        required: [changes]
+        properties:
+          changes:
+            type: array
+            items:
+              type: object
+              required: [area, action]
+              properties:
+                area: { type: string }
+                id:
+                  {
+                    type: string,
+                    description: Missing if several entries have changed,
+                  }
+                action: { type: string, enum: [created, updated, deleted] }
     NodeAgentSessionAccept:
       name: NodeAgentSessionAccept
       summary: 'Server ephemeral X25519 key and session id, signed with the tenant node agent signing key'

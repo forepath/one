@@ -1,3 +1,4 @@
+import { type SocketSession, SocketSessions } from '@forepath/shared/backend/util-live';
 import { Logger } from '@nestjs/common';
 import type { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit } from '@nestjs/websockets';
 import type { Namespace, Server, Socket } from 'socket.io';
@@ -23,23 +24,8 @@ import {
   scopedInAppRoom,
 } from './in-app-notification.utils';
 
-type InAppSocket = Socket & { data: { inAppNotificationAuth?: InAppNotificationSocketAuthResult } };
-
-interface InAppSession {
-  socket: Socket;
-  auth: InAppNotificationSocketAuthResult;
-  /** Scoped room names the socket currently belongs to. */
-  rooms: Set<string>;
-  /** Consecutive failed session checks (the session ends after {@link MAX_FAILED_CHECKS}). */
-  failedChecks: number;
-}
-
 /** Sockets per user and scope (a user's tabs); the oldest is disconnected beyond it. */
 export const IN_APP_MAX_SOCKETS_PER_USER = 20;
-/** Session checks running at once during the periodic re-validation. */
-const REVALIDATE_CONCURRENCY = 10;
-/** Failed checks in a row (e.g. database unavailable) after which a session is ended. */
-const MAX_FAILED_CHECKS = 3;
 /** Bus messages larger than this are dropped (events are small: ids, names, counts). */
 const MAX_BUS_EVENT_JSON_LENGTH = 16_384;
 /** Event ids remembered per namespace server (several gateway instances / bus subscriptions share one server). */
@@ -114,9 +100,6 @@ function validStateChange(state: InAppNotificationStateChange): boolean {
   );
 }
 
-/** Marks a namespace whose auth middleware is installed (one per namespace, even with several gateway instances). */
-const AUTH_MIDDLEWARE_INSTALLED = Symbol('inAppNotificationAuthMiddleware');
-
 /**
  * Socket.IO gateway of the in-app notifications (toasts + notification center of the consoles). Products subclass it
  * with `@WebSocketGateway({ namespace, cors })` and implement {@link authenticate}: interactive console sessions only
@@ -126,11 +109,17 @@ const AUTH_MIDDLEWARE_INSTALLED = Symbol('inAppNotificationAuthMiddleware');
  */
 export abstract class InAppNotificationGatewayBase implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   protected readonly logger = new Logger(this.constructor.name);
-  private readonly sessions = new Map<string, InAppSession>();
+  private readonly sessions = new SocketSessions<InAppNotificationViewer>({
+    name: this.constructor.name,
+    authenticate: (socket) => this.authenticate(socket),
+    onViewer: (session) => this.syncRooms(session),
+    checkEveryMs: IN_APP_NOTIFICATION_REVALIDATE_MS,
+    maxPerUser: IN_APP_MAX_SOCKETS_PER_USER,
+  });
+  /** Scoped room names each socket currently belongs to. */
+  private readonly roomsBySocket = new WeakMap<Socket, ReadonlySet<string>>();
   private server: Namespace | Server | null = null;
   private unsubscribe: (() => void) | null = null;
-  private revalidateTimer: ReturnType<typeof setInterval> | null = null;
-  private revalidating = false;
 
   protected constructor(protected readonly bus: InAppNotificationBusService) {}
 
@@ -144,64 +133,23 @@ export abstract class InAppNotificationGatewayBase implements OnGatewayInit, OnG
 
     this.server = server;
 
-    const marked = server as (Namespace | Server) & { [AUTH_MIDDLEWARE_INSTALLED]?: boolean };
-
-    if (!marked[AUTH_MIDDLEWARE_INSTALLED]) {
-      marked[AUTH_MIDDLEWARE_INSTALLED] = true;
-      server.use(async (socket, next) => {
-        let result: InAppNotificationSocketAuthResult | null = null;
-
-        try {
-          result = await this.authenticate(socket);
-        } catch (error) {
-          this.logger.warn(`In-app notification socket auth failed: ${(error as Error)?.message ?? error}`);
-        }
-
-        if (!result) {
-          next(new Error('Unauthorized'));
-
-          return;
-        }
-
-        (socket as InAppSocket).data = { ...(socket.data ?? {}), inAppNotificationAuth: result };
-        next();
-      });
-    }
-
+    this.sessions.attach(server);
     this.unsubscribe = this.bus.subscribe((message) => this.onBusMessage(message));
-    this.revalidateTimer = setInterval(() => void this.revalidateAll(), IN_APP_NOTIFICATION_REVALIDATE_MS);
-    this.revalidateTimer.unref?.();
   }
 
-  handleConnection(socket: Socket): void {
-    const auth = (socket as InAppSocket).data?.inAppNotificationAuth;
-
-    if (!auth) {
-      socket.disconnect(true);
-
-      return;
-    }
-
-    const session: InAppSession = { socket, auth, rooms: new Set(), failedChecks: 0 };
-
-    this.sessions.set(socket.id, session);
-    this.syncRooms(session, auth.viewer);
-    this.enforceSocketLimit(auth.viewer);
+  async handleConnection(socket: Socket): Promise<void> {
+    await this.sessions.connect(socket);
   }
 
   handleDisconnect(socket: Socket): void {
-    this.sessions.delete(socket.id);
+    this.sessions.disconnect(socket);
   }
 
   /** Stops the bus subscription and the re-validation (tests, shutdown). */
   onModuleDestroy(): void {
     this.unsubscribe?.();
     this.unsubscribe = null;
-
-    if (this.revalidateTimer) {
-      clearInterval(this.revalidateTimer);
-      this.revalidateTimer = null;
-    }
+    this.sessions.stop();
   }
 
   private onBusMessage(message: InAppNotificationBusMessage): void {
@@ -242,78 +190,7 @@ export abstract class InAppNotificationGatewayBase implements OnGatewayInit, OnG
     }
 
     if (message.kind === 'refresh' && typeof message.userId === 'string' && message.userId) {
-      for (const session of this.sessions.values()) {
-        if (session.auth.viewer.scopeKey === message.scopeKey && session.auth.viewer.userId === message.userId) {
-          void this.revalidate(session);
-        }
-      }
-    }
-  }
-
-  private async revalidateAll(): Promise<void> {
-    if (this.revalidating) {
-      return;
-    }
-
-    this.revalidating = true;
-
-    try {
-      const queue = [...this.sessions.values()];
-      const worker = async () => {
-        for (let session = queue.shift(); session; session = queue.shift()) {
-          await this.revalidate(session);
-        }
-      };
-
-      await Promise.all(Array.from({ length: Math.min(REVALIDATE_CONCURRENCY, queue.length) }, worker));
-    } finally {
-      this.revalidating = false;
-    }
-  }
-
-  private async revalidate(session: InAppSession): Promise<void> {
-    let viewer: InAppNotificationViewer | null = null;
-
-    try {
-      viewer = await session.auth.revalidate();
-    } catch (error) {
-      this.logger.warn(`In-app notification session check failed: ${(error as Error)?.message ?? error}`);
-      session.failedChecks += 1;
-
-      // A session that cannot be checked repeatedly (e.g. database down) does not keep receiving events.
-      if (session.failedChecks >= MAX_FAILED_CHECKS && this.sessions.delete(session.socket.id)) {
-        session.socket.disconnect(true);
-      }
-
-      return;
-    }
-
-    session.failedChecks = 0;
-
-    if (!this.sessions.has(session.socket.id)) {
-      return;
-    }
-
-    if (!viewer || viewer.userId !== session.auth.viewer.userId || viewer.scopeKey !== session.auth.viewer.scopeKey) {
-      this.sessions.delete(session.socket.id);
-      session.socket.disconnect(true);
-
-      return;
-    }
-
-    session.auth = { ...session.auth, viewer };
-    this.syncRooms(session, viewer);
-  }
-
-  /** Ends the oldest sockets of a user beyond {@link IN_APP_MAX_SOCKETS_PER_USER} (sessions keep insertion order). */
-  private enforceSocketLimit(viewer: InAppNotificationViewer): void {
-    const own = [...this.sessions.values()].filter(
-      (entry) => entry.auth.viewer.userId === viewer.userId && entry.auth.viewer.scopeKey === viewer.scopeKey,
-    );
-
-    for (const entry of own.slice(0, Math.max(0, own.length - IN_APP_MAX_SOCKETS_PER_USER))) {
-      this.sessions.delete(entry.socket.id);
-      entry.socket.disconnect(true);
+      void this.sessions.recheck(message.scopeKey, message.userId);
     }
   }
 
@@ -355,23 +232,24 @@ export abstract class InAppNotificationGatewayBase implements OnGatewayInit, OnG
   }
 
   /** Joins the viewer's rooms (always including the own user room) and leaves rooms it lost. */
-  private syncRooms(session: InAppSession, viewer: InAppNotificationViewer): void {
+  private syncRooms({ socket, viewer }: SocketSession<InAppNotificationViewer>): void {
+    const current = this.roomsBySocket.get(socket) ?? new Set<string>();
     const wanted = new Set(
       [inAppUserRoom(viewer.userId), ...viewer.rooms].map((room) => scopedInAppRoom(viewer.scopeKey, room)),
     );
 
-    for (const room of session.rooms) {
+    for (const room of current) {
       if (!wanted.has(room)) {
-        void session.socket.leave(room);
+        void socket.leave(room);
       }
     }
 
     for (const room of wanted) {
-      if (!session.rooms.has(room)) {
-        void session.socket.join(room);
+      if (!current.has(room)) {
+        void socket.join(room);
       }
     }
 
-    session.rooms = wanted;
+    this.roomsBySocket.set(socket, wanted);
   }
 }

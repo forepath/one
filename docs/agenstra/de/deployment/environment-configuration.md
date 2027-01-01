@@ -43,6 +43,7 @@ Ereignisse des Servers in der Benachrichtigungszentrale (siehe [Benachrichtigung
 | Variable                             | Beschreibung                                                                              | Standard               |
 | ------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------- |
 | `NOTIFICATIONS_WEBSOCKET_NAMESPACE`  | Socket.IO-Namespace der In-App-Benachrichtigungen                                         | `socket/notifications` |
+| `LIVE_WEBSOCKET_NAMESPACE`           | Socket.IO-Namespace der Live-Updates: Hinweise, dass sich ein Eintrag geändert hat        | `socket/live`          |
 | `IN_APP_NOTIFICATION_RETENTION_DAYS` | Tage, die eine gespeicherte Benachrichtigung erhalten bleibt (Bereinigung alle 6 Stunden) | `30`                   |
 | `IN_APP_NOTIFICATION_MAX_PER_USER`   | Gespeicherte Benachrichtigungen pro Benutzer; ältere entfallen                            | `500`                  |
 

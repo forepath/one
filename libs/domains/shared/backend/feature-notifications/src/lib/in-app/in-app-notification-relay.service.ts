@@ -1,3 +1,4 @@
+import { LiveService } from '@forepath/shared/backend/util-live';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { InAppNotificationBusService } from './in-app-notification-bus.service';
@@ -37,6 +38,7 @@ export class InAppNotificationRelayService {
   constructor(
     private readonly bus: InAppNotificationBusService,
     @Optional() private readonly store?: InAppNotificationStoreService,
+    @Optional() private readonly live?: LiveService,
   ) {}
 
   /** Sends an event to the rooms of the audience; returns the sent event or `null` (invalid / no recipients). */
@@ -116,10 +118,11 @@ export class InAppNotificationRelayService {
     return resolved;
   }
 
-  /** Asks every API process to recompute the rooms of a user's sockets (e.g. a preference or membership change). */
+  /** Checks the connections of a user again in every API process, for example after a new role or membership. */
   refreshUser(scopeKey: string, userId: string): void {
     if (scopeKey && userId) {
       this.bus.publish({ kind: 'refresh', scopeKey, userId });
+      this.live?.recheck(scopeKey, userId);
     }
   }
 

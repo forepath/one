@@ -47,6 +47,7 @@ import {
 import type { BaseEnvironment } from '@forepath/shared/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
 import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
+import { LIVE_ENVIRONMENT, type LiveEnvironment } from '@forepath/shared/frontend/util-live';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideNgcCookieConsent } from 'ngx-cookieconsent';
@@ -219,6 +220,21 @@ export const appConfig: ApplicationConfig = {
             authorization ? createSocketAuthOption(env.authentication.config, authorization) : null,
           ),
         ),
+      deps: [ENVIRONMENT, OidcAuthService],
+    },
+    {
+      provide: LIVE_ENVIRONMENT,
+      useFactory: (env: Environment, oidcAuthService: OidcAuthService): LiveEnvironment => ({
+        url: resolveApiWebsocketUrl(env.billing.urls.websocket, 'live') ?? '',
+        headers: { 'X-Tenant': resolveBillingTenantId(env) },
+        authExtra: { tenantId: resolveBillingTenantId(env) },
+        resolveAuth: () =>
+          resolveAuthorizationHeader$(env.authentication.config, oidcAuthService).pipe(
+            map((authorization) =>
+              authorization ? createSocketAuthOption(env.authentication.config, authorization) : null,
+            ),
+          ),
+      }),
       deps: [ENVIRONMENT, OidcAuthService],
     },
     {

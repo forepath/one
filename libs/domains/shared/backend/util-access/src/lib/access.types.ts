@@ -48,7 +48,7 @@ export interface RouteAccess {
   open?: Partial<OpenAccess>;
 }
 
-export interface LiveAccess {
+export interface LiveConnectionInfo {
   /** Path of the connection, such as `socket/billing`. */
   namespace: string;
   gateway: string;

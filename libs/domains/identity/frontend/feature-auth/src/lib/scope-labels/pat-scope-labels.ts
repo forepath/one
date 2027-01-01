@@ -87,6 +87,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-websocket-tickets-label:Live updates: tickets`,
       description: $localize`:@@identityPatScope-websocket-tickets-description:Ticket socket (events stay limited by the other scopes)`,
     },
+    'websocket:live': {
+      label: $localize`:@@identityPatScope-websocket-live-label:Live updates: changes`,
+      description: $localize`:@@identityPatScope-websocket-live-description:Notices about changed entries (stay limited by the other scopes)`,
+    },
     'websocket:pages': {
       label: $localize`:@@identityPatScope-websocket-pages-label:Live updates: pages`,
       description: $localize`:@@identityPatScope-websocket-pages-description:Page socket (events stay limited by the other scopes)`,

@@ -19,6 +19,7 @@ import {
   FPC_SCROLL_CHEVRONS_LABELS,
   FPC_STEP_STRIP_LABELS,
 } from '@forepath/shared/frontend/ui-components';
+import { LIVE_ENVIRONMENT } from '@forepath/shared/frontend/util-live';
 import { Store } from '@ngrx/store';
 import { StoreDevtools } from '@ngrx/store-devtools';
 import { NgcCookieConsentConfig, NgcCookieConsentService } from 'ngx-cookieconsent';
@@ -156,6 +157,18 @@ describe('appConfig (billing console)', () => {
 
       expect(typeof option).toBe('function');
       expect(JSON.stringify(await new Promise((resolve) => option(resolve)))).toContain('session-jwt');
+    });
+
+    it('signs the live updates in with the current session', async () => {
+      const live = TestBed.inject(LIVE_ENVIRONMENT);
+
+      expect(live).toMatchObject({
+        url: expect.stringContaining('/socket/live'),
+        headers: { 'X-Tenant': tenantId },
+        authExtra: { tenantId },
+      });
+      appSession.establish({ access_token: 'session-jwt', expires_in: 900 });
+      expect(typeof (await firstValueFrom(live.resolveAuth()))).toBe('function');
     });
 
     it('redirects to the start page after login', () => {

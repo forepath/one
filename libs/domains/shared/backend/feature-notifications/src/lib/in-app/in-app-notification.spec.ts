@@ -165,12 +165,12 @@ describe('InAppNotificationGatewayBase', () => {
     }),
   } as unknown as InAppNotificationBusService;
   const emit = jest.fn();
-  const server = { use: jest.fn(), to: jest.fn(() => ({ emit })) };
+  let server: { use: jest.Mock; to: jest.Mock };
 
-  function fakeSocket(id: string, auth?: InAppNotificationSocketAuthResult) {
+  function fakeSocket(id: string) {
     return {
       id,
-      data: auth ? { inAppNotificationAuth: auth } : {},
+      data: {},
       join: jest.fn(),
       leave: jest.fn(),
       disconnect: jest.fn(),
@@ -180,8 +180,19 @@ describe('InAppNotificationGatewayBase', () => {
 
   let gateway: TestGateway;
 
+  async function connect(id: string, auth: InAppNotificationSocketAuthResult) {
+    const socket = fakeSocket(id);
+
+    gateway.authenticateMock.mockResolvedValueOnce(auth);
+    await server.use.mock.calls[0][0](socket, jest.fn());
+    await gateway.handleConnection(socket as never);
+
+    return socket;
+  }
+
   beforeEach(() => {
     jest.clearAllMocks();
+    server = { use: jest.fn(), to: jest.fn(() => ({ emit })) };
     gateway = new TestGateway(bus);
     gateway.afterInit(server as never);
   });
@@ -201,13 +212,11 @@ describe('InAppNotificationGatewayBase', () => {
     expect(next).toHaveBeenLastCalledWith(expect.objectContaining({ message: 'Unauthorized' }));
   });
 
-  it('joins the scoped user room plus the viewer rooms server-side', () => {
-    const socket = fakeSocket('s1', {
+  it('joins the scoped user room plus the viewer rooms server-side', async () => {
+    const socket = await connect('s1', {
       viewer: { userId: 'u1', scopeKey: 't1', rooms: ['staff:customer-events'] },
       revalidate: jest.fn(),
     });
-
-    gateway.handleConnection(socket as never);
 
     expect(socket.join.mock.calls.map(([room]) => room)).toEqual(['t1::user:u1', 't1::staff:customer-events']);
   });
@@ -283,12 +292,12 @@ describe('InAppNotificationGatewayBase', () => {
     expect(emit).not.toHaveBeenCalled();
   });
 
-  it('caps the sockets per user (oldest are disconnected)', () => {
-    const sockets = Array.from({ length: 22 }, (_, index) =>
-      fakeSocket(`s${index}`, { viewer: { userId: 'u1', scopeKey: 't1', rooms: [] }, revalidate: jest.fn() }),
+  it('caps the sockets per user (oldest are disconnected)', async () => {
+    const sockets = await Promise.all(
+      Array.from({ length: 22 }, (_, index) =>
+        connect(`s${index}`, { viewer: { userId: 'u1', scopeKey: 't1', rooms: [] }, revalidate: jest.fn() }),
+      ),
     );
-
-    sockets.forEach((socket) => gateway.handleConnection(socket as never));
 
     expect(sockets.filter((socket) => socket.disconnect.mock.calls.length > 0).map((socket) => socket.id)).toEqual([
       's0',
@@ -298,9 +307,7 @@ describe('InAppNotificationGatewayBase', () => {
 
   it('ends sessions whose checks fail repeatedly', async () => {
     const revalidate = jest.fn().mockRejectedValue(new Error('db down'));
-    const socket = fakeSocket('s1', { viewer: { userId: 'u1', scopeKey: 't1', rooms: [] }, revalidate });
-
-    gateway.handleConnection(socket as never);
+    const socket = await connect('s1', { viewer: { userId: 'u1', scopeKey: 't1', rooms: [] }, revalidate });
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       handler?.({ kind: 'refresh', scopeKey: 't1', userId: 'u1' });
@@ -315,12 +322,10 @@ describe('InAppNotificationGatewayBase', () => {
       .fn()
       .mockResolvedValueOnce({ userId: 'u1', scopeKey: 't1', rooms: [] })
       .mockResolvedValueOnce(null);
-    const socket = fakeSocket('s1', {
+    const socket = await connect('s1', {
       viewer: { userId: 'u1', scopeKey: 't1', rooms: ['staff:customer-events'] },
       revalidate,
     });
-
-    gateway.handleConnection(socket as never);
     handler?.({ kind: 'refresh', scopeKey: 't1', userId: 'u1' });
     await new Promise((resolve) => setImmediate(resolve));
 

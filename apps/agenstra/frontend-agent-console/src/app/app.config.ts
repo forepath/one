@@ -50,6 +50,7 @@ import {
   provideFpcOverlayPortal,
 } from '@forepath/shared/frontend/ui-components';
 import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
+import { LIVE_ENVIRONMENT, type LiveEnvironment } from '@forepath/shared/frontend/util-live';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { map } from 'rxjs';
@@ -213,6 +214,19 @@ export const appConfig: ApplicationConfig = {
             authorization ? createSocketAuthOption(env.authentication.config, authorization) : null,
           ),
         ),
+      deps: [ENVIRONMENT, OidcAuthService],
+    },
+    {
+      provide: LIVE_ENVIRONMENT,
+      useFactory: (env: Environment, oidcAuthService: OidcAuthService): LiveEnvironment => ({
+        url: resolveApiWebsocketUrl(env.console.urls.websocket, 'live') ?? '',
+        resolveAuth: () =>
+          resolveAuthorizationHeader$(env.authentication.config, oidcAuthService).pipe(
+            map((authorization) =>
+              authorization ? createSocketAuthOption(env.authentication.config, authorization) : null,
+            ),
+          ),
+      }),
       deps: [ENVIRONMENT, OidcAuthService],
     },
     {

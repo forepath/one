@@ -1,4 +1,5 @@
 import {
+  LiveGateway,
   RevokedUserTokenEntity,
   SocketAuthService,
   UserEntity,
@@ -369,7 +370,7 @@ import { AddonOfferingModule } from './modules/addon-offering.module';
 import { billingActionCenterModule } from './modules/billing-action-center.module';
 import { BillingIdentityEmailBridgeModule } from './modules/billing-identity-email-bridge.module';
 import { BillingIdentityNotificationBridgeModule } from './modules/billing-identity-notification-bridge.module';
-import { billingInAppNotificationsModule } from './modules/billing-in-app-notifications.module';
+import { billingInAppNotificationsModule, billingLiveModule } from './modules/billing-in-app-notifications.module';
 import { BillingUpdatesModule } from './modules/billing-updates.module';
 import { AdminNodeAgentsController, NodeAgentController } from './node-agents/controllers/node-agents.controller';
 import { PublicNodeAgentController } from './node-agents/controllers/public-node-agent.controller';
@@ -814,6 +815,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingUpdatesModule,
     billingActionCenterModule,
     billingInAppNotificationsModule,
+    billingLiveModule,
     BillingInAppRecipientsModule,
     BillingSearchModule,
     TypeOrmModule.forFeature([
@@ -1702,6 +1704,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingActionCenterRegistrar,
     UserNotificationPreferencesRepository,
     BillingNotificationsGateway,
+    LiveGateway,
     BillingInAppNotificationRegistrar,
     TenantUserGuard,
     {

@@ -17,6 +17,16 @@ Agenstra nutzt WebSocket (Socket.IO) für die bidirektionale Echtzeitkommunikati
 
 Auf dem Controller teilen sich die Socket.IO-Namespaces **`socket/clients`**, **`socket/tickets`**, **`socket/pages`** (Wissen), **`socket/status`** und **`socket/notifications`** den HTTP-**`PORT`** (Standard 3100) mit REST (`/api/`) und VNC (`/socket/vnc`). Der Engine.IO-Pfad lautet `/socket.io/`.
 
+### Live-Updates (Namespace `socket/live`)
+
+Die Konsole öffnet pro Browser-Tab eine Socket.IO-Verbindung zu **`socket/live`** (`LIVE_WEBSOCKET_NAMESPACE`). Ändert sich ein Eintrag, egal ob durch eine Person, einen Hintergrund-Job oder einen Webhook, bekommt die Konsole einen Hinweis und lädt den Eintrag über die REST-API neu. Inhalte laufen nie über diese Verbindung.
+
+- **Client zu Server**: `watch` mit `{ watches: [{ area, id? }] }` ist die vollständige Liste dessen, was die offene Seite zeigt. Die Antwort nennt die Bereiche, die das Konto beobachten darf.
+- **Server zu Client**: `changed` mit `{ changes: [{ area, id?, action }] }`, wobei `action` `created`, `updated` oder `deleted` ist. Ohne `id` haben sich mehrere Einträge des Bereichs geändert.
+- **Zugriff**: Ein Konto erfährt nur von Einträgen, die es lesen darf. Zugriffstoken brauchen `websocket:live:read` und den Lese-Scope des Bereichs. Die Sitzung wird alle 30 Sekunden und direkt nach einer Rollenänderung oder Sperre geprüft.
+- **Ohne Verbindung** laden offene Seiten alle 60 Sekunden neu.
+- **Mehrere API-Prozesse** teilen die Hinweise über den Key-Value-Store.
+
 ## Authentifizierung
 
 WebSocket-Verbindungen zum Controller erfordern eine Authentifizierung. Übergeben Sie den `Authorization`-Header im Handshake (wie bei HTTP):

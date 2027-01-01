@@ -344,8 +344,14 @@
       "@forepath/shared/backend/util-access": [
         "libs/domains/shared/backend/util-access/src/index.ts"
       ],
+      "@forepath/shared/backend/util-live": [
+        "libs/domains/shared/backend/util-live/src/index.ts"
+      ],
       "@forepath/shared/frontend/util-access": [
         "libs/domains/shared/frontend/util-access/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-live": [
+        "libs/domains/shared/frontend/util-live/src/index.ts"
       ]
     },
     "strict": false,

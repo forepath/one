@@ -9,7 +9,7 @@ import {
   REQUIRE_SCOPES_KEY,
   USERS_ROLES_KEY,
 } from './access.constants';
-import type { AccessKind, DeclaredAccess, LiveAccess, LiveConnectionAccess, RouteAccess } from './access.types';
+import type { AccessKind, DeclaredAccess, LiveConnectionInfo, LiveConnectionAccess, RouteAccess } from './access.types';
 
 const THROTTLE_LIMIT_KEY = 'THROTTLER:LIMITdefault';
 const THROTTLE_TTL_KEY = 'THROTTLER:TTLdefault';
@@ -87,7 +87,7 @@ export function isGateway(value: unknown): value is Type {
 }
 
 /** Reads who may open a live connection, and the permissions of its messages. */
-export function describeGateway(gateway: Type): LiveAccess {
+export function describeGateway(gateway: Type): LiveConnectionInfo {
   const prototype = gateway.prototype as Record<string, object>;
   const declared = Reflect.getMetadata(ACCESS_KEY, gateway) as LiveConnectionAccess | undefined;
   const options = Reflect.getMetadata(GATEWAY_OPTIONS_KEY, gateway) as { namespace?: unknown } | undefined;
@@ -109,7 +109,7 @@ export function describeGateway(gateway: Type): LiveAccess {
 }
 
 /** What is missing or contradicts itself. The application does not start with one of these. */
-export function findAccessProblems(routes: readonly RouteAccess[], live: readonly LiveAccess[] = []): string[] {
+export function findAccessProblems(routes: readonly RouteAccess[], live: readonly LiveConnectionInfo[] = []): string[] {
   const ofRoutes = routes.flatMap(({ route, handler, access, open }) => {
     if (!access) {
       return [
@@ -140,7 +140,7 @@ function describe(...parts: (string | false | undefined)[]): string {
 }
 
 /** One line per route and message, sorted, so that every change of access shows up as a changed line. */
-export function formatAccessList(routes: readonly RouteAccess[], live: readonly LiveAccess[] = []): string {
+export function formatAccessList(routes: readonly RouteAccess[], live: readonly LiveConnectionInfo[] = []): string {
   const ofRoutes = routes.map(
     ({ route, access, roles, scopes, guards, limit, open }) =>
       `${route}: ${describe(

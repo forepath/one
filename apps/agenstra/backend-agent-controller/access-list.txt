@@ -230,6 +230,9 @@ LIVE socket/clients out ticketChatTicketUpsert: scopes tickets:read
 LIVE socket/clients out workspaceIndexChanged: scopes agent_files:read
 LIVE socket/clients out workspaceIndexRebuildRequired: scopes agent_files:read
 LIVE socket/clients: signedIn
+LIVE socket/live in watch: scopes websocket:live:read
+LIVE socket/live out changed: scopes websocket:live:read
+LIVE socket/live: signedIn
 LIVE socket/notifications: interactive
 LIVE socket/pages in setClient: scopes websocket:pages:read + knowledge:read
 LIVE socket/pages out error: scopes none

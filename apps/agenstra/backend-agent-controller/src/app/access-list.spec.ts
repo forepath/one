@@ -37,7 +37,7 @@ describe('access to the application', () => {
 
   it('finds the routes and live connections of all modules', () => {
     expect(access.routes.length).toBeGreaterThan(310);
-    expect(access.live).toHaveLength(6);
+    expect(access.live).toHaveLength(7);
   });
 
   it('knows who may use each of them', () => {

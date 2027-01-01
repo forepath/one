@@ -1,7 +1,7 @@
 import type { DynamicModule, ForwardReference, Provider, Type } from '@nestjs/common';
 
 import { describeController, describeGateway, isGateway } from './access-list';
-import type { LiveAccess, RouteAccess } from './access.types';
+import type { LiveConnectionInfo, RouteAccess } from './access.types';
 
 type ModuleImport = Type | DynamicModule | ForwardReference | Promise<DynamicModule> | undefined;
 
@@ -9,7 +9,7 @@ export interface CollectedAccess {
   controllers: Type[];
   gateways: Type[];
   routes: RouteAccess[];
-  live: LiveAccess[];
+  live: LiveConnectionInfo[];
 }
 
 /** Reads all controllers and live connections that a module brings, without starting the application. */

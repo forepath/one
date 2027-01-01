@@ -64,6 +64,7 @@ export * from './lib/services/backup-codes.service';
 export * from './lib/services/personal-access-token.service';
 export * from './lib/services/identity-apps.service';
 export * from './lib/services/identity-app-authorization.service';
+export * from './lib/gateways/live.gateway';
 export * from './lib/services/socket-auth.service';
 export * from './lib/services/oidc-client-credentials.service';
 export * from './lib/services/external-identity.service';

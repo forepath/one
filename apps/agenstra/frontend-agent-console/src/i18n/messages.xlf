@@ -5496,6 +5496,12 @@
       <trans-unit id="identityPatScope-websocket-tickets-description" datatype="html">
         <source>Ticket socket (events stay limited by the other scopes)</source>
         </trans-unit>
+      <trans-unit id="identityPatScope-websocket-live-label" datatype="html">
+        <source>Live updates: changes</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-websocket-live-description" datatype="html">
+        <source>Notices about changed entries (stay limited by the other scopes)</source>
+      </trans-unit>
       <trans-unit id="identityPatScope-websocket-pages-label" datatype="html">
         <source>Live updates: pages</source>
         </trans-unit>

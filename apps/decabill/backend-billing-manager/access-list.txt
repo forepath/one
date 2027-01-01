@@ -722,6 +722,9 @@ LIVE socket/inventory out subscribeInventorySuccess: scopes none
 LIVE socket/inventory out warehouseRemoved: scopes inventory:admin
 LIVE socket/inventory out warehouseUpsert: scopes inventory:admin
 LIVE socket/inventory: admin
+LIVE socket/live in watch: scopes websocket:live:read
+LIVE socket/live out changed: scopes websocket:live:read
+LIVE socket/live: signedIn
 LIVE socket/node-agents in frame: no tokens
 LIVE socket/node-agents: service
 LIVE socket/notifications: interactive

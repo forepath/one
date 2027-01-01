@@ -107,6 +107,7 @@ describe('BILLING_PAT_SCOPES', () => {
     'websocket:billing:read',
     'websocket:projects:read',
     'websocket:inventory:read',
+    'websocket:live:read',
     'users:admin',
     'webhooks:admin',
     'updates:admin',

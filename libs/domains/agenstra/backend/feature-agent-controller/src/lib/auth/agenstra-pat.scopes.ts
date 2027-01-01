@@ -59,6 +59,7 @@ export const AGENSTRA_PAT_SCOPES = [
   'websocket:status:read',
   'websocket:status:write',
   'websocket:tickets:read',
+  'websocket:live:read',
   'websocket:pages:read',
   'websocket:vnc:write',
   ...IDENTITY_PAT_SCOPES,

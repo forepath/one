@@ -1,0 +1,19 @@
+{
+  "name": "shared-backend-util-live",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-live/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-live",
+        "main": "libs/domains/shared/backend/util-live/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-live/tsconfig.lib.json",
+        "assets": ["libs/domains/shared/backend/util-live/*.md"]
+      }
+    }
+  }
+}
