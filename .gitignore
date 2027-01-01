@@ -4,6 +4,9 @@
 dist
 tmp
 tmp-generated
+
+# Cases, sessions and recordings of the end-to-end tools
+/.e2e
 generated
 out-tsc
 

@@ -8,7 +8,7 @@ alwaysApply: false
 # Tests
 
 - **Unit tests for everything:** services, repositories, controllers, guards, jobs, state, components and helpers. The test is next to the file. The structure check reports a missing one.
-- **End-to-end tests are never stored** in the repository. Larger changes are checked with temporary scripts against the running application, which are then deleted.
+- **End-to-end tests are never stored** in the repository. Larger changes are tried out on the running application with the tools in `tools/e2e` (MCP server `e2e`). Cases belong into `.e2e/cases`, which Git ignores. End with `node tools/e2e/e2e.mjs clean-up`.
 - **Migrations have no tests.** Files in the migrations folder are loaded by the application.
 - **Test behaviour,** not the implementation. A test should still pass after a clean refactoring.
 - **Name the case:** `refuses an offer of another customer`.
