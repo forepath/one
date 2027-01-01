@@ -56,6 +56,29 @@ const payableLink = (item: ActionCenterItem) =>
   });
 const offerLink = (item: ActionCenterItem) =>
   paramText(item.params, 'number') ? link(OFFERS, { 'off-q': paramText(item.params, 'number') }) : link(OFFERS);
+const DOMAINS = '/administration/extensions/registered-domains';
+const domainItem: Pick<ActionCenterPresenter, 'link' | 'itemTitle' | 'itemMeta' | 'itemLink'> = {
+  link: () => link([DOMAINS]),
+  itemTitle: (item) => paramText(item.params, 'label'),
+  itemMeta: (item) => joinParts(paramText(item.params, 'number'), paramText(item.params, 'customer')),
+  itemLink: (item) => link([DOMAINS, item.id]),
+};
+const REGISTRAR_NAMES: Record<string, string> = {
+  opensrs: 'OpenSRS',
+  dynadot: 'Dynadot',
+  resellerinterface: 'ResellerInterface',
+  'cloudflare-registrar': 'Cloudflare Registrar',
+};
+const registrarItem: Pick<ActionCenterPresenter, 'link' | 'itemTitle' | 'itemMeta' | 'itemLink'> = {
+  link: () => link(SETTINGS),
+  itemTitle: (item) => {
+    const id = paramText(item.params, 'providerId');
+
+    return REGISTRAR_NAMES[id] ?? id;
+  },
+  itemMeta: (item) => cloudVerificationErrorLabel(paramText(item.params, 'error')),
+  itemLink: () => link(SETTINGS),
+};
 const invoiceItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta' | 'itemLink'> = {
   itemTitle: (item) => paramText(item.params, 'number'),
   itemMeta: (item, format) => joinParts(paramText(item.params, 'customer'), money(item, format)),
@@ -965,6 +988,49 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
         itemMeta: (item) =>
           joinParts(paramText(item.params, 'licensePlate'), accidentStatusLabel(paramText(item.params, 'status'))),
         itemLink: (item) => link([VEHICLES, 'accidents'], { accidentId: item.id }),
+      },
+      'decabill.domains.order_failed': {
+        icon: 'link-45deg',
+        title: $localize`:@@featureBillingActionCenter-domainsOrderFailedTitle:Domain orders failed`,
+        description: $localize`:@@featureBillingActionCenter-domainsOrderFailedDescription:The registrar refused these registrations or transfers. Open the domain for the reason, then try again or withdraw the order.`,
+        ...domainItem,
+      },
+      'decabill.domains.renewal_failed': {
+        icon: 'arrow-repeat',
+        title: $localize`:@@featureBillingActionCenter-domainsRenewalFailedTitle:Domain changes failed`,
+        description: $localize`:@@featureBillingActionCenter-domainsRenewalFailedDescription:A renewal or another change of these domains failed at the registrar. Unrenewed domains expire.`,
+        ...domainItem,
+      },
+      'decabill.domains.order_blocked': {
+        icon: 'hourglass-split',
+        title: $localize`:@@featureBillingActionCenter-domainsOrderBlockedTitle:Domain orders waiting for the registrar account`,
+        description: $localize`:@@featureBillingActionCenter-domainsOrderBlockedDescription:These orders continue by themselves once the credentials, the balance or the allowed addresses of the registrar account are fixed.`,
+        ...domainItem,
+      },
+      'decabill.domains.zone_blocked': {
+        icon: 'diagram-3',
+        title: $localize`:@@featureBillingActionCenter-domainsZoneBlockedTitle:DNS zone not created`,
+        description: $localize`:@@featureBillingActionCenter-domainsZoneBlockedDescription:The DNS zone of these domains already exists elsewhere or cannot be created. The domains are registered, but have no DNS here.`,
+        ...domainItem,
+      },
+      'decabill.domains.owner_unverified': {
+        icon: 'envelope-exclamation',
+        title: $localize`:@@featureBillingActionCenter-domainsOwnerUnverifiedTitle:Domain owner not confirmed`,
+        description: $localize`:@@featureBillingActionCenter-domainsOwnerUnverifiedDescription:The owner of these domains has not confirmed the email address yet. The registry may suspend them.`,
+        ...domainItem,
+      },
+      'decabill.domains.registrar_problem': {
+        icon: 'plug',
+        title: $localize`:@@featureBillingActionCenter-domainsRegistrarProblemTitle:Registrar account problem`,
+        description: $localize`:@@featureBillingActionCenter-domainsRegistrarProblemDescription:The last check of these registrar accounts failed. Orders and renewals wait until the access works again.`,
+        ...registrarItem,
+      },
+      'decabill.domains.registrar_balance_low': {
+        icon: 'wallet2',
+        title: $localize`:@@featureBillingActionCenter-domainsRegistrarBalanceLowTitle:Registrar balance low`,
+        description: $localize`:@@featureBillingActionCenter-domainsRegistrarBalanceLowDescription:Top up these accounts: registrations and renewals are paid from the balance.`,
+        ...registrarItem,
+        itemMeta: (item, format) => money(item, format, 'amount') || null,
       },
       'decabill.datev.export_failed': {
         icon: 'cloud-slash',

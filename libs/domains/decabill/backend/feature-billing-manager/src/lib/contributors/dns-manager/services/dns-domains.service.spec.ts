@@ -15,7 +15,10 @@ describe('DnsDomainsService', () => {
   };
   const items = { findBySubscriptionIds: jest.fn(), findLiveProvisionedWithActiveModule: jest.fn() };
   const users = { findByIdForTenant: jest.fn() };
-  const provider = { getCapabilities: () => ({ recordTypes: ['A'], proxied: true, zoneCreation: true }) };
+  const provider = {
+    getDisplayName: () => 'Cloudflare',
+    getCapabilities: () => ({ recordTypes: ['A'], proxied: true, zoneCreation: true }),
+  };
   const zonesService = {
     providerForZone: jest.fn(),
     requireProviderOrNull: jest.fn(),

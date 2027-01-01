@@ -51,7 +51,9 @@ import {
   FpcSpinnerComponent,
   fpcChart,
   fpcChartColor,
+  FpcTruncateTitleDirective,
   type FpcBadgeTone,
+  type FpcTableState,
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
 import type {
@@ -128,6 +130,14 @@ interface PendingConfirmation {
   run: () => void;
 }
 
+const CONTAINER_STATE_ICONS: Record<ContainerStatusKind, string> = {
+  running: 'play-fill',
+  restarting: 'arrow-repeat',
+  paused: 'pause-fill',
+  stopped: 'stop-fill',
+  unknown: 'question-circle',
+};
+
 @Component({
   selector: 'framework-container-manager-tab',
   standalone: true,
@@ -161,6 +171,7 @@ interface PendingConfirmation {
     FpcPanelGridComponent,
     FpcSpinnerComponent,
     FpcItemCardComponent,
+    FpcTruncateTitleDirective,
   ],
   templateUrl: './container-manager-tab.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -582,7 +593,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
       target.scrollHeight - target.scrollTop - target.clientHeight <= LOGS_STICK_BOTTOM_THRESHOLD_PX;
   }
 
-  containerState(container: ContainerManagerContainer): { label: string; tone: FpcBadgeTone } {
+  containerState(container: ContainerManagerContainer): FpcTableState {
     const kind = containerStatusKind(container);
     const tones: Record<ContainerStatusKind, FpcBadgeTone> = {
       running: 'success',
@@ -599,7 +610,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
       unknown: $localize`:@@featureContainerManager-statusUnknown:Unknown`,
     };
 
-    return { label: labels[kind], tone: tones[kind] };
+    return { label: labels[kind], tone: tones[kind], icon: CONTAINER_STATE_ICONS[kind] };
   }
 
   isRunning(container: ContainerManagerContainer): boolean {
@@ -816,10 +827,12 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
           ref: { type, id: project.name },
           title: project.name,
           meta: project.services.join(', '),
-          aside: `${project.runningCount} / ${project.containerIds.length}`,
+          aside: null,
+          count: `${project.runningCount} / ${project.containerIds.length}`,
           state: {
             label: allRunning ? this.containerStateLabel('running') : this.containerStateLabel('stopped'),
             tone: allRunning ? 'success' : project.runningCount > 0 ? 'warning' : 'danger',
+            icon: CONTAINER_STATE_ICONS[allRunning ? 'running' : 'stopped'],
           },
           haystack: [project.name, ...project.services, project.workingDir ?? ''].join(' ').toLowerCase(),
         };
@@ -884,10 +897,10 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
   }
 
   /** Internal: no route out (Docker `internal` flag or the `none` network); external otherwise. */
-  networkReach(network: ContainerManagerNetwork): { label: string; tone: FpcBadgeTone } {
+  networkReach(network: ContainerManagerNetwork): FpcTableState {
     return isInternalNetwork(network)
-      ? { label: $localize`:@@featureContainerManager-networkInternal:Internal`, tone: 'neutral' }
-      : { label: $localize`:@@featureContainerManager-networkExternal:External`, tone: 'info' };
+      ? { label: $localize`:@@featureContainerManager-networkInternal:Internal`, tone: 'neutral', icon: 'lock' }
+      : { label: $localize`:@@featureContainerManager-networkExternal:External`, tone: 'info', icon: 'globe2' };
   }
 
   private containerStateLabel(kind: ContainerStatusKind): string {

@@ -1,0 +1,24 @@
+// Chart sections of the Details tab (Monitoring, Usage meters): one panel with a grid of charts.
+@mixin chart-section {
+  :host {
+    display: block;
+  }
+
+  // The panel opens a new section in its lane: draw its top edge.
+  .chart-section {
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+  }
+
+  // ApexCharts draws one chart after the other: reserve their height so that the page does not move.
+  .chart-section__chart {
+    display: block;
+    min-height: 235px;
+  }
+
+  // On phones the shared responsive options draw the charts 280 px high.
+  @media (max-width: 575.98px) {
+    .chart-section__chart {
+      min-height: 295px;
+    }
+  }
+}

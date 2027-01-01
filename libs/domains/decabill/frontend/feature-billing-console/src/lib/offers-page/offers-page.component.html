@@ -215,7 +215,10 @@
           <tbody>
             @for (line of detail.lineItems; track line.id) {
               <tr>
-                <td class="text-break">{{ line.description }}</td>
+                <td class="text-break">
+                  {{ line.description }}
+                  <framework-offer-line-start-prices [line]="line" [currency]="detail.currency" />
+                </td>
                 <td class="text-end">{{ line.quantity }}</td>
                 <td class="text-end">{{ line.lineGross | fpcMoney: detail.currency }}</td>
               </tr>

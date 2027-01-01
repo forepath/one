@@ -33,6 +33,8 @@ Ein Servicetyp verknüpft einen Produktnamen mit einer oder mehreren austauschba
 
 Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest registrieren sich beim Start als **Contributor-Nest-Module** (Metadaten + Bereitstellungs-Hooks) mit `compatibilityGroup: host-cloud-init`. Weitere Provider lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) registrieren (`DYNAMIC_BILLING_PROVIDER_METADATA` oder vollständige `DYNAMIC_BILLING_PROVIDER_MODULES` mit optionalem `nestModule`).
 
+Provider haben eine Art: `server` (Standard) oder `domain` (Registrare). `GET /service-types/providers?kind=` filtert danach. Ein Servicetyp enthält nur Provider einer Art; Domain-Tarife rechnen ein Jahr im Voraus ab und enthalten immer die Add-ons Domain und DNS, siehe [Domains](./domains.md). Die öffentlichen Angebote lassen Domain-Tarife weg, solange nicht ihr Servicetyp angefragt wird (`serviceTypeId`); so erscheinen sie nie als günstigster Tarif.
+
 ### Konfigurationsschema
 
 Das optionale `configSchema` ist ein Objekt ähnlich einem JSON-Schema:
@@ -165,6 +167,22 @@ EUR ist die kanonische Katalogwährung: Der Kundenpreis pro Periode (Basispreis 
 
 Der Tarifeditor der Konsole hat neben dem Basispreis eine Auswahl der Preiswährung und einen Abschnitt **Preise in anderen Währungen**: Währung und Betrag pro Zeile sowie einen schreibgeschützten Hinweis mit dem abgeleiteten Preis (heutiger EZB-Kurs) für Zeilen ohne Betrag und für die verwendeten Währungen.
 
+### Einrichtungsgebühr und Erstpreis
+
+Jeder wiederkehrende Tarif und jedes Add-on kann zwei weitere Preise haben, in beiden Preissets (Standard und [Kunden-Cloud](./customer-cloud-accounts.md#preise)) und in jeder Währung. Sie werden beim Anlegen und Aktualisieren als `startRates` gesendet:
+
+| Feld             | Bedeutung                                                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `setupFee`       | Wird einmal mit der ersten Rechnung berechnet. Bei einem Widerruf vollständig erstattet                                     |
+| `firstBasePrice` | Basispreis der ersten Abrechnungsperiode; Margen gelten wie üblich. Leer: von Anfang an der reguläre Preis. `0` ist möglich |
+
+- Nicht gesendete Felder bleiben unverändert, `null` entfernt einen Preis. `setupFeePrices` und `firstPrices` enthalten Beträge in anderen Währungen, sonst gilt der EZB-Kurs. Die Felder `customerCloud…` enthalten das Kunden-Cloud-Preisset.
+- Der spätere Preis steht immer neben einem abweichenden Erstpreis: in der Tarifliste, im Warenkorb, in der Auftragsbestätigung, in E-Mails und auf Websites.
+- Die Preise werden bei der Bestellung am Abonnement eingefroren. Eine Tarifänderung berechnet nie erneut eine Einrichtungsgebühr; ein später hinzugefügtes Add-on berechnet seine eigene.
+- **Angebote** können alle drei Preise je Position aushandeln. Die Angebotssumme enthält den regulären Preis eines Zeitraums; Einrichtungsgebühr und Erstpreis stehen auf der Angebotsseite und im PDF unter der Position. **Aktionen** mindern den Erstpreis, solange er gilt.
+- Einmalige Tarife und Nutzungszähler haben beides nicht. Tarife ohne diese Felder rechnen genau wie bisher ab.
+- Öffentliche Angebote enthalten `setupGross` und `firstPriceGross`.
+
 ### Standortwahl durch Kunden
 
 Ist `allowCustomerLocationSelection` true **und** definiert das zusammengeführte Provider-Schema `region` oder `location` als String mit einem nicht leeren Enum, können Kunden den Standort in der `requestedConfig` von `POST /subscriptions` übergeben. Wird das Flag ohne unterstütztes Schema gesetzt, wird 400 zurückgegeben.
@@ -197,20 +215,23 @@ Betreiber verwalten Vorlagen in der Billing Console unter `/administration/scrip
 
 Endpoints ohne Authentifizierung für externe Preisseiten:
 
-| Methode | Pfad                                               | Zweck                                                                   |
-| ------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
-| GET     | `/public/service-plan-offerings`                   | Paginierte aktive Tarife (nur Marketing-Felder)                         |
-| GET     | `/public/service-plan-offerings/cheapest`          | Günstigster aktiver Tarif                                               |
-| GET     | `/public/service-plan-offerings/{planId}/options`  | Provider, Regionen, Servertypen und Add-ons eines Tarifs mit Endpreisen |
-| POST    | `/public/service-plan-offerings/{planId}/estimate` | Preis einer Auswahl                                                     |
+| Methode | Pfad                                               | Zweck                                                                        |
+| ------- | -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| GET     | `/public/service-plan-offerings`                   | Paginierte aktive Tarife (nur Marketing-Felder)                              |
+| GET     | `/public/service-plan-offerings/cheapest`          | Günstigster aktiver Tarif                                                    |
+| GET     | `/public/service-plan-offerings/{planId}/options`  | Provider, Regionen, Servertypen und Add-ons eines Tarifs mit Endpreisen      |
+| POST    | `/public/service-plan-offerings/{planId}/estimate` | Preis einer Auswahl                                                          |
+| GET     | `/public/domain-endings`                           | Domain-Endungen mit Erstpreis, Transfer, Verlängerung und Einrichtungsgebühr |
 
-Die letzten beiden dienen Preisrechnern auf Websites (60 Anfragen pro Minute und Client). Sie rechnen wie echte Bestellungen mit der Inlandssteuer des Ausstellers und geben nie Providerpreise, Margen oder Zugangsdaten zurück. Eine Auswahl, die der Tarif nicht anbietet, wird abgelehnt; inaktive oder nicht bestellbare Tarife antworten mit `404`. Mit `customerCloud` antworten Tarife, die [Cloud-Konten des Kunden](./customer-cloud-accounts.md) erlauben, mit deren Preisen.
+Die beiden Tarif-Routen mit `options` und `estimate` dienen Preisrechnern auf Websites (60 Anfragen pro Minute und Client). Sie rechnen wie echte Bestellungen mit der Inlandssteuer des Ausstellers und geben nie Providerpreise, Margen oder Zugangsdaten zurück. Eine Auswahl, die der Tarif nicht anbietet, wird abgelehnt; inaktive oder nicht bestellbare Tarife antworten mit `404`. Mit `customerCloud` antworten Tarife, die [Cloud-Konten des Kunden](./customer-cloud-accounts.md) erlauben, mit deren Preisen.
+
+`GET /public/domain-endings` nennt jede Endung der aktiven [Domain-Tarife](./domains.md) einmal, mit dem günstigsten Tarif und in der Währung aus `?currency=` (30 Anfragen pro Minute und Client). Die Preise werden wie bei einer Bestellung berechnet, mit den Add-ons, die jede Bestellung des Tarifs enthält (Domain und DNS), und der Inlandssteuer des Ausstellers. Registrare, deren Preise und Margen sind nicht Teil der Antwort. Tarife, die ein eigenes Registrar-Konto des Kunden verlangen, und Endungen ohne Preis fehlen in der Liste. Ob ein Name frei ist, wird nur für angemeldete Kunden geprüft.
 
 Jedes Add-on der Optionen nennt `preselected` (standardmäßig eingeschaltet), `feature` (Modulschlüssel eines integrierten Add-ons, sonst `null`) und `fields` (seine Bestellfelder mit fester Auswahl, zum Beispiel die automatischen Updates des Add-ons Updates).
 
 Bei Tarifen mit [Auswahl des Betriebssystems](./customer-os-image-selection.md) nennt `osImages` die Images, die in der Region zur Wahl stehen (nach Freigabeliste des Tarifs, Bereitstellungsoptionen und verpflichtenden Add-ons), und `osImage` das vorausgewählte. `incompatibleOsImages` eines Add-ons nennt die angebotenen Images, auf denen es nicht läuft. Die Liste ist leer, wenn die Plattform keine Zugangsdaten für den Provider hat (eigene Cloud-Accounts der Kunden); das Betriebssystem wird dann bei der Bestellung gewählt.
 
-**Link in den Bestellassistenten.** Ein Preisrechner kann seine Auswahl an die Konsole übergeben: `/subscriptions?order=true&plan=<planId>` öffnet den Assistenten für den Tarif, weitere Parameter wählen den Rest vor. Unbekannte oder nicht verfügbare Werte werden ignoriert, und die API prüft jede Bestellung erneut.
+**Link in den Bestellassistenten.** Ein Preisrechner kann seine Auswahl an die Konsole übergeben: `/subscriptions?order=true&plan=<planId>` öffnet den Assistenten für den Tarif, weitere Parameter wählen den Rest vor. Unbekannte oder nicht verfügbare Werte werden ignoriert, und die API prüft jede Bestellung erneut. Ohne Tarif öffnet `/orders/subscriptions?order=true&serviceType=<serviceTypeId>` den Tarifkatalog, gefiltert auf einen Servicetyp (`serviceType=domain`: alle Domain-Tarife).
 
 | Parameter                                     | Inhalt                                                                     |
 | --------------------------------------------- | -------------------------------------------------------------------------- |

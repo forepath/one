@@ -74,10 +74,11 @@ export class CustomerCloudAccountsController {
   async list(
     @Req() req: RequestWithUser,
     @Query('search') search?: string,
+    @Query('kind') kind?: string,
     @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
     @Query('offset', new ParseIntPipe({ optional: true })) offset?: number,
   ): Promise<CustomerCloudAccountListResponseDto> {
-    return await this.accounts.list(customerId(req), { search, limit, offset });
+    return await this.accounts.list(customerId(req), { search, kind, limit, offset });
   }
 
   @Get(':id')

@@ -91,6 +91,7 @@ describe('DnsManagerService', () => {
       configSnapshot: { DNS_RECORD_QUOTA: '999' },
     };
     provider = {
+      getDisplayName: jest.fn().mockReturnValue('Cloudflare'),
       getCapabilities: jest.fn().mockReturnValue({
         recordTypes: ['A', 'AAAA', 'CNAME', 'TXT', 'MX', 'SRV', 'CAA', 'NS'],
         zoneCreation: true,

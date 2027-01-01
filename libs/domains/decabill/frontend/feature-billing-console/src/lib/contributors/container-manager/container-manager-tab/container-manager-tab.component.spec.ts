@@ -33,12 +33,12 @@ describe('container manager tab helpers', () => {
     expect(buildResourceGroups(null, '', rowOf, TITLES)).toEqual([]);
   });
 
-  it('searches across all groups and keeps the totals', () => {
+  it('searches across all groups and drops the empty ones', () => {
     const groups = buildResourceGroups(RESOURCES, 'SHOP_', rowOf, TITLES);
 
-    expect(groups.map((group) => [group.type, group.rows.length, group.total])).toEqual([
-      ['volume', 1, 1],
-      ['network', 1, 1],
+    expect(groups.map((group) => [group.type, group.rows.length])).toEqual([
+      ['volume', 1],
+      ['network', 1],
     ]);
   });
 

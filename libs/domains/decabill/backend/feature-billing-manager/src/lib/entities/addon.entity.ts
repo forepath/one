@@ -81,6 +81,21 @@ export class AddonEntity {
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_base_price' })
   baseCurrencyBasePrice?: string | null;
 
+  /** Charged once when the service starts, net in EUR. Null: no setup fee. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'setup_fee' })
+  setupFee?: string | null;
+
+  /** Base price (EUR) of the first full interval; null: the regular price, which is the renewal rate. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'first_base_price' })
+  firstBasePrice?: string | null;
+
+  /** Entered amounts in a non-EUR base currency (see `baseCurrencyBasePrice`). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_setup_fee' })
+  baseCurrencySetupFee?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_currency_first_base_price' })
+  baseCurrencyFirstBasePrice?: string | null;
+
   /** Price set on customer cloud subscriptions: `standard` (same price, default) or `custom`. */
   @Column({ type: 'varchar', length: 16, name: 'customer_cloud_pricing_mode', default: 'standard' })
   customerCloudPricingMode!: string;
@@ -90,6 +105,25 @@ export class AddonEntity {
 
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_base_currency_base_price' })
   customerCloudBaseCurrencyBasePrice?: string | null;
+
+  /** Setup fee and first rate of the customer cloud price set (custom pricing). */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_setup_fee' })
+  customerCloudSetupFee?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_first_base_price' })
+  customerCloudFirstBasePrice?: string | null;
+
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'customer_cloud_base_currency_setup_fee' })
+  customerCloudBaseCurrencySetupFee?: string | null;
+
+  @Column({
+    type: 'numeric',
+    precision: 12,
+    scale: 4,
+    nullable: true,
+    name: 'customer_cloud_base_currency_first_base_price',
+  })
+  customerCloudBaseCurrencyFirstBasePrice?: string | null;
 
   /** Runtime marker of a customer cloud pricing view (`customerCloudAddonPricingView`). Not a column. */
   pricingVariant?: 'customer_cloud';

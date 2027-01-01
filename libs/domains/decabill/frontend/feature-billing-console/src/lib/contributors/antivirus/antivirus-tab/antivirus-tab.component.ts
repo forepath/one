@@ -37,7 +37,9 @@ import {
   FpcPanelComponent,
   FpcPanelGridComponent,
   FpcSpinnerComponent,
+  FpcTruncateTitleDirective,
   type FpcBadgeTone,
+  type FpcTableState,
   type FpcKeyValueItem,
   fpcFormatDateTime,
 } from '@forepath/shared/frontend/ui-components';
@@ -81,8 +83,8 @@ interface SidebarRow {
   selection: AntivirusSelection;
   title: string;
   meta: string | null;
-  aside: string | null;
-  state: { label: string; tone: FpcBadgeTone } | null;
+  count: number | null;
+  state: FpcTableState | null;
   testId: string;
 }
 
@@ -90,7 +92,6 @@ interface SidebarGroup {
   key: 'status' | 'scans' | 'quarantine' | 'schedule';
   title: string;
   rows: SidebarRow[];
-  total: number;
 }
 
 @Component({
@@ -119,6 +120,7 @@ interface SidebarGroup {
     FpcPanelComponent,
     FpcPanelGridComponent,
     FpcSpinnerComponent,
+    FpcTruncateTitleDirective,
   ],
   templateUrl: './antivirus-tab.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -225,7 +227,7 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
       selection: { type: 'quarantine' },
       title: $localize`:@@featureAntivirus-quarantineRow:Quarantined files`,
       meta: null,
-      aside: String(overview.status.quarantineCount),
+      count: overview.status.quarantineCount,
       state: null,
       testId: 'antivirus-row-quarantine',
     };
@@ -233,7 +235,7 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
       selection: { type: 'schedule' },
       title: $localize`:@@featureAntivirus-scheduleRow:Scheduled scans`,
       meta: this.scheduleSummary(overview.status),
-      aside: null,
+      count: null,
       state: null,
       testId: 'antivirus-row-schedule',
     };
@@ -243,7 +245,6 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
         key: 'status',
         title: $localize`:@@featureAntivirus-groupStatus:Status`,
         rows: [statusRow],
-        total: 1,
       });
     }
 
@@ -252,7 +253,6 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
         key: 'scans',
         title: $localize`:@@featureAntivirus-groupScans:Scans`,
         rows: scans.map((scan) => this.scanRow(scan)),
-        total: overview.scans.length,
       });
     }
 
@@ -261,7 +261,6 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
         key: 'quarantine',
         title: $localize`:@@featureAntivirus-groupQuarantine:Quarantine`,
         rows: [quarantineRow],
-        total: 1,
       });
     }
 
@@ -270,7 +269,6 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
         key: 'schedule',
         title: $localize`:@@featureAntivirus-groupSchedule:Schedule`,
         rows: [scheduleRow],
-        total: 1,
       });
     }
 
@@ -592,31 +590,47 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
 
   // ---- Labels ----
 
-  signatureBadge(): { label: string; tone: FpcBadgeTone } {
+  signatureBadge(): FpcTableState {
     switch (this.signatures()) {
       case 'current':
-        return { label: $localize`:@@featureAntivirus-signaturesCurrent:Up to date`, tone: 'success' };
+        return {
+          label: $localize`:@@featureAntivirus-signaturesCurrent:Up to date`,
+          tone: 'success',
+          icon: 'check-circle-fill',
+        };
       case 'outdated':
-        return { label: $localize`:@@featureAntivirus-signaturesOutdated:Outdated`, tone: 'warning' };
+        return {
+          label: $localize`:@@featureAntivirus-signaturesOutdated:Outdated`,
+          tone: 'warning',
+          icon: 'exclamation-triangle-fill',
+        };
       default:
-        return { label: $localize`:@@featureAntivirus-signaturesMissing:No signatures`, tone: 'danger' };
+        return {
+          label: $localize`:@@featureAntivirus-signaturesMissing:No signatures`,
+          tone: 'danger',
+          icon: 'x-octagon-fill',
+        };
     }
   }
 
-  scanState(scan: Pick<AntivirusScan, 'status' | 'infectedFiles'>): { label: string; tone: FpcBadgeTone } {
+  scanState(scan: Pick<AntivirusScan, 'status' | 'infectedFiles'>): FpcTableState {
     const tone = scanStatusTone(scan);
 
     switch (scan.status) {
       case 'running':
-        return { label: $localize`:@@featureAntivirus-scanRunning:Running`, tone };
+        return { label: $localize`:@@featureAntivirus-scanRunning:Running`, tone, icon: 'arrow-repeat' };
       case 'failed':
-        return { label: $localize`:@@featureAntivirus-scanFailed:Failed`, tone };
+        return { label: $localize`:@@featureAntivirus-scanFailed:Failed`, tone, icon: 'x-circle-fill' };
       case 'canceled':
-        return { label: $localize`:@@featureAntivirus-scanCanceled:Stopped`, tone };
+        return { label: $localize`:@@featureAntivirus-scanCanceled:Stopped`, tone, icon: 'stop-circle' };
       default:
         return scan.infectedFiles > 0
-          ? { label: $localize`:@@featureAntivirus-scanInfected:${scan.infectedFiles}:count: infected`, tone }
-          : { label: $localize`:@@featureAntivirus-scanClean:Clean`, tone };
+          ? {
+              label: $localize`:@@featureAntivirus-scanInfected:${scan.infectedFiles}:count: infected`,
+              tone,
+              icon: 'bug-fill',
+            }
+          : { label: $localize`:@@featureAntivirus-scanClean:Clean`, tone, icon: 'check-circle-fill' };
     }
   }
 
@@ -677,7 +691,7 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
       meta: daily?.version
         ? $localize`:@@featureAntivirus-statusRowMeta:Signatures ${daily.version}:version:`
         : (status.engineVersion ?? null),
-      aside: null,
+      count: null,
       state: this.signatureBadge(),
       testId: 'antivirus-row-status',
     };
@@ -688,7 +702,7 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
       selection: { type: 'scan', id: scan.id },
       title: this.formatDateTime(scan.startedAt),
       meta: `${this.kindLabel(scan)}, ${this.targetLabel(scan.paths)}`,
-      aside: null,
+      count: scan.infectedFiles > 0 ? scan.infectedFiles : null,
       state: this.scanState(scan),
       testId: 'antivirus-row-scan',
     };

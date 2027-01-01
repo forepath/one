@@ -22,6 +22,7 @@ import { ProvisioningDispatchService } from '../../services/provisioning-dispatc
 import { isUniqueConstraintViolation } from '../../utils/postgres-unique-violation.util';
 import { getProviderEnvDefaultFields, getProvisioningCredentials } from '../../utils/provider-env-defaults.utils';
 import { resolveServiceTypeAllowedProviders } from '../../utils/provider-selection.utils';
+import { providerKindOf } from '../../utils/service-kind.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
@@ -46,6 +47,7 @@ import {
   CustomerCloudAccountServiceTypeEntity,
 } from '../entities/customer-cloud-account.entity';
 import { customerAccountLocked } from '../utils/customer-account-lock.utils';
+import { outboundAddresses } from '../utils/outbound-addresses.utils';
 
 import { CustomerCloudAccountNoticesService } from './customer-cloud-account-notices.service';
 import { CustomerCloudCredentialsService } from './customer-cloud-credentials.service';
@@ -94,6 +96,7 @@ export class CustomerCloudAccountsService {
       .map((provider) => ({
         id: provider.id,
         displayName: provider.displayName,
+        serviceKind: provider.serviceKind ?? 'server',
         credentialFields: this.credentialFields(provider.id),
       }));
   }
@@ -105,7 +108,7 @@ export class CustomerCloudAccountsService {
     return (
       detail?.supportsCustomerCloudAccounts === true &&
       typeof module?.verifyCredentials === 'function' &&
-      typeof module?.provision === 'function' &&
+      (typeof module?.provision === 'function' || !!module?.domains) &&
       this.credentialFields(providerId).length > 0
     );
   }
@@ -119,7 +122,11 @@ export class CustomerCloudAccountsService {
 
   /** Providers + service types of the tenant that have at least one active plan allowing customer cloud accounts. */
   async options(): Promise<CustomerCloudAccountOptionsResponseDto> {
-    return { providers: this.supportedProviders(), serviceTypes: await this.eligibleServiceTypes() };
+    return {
+      providers: this.supportedProviders(),
+      serviceTypes: await this.eligibleServiceTypes(),
+      outboundAddresses: outboundAddresses(),
+    };
   }
 
   async eligibleServiceTypes(): Promise<CustomerCloudServiceTypeOptionDto[]> {
@@ -163,7 +170,7 @@ export class CustomerCloudAccountsService {
 
   async list(
     userId: string,
-    options: { search?: string; limit?: number; offset?: number } = {},
+    options: { search?: string; kind?: string; limit?: number; offset?: number } = {},
   ): Promise<CustomerCloudAccountListResponseDto> {
     const qb = this.dataSource
       .getRepository(CustomerCloudAccountEntity)
@@ -178,6 +185,20 @@ export class CustomerCloudAccountsService {
       qb.andWhere(`(account.name ILIKE :search ESCAPE '\\' OR account.provider_id ILIKE :search ESCAPE '\\')`, {
         search: `%${search.slice(0, 100).replace(/[%_\\]/g, '\\$&')}%`,
       });
+    }
+
+    if (options.kind === 'domain' || options.kind === 'server') {
+      const registrars = this.providerRegistry
+        .getProviders()
+        .filter((provider) => provider.serviceKind === 'domain')
+        .map((provider) => provider.id);
+
+      qb.andWhere(
+        options.kind === 'domain'
+          ? 'account.provider_id = ANY(:registrars)'
+          : 'account.provider_id <> ALL(:registrars)',
+        { registrars },
+      );
     }
 
     const limit = Math.min(Math.max(options.limit ?? 50, 1), MAX_LIST_LIMIT);
@@ -664,6 +685,8 @@ export class CustomerCloudAccountsService {
     const messages: Record<string, string> = {
       [CustomerCloudVerificationError.READ_ONLY]:
         'The provider accepted the credentials but they are read-only; servers cannot be created with them',
+      [CustomerCloudVerificationError.IP_NOT_ALLOWED]:
+        'The provider only accepts requests from addresses you allowed there; add the address shown and try again',
       [CustomerCloudVerificationError.MISSING]: 'The credentials are incomplete',
       [CustomerCloudVerificationError.UNSUPPORTED]: 'This provider does not support customer cloud accounts',
     };
@@ -703,7 +726,10 @@ export class CustomerCloudAccountsService {
 
     for (const item of items) {
       try {
-        const info = await this.provisioningDispatch.getServerInfo(entity.providerId, item.providerReference!, strict);
+        const domains = this.providerModules.get(entity.providerId)?.domains;
+        const info = domains
+          ? await domains.getDomain(item.providerReference!, strict)
+          : await this.provisioningDispatch.getServerInfo(entity.providerId, item.providerReference!, strict);
 
         if (!info) {
           throw new Error('not found');
@@ -875,6 +901,7 @@ export class CustomerCloudAccountsService {
         name: row.name,
         providerId: row.providerId,
         providerName: this.providerRegistry.getProvider(row.providerId)?.displayName ?? row.providerId,
+        serviceKind: providerKindOf(row.providerId),
         status: row.status,
         lastVerifiedAt: row.lastVerifiedAt ? new Date(row.lastVerifiedAt).toISOString() : null,
         lastVerificationError: row.lastVerificationError ?? null,

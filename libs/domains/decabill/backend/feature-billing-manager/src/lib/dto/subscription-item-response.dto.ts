@@ -1,4 +1,5 @@
 import type { NodeAgentSummaryDto } from '../node-agents/dto/node-agent.dto';
+import type { ServiceKind } from '../utils/service-kind.utils';
 
 import type { ServerInfoResponseDto } from './server-info-response.dto';
 
@@ -11,6 +12,8 @@ export interface SubscriptionItemResponseDto {
   serviceTypeId: string | null;
   /** User-facing service type name from the catalog (billing_service_types.name). */
   serviceTypeName: string;
+  /** What the service is: domains have no server, so no server info and no power actions. */
+  serviceKind?: ServiceKind;
   provisioningStatus: 'pending' | 'active' | 'failed';
   /** Single-level subdomain when provisioned (e.g. awesome-armadillo-abc12) */
   hostname?: string;

@@ -1,19 +1,29 @@
 <div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="cloud-accounts-page">
   <fpc-page-header [title]="pageTitle" />
-  <framework-cloud-accounts-nav active="cloud" />
+  <framework-cloud-accounts-nav [active]="isDomain ? 'domains' : 'cloud'" />
   @if (noAccountsYet()) {
-    <fpc-alert
-      [flush]="true"
-      variant="warning"
-      i18n-message="@@featureCloudAccounts-sharedInfrastructureInfo"
-      message="Without a cloud account, your services run on our shared platform infrastructure. Add an account to run services of plans that support it in your own cloud provider account; plans that require one can only be ordered with one."
-      data-testid="cloud-accounts-shared-infrastructure-info"
-    />
+    @if (isDomain) {
+      <fpc-alert
+        [flush]="true"
+        variant="warning"
+        i18n-message="@@featureDomainAccounts-operatorInfo"
+        message="Without a domain account, your domains are registered through our registrar. Add an account to register, transfer or connect domains in your own registrar account with plans that support it; plans that require one can only be ordered with one."
+        data-testid="domain-accounts-operator-info"
+      />
+    } @else {
+      <fpc-alert
+        [flush]="true"
+        variant="warning"
+        i18n-message="@@featureCloudAccounts-sharedInfrastructureInfo"
+        message="Without a cloud account, your services run on our shared platform infrastructure. Add an account to run services of plans that support it in your own cloud provider account; plans that require one can only be ordered with one."
+        data-testid="cloud-accounts-shared-infrastructure-info"
+      />
+    }
   }
 
   <fpc-data-table
     class="flex-grow-1 min-h-0"
-    [ariaLabel]="pageTitle"
+    [ariaLabel]="listLabel"
     [columns]="columns"
     [rows]="accounts()"
     [clientSort]="false"
@@ -21,7 +31,7 @@
     [total]="total()"
     [(page)]="paging.page"
     [(pageSize)]="paging.pageSize"
-    persistKey="decabill-cloud-accounts"
+    [persistKey]="isDomain ? 'decabill-domain-accounts' : 'decabill-cloud-accounts'"
     [(query)]="paging.search"
     [searchPlaceholder]="searchPlaceholder"
     [loading]="loading()"
@@ -31,7 +41,7 @@
     [rowMenu]="rowMenu"
     (rowAction)="onRowAction($event.row, $event.item.id)"
     (rowActivate)="openDetail($event)"
-    emptyIcon="cloud"
+    [emptyIcon]="isDomain ? 'link-45deg' : 'cloud'"
     data-testid="cloud-accounts-list"
   >
     <fpc-button
@@ -58,12 +68,21 @@
     </ng-template>
 
     <span fpcDataTableEmpty>
-      <fpc-empty-state
-        size="sm"
-        icon="cloud"
-        i18n-message="@@featureCloudAccounts-empty"
-        message="No cloud accounts yet."
-      />
+      @if (isDomain) {
+        <fpc-empty-state
+          size="sm"
+          icon="link-45deg"
+          i18n-message="@@featureDomainAccounts-empty"
+          message="No domain accounts yet."
+        />
+      } @else {
+        <fpc-empty-state
+          size="sm"
+          icon="cloud"
+          i18n-message="@@featureCloudAccounts-empty"
+          message="No cloud accounts yet."
+        />
+      }
     </span>
   </fpc-data-table>
 </div>

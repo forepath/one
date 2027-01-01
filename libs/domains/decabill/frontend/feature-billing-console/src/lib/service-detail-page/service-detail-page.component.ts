@@ -18,8 +18,6 @@ import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/ro
 import {
   AdminBillingService,
   BillingDashboardSocketFacade,
-  createDefaultMeterHistoryFilters,
-  fillPeriodSeriesPoints,
   getBillingServerLocationLabel,
   osImageLabelFromServerMetadata,
   isBillingServerOff,
@@ -35,8 +33,6 @@ import {
   SubscriptionItemsService,
   SubscriptionServerInfoFacade,
   type AdminScriptDelivery,
-  type MeterHistorySeries,
-  type SubscriptionMeterSummary,
   type ProviderDetail,
   type ProviderLocationCatalog,
   type ServerInfoResponse,
@@ -51,33 +47,21 @@ import {
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcButtonGroupComponent,
-  FpcListToolbarComponent,
-  fpcListQueryState,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcLaneHeaderComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
   FpcPanelComponent,
-  FpcPanelGridComponent,
   FpcSpinnerComponent,
   FpcTabComponent,
   FpcTabGroupComponent,
-  FPC_CHART_AREA_FILL,
-  FPC_CHART_LINE_STROKE,
-  FPC_CHART_GRID,
-  FPC_CHART_LABEL_STYLE,
-  fpcChart,
-  fpcChartColor,
   type FpcBadgeTone,
   FpcBoardLaneComponent,
   FpcEmptyStateComponent,
   FpcFormTextDirective,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
-import type { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexFill, ApexStroke, ApexXAxis } from 'ng-apexcharts';
-import { NgApexchartsModule } from 'ng-apexcharts';
 import {
   catchError,
   distinctUntilChanged,
@@ -92,7 +76,6 @@ import {
   withLatestFrom,
 } from 'rxjs';
 
-import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
 import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
@@ -114,19 +97,10 @@ import {
   NODE_AGENT_TAB_ID,
 } from './service-detail-tabs';
 import { ServiceMetricsSectionComponent } from './service-metrics-section/service-metrics-section.component';
-
-const FILTERS_STORAGE_KEY = 'billing-console-service-detail-filters';
-
-interface ServiceDetailFiltersStorage {
-  fromDate: string;
-  toDate: string;
-  groupBy: 'day' | 'month';
-  filtersCollapsed: boolean;
-}
+import { UsageMetersSectionComponent } from './usage-meters-section/usage-meters-section.component';
 
 type ServiceViewMode = 'admin' | 'customer';
 type ServiceDetailBackTarget = 'subscriptions' | 'dashboard';
-type ServiceDetailMobilePanel = 'info' | 'meters';
 
 function isSubscriptionsListUrl(url: string | null | undefined): boolean {
   if (!url?.trim()) {
@@ -161,6 +135,7 @@ function isDashboardUrl(url: string | null | undefined): boolean {
   standalone: true,
   imports: [
     ServiceMetricsSectionComponent,
+    UsageMetersSectionComponent,
     NodeAgentSectionComponent,
     FpcFormTextDirective,
     FpcBoardLaneComponent,
@@ -168,21 +143,17 @@ function isDashboardUrl(url: string | null | undefined): boolean {
     CommonModule,
     FormsModule,
     RouterModule,
-    NgApexchartsModule,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcButtonGroupComponent,
-    FpcListToolbarComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcLaneHeaderComponent,
     FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
     FpcPanelComponent,
-    FpcPanelGridComponent,
     FpcSpinnerComponent,
     FpcTabComponent,
     FpcTabGroupComponent,
@@ -216,29 +187,6 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly isAdminView = signal(false);
   readonly backTarget = signal<ServiceDetailBackTarget>('dashboard');
   readonly activeTabId = signal(DETAILS_TAB_ID);
-  readonly mobilePanel = signal<ServiceDetailMobilePanel>('info');
-  readonly filtersCollapsed = signal(true);
-  readonly filtersPanelTitle = $localize`:@@featureServiceDetail-filters:Filters`;
-  readonly fromDate = signal('');
-  readonly toDate = signal('');
-  readonly groupBy = signal<'day' | 'month'>('day');
-  readonly filtersOpen = computed(() => !this.filtersCollapsed());
-  /** Applied range / grouping (+ party) in the URL (`?f=`); the drawer edits a draft until Apply (3.38 R12). */
-  readonly filterState = fpcListQueryState({
-    filters: { from: this.fromDate, to: this.toDate, groupBy: this.groupBy },
-    open: this.filtersOpen,
-    changed: () => this.onApplyFilters(),
-    // Clear all / chip removal restore the page's default range, not the empty initial values.
-    defaults: () => this.defaultDates(),
-  });
-  /** Defaults of the date range (set with the page), so a custom range counts as one applied filter. */
-  private readonly defaultDates = signal({ from: '', to: '' });
-  readonly activeFilterCount = computed(() => {
-    const f = this.filterState.applied();
-    const d = this.defaultDates();
-
-    return [f.from !== d.from || f.to !== d.to, f.groupBy !== 'day'].filter(Boolean).length;
-  });
   readonly titleEditing = signal(false);
   readonly titleDraft = signal('');
   readonly sshRevealLoading = signal(false);
@@ -260,14 +208,11 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly serverActionInProgressMap$ = this.serverInfoFacade.getServerActionInProgressMap$();
 
   readonly history = toSignal(this.facade.history$, { initialValue: null });
-  readonly loadingHistory = toSignal(this.facade.loadingHistory$, { initialValue: false });
   readonly detail = toSignal(this.facade.detail$, { initialValue: null as SubscriptionItemDetailResponse | null });
-  readonly metersFromSocket = toSignal(this.facade.metersFromSocket$, {
-    initialValue: null as SubscriptionMeterSummary[] | null,
-  });
-
   /** Contributor tabs plus the built-in Node agent tab when the service has an agent. */
-  readonly allTabs = computed(() => withBuiltInServiceTabs(this.detail()?.tabs, !!this.detail()?.nodeAgent));
+  readonly allTabs = computed(() =>
+    withBuiltInServiceTabs(this.detail()?.tabs, !!this.detail()?.nodeAgent, this.detail()?.serviceKind),
+  );
   readonly sortedTabs = computed(() => sortServiceDetailTabs(this.allTabs()));
   readonly isNodeAgentTabActive = computed(() => this.activeTabId() === NODE_AGENT_TAB_ID);
   readonly showServiceTabs = computed(() => this.sortedTabs().length > 1);
@@ -288,45 +233,14 @@ export class ServiceDetailPageComponent implements OnInit {
     adminMode: this.isAdminView(),
   }));
 
-  readonly meterSummaryLookup = computed(() => {
-    const summaries = this.metersFromSocket();
+  /** Monitoring has its final height; sections below it wait for that. */
+  readonly monitoringSettled = signal(false);
+  /** Only with at least one attached meter (a reload keeps the last history, so the section stays in place). */
+  readonly meterHistory = computed(() => {
+    const history = this.history();
 
-    if (!summaries?.length) {
-      return new Map<string, SubscriptionMeterSummary>();
-    }
-
-    return new Map(summaries.map((summary) => [this.meterSummaryKey(summary), summary]));
+    return history?.meters.length ? history : null;
   });
-
-  readonly meterCharts = computed(() => {
-    const meters = this.history()?.meters ?? [];
-    const lookup = this.meterSummaryLookup();
-
-    return meters.map((meter, index) => ({
-      meter,
-      summary: lookup.get(this.meterSummaryKey(meter)) ?? null,
-      options: this.buildMeterChart(meter, index),
-    }));
-  });
-
-  /** True while history is loading, or when at least one meter is attached. Hidden when history confirms zero meters. */
-  readonly showUsageMetersSection = computed(() => {
-    if (!this.isDetailsTabActive()) {
-      return false;
-    }
-
-    if (this.loadingHistory()) {
-      return true;
-    }
-
-    return (this.history()?.meters.length ?? 0) > 0;
-  });
-
-  mobilePanelLabel(panel: ServiceDetailMobilePanel): string {
-    return panel === 'info'
-      ? $localize`:@@featureServiceDetail-serviceInfoTitle:Service info`
-      : $localize`:@@featureServiceDetail-usageMetersTitle:Usage meters`;
-  }
 
   readonly renameTitleAriaLabel = $localize`:@@featureServiceDetail-renameTitleAria:Rename service`;
   readonly clearNameAriaLabel = $localize`:@@featureServiceDetail-clearNameAria:Clear display name draft`;
@@ -408,21 +322,8 @@ export class ServiceDetailPageComponent implements OnInit {
       return;
     }
 
-    this.restoreFilters();
     this.facade.enter(subscriptionId, itemId, viewMode === 'admin');
     this.serviceTypesFacade.loadProviderDetails();
-
-    const restoredFrom = this.fromDate();
-    const restoredTo = this.toDate();
-    const restoredGroupBy = this.groupBy();
-    const defaults = createDefaultMeterHistoryFilters();
-
-    if (restoredFrom !== defaults.from || restoredTo !== defaults.to || restoredGroupBy !== defaults.groupBy) {
-      this.facade.applyHistoryFilters(
-        { from: restoredFrom, to: restoredTo, groupBy: restoredGroupBy },
-        viewMode === 'admin',
-      );
-    }
 
     this.socketEnabled = !!resolveApiWebsocketUrl(this.environment.billing.urls.websocket, 'default');
 
@@ -480,7 +381,10 @@ export class ServiceDetailPageComponent implements OnInit {
       )
       .subscribe((detail) => {
         const rawTab = this.readServiceContext().rawTab;
-        const parsed = parseServiceDetailTabId(rawTab, withBuiltInServiceTabs(detail.tabs, !!detail.nodeAgent));
+        const parsed = parseServiceDetailTabId(
+          rawTab,
+          withBuiltInServiceTabs(detail.tabs, !!detail.nodeAgent, detail.serviceKind),
+        );
 
         if (rawTab && rawTab !== parsed) {
           void this.router.navigate(
@@ -538,12 +442,6 @@ export class ServiceDetailPageComponent implements OnInit {
       .subscribe((locations) => {
         this.locationCatalog.set(providerLocationCatalogFromList(locations));
       });
-
-    this.facade.filters$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filters) => {
-      this.fromDate.set(filters.from);
-      this.toDate.set(filters.to);
-      this.groupBy.set(filters.groupBy);
-    });
   }
 
   setTab(tabId: string): void {
@@ -562,12 +460,6 @@ export class ServiceDetailPageComponent implements OnInit {
     }
 
     this.setTab(tabId);
-  }
-
-  onMobilePanelTabChange(tabId: string | null): void {
-    if (tabId === 'info' || tabId === 'meters') {
-      this.mobilePanel.set(tabId);
-    }
   }
 
   private readonly contributorTabLabels = collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
@@ -729,6 +621,10 @@ export class ServiceDetailPageComponent implements OnInit {
   }
 
   productServiceLabel(detail: SubscriptionItemDetailResponse): string {
+    if (detail.serviceKind === 'domain') {
+      return $localize`:@@featureDomains-colDomain:Domain`;
+    }
+
     const service = detail.service;
 
     if (service === 'custom') {
@@ -965,66 +861,6 @@ export class ServiceDetailPageComponent implements OnInit {
     this.titleEditing.set(false);
   }
 
-  onFiltersOpenChange(open: boolean): void {
-    this.filtersCollapsed.set(!open);
-    this.persistFilters();
-  }
-
-  onApplyFilters(): void {
-    this.filtersCollapsed.set(true);
-    this.persistFilters();
-    this.facade.applyHistoryFilters(
-      {
-        from: this.fromDate(),
-        to: this.toDate(),
-        groupBy: this.groupBy(),
-      },
-      this.isAdminView(),
-    );
-  }
-
-  onResetFilters(): void {
-    const defaults = createDefaultMeterHistoryFilters();
-
-    this.fromDate.set(defaults.from);
-    this.toDate.set(defaults.to);
-    this.groupBy.set(defaults.groupBy);
-    this.filtersCollapsed.set(true);
-    this.persistFilters();
-    this.facade.resetHistoryFilters(this.isAdminView());
-  }
-
-  formatMeterTotal(meter: MeterHistorySeries): string {
-    const unit = meter.unitLabel ? ` ${meter.unitLabel}` : '';
-
-    return `${meter.totalValue}${unit}`;
-  }
-
-  formatMeterBillingDetails(summary: SubscriptionMeterSummary): string {
-    const unit = summary.unitLabel ? ` ${summary.unitLabel}` : '';
-    const parts: string[] = [];
-
-    if (summary.effectiveIncludedUsage > 0) {
-      parts.push(
-        $localize`:@@featureServiceDetail-meterIncludedAllowance:${summary.effectiveIncludedUsage}${unit}:value: included`,
-      );
-    }
-
-    if (summary.billableValue !== summary.aggregatedValue) {
-      parts.push($localize`:@@featureServiceDetail-meterBillableValue:${summary.billableValue}${unit}:value: billable`);
-    }
-
-    return parts.join(', ');
-  }
-
-  hasMeterBillingDetails(summary: SubscriptionMeterSummary): boolean {
-    return summary.effectiveIncludedUsage > 0 || summary.billableValue !== summary.aggregatedValue;
-  }
-
-  private meterSummaryKey(meter: Pick<SubscriptionMeterSummary, 'meterId' | 'attachmentType' | 'addonId'>): string {
-    return `${meter.meterId}:${meter.attachmentType}:${meter.addonId ?? ''}`;
-  }
-
   private readServiceContext(): {
     subscriptionId: string;
     itemId: string;
@@ -1080,94 +916,6 @@ export class ServiceDetailPageComponent implements OnInit {
     const prefix = viewMode === 'admin' ? '/administration/subscriptions' : '/subscriptions';
 
     return [prefix, subscriptionId, 'services', itemId, tabId];
-  }
-
-  private restoreFilters(): void {
-    const defaults = createDefaultMeterHistoryFilters();
-
-    this.defaultDates.set({ from: defaults.from, to: defaults.to });
-
-    // Filters from the URL (shared links, reload) win over the stored ones.
-    if (this.route.snapshot.queryParamMap.has('f')) return;
-
-    this.fromDate.set(defaults.from);
-    this.toDate.set(defaults.to);
-    this.groupBy.set(defaults.groupBy);
-
-    try {
-      const raw = localStorage.getItem(FILTERS_STORAGE_KEY);
-
-      if (!raw) {
-        return;
-      }
-
-      const stored = JSON.parse(raw) as ServiceDetailFiltersStorage;
-
-      if (stored.fromDate) {
-        this.fromDate.set(stored.fromDate);
-      }
-
-      if (stored.toDate) {
-        this.toDate.set(stored.toDate);
-      }
-
-      if (stored.groupBy) {
-        this.groupBy.set(stored.groupBy);
-      }
-
-      if (stored.filtersCollapsed !== undefined) {
-        this.filtersCollapsed.set(stored.filtersCollapsed);
-      }
-    } catch {
-      // ignore invalid storage
-    }
-  }
-
-  private persistFilters(): void {
-    const payload: ServiceDetailFiltersStorage = {
-      fromDate: this.fromDate(),
-      toDate: this.toDate(),
-      groupBy: this.groupBy(),
-      filtersCollapsed: this.filtersCollapsed(),
-    };
-
-    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(payload));
-  }
-
-  private buildMeterChart(meter: MeterHistorySeries, index: number) {
-    const history = this.history();
-    const from = history?.from || this.fromDate();
-    const to = history?.to || this.toDate();
-    const groupBy = history?.groupBy || this.groupBy();
-    const series = fillPeriodSeriesPoints(meter.series, from, to, groupBy, (period) => ({ period, value: 0 }));
-
-    if (series.length === 0) {
-      return null;
-    }
-
-    const axisDateFormat = groupBy === 'month' ? 'mediumDate' : 'shortDate';
-    const color = fpcChartColor(index);
-    const unitSuffix = meter.unitLabel ? ` ${meter.unitLabel}` : '';
-
-    return {
-      series: [{ name: meter.name, data: series.map((point) => point.value) }] as ApexAxisChartSeries,
-      chart: fpcChart('area', 240) as ApexChart,
-      colors: [color],
-      stroke: FPC_CHART_LINE_STROKE as ApexStroke,
-      fill: FPC_CHART_AREA_FILL as ApexFill,
-      dataLabels: { enabled: false } as ApexDataLabels,
-      xaxis: billingChartTimeAxis(
-        series.map((point) => this.datePipe.transform(point.period, axisDateFormat) ?? point.period),
-      ) as ApexXAxis,
-      yaxis: {
-        labels: {
-          style: FPC_CHART_LABEL_STYLE,
-          formatter: (value: number) => `${value}${unitSuffix}`,
-        },
-      },
-      grid: FPC_CHART_GRID,
-      responsive: BILLING_CHART_RESPONSIVE,
-    };
   }
 }
 

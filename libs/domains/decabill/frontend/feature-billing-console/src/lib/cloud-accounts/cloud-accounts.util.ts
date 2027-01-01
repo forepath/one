@@ -1,9 +1,11 @@
 import type {
   CreateCustomerCloudAccountDto,
   CustomerCloudAccount,
+  CustomerCloudAccountOptions,
   CustomerCloudAccountStatus,
   CustomerCloudProviderOption,
   CustomerCloudServiceTypeOption,
+  ServiceKind,
   UpdateCustomerCloudAccountDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { FpcBadgeTone, FpcCheckPickerItem, FpcMenuItem } from '@forepath/shared/frontend/ui-components';
@@ -94,6 +96,23 @@ export function cloudServiceTypeItems(
   return serviceTypes
     .filter((type) => !providerId || type.providerIds.includes(providerId))
     .map((type) => ({ id: type.id, label: type.name, ...(type.description ? { hint: type.description } : {}) }));
+}
+
+/** Providers and service types of one kind of accounts: server providers or registrars. */
+export function cloudAccountOptionsOfKind(
+  options: CustomerCloudAccountOptions | null,
+  kind: ServiceKind,
+): CustomerCloudAccountOptions | null {
+  if (!options) return null;
+
+  const providers = options.providers.filter((provider) => (provider.serviceKind ?? 'server') === kind);
+  const ids = new Set(providers.map((provider) => provider.id));
+
+  return {
+    ...options,
+    providers,
+    serviceTypes: options.serviceTypes.filter((type) => type.providerIds.some((id) => ids.has(id))),
+  };
 }
 
 export function cloudProviderOf(
@@ -187,6 +206,8 @@ export function cloudVerificationErrorLabel(code: string | null | undefined): st
       return $localize`:@@featureCloudAccounts-errorReadOnly:The credentials are read-only; servers cannot be created with them.`;
     case 'credentials_missing':
       return $localize`:@@featureCloudAccounts-errorMissing:The credentials are incomplete.`;
+    case 'ip_not_allowed':
+      return $localize`:@@featureCloudAccounts-errorIpNotAllowed:The provider only accepts requests from addresses allowed there. Allow our addresses and verify the account again.`;
     case 'provider_unreachable':
       return $localize`:@@featureCloudAccounts-errorUnreachable:The provider could not be reached.`;
     case 'project_mismatch':

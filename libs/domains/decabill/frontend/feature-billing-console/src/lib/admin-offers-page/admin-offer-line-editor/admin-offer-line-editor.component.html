@@ -308,18 +308,26 @@
               [ngModel]="lineRunsInCustomerCloud(line)"
               (ngModelChange)="onLineCustomerCloudChange(line, $event, i)"
               [disabled]="lineCloudMode(line) === 'required'"
-              i18n-label="@@featureAdminOffers-customerCloudLine"
-              label="Runs in the customer's cloud account"
+              [label]="isDomainLine(line) ? domainAccountLineLabel : customerCloudLineLabel"
             />
-            <div class="form-text" i18n="@@featureAdminOffers-customerCloudLineHelp">
-              Customer cloud prices apply. The customer chooses one of their cloud accounts when accepting the offer.
+            <div class="form-text">
+              @if (isDomainLine(line)) {
+                <ng-container i18n="@@featureAdminOffers-domainAccountLineHelp"
+                  >Prices for own registrar accounts apply. The customer chooses one of their domain accounts when
+                  accepting the offer.</ng-container
+                >
+              } @else {
+                <ng-container i18n="@@featureAdminOffers-customerCloudLineHelp">
+                  Customer cloud prices apply. The customer chooses one of their cloud accounts when accepting the
+                  offer.
+                </ng-container>
+              }
             </div>
           </div>
           @if (lineRunsInCustomerCloud(line)) {
             <fpc-form-field
               [forId]="prefix + 'LineRecommendedAccount' + i"
-              i18n-label="@@featureAdminOffers-customerCloudRecommended"
-              label="Recommended cloud account (optional)"
+              [label]="isDomainLine(line) ? recommendedDomainAccountLabel : recommendedCloudAccountLabel"
               i18n-hint="@@featureAdminOffers-customerCloudRecommendedHelp"
               hint="Preselected for the customer when accepting; they can choose another account."
             >
@@ -338,8 +346,49 @@
             </fpc-form-field>
           }
         }
+        @if (lineHasStartPrices(line)) {
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <fpc-form-field
+                [forId]="prefix + 'LineSetup' + i"
+                i18n-label="@@featureAdminOffers-setupFeeNet"
+                label="Setup fee (net)"
+                i18n-hint="@@featureAdminOffers-setupFeeNetHint"
+                hint="Charged once. Empty: the fee of the plan, 0: none."
+              >
+                <fpc-form-control
+                  inputType="number"
+                  min="0"
+                  step="any"
+                  [controlId]="prefix + 'LineSetup' + i"
+                  [name]="prefix + 'LineSetup' + i"
+                  [(ngModel)]="line.setupFeeNet"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-sm-6">
+              <fpc-form-field
+                [forId]="prefix + 'LineFirst' + i"
+                i18n-label="@@featureAdminOffers-firstPeriodNet"
+                label="First price per period (net)"
+                i18n-hint="@@featureAdminOffers-firstPeriodNetHint"
+                hint="For the first billing period. Empty: the first price of the plan."
+              >
+                <fpc-form-control
+                  inputType="number"
+                  min="0"
+                  step="any"
+                  [controlId]="prefix + 'LineFirst' + i"
+                  [name]="prefix + 'LineFirst' + i"
+                  [(ngModel)]="line.firstPeriodNet"
+                />
+              </fpc-form-field>
+            </div>
+          </div>
+        }
         @if (line.planId.trim()) {
           <framework-plan-order-configurator
+            [customerUserId]="customerUserId"
             [prefix]="prefix"
             [lineIndex]="i"
             [line]="line"

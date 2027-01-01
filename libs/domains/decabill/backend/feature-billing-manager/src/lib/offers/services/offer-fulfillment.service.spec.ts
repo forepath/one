@@ -6,6 +6,9 @@ import { OfferStatus } from '../constants/offer-status.constants';
 
 import { OfferFulfillmentService } from './offer-fulfillment.service';
 
+/** The offer line carries neither a setup fee nor a first price. */
+const NO_FIXED_START_RATES = { plan: { setupNet: null, firstPeriodNet: null }, addons: {} };
+
 describe('OfferFulfillmentService project lines', () => {
   const offersRepository = { findByIdOrThrow: jest.fn(), update: jest.fn() };
   const offerLineItemsRepository = { findByOfferId: jest.fn(), findByIdOrThrow: jest.fn(), update: jest.fn() };
@@ -403,7 +406,12 @@ describe('OfferFulfillmentService currency guard', () => {
     expect(subscriptionService.createSubscriptionFromPrepared).toHaveBeenCalledWith(
       'u1',
       {},
-      { promotionCode: undefined, autoBackorder: undefined, customerReferences: EMPTY_CUSTOMER_REFERENCES },
+      {
+        promotionCode: undefined,
+        autoBackorder: undefined,
+        fixedStartRates: NO_FIXED_START_RATES,
+        customerReferences: EMPTY_CUSTOMER_REFERENCES,
+      },
     );
   });
 
@@ -429,6 +437,7 @@ describe('OfferFulfillmentService currency guard', () => {
         autoBackorder: undefined,
         currency: 'USD',
         fixedPeriodNet: 24.5,
+        fixedStartRates: NO_FIXED_START_RATES,
         customerReferences: EMPTY_CUSTOMER_REFERENCES,
       },
     );

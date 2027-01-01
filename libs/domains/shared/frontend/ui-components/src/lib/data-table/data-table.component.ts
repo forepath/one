@@ -120,7 +120,7 @@ let fpcDataTableSeq = 0;
 
 /** One rendered body entry: a group header or a row. */
 export type FpcTableEntry<T> =
-  | { kind: 'group'; key: string; label: string; count: number; collapsed: boolean }
+  | { kind: 'group'; key: string; label: string; collapsed: boolean }
   | { kind: 'row'; row: T };
 
 interface FpcTablePersisted {
@@ -275,7 +275,7 @@ export class FpcDataTableComponent<T = unknown> implements OnInit {
   readonly persistKey = input<string | null>(null);
   /** Real link of a row (the name column renders an `<a>`, click / Enter navigates; `null` = no link). */
   readonly rowLink = input<((row: T) => string | null) | null>(null);
-  /** Group rows (collapsible header with count per group, within the page). */
+  /** Group rows (one collapsible header per group, within the page). */
   readonly groupBy = input<((row: T) => string) | null>(null);
   readonly groupLabel = input<((key: string) => string) | null>(null);
   /** At most 1–2 dominant inline icon actions before the ⋮ menu (emitted as `rowAction`). */
@@ -478,7 +478,7 @@ export class FpcDataTableComponent<T = unknown> implements OnInit {
     for (const [key, list] of groups) {
       const closed = collapsed.has(key);
 
-      entries.push({ kind: 'group', key, label: label ? label(key) : key, count: list.length, collapsed: closed });
+      entries.push({ kind: 'group', key, label: label ? label(key) : key, collapsed: closed });
 
       if (!closed) for (const row of list) entries.push({ kind: 'row', row });
     }

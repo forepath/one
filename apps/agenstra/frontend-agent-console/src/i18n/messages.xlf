@@ -9998,15 +9998,6 @@
       <trans-unit id="featureTokenManager-currentPasswordHint" datatype="html">
         <source> Confirm with your password to create a token. </source>
         </trans-unit>
-      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
-        <source>Verification code</source>
-        </trans-unit>
-      <trans-unit id="featureTokenManager-codeHint" datatype="html">
-        <source> Your current two-factor authentication code. </source>
-        </trans-unit>
-      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
-        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
-      </trans-unit>
       <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
         <source> Confirm with your password to add scopes to this token. </source>
       </trans-unit>
@@ -12351,17 +12342,6 @@
           <context context-type="linenumber">202</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="featureTokenManager-webauthnHint" datatype="html">
-        <source>After you submit, confirm with your security key or passkey.</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/token-manager/token-manager.component.html</context>
-          <context context-type="linenumber">274</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/token-manager/token-manager.component.html</context>
-          <context context-type="linenumber">438</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="featureUserManager-clearWebauthnConfirm" datatype="html">
         <source>Remove all security keys and passkeys of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{userToClearWebAuthn.email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>? They are signed out and can add new security keys afterwards.</source>
         <context-group purpose="location">
@@ -14172,6 +14152,60 @@
       <trans-unit id="webhookEvent-mcp-settings_updated-description" datatype="html">
         <source>An administrator changed what AI clients may use through the MCP server.</source>
         </trans-unit>
+      <trans-unit id="webhookEvent-domain-activated-label" datatype="html">
+        <source>Domain active</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-activated-description" datatype="html">
+        <source>A domain was registered, transferred or connected.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-failed-label" datatype="html">
+        <source>Domain order failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-failed-description" datatype="html">
+        <source>A registration, transfer or connection was refused for good.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewed-label" datatype="html">
+        <source>Domain renewed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewed-description" datatype="html">
+        <source>A domain was renewed at the registrar for another year.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewal_failed-label" datatype="html">
+        <source>Domain renewal failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewal_failed-description" datatype="html">
+        <source>The renewal of a domain failed; without a renewal it expires.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expiring-label" datatype="html">
+        <source>Domain about to expire</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expiring-description" datatype="html">
+        <source>A domain that is not renewed any more expires soon.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expired-label" datatype="html">
+        <source>Domain expired</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expired-description" datatype="html">
+        <source>A domain passed its expiry date without a renewal.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-verification_required-label" datatype="html">
+        <source>Domain owner must confirm</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-verification_required-description" datatype="html">
+        <source>The owner has to confirm the email address of the domain.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-transfer_out-label" datatype="html">
+        <source>Domain leaves</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-transfer_out-description" datatype="html">
+        <source>A transfer to another registrar was started or completed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-ended-label" datatype="html">
+        <source>Domain service ended</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-ended-description" datatype="html">
+        <source>The contract of a domain ended.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

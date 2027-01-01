@@ -39,6 +39,7 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
     {
       key: DNS_MANAGER_MODULE_KEY,
       displayName: 'DNS',
+      serviceKinds: ['server', 'domain'],
       // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
       integratedCatalogAddon: {
         key: DNS_MANAGER_MODULE_KEY,
@@ -78,9 +79,9 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
             {
               id: DNS_MANAGER_NAVIGATION_ENTRY_ID,
               area: 'customer',
-              label: 'Domains',
+              label: 'DNS',
               icon: DNS_MANAGER_NAVIGATION_ICON,
-              order: 98,
+              order: 99,
               isVisible: (ctx) => domains.isVisible(ctx.userId),
             },
             {
@@ -88,7 +89,7 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
               area: 'admin',
               label: 'DNS zones',
               icon: DNS_MANAGER_NAVIGATION_ICON,
-              order: 98,
+              order: 99,
               // Zones can exist before a service uses the add-on.
               isVisible: async (ctx) => ctx.isAdmin && (await domains.hasZones()),
             },

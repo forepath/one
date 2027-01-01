@@ -23,6 +23,7 @@ import { SubscriptionShopService } from '../shop/services/subscription-shop.serv
 import { openPositionCurrency } from '../utils/currency-amount.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
+import { isDomainProvider } from '../utils/service-kind.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { BillingOutputLanguageService } from './billing-output-language.service';
@@ -85,6 +86,12 @@ export class SubscriptionTeardownService {
     await this.exclusively(
       subscription,
       async () => await this.subscriptionShipping?.refundOnWithdrawal(subscription, plan, withdrawnAt),
+    );
+
+    // Setup fees come back in full, also of plans billed afterwards.
+    await this.exclusively(
+      subscription,
+      async () => await this.withdrawalRefundService.refundSetupFees(subscription, withdrawnAt),
     );
 
     if (billInAdvance) {
@@ -215,6 +222,9 @@ export class SubscriptionTeardownService {
       await this.nodeAgentAdmin?.revokeForItem(item.id, 'Service removed');
 
       const provider = this.resolveItemProvider(item);
+
+      // Domains are never deleted at the registrar: they expire (see the Domain add-on).
+      if (isDomainProvider(provider)) continue;
 
       if (item.providerReference && provider && item.serviceType && item.customerCloudAccountId) {
         await this.deprovisionInCustomerCloud(subscription, item, provider);

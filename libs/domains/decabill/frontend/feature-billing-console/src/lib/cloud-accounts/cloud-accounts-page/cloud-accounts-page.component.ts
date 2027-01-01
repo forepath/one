@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   CustomerCloudAccountsService,
   type CustomerCloudAccount,
   type CustomerCloudAccountOptions,
+  type ServiceKind,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -28,6 +29,7 @@ import { type DbPageQuery, dbServerPaging } from '../../shared/server-paging';
 import { CloudAccountModalComponent } from '../cloud-account-modal/cloud-account-modal.component';
 import { CloudAccountsNavComponent } from '../cloud-accounts-nav/cloud-accounts-nav.component';
 import {
+  cloudAccountOptionsOfKind,
   cloudAccountsErrorMessage,
   cloudAccountStatusLabel,
   cloudAccountStatusTone,
@@ -94,7 +96,7 @@ export function cloudAccountColumns(): FpcTableColumn<CustomerCloudAccount>[] {
 
 /**
  * Cloud accounts of the signed-in customer: own provider accounts (e.g. Hetzner Cloud projects) that services of plans
- * allowing it run in. Credentials are write-only; every account is verified at the provider when saved.
+ * allowing it run in, and own accounts at domain registrars (route data `kind: 'domain'`). Credentials are write-only; every account is verified at the provider when saved.
  */
 @Component({
   selector: 'framework-cloud-accounts-page',
@@ -121,10 +123,21 @@ export class CloudAccountsPageComponent implements OnInit {
   private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Registrar accounts have their own section, with the same list and dialogs. */
+  readonly kind: ServiceKind = inject(ActivatedRoute).snapshot.data['kind'] === 'domain' ? 'domain' : 'server';
+  readonly isDomain = this.kind === 'domain';
+
   readonly pageTitle = $localize`:@@featureCloudAccounts-title:Cloud accounts`;
+  readonly listLabel = this.isDomain
+    ? $localize`:@@featureDomainAccounts-title:Domain accounts`
+    : $localize`:@@featureCloudAccounts-title:Cloud accounts`;
   readonly searchPlaceholder = $localize`:@@featureCloudAccounts-search:Search name or provider`;
-  readonly createLabel = $localize`:@@featureCloudAccounts-createTitle:Add cloud account`;
-  readonly deleteTitle = $localize`:@@featureCloudAccounts-deleteTitle:Delete cloud account`;
+  readonly createLabel = this.isDomain
+    ? $localize`:@@featureDomainAccounts-createTitle:Add domain account`
+    : $localize`:@@featureCloudAccounts-createTitle:Add cloud account`;
+  readonly deleteTitle = this.isDomain
+    ? $localize`:@@featureDomainAccounts-deleteTitle:Delete domain account`
+    : $localize`:@@featureCloudAccounts-deleteTitle:Delete cloud account`;
   readonly deleteLabel = DB_DL_DELETE;
   readonly availabilityLabel = customerAccountAvailabilityLabel;
   readonly availabilityTone = customerAccountAvailabilityTone;
@@ -156,7 +169,7 @@ export class CloudAccountsPageComponent implements OnInit {
       .options()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (options) => this.options.set(options),
+        next: (options) => this.options.set(cloudAccountOptionsOfKind(options, this.kind)),
         error: (error: unknown) => this.error.set(cloudAccountsErrorMessage(error)),
       });
   }
@@ -171,7 +184,7 @@ export class CloudAccountsPageComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.listRequest = this.service
-      .list({ search: query.search, limit: query.pageSize, offset: (query.page - 1) * query.pageSize })
+      .list({ search: query.search, kind: this.kind, limit: query.pageSize, offset: (query.page - 1) * query.pageSize })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (list) => {

@@ -1,3 +1,5 @@
+@use '../../../styles/counter';
+
 :host(.fpc-list-item) {
   display: flex;
   flex-direction: column;
@@ -164,6 +166,18 @@
   z-index: 1;
 }
 
+.fpc-list-item__count {
+  @include counter.counter;
+  // With the gap of the actions: as far from a badge as from the row's end.
+  margin-inline-start: auto;
+  padding-inline-start: 0.5rem;
+}
+
+.fpc-list-item__count--warning {
+  color: var(--bs-warning-text-emphasis);
+  font-weight: 600;
+}
+
 .fpc-list-item__content {
   min-width: 0;
   width: 100%;
@@ -175,21 +189,31 @@
 // and wraps. Wrapped lines start at the title's left edge (one reading edge, like stacked table cards), never pushed
 // to the right on their own line. A small icon cluster still fits on the title row.
 @container fpc-list-item (max-width: 30rem) {
-  .fpc-list-item__main {
+  :host(:not(.fpc-list-item--nowrap)) .fpc-list-item__main {
     flex-wrap: wrap;
     row-gap: 0.5rem;
   }
 
-  .fpc-list-item__body {
-    flex: 1 1 12rem;
+  :host(:not(.fpc-list-item--nowrap)) .fpc-list-item__body {
+    flex: 999 1 12rem;
   }
 
-  .fpc-list-item__actions {
-    flex: 0 1 auto;
+  :host(:not(.fpc-list-item--nowrap)) .fpc-list-item__actions {
+    // Takes the whole line only once wrapped, so a counter still ends at the right edge there.
+    flex: 1 1 auto;
     flex-wrap: wrap;
     justify-content: flex-start;
     max-width: 100%;
     // The growing body keeps the cluster at the end while it shares the title row; once wrapped it starts left.
     margin-inline-start: 0;
+  }
+}
+
+:host(.fpc-list-item--nowrap) {
+  .fpc-list-item__title,
+  .fpc-list-item__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

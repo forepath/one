@@ -79,6 +79,7 @@ import { BillingActionCenterRegistrar } from './action-center/billing-action-cen
 import { BillingCostCentersActionSource } from './action-center/billing-cost-centers.action-source';
 import { BillingDeliveryActionSource } from './action-center/billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './action-center/billing-documents.action-source';
+import { BillingDomainsActionSource } from './action-center/billing-domains.action-source';
 import { BillingDunningActionSource } from './action-center/billing-dunning.action-source';
 import { BillingOperationsActionSource } from './action-center/billing-operations.action-source';
 import { BillingPartnersActionSource } from './action-center/billing-partners.action-source';
@@ -157,6 +158,7 @@ import { PaymentsWebhookController } from './controllers/payments-webhook.contro
 import { PostalWebhookController } from './controllers/postal-webhook.controller';
 import { PricingController } from './controllers/pricing.controller';
 import { PromotionsController } from './controllers/promotions.controller';
+import { PublicDomainEndingsController } from './controllers/public-domain-endings.controller';
 import { PublicExchangeRatesController } from './controllers/public-exchange-rates.controller';
 import { PublicPlanBuilderController } from './controllers/public-plan-builder.controller';
 import { PublicScriptPayloadsController } from './controllers/public-script-payloads.controller';
@@ -349,6 +351,7 @@ import { InventoryRealtimeNotifier } from './inventory/services/inventory-realti
 import { InventoryRealtimeService } from './inventory/services/inventory-realtime.service';
 import { InventorySerialUnitsService } from './inventory/services/inventory-serial-units.service';
 import { InventoryWithdrawalRequestsService } from './inventory/services/inventory-withdrawal-requests.service';
+import { ServiceLifecycleHandlerService } from './lifecycle/services/service-lifecycle-handler.service';
 import { AddonMetricSampleEntity } from './metrics/addon-metric-sample.entity';
 import { AddonMetricSamplesRepository } from './metrics/addon-metric-samples.repository';
 import { AddonMetricsCollectorService } from './metrics/addon-metrics-collector.service';
@@ -630,6 +633,7 @@ import { ProviderRegistryService } from './services/provider-registry.service';
 import { ProviderServerTypesService } from './services/provider-server-types.service';
 import { ProviderSettingsService } from './services/provider-settings.service';
 import { ProvisioningDispatchService } from './services/provisioning-dispatch.service';
+import { PublicDomainEndingsService } from './services/public-domain-endings.service';
 import { PublicPlanBuilderService } from './services/public-plan-builder.service';
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
 import { ReferenceDocumentsService } from './services/reference-documents.service';
@@ -642,6 +646,8 @@ import { ServerTeardownService } from './services/server-teardown.service';
 import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
 import { ServiceSuspensionService } from './services/service-suspension.service';
 import { SshHostKeyPinService } from './services/ssh-host-key-pin.service';
+import { StartRatesAdminService } from './services/start-rates-admin.service';
+import { StartRatesService } from './services/start-rates.service';
 import { StoredFileRegistryService } from './services/stored-file-registry.service';
 import { StoredFileScopeRenameService } from './services/stored-file-scope-rename.service';
 import { StoredFileSigningConfigService } from './services/stored-file-signing-config.service';
@@ -660,6 +666,7 @@ import { SubscriptionPeriodChargeService } from './services/subscription-period-
 import { SubscriptionProvisioningJobHandler } from './services/subscription-provisioning.job-handler';
 import { SubscriptionReferencesService } from './services/subscription-references.service';
 import { SubscriptionRenewalReminderJobHandler } from './services/subscription-renewal-reminder.job-handler';
+import { SubscriptionSetupFeeService } from './services/subscription-setup-fee.service';
 import { SubscriptionTeardownService } from './services/subscription-teardown.service';
 import { SubscriptionWithdrawalJobHandler } from './services/subscription-withdrawal.job-handler';
 import { SubscriptionService } from './services/subscription.service';
@@ -977,6 +984,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     MetersController,
     PublicExchangeRatesController,
     PublicServicePlanOfferingsController,
+    PublicDomainEndingsController,
     PublicPlanBuilderController,
     PublicWithdrawalController,
     PublicScriptPayloadsController,
@@ -1078,6 +1086,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ServerTeardownService,
     SubscriptionTeardownService,
     SubscriptionPeriodChargeService,
+    StartRatesService,
+    StartRatesAdminService,
+    SubscriptionSetupFeeService,
+    ServiceLifecycleHandlerService,
     ScriptService,
     AddonService,
     AddonChildrenService,
@@ -1464,6 +1476,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionItemServerService,
     PricingService,
     PlanPricingPreviewService,
+    PublicDomainEndingsService,
     PublicPlanBuilderService,
     ProviderPricingService,
     SubscriptionService,
@@ -1664,6 +1677,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingVehiclesActionSource,
     BillingSignaturesActionSource,
     BillingServicesActionSource,
+    BillingDomainsActionSource,
     BillingActionCenterRegistrar,
     UserNotificationPreferencesRepository,
     BillingNotificationsGateway,

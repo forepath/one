@@ -614,40 +614,36 @@
             />
           } @else {
             @for (group of groups(); track group.type) {
-              <fpc-list-header
-                [title]="group.title"
-                [count]="group.rows.length"
-                [total]="searchQuery().trim() ? group.total : null"
-                [attr.data-testid]="'network-manager-group-' + group.type"
-              />
+              <fpc-list-header [title]="group.title" [attr.data-testid]="'network-manager-group-' + group.type" />
               <fpc-list [flush]="true">
                 @for (row of group.rows; track row.ref.type + ':' + (row.ref.id ?? '')) {
                   <fpc-list-item
+                    nowrap
                     [clickable]="true"
                     [active]="isActive(row.ref)"
                     (selected)="open(row.ref)"
+                    [count]="row.count"
                     [attr.data-testid]="'network-manager-row-' + row.ref.type"
                   >
-                    <span fpcListItemTitle class="network-manager-tab__row-title">{{ row.title }}</span>
+                    <span fpcListItemTitle fpcTruncateTitle class="network-manager-tab__row-title">{{
+                      row.title
+                    }}</span>
                     @if (row.meta) {
-                      <span fpcListItemMeta class="network-manager-tab__row-meta">{{ row.meta }}</span>
+                      <span fpcListItemMeta fpcTruncateTitle class="network-manager-tab__row-meta">{{ row.meta }}</span>
                     }
-                    <!-- Chips at the end of the row: label and counter as bordered metadata chips, states with their tone. -->
+                    <!-- Icons only: what marks the entry (e.g. primary) as a plain icon, its state as an icon badge. -->
                     <span fpcListItemActions class="network-manager-tab__row-chips">
-                      @if (row.aside) {
-                        <fpc-badge variant="info" color="light" size="sm">{{ row.aside }}</fpc-badge>
+                      @if (row.marker; as marker) {
+                        <i
+                          class="bi bi-{{ marker.icon }} text-body-secondary"
+                          role="img"
+                          [attr.aria-label]="marker.label"
+                          [title]="marker.label"
+                          data-testid="network-manager-row-marker"
+                        ></i>
                       }
                       @if (row.state; as state) {
-                        <fpc-badge size="sm" [tone]="state.tone">{{ state.label }}</fpc-badge>
-                      }
-                      @if (row.count !== null) {
-                        <fpc-badge
-                          variant="info"
-                          color="light"
-                          size="sm"
-                          [attr.data-testid]="'network-manager-count-' + row.ref.type"
-                          >{{ row.count }}</fpc-badge
-                        >
+                        <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
                       }
                     </span>
                   </fpc-list-item>

@@ -30,11 +30,3 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.fpc-list-header__count {
-  // The count sits at the end of the title row (before trailing actions), apart from the title text.
-  margin-left: auto;
-  flex: 0 0 auto;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}

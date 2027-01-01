@@ -11,6 +11,7 @@ import {
   signal,
   untracked,
   ViewChild,
+  ViewContainerRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -182,6 +183,13 @@ import {
   resolveNamedLabel,
 } from '../billing-status-labels';
 import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail/cart-article-thumbnail.component';
+import { collectOrderPlanFields } from '../contributors/contributor-ui.registry';
+import type {
+  OrderPlanFields,
+  OrderPlanFieldsContext,
+  OrderPlanFieldsState,
+} from '../contributors/contributor-ui.types';
+import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import {
   formatCustomerMeterPrice,
   formatCustomerPrice,
@@ -198,6 +206,7 @@ import {
   consoleOutputLanguage,
   OutputLanguageFieldComponent,
 } from '../document-delivery/output-language-field/output-language-field.component';
+import { isDomainPlan } from '../domain-plan.util';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
@@ -286,6 +295,7 @@ import {
   isArticleOrderCancellable,
   isArticleOrderWithdrawable,
 } from '../shop/shop-labels';
+import { orderStartPriceRows, planStartPriceNote, type StartPriceRow } from '../start-price.util';
 
 import {
   collectSecretPlaceholderPaths,
@@ -299,6 +309,7 @@ import {
   configChangeAddonLocks,
   removeConfigChangeAddon,
 } from './config-change-addon-selection.util';
+import { matchesOrderPlanType, orderPlanTypeOptions, resolveOrderPlanType } from './order-plan-type-filter.util';
 import {
   ORDER_SELECTION_QUERY_PARAMS,
   orderSelectionFromQueryParams,
@@ -369,7 +380,7 @@ function articleOrderLineState(status: string | null | undefined): FpcTableState
 
 type AutoBillingSetupFeedback = 'waiting' | 'confirmed' | 'canceled';
 
-type OrderWizardStepId = 'plan' | 'infrastructure' | 'configuration' | 'summary';
+type OrderWizardStepId = 'plan' | 'fields' | 'infrastructure' | 'configuration' | 'summary';
 
 /** Plans per page of the plan order catalog (same as the article catalog). */
 const PLAN_CATALOG_PAGE_SIZE = 24;
@@ -503,6 +514,8 @@ export class SubscriptionsComponent implements OnInit {
   private readonly referenceDialogSwap: BillingModalSwapState = { suspended: false };
 
   @ViewChild('orderPlanModalScroll') private orderPlanModalScroll?: ElementRef<HTMLElement>;
+  /** Dialogs of contributed plan fields open here, next to the wizard. */
+  @ViewChild('orderDialogHost', { read: ViewContainerRef, static: true }) private orderDialogHost!: ViewContainerRef;
   @ViewChild('modifyConfigModalScroll') private modifyConfigModalScroll?: ElementRef<HTMLElement>;
 
   private readonly subscriptionsFacade = inject(SubscriptionsFacade);
@@ -1125,23 +1138,45 @@ export class SubscriptionsComponent implements OnInit {
    * server, configuration, summary) starts once a plan is clicked. Editing a cart line skips it (the plan is fixed).
    */
   readonly orderPlanCatalogOpen = signal(true);
+  private readonly contributedPlanFields = collectOrderPlanFields(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  readonly orderPlanFieldsContext = signal<OrderPlanFieldsContext | null>(null);
+  readonly orderPlanFieldsState = signal<OrderPlanFieldsState | null>(null);
   /** Shipping quote of the chosen plan's goods (a row of the totals, as in the cart). */
   readonly orderShippingPreview = signal<ShippingPreview | null>(null);
   readonly orderPlanSearch = signal('');
   readonly orderPlanCatalogPage = signal(1);
   readonly orderPlanSearchPlaceholder = $localize`:@@featureSubscriptions-searchPlans:Search plans`;
-  /** Plans matching the search (name, description, highlights), in catalog order. */
+  /** Chosen or linked type; without a plan of that type all plans are shown. */
+  private readonly orderPlanTypeChoice = signal('');
+  readonly orderPlanTypeAll = $localize`:@@featureSubscriptions-planTypeAll:All service types`;
+  readonly orderPlanTypeLabel = $localize`:@@featureSubscriptions-planType:Service type`;
+  private readonly orderablePlans = computed(() =>
+    // Plans nobody can deploy right now (no provider credentials) are not offered.
+    this.servicePlans().filter((plan) => plan.isOrderable !== false),
+  );
+  readonly orderPlanTypeOptions = computed(() =>
+    orderPlanTypeOptions(this.orderablePlans(), this.serviceTypes() ?? []),
+  );
+  readonly orderPlanType = computed(() =>
+    resolveOrderPlanType(this.orderPlanTypeChoice(), this.orderablePlans(), this.serviceTypes() ?? []),
+  );
+  /** Plans of the type that match the search (name, description, highlights, service type), in catalog order. */
   readonly orderPlanCatalogPlans = computed(() => {
     const terms = this.orderPlanSearch().trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    // Plans nobody can deploy right now (no provider credentials) are not offered.
-    const plans = this.servicePlans().filter((plan) => plan.isOrderable !== false);
+    const types = this.serviceTypes() ?? [];
+    const plans = this.orderablePlans().filter((plan) => matchesOrderPlanType(plan, this.orderPlanType(), types));
 
     if (terms.length === 0) {
       return plans;
     }
 
     return plans.filter((plan) => {
-      const text = [plan.name, plan.description ?? '', ...(plan.orderingHighlights ?? []).map((line) => line.text)]
+      const text = [
+        plan.name,
+        plan.description ?? '',
+        types.find(({ id }) => id === plan.serviceTypeId)?.name ?? '',
+        ...(plan.orderingHighlights ?? []).map((line) => line.text),
+      ]
         .join(' ')
         .toLocaleLowerCase();
 
@@ -1781,18 +1816,18 @@ export class SubscriptionsComponent implements OnInit {
     );
   }
 
-  /** A first period up to the next billing date is charged by the day: what it costs. */
-  orderFirstPeriodNote(): string | null {
-    const pricing = this.orderPricingPreview();
-    const first = pricing?.firstPeriod;
+  /** Everything that makes the first invoice differ from the regular price (gross). */
+  orderStartPriceRows(): StartPriceRow[] {
+    return orderStartPriceRows(this.orderPricingPreview());
+  }
 
-    if (!first || pricing.priceUnavailable) {
-      return null;
-    }
+  formatOrderAmount(amount: number): string {
+    return formatPricingCurrencyAmount(amount, this.orderCurrency());
+  }
 
-    const amount = formatPricingCurrencyAmount(first.totalGross, this.orderCurrency());
-
-    return $localize`:@@featureSubscriptions-firstPeriodNote:The first period until ${this.formatDate(first.endsAt)}:date: is charged by the day (${first.days}:days: of ${first.fullDays}:fullDays: days): ${amount}:amount:`;
+  /** Setup fee and first price of a plan in the catalog. */
+  planStartPrices(plan: ServicePlanResponse): string | null {
+    return planStartPriceNote(plan, plan.customerSetupFee, plan.customerFirstPrice);
   }
 
   orderPricingLeadingRows(): PricingTotalsLeadingRow[] {
@@ -1914,6 +1949,7 @@ export class SubscriptionsComponent implements OnInit {
       plan ? { value: plan.billingIntervalValue, type: plan.billingIntervalType } : null,
       (sub.meters?.length ?? 0) > 0,
       (amount) => this.formatCurrencyAmount(amount, sub.currency),
+      sub,
     );
   }
 
@@ -2019,6 +2055,10 @@ export class SubscriptionsComponent implements OnInit {
 
   /** Price of a plan in the catalog and on the chosen plan: price + billing interval. */
   formatPlanPriceLabel(plan: ServicePlanResponse): string {
+    if (isDomainPlan(plan) && plan.autoRecalculatePriceDaily === true) {
+      return $localize`:@@featureSubscriptions-domainPlanPrice:Price by domain ending`;
+    }
+
     const price = this.formatPlanOptionPrice(plan);
     const interval = getBillingIntervalLabel(plan.billingIntervalValue, plan.billingIntervalType);
 
@@ -2033,6 +2073,11 @@ export class SubscriptionsComponent implements OnInit {
 
   onOrderPlanSearch(value: string): void {
     this.orderPlanSearch.set(value);
+    this.orderPlanCatalogPage.set(1);
+  }
+
+  onOrderPlanTypeChange(type: string): void {
+    this.orderPlanTypeChoice.set(type);
     this.orderPlanCatalogPage.set(1);
   }
 
@@ -2065,6 +2110,7 @@ export class SubscriptionsComponent implements OnInit {
   private resetOrderPlanCatalog(): void {
     this.orderPlanCatalogOpen.set(true);
     this.orderPlanSearch.set('');
+    this.orderPlanTypeChoice.set('');
     this.orderPlanCatalogPage.set(1);
   }
 
@@ -2143,7 +2189,7 @@ export class SubscriptionsComponent implements OnInit {
 
   /**
    * Open order/profile modals from `?order=true` (plan wizard; with `plan`, optionally `provider`, `region`,
-   * `serverType` and `addons` preselect a configuration, e.g. from a price calculator) / `?order=choose` (services or goods) / `?profile=true`
+   * `serverType` and `addons` preselect a configuration, e.g. from a price calculator; `serviceType` filters the catalog) / `?order=choose` (services or goods) / `?profile=true`
    * (and plan / autoBilling).
    * Subscribes in the constructor so the first URL (deep link or dashboard CTA) is not missed.
    * Reads from the router URL so nested empty-path routes cannot hide query params. Clears the
@@ -2158,6 +2204,7 @@ export class SubscriptionsComponent implements OnInit {
         map((params) => ({
           plan: typeof params['plan'] === 'string' ? params['plan'].trim() || null : null,
           order: params['order'] === 'true',
+          serviceType: typeof params['serviceType'] === 'string' ? params['serviceType'].trim() : '',
           selection: orderSelectionFromQueryParams(params),
           orderChoice: params['order'] === 'choose',
           profile: params['profile'] === 'true',
@@ -2169,6 +2216,7 @@ export class SubscriptionsComponent implements OnInit {
           (previous, next) =>
             previous.plan === next.plan &&
             previous.order === next.order &&
+            previous.serviceType === next.serviceType &&
             JSON.stringify(previous.selection) === JSON.stringify(next.selection) &&
             previous.orderChoice === next.orderChoice &&
             previous.profile === next.profile &&
@@ -2178,62 +2226,83 @@ export class SubscriptionsComponent implements OnInit {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ plan, order, selection, orderChoice, profile, deliveryAddresses, autoBilling, editCartItem }) => {
-        if (plan) {
-          this.initialPlanIdFromQuery = plan;
-        }
-
-        if (autoBilling === 'setup_success') {
-          this.autoBillingSetupFeedback = 'waiting';
-          this.startAutoBillingConfirmationPoll();
-        } else if (autoBilling === 'setup_cancel') {
-          this.autoBillingSetupFeedback = 'canceled';
-        }
-
-        const clearParams: Record<string, null> = {};
-
-        if (autoBilling) {
-          clearParams['autoBilling'] = null;
-        }
-
-        if (order) {
-          this.openOrderPlanModal(null, null, plan ? selection : null);
-          clearParams['order'] = null;
-
-          for (const key of ORDER_SELECTION_QUERY_PARAMS) {
-            clearParams[key] = null;
+      .subscribe(
+        ({
+          plan,
+          order,
+          serviceType,
+          selection,
+          orderChoice,
+          profile,
+          deliveryAddresses,
+          autoBilling,
+          editCartItem,
+        }) => {
+          if (plan) {
+            this.initialPlanIdFromQuery = plan;
           }
-        }
 
-        if (orderChoice) {
-          showBillingModal(this.orderTypeModalOpen);
-          clearParams['order'] = null;
-        }
+          if (autoBilling === 'setup_success') {
+            this.autoBillingSetupFeedback = 'waiting';
+            this.startAutoBillingConfirmationPoll();
+          } else if (autoBilling === 'setup_cancel') {
+            this.autoBillingSetupFeedback = 'canceled';
+          }
 
-        if (profile) {
-          this.openEditProfileModal();
-          clearParams['profile'] = null;
-        }
+          const clearParams: Record<string, null> = {};
 
-        if (deliveryAddresses) {
-          this.openDeliveryAddressesModal();
-          clearParams['deliveryAddresses'] = null;
-        }
+          if (autoBilling) {
+            clearParams['autoBilling'] = null;
+          }
 
-        if (editCartItem) {
-          this.openCartItemForEdit(editCartItem);
-          clearParams['editCartItem'] = null;
-        }
+          if (order) {
+            if (serviceType && !plan) {
+              this.initialPlanIdFromQuery = null;
+            }
 
-        if (Object.keys(clearParams).length > 0) {
-          void this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: clearParams,
-            queryParamsHandling: 'merge',
-            replaceUrl: true,
-          });
-        }
-      });
+            this.openOrderPlanModal(null, null, plan ? selection : null);
+            clearParams['order'] = null;
+
+            if (serviceType) {
+              this.onOrderPlanTypeChange(serviceType);
+              clearParams['serviceType'] = null;
+            }
+
+            for (const key of ORDER_SELECTION_QUERY_PARAMS) {
+              clearParams[key] = null;
+            }
+          }
+
+          if (orderChoice) {
+            showBillingModal(this.orderTypeModalOpen);
+            clearParams['order'] = null;
+          }
+
+          if (profile) {
+            this.openEditProfileModal();
+            clearParams['profile'] = null;
+          }
+
+          if (deliveryAddresses) {
+            this.openDeliveryAddressesModal();
+            clearParams['deliveryAddresses'] = null;
+          }
+
+          if (editCartItem) {
+            this.openCartItemForEdit(editCartItem);
+            clearParams['editCartItem'] = null;
+          }
+
+          if (Object.keys(clearParams).length > 0) {
+            void this.router.navigate([], {
+              relativeTo: this.route,
+              queryParams: clearParams,
+              queryParamsHandling: 'merge',
+              replaceUrl: true,
+            });
+          }
+        },
+      );
   }
 
   /**
@@ -2304,6 +2373,7 @@ export class SubscriptionsComponent implements OnInit {
           if (matchingPlan) {
             this.orderPlanId = matchingPlan.id;
             this.orderPlanCatalogOpen.set(false);
+            this.startOrderPlanFields(cartItem?.plan?.requestedConfig ?? null);
             this.orderProvisioningProvider = this.cartPrefillString('provider') ?? '';
             this.syncOrderProviderState();
             this.syncOrderProvisioningLocationState();
@@ -2422,6 +2492,7 @@ export class SubscriptionsComponent implements OnInit {
   onOrderPlanIdChange(): void {
     this.orderWizardStepIndex.set(0);
     this.orderShippingPreview.set(null);
+    this.startOrderPlanFields();
     this.syncOrderProviderState();
     this.syncOrderProvisioningLocationState();
     this.syncOrderServerTypeState();
@@ -2429,6 +2500,54 @@ export class SubscriptionsComponent implements OnInit {
     this.syncOrderAddons();
     this.syncOrderPlanArticles();
     this.syncOrderPricingPreview();
+  }
+
+  // ---- Plan fields of a contributor (plans that do not deliver a server) ----
+
+  /** Wizard step of the chosen plan's service kind; it replaces the server, account and setup choices. */
+  orderPlanFields(): OrderPlanFields | null {
+    return this.contributedPlanFields[this.getCurrentOrderPlan()?.serviceKind ?? 'server'] ?? null;
+  }
+
+  private startOrderPlanFields(config: Record<string, unknown> | null = null): void {
+    const plan = this.getCurrentOrderPlan();
+
+    this.orderPlanFieldsState.set(null);
+    this.orderPlanFieldsContext.set(
+      plan && this.orderPlanFields()
+        ? {
+            plan,
+            config,
+            dialogHost: this.orderDialogHost,
+            dialogToggled: (open) => this.onOrderPlanFieldsDialog(open),
+            changed: (state) => this.onOrderPlanFieldsChange(state),
+          }
+        : null,
+    );
+  }
+
+  private onOrderPlanFieldsChange(state: OrderPlanFieldsState): void {
+    const previous = JSON.stringify(this.orderPlanFieldsState()?.pricingConfig ?? null);
+
+    this.orderPlanFieldsState.set(state);
+
+    if (JSON.stringify(state.pricingConfig) !== previous) {
+      this.syncOrderPricingPreview();
+    }
+  }
+
+  /** The wizard is hidden while a dialog of the fields is open; its state is kept. */
+  private onOrderPlanFieldsDialog(open: boolean): void {
+    if (open) {
+      this.orderModalSwap.suspended = true;
+      this.orderPlanModalOpen.set(false);
+    } else {
+      setTimeout(
+        () =>
+          restoreUnderlyingBillingModal({ underlyingOpen: this.orderPlanModalOpen, swapState: this.orderModalSwap }),
+        BILLING_MODAL_TRANSITION_MS,
+      );
+    }
   }
 
   /** Plan ships goods: `GET /shop/plan-articles/{planId}` (included goods with stock status) and a delivery address. */
@@ -2696,7 +2815,7 @@ export class SubscriptionsComponent implements OnInit {
   orderProviderOptions(): string[] {
     const plan = this.getCurrentOrderPlan();
 
-    if (!plan?.allowCustomerProviderSelection) {
+    if (!plan?.allowCustomerProviderSelection || this.orderPlanFields()) {
       return [];
     }
 
@@ -2718,7 +2837,7 @@ export class SubscriptionsComponent implements OnInit {
   orderHasInfrastructureStep(): boolean {
     const plan = this.getCurrentOrderPlan();
 
-    if (!plan) {
+    if (!plan || this.orderPlanFields()) {
       return false;
     }
 
@@ -2778,6 +2897,11 @@ export class SubscriptionsComponent implements OnInit {
         label: $localize`:@@featureSubscriptions-orderStepPlanAddons:Plan & add-ons`,
       },
     ];
+    const fields = this.orderPlanFields();
+
+    if (fields) {
+      steps.push({ id: 'fields', label: fields.stepLabel });
+    }
 
     if (this.orderHasInfrastructureStep()) {
       steps.push({
@@ -2831,6 +2955,8 @@ export class SubscriptionsComponent implements OnInit {
     switch (this.getActiveOrderWizardStepId()) {
       case 'plan':
         return Boolean(this.orderPlanId.trim());
+      case 'fields':
+        return this.orderPlanFieldsState()?.valid === true;
       case 'infrastructure':
         return this.isOrderInfrastructureStepReady();
       case 'configuration':
@@ -2959,6 +3085,8 @@ export class SubscriptionsComponent implements OnInit {
     this.orderAddonConfigs = {};
     this.orderAddonsLoading = false;
     this.orderPricingLoading = false;
+    this.orderPlanFieldsContext.set(null);
+    this.orderPlanFieldsState.set(null);
     this.orderWizardStepIndex.set(0);
     this.orderOrderComplete.set(false);
     this.orderSubmittedNeedsConfirmation = false;
@@ -2987,9 +3115,19 @@ export class SubscriptionsComponent implements OnInit {
       return;
     }
 
+    const fields = this.orderPlanFields();
+    const fieldsPricing = this.orderPlanFieldsState()?.pricingConfig ?? null;
+
+    if (fields && !fieldsPricing) {
+      this.orderPricingPreview.set(null);
+      this.orderPricingLoading = false;
+
+      return;
+    }
+
     this.syncMandatoryOrderAddonSelection();
 
-    const requestedConfig: Record<string, unknown> = {};
+    const requestedConfig: Record<string, unknown> = { ...fieldsPricing };
 
     this.attachOrderProvider(requestedConfig);
 
@@ -3184,7 +3322,7 @@ export class SubscriptionsComponent implements OnInit {
 
   /** Loads the OS image catalog of the effective provider (plan / provider changes); keeps it when unchanged. */
   private syncOrderOsImageCatalog(): void {
-    const plan = this.getCurrentOrderPlan();
+    const plan = this.orderPlanFields() ? null : this.getCurrentOrderPlan();
     const providerId =
       plan?.serviceTypeId && !isNoneServiceTypeId(plan.serviceTypeId)
         ? this.resolveOrderProviderId(plan, this.serviceTypes())
@@ -3414,7 +3552,7 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   private syncOrderProvisioningOptions(): void {
-    const planId = this.orderPlanId?.trim();
+    const planId = this.orderPlanFields() ? '' : this.orderPlanId?.trim();
     const requestId = ++this.orderProvisioningRequestId;
 
     this.orderProvisioningOptions = [];
@@ -3575,11 +3713,11 @@ export class SubscriptionsComponent implements OnInit {
 
   /** The plan lets (or makes) the customer run the service in their own cloud account. */
   orderHasCloudAccountChoice(): boolean {
-    return planAllowsCustomerCloud(this.getCurrentOrderPlan());
+    return !this.orderPlanFields() && planAllowsCustomerCloud(this.getCurrentOrderPlan());
   }
 
   orderCloudAccountRequired(): boolean {
-    return planRequiresCustomerCloud(this.getCurrentOrderPlan());
+    return !this.orderPlanFields() && planRequiresCustomerCloud(this.getCurrentOrderPlan());
   }
 
   /** The customer's valid accounts for the plan (providers the plan offers). */
@@ -3661,7 +3799,7 @@ export class SubscriptionsComponent implements OnInit {
   private syncOrderCloudAccountState(): void {
     const plan = this.getCurrentOrderPlan();
 
-    if (!planAllowsCustomerCloud(plan) || !plan?.serviceTypeId) {
+    if (this.orderPlanFields() || !planAllowsCustomerCloud(plan) || !plan?.serviceTypeId) {
       this.orderCloudAccountId = '';
       this.orderCloudAccountChoices.set([]);
       this.orderCloudAccountsServiceTypeId = null;
@@ -3713,7 +3851,7 @@ export class SubscriptionsComponent implements OnInit {
 
     const plan = this.getCurrentOrderPlan();
 
-    if (!plan?.allowCustomerProviderSelection) {
+    if (!plan?.allowCustomerProviderSelection || this.orderPlanFields()) {
       this.orderProvisioningProvider = '';
 
       return;
@@ -3955,7 +4093,7 @@ export class SubscriptionsComponent implements OnInit {
     this.orderProvisioningLocation = '';
     this.orderLocationCatalog = new Map();
 
-    if (!this.orderPlanId?.trim()) return;
+    if (!this.orderPlanId?.trim() || this.orderPlanFields()) return;
 
     combineLatest([
       this.servicePlans$,
@@ -4020,7 +4158,7 @@ export class SubscriptionsComponent implements OnInit {
     this.orderServerTypeOptions = [];
     this.orderServerTypesLoading = false;
 
-    if (!this.orderPlanId?.trim()) return;
+    if (!this.orderPlanId?.trim() || this.orderPlanFields()) return;
 
     combineLatest([this.servicePlans$, this.serviceTypesFacade.getServiceTypes$()])
       .pipe(take(1))
@@ -4092,6 +4230,19 @@ export class SubscriptionsComponent implements OnInit {
       });
   }
 
+  /** Enter in a field of an earlier step goes on to the next step; only the summary orders. */
+  onOrderFormSubmit(): void {
+    if (this.showOrderPlanCatalog()) {
+      return;
+    }
+
+    if (this.showOrderWizardSubmitButton()) {
+      this.onSubmitOrderPlan();
+    } else {
+      this.goOrderWizardNext();
+    }
+  }
+
   onSubmitOrderPlan(): void {
     this.syncMandatoryOrderAddonSelection();
 
@@ -4104,6 +4255,16 @@ export class SubscriptionsComponent implements OnInit {
       this.orderCartSubmitting() ||
       !this.isOrderGoodsReady()
     ) {
+      return;
+    }
+
+    if (this.orderPlanFields()) {
+      const state = this.orderPlanFieldsState();
+
+      if (state?.valid) {
+        this.submitOrderToCart({ ...state.requestedConfig });
+      }
+
       return;
     }
 
@@ -4251,12 +4412,14 @@ export class SubscriptionsComponent implements OnInit {
     const addonConfigs = this.buildOrderAddonConfigs();
     const editingId = this.orderEditingCartItemId();
 
-    restoreSecretPlaceholders(
-      requestedConfig,
-      [...this.orderKeptSecrets].filter((path) => !path.startsWith('addon:')),
-    );
-
-    attachOrderOsImage(requestedConfig, this.getCurrentOrderPlan(), this.orderEffectiveOsImage());
+    // Contributed fields keep the placeholders of their stored secrets themselves.
+    if (!this.orderPlanFields()) {
+      restoreSecretPlaceholders(
+        requestedConfig,
+        [...this.orderKeptSecrets].filter((path) => !path.startsWith('addon:')),
+      );
+      attachOrderOsImage(requestedConfig, this.getCurrentOrderPlan(), this.orderEffectiveOsImage());
+    }
 
     const dto: Omit<AddCartPlanItemDto, 'kind'> = {
       planId: this.orderPlanId.trim(),

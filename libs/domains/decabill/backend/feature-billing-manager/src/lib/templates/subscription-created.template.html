@@ -11,6 +11,10 @@
 </p>
 {{#if periodEndDate}}
 <p>{{t "email.subscriptionCreated.periodEnds" date=periodEndDate}}</p>
+{{/if}} {{#if setupFee}}
+<p>{{t "email.subscriptionCreated.setupFee" price=setupFee}}</p>
+{{/if}} {{#if firstPrice}}
+<p>{{t "email.subscriptionCreated.firstPrice" price=firstPrice date=firstPeriodEndDate renewal=renewalPrice}}</p>
 {{/if}} {{#if addons}}
 <p>{{t "email.subscriptionCreated.addons"}}</p>
 <ul>

@@ -1,7 +1,7 @@
 import { CART_SECRET_PLACEHOLDER } from '../constants/cart.constants';
 
 /** Keys whose values are secrets anywhere in a plan configuration (client secrets, passwords, tokens, keys). */
-const SECRET_KEY_PATTERN = /secret|password|passphrase|token|private.?key|api.?key|credential/i;
+const SECRET_KEY_PATTERN = /secret|password|passphrase|token|private.?key|api.?key|auth.?code|credential/i;
 /** Objects whose every value is treated as secret (custom cloud-init environment values). */
 const SECRET_CONTAINER_KEYS = new Set(['env']);
 

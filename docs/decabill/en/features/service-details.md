@@ -13,7 +13,7 @@ Customer and admin views for a provisioned subscription item (cloud service inst
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` or `backups`). Unknown tabs fall back to `details`.
+Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `domain`, `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager`, `interconnect`, `application-store` or `backups`). Unknown tabs fall back to `details`.
 
 Customer deep links also come from the dashboard cloud-instances lane. Admin entry is from the Subscriptions list (`/administration/subscriptions`) nested services subsection; the admin dashboard does not link to individual services. Live provisioned items remain open while removal is only planned (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, and other non-terminal live statuses). Items on **canceled** subscriptions, failed items, and active items without a live provider show as **Removed** (or **Removing** while teardown is queued but the provider reference still exists) and **cannot** open this page once the instance is gone (UI hides the action; API returns 404). The customer dashboard keeps listing the same live instances until deprovisioned.
 
@@ -119,6 +119,10 @@ The Details tab ends with a **Monitoring** section: standard charts from the pro
 
 When the `container-manager` module addon is active, the detail page exposes tab `container-manager` (order `100`, `source: addon`). That tab loads Docker containers and networks via on-demand SSH REST, and stats history from persisted worker samples (see [Containers](./container-manager.md)).
 
+### Domain tab
+
+Services of domain plans have no server: the tab `domain` (order `10`, `source: addon`) replaces the server details and shows status, expiry, registrar, contacts and settings of the domain. Server actions, metrics and the server card are hidden. See [Domains](./domains.md).
+
 ### DNS tab
 
 When the `dns-manager` module addon is active, the detail page exposes tab `dns-manager` (label `DNS`, order `110`, `source: addon`). It lists the zones and subdomains granted to the service, lets customers claim subdomains, add own domains (when allowed) and manage records; admins additionally grant zones, switch access and remove grants. For suspended services the tab is closed to customers (403); admins keep access. See [DNS](./dns-manager.md).
@@ -142,7 +146,7 @@ First-party integrated stacks currently declare no extra tabs; product-specific 
 | Customer | `GET /subscriptions/{subscriptionId}/meters/history?from&to&groupBy=day\|month` | ownership + existing scopes |
 | Admin    | `GET /admin/billing/subscriptions/{subscriptionId}/meters/history?...`          | `usage:admin`               |
 
-Returns per-meter series using each meter’s catalog aggregator within day/month buckets of `periodEnd`. The service detail page filters with a collapsible `from` / `to` / `groupBy` panel (customer-facing adaptation of admin billing filters; no `userId`).
+Returns per-meter series using each meter’s catalog aggregator within day/month buckets of `periodEnd`. The Details tab shows them in a **Usage meters** section below Monitoring, one chart per meter, for the last 7 days, 30 days (default) or 12 months (monthly values). Services without meters have no such section. Totals, included usage and the estimated charge are listed with the subscription.
 
 ## Realtime
 

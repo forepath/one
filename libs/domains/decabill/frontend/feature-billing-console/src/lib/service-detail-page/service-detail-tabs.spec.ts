@@ -5,6 +5,11 @@ import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-
 import { SERVICE_DETAIL_TAB_REGISTRY } from './service-detail-addon-tab.registry';
 import { DETAILS_TAB_ID, resolveServiceDetailTabLabel } from './service-detail-tabs';
 
+jest.mock('../billing-country-options', () => ({
+  BILLING_COUNTRY_OPTIONS: [],
+  getCountryDisplayName: (code: string) => code,
+}));
+
 describe('service detail contributor UI host merge', () => {
   it('registers Container Manager from first-party contributor modules', () => {
     expect(SERVICE_DETAIL_TAB_REGISTRY[CONTAINER_MANAGER_TAB_ID]).toBeDefined();
@@ -58,5 +63,19 @@ describe('withBuiltInServiceTabs', () => {
     expect(withBuiltInServiceTabs(null, true).map((t) => t.id)).toEqual(['details', NODE_AGENT_TAB_ID]);
     expect(parseServiceDetailTabId('node-agent', withBuiltInServiceTabs(tabs, true))).toBe(NODE_AGENT_TAB_ID);
     expect(parseServiceDetailTabId('node-agent', withBuiltInServiceTabs(tabs, false))).toBe('details');
+  });
+
+  it('opens domains on their own tab instead of Details', async () => {
+    const { withBuiltInServiceTabs, parseServiceDetailTabId } = await import('./service-detail-tabs');
+    const tab = (id: string, order: number) => ({ id, label: id, order, moduleKey: null, source: 'addon' as const });
+    const tabs = [tab('details', 0), tab('dns-manager', 20), tab('domain', 10)];
+    const shown = withBuiltInServiceTabs(tabs, false, 'domain');
+
+    expect(shown.map(({ id }) => id)).toEqual(['dns-manager', 'domain']);
+    expect(parseServiceDetailTabId('details', shown)).toBe('domain');
+    expect(parseServiceDetailTabId(null, shown)).toBe('domain');
+    expect(parseServiceDetailTabId('dns-manager', shown)).toBe('dns-manager');
+    expect(withBuiltInServiceTabs([tab('details', 0)], false, 'domain').map(({ id }) => id)).toEqual(['details']);
+    expect(withBuiltInServiceTabs(tabs, false, 'server')).toHaveLength(3);
   });
 });

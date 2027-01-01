@@ -968,13 +968,17 @@ describe('ServicePlansController', () => {
   });
 
   it('create passes allowCustomerProviderSelection with at least two providers', async () => {
-    serviceTypesRepoStub.findByIdOrThrow.mockResolvedValueOnce({
+    const serviceType = {
       id: basePlanRow.serviceTypeId,
       provider: 'hetzner',
       allowedProviders: ['hetzner', 'digital-ocean'],
       configSchema: schemaWithRegionEnum,
       disallowStatutoryWithdrawal: false,
-    });
+    };
+
+    // Read for the kind, the default add-ons and the providers.
+    for (let i = 0; i < 3; i++) serviceTypesRepoStub.findByIdOrThrow.mockResolvedValueOnce(serviceType);
+
     const create = jest
       .fn()
       .mockImplementation((dto: Partial<ServicePlanEntity>) => Promise.resolve({ ...basePlanRow, ...dto }));

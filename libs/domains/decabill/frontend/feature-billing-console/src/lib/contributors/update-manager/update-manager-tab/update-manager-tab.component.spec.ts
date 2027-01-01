@@ -84,22 +84,22 @@ describe('UpdateManagerTabComponent', () => {
     expect(element.querySelectorAll('[data-testid="update-manager-row-manager"]').length).toBe(1);
     expect(byTestId('update-manager-panels')).toBeNull();
 
-    // Pending updates are a counter chip at the row end (security pending: warning tone), not a state badge.
-    const counter = byTestId('update-manager-row-counter');
+    // Pending updates are a counter at the row end (security pending: warning tone), not a state badge.
+    const counter = byTestId('fpc-list-item-count');
 
     expect(counter?.textContent?.trim()).toBe('2');
-    expect(counter?.closest('[fpclistitemactions]')).toBeTruthy();
+    expect(counter?.className).toContain('fpc-list-item__count--warning');
   });
 
-  it('shows the bordered info chip for counters without security updates', () => {
+  it('shows a plain counter without security updates', () => {
     const quiet = {
       ...OVERVIEW,
       managers: [{ ...OVERVIEW.managers[0], securityCount: 0 }],
     };
     const { byTestId } = setup(quiet, null);
-    const counter = byTestId('update-manager-row-counter');
+    const counter = byTestId('fpc-list-item-count');
 
-    expect(counter?.className).toContain('fpc-badge--info');
+    expect(counter?.className).not.toContain('fpc-list-item__count--warning');
     expect(counter?.textContent?.trim()).toBe('2');
   });
 

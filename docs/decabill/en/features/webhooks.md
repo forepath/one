@@ -279,6 +279,10 @@ Ids, counts and names only; never scan output, file paths, signature names, pack
 - `backup_restore.completed`, `backup_restore.failed`: a backup was restored to a service, or the restore failed. Payload: `restoreId`, `backupId`, `subscriptionId`, `itemId`, `serviceName`, `scope` (`server` | `files` | `volumes` | `projects` | `dump`), `status`, `errorCode`.
 - `backup_target.missing`: backups are enabled on a service, but its customer has no backup target. Payload: `subscriptionId`, `itemId`, `serviceName`. None of the backup events carry addresses, credentials, file names or output.
 
+### Domains
+
+- `domain.activated`, `domain.failed`, `domain.renewed`, `domain.renewal_failed`, `domain.expiring`, `domain.expired`, `domain.verification_required` (the owner has to confirm the contact data), `domain.transfer_out` (a transfer to another registrar started), `domain.ended`: lifecycle of a domain (see [Domains](./domains.md)). Payload: `domainId`, `name`, `subscriptionId`, `itemId`, `providerId`, `action` (`register` | `transfer` | `connect`), `status`, `expiresAt`, `errorCode` (a fixed code). Never contact data, transfer codes or credentials. Everything except `domain.renewed` also sends an email (routing group Service).
+
 ### Node agents
 
 - `node_agent.enrolled`, `node_agent.online` (back after an offline report), `node_agent.offline` (silent longer than `BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS`), `node_agent.key_rotated`, `node_agent.revoked`: lifecycle of the node agent of a service (see [Node agent](./node-agent.md)). Payload: `nodeAgentId`, `subscriptionItemId`, `subscriptionId`, `hostname`, plus `agentVersion` (enrolled), `lastSeenAt` (offline) or `reason` (revoked). `client_id` is the service owner.

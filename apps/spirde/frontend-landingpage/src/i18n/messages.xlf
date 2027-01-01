@@ -1119,10 +1119,10 @@
         <source>Multi-cloud hosting: supported providers</source>
         </trans-unit>
       <trans-unit id="featureSpirde-providers-meta-description" datatype="html">
-        <source>The cloud providers, DNS providers and backup storage Spirde works with, in our cloud or in your own account.</source>
+        <source>The cloud providers, domain registrars, DNS providers and backup storage Spirde works with, in our cloud or in your own account.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-providers-meta-keywords" datatype="html">
-        <source>supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, Cloudflare DNS, S3 backup</source>
+        <source>supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, domain registrar, Cloudflare DNS, S3 backup</source>
         </trans-unit>
       <trans-unit id="featureSpirde-providers-how" datatype="html">
         <source>How it fits together</source>
@@ -1152,7 +1152,7 @@
         <source>Free to combine</source>
         </trans-unit>
       <trans-unit id="featureSpirde-providers-how-combine-text" datatype="html">
-        <source>Servers at one provider, domains and backups at others. Interconnect links servers across providers.</source>
+        <source>Servers at one provider, domains, DNS and backups at others. Interconnect links servers across providers.</source>
         </trans-unit>
       <trans-unit id="featureSpirde-providers-how-combine-link" datatype="html">
         <source>How servers are connected</source>
@@ -2995,6 +2995,144 @@
       </trans-unit>
       <trans-unit id="featureSpirde-home-night-backup-text" datatype="html">
         <source>With backups switched on, an encrypted copy goes to your storage.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-builder-first-rate" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{ dateLabel(first.endsAt) }}"/> you pay <x id="INTERPOLATION_1" equiv-text="{{ price(first.totalGross, result.currency) }}"/> <x id="INTERPOLATION_2" equiv-text="{{ intervalSuffix() }}"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-builder-setup" datatype="html">
+        <source>Setup fee, charged once:</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-pricing-first-price" datatype="html">
+        <source>First period <x id="PRICE" equiv-text="money(plan.firstPriceGross)"/></source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-pricing-setup-fee" datatype="html">
+        <source>plus <x id="PRICE" equiv-text="money(plan.setupGross)"/> setup fee, once</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-domains" datatype="html">
+        <source>Domains</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-domains-text" datatype="html">
+        <source>Where your domains are registered. Register new ones, bring existing ones, or connect your own account with the registrar.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-domains-link" datatype="html">
+        <source>More about domains</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-opensrs" datatype="html">
+        <source>A registrar of the Tucows group with a very wide choice of endings.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-dynadot" datatype="html">
+        <source>A registrar from the United States for the common international endings.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-resellerinterface" datatype="html">
+        <source>A registrar from Germany, also for .de domains.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-cloudflare-registrar" datatype="html">
+        <source>Domains together with their DNS at Cloudflare.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-registrar-dns" datatype="html">
+        <source>The name servers of your registrar</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-registrar-dns-text" datatype="html">
+        <source>For domains registered at OpenSRS, Dynadot or ResellerInterface.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-feature-domains" datatype="html">
+        <source>Domains</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-feature-domains-text" datatype="html">
+        <source>Register, transfer and renew domains in the same portal as your servers. The DNS zone is set up with them, and you can connect your own registrar account.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-nav-domains" datatype="html">
+        <source>Domains</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-features-domains-link" datatype="html">
+        <source>See the endings</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-registration" datatype="html">
+        <source>New domain</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-transfer" datatype="html">
+        <source>Transfer</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-renewal" datatype="html">
+        <source>Renewal</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-dns" datatype="html">
+        <source>DNS comes with it</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-dns-text" datatype="html">
+        <source>We set up the DNS zone together with the domain. You manage the records next to your servers, or use your own name servers.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-renewal" datatype="html">
+        <source>Renewed in time</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-renewal-text" datatype="html">
+        <source>Your domain is renewed before it expires, for as long as you keep it. You see the date and the price in the portal.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-own" datatype="html">
+        <source>Bring what you have</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-own-text" datatype="html">
+        <source>Move your domains to us with the transfer code, or leave them where they are and connect your own registrar account.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-meta-title" datatype="html">
+        <source>Domains and prices</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-meta-description" datatype="html">
+        <source>All domain endings you can register or transfer, with the price of the first year and of the renewal. DNS is set up along with the domain.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-meta-keywords" datatype="html">
+        <source>register a domain, transfer a domain, domain prices, domain endings, managed DNS</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-title" datatype="html">
+        <source>Your name on the internet</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-lead" datatype="html">
+        <source>Register a new domain or bring the one you have. It lives in the same portal as your servers, with DNS set up from the start.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-order" datatype="html">
+        <source>Order a domain</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-list" datatype="html">
+        <source>Endings and prices</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-list-lead" datatype="html">
+        <source> You see the first price and the renewal side by side. Whether your name is free, the portal tells you when you order. </source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-search" datatype="html">
+        <source>Search endings</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-ending" datatype="html">
+        <source>Ending</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-setup" datatype="html">
+        <source>plus <x id="INTERPOLATION"/> once</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-unavailable" datatype="html">
+        <source>Not available</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-none" datatype="html">
+        <source> We do not offer this ending yet. Ask us about it. </source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-note" datatype="html">
+        <source> New domain and transfer show the price of the first period. Prices are for customers in Germany, including DNS and VAT. Names a registry sells as premium cost more. The price that counts is the one shown before you order. </source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-loading" datatype="html">
+        <source>Loading endings</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-empty" datatype="html">
+        <source>The price list is being prepared. Ask us about the domain you need.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care" datatype="html">
+        <source>More than a name</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-lead" datatype="html">
+        <source>You choose the name. The platform takes care of the rest.</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-cta" datatype="html">
+        <source>Looking for another ending?</source>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-cta-lead" datatype="html">
+        <source>Tell us which one you need, or how many domains you want to bring along.</source>
       </trans-unit>
     </body>
   </file>

@@ -1,4 +1,4 @@
-import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
+import type { FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import type {
   ContainerManagerContainer,
@@ -13,9 +13,11 @@ export interface ResourceRow {
   ref: ContainerManagerResourceRef;
   title: string;
   meta: string;
-  /** Short value on the right (CPU, size, running count). */
+  /** Short value on the right (CPU, size). */
   aside: string | null;
-  state: { label: string; tone: FpcBadgeTone } | null;
+  /** Counter at the row end (running / all containers of a Compose project). */
+  count?: string | null;
+  state: FpcTableState | null;
   /** Lower-case text the search matches against. */
   haystack: string;
 }
@@ -24,7 +26,6 @@ export interface ResourceGroup {
   type: ContainerManagerResourceType;
   title: string;
   rows: ResourceRow[];
-  total: number;
 }
 
 export type ContainerStatusKind = 'running' | 'restarting' | 'paused' | 'stopped' | 'unknown';
@@ -99,8 +100,8 @@ export function shortImageId(id: string): string {
 }
 
 /**
- * The searchable resource groups of the left column (compose projects, containers, images, volumes, networks), each
- * with its total count; groups without matches are left out. Pure; exported for tests.
+ * The searchable resource groups of the left column (compose projects, containers, images, volumes, networks);
+ * groups without matches are left out. Pure; exported for tests.
  */
 export function buildResourceGroups(
   resources: ContainerManagerResourcesResponse | null,
@@ -123,7 +124,7 @@ export function buildResourceGroups(
     const rows = entries[type].map((entry) => rowOf(type, entry));
     const matching = term ? rows.filter((row) => row.haystack.includes(term)) : rows;
 
-    return matching.length > 0 ? [{ type, title: titles[type], rows: matching, total: rows.length }] : [];
+    return matching.length > 0 ? [{ type, title: titles[type], rows: matching }] : [];
   });
 }
 

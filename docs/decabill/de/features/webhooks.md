@@ -279,6 +279,10 @@ Nur IDs, Anzahlen und Namen; nie Scan-Ausgaben, Dateipfade, Signaturnamen, Paket
 - `backup_restore.completed`, `backup_restore.failed`: Ein Backup wurde auf einem Service wiederhergestellt, oder die Wiederherstellung ist fehlgeschlagen. Payload: `restoreId`, `backupId`, `subscriptionId`, `itemId`, `serviceName`, `scope` (`server` | `files` | `volumes` | `projects` | `dump`), `status`, `errorCode`.
 - `backup_target.missing`: Backups sind für einen Service aktiv, aber sein Kunde hat kein Backup-Ziel. Payload: `subscriptionId`, `itemId`, `serviceName`. Kein Backup-Ereignis enthält Adressen, Zugangsdaten, Dateinamen oder Ausgaben.
 
+### Domains
+
+- `domain.activated`, `domain.failed`, `domain.renewed`, `domain.renewal_failed`, `domain.expiring`, `domain.expired`, `domain.verification_required` (der Inhaber muss die Kontaktdaten bestätigen), `domain.transfer_out` (ein Umzug zu einem anderen Registrar hat begonnen), `domain.ended`: Lebenszyklus einer Domain (siehe [Domains](./domains.md)). Payload: `domainId`, `name`, `subscriptionId`, `itemId`, `providerId`, `action` (`register` | `transfer` | `connect`), `status`, `expiresAt`, `errorCode` (ein fester Code). Nie Kontaktdaten, Transfercodes oder Zugangsdaten. Alle außer `domain.renewed` senden auch eine E-Mail (Verteilergruppe Service).
+
 ### Node-Agents
 
 - `node_agent.enrolled`, `node_agent.online` (wieder erreichbar nach einer Offline-Meldung), `node_agent.offline` (länger still als `BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS`), `node_agent.key_rotated`, `node_agent.revoked`: Lebenszyklus des Node-Agents eines Service (siehe [Node-Agent](./node-agent.md)). Payload: `nodeAgentId`, `subscriptionItemId`, `subscriptionId`, `hostname`, dazu `agentVersion` (enrolled), `lastSeenAt` (offline) oder `reason` (revoked). `client_id` ist der Inhaber des Service.

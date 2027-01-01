@@ -65,11 +65,11 @@ describe('network-manager-tab.utils', () => {
     expect(groups[1].rows[0]).toMatchObject({ ref: { type: 'links' }, count: 0 });
     expect(groups[1].rows[1]).toMatchObject({
       meta: '203.0.113.10/32, 203.0.113.99/32',
-      aside: 'Primary',
+      marker: { label: 'Primary', icon: 'star' },
       count: null,
       state: { label: 'Up' },
     });
-    expect(groups[1].rows[2].state).toEqual({ label: 'Down', tone: 'neutral' });
+    expect(groups[1].rows[2].state).toEqual({ label: 'Down', tone: 'neutral', icon: 'arrow-down' });
     expect(groups[1].rows[3].state).toBeNull();
     expect(buildNetworkGroups(null, '', LABELS)).toEqual([]);
   });
@@ -78,7 +78,7 @@ describe('network-manager-tab.utils', () => {
     const groups = buildNetworkGroups(OVERVIEW, 'enp7', LABELS);
 
     expect(groups).toEqual([
-      expect.objectContaining({ type: 'interfaces', total: 4, rows: [expect.objectContaining({ title: 'enp7s0' })] }),
+      expect.objectContaining({ type: 'interfaces', rows: [expect.objectContaining({ title: 'enp7s0' })] }),
     ]);
     expect(
       buildNetworkGroups({ ...OVERVIEW, firewall: { ...OVERVIEW.firewall, active: null } }, 'no firewall', LABELS)[0]
@@ -112,11 +112,11 @@ describe('network-manager-tab.utils', () => {
     expect(sortInterfaces(OVERVIEW.interfaces).map((iface) => iface.name)).toEqual(['eth0', 'enp7s0', 'lo']);
   });
 
-  it('shows the owner of module interfaces as the row chip and formats rule interfaces', () => {
+  it('shows the owner of module interfaces as the row marker and formats rule interfaces', () => {
     const interfaces = buildNetworkGroups(OWNED_OVERVIEW, '', LABELS).find((group) => group.type === 'interfaces');
 
-    expect(interfaces?.rows.find((row) => row.title === 'dic-0a1b2c3d')?.aside).toBe('Interconnect');
-    expect(interfaces?.rows.find((row) => row.title === 'eth0')?.aside).toBe(LABELS.primary);
+    expect(interfaces?.rows.find((row) => row.title === 'dic-0a1b2c3d')?.marker?.label).toBe('Interconnect');
+    expect(interfaces?.rows.find((row) => row.title === 'eth0')?.marker?.label).toBe(LABELS.primary);
     expect(formatRuleInterfaces({ chain: 'forward', inInterface: 'dic-*', outInterface: null }, 'Any')).toBe(
       'dic-* > Any',
     );
@@ -129,9 +129,9 @@ describe('network-manager-tab.utils', () => {
       const interfaces = buildNetworkGroups(LINKS_OVERVIEW, '', LABELS).find((group) => group.type === 'interfaces');
 
       expect(interfaces?.rows[0]).toMatchObject({ ref: { type: 'links' }, count: 5 });
-      expect(interfaces?.rows.find((row) => row.title === 'bond1')?.aside).toBe('Decabill');
-      expect(interfaces?.rows.find((row) => row.title === 'bond0')?.aside).toBe('Primary');
-      expect(interfaces?.rows.find((row) => row.title === 'eth2')?.aside).toBeNull();
+      expect(interfaces?.rows.find((row) => row.title === 'bond1')?.marker?.label).toBe('Decabill');
+      expect(interfaces?.rows.find((row) => row.title === 'bond0')?.marker?.label).toBe('Primary');
+      expect(interfaces?.rows.find((row) => row.title === 'eth2')?.marker).toBeNull();
     });
 
     it('offers free physical / dummy members only (never the primary, enslaved, owned or tagged interfaces)', () => {

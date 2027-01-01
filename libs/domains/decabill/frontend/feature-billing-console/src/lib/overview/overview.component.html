@@ -202,36 +202,12 @@
     @if (addonAreas().length > 0) {
       <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
         <fpc-tab id="services" [label]="servicesTabLabel" />
-        <fpc-tab id="addons" [label]="addonsTabLabel" />
+        <fpc-tab id="modules" [label]="modulesTabLabel" />
       </fpc-tab-group>
     }
 
-    @if (activeTab() === 'addons') {
-      <fpc-data-table
-        class="flex-grow-1 min-h-0"
-        [ariaLabel]="addonAreasLabel"
-        [columns]="addonAreaColumns"
-        [rows]="addonAreas()"
-        [rowId]="addonAreaRowId"
-        [rowLink]="addonAreaLink"
-        paging="client"
-        persistKey="decabill-overview-addon-areas"
-        [searchPlaceholder]="searchAddonAreasPlaceholder"
-        emptyIcon="puzzle"
-        data-testid="overview-addon-areas"
-      >
-        <ng-template fpcTableCell="area" let-row>
-          <i class="bi {{ row.icon }} me-2 text-body-secondary" aria-hidden="true"></i>{{ row.label }}
-        </ng-template>
-        <span fpcDataTableEmpty>
-          <fpc-empty-state
-            size="sm"
-            icon="puzzle"
-            message="No add-ons with their own page"
-            i18n-message="@@featureOverview-noAddonAreas"
-          />
-        </span>
-      </fpc-data-table>
+    @if (activeTab() === 'modules') {
+      <framework-module-grid [modules]="addonAreas()" data-testid="overview-modules" />
     } @else {
       <!-- Services: state (server / provisioning), service (link), facts; ⋮ server actions; bulk start / stop / restart. -->
       <fpc-data-table

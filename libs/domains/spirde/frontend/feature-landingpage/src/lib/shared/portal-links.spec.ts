@@ -1,4 +1,12 @@
-import { buildOrderUrl } from './portal-links';
+import { buildCatalogUrl, buildOrderUrl } from './portal-links';
+
+describe('buildCatalogUrl', () => {
+  it('opens the plan catalog with a service type', () => {
+    expect(buildCatalogUrl('https://portal.spirde.com/de', 'domain')).toBe(
+      'https://portal.spirde.com/de/orders/subscriptions?order=true&serviceType=domain',
+    );
+  });
+});
 
 describe('buildOrderUrl', () => {
   it('opens the order page without a selection', () => {

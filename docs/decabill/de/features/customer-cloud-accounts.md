@@ -6,6 +6,8 @@ Kunden können Dienste in **ihrem eigenen Cloud-Anbieter-Konto** betreiben (zum 
 
 Konten bei **DNS-Providern** für eigene Domains des Kunden stehen auf derselben Seite (Tab **DNS**), siehe [DNS: Eigene DNS-Konten](./dns-manager.md#eigene-dns-konten).
 
+Konten bei **Registraren** stehen im Tab **Domains**. Sie funktionieren wie die anderen Konten; ein Tarif kann sie erlauben oder verlangen, mit eigenem Preis. Manche Registrare nehmen Anfragen nur von freigegebenen Adressen an: Das Formular zeigt dann die Adressen aus `BILLING_OUTBOUND_ADDRESSES`. Nach Vertragsende bleibt die Domain im Konto des Kunden. Siehe [Domains](./domains.md).
+
 ## Tarife
 
 Die Karte **Kundenauswahl** eines Tarifs legt fest, ob Kunden ihr eigenes Konto nutzen dürfen:

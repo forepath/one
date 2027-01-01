@@ -16,6 +16,7 @@ import { BillingNotificationPublisher } from '../notifications/billing-notificat
 import { BillingCostCentersActionSource } from './billing-cost-centers.action-source';
 import { BillingDeliveryActionSource } from './billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './billing-documents.action-source';
+import { BillingDomainsActionSource } from './billing-domains.action-source';
 import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
@@ -50,6 +51,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
     @Optional() private readonly signatures?: BillingSignaturesActionSource,
     @Optional() private readonly services?: BillingServicesActionSource,
     @Optional() private readonly sink?: BillingNotificationSinkService,
+    @Optional() private readonly domains?: BillingDomainsActionSource,
   ) {}
 
   onModuleInit(): void {
@@ -69,6 +71,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
       ...(this.vehicles ? [this.vehicles] : []),
       ...(this.signatures ? [this.signatures] : []),
       ...(this.services ? [this.services] : []),
+      ...(this.domains ? [this.domains] : []),
       new PlatformUpdatesActionSource(() => this.updatesQuery.getStatusSummary()),
       new PlatformWebhooksActionSource(this.dataSource),
       // SMTP settings are tenant settings on the admin-only settings page.

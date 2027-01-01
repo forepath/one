@@ -21,6 +21,8 @@ import type { BillingSearchIdsLookup } from '../search/billing-search.types';
 import { fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '../utils/fx-report.util';
 import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
+import { SETUP_FEE_ADJUSTMENT_KIND } from './open-positions.repository';
+
 /** Gross of a billed invoice in the report's target currency at its issue date (NULL without a rate). */
 const BILLED_GROSS_CONVERTED = fxConvertSql('inv.total_gross', 'inv.currency', 'CAST(inv.issued_at AS date)');
 
@@ -231,6 +233,8 @@ export class InvoicesRepository {
       .andWhere('inv.status IN (:...statuses)', { statuses: BILLABLE_INVOICE_STATUSES })
       .andWhere('inv.invoice_number IS NOT NULL')
       .andWhere('pos.adjustment_net > 0')
+      // Setup fees are no part of the period price and are credited on their own.
+      .andWhere('pos.adjustment_kind IS DISTINCT FROM :setupFee', { setupFee: SETUP_FEE_ADJUSTMENT_KIND })
       .andWhere('pos.createdAt >= :since', { since })
       .orderBy('inv.createdAt', 'DESC');
 

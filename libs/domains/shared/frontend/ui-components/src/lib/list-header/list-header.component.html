@@ -2,16 +2,6 @@
   <span fpcLaneHeaderTitle class="fpc-list-header__title min-w-0">
     <span class="fpc-list-header__title-text">{{ title() }}</span>
     <ng-content select="[fpcListHeaderTitle]" />
-    @if (countText(); as text) {
-      <fpc-badge
-        class="fpc-list-header__count"
-        variant="info"
-        color="light"
-        size="sm"
-        data-testid="fpc-list-header-count"
-        >{{ text }}</fpc-badge
-      >
-    }
   </span>
   <ng-container ngProjectAs="[fpcLaneHeaderActions]"><ng-content select="[fpcListHeaderActions]" /></ng-container>
 </fpc-lane-header>

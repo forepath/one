@@ -66,6 +66,34 @@ describe('CloudflareDnsProvider', () => {
     );
   });
 
+  it('signs a zone and returns the key for the registry', async () => {
+    const zone = { id: ZONE, name: 'example.com', status: 'active', name_servers: [], account: { id: 'a'.repeat(32) } };
+
+    mockedAxios.request.mockResolvedValueOnce({ data: { result: zone } }).mockResolvedValueOnce({
+      data: {
+        result: { status: 'pending', key_tag: 7, algorithm: '13', digest_type: '2', digest: 'ab', public_key: 'a2V5' },
+      },
+    });
+
+    await expect(provider.setDnssec(ZONE, true)).resolves.toEqual({
+      enabled: true,
+      ds: { keyTag: 7, algorithm: 13, digestType: 2, digest: 'AB', publicKey: 'a2V5' },
+    });
+    expect(mockedAxios.request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ method: 'PATCH', url: `/zones/${ZONE}/dnssec`, data: { status: 'active' } }),
+    );
+  });
+
+  it('has no key while the zone is not signed', async () => {
+    const zone = { id: ZONE, name: 'example.com', status: 'active', name_servers: [], account: { id: 'a'.repeat(32) } };
+
+    mockedAxios.request
+      .mockResolvedValueOnce({ data: { result: zone } })
+      .mockResolvedValueOnce({ data: { result: { status: 'disabled' } } });
+
+    await expect(provider.getDnssec(ZONE)).resolves.toEqual({ enabled: false, ds: null });
+  });
+
   it('maps SRV records onto structured data and back', async () => {
     mockedAxios.request.mockResolvedValue({
       data: {

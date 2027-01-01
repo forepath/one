@@ -22,21 +22,26 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { firstBillingPeriodFrom, firstPeriodDays } from '../utils/first-billing-period.util';
+import { firstRateEnd } from '../utils/first-rate.util';
 import { mergeOrderAddonIds } from '../utils/plan-addons.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { resolveOrderProvider } from '../utils/provider-availability.utils';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { readRequestedGeography } from '../utils/provider-location.utils';
+import { resolvePlanAllowedProviders, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import { resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
 
 import { AddonChildrenService } from './addon-children.service';
+import type { AddonInfrastructurePrice } from './addon-module-registry.service';
+import { AddonOrderingService } from './addon-ordering.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
 import { InvoiceTaxContextService, type ResolvedInvoiceTaxContext } from './invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService, type PricingResult } from './pricing.service';
+import { StartRatesService } from './start-rates.service';
 import { TaxCalculationService, type ComputeLinesOptions } from './tax-calculation.service';
 
 export type PlanPricingPreviewRequest = { planId: string } & Pick<
@@ -50,6 +55,20 @@ export interface FirstPeriodPrice {
   endsAt: string;
   days: number;
   fullDays: number;
+  totalNet: number;
+  taxTotal: number;
+  totalGross: number;
+}
+
+/** What an order costs at its start, next to the regular price of every later period (plan and add-ons, net and gross). */
+export interface OrderStartPrices {
+  /** Charged once with the first invoice; missing without setup fees. */
+  setup?: StartPriceTotals;
+  /** Price per period until `endsAt`; missing when the regular price applies from the start. */
+  firstRate?: StartPriceTotals & { endsAt: string };
+}
+
+export interface StartPriceTotals {
   totalNet: number;
   taxTotal: number;
   totalGross: number;
@@ -74,6 +93,8 @@ export class PlanPricingPreviewService {
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly startRates?: StartRatesService,
+    @Optional() private readonly ordering?: AddonOrderingService,
   ) {}
 
   async preview(userId: string, dto: PlanPricingPreviewRequest) {
@@ -107,9 +128,11 @@ export class PlanPricingPreviewService {
     const priceVariant = previewPriceVariant(standardPlan, dto.requestedConfig, dto.customerCloud === true);
     const plan = planPricingViewFor(standardPlan, priceVariant);
     const taxCategory = resolvePlanTaxCategory(plan);
-    const basePriceOverride = ignoresInfrastructureBase(plan)
-      ? undefined
-      : ((await this.infrastructureBase(standardPlan, dto.requestedConfig, userId)) ?? undefined);
+    const infrastructure = ignoresInfrastructureBase(plan)
+      ? null
+      : await this.infrastructurePrice(standardPlan, dto.requestedConfig, userId);
+    const basePriceOverride = infrastructure?.regular;
+    const firstBase = infrastructure?.first ?? null;
     const planPricing = this.pricingService.calculate(plan, basePriceOverride);
 
     if (plan.serviceTypeId == null && mergeOrderAddonIds(dto.addonIds, plan.providerConfigDefaults).length > 0) {
@@ -161,7 +184,15 @@ export class PlanPricingPreviewService {
       return {
         ...inCurrency,
         priceVariant,
-        ...this.firstPeriodPrice(plan, inCurrency.grandTotal, currency, taxCategory, computeOptions),
+        ...(await this.startPrices(
+          plan,
+          { regular: basePriceOverride, first: firstBase },
+          compatible,
+          { plan: inCurrency.totalPrice, addons: inCurrency.addonLines },
+          currency,
+          taxCategory,
+          computeOptions,
+        )),
       };
     }
 
@@ -198,10 +229,70 @@ export class PlanPricingPreviewService {
       grandTotal,
       currency,
       priceVariant,
-      ...this.firstPeriodPrice(plan, grandTotal, currency, taxCategory, computeOptions),
+      ...(await this.startPrices(
+        plan,
+        { regular: basePriceOverride, first: firstBase },
+        compatible,
+        { plan: planPricing.totalPrice, addons: addonLines },
+        currency,
+        taxCategory,
+        computeOptions,
+      )),
     };
 
     return preview;
+  }
+
+  /** Setup fees, first rate and the price of a short first billing period of an order placed now. */
+  private async startPrices(
+    plan: ServicePlanEntity,
+    eurBase: { regular: number | undefined; first: number | null },
+    addons: AddonEntity[],
+    regular: { plan: number; addons: Array<{ addonId: string; periodPrice: number | null }> },
+    currency: string,
+    taxCategory: ReturnType<typeof resolvePlanTaxCategory>,
+    computeOptions: ComputeLinesOptions,
+  ): Promise<OrderStartPrices & { firstPeriod?: FirstPeriodPrice }> {
+    const start = await this.startRates?.orderTotals({
+      plan,
+      eurBase: eurBase.regular,
+      eurFirstBase: eurBase.first,
+      addons,
+      regular,
+      currency,
+      allowMissing: true,
+    });
+    const setupNet = start?.setupNet ?? 0;
+    const firstNet = start?.firstNet ?? null;
+    const regularNet =
+      start?.regularNet ??
+      addons.reduce(
+        (sum, { id }) => sum + (regular.addons.find((line) => line.addonId === id)?.periodPrice ?? 0),
+        regular.plan,
+      );
+    const totals = (net: number, description: string): StartPriceTotals => {
+      const totalNet = roundCurrencyAmount(net, currency);
+      const { taxTotal, totalGross } = this.taxCalculationService.computeLines(
+        [{ description, quantity: 1, unitPriceNet: totalNet, taxCategory }],
+        computeOptions,
+      );
+
+      return { totalNet, taxTotal, totalGross };
+    };
+
+    return {
+      ...(setupNet > 0 ? { setup: totals(setupNet, 'Setup fee') } : {}),
+      ...(firstNet !== null
+        ? { firstRate: { ...totals(firstNet, 'First period'), endsAt: firstRateEnd(plan, new Date()).toISOString() } }
+        : {}),
+      ...this.firstPeriodPrice(
+        plan,
+        firstNet ?? roundCurrencyAmount(regularNet, currency),
+        currency,
+        taxCategory,
+        computeOptions,
+      ),
+    };
   }
 
   /** What the first period costs when it is shorter than a full one (ordered now); empty when it costs the full price. */
@@ -243,31 +334,56 @@ export class PlanPricingPreviewService {
   }
 
   /** Base price of the previewed selection, as the order would use it; null: the plan's own base price. */
-  private async infrastructureBase(
+  private async infrastructurePrice(
     plan: ServicePlanEntity,
     requestedConfig: Record<string, unknown> | undefined,
     userId: string | undefined,
-  ): Promise<number | null> {
+  ): Promise<AddonInfrastructurePrice | null> {
     if (!plan.serviceTypeId) {
       return null;
     }
 
     const serviceType = await this.serviceTypesRepository.findByIdOrThrow(plan.serviceTypeId);
-    const provider = resolveOrderProvider(serviceType, plan, requestedConfig);
+    const ordering = this.ordering?.forProvider(resolveServiceTypeAllowedProviders(serviceType)[0]) ?? null;
+    const chosen =
+      ordering && plan.allowCustomerProviderSelection === true && !requestedConfig?.['provider']
+        ? await ordering.chooseProvider(plan, resolvePlanAllowedProviders(plan, serviceType), requestedConfig ?? {})
+        : null;
+    const provider = resolveOrderProvider(
+      serviceType,
+      plan,
+      chosen ? { ...requestedConfig, provider: chosen } : requestedConfig,
+    );
+    const providerDefaults =
+      (await this.ownAccountDefaults(plan, provider, requestedConfig, userId)) ??
+      normalizeStoredProviderDefaults(serviceType.providerDefaults);
+
+    if (ordering) {
+      return provider && plan.autoRecalculatePriceDaily === true
+        ? await ordering.price({
+            userId,
+            plan,
+            provider,
+            providerDefaults,
+            customerCloudAccountId: null,
+            config: requestedConfig ?? {},
+          })
+        : null;
+    }
+
     const requestedServerType =
       plan.allowCustomerServerTypeSelection === true && typeof requestedConfig?.['serverType'] === 'string'
         ? requestedConfig['serverType'].trim()
         : '';
-
-    return await this.planPrices.monthlyBase({
+    const regular = await this.planPrices.monthlyBase({
       plan: { ...plan, serviceType },
       provider,
       region: plan.allowCustomerLocationSelection === true ? readRequestedGeography(requestedConfig) : null,
       serverType: requestedServerType || resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider),
-      providerDefaults:
-        (await this.ownAccountDefaults(plan, provider, requestedConfig, userId)) ??
-        normalizeStoredProviderDefaults(serviceType.providerDefaults),
+      providerDefaults,
     });
+
+    return regular === null ? null : { regular, first: null };
   }
 
   /** Credentials of the chosen cloud account: the platform may have none for its provider. Null: not usable. */

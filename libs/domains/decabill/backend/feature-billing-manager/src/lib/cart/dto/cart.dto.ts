@@ -26,6 +26,7 @@ import {
 } from '../../dto/customer-reference.dto';
 import type { BillingIntervalType } from '../../entities/service-plan.entity';
 import { ARTICLE_ORDER_MAX_QUANTITY_PER_LINE, type ShopStockStatus } from '../../shop/constants/shop.constants';
+import type { ServiceKind } from '../../utils/service-kind.utils';
 import {
   CART_CUSTOMER_NOTE_MAX_LENGTH,
   CartItemKind,
@@ -168,6 +169,11 @@ export class CheckoutCartDto {
   @IsUrl({ require_tld: false, protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(2048)
   privacyUrl?: string;
+
+  /** Required when the cart holds a domain: registrations and transfers cannot be undone. */
+  @IsOptional()
+  @IsBoolean()
+  confirmDomainOrder?: boolean;
 }
 
 // ---- Responses ----
@@ -205,11 +211,17 @@ export interface CartPlanLineDto {
   /** Add-on configurations; every value is replaced by the placeholder (they may hold secrets). */
   addonConfigs: Record<string, Record<string, string>>;
   needsConfirmation: boolean;
+  /** Domain plans: the order needs `confirmDomainOrder`. */
+  serviceKind: ServiceKind;
   /** The plan ships articles (needs the delivery address). */
   shipsGoods: boolean;
   stockStatus: ShopStockStatus;
   /** First period up to the next billing date, charged by the day; null when it costs the full period price. */
   firstPeriod: { endsAt: string; days: number; fullDays: number; totalNet: number } | null;
+  /** Setup fees of the plan and its add-ons (net), charged once. */
+  setupNet: number;
+  /** Price per period (net) until `endsAt`, when it differs from the regular price afterwards. */
+  firstRate: { totalNet: number; endsAt: string } | null;
   /**
    * Cover picture of the plan (`GET /service-plans/{planId}/images/{id}/content`; with `articleId` one of an included
    * article: `GET /shop/articles/{articleId}/images/{id}`), null without pictures.
@@ -236,6 +248,8 @@ export interface CartItemResponseDto {
   plan?: CartPlanLineDto;
   /** Net charged with the order (articles: the line; plans: the first period if billed in advance / one time). */
   dueNowNet: number | null;
+  /** Setup fees (net) of a plan line, due with the order on top of `dueNowNet` and never discounted. */
+  setupNet: number;
   /** Plans: net per billing interval (incl. add-ons); null for articles and one-time plans. */
   recurringNet: number | null;
   /** Discount of the line's promotion code on `dueNowNet` (estimate; the invoice applies it). */

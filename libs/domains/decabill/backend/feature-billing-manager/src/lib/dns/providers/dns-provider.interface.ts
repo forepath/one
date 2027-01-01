@@ -51,6 +51,12 @@ export interface DnsProviderCapabilities {
   proxied: boolean;
 }
 
+/** DNSSEC of a zone; `ds` is what the registry of the domain has to publish (null until the zone is signed). */
+export interface DnsZoneDnssec {
+  enabled: boolean;
+  ds: { keyTag: number; algorithm: number; digestType: number; digest: string; publicKey?: string } | null;
+}
+
 /** Result of checking the credentials of a customer's account (codes only, never provider responses). */
 export type DnsAccountCheck = 'valid' | 'missing' | 'rejected' | 'read_only' | 'unreachable';
 
@@ -99,6 +105,9 @@ export interface DnsProvider {
   findZoneByName?(name: string): Promise<DnsProviderZone | null>;
   createZone?(name: string): Promise<DnsProviderZone>;
   deleteZone?(ref: string): Promise<void>;
+  /** Both or none: signing of the zone. */
+  getDnssec?(ref: string): Promise<DnsZoneDnssec>;
+  setDnssec?(ref: string, enabled: boolean): Promise<DnsZoneDnssec>;
   listRecords(ref: string, filter?: DnsProviderRecordFilter): Promise<DnsProviderRecord[]>;
   getRecord(ref: string, recordId: string): Promise<DnsProviderRecord | null>;
   createRecord(ref: string, input: DnsProviderRecordInput): Promise<DnsProviderRecord>;

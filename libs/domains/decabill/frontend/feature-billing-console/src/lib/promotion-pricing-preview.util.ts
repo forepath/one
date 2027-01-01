@@ -60,7 +60,7 @@ function roundMoney(value: number): number {
 }
 
 function scalePricingAmounts(
-  pricing: PricingPreviewResponse,
+  pricing: Pick<PricingPreviewResponse, 'totalPrice' | 'taxTotal'>,
   adjustedSubtotalNet: number,
 ): PromotionAdjustedPricingAmounts {
   const discountNet = roundMoney(Math.max(0, pricing.totalPrice - adjustedSubtotalNet));
@@ -143,17 +143,24 @@ export function buildPromotionAdjustedOrderPricing(
     return null;
   }
 
-  const duringBenefit = scalePricingAmounts(pricing, periodPricing.duringBenefitPeriodPriceNet);
+  // The first interval can have its own price: the promotion then reduces that one.
+  const firstPrice = pricing.firstRate
+    ? { totalPrice: pricing.firstRate.totalNet, taxTotal: pricing.firstRate.taxTotal }
+    : null;
+  const during = firstPrice
+    ? buildPromotionPeriodPricingPreview(preview, firstPrice.totalPrice, options)
+    : periodPricing;
+  const duringBenefit = scalePricingAmounts(firstPrice ?? pricing, during?.duringBenefitPeriodPriceNet ?? 0);
   const afterBenefit = scalePricingAmounts(pricing, periodPricing.afterBenefitPeriodPriceNet);
 
   return {
     duringBenefit: {
       ...duringBenefit,
-      discountNet: periodPricing.discountNet,
+      discountNet: during?.discountNet ?? 0,
       label: periodPricing.duringBenefitLabel,
     },
     afterBenefit: { ...afterBenefit, label: periodPricing.afterBenefitLabel },
-    showAfterBenefit: periodPricing.showAfterBenefit,
+    showAfterBenefit: periodPricing.showAfterBenefit || firstPrice !== null,
     promotionLabel: preview.advantageSummary ?? preview.code ?? preview.promotionName ?? 'Promotion',
     taxRate: pricing.taxRate,
   };

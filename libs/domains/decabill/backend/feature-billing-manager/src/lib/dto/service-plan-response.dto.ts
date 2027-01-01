@@ -2,11 +2,13 @@ import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/service-plan.entity';
 import type { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import type { ServicePlanImageRefDto } from '../shop/services/service-plan-images.service';
+import type { ServiceKind } from '../utils/service-kind.utils';
 
 import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import { DocumentTermsResponseDto, EffectiveDocumentTermsResponseDto } from './document-terms.dto';
 import { AttachedMeterResponseDto } from './meter-response.dto';
+import type { StartRatesResponse } from './start-rates.dto';
 import { WithdrawalPolicyDto } from './withdrawal-policy.dto';
 
 /** Terms fields are the plan's overrides (null = global default). */
@@ -55,6 +57,8 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   allowCustomerOsImageSelection!: boolean;
   /** Canonical OS image ids customers may choose; empty = every compatible image. */
   allowedOsImages!: string[];
+  /** What the plan delivers: a server, or a domain at a registrar (ordered with its name and contacts). */
+  serviceKind!: ServiceKind;
   /** When true, customers may choose provider from allowedProviders at checkout. */
   allowCustomerProviderSelection!: boolean;
   /**
@@ -109,6 +113,14 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   customerCloudCustomerPrice?: number | null;
   /** Admins only: explicit customer cloud prices per period (net) in currencies other than EUR. */
   customerCloudPrices?: CatalogPriceDto[];
+
+  /** Setup fee and first price per period (net) the customer pays, in `currency`; null: none. */
+  customerSetupFee?: number | null;
+  customerFirstPrice?: number | null;
+  customerCloudCustomerSetupFee?: number | null;
+  customerCloudCustomerFirstPrice?: number | null;
+  /** Editor values (admins only). */
+  startRates?: StartRatesResponse;
   /**
    * Admins only (internal): effective customer price per relevant currency (explicit or derived from
    * `customerPrice` at today's ECB rate; `null` without rate).

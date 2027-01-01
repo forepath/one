@@ -1,6 +1,7 @@
 import type { CartItem, CartTotals } from '@forepath/decabill/frontend/data-access-billing-console';
 
 import {
+  cartLineNowNet,
   cartPlanConfigFacts,
   cartPromotionText,
   cartRecurringDueLabel,
@@ -13,6 +14,14 @@ jest.mock('../billing-country-options', () => ({
   BILLING_COUNTRY_OPTIONS: [],
   getCountryDisplayName: (code: string) => code,
 }));
+
+describe('cartLineNowNet', () => {
+  it('adds the setup fee to the first charge and stays empty without a price', () => {
+    expect(cartLineNowNet({ dueNowNet: 11, setupNet: 5 } as CartItem)).toBe(16);
+    expect(cartLineNowNet({ dueNowNet: 11 } as CartItem)).toBe(11);
+    expect(cartLineNowNet({ dueNowNet: null, setupNet: 5 } as CartItem)).toBeNull();
+  });
+});
 
 describe('cart totals', () => {
   const totals = {

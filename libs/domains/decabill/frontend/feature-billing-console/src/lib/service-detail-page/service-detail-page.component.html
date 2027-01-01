@@ -257,227 +257,116 @@
   }
 
   @if (isDetailsTabActive()) {
-    @if (showUsageMetersSection()) {
-      <fpc-tab-group
-        class="d-md-none flex-shrink-0"
-        [activeId]="mobilePanel()"
-        (activeIdChange)="onMobilePanelTabChange($event)"
-      >
-        <fpc-tab id="info" [label]="mobilePanelLabel('info')" />
-        <fpc-tab id="meters" [label]="mobilePanelLabel('meters')" />
-      </fpc-tab-group>
-    }
-
     <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">
-      <div
-        class="service-detail-page__lanes flex-grow-1 min-h-0 d-flex flex-column"
-        [class.service-detail-page__lanes--solo]="!showUsageMetersSection()"
-      >
-        <div
-          class="service-detail-page__lane service-detail-page__lane--info d-md-flex flex-column min-h-0"
-          [class.d-none]="showUsageMetersSection() && mobilePanel() !== 'info'"
-          [class.border-bottom]="showUsageMetersSection()"
-        >
-          <!-- Panels (service info, Monitoring) run flush; only the loading / empty states use the lane padding. -->
-          <fpc-board-lane class="h-100" [padded]="!detail()">
-            @if (detail(); as detailValue) {
-              <fpc-panel title="Service info" i18n-title="@@featureServiceDetail-serviceInfoTitle">
-                <dl class="row mb-0 small">
-                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-serviceType">Service type</dt>
-                  <dd class="col-sm-9">{{ productServiceLabel(detailValue) }}</dd>
-                  @if (providerLabel(detailValue); as providerName) {
-                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-provider">Provider</dt>
-                    <dd class="col-sm-9">{{ providerName }}</dd>
-                  }
-                  @if (detailValue.customerCloudAccountId) {
-                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-customerCloudAccount">
-                      Cloud account
-                    </dt>
-                    <dd class="col-sm-9" data-testid="service-cloud-account">
-                      <fpc-badge class="d-inline-flex me-2" tone="info" i18n="@@featureServiceDetail-customerCloudBadge"
-                        >Customer cloud</fpc-badge
-                      >
-                      {{ detailValue.customerCloudAccountName ?? '' }}
-                    </dd>
-                  }
-                  @if (detailValue.serverInfo; as serverInfo) {
-                    @if (serverInfo.publicIp) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-publicIp">Public IP</dt>
-                      <dd class="col-sm-9">{{ serverInfo.publicIp }}</dd>
-                    }
-                    @if (serverInfo.privateIp) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-privateIp">Private IP</dt>
-                      <dd class="col-sm-9">{{ serverInfo.privateIp }}</dd>
-                    }
-                    @if (serverInfo.hostname) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostname">Hostname</dt>
-                      <dd class="col-sm-9 text-break">{{ serverInfo.hostname }}</dd>
-                    }
-                    @if (serverInfo.hostnameFqdn) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostnameFqdn">FQDN</dt>
-                      <dd class="col-sm-9 text-break">{{ serverInfo.hostnameFqdn }}</dd>
-                    }
-                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-runtimeStatus">
-                      Runtime status
-                    </dt>
-                    <dd class="col-sm-9">
-                      <fpc-badge class="d-inline-flex" [tone]="serverStatusBadgeTone(serverInfo)">
-                        <i class="bi me-1" [ngClass]="serverStatusIconClass(serverInfo)" aria-hidden="true"></i>
-                        {{ serverStatusLabel(serverInfo) }}
-                      </fpc-badge>
-                    </dd>
-                    @if (serverLocationLabel(serverInfo.metadata, locationCatalog()); as locationLabel) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-location">Location</dt>
-                      <dd class="col-sm-9">{{ locationLabel }}</dd>
-                    }
-                    @if (serverOsImageLabel(serverInfo.metadata); as osImageLabel) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-osImage">
-                        Operating system
-                      </dt>
-                      <dd class="col-sm-9" data-testid="service-os-image">{{ osImageLabel }}</dd>
-                    }
-                  } @else if (detailValue.hostname) {
-                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostname">Hostname</dt>
-                    <dd class="col-sm-9 text-break">{{ detailValue.hostname }}</dd>
-                  }
-                  @if (isAdminView() && detailValue.scriptDelivery; as delivery) {
-                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptDelivery">
-                      Script delivery
-                    </dt>
-                    <dd class="col-sm-9">
-                      <span class="d-inline-flex flex-nowrap gap-1" data-testid="service-script-delivery">
-                        <fpc-badge tone="neutral">{{ scriptDeliveryModeLabel(delivery) }}</fpc-badge>
-                        @if (scriptDeliveryStateLabel(delivery); as stateLabel) {
-                          <fpc-badge [tone]="scriptDeliveryStateTone(delivery)">{{ stateLabel }}</fpc-badge>
-                        }
-                      </span>
-                    </dd>
-                    @if (formatDeliveryTimestamp(delivery.fetchedAt); as fetchedAt) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptFetchedAt">
-                        Payload fetched
-                      </dt>
-                      <dd class="col-sm-9">{{ fetchedAt }}</dd>
-                    }
-                    @if (formatDeliveryTimestamp(delivery.acknowledgedAt); as acknowledgedAt) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptAcknowledgedAt">
-                        Payload acknowledged
-                      </dt>
-                      <dd class="col-sm-9">{{ acknowledgedAt }}</dd>
-                    }
-                  }
-                </dl>
-              </fpc-panel>
-              <framework-service-metrics-section
-                [subscriptionId]="subscriptionId"
-                [itemId]="itemId"
-                [adminMode]="isAdminView()"
-              />
-            } @else if (loadingDetail$ | async) {
-              <fpc-empty-state
-                size="sm"
-                loading
-                i18n-title="@@featureServiceDetail-loading"
-                title="Loading service..."
-              />
-            } @else {
-              <fpc-empty-state
-                size="sm"
-                message="Server details are not available yet."
-                i18n-message="@@featureServiceDetail-noServerInfo"
-              />
-            }
-          </fpc-board-lane>
-        </div>
-
-        @if (showUsageMetersSection()) {
-          <div
-            class="service-detail-page__lane service-detail-page__lane--meters d-md-flex flex-column min-h-0"
-            [class.d-none]="mobilePanel() !== 'meters'"
-          >
-            <fpc-board-lane class="h-100">
-              <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-                <span fpcLaneHeaderTitle i18n="@@featureServiceDetail-usageMetersTitle">Usage meters</span>
-              </fpc-lane-header>
-              <fpc-list-toolbar
-                fpcBoardLaneSearch
-                [open]="!filtersCollapsed()"
-                (openChange)="onFiltersOpenChange($event)"
-                [title]="filtersPanelTitle"
-                [activeCount]="activeFilterCount()"
-                (applied)="filterState.apply()"
-                (cleared)="onResetFilters()"
-              >
-                <fpc-form-field forId="serviceDetailFrom" i18n-label="@@featureServiceDetail-fromDate" label="From">
-                  <fpc-form-control
-                    controlId="serviceDetailFrom"
-                    inputType="date"
-                    [ngModel]="filterState.draft().from"
-                    (ngModelChange)="filterState.patch({ from: $event })"
-                  />
-                </fpc-form-field>
-                <fpc-form-field forId="serviceDetailTo" i18n-label="@@featureServiceDetail-toDate" label="To">
-                  <fpc-form-control
-                    controlId="serviceDetailTo"
-                    inputType="date"
-                    [ngModel]="filterState.draft().to"
-                    (ngModelChange)="filterState.patch({ to: $event })"
-                  />
-                </fpc-form-field>
-                <fpc-form-field
-                  forId="serviceDetailGroupBy"
-                  i18n-label="@@featureServiceDetail-groupBy"
-                  label="Group by"
-                >
-                  <fpc-form-control
-                    controlType="select"
-                    controlId="serviceDetailGroupBy"
-                    [ngModel]="filterState.draft().groupBy"
-                    (ngModelChange)="filterState.patch({ groupBy: $event })"
-                  >
-                    <option value="day" i18n="@@featureServiceDetail-groupByDay">Day</option>
-                    <option value="month" i18n="@@featureServiceDetail-groupByMonth">Month</option>
-                  </fpc-form-control>
-                </fpc-form-field>
-              </fpc-list-toolbar>
-
-              @if (loadingHistory()) {
-                <fpc-empty-state size="sm" loading />
-              } @else {
-                <fpc-panel-grid [columns]="1" [bordered]="false">
-                  @for (
-                    entry of meterCharts();
-                    track entry.meter.meterId + entry.meter.attachmentType + (entry.meter.addonId ?? '')
-                  ) {
-                    <fpc-panel [title]="entry.meter.name">
-                      @if (entry.options; as chart) {
-                        <apx-chart
-                          [series]="chart.series"
-                          [chart]="chart.chart"
-                          [colors]="chart.colors"
-                          [stroke]="chart.stroke"
-                          [fill]="chart.fill"
-                          [dataLabels]="chart.dataLabels"
-                          [xaxis]="chart.xaxis"
-                          [yaxis]="chart.yaxis"
-                          [grid]="chart.grid"
-                          [responsive]="chart.responsive"
-                        ></apx-chart>
-                      }
-                      <p fpcPanelFooter class="small text-body-secondary mb-0">
-                        <span i18n="@@featureServiceDetail-meterTotalLabel">Total:</span>
-                        {{ formatMeterTotal(entry.meter) }}
-                        @if (entry.summary && hasMeterBillingDetails(entry.summary)) {
-                          <span class="ms-1">({{ formatMeterBillingDetails(entry.summary) }})</span>
-                        }
-                      </p>
-                    </fpc-panel>
-                  }
-                </fpc-panel-grid>
+      <!-- Panels (service info, Monitoring) run flush; only the loading / empty states use the lane padding. -->
+      <fpc-board-lane class="h-100" [padded]="!detail()">
+        @if (detail(); as detailValue) {
+          <fpc-panel title="Service info" i18n-title="@@featureServiceDetail-serviceInfoTitle">
+            <dl class="row mb-0 small">
+              <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-serviceType">Service type</dt>
+              <dd class="col-sm-9">{{ productServiceLabel(detailValue) }}</dd>
+              @if (providerLabel(detailValue); as providerName) {
+                <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-provider">Provider</dt>
+                <dd class="col-sm-9">{{ providerName }}</dd>
               }
-            </fpc-board-lane>
-          </div>
+              @if (detailValue.customerCloudAccountId) {
+                <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-customerCloudAccount">
+                  Cloud account
+                </dt>
+                <dd class="col-sm-9" data-testid="service-cloud-account">
+                  <fpc-badge class="d-inline-flex me-2" tone="info" i18n="@@featureServiceDetail-customerCloudBadge"
+                    >Customer cloud</fpc-badge
+                  >
+                  {{ detailValue.customerCloudAccountName ?? '' }}
+                </dd>
+              }
+              @if (detailValue.serverInfo; as serverInfo) {
+                @if (serverInfo.publicIp) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-publicIp">Public IP</dt>
+                  <dd class="col-sm-9">{{ serverInfo.publicIp }}</dd>
+                }
+                @if (serverInfo.privateIp) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-privateIp">Private IP</dt>
+                  <dd class="col-sm-9">{{ serverInfo.privateIp }}</dd>
+                }
+                @if (serverInfo.hostname) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostname">Hostname</dt>
+                  <dd class="col-sm-9 text-break">{{ serverInfo.hostname }}</dd>
+                }
+                @if (serverInfo.hostnameFqdn) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostnameFqdn">FQDN</dt>
+                  <dd class="col-sm-9 text-break">{{ serverInfo.hostnameFqdn }}</dd>
+                }
+                <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-runtimeStatus">Runtime status</dt>
+                <dd class="col-sm-9">
+                  <fpc-badge class="d-inline-flex" [tone]="serverStatusBadgeTone(serverInfo)">
+                    <i class="bi me-1" [ngClass]="serverStatusIconClass(serverInfo)" aria-hidden="true"></i>
+                    {{ serverStatusLabel(serverInfo) }}
+                  </fpc-badge>
+                </dd>
+                @if (serverLocationLabel(serverInfo.metadata, locationCatalog()); as locationLabel) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-location">Location</dt>
+                  <dd class="col-sm-9">{{ locationLabel }}</dd>
+                }
+                @if (serverOsImageLabel(serverInfo.metadata); as osImageLabel) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-osImage">Operating system</dt>
+                  <dd class="col-sm-9" data-testid="service-os-image">{{ osImageLabel }}</dd>
+                }
+              } @else if (detailValue.hostname) {
+                <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostname">Hostname</dt>
+                <dd class="col-sm-9 text-break">{{ detailValue.hostname }}</dd>
+              }
+              @if (isAdminView() && detailValue.scriptDelivery; as delivery) {
+                <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptDelivery">
+                  Script delivery
+                </dt>
+                <dd class="col-sm-9">
+                  <span class="d-inline-flex flex-nowrap gap-1" data-testid="service-script-delivery">
+                    <fpc-badge tone="neutral">{{ scriptDeliveryModeLabel(delivery) }}</fpc-badge>
+                    @if (scriptDeliveryStateLabel(delivery); as stateLabel) {
+                      <fpc-badge [tone]="scriptDeliveryStateTone(delivery)">{{ stateLabel }}</fpc-badge>
+                    }
+                  </span>
+                </dd>
+                @if (formatDeliveryTimestamp(delivery.fetchedAt); as fetchedAt) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptFetchedAt">
+                    Payload fetched
+                  </dt>
+                  <dd class="col-sm-9">{{ fetchedAt }}</dd>
+                }
+                @if (formatDeliveryTimestamp(delivery.acknowledgedAt); as acknowledgedAt) {
+                  <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptAcknowledgedAt">
+                    Payload acknowledged
+                  </dt>
+                  <dd class="col-sm-9">{{ acknowledgedAt }}</dd>
+                }
+              }
+            </dl>
+          </fpc-panel>
+          @if (detailValue.serviceKind !== 'domain') {
+            <framework-service-metrics-section
+              [subscriptionId]="subscriptionId"
+              [itemId]="itemId"
+              [adminMode]="isAdminView()"
+              (settled)="monitoringSettled.set(true)"
+            />
+          }
+          <!-- After Monitoring has its final height, so that the section does not move. -->
+          @if (monitoringSettled() || detailValue.serviceKind === 'domain') {
+            @if (meterHistory(); as history) {
+              <framework-usage-meters-section [history]="history" [adminMode]="isAdminView()" />
+            }
+          }
+        } @else if (loadingDetail$ | async) {
+          <fpc-empty-state size="sm" loading i18n-title="@@featureServiceDetail-loading" title="Loading service..." />
+        } @else {
+          <fpc-empty-state
+            size="sm"
+            message="Server details are not available yet."
+            i18n-message="@@featureServiceDetail-noServerInfo"
+          />
         }
-      </div>
+      </fpc-board-lane>
     </div>
   } @else if (isNodeAgentTabActive() && detail()?.nodeAgent) {
     <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">

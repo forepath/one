@@ -180,6 +180,7 @@ describe('contributor UI registry merge', () => {
         {
           id: 'networks',
           label: 'Networks (localized)',
+          description: '',
           icon: 'bi-diagram-3',
           moduleName: 'Mesh',
           link: '/addons/networks',

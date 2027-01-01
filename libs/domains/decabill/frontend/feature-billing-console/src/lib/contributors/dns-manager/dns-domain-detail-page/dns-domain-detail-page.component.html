@@ -91,6 +91,10 @@
       <fpc-alert [flush]="true" variant="warning" [message]="message" data-testid="dns-domain-read-only" />
     }
 
+    <div class="flex-shrink-0 overflow-auto border-bottom px-3 py-2 dns-domain-details">
+      <fpc-key-value-list [items]="detailItems()" [columns]="2" data-testid="dns-domain-details" />
+    </div>
+
     <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
       @for (tab of tabs(); track tab) {
         <fpc-tab
@@ -174,7 +178,7 @@
             [ariaLabel]="tabLabel('subdomains')"
             [columns]="subdomainColumns"
             [rows]="subdomains()"
-            [rowId]="serviceRowId"
+            [rowId]="subdomainRowId"
             paging="client"
             persistKey="decabill-dns-zone-subdomains"
             [loading]="loading()"

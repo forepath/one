@@ -8,7 +8,7 @@ import { DNS_DOMAINS_PAGE_ID, DNS_MANAGER_TAB_ID } from './dns-manager.constants
 import { dnsManagerNotificationPresenters } from './dns-manager.notifications';
 
 /**
- * DNS add-on: the "DNS" service tab and the customers' Domains page (signals + data-access services, no store state).
+ * DNS add-on: the "DNS" service tab and the customers' DNS page (signals + data-access services, no store state).
  * Admins have all zones under Administration → Providers → DNS; the entry under Extensions leads there.
  */
 export const dnsManagerContributorUi: ContributorUiModule = {
@@ -22,8 +22,8 @@ export const dnsManagerContributorUi: ContributorUiModule = {
     [DNS_DOMAINS_PAGE_ID]: [
       {
         area: 'customer',
-        label: $localize`:@@featureDnsManager-domainsTitle:Domains`,
-        title: $localize`:@@featureDnsManager-navDomainsTitle:Own domains and subdomains of your services`,
+        label: $localize`:@@decabillNotifications-sourceDnsManager:DNS`,
+        title: $localize`:@@featureDnsManager-navDomainsTitle:DNS zones and subdomains of your services`,
         routes: [
           { path: '', component: DnsDomainsPageComponent },
           { path: ':domainId', component: DnsDomainDetailPageComponent },

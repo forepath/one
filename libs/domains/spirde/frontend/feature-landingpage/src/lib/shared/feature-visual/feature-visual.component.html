@@ -78,6 +78,18 @@
         }
       </ul>
     }
+    @case ('domains') {
+      <ul>
+        @for (domain of domains; track domain.ending) {
+          <li>
+            <span class="visual__type">{{ domain.ending }}</span>
+            <span class="visual__mono">{{ domain.name }}</span>
+            <span class="visual__wire"></span>
+            <i class="bi bi-check-circle"></i>
+          </li>
+        }
+      </ul>
+    }
     @case ('interconnect') {
       <svg viewBox="0 0 640 176" preserveAspectRatio="xMidYMid slice">
         @for (link of links; track link) {

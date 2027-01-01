@@ -57,6 +57,15 @@
       </div>
     }
 
+    @if (planFieldsComponent(); as planFields) {
+      <ng-container
+        *ngComponentOutlet="
+          planFields;
+          inputs: { config: line.requestedConfig, customerUserId: customerUserId, configChange: onPlanFieldsChange }
+        "
+      ></ng-container>
+    }
+
     @if (hasInfrastructureSection()) {
       <div class="border rounded p-3 mb-3">
         <h6 class="mb-3" i18n="@@featureSubscriptions-orderStepInfrastructure">Server & region</h6>

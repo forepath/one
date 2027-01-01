@@ -37,7 +37,11 @@
             <span class="fpc-tab-group__label">{{ tab.label() }}</span>
             @if (tab.badge()) {
               <span
-                class="badge rounded-pill text-bg-secondary fpc-tab-group__badge"
+                [class]="
+                  orientation() === 'vertical'
+                    ? 'fpc-tab-group__count'
+                    : 'badge rounded-pill text-bg-secondary fpc-tab-group__badge'
+                "
                 [attr.aria-label]="tab.badgeLabel() || null"
                 >{{ tab.badge() }}</span
               >

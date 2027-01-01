@@ -22,6 +22,7 @@ import { BillingIntervalType, type ServicePlanEntity } from '../../entities/serv
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../../repositories/service-types.repository';
 import { AddonChildrenService } from '../../services/addon-children.service';
+import { AddonOrderingService } from '../../services/addon-ordering.service';
 import { AddonRuntimeGuardService } from '../../services/addon-runtime-guard.service';
 import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
@@ -35,6 +36,7 @@ import { ProviderCatalogDispatchService } from '../../services/provider-catalog-
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import { ProviderServerTypesService } from '../../services/provider-server-types.service';
 import { ScriptService } from '../../services/script.service';
+import { NO_START_RATES, type OrderStartRates, StartRatesService } from '../../services/start-rates.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { assertAddonConfigsMatchSelection, assertAddonConfigsValid } from '../../utils/addon-config.utils';
@@ -87,6 +89,9 @@ import {
 import { normalizeProvisioningService } from '../../utils/scripts/script-dispatch.utils';
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
+  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
+  extractBillingBasePriceOverride,
+  extractFirstBillingBasePrice,
   resolvePeriodTotalPrice,
   resolveSubscriptionBillingBaseOverride,
 } from '../../utils/server-type-billing.utils';
@@ -143,6 +148,16 @@ export interface PrepareForUserOptions {
   customerCloudPending?: boolean;
 }
 
+/** Part of an offer line's pricing snapshot: what the subscription costs at its start (net, offer currency). */
+export interface OfferStartPrices {
+  /** Frozen for the subscription the accepted line creates. */
+  startRates: OrderStartRates;
+  /** All setup fees, charged once. */
+  setupNet: number;
+  /** Price per period during the first interval incl. add-ons; null: the regular price. */
+  firstPeriodPriceNet: number | null;
+}
+
 @Injectable()
 export class SubscriptionOrderPreparationService {
   constructor(
@@ -166,6 +181,8 @@ export class SubscriptionOrderPreparationService {
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
     @Optional() private readonly cloudAccounts?: CustomerCloudAccountsService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
+    @Optional() private readonly startRates?: StartRatesService,
+    @Optional() private readonly ordering?: AddonOrderingService,
   ) {}
 
   /**
@@ -247,6 +264,62 @@ export class SubscriptionOrderPreparationService {
       periodUnitPriceNet: grandTotal,
       periodTotalPrice: compute(planNet).totalGross,
     };
+  }
+
+  /**
+   * Setup fees and first rates for the pricing snapshot of an offer line (`pricingSnapshot` in the offer currency).
+   * `negotiated` replaces the plan's own amounts.
+   */
+  async startPricesForOffer(
+    prepared: PreparedPlanOrderContext,
+    pricingSnapshot: Record<string, unknown>,
+    currency: string,
+    negotiated: { setupFeeNet?: number | null; firstPeriodNet?: number | null } = {},
+  ): Promise<OfferStartPrices> {
+    const plan = prepared.pricingPlan ?? prepared.plan;
+    const oneTime = plan.billingIntervalType === BillingIntervalType.ONCE;
+
+    if (oneTime && (negotiated.setupFeeNet != null || negotiated.firstPeriodNet != null)) {
+      throw new BadRequestException('One-time plans have a single price: no setup fee or first price');
+    }
+
+    const totals = await this.startRates?.orderTotals({
+      plan,
+      eurBase: await resolveSubscriptionBillingBaseOverride(
+        [{ configSnapshot: prepared.effectiveConfig, serviceType: plan.serviceType ?? undefined }],
+        plan,
+        this.providerServerTypesService,
+      ),
+      eurFirstBase: extractFirstBillingBasePrice(prepared.effectiveConfig),
+      addons: prepared.pricingAddons ?? prepared.selectedAddons,
+      regular: {
+        plan: Number(pricingSnapshot['totalPrice'] ?? 0),
+        addons: (pricingSnapshot['addonLines'] ?? []) as Array<{ addonId: string; periodPrice: number | null }>,
+      },
+      currency: normalizeCurrency(currency),
+      planRates: {
+        ...(negotiated.setupFeeNet != null ? { setupNet: negotiated.setupFeeNet || null } : {}),
+        ...(negotiated.firstPeriodNet != null ? { firstPeriodNet: negotiated.firstPeriodNet } : {}),
+      },
+    });
+
+    return {
+      startRates: { plan: totals?.plan ?? { ...NO_START_RATES }, addons: totals?.addons ?? {} },
+      setupNet: totals?.setupNet ?? 0,
+      firstPeriodPriceNet: totals?.firstNet ?? null,
+    };
+  }
+
+  /** Secrets for one use (transfer codes of domains) cannot wait in an offer until it is accepted. */
+  assertOfferable(prepared: PreparedPlanOrderContext): void {
+    const { effectiveConfig: config } = prepared;
+    const provider = typeof config['provider'] === 'string' ? config['provider'] : null;
+
+    if (this.ordering?.forProvider(provider)?.secretConfigKeys.some((key) => config[key])) {
+      throw new BadRequestException(
+        'Domain transfers cannot be offered: the customer orders them with the transfer code',
+      );
+    }
   }
 
   /** The plan of an offer line (inactive plans included). */
@@ -529,6 +602,21 @@ export class SubscriptionOrderPreparationService {
       }
     }
 
+    const ordering = this.ordering?.forProvider(resolveServiceTypeAllowedProviders(serviceType)[0]) ?? null;
+
+    // Registrars differ in what they offer: without a choice of the customer, the first one that offers the domain.
+    if (ordering && allowCustomerProviderSelection && !sanitizedRequested['provider']) {
+      const chosen = await ordering.chooseProvider(
+        plan,
+        resolvePlanAllowedProviders(plan, serviceType),
+        sanitizedRequested,
+      );
+
+      if (chosen) {
+        sanitizedRequested['provider'] = chosen;
+      }
+    }
+
     const provider = resolveOrderProvider(serviceType, plan, sanitizedRequested);
     const primaryForProvisioningCheck = resolveServiceTypeAllowedProviders(serviceType)[0] ?? undefined;
 
@@ -541,7 +629,7 @@ export class SubscriptionOrderPreparationService {
       provider &&
       !customerCloudAccount &&
       !pendingCustomerCloud &&
-      this.providerCatalogDispatchService.requiresProvisioning(provider) &&
+      (ordering !== null || this.providerCatalogDispatchService.requiresProvisioning(provider)) &&
       !isProviderUsable(provider, serviceType)
     ) {
       throw new BadRequestException('The provider of this plan is currently not available');
@@ -643,6 +731,27 @@ export class SubscriptionOrderPreparationService {
     const pricingPlan = planPricingViewFor(plan, priceVariant);
     const pricingAddons = selectedAddons.map((addon) => addonPricingViewFor(addon, priceVariant));
 
+    if (provider && ordering && !pendingCustomerCloud) {
+      const prepared = await ordering.prepare({
+        userId,
+        plan,
+        provider,
+        providerDefaults,
+        customerCloudAccountId: customerCloudAccount?.id ?? null,
+        config: effectiveConfig,
+      });
+
+      Object.assign(effectiveConfig, prepared.config);
+
+      if (prepared.price && plan.autoRecalculatePriceDaily === true && !ignoresInfrastructureBase(pricingPlan)) {
+        effectiveConfig[BILLING_BASE_PRICE_CONFIG_KEY] = prepared.price.regular;
+
+        if (prepared.price.first !== null) {
+          effectiveConfig[BILLING_FIRST_BASE_PRICE_CONFIG_KEY] = prepared.price.first;
+        }
+      }
+    }
+
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider) && this.osImageSelection) {
       const resolvedOsImage = await this.osImageSelection.resolveOrderOsImage({
         plan,
@@ -665,7 +774,7 @@ export class SubscriptionOrderPreparationService {
     }
 
     // Frozen on the subscription: bills use this base until a price change flow moves it.
-    const billingBasePrice =
+    const infrastructurePrice =
       provider &&
       this.providerCatalogDispatchService.requiresProvisioning(provider) &&
       !ignoresInfrastructureBase(pricingPlan)
@@ -678,10 +787,11 @@ export class SubscriptionOrderPreparationService {
           })
         : null;
 
-    if (billingBasePrice != null) {
-      effectiveConfig[BILLING_BASE_PRICE_CONFIG_KEY] = billingBasePrice;
+    if (infrastructurePrice != null) {
+      effectiveConfig[BILLING_BASE_PRICE_CONFIG_KEY] = infrastructurePrice;
     }
 
+    const billingBasePrice = infrastructurePrice ?? extractBillingBasePriceOverride(effectiveConfig);
     let availabilityCheckedAt: Date | null = null;
     let availability: PreparedPlanOrderAvailability | null = null;
 

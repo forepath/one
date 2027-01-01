@@ -10,7 +10,7 @@ import {
   POST_LOGIN_RETURN_URL_STORAGE_KEY,
   type AuthenticationConfig,
   type PersonalAccessTokenResponseDto,
-  type TwoFactorStatus,
+  type SecondFactorChallenge,
 } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { filterFpcCheckPickerItems } from '@forepath/shared/frontend/ui-components';
@@ -38,14 +38,11 @@ describe('IdentityTokenManagerComponent', () => {
   let authService: { revokePersonalAccessToken: jest.Mock };
   let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock };
   let authFacade: {
-    twoFactorStatus$: BehaviorSubject<TwoFactorStatus | null>;
-    loadTwoFactorStatus: jest.Mock;
     login: jest.Mock;
   };
 
   async function setup(authentication: AuthenticationConfig = { type: 'users' }): Promise<void> {
     TestBed.resetTestingModule();
-    authFacade.loadTwoFactorStatus.mockClear();
     await TestBed.configureTestingModule({
       imports: [IdentityTokenManagerComponent],
       providers: [
@@ -88,8 +85,6 @@ describe('IdentityTokenManagerComponent', () => {
     };
     notify = { success: jest.fn(), error: jest.fn(), result: jest.fn() };
     authFacade = {
-      twoFactorStatus$: new BehaviorSubject<TwoFactorStatus | null>(null),
-      loadTwoFactorStatus: jest.fn(),
       login: jest.fn(),
     };
     authService = {
@@ -240,7 +235,6 @@ describe('IdentityTokenManagerComponent', () => {
     it('requires the current password for password accounts and sends it with the create request', () => {
       const component = fixture.componentInstance;
 
-      expect(authFacade.loadTwoFactorStatus).toHaveBeenCalled();
       fill(component);
       expect(component.isCreateFormValid()).toBe(false);
 
@@ -252,67 +246,55 @@ describe('IdentityTokenManagerComponent', () => {
       expect(facade['create']).toHaveBeenCalledWith({ name: 'CI', scopes: ['agents:read'], currentPassword: 'secret' });
     });
 
-    it('lets email 2FA users submit without a code first (the server then mails the code)', () => {
-      const component = fixture.componentInstance;
+    it.each(['email', 'totp', 'webauthn'] as const)(
+      'asks %s users for the second factor only once the API requests it, with a backup code as alternative',
+      (method) => {
+        const component = fixture.componentInstance;
+        const challenge$ = facade['secondFactorChallenge$'] as BehaviorSubject<SecondFactorChallenge | null>;
 
-      authFacade.twoFactorStatus$.next({
-        forceEnabled: false,
-        emailEnabled: true,
-        totpEnabled: false,
-        method: 'email',
-      });
-      fixture.detectChanges();
-      fill(component);
-      component.createForm.currentPassword = 'secret';
+        component.onAddToken();
+        fill(component);
+        component.createForm.currentPassword = 'secret';
+        fixture.detectChanges();
+        expect(document.querySelector('identity-auth-second-factor-prompt')).toBeNull();
+        expect(component.isCreateFormValid()).toBe(true);
 
-      expect(component.requiresSecondFactor()).toBe(true);
-      expect(component.isCreateFormValid()).toBe(true);
+        component.onSubmitCreateToken();
+        expect(facade['create']).toHaveBeenLastCalledWith({
+          name: 'CI',
+          scopes: ['agents:read'],
+          currentPassword: 'secret',
+        });
 
-      component.onSubmitCreateToken();
-      expect(facade['create']).toHaveBeenLastCalledWith({
-        name: 'CI',
-        scopes: ['agents:read'],
-        currentPassword: 'secret',
-      });
+        challenge$.next({ method, methods: [method, 'backup_code'], webauthn: null } as SecondFactorChallenge);
+        fixture.detectChanges();
+        expect(document.querySelector('identity-auth-second-factor-prompt')).not.toBeNull();
 
-      component.createForm.code = 'ab12cd';
-      component.onSubmitCreateToken();
-      expect(facade['create']).toHaveBeenLastCalledWith({
-        name: 'CI',
-        scopes: ['agents:read'],
-        currentPassword: 'secret',
-        code: 'ab12cd',
-      });
-    });
+        if (method !== 'webauthn') {
+          expect(document.activeElement?.closest('identity-auth-second-factor-prompt')).not.toBeNull();
+        }
 
-    it('also requires the second-factor code when login 2FA is enrolled', () => {
-      const component = fixture.componentInstance;
+        component.secondFactorMethod.set('backup_code');
+        component.createForm.code = '';
+        expect(component.isCreateFormValid()).toBe(false);
 
-      authFacade.twoFactorStatus$.next({ forceEnabled: false, emailEnabled: false, totpEnabled: true, method: 'totp' });
-      fixture.detectChanges();
-      fill(component);
-      component.createForm.currentPassword = 'secret';
-
-      expect(component.requiresSecondFactor()).toBe(true);
-      expect(component.isCreateFormValid()).toBe(false);
-
-      component.createForm.code = ' 123456 ';
-      component.onSubmitCreateToken();
-
-      expect(facade['create']).toHaveBeenCalledWith({
-        name: 'CI',
-        scopes: ['agents:read'],
-        currentPassword: 'secret',
-        code: '123456',
-      });
-      expect(component.createForm.code).toBe('');
-    });
+        component.createForm.code = 'abcde-fghjk';
+        component.onSubmitCreateToken();
+        expect(facade['create']).toHaveBeenLastCalledWith({
+          name: 'CI',
+          scopes: ['agents:read'],
+          currentPassword: 'secret',
+          code: expect.stringMatching(/^abcde-?fghjk$/i),
+          method: 'backup_code',
+        });
+        expect(component.createForm.code).toBe('');
+      },
+    );
 
     it('needs no password in saml mode and offers a new sign-in on STEP_UP_REQUIRED', async () => {
       await setup({ type: 'saml' });
       const component = fixture.componentInstance;
 
-      expect(authFacade.loadTwoFactorStatus).not.toHaveBeenCalled();
       fill(component);
       expect(component.isCreateFormValid()).toBe(true);
 

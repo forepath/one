@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { formatDate, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -379,6 +379,10 @@ export class SpirdeCloudBuilderComponent {
 
   price(amount: number, currency: string): string {
     return formatPublicOfferingAmount(amount, currency, this.locale);
+  }
+
+  dateLabel(value: string): string {
+    return formatDate(value, 'mediumDate', this.locale);
   }
 
   planPrice(plan: PublicServicePlanOffering): string | null {

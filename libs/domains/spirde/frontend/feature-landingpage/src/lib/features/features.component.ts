@@ -46,6 +46,10 @@ export class SpirdeFeaturesComponent {
     MANAGED_FEATURES.network,
     MANAGED_FEATURES.dns,
     {
+      ...MANAGED_FEATURES.domains,
+      link: { label: $localize`:@@featureSpirde-features-domains-link:See the endings`, routerLink: '/domains' },
+    },
+    {
       ...MANAGED_FEATURES.interconnect,
       link: {
         label: $localize`:@@featureSpirde-features-interconnect-link:See the locations`,

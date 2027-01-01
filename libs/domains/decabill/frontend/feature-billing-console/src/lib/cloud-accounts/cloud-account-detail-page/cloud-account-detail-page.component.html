@@ -2,7 +2,7 @@
   <fpc-page-header [title]="account()?.name ?? pageTitle">
     <a
       fpcPageHeaderTitle
-      routerLink="/cloud-accounts"
+      [routerLink]="backLink()"
       class="btn btn-sm btn-link text-body-secondary order-first px-1"
       [title]="backLabel"
       [attr.aria-label]="backLabel"

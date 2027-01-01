@@ -1,0 +1,953 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-01 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-01 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-20 (in advance: false) 1`] = `
+[
+  [
+    29.3863,
+    -4.7397,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-20 (in advance: true) 1`] = `
+[
+  [
+    29.3863,
+    4.7397,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-31 (in advance: false) 1`] = `
+[
+  [
+    28.4521,
+    -4.589,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-31 (in advance: true) 1`] = `
+[
+  [
+    28.4521,
+    4.589,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-02-28 (in advance: false) 1`] = `
+[
+  [
+    28.7068,
+    -4.6301,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 1, "billingIntervalType": "year", "billingIntervalValue": 1} from 2027-02-28 (in advance: true) 1`] = `
+[
+  [
+    28.7068,
+    4.6301,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-01 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-01 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-20 (in advance: false) 1`] = `
+[
+  [
+    26,
+    -4.1935,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-20 (in advance: true) 1`] = `
+[
+  [
+    26,
+    4.1935,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-31 (in advance: false) 1`] = `
+[
+  [
+    15,
+    -2.4194,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-31 (in advance: true) 1`] = `
+[
+  [
+    15,
+    2.4194,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-02-28 (in advance: false) 1`] = `
+[
+  [
+    16.6071,
+    -2.6786,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingDayOfMonth": 15, "billingIntervalType": "month", "billingIntervalValue": 1} from 2027-02-28 (in advance: true) 1`] = `
+[
+  [
+    16.6071,
+    2.6786,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-01-01 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-01-01 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-01-20 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-01-20 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-01-31 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-01-31 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-02-28 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "day", "billingIntervalValue": 7} from 2027-02-28 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-01-01 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-01-01 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-01-20 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-01-20 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-01-31 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-01-31 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-02-28 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "hour", "billingIntervalValue": 6} from 2027-02-28 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-01 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-01 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-20 (in advance: false) 1`] = `
+[
+  [
+    12,
+    -1.9355,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-20 (in advance: true) 1`] = `
+[
+  [
+    12,
+    1.9355,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-31 (in advance: false) 1`] = `
+[
+  [
+    1,
+    -0.1613,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-01-31 (in advance: true) 1`] = `
+[
+  [
+    1,
+    0.1613,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-02-28 (in advance: false) 1`] = `
+[
+  [
+    1.1071,
+    -0.1786,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 1} from 2027-02-28 (in advance: true) 1`] = `
+[
+  [
+    1.1071,
+    0.1786,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-01-01 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-01-01 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-01-20 (in advance: false) 1`] = `
+[
+  [
+    24.4556,
+    -3.9444,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-01-20 (in advance: true) 1`] = `
+[
+  [
+    24.4556,
+    3.9444,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-01-31 (in advance: false) 1`] = `
+[
+  [
+    20.6667,
+    -3.3333,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-01-31 (in advance: true) 1`] = `
+[
+  [
+    20.6667,
+    3.3333,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-02-28 (in advance: false) 1`] = `
+[
+  [
+    21.5955,
+    -3.4831,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "month", "billingIntervalValue": 3} from 2027-02-28 (in advance: true) 1`] = `
+[
+  [
+    21.5955,
+    3.4831,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-01 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-01 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-20 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-20 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-31 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-01-31 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-02-28 (in advance: false) 1`] = `
+[
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+  [
+    31,
+    -5,
+  ],
+]
+`;
+
+exports[`Subscription charges without setup fee and first rate (recorded) {"billingIntervalType": "year", "billingIntervalValue": 1} from 2027-02-28 (in advance: true) 1`] = `
+[
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+  [
+    31,
+    5,
+  ],
+]
+`;

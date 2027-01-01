@@ -17,7 +17,7 @@ export class CatalogPriceEntity {
   @Column({ type: 'varchar', length: 64, name: 'tenant_id', default: 'default' })
   tenantId!: string;
 
-  @Column({ type: 'varchar', length: 32, name: 'target_type' })
+  @Column({ type: 'varchar', length: 48, name: 'target_type' })
   targetType!: CatalogPriceTargetType;
 
   @Column({ type: 'uuid', name: 'target_id' })

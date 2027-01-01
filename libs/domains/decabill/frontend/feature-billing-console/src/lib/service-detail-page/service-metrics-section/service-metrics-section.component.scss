@@ -1,11 +1,6 @@
-:host {
-  display: block;
-}
+@use '../chart-section';
 
-// The Monitoring panel opens a new section in its lane: draw its top edge.
-.service-metrics {
-  border-top: var(--bs-border-width) solid var(--bs-border-color);
-}
+@include chart-section.chart-section;
 
 // Status line of a source without charts (unavailable); chart titles name everything else.
 .service-metrics__note {

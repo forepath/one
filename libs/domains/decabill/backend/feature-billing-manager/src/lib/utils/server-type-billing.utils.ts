@@ -88,6 +88,8 @@ export function ignoreProviderPriceUnavailable(error: unknown): undefined {
 }
 
 export const BILLING_BASE_PRICE_CONFIG_KEY = 'billingBasePrice';
+/** Cost of the first period at the provider when it differs from `billingBasePrice` (domains: registration). */
+export const BILLING_FIRST_BASE_PRICE_CONFIG_KEY = 'billingFirstBasePrice';
 
 /**
  * Builds the backorder `requestedConfigSnapshot` from customer input plus resolved
@@ -286,9 +288,17 @@ export async function resolvePeriodTotalPrice(
 export function extractBillingBasePriceOverride(
   configSnapshot: Record<string, unknown> | undefined,
 ): number | undefined {
+  return priceOfConfig(configSnapshot, BILLING_BASE_PRICE_CONFIG_KEY);
+}
+
+export function extractFirstBillingBasePrice(configSnapshot: Record<string, unknown> | undefined): number | undefined {
+  return priceOfConfig(configSnapshot, BILLING_FIRST_BASE_PRICE_CONFIG_KEY);
+}
+
+function priceOfConfig(configSnapshot: Record<string, unknown> | undefined, key: string): number | undefined {
   if (!configSnapshot) return undefined;
 
-  const value = configSnapshot[BILLING_BASE_PRICE_CONFIG_KEY];
+  const value = configSnapshot[key];
 
   if (typeof value === 'number' && Number.isFinite(value)) {
     return value;

@@ -17,6 +17,7 @@ import { ProviderServerTypesService } from '../services/provider-server-types.se
 import { TaxCalculationService } from '../services/tax-calculation.service';
 import { TaxRateConfigService } from '../services/tax-rate-config.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
+import { registerProviderKind } from '../utils/service-kind.utils';
 
 import { PublicServicePlanOfferingsController } from './public-service-plan-offerings.controller';
 
@@ -111,6 +112,23 @@ describe('PublicServicePlanOfferingsController', () => {
     controller = moduleRef.get(PublicServicePlanOfferingsController);
   });
 
+  it('leaves domain plans out unless their service type is asked for', async () => {
+    const domainPlan = {
+      ...planRow,
+      id: '33333333-3333-4333-8333-333333333333',
+      serviceType: { name: 'Domains', provider: 'test-registrar' },
+    } as ServicePlanEntity;
+
+    registerProviderKind('test-registrar', 'domain');
+    findAllActiveWithServiceType.mockResolvedValue([domainPlan, planRow]);
+
+    expect((await controller.list()).map(({ id }) => id)).toEqual([planRow.id]);
+    expect((await controller.getCheapest()).id).toBe(planRow.id);
+    expect(
+      (await controller.list(undefined, undefined, planRow.serviceTypeId as string)).map(({ id }) => id),
+    ).toContain(domainPlan.id);
+  });
+
   it('returns mapped offerings with totalPrice from PricingService', async () => {
     const result = await controller.list(undefined, undefined, undefined);
 
@@ -123,6 +141,7 @@ describe('PublicServicePlanOfferingsController', () => {
       description: 'Full stack',
       serviceTypeId: planRow.serviceTypeId,
       serviceTypeName: 'Agent Hosting',
+      serviceKind: 'server',
       billingIntervalType: BillingIntervalType.MONTH,
       billingIntervalValue: 1,
       billInAdvance: false,

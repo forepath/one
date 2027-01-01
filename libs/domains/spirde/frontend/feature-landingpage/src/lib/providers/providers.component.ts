@@ -48,7 +48,7 @@ export class SpirdeProvidersComponent {
     {
       icon: 'diagram-3',
       title: $localize`:@@featureSpirde-providers-how-combine:Free to combine`,
-      text: $localize`:@@featureSpirde-providers-how-combine-text:Servers at one provider, domains and backups at others. Interconnect links servers across providers.`,
+      text: $localize`:@@featureSpirde-providers-how-combine-text:Servers at one provider, domains, DNS and backups at others. Interconnect links servers across providers.`,
       link: {
         label: $localize`:@@featureSpirde-providers-how-combine-link:How servers are connected`,
         routerLink: '/locations',
@@ -60,8 +60,8 @@ export class SpirdeProvidersComponent {
   constructor() {
     useSpirdePageMeta({
       title: $localize`:@@featureSpirde-providers-meta-title:Multi-cloud hosting: supported providers`,
-      description: $localize`:@@featureSpirde-providers-meta-description:The cloud providers, DNS providers and backup storage Spirde works with, in our cloud or in your own account.`,
-      keywords: $localize`:@@featureSpirde-providers-meta-keywords:supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, Cloudflare DNS, S3 backup`,
+      description: $localize`:@@featureSpirde-providers-meta-description:The cloud providers, domain registrars, DNS providers and backup storage Spirde works with, in our cloud or in your own account.`,
+      keywords: $localize`:@@featureSpirde-providers-meta-keywords:supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, domain registrar, Cloudflare DNS, S3 backup`,
     });
   }
 }

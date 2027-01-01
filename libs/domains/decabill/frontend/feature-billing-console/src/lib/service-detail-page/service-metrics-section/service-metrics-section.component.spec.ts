@@ -1,8 +1,9 @@
 import '@angular/localize/init';
 
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ServiceMetricsService } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { renderMetricChart, ServiceMetricsSectionComponent } from './service-metrics-section.component';
 import { formatMetricValue } from './service-metrics.format';
@@ -128,5 +129,26 @@ describe('ServiceMetricsSectionComponent grid', () => {
     expect(new Set(charts.map((c) => c.trackKey)).size).toBe(3);
     expect(fixture.componentInstance.notes().map((n) => n.sourceKey)).toEqual(['dns']);
     expect(fixture.componentInstance.pendingSources().map((n) => n.sourceKey)).toEqual(['script']);
+  });
+
+  it('keeps the place of the charts with empty ones until the first response arrives', () => {
+    const response$ = new Subject<unknown>();
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: ServiceMetricsService, useValue: { getMetrics: () => response$ } }],
+    });
+    TestBed.overrideComponent(ServiceMetricsSectionComponent, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } });
+    const fixture = TestBed.createComponent(ServiceMetricsSectionComponent);
+    const count = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelectorAll(`[data-testid="${id}"]`).length;
+
+    fixture.componentRef.setInput('subscriptionId', 's1');
+    fixture.componentRef.setInput('itemId', 'i1');
+    fixture.detectChanges();
+    expect([count('service-metrics-placeholder'), count('service-metrics-loading')]).toEqual([4, 1]);
+
+    response$.next({ range: '24h', from: '', to: '', sources: [] });
+    fixture.detectChanges();
+    expect([count('service-metrics-placeholder'), count('service-metrics-loading')]).toEqual([0, 0]);
   });
 });

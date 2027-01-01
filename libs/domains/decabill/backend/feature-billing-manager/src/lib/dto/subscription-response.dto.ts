@@ -33,6 +33,11 @@ export class SubscriptionResponseDto {
   withdrawalResult?: WithdrawalResultDto;
   /** Gross plan price per billing period in `currency` (missing when it cannot be priced right now). */
   periodTotalPrice?: number;
+  /** Gross setup fee of the plan, charged once with the first invoice (missing without one). */
+  setupFeeTotalPrice?: number;
+  /** Gross plan price per billing period until `firstPeriodEndsAt`; `periodTotalPrice` applies afterwards. */
+  firstPeriodTotalPrice?: number;
+  firstPeriodEndsAt?: Date;
   /** ISO 4217 code the subscription bills in (snapshot of the customer currency at order time; EUR default). */
   currency?: string;
   /** Price set the subscription bills with: `standard` or `customer_cloud` (runs in the customer's cloud account). */

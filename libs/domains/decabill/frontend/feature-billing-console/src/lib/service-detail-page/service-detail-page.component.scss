@@ -23,30 +23,3 @@
 .service-detail-page__body {
   overflow: hidden;
 }
-
-.service-detail-page__lanes {
-  overflow: hidden;
-}
-
-.service-detail-page__lane {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.service-detail-page__lane--info {
-  flex: 1 1 0;
-}
-
-.service-detail-page__lane--meters {
-  flex: 2 1 0;
-}
-
-.service-detail-page__lanes--solo .service-detail-page__lane {
-  flex: 1 1 auto;
-}
-
-.service-detail-page__filters {
-  border-top: 1px solid var(--bs-border-color);
-}

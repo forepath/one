@@ -70,6 +70,46 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'The {operation} of {appTitle} ({installationName}) on {serviceName} did not complete. A failed update keeps the previous version running.',
     'email.appInstallationFailed.action':
       'Open the Applications tab of the service to see what went wrong, then retry or change the settings.',
+    'email.domainActivated.subject': 'Domain active: {domainName}',
+    'email.domainActivated.title': 'Your domain is active',
+    'email.domainActivated.body': 'Your domain {domainName} is active now.',
+    'email.domainActivated.action': 'Contacts, nameservers and other settings are on the Domain tab of the service.',
+    'email.domainFailed.subject': 'Domain order not completed: {domainName}',
+    'email.domainFailed.title': 'The registrar refused your order',
+    'email.domainFailed.body': 'The order of the domain {domainName} was refused by the registrar.',
+    'email.domainFailed.action':
+      'Open the domain in the console to correct the details and try again, or withdraw the order there.',
+    'email.domainRenewalFailed.subject': 'Domain could not be renewed: {domainName}',
+    'email.domainRenewalFailed.title': 'The renewal of your domain failed',
+    'email.domainRenewalFailed.body': 'The domain {domainName} could not be renewed yet.',
+    'email.domainRenewalFailed.action':
+      'We keep trying. If the domain is in your own registrar account, check its balance and credentials.',
+    'email.domainExpiring.subject': 'Domain expires soon: {domainName}',
+    'email.domainExpiring.title': 'Your domain will not be renewed',
+    'email.domainExpiring.body':
+      'The domain {domainName} is not renewed, because the subscription was cancelled or is suspended.',
+    'email.domainExpiring.action':
+      'To keep the domain, resume the subscription or settle open invoices before it expires.',
+    'email.domainExpired.subject': 'Domain expired: {domainName}',
+    'email.domainExpired.title': 'Your domain has expired',
+    'email.domainExpired.body': 'The domain {domainName} has expired.',
+    'email.domainExpired.action':
+      'Websites and email addresses of the domain may stop working. Contact us if you still need it.',
+    'email.domainVerificationRequired.subject': 'Please confirm the owner of {domainName}',
+    'email.domainVerificationRequired.title': 'The owner has to confirm the email address',
+    'email.domainVerificationRequired.body': 'The owner of the domain {domainName} has to confirm the email address.',
+    'email.domainVerificationRequired.action':
+      'The registrar sent a separate message to the owner. Without the confirmation the registry may switch the domain off.',
+    'email.domainTransferOut.subject': 'Domain is being transferred: {domainName}',
+    'email.domainTransferOut.title': 'Your domain is moving to another registrar',
+    'email.domainTransferOut.body': 'A transfer of the domain {domainName} to another registrar was started.',
+    'email.domainTransferOut.action': 'If you did not start it, contact us right away.',
+    'email.domainEnded.subject': 'Domain no longer managed here: {domainName}',
+    'email.domainEnded.title': 'We no longer manage your domain',
+    'email.domainEnded.body': 'The domain {domainName} is no longer managed by us.',
+    'email.domainEnded.action':
+      'If it is in your own registrar account, it stays there. It is no longer renewed automatically: renew it there in time.',
+    'email.domainEvent.expiresAt': 'Expires on {expiresAt}',
     'email.backupFailed.subject': 'Backup failed: {serviceName}',
     'email.backupFailed.title': 'A backup needs your attention',
     'email.backupFailed.body': 'The backup "{planName}" of {serviceName} failed. {reason}',
@@ -302,6 +342,9 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.subscriptionCreated.title': 'Order confirmation',
     'email.subscriptionCreated.intro': 'Thank you for your order. Your subscription {subscription} is confirmed.',
     'email.subscriptionCreated.periodEnds': 'Current period ends on {date}.',
+    'email.subscriptionCreated.setupFee': 'One-time setup fee: {price} (incl. VAT).',
+    'email.subscriptionCreated.firstPrice':
+      'Plan price per billing period: {price} until {date}, then {renewal} (incl. VAT).',
     'email.subscriptionCreated.addons': 'Selected addons:',
     'email.subscriptionCreated.addonPrice': '{price} per billing period',
     'email.subscriptionCreated.billedInAdvance':
@@ -412,6 +455,48 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'Der Vorgang {operation} von {appTitle} ({installationName}) auf {serviceName} wurde nicht abgeschlossen. Nach einem fehlgeschlagenen Update läuft die vorherige Version weiter.',
     'email.appInstallationFailed.action':
       'Im Tab Anwendungen des Dienstes sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
+    'email.domainActivated.subject': 'Domain aktiv: {domainName}',
+    'email.domainActivated.title': 'Ihre Domain ist aktiv',
+    'email.domainActivated.body': 'Ihre Domain {domainName} ist jetzt aktiv.',
+    'email.domainActivated.action':
+      'Kontakte, Nameserver und weitere Einstellungen finden Sie im Tab Domain des Dienstes.',
+    'email.domainFailed.subject': 'Domainbestellung nicht abgeschlossen: {domainName}',
+    'email.domainFailed.title': 'Der Registrar hat Ihre Bestellung abgelehnt',
+    'email.domainFailed.body': 'Die Bestellung der Domain {domainName} wurde vom Registrar abgelehnt.',
+    'email.domainFailed.action':
+      'Öffnen Sie die Domain in der Konsole, um die Angaben zu korrigieren und es erneut zu versuchen, oder widerrufen Sie die Bestellung dort.',
+    'email.domainRenewalFailed.subject': 'Domain konnte nicht verlängert werden: {domainName}',
+    'email.domainRenewalFailed.title': 'Die Verlängerung Ihrer Domain ist fehlgeschlagen',
+    'email.domainRenewalFailed.body': 'Die Domain {domainName} konnte noch nicht verlängert werden.',
+    'email.domainRenewalFailed.action':
+      'Wir versuchen es weiter. Liegt die Domain in Ihrem eigenen Registrar-Konto, prüfen Sie dort Guthaben und Zugangsdaten.',
+    'email.domainExpiring.subject': 'Domain läuft bald ab: {domainName}',
+    'email.domainExpiring.title': 'Ihre Domain wird nicht verlängert',
+    'email.domainExpiring.body':
+      'Die Domain {domainName} wird nicht verlängert, weil das Abonnement gekündigt oder gesperrt ist.',
+    'email.domainExpiring.action':
+      'Um die Domain zu behalten, setzen Sie das Abonnement vor dem Ablauf fort oder begleichen Sie offene Rechnungen.',
+    'email.domainExpired.subject': 'Domain abgelaufen: {domainName}',
+    'email.domainExpired.title': 'Ihre Domain ist abgelaufen',
+    'email.domainExpired.body': 'Die Domain {domainName} ist abgelaufen.',
+    'email.domainExpired.action':
+      'Websites und E-Mail-Adressen der Domain funktionieren möglicherweise nicht mehr. Kontaktieren Sie uns, wenn Sie sie noch brauchen.',
+    'email.domainVerificationRequired.subject': 'Bitte Inhaber von {domainName} bestätigen',
+    'email.domainVerificationRequired.title': 'Der Inhaber muss die E-Mail-Adresse bestätigen',
+    'email.domainVerificationRequired.body': 'Der Inhaber der Domain {domainName} muss die E-Mail-Adresse bestätigen.',
+    'email.domainVerificationRequired.action':
+      'Der Registrar hat dem Inhaber eine eigene Nachricht geschickt. Ohne Bestätigung kann die Registry die Domain abschalten.',
+    'email.domainTransferOut.subject': 'Domain wird übertragen: {domainName}',
+    'email.domainTransferOut.title': 'Ihre Domain zieht zu einem anderen Registrar um',
+    'email.domainTransferOut.body':
+      'Für die Domain {domainName} wurde ein Transfer zu einem anderen Registrar gestartet.',
+    'email.domainTransferOut.action': 'Wenn Sie ihn nicht veranlasst haben, kontaktieren Sie uns bitte umgehend.',
+    'email.domainEnded.subject': 'Domain nicht mehr bei uns verwaltet: {domainName}',
+    'email.domainEnded.title': 'Wir verwalten Ihre Domain nicht mehr',
+    'email.domainEnded.body': 'Die Domain {domainName} wird nicht mehr von uns verwaltet.',
+    'email.domainEnded.action':
+      'Liegt sie in Ihrem eigenen Registrar-Konto, bleibt sie dort. Sie wird nicht mehr automatisch verlängert: Verlängern Sie sie dort rechtzeitig.',
+    'email.domainEvent.expiresAt': 'Läuft ab am {expiresAt}',
     'email.backupFailed.subject': 'Backup fehlgeschlagen: {serviceName}',
     'email.backupFailed.title': 'Ein Backup braucht Ihre Aufmerksamkeit',
     'email.backupFailed.body': 'das Backup „{planName}“ von {serviceName} ist fehlgeschlagen. {reason}',
@@ -654,6 +739,9 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.subscriptionCreated.title': 'Bestellbestätigung',
     'email.subscriptionCreated.intro': 'vielen Dank für Ihre Bestellung. Ihr Abonnement {subscription} ist bestätigt.',
     'email.subscriptionCreated.periodEnds': 'Der aktuelle Abrechnungszeitraum endet am {date}.',
+    'email.subscriptionCreated.setupFee': 'Einmalige Einrichtungsgebühr: {price} (inkl. USt.).',
+    'email.subscriptionCreated.firstPrice':
+      'Tarifpreis pro Abrechnungszeitraum: {price} bis zum {date}, danach {renewal} (inkl. USt.).',
     'email.subscriptionCreated.addons': 'Ausgewählte Add-ons:',
     'email.subscriptionCreated.addonPrice': '{price} pro Abrechnungszeitraum',
     'email.subscriptionCreated.billedInAdvance':

@@ -2,6 +2,7 @@ import type { CanActivateFn, Route } from '@angular/router';
 import type {
   ContributorNavigationArea,
   ContributorNavigationEntry,
+  ServiceKind,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
 
@@ -15,6 +16,8 @@ import type {
   ContributorNgrxRegistration,
   ContributorPage,
   ContributorUiModule,
+  OfferPlanFieldsComponent,
+  OrderPlanFields,
   ServiceDetailTabComponent,
 } from './contributor-ui.types';
 
@@ -39,6 +42,20 @@ export function collectContributorTabComponents(
 /** Localized service tab names by tab id (first module wins). Call after the locale is loaded. */
 export function collectContributorTabLabels(modules: readonly ContributorUiModule[]): Record<string, string> {
   return Object.assign({}, ...[...modules].reverse().map((module) => module.tabLabels?.() ?? {}));
+}
+
+/** Offer fields per service kind (first module wins). */
+export function collectOfferPlanFields(
+  modules: readonly ContributorUiModule[],
+): Partial<Record<ServiceKind, OfferPlanFieldsComponent>> {
+  return Object.assign({}, ...[...modules].reverse().map((module) => module.offerPlanFields ?? {}));
+}
+
+/** Order wizard steps per service kind (first module wins). */
+export function collectOrderPlanFields(
+  modules: readonly ContributorUiModule[],
+): Partial<Record<ServiceKind, OrderPlanFields>> {
+  return Object.assign({}, ...[...modules].reverse().map((module) => module.orderPlanFields ?? {}));
 }
 
 export function collectContributorNgrx(modules: readonly ContributorUiModule[]): ContributorNgrxRegistration {
@@ -172,10 +189,12 @@ export function contributorPageNavItems(
     });
 }
 
-/** One add-on area with a console page (dashboard "Modules" tab): localized label, icon, add-on name, page link. */
+/** One add-on area with a console page (dashboard "Modules" tab): localized label and description, icon, add-on name, page link. */
 export interface ContributorAreaRow {
   id: string;
   label: string;
+  /** What the page is for; empty when the page does not say. */
+  description: string;
   icon: string;
   moduleName: string;
   link: string;
@@ -193,6 +212,7 @@ export function contributorAreaRows(
     return {
       id: entry.id,
       label: item.label,
+      description: item.title && item.title !== item.label ? item.title : '',
       icon: item.icon,
       moduleName: entry.moduleName || entry.moduleKey,
       link: item.routerLink.join('/'),

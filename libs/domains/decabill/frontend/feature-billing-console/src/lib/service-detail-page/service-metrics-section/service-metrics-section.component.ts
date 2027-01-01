@@ -7,6 +7,7 @@ import {
   OnChanges,
   computed,
   inject,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -48,6 +49,9 @@ import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.compon
 import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
 
 import { formatMetricValue } from './service-metrics.format';
+
+/** Plot height of a metric chart; the stylesheet reserves it (plus ApexCharts' own spacing) before it is drawn. */
+const CHART_HEIGHT = 220;
 
 export interface RenderedMetricChart {
   key: string;
@@ -93,7 +97,7 @@ export function renderMetricChart(
         : s.points.map(([x, y]) => ({ x, y })),
     })) as ApexAxisChartSeries,
     empty,
-    chart: { ...(fpcChart('line', 220) as ApexChart), animations: { enabled: false } },
+    chart: { ...(fpcChart('line', CHART_HEIGHT) as ApexChart), animations: { enabled: false } },
     colors: fpcChartColors(chart.series.length),
     stroke: FPC_CHART_LINE_STROKE as ApexStroke,
     dataLabels: { enabled: false },
@@ -149,11 +153,17 @@ export class ServiceMetricsSectionComponent implements OnChanges {
   @Input({ required: true }) itemId!: string;
   @Input() adminMode = false;
 
+  /** A request finished (also a failed one): the section has its final height. */
+  readonly settled = output<void>();
+
   private readonly service = inject(ServiceMetricsService);
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
 
   readonly responsive = BILLING_CHART_RESPONSIVE;
+  readonly chartHeight = CHART_HEIGHT;
+  /** Empty charts shown while the first response is on its way. */
+  readonly placeholders = [1, 2, 3, 4];
   readonly range = signal<MetricRange>('24h');
   readonly data = signal<ServiceMetricsResponse | null>(null);
   readonly loading = signal(false);
@@ -181,10 +191,12 @@ export class ServiceMetricsSectionComponent implements OnChanges {
         next: (data) => {
           this.data.set(data);
           this.loading.set(false);
+          this.settled.emit();
         },
         error: () => {
           this.loading.set(false);
           this.error.set($localize`:@@featureServiceMetrics-loadFailed:Metrics could not be loaded.`);
+          this.settled.emit();
         },
       });
   }

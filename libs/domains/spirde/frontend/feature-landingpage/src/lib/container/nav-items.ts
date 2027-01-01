@@ -7,6 +7,7 @@ export const CLOUD_NAV_ITEMS: readonly SpirdeNavItem[] = [
   { label: $localize`:@@featureSpirde-nav-cloud:Cloud builder`, routerLink: '/cloud' },
   { label: $localize`:@@featureSpirde-nav-features:Managed features`, routerLink: '/features' },
   { label: $localize`:@@featureSpirde-nav-apps:Applications`, routerLink: '/apps' },
+  { label: $localize`:@@featureSpirde-nav-domains:Domains`, routerLink: '/domains' },
   { label: $localize`:@@featureSpirde-nav-locations:Technology and locations`, routerLink: '/locations' },
   { label: $localize`:@@featureSpirde-nav-providers:Supported providers`, routerLink: '/providers' },
   { label: $localize`:@@featureSpirde-nav-data-centers:Data center standards`, routerLink: '/data-centers' },

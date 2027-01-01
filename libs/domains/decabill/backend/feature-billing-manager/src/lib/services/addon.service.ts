@@ -10,7 +10,10 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { normalizeDeclaredChildAddons } from '../utils/addon-children.utils';
-import { partitionAddonsByProviderCompatibility } from '../utils/addon-compatibility.utils';
+import {
+  isAddonCompatibleWithProvider,
+  partitionAddonsByProviderCompatibility,
+} from '../utils/addon-compatibility.utils';
 import {
   getAddonOrderFields,
   mergeAddonDefaultValues,
@@ -242,11 +245,7 @@ export class AddonService {
         throw new BadRequestException(`Addon "${addon.key}" is not active`);
       }
 
-      if (
-        primaryProvider &&
-        addon.compatibleProviders.length > 0 &&
-        !addon.compatibleProviders.includes(primaryProvider)
-      ) {
+      if (primaryProvider && !isAddonCompatibleWithProvider(addon, primaryProvider)) {
         throw new BadRequestException(`Addon "${addon.key}" is not compatible with provider "${primaryProvider}"`);
       }
     }

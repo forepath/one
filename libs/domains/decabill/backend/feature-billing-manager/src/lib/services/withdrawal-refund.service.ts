@@ -10,6 +10,7 @@ import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import type { OpenPositionEntity } from '../entities/open-position.entity';
 import { PaymentRefundStatus } from '../entities/payment-refund.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
@@ -30,6 +31,7 @@ import { chargedUnits, unusedPeriodAmount } from '../utils/billing-proration.uti
 import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
 import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { subscriptionStartedAt } from '../utils/first-billing-period.util';
+import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
@@ -116,8 +118,67 @@ export class WithdrawalRefundService {
       new Date(),
       undelivered || plan.billingIntervalType === BillingIntervalType.ONCE,
     ).catch(ignoreProviderPriceUnavailable);
+    const setupGross = await this.estimateSetupFeesGross(subscription);
 
-    return amounts?.refundGross;
+    return amounts || setupGross > 0
+      ? roundCurrencyAmount((amounts?.refundGross ?? 0) + setupGross, subscription.currency)
+      : undefined;
+  }
+
+  /**
+   * Gives the setup fees of a withdrawn subscription back in full: not invoiced yet: dropped; invoiced: credited on
+   * their invoice. Safe to repeat.
+   */
+  async refundSetupFees(subscription: SubscriptionEntity, withdrawnAt: Date): Promise<void> {
+    for (const { position, invoice } of await this.setupFees(subscription)) {
+      if (!position.invoiceRefId) {
+        await this.openPositionsRepository?.deleteUnbilled(position.id);
+        continue;
+      }
+
+      const sourceRef = `withdrawal_setup:${position.id}`;
+
+      if (!invoice || (await this.invoiceCreditDocumentsRepository.findBySourceRef(sourceRef))) {
+        continue;
+      }
+
+      await this.creditInvoice(
+        subscription,
+        invoice,
+        Number(position.adjustmentNet),
+        withdrawnAt,
+        'setupFeeRefund',
+        sourceRef,
+      );
+    }
+  }
+
+  private async estimateSetupFeesGross(subscription: SubscriptionEntity): Promise<number> {
+    let gross = 0;
+
+    for (const { position, invoice } of await this.setupFees(subscription)) {
+      if (invoice) {
+        gross += (await this.capToInvoice(invoice, Number(position.adjustmentNet))).refundGross;
+      }
+    }
+
+    return gross;
+  }
+
+  /** Setup fees with the invoice they are on (null: not invoiced, or the invoice was voided). */
+  private async setupFees(
+    subscription: SubscriptionEntity,
+  ): Promise<Array<{ position: OpenPositionEntity; invoice: InvoiceEntity | null }>> {
+    const positions = (await this.openPositionsRepository?.findSetupFees(subscription.id)) ?? [];
+
+    return await Promise.all(
+      positions.map(async (position) => {
+        const invoice = position.invoiceRefId ? await this.invoicesRepository.findById(position.invoiceRefId) : null;
+        const voided = !invoice?.invoiceNumber || invoice.status === InvoiceStatus.VOID;
+
+        return { position, invoice: voided ? null : invoice };
+      }),
+    );
   }
 
   async applyProvisionedWithdrawalRefund(
@@ -168,7 +229,14 @@ export class WithdrawalRefundService {
         continue;
       }
 
-      const result = await this.creditInvoice(subscription, invoice, left, withdrawnAt, wholePrice, ref);
+      const result = await this.creditInvoice(
+        subscription,
+        invoice,
+        left,
+        withdrawnAt,
+        wholePrice ? 'withdrawnPrice' : 'unusedPeriod',
+        ref,
+      );
 
       if (result) {
         left -= result.refundNet ?? 0;
@@ -230,7 +298,7 @@ export class WithdrawalRefundService {
     invoice: InvoiceEntity,
     refundNet: number,
     withdrawnAt: Date,
-    wholePrice: boolean,
+    textKey: 'withdrawnPrice' | 'unusedPeriod' | 'setupFeeRefund',
     sourceRef: string,
   ): Promise<WithdrawalRefundResult | undefined> {
     // Credit from the invoice that was actually issued (its tax snapshot).
@@ -240,9 +308,9 @@ export class WithdrawalRefundService {
       return undefined;
     }
 
-    const suffix = withdrawnAt.getTime().toString(36);
+    const suffix = `${withdrawnAt.getTime().toString(36)}${textKey === 'setupFeeRefund' ? `-${sourceRef.slice(-6)}` : ''}`;
     // The credit note is in the language of the invoice it corrects (its line text too).
-    const lineDescription = lineText(documentLanguageOf(invoice), wholePrice ? 'withdrawnPrice' : 'unusedPeriod', {
+    const lineDescription = lineText(documentLanguageOf(invoice), textKey, {
       number: subscription.number,
     });
     const buyer = await this.customerProfilesRepository.findByUserId(subscription.userId);
@@ -659,6 +727,16 @@ export class WithdrawalRefundService {
       (sum, addon) => sum + Math.max(0, Number(addon.unitPriceSnapshot ?? 0) || 0),
       periodPrice,
     );
+    // The time of a first rate is given back at the price it was charged at.
+    const ratedPrices = [
+      { regularNet: periodPrice, rate: subscriptionFirstRate(plan, subscription) },
+      ...addons.map((row) => addonRatedPrice(plan, subscription, row)),
+    ];
+    const startAdjustment = (from: Date) =>
+      ratedPrices.reduce(
+        (sum, { regularNet, rate }) => sum + firstRateAdjustment(plan, subscription, rate, regularNet, from, periodEnd),
+        0,
+      );
     const invoice = await this.invoicesRepository.findLatestBillableBySubscription(subscription.id);
 
     if (wholePrice && !invoice) {
@@ -674,14 +752,19 @@ export class WithdrawalRefundService {
         ? await this.promotions.invoicedDiscountShare({
             invoiceId: invoice.id,
             subscriptionId: subscription.id,
-            chargedNet: fullPrice * (oneTime ? 1 : chargedUnits(plan, subscription, invoicedFrom, periodEnd)),
+            chargedNet: oneTime
+              ? fullPrice
+              : fullPrice * chargedUnits(plan, subscription, invoicedFrom, periodEnd) + startAdjustment(invoicedFrom),
             from: unusedFrom,
             until: periodEnd,
             currency,
           })
         : 0;
     const refundNet =
-      (oneTime ? fullPrice : unusedPeriodAmount(plan, subscription, fullPrice, unusedFrom)) * (1 - discountShare);
+      (oneTime
+        ? fullPrice
+        : unusedPeriodAmount(plan, subscription, fullPrice, unusedFrom) + startAdjustment(unusedFrom)) *
+      (1 - discountShare);
 
     if (refundNet < minBillableAmount(currency)) {
       return undefined;

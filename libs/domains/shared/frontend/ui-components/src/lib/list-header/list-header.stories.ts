@@ -11,7 +11,7 @@ const meta: Meta<FpcListHeaderComponent> = {
   parameters: {
     docs: {
       description: {
-        component: `**When to use:** The title bar of a page's item collection (list or table): name, count (\`count / total\` while searching) and optional trailing controls.
+        component: `**When to use:** The title bar of a page's item collection (list or table): name and optional trailing controls.
 
 **Pairs with:** \`fpc-list\`, \`fpc-search-field\`.`,
       },
@@ -27,14 +27,12 @@ const meta: Meta<FpcListHeaderComponent> = {
   ],
   args: {
     title: 'Clusters',
-    count: 3,
-    total: 3,
     sticky: true,
   },
   render: (args) => ({
     props: args,
     template: `<div style="max-width: 32rem">
-            <fpc-list-header [title]="title" [count]="count" [total]="total" [sticky]="sticky" />
+            <fpc-list-header [title]="title" [sticky]="sticky" />
             <fpc-list [flush]="true">
                 <fpc-list-item><span fpcListItemTitle>prod-eu</span></fpc-list-item>
                 <fpc-list-item><span fpcListItemTitle>prod-us</span></fpc-list-item>
@@ -49,7 +47,3 @@ export default meta;
 type Story = StoryObj<FpcListHeaderComponent>;
 
 export const Default: Story = {};
-
-export const Filtered: Story = {
-  args: { count: 1, total: 3 },
-};

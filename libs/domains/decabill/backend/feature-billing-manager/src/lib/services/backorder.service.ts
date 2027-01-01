@@ -88,8 +88,10 @@ import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { ScriptDeliveryService } from './script-delivery.service';
 import { ScriptDispatchService } from './script-dispatch.service';
 import { ScriptService } from './script.service';
+import { StartRatesService, subscriptionStartRateColumns } from './start-rates.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
+import { SubscriptionSetupFeeService } from './subscription-setup-fee.service';
 import { TaxCalculationService } from './tax-calculation.service';
 
 @Injectable()
@@ -124,6 +126,8 @@ export class BackorderService {
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
+    @Optional() private readonly startRates?: StartRatesService,
+    @Optional() private readonly setupFees?: SubscriptionSetupFeeService,
   ) {}
 
   async create(data: {
@@ -487,6 +491,12 @@ export class BackorderService {
       ).configSnapshot;
     }
 
+    const startRates = await this.startRates?.order({
+      plan,
+      currency,
+      configSnapshot: itemConfigSnapshot,
+      serviceType,
+    });
     const schedule = this.billingScheduleService.calculateSchedule(
       plan.billingIntervalType,
       plan.billingIntervalValue,
@@ -506,6 +516,7 @@ export class BackorderService {
         ...(shipsGoods ? { deliveryAddress } : {}),
         ...pickCustomerReferences(backorder),
         ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
+        ...subscriptionStartRateColumns(startRates),
       });
       const item = await this.subscriptionItemsRepository.create({
         subscriptionId: created.id,
@@ -656,6 +667,8 @@ export class BackorderService {
         schedule.currentPeriodEnd,
       );
     }
+
+    await this.setupFees?.record(await this.subscriptionsRepository.findByIdOrThrow(subscription.id));
 
     const fulfilled = await this.backordersRepository.update(backorderId, { status: BackorderStatus.FULFILLED });
 

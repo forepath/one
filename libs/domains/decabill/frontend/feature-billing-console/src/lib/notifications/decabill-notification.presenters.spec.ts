@@ -11,6 +11,11 @@ import type { ContributorUiModule } from '../contributors/contributor-ui.types';
 
 import { createDecabillNotificationContext, decabillNotificationPresenters } from './decabill-notification.presenters';
 
+jest.mock('../billing-country-options', () => ({
+  BILLING_COUNTRY_OPTIONS: [],
+  getCountryDisplayName: (code: string) => code,
+}));
+
 /** Live notification types of the billing manager's rule catalog (the backend is the source of truth). */
 function backendRuleTypes(): string[] {
   const file = readFileSync(

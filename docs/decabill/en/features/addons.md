@@ -111,7 +111,7 @@ The first-party **Containers** module (`moduleKey`: `container-manager`) is an [
 
 ## Integrated add-ons
 
-First-party add-on modules (Containers, DNS, Antivirus, Updates, Network, Interconnect, Application Store, Backups) are **integrated add-ons**. A module declares it through `integratedCatalogAddon` (`key`, `name`, `description`); on startup (in the process that runs migrations, after them) Decabill makes sure every tenant has exactly one catalog addon for it:
+First-party add-on modules (Containers, DNS, Domain, Antivirus, Updates, Network, Interconnect, Application Store, Backups) are **integrated add-ons**. A module declares it through `integratedCatalogAddon` (`key`, `name`, `description`); on startup (in the process that runs migrations, after them) Decabill makes sure every tenant has exactly one catalog addon for it:
 
 - missing: it is created (`implementationType: module`, the module key, price `0` monthly, config defaults from the module) and `addon.created` is sent;
 - present: the existing catalog addon of the module is adopted (the one with the declared key first, else the oldest) with its configuration, and re-activated if needed (`addon.updated`). Further catalog addons of the same module stay regular addons;
@@ -174,6 +174,10 @@ Builtin first-party contributor module (`ContainerManagerContributorModule` + co
 
 Builtin first-party contributor module (`DnsManagerContributorModule` + compile-time UI module), registered like the Containers add-on; module key `dns-manager`; an [integrated add-on](#integrated-add-ons) (catalog addon registered automatically, always active, not deletable). Declares the service-details tab `DNS` (`id: dns-manager`, order `110`) where customers manage records of subdomains and own domains. `provision` creates the generated subdomains of the plan's DNS zone offers; `teardown` releases subdomains (records deleted) and detaches customer zones. Its config fields (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) are admin defaults only and hidden from the order form; order-time values are never used for limits. Details: [DNS](./dns-manager.md).
 
+## First-party module: Domain
+
+Delivers services whose provider is a registrar. Module key `domain-manager`, tab `domain` (order `10`), scopes `domains:read|write|admin` and `domain_contacts:read|write|admin`, navigation entries `registered-domains` and `domain-contacts` for customers and admins; an [integrated add-on](#integrated-add-ons). It requires the DNS add-on (`requiredModules`) and declares `serviceKinds: ['domain']`, so it is part of every domain plan and never offered on server plans. The registrars are providers of the kind `domain`, registered like server providers. Details: [Domains](./domains.md).
+
 ## First-party modules: Antivirus, Updates, Network
 
 Three host management modules, built and registered like the Containers add-on (own contributor modules, [integrated add-ons](#integrated-add-ons), compatible with the built-in provisioning images `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9`):
@@ -213,14 +217,14 @@ A module add-on whose required module is not part of the selection (no active ca
 
 A code module can contribute its own sidebar areas (e.g. a customer page that spans several services) with `navigationEntries`, without touching the host:
 
-| Field            | Meaning                                                                                                                                                              |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | Lowercase slug (`^[a-z][a-z0-9-]{0,63}$`); route segment and console page key                                                                                        |
-| `area`           | `customer` (listed in the dashboard's **Modules** tab, a paged table of areas with their add-on; a row opens the page) or `admin` (shown in the **Extensions** area) |
-| `label`          | Fallback label (max. 100 characters); the console prefers the localized label of its page                                                                            |
-| `icon`           | Bootstrap icon name without `bi-` (e.g. `diagram-3`)                                                                                                                 |
-| `order`          | Sort key (ties by id)                                                                                                                                                |
-| `isVisible(ctx)` | Optional own rule (`ctx: { userId, isAdmin }`), replaces the default below                                                                                           |
+| Field            | Meaning                                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Lowercase slug (`^[a-z][a-z0-9-]{0,63}$`); route segment and console page key                                                                                                      |
+| `area`           | `customer` (listed in the dashboard's **Modules** tab, searchable cards with the title and description of the page; a card opens it) or `admin` (shown in the **Extensions** area) |
+| `label`          | Fallback label (max. 100 characters); the console prefers the localized label of its page                                                                                          |
+| `icon`           | Bootstrap icon name without `bi-` (e.g. `diagram-3`)                                                                                                                               |
+| `order`          | Sort key (ties by id)                                                                                                                                                              |
+| `isVisible(ctx)` | Optional own rule (`ctx: { userId, isAdmin }`), replaces the default below                                                                                                         |
 
 **Visibility.** By default a customer entry is shown while at least one active, orderable plan offers an add-on of the module (listed in the plan, or added by a provisioning option or another add-on), even before a service uses it, so customers can prepare the basics first (e.g. backup targets); it also stays while one of their services has a pending or active add-on of the module. Contributors that let customers prepare something without a service check the same rule with `AddonOfferingService.assertAvailable(userId, moduleKey)` (`403`, `code: ADDON_NOT_OFFERED`). An admin entry is shown to admins and managers while an active catalog add-on of the module exists and at least one service uses it. Admin entries are never resolved for customers, whatever a module rule returns. A module rule that throws, returns anything but `true` or takes longer than 2 seconds hides its entry. Invalid entries are skipped; when two modules use the same `area` and `id`, the first registered module wins.
 
@@ -282,6 +286,7 @@ See [Webhooks](./webhooks.md) and [Email notifications](./email-notifications.md
 
 - [Containers](./container-manager.md) Docker host diagnostics addon and service tab
 - [DNS](./dns-manager.md) DNS zones addon and service tab
+- [Domains](./domains.md) Domain addon and registrars
 - [Service details](./service-details.md) Tabs and extension registry
 - [Dynamic provider plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` and `configFields`
 - [scripts](./scripts.md) Env var and random default pattern

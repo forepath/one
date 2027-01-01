@@ -35,6 +35,7 @@ import { CatalogPricesService } from '../services/catalog-prices.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
+import { StartRatesAdminService } from '../services/start-rates-admin.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
 import { normalizeOsImagePatterns, sameOsImagePatterns, validateOsImagePatterns } from '../utils/os-image.utils';
 
@@ -52,6 +53,7 @@ export class AddonsController {
     @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
     @Optional() private readonly customerCloudSettings?: CustomerCloudCatalogSettingsService,
+    @Optional() private readonly startRates?: StartRatesAdminService,
   ) {}
 
   @Get()
@@ -159,6 +161,12 @@ export class AddonsController {
     const priceColumns = await this.baseCurrency.resolveAddon(dto);
     const customerCloudColumns =
       (await this.customerCloudSettings?.resolveAddonColumns({ dto, baseCurrency: priceColumns.baseCurrency })) ?? {};
+    const startRateColumns =
+      (await this.startRates?.resolveColumns({
+        owner: 'addon',
+        dto: dto.startRates ?? {},
+        baseCurrency: priceColumns.baseCurrency,
+      })) ?? {};
     const sanitized = this.addonService.resolveConfigForWrite({
       implementationType: dto.implementationType,
       moduleKey: dto.moduleKey,
@@ -201,12 +209,14 @@ export class AddonsController {
       mandatoryChildAddonIds: childLists.mandatoryChildAddonIds,
       isActive: dto.isActive ?? true,
       ...customerCloudColumns,
+      ...startRateColumns,
     });
 
     await this.meterService.syncAddonModuleMeters(row);
     await this.catalogPriceViews.save(CatalogPriceTargetType.ADDON, row.id, dto.prices, row.baseCurrency);
     await this.baseCurrency.syncAddonManagedPrice(row);
     await this.customerCloudSettings?.syncAddonPrices(row, dto.customerCloudPrices);
+    await this.startRates?.syncPrices('addon', row, dto.startRates ?? {});
     this.notificationPublisher?.publishCatalogAddon('addon.created', row);
 
     return await this.mapToResponse(row, true);
@@ -362,6 +372,16 @@ export class AddonsController {
       })) ?? {},
     );
 
+    Object.assign(
+      updatePayload,
+      (await this.startRates?.resolveColumns({
+        owner: 'addon',
+        dto: dto.startRates ?? {},
+        existing,
+        baseCurrency: updatePayload.baseCurrency ?? existing.baseCurrency,
+      })) ?? {},
+    );
+
     const row = await this.addonsRepository.update(id, updatePayload);
 
     await this.meterService.syncAddonModuleMeters(row);
@@ -380,6 +400,7 @@ export class AddonsController {
 
     await this.baseCurrency.syncAddonManagedPrice(row);
     await this.customerCloudSettings?.syncAddonPrices(row, dto.customerCloudPrices);
+    await this.startRates?.syncPrices('addon', row, dto.startRates ?? {}, existing.baseCurrency);
     this.notificationPublisher?.publishCatalogAddon('addon.updated', row);
 
     return await this.mapToResponse(row, true);
@@ -396,6 +417,7 @@ export class AddonsController {
 
     await this.addonsRepository.delete(id);
     await this.catalogPriceViews.deleteForTargets(CatalogPriceTargetType.ADDON, [id]);
+    await this.startRates?.deletePrices('addon', id);
     await this.catalogPriceViews.deleteForTargets(
       CatalogPriceTargetType.ADDON_METER,
       meterLinks.map((link) => link.attachmentId),
@@ -475,6 +497,7 @@ export class AddonsController {
       customerCloudBasePrice: row.customerCloudBasePrice ?? null,
       customerCloudBaseCurrencyBasePrice: row.customerCloudBaseCurrencyBasePrice ?? null,
       customerCloudPrices: (await this.customerCloudSettings?.addonPrices(row.id)) ?? [],
+      startRates: await this.startRates?.response('addon', row),
     };
   }
 

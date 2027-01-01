@@ -5,7 +5,7 @@ import { FpcPageHeaderComponent } from '@forepath/shared/frontend/ui-components'
 import { DnsDomainsListComponent } from '../dns-domains-list/dns-domains-list.component';
 
 /**
- * Domains of the signed-in customer across all services: own domains (added, delegated, filled with records and
+ * DNS of the signed-in customer across all services: own domains (added, delegated, filled with records and
  * assigned to services in any order) and the subdomains their services hold.
  */
 @Component({
@@ -17,5 +17,5 @@ import { DnsDomainsListComponent } from '../dns-domains-list/dns-domains-list.co
   host: { class: 'd-flex flex-column flex-grow-1 min-h-0' },
 })
 export class DnsDomainsPageComponent {
-  readonly pageTitle = $localize`:@@featureDnsManager-domainsTitle:Domains`;
+  readonly pageTitle = $localize`:@@decabillNotifications-sourceDnsManager:DNS`;
 }

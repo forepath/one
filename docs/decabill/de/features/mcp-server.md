@@ -65,7 +65,7 @@ sequenceDiagram
     M-->>C: Ergebnis, als Daten gekennzeichnet
 ```
 
-Clients können pro Tool nach einer Bestätigung fragen, weil Lesen, Ändern und Löschen getrennte Tools sind. Eine Operation mit dem falschen Tool auszuführen wird abgelehnt.
+Clients können pro Tool nach einer Bestätigung fragen, weil Lesen, Ändern und Löschen getrennte Tools sind. Eine Operation mit dem falschen Tool auszuführen wird abgelehnt. Operationen, die sich nicht rückgängig machen lassen, zählen als Löschen, auch wenn sie etwas anlegen: Eine [Domain](./domains.md) zu registrieren, zu übertragen oder zu verlängern braucht `run_delete_operation`.
 
 Die Liste der Operationen entsteht beim Start aus den registrierten Routen und wird mit den OpenAPI- und AsyncAPI-Dokumenten beschrieben. Sie passt daher immer zur laufenden Version. Routen von Add-ons und [Plugins](./dynamic-provider-plugins.md#contributor-nest-module-nestmodule) gehören dazu, sobald sie registriert sind.
 

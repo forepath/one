@@ -78,6 +78,7 @@ export const BILLING_RESOLVE_KEYS = {
   systemUpdateFailed: keyed('system_update.failed', 'itemId', 'action'),
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
   backupProblem: keyed('backup.problem', 'planId'),
+  domainProblem: keyed('domain.problem', 'domainId'),
   appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
   customerDnsAccountInvalid: keyed('customer_dns_account.verification_failed', 'customerDnsAccountId'),
   customerCloudAccountInvalid: keyed('customer_cloud_account.verification_failed', 'customerCloudAccountId'),
@@ -97,6 +98,7 @@ const SERVER_DELETION: readonly BillingInAppParamSpec[] = [
   'providerId',
   'providerReference',
 ];
+const DOMAIN: readonly BillingInAppParamSpec[] = [...SERVICE_ITEM, 'domainId', 'name', 'action', 'expiresAt'];
 const BACKUP: readonly BillingInAppParamSpec[] = [...SERVICE_ITEM, 'backupId', 'serviceName', 'planId', 'planName'];
 const BACKUP_RESTORE: readonly BillingInAppParamSpec[] = [
   ...SERVICE_ITEM,
@@ -249,6 +251,40 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     resolveKey: BILLING_RESOLVE_KEYS.appInstallationFailed,
   },
   'app_installation.taken_down': { audience: 'customer', severity: 'warning', params: APP_INSTALLATION },
+  'domain.activated': {
+    audience: 'customer',
+    severity: 'success',
+    params: DOMAIN,
+    resolves: BILLING_RESOLVE_KEYS.domainProblem,
+  },
+  'domain.failed': {
+    audience: 'customer',
+    severity: 'danger',
+    params: [...DOMAIN, 'errorCode'],
+    resolveKey: BILLING_RESOLVE_KEYS.domainProblem,
+  },
+  'domain.renewed': {
+    audience: 'customer',
+    severity: 'success',
+    params: DOMAIN,
+    resolves: BILLING_RESOLVE_KEYS.domainProblem,
+  },
+  'domain.renewal_failed': {
+    audience: 'customer',
+    severity: 'danger',
+    params: [...DOMAIN, 'errorCode'],
+    resolveKey: BILLING_RESOLVE_KEYS.domainProblem,
+  },
+  'domain.expiring': { audience: 'customer', severity: 'warning', params: DOMAIN },
+  'domain.expired': { audience: 'customer', severity: 'danger', params: DOMAIN },
+  'domain.verification_required': { audience: 'customer', severity: 'warning', params: DOMAIN },
+  'domain.transfer_out': { audience: 'customer', severity: 'warning', params: DOMAIN },
+  'domain.ended': {
+    audience: 'customer',
+    severity: 'info',
+    params: DOMAIN,
+    resolves: BILLING_RESOLVE_KEYS.domainProblem,
+  },
   // Backups: nightly successes stay quiet (they end an open problem); a completed manual one is seen in the console.
   'backup.completed': {
     audience: 'customer',

@@ -14,6 +14,7 @@ import {
   type DnsProviderRecordFilter,
   type DnsProviderRecordInput,
   type DnsProviderZone,
+  type DnsZoneDnssec,
 } from './dns-provider.interface';
 
 export const CLOUDFLARE_DNS_PROVIDER_TYPE = 'cloudflare';
@@ -40,6 +41,15 @@ interface CloudflareZone {
   status?: string;
   name_servers?: string[];
   account?: { id?: string };
+}
+
+interface CloudflareDnssec {
+  status?: string;
+  key_tag?: number | null;
+  algorithm?: string | null;
+  digest_type?: string | null;
+  digest?: string | null;
+  public_key?: string | null;
 }
 
 interface CloudflareRecord {
@@ -137,6 +147,44 @@ export class CloudflareDnsProvider implements DnsProvider {
   async deleteZone(ref: string): Promise<void> {
     this.assertId(ref, 'zone');
     await this.request({ method: 'DELETE', url: `/zones/${ref}` });
+  }
+
+  async getDnssec(ref: string): Promise<DnsZoneDnssec> {
+    return this.mapDnssec(await this.request<CloudflareDnssec>(await this.dnssecRequest(ref, 'GET')));
+  }
+
+  async setDnssec(ref: string, enabled: boolean): Promise<DnsZoneDnssec> {
+    return this.mapDnssec(
+      await this.request<CloudflareDnssec>({
+        ...(await this.dnssecRequest(ref, 'PATCH')),
+        data: { status: enabled ? 'active' : 'disabled' },
+      }),
+    );
+  }
+
+  /** `getZone` first: it leaves out zones that do not belong to a bound account. */
+  private async dnssecRequest(ref: string, method: 'GET' | 'PATCH'): Promise<AxiosRequestConfig> {
+    if (!(await this.getZone(ref))) throw new DnsProviderError('Zone not found', false, 404);
+
+    return { method, url: `/zones/${ref}/dnssec` };
+  }
+
+  private mapDnssec(dnssec: CloudflareDnssec): DnsZoneDnssec {
+    const { key_tag: keyTag, algorithm, digest_type: digestType, digest, public_key: publicKey } = dnssec;
+
+    return {
+      enabled: dnssec.status === 'active' || dnssec.status === 'pending',
+      ds:
+        keyTag && algorithm && digestType && digest
+          ? {
+              keyTag,
+              algorithm: Number(algorithm),
+              digestType: Number(digestType),
+              digest: digest.toUpperCase(),
+              ...(publicKey ? { publicKey } : {}),
+            }
+          : null,
+    };
   }
 
   async listRecords(ref: string, filter?: DnsProviderRecordFilter): Promise<DnsProviderRecord[]> {

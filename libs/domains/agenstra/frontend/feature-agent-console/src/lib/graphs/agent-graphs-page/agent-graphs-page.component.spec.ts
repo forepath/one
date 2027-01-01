@@ -302,11 +302,10 @@ describe('AgentGraphsPageComponent', () => {
 
     expect(graphsFacade.loadNodeDetail).toHaveBeenCalledWith('client-1', 'agent-1', 'code', 'file:src/a.ts');
     expect(query('[data-testid="agent-graphs-node-header"]')?.textContent).toContain('a.ts');
-    // Header style for the node (name + type), subheader style (with counts) for its relation lists.
+    // Header style for the node (name + type), subheader style for its relation lists.
     expect(query('[data-testid="agent-graphs-node-header"] h1')?.textContent).toContain('a.ts');
     expect(query('[data-testid="agent-graphs-node-header"] .fpc-object-header__meta')?.textContent).toContain('File');
     expect(query('[data-testid="agent-graphs-outgoing-header"]')?.textContent).toContain('Outgoing');
-    expect(query('[data-testid="agent-graphs-outgoing-header"] [data-testid="fpc-list-header-count"]')).toBeNull();
     // Without a loaded detail the relations come from the document.
     expect(component.outgoingRelations().map((relation) => relation.targetId)).toEqual([
       'file:src/b.ts',

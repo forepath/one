@@ -717,7 +717,10 @@ components:
               `app_repository.synced` is a webhook only. Backups relays `backup.failed`, `backup.overdue`,
               `backup_restore.completed` / `failed` and `backup_target.missing` to the customer (params: `subscriptionId`,
               `itemId`, `serviceName`, plan, backup and restore ids, `errorCode`); the next completed backup of the plan
-              ends a failure; `backup.completed` is a webhook only
+              ends a failure; `backup.completed` is a webhook only. Domain relays `domain.activated`, `domain.failed`,
+              `domain.renewed`, `domain.renewal_failed`, `domain.expiring`, `domain.expired`,
+              `domain.verification_required`, `domain.transfer_out` and `domain.ended` to the customer (params:
+              `subscriptionId`, `itemId`, `domainId`, `name`, `action`, `expiresAt`, `errorCode`)
           severity:
             type: string
             enum: [success, info, warning, danger]

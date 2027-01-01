@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, LOCALE_ID } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import {
+  DEFAULT_PUBLIC_OFFERING_CURRENCY,
   formatPublicOfferingAmount,
   formatPublicOfferingPrice,
   type PublicServicePlanOffering,
@@ -82,5 +83,25 @@ export class SpirdePricingComponent {
     const price = formatPublicOfferingAmount(amount, currency, this.locale);
 
     return prefix ? $localize`:@@featureSpirde-builder-from:from ${price}:PRICE:` : price;
+  }
+
+  /** Setup fee and first price, always next to the later price above. */
+  startPriceNote(plan: PublicServicePlanOffering): string | null {
+    if (plan.priceUnavailable) {
+      return null;
+    }
+
+    const currency = plan.currency || DEFAULT_PUBLIC_OFFERING_CURRENCY;
+    const money = (amount: number) => formatPublicOfferingAmount(amount, currency, this.locale);
+    const notes = [
+      plan.firstPriceGross === undefined
+        ? null
+        : $localize`:@@featureSpirde-pricing-first-price:First period ${money(plan.firstPriceGross)}:PRICE:`,
+      plan.setupGross
+        ? $localize`:@@featureSpirde-pricing-setup-fee:plus ${money(plan.setupGross)}:PRICE: setup fee, once`
+        : null,
+    ].filter(Boolean);
+
+    return notes.join(', ') || null;
   }
 }

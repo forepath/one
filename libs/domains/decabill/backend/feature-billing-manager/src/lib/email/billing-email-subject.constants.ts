@@ -28,8 +28,28 @@ const creditNoteParams = (ctx: Record<string, unknown>) => ({
   creditNoteNumber: asString(ctx.creditNoteNumber),
   invoiceNumber: asString(ctx.invoiceNumber),
 });
+/** Events of the shared template `domain-event`; the publisher sets one of them in the context. */
+const DOMAIN_EVENT_SUBJECTS: Readonly<Record<string, string>> = {
+  activated: 'Domain active',
+  failed: 'Domain order failed',
+  renewalFailed: 'Domain renewal failed',
+  expiring: 'Domain expires soon',
+  expired: 'Domain expired',
+  verificationRequired: 'Please confirm the owner of the domain',
+  transferOut: 'Domain is being transferred away',
+  ended: 'Domain ended',
+};
+const domainEventSubject: EmailSubjectBuilder = (context, translate) => {
+  const event = Object.keys(DOMAIN_EVENT_SUBJECTS).find((key) => context[key] === true) ?? 'activated';
+  const domainName = asString(context.domainName);
+
+  return translate
+    ? translate(`email.domain${event[0].toUpperCase()}${event.slice(1)}.subject`, { domainName })
+    : `${DOMAIN_EVENT_SUBJECTS[event]}: ${domainName}`;
+};
 
 export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
+  'domain-event': domainEventSubject,
   'invoice-issued': subject(
     'email.invoiceIssued.subject',
     (ctx) => `Your invoice ${asString(ctx.invoiceNumber)} is ready`,
@@ -327,6 +347,14 @@ export const BILLING_EMAIL_EVENTS = [
   'app_installation.failed',
   'backup.failed',
   'backup.overdue',
+  'domain.activated',
+  'domain.failed',
+  'domain.renewal_failed',
+  'domain.expiring',
+  'domain.expired',
+  'domain.verification_required',
+  'domain.transfer_out',
+  'domain.ended',
   'dns_zone.expiring',
   'dns_zone.expired',
   'dns_zone.records_left',

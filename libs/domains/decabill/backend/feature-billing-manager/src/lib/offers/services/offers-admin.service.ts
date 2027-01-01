@@ -655,6 +655,9 @@ export class OffersAdminService {
         customerCloudPending: customerCloud,
       },
     );
+
+    this.subscriptionOrderPreparationService.assertOfferable(prepared);
+
     const recommendedCloudAccountId = customerCloud
       ? await this.subscriptionOrderPreparationService.assertRecommendedCloudAccount(
           userId,
@@ -670,6 +673,13 @@ export class OffersAdminService {
         ? null
         : await this.subscriptionOrderPreparationService.priceInCurrency(prepared, userId, currency);
     const periodUnitPriceNet = priced ? priced.periodUnitPriceNet : prepared.periodUnitPriceNet;
+    const pricingSnapshot = priced ? priced.pricingSnapshot : prepared.pricingSnapshot;
+    const startPrices = await this.subscriptionOrderPreparationService.startPricesForOffer(
+      prepared,
+      pricingSnapshot,
+      currency,
+      payload,
+    );
 
     return {
       taxInput: mapOfferPlanTemplateLineToTaxInput(payload.description, periodUnitPriceNet, taxCategory),
@@ -693,7 +703,15 @@ export class OffersAdminService {
         customerCloud,
         recommendedCloudAccountId,
         promotionCode: payload.promotionCode?.trim() || null,
-        pricingSnapshot: priced ? priced.pricingSnapshot : prepared.pricingSnapshot,
+        pricingSnapshot: {
+          ...pricingSnapshot,
+          ...startPrices,
+          // Shown again when the draft is edited.
+          negotiatedStartPrices: {
+            setupFeeNet: payload.setupFeeNet ?? null,
+            firstPeriodNet: payload.firstPeriodNet ?? null,
+          },
+        },
         planNameSnapshot: prepared.planName,
         availabilityCheckedAt: prepared.availabilityCheckedAt,
       },

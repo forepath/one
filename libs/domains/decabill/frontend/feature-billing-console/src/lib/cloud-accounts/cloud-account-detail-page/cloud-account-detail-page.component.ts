@@ -40,6 +40,7 @@ import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
 import { CloudAccountModalComponent } from '../cloud-account-modal/cloud-account-modal.component';
 import { notifyCloudAccountVerified } from '../cloud-accounts-page/cloud-accounts-page.component';
 import {
+  cloudAccountOptionsOfKind,
   cloudAccountServiceLink,
   cloudAccountsErrorMessage,
   cloudAccountStatusLabel,
@@ -145,6 +146,10 @@ export class CloudAccountDetailPageComponent {
   );
 
   readonly account = signal<CustomerCloudAccount | null>(null);
+  /** Registrar accounts are listed in their own section. */
+  readonly backLink = computed(() =>
+    this.account()?.serviceKind === 'domain' ? '/cloud-accounts/domains' : '/cloud-accounts',
+  );
   readonly options = signal<CustomerCloudAccountOptions | null>(null);
   readonly services = signal<CustomerCloudAccountService[]>([]);
   readonly loading = signal(false);
@@ -248,7 +253,7 @@ export class CloudAccountDetailPageComponent {
         next: ({ account, services, options }) => {
           this.account.set(account);
           this.services.set(services);
-          this.options.set(options);
+          this.options.set(cloudAccountOptionsOfKind(options, account.serviceKind ?? 'server'));
           this.loading.set(false);
         },
         error: (error: unknown) => {

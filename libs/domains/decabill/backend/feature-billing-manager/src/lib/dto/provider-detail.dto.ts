@@ -1,3 +1,5 @@
+import type { ServiceKind } from '../utils/service-kind.utils';
+
 import type { DeclaredMeterDefinition } from './declared-meter.dto';
 
 export interface ProviderEnvDefaultField {
@@ -23,6 +25,11 @@ export class ProviderDetailDto {
    * Human-readable display name (e.g. Hetzner).
    */
   displayName!: string;
+
+  /**
+   * What the provider delivers: `server` (default) or `domain` (registrars, see `BillingProviderModule.domains`).
+   */
+  serviceKind?: ServiceKind;
 
   /**
    * Compatibility group for interchangeable providers on one service type.

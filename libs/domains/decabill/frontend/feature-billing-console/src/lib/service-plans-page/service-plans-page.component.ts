@@ -47,6 +47,7 @@ import {
   type ServicePlanArticleMode,
   type ServicePlanOrderingHighlight,
   type ServicePlanResponse,
+  type StartRatesInput,
   type ServiceTypeResponse,
   type TaxCategory,
   type TaxPreviewRates,
@@ -134,6 +135,7 @@ import {
   isDocumentTermsFormValid,
   type DocumentTermsFormModel,
 } from '../document-terms/document-terms.util';
+import { DOMAIN_TLDS_CONFIG_KEY, isDomainServiceType } from '../domain-plan.util';
 import { InventoryArticleImagesComponent } from '../inventory/inventory-article-images/inventory-article-images.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
 import { optionalNumberInput, requiredNumberInput } from '../optional-number-input.util';
@@ -167,6 +169,13 @@ import {
 import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
 import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
+import { StartRatesFieldsComponent } from '../shared/start-rates-fields/start-rates-fields.component';
+import {
+  emptyStartRatesForm,
+  startRatesForm,
+  startRatesPayload,
+  type StartRatesForm,
+} from '../shared/start-rates-fields/start-rates.util';
 import { activeState } from '../shared/table-states';
 import { getOrderHandlingLabel, getPlanArticleModeLabel } from '../shop/shop-labels';
 
@@ -232,6 +241,7 @@ interface ServerTypeProviderGroup {
     FpcCheckPickerComponent,
     FpcCheckPickerRowDirective,
     CatalogCurrencyPricesComponent,
+    StartRatesFieldsComponent,
     InventoryArticleImagesComponent,
     CurrencySelectComponent,
     FpcFormTextDirective,
@@ -356,6 +366,9 @@ export class ServicePlansPageComponent implements OnInit {
   private plansRequest?: Subscription;
   /** Search / page / page size of the table; every change loads one page from the API. */
   readonly paging = dbServerPaging((query) => this.loadPlansPage(query));
+  private readonly providerDetailsList = toSignal(this.typesFacade.getProviderDetails$(), {
+    initialValue: [] as ProviderDetail[],
+  });
   private readonly serviceTypesList = toSignal(this.typesFacade.getServiceTypes$(), {
     initialValue: [] as ServiceTypeResponse[],
   });
@@ -546,6 +559,77 @@ export class ServicePlansPageComponent implements OnInit {
 
   setCustomerCloudPricingOpen(mode: 'create' | 'edit', expanded: boolean): void {
     this.customerCloudPricingExpanded[mode] = expanded;
+  }
+
+  /** Setup fee and first price of the plan being created / edited, per price set. */
+  readonly startRates: Record<'create' | 'edit', StartRatesForm> = {
+    create: emptyStartRatesForm(),
+    edit: emptyStartRatesForm(),
+  };
+  readonly startRateMode = (mode: string): 'create' | 'edit' => (mode === 'create' ? 'create' : 'edit');
+  /** Customer price of a first base price: the plan's margins apply like on the regular price. */
+  readonly firstPriceEstimates = {
+    create: (basePrice: string) => this.firstPriceEstimate('create', basePrice),
+    edit: (basePrice: string) => this.firstPriceEstimate('edit', basePrice),
+  };
+  readonly customerCloudFirstEstimates = {
+    create: (basePrice: string) => this.customerCloudFirstEstimate('create', basePrice),
+    edit: (basePrice: string) => this.customerCloudFirstEstimate('edit', basePrice),
+  };
+
+  private firstPriceEstimate(mode: 'create' | 'edit', basePrice: string): number | null {
+    const form = this.planFormFor(mode);
+
+    return this.getEstimatedPrice(basePrice, form.marginPercent, form.marginFixed);
+  }
+
+  private customerCloudFirstEstimate(mode: 'create' | 'edit', basePrice: string): number | null {
+    const form = this.planFormFor(mode);
+
+    return this.getEstimatedPrice(
+      basePrice,
+      form.customerCloudMarginPercent ?? undefined,
+      form.customerCloudMarginFixed ?? undefined,
+    );
+  }
+
+  private startRatesPayload(mode: 'create' | 'edit'): StartRatesInput {
+    return startRatesPayload(this.startRates[mode], this.planBaseCurrency(mode), {
+      recurring: !this.isOnceInterval(mode),
+      customPricing: this.customerCloudCustomPricing(mode),
+    });
+  }
+
+  /** The service type of the form sells domains: one year in advance, no servers, meters or subdomains. */
+  isDomainPlanForm(mode: 'create' | 'edit'): boolean {
+    const serviceTypeId = mode === 'create' ? this.createForm.serviceTypeId : this.editingPlan?.serviceTypeId;
+
+    return isDomainServiceType(serviceTypeId, this.serviceTypesList(), this.providerDetailsList());
+  }
+
+  /** Domain plans with several registrars order every domain at the one with the lowest renewal price. */
+  providerSelectionLabel(mode: 'create' | 'edit'): string {
+    return this.isDomainPlanForm(mode)
+      ? $localize`:@@featureServicePlans-severalRegistrars:Use several registrars`
+      : $localize`:@@featureServicePlans-allowCustomerProviderSelection:Allow provider selection`;
+  }
+
+  providerSelectionHint(mode: 'create' | 'edit'): string {
+    return this.isDomainPlanForm(mode)
+      ? $localize`:@@featureServicePlans-severalRegistrarsHelp:Every domain is ordered at the registrar with the lowest renewal price for its ending.`
+      : $localize`:@@featureServicePlans-allowCustomerProviderSelectionHelp:Customers can pick a provider from the selected options.`;
+  }
+
+  providerConfigKeyLabel(key: string): string {
+    return key === DOMAIN_TLDS_CONFIG_KEY
+      ? $localize`:@@featureServicePlans-domainTlds:Domain endings customers can order`
+      : key;
+  }
+
+  providerConfigKeyHint(schema: Record<string, ConfigSchemaProperty>, key: string): string | null | undefined {
+    return key === DOMAIN_TLDS_CONFIG_KEY
+      ? $localize`:@@featureServicePlans-domainTldsHint:Separated by commas, for example com, net, org. Empty: every ending of the registrar.`
+      : this.getProviderConfigPropertyDescription(schema, key);
   }
 
   customerCloudPriceRowsFor(mode: 'create' | 'edit'): CatalogPriceRow[] {
@@ -2295,6 +2379,18 @@ export class ServicePlansPageComponent implements OnInit {
 
     this.createForm.providerConfigDefaults = this.createForm.providerConfigDefaults ?? {};
 
+    if (isDomainServiceType(this.createForm.serviceTypeId, serviceTypes, providerDetails)) {
+      // Registries sell years: other intervals are refused.
+      this.createForm.billingIntervalType = 'year';
+      this.createForm.billingIntervalValue = 1;
+      this.createForm.billInAdvance = true;
+      this.createForm.autoRecalculatePriceDaily = true;
+      this.createForm.allowCustomerProviderSelection = this.supportsCustomerProviderSelection(
+        serviceTypes,
+        this.createForm.serviceTypeId,
+      );
+    }
+
     if (!this.providerSupportsAddons(serviceTypes, providerDetails, this.createForm.serviceTypeId, 'create')) {
       delete this.createForm.providerConfigDefaults['allowedAddonIds'];
       delete this.createForm.providerConfigDefaults['mandatoryAddonIds'];
@@ -3569,6 +3665,7 @@ export class ServicePlansPageComponent implements OnInit {
     // Reopening discards unsaved meter changes: the loaded meters are the new snapshot and working copy.
     this.setEditAttachedMeters(plan.meters ?? []);
     this.editCurrencyPrices = catalogPriceRows(plan.prices);
+    this.startRates.edit = startRatesForm(plan.startRates, this.planBaseCurrencyOf(plan));
     this.customerCloudPriceRows = { ...this.customerCloudPriceRows, edit: catalogPriceRows(plan.customerCloudPrices) };
     this.loadPlanAttachedMeters(plan.id);
     this.currentServerTypes = [];
@@ -3726,6 +3823,7 @@ export class ServicePlansPageComponent implements OnInit {
           isActive: this.createForm.isActive ?? true,
           prices: catalogPricesPayload(this.createCurrencyPrices, this.planBaseCurrency('create')),
           ...this.customerCloudPayload('create', isNone),
+          startRates: this.startRatesPayload('create'),
         });
       });
     });
@@ -3799,6 +3897,7 @@ export class ServicePlansPageComponent implements OnInit {
           isActive: this.editForm.isActive,
           prices: catalogPricesPayload(this.editCurrencyPrices, this.planBaseCurrency('edit')),
           ...this.customerCloudPayload('edit', isNone),
+          startRates: this.startRatesPayload('edit'),
         };
 
         this.savePlanMeterChanges(planId)
@@ -4001,6 +4100,7 @@ export class ServicePlansPageComponent implements OnInit {
   private resetCreateForm(): void {
     this.createForm = this.getDefaultCreateForm();
     this.createCurrencyPrices = [];
+    this.startRates.create = emptyStartRatesForm();
     this.customerCloudPriceRows = { ...this.customerCloudPriceRows, create: [] };
     this.resetCreateAttachedMeters();
     this.createTermsForm = emptyDocumentTermsForm();

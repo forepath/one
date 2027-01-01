@@ -1,0 +1,16 @@
+@if (prices(); as start) {
+  <div class="small text-body-secondary" data-testid="offer-line-start-prices">
+    @if (start.setupNet !== null) {
+      <div>
+        <span i18n="@@featureAdminOffers-setupFeeNet">Setup fee (net)</span>:
+        {{ start.setupNet | fpcMoney: currency() }}
+      </div>
+    }
+    @if (start.firstPeriodNet !== null) {
+      <div>
+        <span i18n="@@featureAdminOffers-firstPeriodNet">First price per period (net)</span>:
+        {{ start.firstPeriodNet | fpcMoney: currency() }}
+      </div>
+    }
+  </div>
+}

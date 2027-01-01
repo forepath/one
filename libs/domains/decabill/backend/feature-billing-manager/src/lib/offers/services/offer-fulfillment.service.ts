@@ -25,6 +25,7 @@ import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { OfferLineItemsRepository } from '../repositories/offer-line-items.repository';
 import { OffersRepository } from '../repositories/offers.repository';
+import { offerStartPricesOf } from '../utils/map-offer-line-items.util';
 import { offerCurrencyViolation } from '../utils/offer-currency.util';
 
 import { OfferInvoicingConfigService, type ResolvedOfferInvoicing } from './offer-invoicing-config.service';
@@ -196,6 +197,7 @@ export class OfferFulfillmentService {
         promotionCode: line.promotionCode ?? undefined,
         autoBackorder: line.autoBackorder,
         ...(currency !== DEFAULT_CURRENCY ? { currency, fixedPeriodNet: Number(line.unitPriceNet) } : {}),
+        fixedStartRates: offerStartPricesOf(line).startRates,
         // The accepted offer's (frozen) references carry over to the subscription and its invoices.
         customerReferences: pickCustomerReferences(offer),
       });

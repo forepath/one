@@ -39,6 +39,9 @@ export interface OfferFormLineItem {
   customerCloud: boolean;
   /** Plan lines: account the employee recommends (preselected at acceptance); null for none. */
   recommendedCloudAccountId: string | null;
+  /** Plan lines: negotiated setup fee and first price per period (net); null: those of the plan. */
+  setupFeeNet: number | string | null;
+  firstPeriodNet: number | string | null;
 }
 
 export function createEmptyOfferFormLine(lineType: OfferLineType = 'standard'): OfferFormLineItem {
@@ -65,6 +68,8 @@ export function createEmptyOfferFormLine(lineType: OfferLineType = 'standard'): 
     scheduledAt: '',
     customerCloud: false,
     recommendedCloudAccountId: null,
+    setupFeeNet: null,
+    firstPeriodNet: null,
   };
 }
 
@@ -118,6 +123,17 @@ export function mapOfferFormLinesToDto(lines: OfferFormLineItem[]): OfferLineInp
 
         if (addonConfigs) {
           payload.addonConfigs = addonConfigs;
+        }
+
+        const setupFeeNet = numberInputValue(line.setupFeeNet);
+        const firstPeriodNet = numberInputValue(line.firstPeriodNet);
+
+        if (setupFeeNet !== null) {
+          payload.setupFeeNet = setupFeeNet;
+        }
+
+        if (firstPeriodNet !== null) {
+          payload.firstPeriodNet = firstPeriodNet;
         }
 
         if (line.autoBackorder) {
@@ -220,6 +236,13 @@ export function mapOfferDetailLinesToForm(lines: OfferLineResponse[]): OfferForm
       base.autoBackorder = false;
       base.customerCloud = line.customerCloud === true;
       base.recommendedCloudAccountId = line.recommendedCloudAccountId ?? null;
+
+      const negotiated = (line.pricingSnapshot?.['negotiatedStartPrices'] ?? {}) as Partial<
+        Pick<OfferFormLineItem, 'setupFeeNet' | 'firstPeriodNet'>
+      >;
+
+      base.setupFeeNet = negotiated.setupFeeNet ?? null;
+      base.firstPeriodNet = negotiated.firstPeriodNet ?? null;
     }
 
     return base;

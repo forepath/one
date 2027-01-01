@@ -413,7 +413,8 @@ export class BillingStatusGateway implements OnGatewayInit, OnGatewayConnection,
             const subItems = await this.subscriptionItemServerService.listItems(sub.id, currentUserId);
             const activeItem = subItems.find((i) => i.provisioningStatus === 'active');
 
-            if (!activeItem) {
+            // Domains have no server to report on.
+            if (!activeItem || activeItem.serviceKind === 'domain') {
               continue;
             }
 

@@ -168,6 +168,32 @@ describe('Subscription Server Info Effects', () => {
     });
   });
 
+  it('should list domains without asking for server info', (done) => {
+    const store = createMockStore([mockSubscription, { ...mockSubscription, id: 'sub-2' }]);
+
+    subscriptionItemsService.listSubscriptionItems.mockImplementation((id) =>
+      of([
+        id === 'sub-1'
+          ? mockItem
+          : { ...mockItem, id: 'item-2', subscriptionId: id, serviceKind: 'domain' as const, suspended: true },
+      ]),
+    );
+    subscriptionItemsService.getServerInfo.mockReturnValue(of(mockServerInfo));
+    actions$ = of(loadOverviewServerInfo());
+
+    loadOverviewServerInfoEffect(actions$, store as never, subscriptionItemsService).subscribe((result) => {
+      expect(subscriptionItemsService.getServerInfo).toHaveBeenCalledTimes(1);
+      expect(result).toMatchObject({
+        serverInfoBySubscriptionId: { 'sub-1': mockServerInfo },
+        activeItemIdBySubscriptionId: { 'sub-1': 'item-1', 'sub-2': 'item-2' },
+        serviceBySubscriptionId: { 'sub-2': 'domain' },
+        provisioningStatusBySubscriptionId: { 'sub-1': 'active', 'sub-2': 'active' },
+        suspensionCauseBySubscriptionId: { 'sub-1': null, 'sub-2': 'administrative' },
+      });
+      done();
+    });
+  });
+
   it('should include pending_withdrawal subscriptions while the instance is still live', (done) => {
     const pendingWithdrawal = { ...mockSubscription, status: 'pending_withdrawal' as const };
     const store = createMockStore([pendingWithdrawal]);

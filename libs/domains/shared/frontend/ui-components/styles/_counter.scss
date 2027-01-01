@@ -1,0 +1,13 @@
+// Counter of a list row, search group or vertical tab: small muted digits at the end of the row instead of a badge. It is
+// a normal flex item (one regular gap after badges or actions) and ends at the row's end inset, so the counters of a list
+// line up on the right.
+
+@mixin counter {
+  flex: 0 0 auto;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}

@@ -116,6 +116,14 @@ export class SubscriptionEntity {
   @Column({ type: 'jsonb', nullable: true, name: 'frozen_pricing' })
   frozenPricing?: PlanCommercialPricingSnapshot | null;
 
+  /** Setup fee of the plan, fixed at order time in the subscription currency; null: none. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'setup_fee_net' })
+  setupFeeNet?: string | null;
+
+  /** Plan price per period (net, without add-ons) during the first full interval, fixed at order time; null: the regular price. */
+  @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'first_period_net' })
+  firstPeriodNet?: string | null;
+
   /** Where the plan's articles ship to (snapshot at order time; null for plans without articles). */
   @Column({ type: 'jsonb', nullable: true, name: 'delivery_address' })
   deliveryAddress?: DeliveryAddressSnapshot | null;

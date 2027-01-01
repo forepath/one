@@ -6,6 +6,7 @@ import type { ChildAddonLinkDto } from './child-addons.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import type { AttachedMeterResponseDto } from './meter-response.dto';
 import type { ScriptOrderFieldDto } from './script-response.dto';
+import type { StartRatesResponse } from './start-rates.dto';
 
 export class AddonResponseDto {
   id!: string;
@@ -50,6 +51,8 @@ export class AddonResponseDto {
   customerCloudBaseCurrencyBasePrice?: string | null;
   /** Explicit customer cloud base prices in currencies other than EUR. */
   customerCloudPrices?: CatalogPriceDto[];
+
+  startRates?: StartRatesResponse;
   /** Effective base price per relevant currency (explicit or derived from EUR, `null` without rate). */
   currencyPrices?: CatalogCurrencyPriceDto[];
 }

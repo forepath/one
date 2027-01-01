@@ -85,6 +85,40 @@ describe('DnsDomainDetailPageComponent', () => {
     zones = { verifyZone: jest.fn(() => of({ status: 'active' })) };
   });
 
+  it('shows the facts of the domain above the tabs, with the provider only for staff', () => {
+    const keys = (fixture: ReturnType<typeof create>) =>
+      [...fixture.nativeElement.querySelectorAll('[data-testid="dns-domain-details"] [data-key]')].map((item) =>
+        (item as HTMLElement).getAttribute('data-key'),
+      );
+    const customer = create();
+
+    expect(keys(customer)).toEqual(['nameservers', 'hosting', 'recordQuota', 'lastVerified', 'created']);
+    expect(customer.nativeElement.querySelector('[data-key="nameservers"] dd').textContent).toContain('ns1.example');
+
+    TestBed.resetTestingModule();
+    domains['getAsAdmin'].mockReturnValue(
+      of({
+        ...base,
+        kind: 'customer',
+        ownerEmail: 'c@example.com',
+        subdomains: [],
+        recordQuota: 0,
+        providerName: 'Cloudflare',
+        description: 'Shop',
+        isServiceHostnameZone: false,
+        allowCustomerSubdomains: false,
+      }),
+    );
+
+    expect(keys(create({ dnsDomainsAdmin: true }))).toEqual([
+      'nameservers',
+      'provider',
+      'lastVerified',
+      'created',
+      'description',
+    ]);
+  });
+
   it('reads the records of an own domain through the domain', () => {
     const fixture = create();
 

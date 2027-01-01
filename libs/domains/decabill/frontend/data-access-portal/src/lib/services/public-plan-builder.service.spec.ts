@@ -42,6 +42,13 @@ describe('PublicPlanBuilderService', () => {
     expect(request.body).toEqual({ provider: 'hetzner', customerCloud: true, addonIds: ['a'] });
   });
 
+  it('lists the domain endings, in the chosen currency if there is one', () => {
+    service.listDomainEndings().subscribe();
+    service.listDomainEndings('USD').subscribe();
+    http.expectOne(`${API}/public/domain-endings`);
+    http.expectOne(`${API}/public/domain-endings?currency=USD`);
+  });
+
   it('lists the public applications', () => {
     service.listApplications().subscribe();
     expect(http.expectOne(`${API}/contributor/addon/application-store/public-apps`).request.method).toBe('GET');

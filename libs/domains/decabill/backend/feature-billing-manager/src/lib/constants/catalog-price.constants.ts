@@ -21,6 +21,8 @@ import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
  *   rate currency is the base. Not part of the catalog price preview either.
  * - `*_customer_cloud`: the same field of the customer cloud price set (services run in the customer's own cloud
  *   account, custom pricing): plan period price, addon base price and meter override unit prices.
+ * - `*_setup` / `*_first`: the setup fee and the price of the first interval of a plan (customer price per billing
+ *   period) or add-on (base price).
  */
 export enum CatalogPriceTargetType {
   SERVICE_PLAN = 'service_plan',
@@ -42,6 +44,14 @@ export enum CatalogPriceTargetType {
   SERVICE_PLAN_METER_CUSTOMER_CLOUD = 'service_plan_meter_customer_cloud',
   SERVICE_TYPE_METER_CUSTOMER_CLOUD = 'service_type_meter_customer_cloud',
   ADDON_METER_CUSTOMER_CLOUD = 'addon_meter_customer_cloud',
+  SERVICE_PLAN_SETUP = 'service_plan_setup',
+  SERVICE_PLAN_FIRST = 'service_plan_first',
+  ADDON_SETUP = 'addon_setup',
+  ADDON_FIRST = 'addon_first',
+  SERVICE_PLAN_SETUP_CUSTOMER_CLOUD = 'service_plan_setup_customer_cloud',
+  SERVICE_PLAN_FIRST_CUSTOMER_CLOUD = 'service_plan_first_customer_cloud',
+  ADDON_SETUP_CUSTOMER_CLOUD = 'addon_setup_customer_cloud',
+  ADDON_FIRST_CUSTOMER_CLOUD = 'addon_first_customer_cloud',
 }
 
 /** Customer cloud price target of a standard target (same item, customer cloud price set). */
@@ -51,6 +61,10 @@ export const CUSTOMER_CLOUD_CATALOG_TARGET: Partial<Record<CatalogPriceTargetTyp
   [CatalogPriceTargetType.SERVICE_PLAN_METER]: CatalogPriceTargetType.SERVICE_PLAN_METER_CUSTOMER_CLOUD,
   [CatalogPriceTargetType.SERVICE_TYPE_METER]: CatalogPriceTargetType.SERVICE_TYPE_METER_CUSTOMER_CLOUD,
   [CatalogPriceTargetType.ADDON_METER]: CatalogPriceTargetType.ADDON_METER_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.SERVICE_PLAN_SETUP]: CatalogPriceTargetType.SERVICE_PLAN_SETUP_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.SERVICE_PLAN_FIRST]: CatalogPriceTargetType.SERVICE_PLAN_FIRST_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.ADDON_SETUP]: CatalogPriceTargetType.ADDON_SETUP_CUSTOMER_CLOUD,
+  [CatalogPriceTargetType.ADDON_FIRST]: CatalogPriceTargetType.ADDON_FIRST_CUSTOMER_CLOUD,
 };
 
 /** Targets priced in their own base currency: an explicit EUR price is allowed for them (the database agrees). */

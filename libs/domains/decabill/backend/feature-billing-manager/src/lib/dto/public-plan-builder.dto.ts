@@ -167,4 +167,8 @@ export interface PublicPlanEstimateDto {
     taxTotal: number;
     totalGross: number;
   };
+  /** Setup fees of the plan and its add-ons, charged once. */
+  setup?: { totalNet: number; taxTotal: number; totalGross: number };
+  /** Price per period until `endsAt`; afterwards the totals above apply. */
+  firstRate?: { totalNet: number; taxTotal: number; totalGross: number; endsAt: string };
 }

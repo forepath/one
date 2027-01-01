@@ -85,6 +85,8 @@ import { dbServerPaging } from '../shared/server-paging';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 import { provisioningState, suspendedState } from '../shared/table-states';
 
+import { ModuleGridComponent } from './module-grid/module-grid.component';
+
 @Component({
   selector: 'framework-billing-overview',
   standalone: true,
@@ -110,6 +112,7 @@ import { provisioningState, suspendedState } from '../shared/table-states';
     FpcTabGroupComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
+    ModuleGridComponent,
   ],
   templateUrl: './overview.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -186,7 +189,7 @@ export class OverviewComponent implements OnInit {
 
   readonly instanceRowId = (item: SubscriptionWithServerInfo): string => `${item.subscription.id}:${item.itemId}`;
   readonly instanceLink = (item: SubscriptionWithServerInfo): string | null =>
-    item.itemId && this.isInstanceReady(item)
+    item.itemId && (this.isInstanceReady(item) || (item.service === 'domain' && item.provisioningStatus === 'active'))
       ? `/subscriptions/${encodeURIComponent(item.subscription.id)}/services/${encodeURIComponent(item.itemId)}?from=dashboard`
       : null;
 
@@ -215,9 +218,11 @@ export class OverviewComponent implements OnInit {
       id: 'server',
       label: $localize`:@@featureOverview-colServer:Server`,
       value: (item) =>
-        [item.serviceTypeName, item.serverInfo ? this.serverLocationLabel(item.serverInfo.metadata) : null]
-          .filter((part): part is string => !!part)
-          .join(', '),
+        item.service === 'domain'
+          ? ''
+          : [item.serviceTypeName, item.serverInfo ? this.serverLocationLabel(item.serverInfo.metadata) : null]
+              .filter((part): part is string => !!part)
+              .join(', '),
       priority: 2,
     },
     {
@@ -362,37 +367,17 @@ export class OverviewComponent implements OnInit {
   private readonly requestedTab = toSignal(this.route.queryParamMap.pipe(map((params) => params.get('tab'))), {
     initialValue: null,
   });
-  /** `addons` only while there is an add-on area; the tab bar is hidden otherwise. */
-  readonly activeTab = computed<'services' | 'addons'>(() =>
-    this.requestedTab() === 'addons' && this.addonAreas().length > 0 ? 'addons' : 'services',
+  /** `modules` only while there is an add-on area; the tab bar is hidden otherwise. */
+  readonly activeTab = computed<'services' | 'modules'>(() =>
+    this.requestedTab() === 'modules' && this.addonAreas().length > 0 ? 'modules' : 'services',
   );
   readonly servicesTabLabel = $localize`:@@featureOverview-tabServices:Services`;
-  readonly addonsTabLabel = $localize`:@@featureOverview-tabAddons:Modules`;
-  readonly addonAreasLabel = $localize`:@@featureOverview-addonAreas:Add-on areas`;
-  readonly searchAddonAreasPlaceholder = $localize`:@@featureOverview-searchAddonAreas:Search add-ons`;
-  readonly addonAreaRowId = (row: ContributorAreaRow): string => row.id;
-  readonly addonAreaLink = (row: ContributorAreaRow): string => row.link;
-  readonly addonAreaColumns: FpcTableColumn<ContributorAreaRow>[] = [
-    {
-      id: 'area',
-      label: $localize`:@@featureOverview-colAddonArea:Area`,
-      value: (row) => row.label,
-      sortable: true,
-      required: true,
-    },
-    {
-      id: 'addon',
-      label: $localize`:@@featureOverview-colAddon:Add-on`,
-      value: (row) => row.moduleName,
-      sortable: true,
-      priority: 1,
-    },
-  ];
+  readonly modulesTabLabel = $localize`:@@featureOverview-tabAddons:Modules`;
 
   onTabChange(id: string | null): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab: id === 'addons' ? 'addons' : null },
+      queryParams: { tab: id === 'modules' ? 'modules' : null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -446,6 +431,10 @@ export class OverviewComponent implements OnInit {
 
     if (item.service === 'none') {
       return $localize`:@@featureOverview-bareServerService:Server`;
+    }
+
+    if (item.service === 'domain') {
+      return $localize`:@@featureDomains-colDomain:Domain`;
     }
 
     return item.serviceLabel?.trim() || item.service;

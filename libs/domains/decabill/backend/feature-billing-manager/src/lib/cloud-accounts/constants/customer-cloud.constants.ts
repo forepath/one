@@ -48,6 +48,8 @@ export enum CustomerCloudVerificationError {
   REJECTED = 'credentials_rejected',
   /** Valid token without write permission (servers cannot be created). */
   READ_ONLY = 'credentials_read_only',
+  /** Registrars that only accept listed addresses: the customer has to add ours. */
+  IP_NOT_ALLOWED = 'ip_not_allowed',
   MISSING = 'credentials_missing',
   UNREACHABLE = 'provider_unreachable',
   /** Token rotation: running services of the account are not visible with the new credentials. */

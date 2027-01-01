@@ -78,7 +78,7 @@
 
     @if (selectedGrant(); as grant) {
       <!-- Grant badges and actions; a writable zone needs no badge (read-only shows by the missing record actions). -->
-      @if (adminMode || grant.scope === 'subdomain' || grant.zone.status !== 'active') {
+      @if (adminMode || grant.zone.status !== 'active') {
         <div
           class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom small"
           data-testid="dns-grant-info"
@@ -87,9 +87,6 @@
             <fpc-badge size="sm" tone="info" i18n="@@featureDnsManager-customerAccess"
               >Customer: {{ grant.access === 'write' ? writeLabel : readLabel }}</fpc-badge
             >
-          }
-          @if (grant.scope === 'subdomain') {
-            <span class="text-body-secondary" data-testid="dns-grant-parent">{{ subdomainOf(grant) }}</span>
           }
           @if (grant.zone.status !== 'active') {
             <fpc-badge
@@ -121,6 +118,10 @@
           data-testid="dns-grant-nameservers"
         />
       }
+
+      <div class="dns-manager-tab__details px-3 py-2 border-bottom">
+        <fpc-key-value-list [items]="detailItems()" [columns]="2" data-testid="dns-grant-details" />
+      </div>
 
       <framework-dns-records-table
         [source]="recordSource()"

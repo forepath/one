@@ -44,6 +44,9 @@
                       {{ billingIntervalSuffix(plan.billingIntervalType, plan.billingIntervalValue) }}</span
                     >
                   </p>
+                  @if (startPriceNote(plan); as note) {
+                    <p class="small text-muted mb-3" data-testid="plan-start-prices">{{ note }}</p>
+                  }
                 }
                 @if (plan.description) {
                   <p class="text-muted small mb-0">{{ plan.description }}</p>

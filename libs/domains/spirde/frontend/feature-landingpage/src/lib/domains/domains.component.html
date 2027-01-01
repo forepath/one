@@ -1,0 +1,151 @@
+<framework-spirde-page-hero
+  heading="Your name on the internet"
+  i18n-heading="@@featureSpirde-domains-title"
+  lead="Register a new domain or bring the one you have. It lives in the same portal as your servers, with DNS set up from the start."
+  i18n-lead="@@featureSpirde-domains-lead"
+>
+  <fpc-button variant="primary" size="xl" btnClass="rounded-3" [href]="catalogUrl">
+    <i class="bi bi-globe2" aria-hidden="true"></i><span i18n="@@featureSpirde-domains-order">Order a domain</span>
+  </fpc-button>
+</framework-spirde-page-hero>
+
+<section id="endings" class="py-10 bg-body-tertiary grid-section">
+  <div class="container grid-section__container">
+    <div class="text-center pb-5">
+      <h2 class="h2 fw-semibold mb-4 text-body-emphasis" i18n="@@featureSpirde-domains-list">Endings and prices</h2>
+      <p class="lead text-muted mb-0 mx-auto section-lead" i18n="@@featureSpirde-domains-list-lead">
+        You see the first price and the renewal side by side. Whether your name is free, the portal tells you when you
+        order.
+      </p>
+    </div>
+    @if (state() === 'ready' && endings().length) {
+      @if (searchable()) {
+        <div class="spirde-domains__search mx-auto mb-4">
+          <label class="visually-hidden" for="domains-search" i18n="@@featureSpirde-domains-search"
+            >Search endings</label
+          >
+          <input
+            id="domains-search"
+            type="search"
+            class="form-control form-control-lg"
+            placeholder="Search endings"
+            i18n-placeholder="@@featureSpirde-domains-search"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </div>
+      }
+      <p class="visually-hidden" role="status">{{ visibleEndings().length }}</p>
+      @if (visibleEndings().length) {
+        <div class="card border rounded-3 shadow-sm overflow-hidden text-start mx-auto spirde-domains__card">
+          <table class="table align-middle mb-0 spirde-domains">
+            <thead>
+              <tr>
+                <th scope="col" i18n="@@featureSpirde-domains-ending">Ending</th>
+                <th scope="col">{{ columns.registration }}</th>
+                <th scope="col">{{ columns.transfer }}</th>
+                <th scope="col">{{ columns.renewal }}</th>
+                <th scope="col">
+                  <span class="visually-hidden" i18n="@@featureSpirde-domains-order">Order a domain</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of visibleEndings(); track entry.ending) {
+                <tr>
+                  <th scope="row" class="h5 fw-semibold mb-0">.{{ entry.ending }}</th>
+                  <td [attr.data-label]="columns.registration">
+                    <div>
+                      @if (entry.registration; as first) {
+                        {{ price(first.gross, entry) }}
+                        @if (entry.setupFee; as setup) {
+                          <span class="d-block small text-muted" i18n="@@featureSpirde-domains-setup"
+                            >plus {{ price(setup.gross, entry) }} once</span
+                          >
+                        }
+                      } @else {
+                        <span class="text-muted" i18n="@@featureSpirde-domains-unavailable">Not available</span>
+                      }
+                    </div>
+                  </td>
+                  <td [attr.data-label]="columns.transfer">
+                    <div>
+                      @if (entry.transfer; as first) {
+                        {{ price(first.gross, entry) }}
+                        @if (entry.setupFee; as setup) {
+                          <span class="d-block small text-muted" i18n="@@featureSpirde-domains-setup"
+                            >plus {{ price(setup.gross, entry) }} once</span
+                          >
+                        }
+                      } @else {
+                        <span class="text-muted" i18n="@@featureSpirde-domains-unavailable">Not available</span>
+                      }
+                    </div>
+                  </td>
+                  <td [attr.data-label]="columns.renewal">
+                    <div>
+                      {{ price(entry.renewal.gross, entry) }}
+                      <span class="small text-muted">{{ interval(entry) }}</span>
+                    </div>
+                  </td>
+                  <td class="spirde-domains__action">
+                    <a class="small fw-semibold text-decoration-none" [href]="orderUrl(entry)"
+                      ><span i18n="@@featureSpirde-module-start">Get started</span
+                      ><span class="visually-hidden">: .{{ entry.ending }}</span></a
+                    >
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="text-center text-muted mb-0" i18n="@@featureSpirde-domains-none">
+          We do not offer this ending yet. Ask us about it.
+        </p>
+      }
+      <p class="small text-muted text-center mx-auto mt-4 mb-0 section-lead" i18n="@@featureSpirde-domains-note">
+        New domain and transfer show the price of the first period. Prices are for customers in Germany, including DNS
+        and VAT. Names a registry sells as premium cost more. The price that counts is the one shown before you order.
+      </p>
+    } @else {
+      <div class="text-center">
+        <p class="lead text-muted mb-4">
+          @if (state() === 'loading') {
+            <span i18n="@@featureSpirde-domains-loading">Loading endings</span>
+          } @else if (state() === 'failed') {
+            <span i18n="@@featureSpirde-apps-failed">The list could not be loaded.</span>
+          } @else {
+            <span i18n="@@featureSpirde-domains-empty"
+              >The price list is being prepared. Ask us about the domain you need.</span
+            >
+          }
+        </p>
+        @if (state() === 'failed') {
+          <fpc-button variant="primary" (click)="retry()"
+            ><span i18n="@@featureSpirde-builder-retry">Try again</span></fpc-button
+          >
+        } @else if (state() === 'ready') {
+          <fpc-button variant="outline-primary" routerLink="/contact"
+            ><span i18n="@@featureSpirde-cta-contact">Talk to us</span></fpc-button
+          >
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<framework-spirde-feature-grid
+  sectionId="care"
+  heading="More than a name"
+  i18n-heading="@@featureSpirde-domains-care"
+  lead="You choose the name. The platform takes care of the rest."
+  i18n-lead="@@featureSpirde-domains-care-lead"
+  [features]="care"
+/>
+<framework-spirde-cta
+  heading="Looking for another ending?"
+  i18n-heading="@@featureSpirde-domains-cta"
+  lead="Tell us which one you need, or how many domains you want to bring along."
+  i18n-lead="@@featureSpirde-domains-cta-lead"
+/>

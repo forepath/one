@@ -32,12 +32,13 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcItemCardComponent,
+  FpcKeyValueListComponent,
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
 import { hideBillingModal, showBillingModal } from '../../../billing-modal';
 import { DnsDomainsService } from '../dns-domains.service';
-import { dnsNameserversMessage, dnsSubdomainOfLabel } from '../dns-domains.util';
+import { dnsGrantDetailItems, dnsNameserversMessage } from '../dns-domains.util';
 import { dnsErrorLink, dnsErrorMessage } from '../dns-manager.errors';
 import { DnsManagerService } from '../dns-manager.service';
 import type { DnsGrant, DnsManagerOverview, DnsZoneOffer } from '../dns-manager.types';
@@ -92,6 +93,7 @@ export function dnsAddKinds(options: {
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcInputGroupComponent,
+    FpcKeyValueListComponent,
     FpcLaneHeaderComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -146,6 +148,11 @@ export class DnsManagerTabComponent implements OnChanges {
   readonly selectedGrant = computed(
     () => this.grants().find((grant) => grant.id === this.selectedGrantId()) ?? this.grants()[0] ?? null,
   );
+  readonly detailItems = computed(() => {
+    const grant = this.selectedGrant();
+
+    return grant ? dnsGrantDetailItems(grant, this.overview()?.limits.recordQuota ?? 0, this.adminMode) : [];
+  });
   readonly writable = computed(() => this.selectedGrant()?.writable === true);
   /** Records of the selected grant (a new source reloads the table). */
   readonly recordSource = computed<DnsRecordSource>(() => {
@@ -244,10 +251,6 @@ export class DnsManagerTabComponent implements OnChanges {
 
   nameserversMessage(grant: DnsGrant): string {
     return dnsNameserversMessage(grant.zone.nameservers);
-  }
-
-  subdomainOf(grant: DnsGrant): string {
-    return dnsSubdomainOfLabel(grant.zone.name);
   }
 
   grantKindLabel(grant: DnsGrant): string {

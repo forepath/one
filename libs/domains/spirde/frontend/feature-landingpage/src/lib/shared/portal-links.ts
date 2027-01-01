@@ -43,6 +43,11 @@ export function buildOrderUrl(portalBaseUrl: string, selection?: SpirdeOrderSele
   return `${portalBaseUrl}/orders/subscriptions?${params.toString()}`;
 }
 
+/** Plan catalog of the portal, filtered to one service type (`domain`: all domain plans). */
+export function buildCatalogUrl(portalBaseUrl: string, serviceType: string): string {
+  return `${portalBaseUrl}/orders/subscriptions?${new URLSearchParams({ order: 'true', serviceType }).toString()}`;
+}
+
 /** Base URL of the portal in the page language (only production builds are localized). Call it in an injection context. */
 export function injectPortalBaseUrl(): string {
   const environment = inject<EnvironmentWithLandingAndCommunication>(ENVIRONMENT);

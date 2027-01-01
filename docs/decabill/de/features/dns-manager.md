@@ -6,7 +6,7 @@ DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider. Dec
 
 ## Übersicht
 
-- **DNS-Provider** sind austauschbar. Eingebaut ist der Provider `cloudflare`; weitere Provider werden über `DYNAMIC_DNS_PROVIDERS` geladen (siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#dns-provider)). `BILLING_DEFAULT_DNS_PROVIDER` wählt den Provider pro Mandant (Standard `cloudflare`).
+- **DNS-Provider** sind austauschbar. Eingebaut sind `cloudflare` und das DNS der [Registrare](./domains.md#registrare) `opensrs`, `dynadot` und `resellerinterface`; weitere Provider werden über `DYNAMIC_DNS_PROVIDERS` geladen (siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#dns-provider)). `BILLING_DEFAULT_DNS_PROVIDER` wählt den Provider pro Mandant (Standard `cloudflare`).
 - **DNS-Zonen** werden unter **Administration → Anbieter → DNS** verwaltet (Route `/administration/dns-zones`). Sobald eine Zone existiert, führt auch **Administration → Erweiterungen → DNS-Zonen** dorthin. Die Seite **Anbieter** hat zwei Tabs: **Tarife** (Servicetypen) und **DNS**.
 - Eine Plattformzone pro Mandant kann die **Hostnamen-Zone** sein: Dort entstehen die generierten Hostnamen bereitgestellter Services (`<hostname>.<zone>`). Siehe [Server-Bereitstellung](./server-provisioning.md#tls-und-dns).
 - Das Add-on **DNS** (Modulschlüssel `dns-manager`) ergänzt die [Servicedetails](./service-details.md) um den Tab **DNS**. Kunden verwalten dort Einträge von Subdomains unter Plattformzonen und von eigenen Domains.
@@ -135,9 +135,13 @@ Kunden finden alle ihre Domains unter **Domains** (`/addons/domains`, Tab **Modu
 - **Automatisches Entfernen**: Von Kunden hinzugefügte Domains, die nie delegiert wurden und zu keinem Service gehören, werden nach `BILLING_DNS_PENDING_DOMAIN_DAYS` entfernt; der Kunde wird eine Woche vorher und beim Entfernen informiert. Domains in eigenen DNS-Konten bleiben im Konto; sie werden hier auch dann entfernt, wenn das Konto seine Zugangsdaten nicht mehr akzeptiert.
 - Überschneidet sich ein Name mit einer eigenen Domain oder einer angebotenen Plattformzone, wird er mit einem Hinweis darauf abgelehnt; bei jeder anderen Überschneidung heißt es nur, dass die Domain bereits verwaltet wird.
 
+Die Seite einer Domain und der Tab DNS eines Service zeigen die Details der Domain über den Einträgen: Nameserver, wo sie liegt, Eintragslimit, letzte Prüfung der Delegation und wann sie hinzugefügt wurde. Das Team sieht zusätzlich den DNS-Provider, die Verwendung der Zone und ihre Beschreibung.
+
+Über einen Tarif bestellte Domains haben eigene Seiten (**Registrierte Domains**), siehe [Domains](./domains.md); ihre Zone ist hier eine eigene Domain.
+
 ### Eigene DNS-Konten
 
-Kunden können eigene Domains in **ihrem eigenen Konto bei einem DNS-Provider** führen (eingebaut: Cloudflare) statt in dem des Betreibers, wie [Kunden-Cloud-Konten](./customer-cloud-accounts.md) bei Servern. Verwaltet werden sie unter **Konto → Cloud-Konten → DNS** (`/cloud-accounts/dns`). Der Tab ist immer sichtbar; Konten können eingerichtet werden, bevor ein Tarif sie erlaubt; ebenso ihre Domains. Der Tarif entscheidet, welche Services sie nutzen dürfen.
+Kunden können eigene Domains in **ihrem eigenen Konto bei einem DNS-Provider** führen (eingebaut: Cloudflare und das DNS der [Registrare](./domains.md#registrare) OpenSRS, Dynadot und ResellerInterface) statt in dem des Betreibers, wie [Kunden-Cloud-Konten](./customer-cloud-accounts.md) bei Servern. Verwaltet werden sie unter **Konto → Cloud-Konten → DNS** (`/cloud-accounts/dns`). Der Tab ist immer sichtbar; Konten können eingerichtet werden, bevor ein Tarif sie erlaubt; ebenso ihre Domains. Der Tarif entscheidet, welche Services sie nutzen dürfen.
 
 Der Tarif entscheidet pro Service (Karte **DNS-Konten von Kunden**, `customerDnsAccountMode`):
 

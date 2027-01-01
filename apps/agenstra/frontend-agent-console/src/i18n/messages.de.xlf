@@ -13342,18 +13342,6 @@
         <source> Confirm with your password to create a token. </source>
         <target> Bestätigen Sie mit Ihrem Passwort, um ein Token zu erstellen. </target>
       </trans-unit>
-      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
-        <source>Verification code</source>
-        <target>Bestätigungscode</target>
-      </trans-unit>
-      <trans-unit id="featureTokenManager-codeHint" datatype="html">
-        <source> Your current two-factor authentication code. </source>
-        <target> Ihr aktueller Code für die Zwei-Faktor-Authentifizierung. </target>
-      </trans-unit>
-      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
-        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
-        <target> Lassen Sie das Feld leer und senden Sie das Formular ab, um einen Code per E-Mail zu erhalten. Geben Sie ihn dann hier ein. </target>
-      </trans-unit>
       <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
         <source> Confirm with your password to add scopes to this token. </source>
         <target> Bestätigen Sie mit Ihrem Passwort, um diesem Token Berechtigungen hinzuzufügen. </target>
@@ -16352,10 +16340,6 @@
         <source>Add security key</source>
         <target state="translated">Sicherheitsschlüssel hinzufügen</target>
       </trans-unit>
-      <trans-unit id="featureTokenManager-webauthnHint" datatype="html">
-        <source>After you submit, confirm with your security key or passkey.</source>
-        <target state="translated">Bestätigen Sie nach dem Absenden mit Ihrem Sicherheitsschlüssel oder Passkey.</target>
-      </trans-unit>
       <trans-unit id="featureUserManager-clearWebauthnConfirm" datatype="html">
         <source>Remove all security keys and passkeys of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{userToClearWebAuthn.email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>? They are signed out and can add new security keys afterwards.</source>
         <target state="translated">Alle Sicherheitsschlüssel und Passkeys von <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{userToClearWebAuthn.email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> entfernen? Die Person wird abgemeldet und kann danach neue Sicherheitsschlüssel hinzufügen.</target>
@@ -18619,6 +18603,78 @@
       <trans-unit id="webhookEvent-mcp-settings_updated-description" datatype="html">
         <source>An administrator changed what AI clients may use through the MCP server.</source>
         <target>Ein Administrator hat geändert, was KI-Clients über den MCP-Server nutzen dürfen.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-activated-label" datatype="html">
+        <source>Domain active</source>
+        <target>Domain aktiv</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-activated-description" datatype="html">
+        <source>A domain was registered, transferred or connected.</source>
+        <target>Eine Domain wurde registriert, übertragen oder verbunden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-failed-label" datatype="html">
+        <source>Domain order failed</source>
+        <target>Domain-Bestellung fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-failed-description" datatype="html">
+        <source>A registration, transfer or connection was refused for good.</source>
+        <target>Eine Registrierung, Übertragung oder Verbindung wurde endgültig abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewed-label" datatype="html">
+        <source>Domain renewed</source>
+        <target>Domain verlängert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewed-description" datatype="html">
+        <source>A domain was renewed at the registrar for another year.</source>
+        <target>Eine Domain wurde beim Registrar um ein weiteres Jahr verlängert.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewal_failed-label" datatype="html">
+        <source>Domain renewal failed</source>
+        <target>Domain-Verlängerung fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewal_failed-description" datatype="html">
+        <source>The renewal of a domain failed; without a renewal it expires.</source>
+        <target>Die Verlängerung einer Domain ist fehlgeschlagen; ohne Verlängerung läuft sie ab.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expiring-label" datatype="html">
+        <source>Domain about to expire</source>
+        <target>Domain läuft bald ab</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expiring-description" datatype="html">
+        <source>A domain that is not renewed any more expires soon.</source>
+        <target>Eine Domain, die nicht mehr verlängert wird, läuft bald ab.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expired-label" datatype="html">
+        <source>Domain expired</source>
+        <target>Domain abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expired-description" datatype="html">
+        <source>A domain passed its expiry date without a renewal.</source>
+        <target>Eine Domain hat ihr Ablaufdatum ohne Verlängerung erreicht.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-verification_required-label" datatype="html">
+        <source>Domain owner must confirm</source>
+        <target>Domain-Inhaber muss bestätigen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-verification_required-description" datatype="html">
+        <source>The owner has to confirm the email address of the domain.</source>
+        <target>Der Inhaber muss die E-Mail-Adresse der Domain bestätigen.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-transfer_out-label" datatype="html">
+        <source>Domain leaves</source>
+        <target>Domain zieht um</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-transfer_out-description" datatype="html">
+        <source>A transfer to another registrar was started or completed.</source>
+        <target>Eine Übertragung zu einem anderen Registrar wurde gestartet oder abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-ended-label" datatype="html">
+        <source>Domain service ended</source>
+        <target>Domain-Service beendet</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-ended-description" datatype="html">
+        <source>The contract of a domain ended.</source>
+        <target>Der Vertrag einer Domain ist beendet.</target>
       </trans-unit>
     </body>
   </file>

@@ -9,7 +9,11 @@ import { InventoryArticleEntity } from '../../inventory/entities/inventory-artic
 import { InventoryArticleImagesService } from '../../inventory/services/inventory-article-images.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
-import { type FirstPeriodPrice, PlanPricingPreviewService } from '../../services/plan-pricing-preview.service';
+import {
+  type FirstPeriodPrice,
+  type OrderStartPrices,
+  PlanPricingPreviewService,
+} from '../../services/plan-pricing-preview.service';
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
@@ -34,6 +38,7 @@ import {
   estimateArticleDiscounts,
   estimatePlanFirstPeriodDiscount,
 } from '../../utils/promotion-advantage.util';
+import { serviceKindOf } from '../../utils/service-kind.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { CartItemKind } from '../constants/cart.constants';
 import type { CartItemResponseDto, CartItemState, CartResponseDto, CartTotalsDto } from '../dto/cart.dto';
@@ -229,6 +234,7 @@ export class CartPricingService {
             needsConfirmation: article?.orderHandling === OrderHandling.CONFIRMATION,
           },
           dueNowNet: lineNet,
+          setupNet: 0,
           recurringNet: null,
           discountNet: 0,
           promotionSummary: null,
@@ -259,6 +265,7 @@ export class CartPricingService {
     let issue: string | null = null;
     let periodNet: number | null = null;
     let firstPeriod: FirstPeriodPrice | null = null;
+    let start: OrderStartPrices = {};
     let currency = '';
     let addons: Array<{ id: string; name: string; periodPrice: number | null }> = [];
     let taxCategory = TaxCategory.STANDARD;
@@ -293,6 +300,7 @@ export class CartPricingService {
         } else {
           periodNet = roundMoney(Number(preview.grandTotal));
           firstPeriod = preview.firstPeriod ?? null;
+          start = { setup: preview.setup, firstRate: preview.firstRate };
         }
 
         if (addonLines.some((line) => line.invalid)) {
@@ -353,6 +361,7 @@ export class CartPricingService {
           requestedConfig: maskCartRequestedConfig(item.requestedConfig),
           addonConfigs: maskCartAddonConfigs(item.addonConfigs),
           needsConfirmation: plan?.orderHandling === OrderHandling.CONFIRMATION,
+          serviceKind: serviceKindOf(plan?.serviceType),
           shipsGoods,
           stockStatus,
           firstPeriod: firstPeriod
@@ -363,9 +372,17 @@ export class CartPricingService {
                 totalNet: firstPeriod.totalNet,
               }
             : null,
+          setupNet: start.setup?.totalNet ?? 0,
+          firstRate: start.firstRate ? { totalNet: start.firstRate.totalNet, endsAt: start.firstRate.endsAt } : null,
           image: cover ? { id: cover.id, ...(cover.articleId ? { articleId: cover.articleId } : {}) } : null,
         },
-        dueNowNet: periodNet === null ? null : chargedNow ? (firstPeriod?.totalNet ?? periodNet) : 0,
+        dueNowNet:
+          periodNet === null
+            ? null
+            : chargedNow
+              ? (firstPeriod?.totalNet ?? start.firstRate?.totalNet ?? periodNet)
+              : 0,
+        setupNet: periodNet === null ? 0 : (start.setup?.totalNet ?? 0),
         recurringNet: periodNet === null || oneTime ? null : periodNet,
         discountNet: 0,
         promotionSummary: null,
@@ -571,6 +588,14 @@ export class CartPricingService {
             unitPriceNet: roundMoney(Math.max(0, (line.response.dueNowNet ?? 0) - line.response.discountNet)),
             taxCategory: line.taxCategory,
           })),
+          ...group
+            .filter((line) => line.response.setupNet > 0)
+            .map((line) => ({
+              description: 'setup',
+              quantity: 1,
+              unitPriceNet: line.response.setupNet,
+              taxCategory: line.taxCategory,
+            })),
           // Shipping shares follow the goods' tax categories (as on the invoices).
           ...(charge?.shares ?? []).map((share) => ({
             description: 'shipping',
@@ -588,7 +613,9 @@ export class CartPricingService {
 
       return {
         currency,
-        subtotalNet: roundMoney(group.reduce((sum, line) => sum + (line.response.dueNowNet ?? 0), 0)),
+        subtotalNet: roundMoney(
+          group.reduce((sum, line) => sum + (line.response.dueNowNet ?? 0) + line.response.setupNet, 0),
+        ),
         discountNet: roundMoney(group.reduce((sum, line) => sum + line.response.discountNet, 0)),
         shippingNet: charge?.net ?? 0,
         shippingFree: charge !== undefined && charge.net === 0 && charge.free,

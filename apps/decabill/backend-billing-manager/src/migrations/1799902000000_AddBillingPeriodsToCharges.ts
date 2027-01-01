@@ -68,7 +68,7 @@ export class AddBillingPeriodsToCharges1799902000000 implements MigrationInterfa
       JOIN "billing_service_plans" p ON p."id" = s."plan_id"
       WHERE s."status" <> 'canceled'
         AND p."bill_in_advance" = false
-        AND p."billing_interval_type" <> 'once'
+        AND p."billing_interval_type"::text <> 'once'
         AND i."status" <> 'draft'
         AND NOT EXISTS (SELECT 1 FROM "billing_open_positions" o WHERE o."invoice_ref_id" = i."id")
         AND EXISTS (
@@ -171,7 +171,7 @@ export class AddBillingPeriodsToCharges1799902000000 implements MigrationInterfa
              p."billing_interval_type" AS "type", p."billing_interval_value" AS "value", p."billing_day_of_month" AS "day"
       FROM "billing_subscriptions" s
       JOIN "billing_service_plans" p ON p."id" = s."plan_id"
-      WHERE s."status" NOT IN ('canceled', 'pending_confirmation') AND s."next_billing_at" IS NOT NULL AND ${condition}
+      WHERE s."status"::text NOT IN ('canceled', 'pending_confirmation') AND s."next_billing_at" IS NOT NULL AND ${condition}
     `);
   }
 }

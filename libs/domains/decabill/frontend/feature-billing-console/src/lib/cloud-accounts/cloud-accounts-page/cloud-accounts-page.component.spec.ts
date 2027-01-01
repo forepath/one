@@ -93,7 +93,12 @@ describe('CloudAccountsPageComponent', () => {
     fixture.componentInstance.paging.page.set(2);
     fixture.detectChanges();
 
-    expect(service['list']).toHaveBeenLastCalledWith({ search: undefined, limit: pageSize, offset: pageSize });
+    expect(service['list']).toHaveBeenLastCalledWith({
+      kind: 'server',
+      search: undefined,
+      limit: pageSize,
+      offset: pageSize,
+    });
   });
 
   it('toasts the verification result and reloads', () => {

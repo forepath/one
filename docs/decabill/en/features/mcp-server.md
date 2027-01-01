@@ -65,7 +65,7 @@ sequenceDiagram
     M-->>C: result, marked as data
 ```
 
-Clients can ask for confirmation per tool, because reading, changing and deleting are separate tools. Running an operation with the wrong tool is refused. An operation counts until it has really finished, even if the client disconnects.
+Clients can ask for confirmation per tool, because reading, changing and deleting are separate tools. Running an operation with the wrong tool is refused. Operations that cannot be undone count as deleting, even when they create something: registering, transferring or renewing a [domain](./domains.md) needs `run_delete_operation`. An operation counts until it has really finished, even if the client disconnects.
 
 The list of operations is built at startup from the registered routes and described by the OpenAPI and AsyncAPI documents, so it always matches the running version. Routes of add-ons and [plugins](./dynamic-provider-plugins.md#contributor-nest-modules-nestmodule) are part of it as soon as they are registered.
 

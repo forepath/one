@@ -23,6 +23,7 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcItemCardComponent,
+  FpcKeyValueListComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -45,6 +46,7 @@ import type {
   DnsDomainService,
 } from '../dns-domains.types';
 import {
+  dnsDomainDetailItems,
   dnsDomainHostingLabel,
   dnsDomainReadOnlyMessage,
   dnsDomainRemovalMessage,
@@ -91,6 +93,7 @@ function isAdminZone(domain: DnsDomainDetail | null): domain is DnsAdminZone {
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcItemCardComponent,
+    FpcKeyValueListComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
@@ -99,6 +102,7 @@ function isAdminZone(domain: DnsDomainDetail | null): domain is DnsAdminZone {
     FpcTableCellDirective,
   ],
   templateUrl: './dns-domain-detail-page.component.html',
+  styleUrl: './dns-domain-detail-page.component.scss',
   host: { class: 'd-flex flex-column flex-grow-1 min-h-0' },
 })
 export class DnsDomainDetailPageComponent {
@@ -166,6 +170,11 @@ export class DnsDomainDetailPageComponent {
     const selected = this.selectedTab();
 
     return selected && this.tabs().includes(selected) ? selected : this.tabs()[0];
+  });
+  readonly detailItems = computed(() => {
+    const domain = this.domain();
+
+    return domain ? dnsDomainDetailItems(domain) : [];
   });
   readonly readOnlyMessage = computed(() => dnsDomainReadOnlyMessage(this.domain()?.readOnlyReason ?? null));
 
@@ -258,7 +267,8 @@ export class DnsDomainDetailPageComponent {
       priority: 2,
     },
   ];
-  readonly serviceRowId = (row: { grantId: string }): string => row.grantId;
+  readonly serviceRowId = (row: DnsDomainService): string => row.grantId;
+  readonly subdomainRowId = (row: DnsAdminSubdomain): string => row.grantId;
   readonly serviceMenu = (row: DnsDomainService): FpcMenuItem[] => [
     ...(row.itemId ? [{ id: 'open', label: DB_DL_OPEN, icon: 'box-arrow-up-right' }] : []),
     ...(row.removable

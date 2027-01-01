@@ -34,14 +34,20 @@ describe('SpirdeProvidersComponent', () => {
     const chips = [...section.querySelectorAll<HTMLButtonElement>('.spirde-chip')];
     const all = names();
 
-    expect(all).toHaveLength(MAP_PROVIDERS.length + 6);
+    expect(all).toHaveLength(MAP_PROVIDERS.length + 11);
     expect(section.querySelector('[role=status]')?.textContent).toBe(String(all.length));
 
-    chips[2].click();
+    chips[3].click();
     fixture.detectChanges();
 
-    expect(names()).toEqual(['Cloudflare']);
-    expect(chips.map((chip) => chip.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true', 'false']);
+    expect(names()).toEqual(['Cloudflare', 'The name servers of your registrar']);
+    expect(chips.map((chip) => chip.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'false',
+      'true',
+      'false',
+    ]);
 
     chips[0].click();
     fixture.detectChanges();

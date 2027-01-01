@@ -40,8 +40,10 @@ import {
   pickCustomerReferences,
   toCustomerReferencesPayload,
 } from '../utils/customer-reference.utils';
+import { subscriptionFirstRate } from '../utils/first-rate.util';
 import { OS_IMAGE_CONFIG_KEY, resolveProvisioningOsImageConfig } from '../utils/os-image.utils';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
+import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { fallbackServerTypeOf } from '../utils/provider-defaults.utils';
 import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
@@ -52,12 +54,14 @@ import {
   ignoreProviderPriceUnavailable,
   resolvePeriodTotalPrice,
 } from '../utils/server-type-billing.utils';
+import { isDomainProvider, serviceKindOf } from '../utils/service-kind.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { mapSubscriptionItemToResponse } from '../utils/subscription-item-response.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
+import { AddonOrderingService } from './addon-ordering.service';
 import { AddonService } from './addon.service';
 import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
@@ -80,9 +84,11 @@ import { ScriptDeliveryService } from './script-delivery.service';
 import { ScriptDispatchService } from './script-dispatch.service';
 import { ScriptService } from './script.service';
 import { SshExecutorService } from './ssh-executor.service';
+import { type OrderStartRates, StartRatesService, subscriptionStartRateColumns } from './start-rates.service';
 import { SubscriptionBackorderedException } from './subscription-backordered.exception';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
+import { SubscriptionSetupFeeService } from './subscription-setup-fee.service';
 import { TaxCalculationService } from './tax-calculation.service';
 import { WithdrawalPolicyService } from './withdrawal-policy.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
@@ -143,7 +149,14 @@ export class SubscriptionService {
     @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly cloudAccounts?: CustomerCloudAccountsService,
+    @Optional() private readonly startRates?: StartRatesService,
+    @Optional() private readonly setupFees?: SubscriptionSetupFeeService,
+    @Optional() private readonly ordering?: AddonOrderingService,
   ) {}
+
+  async isDomainPlan(planId: string): Promise<boolean> {
+    return serviceKindOf((await this.servicePlansRepository.findByIdOrThrow(planId)).serviceType) === 'domain';
+  }
 
   async createSubscription(
     userId: string,
@@ -267,6 +280,8 @@ export class SubscriptionService {
        * currency other than EUR. Ignored for EUR (EUR subscriptions always bill the catalog price).
        */
       fixedPeriodNet?: number;
+      /** Setup fees and first rates of an accepted offer line, in `currency` (default: today's). */
+      fixedStartRates?: OrderStartRates;
       /** Plan with confirmation handling ordered by the customer: wait in `pending_confirmation`. */
       awaitConfirmation?: boolean;
       /** Where the plan's articles ship to (default: the customer's default delivery address, if any). */
@@ -288,6 +303,7 @@ export class SubscriptionService {
       return this.createSubscriptionWithoutServiceType(userId, prepared, promotionCode, promotionBenefitStartsAt, {
         currency,
         fixedPeriodNet: options?.fixedPeriodNet,
+        fixedStartRates: options?.fixedStartRates,
         awaitConfirmation,
         deliveryAddress,
         customerReferences,
@@ -335,6 +351,7 @@ export class SubscriptionService {
       options?.fixedPeriodNet,
     );
     const effectiveConfig = currencyPricing.configSnapshot;
+    const startRates = await this.startRates?.order({ plan, currency, configSnapshot: effectiveConfig });
     const schedule = this.billingScheduleService.calculateSchedule(
       plan.billingIntervalType as BillingIntervalType,
       plan.billingIntervalValue,
@@ -353,17 +370,37 @@ export class SubscriptionService {
       ...customerReferences,
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
       ...(prepared.priceVariant ? { priceVariant: prepared.priceVariant } : {}),
+      ...subscriptionStartRateColumns(options?.fixedStartRates?.plan ?? startRates),
     });
-
     // The order is recorded synchronously with the item left pending; the actual server
     // provisioning is handed to the provisioning queue (see provisionSubscriptionItem),
     // mirroring the deferred teardown/withdrawal flows.
-    await this.subscriptionItemsRepository.create({
+    const orderedProvider = typeof effectiveConfig['provider'] === 'string' ? effectiveConfig['provider'] : null;
+    const ordering = this.ordering?.forProvider(orderedProvider);
+    const item = await this.subscriptionItemsRepository.create({
       subscriptionId: subscription.id,
       serviceTypeId: plan.serviceTypeId,
-      configSnapshot: effectiveConfig,
+      configSnapshot: ordering ? omitKeys(effectiveConfig, ordering.secretConfigKeys) : effectiveConfig,
       customerCloudAccountId: prepared.customerCloudAccountId ?? null,
     });
+
+    if (ordering && orderedProvider) {
+      try {
+        const { displayName } = await ordering.reserve({
+          userId,
+          subscriptionId: subscription.id,
+          itemId: item.id,
+          provider: orderedProvider,
+          customerCloudAccountId: prepared.customerCloudAccountId ?? null,
+          config: effectiveConfig,
+        });
+
+        await this.subscriptionItemsRepository.updateDisplayName(item.id, displayName);
+      } catch (error) {
+        await this.subscriptionsRepository.delete(subscription.id);
+        throw error;
+      }
+    }
 
     const addonRows = await this.addonLifecycleService.createPendingSubscriptionAddons({
       subscriptionId: subscription.id,
@@ -371,6 +408,7 @@ export class SubscriptionService {
       plan,
       addonConfigs: filteredAddonConfigs,
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
+      ...(options?.fixedStartRates ? { fixedStartRates: options.fixedStartRates.addons } : {}),
     });
 
     if (promotionCode?.trim()) {
@@ -412,6 +450,7 @@ export class SubscriptionService {
     await this.billingEmailPublisher.publishSubscriptionCreated(created, plan.name, {
       billInAdvance: plan.billInAdvance === true,
       addons: addonSummaries.map((addon) => ({ name: addon.name, periodPrice: addon.periodPrice })),
+      startPrices: await this.confirmationStartPrices(created, prepared.plan),
     });
     this.customerTrustScoreService.triggerRecomputeForUser(created.userId);
 
@@ -430,6 +469,7 @@ export class SubscriptionService {
     pricing: {
       currency: string;
       fixedPeriodNet?: number;
+      fixedStartRates?: OrderStartRates;
       awaitConfirmation?: boolean;
       deliveryAddress?: DeliveryAddressSnapshot | null;
       customerReferences?: CustomerReferenceSnapshot | null;
@@ -439,6 +479,8 @@ export class SubscriptionService {
     const { currency } = pricing;
     const awaitConfirmation = pricing.awaitConfirmation === true;
     const currencyPricing = await this.prepareCurrencyPricing(plan, currency, {}, [], pricing.fixedPeriodNet);
+    const startRates =
+      pricing.fixedStartRates?.plan ?? (await this.startRates?.order({ plan, currency, configSnapshot: {} }));
     const schedule = this.billingScheduleService.calculateSchedule(
       plan.billingIntervalType as BillingIntervalType,
       plan.billingIntervalValue,
@@ -456,6 +498,7 @@ export class SubscriptionService {
       deliveryAddress: pricing.deliveryAddress ?? null,
       ...pickCustomerReferences(pricing.customerReferences),
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
+      ...subscriptionStartRateColumns(startRates),
     });
     const item = await this.subscriptionItemsRepository.create({
       subscriptionId: subscription.id,
@@ -495,6 +538,7 @@ export class SubscriptionService {
     await this.billingEmailPublisher.publishSubscriptionCreated(created, plan.name, {
       billInAdvance: plan.billInAdvance === true,
       addons: [],
+      startPrices: await this.confirmationStartPrices(created, plan),
     });
     this.customerTrustScoreService.triggerRecomputeForUser(created.userId);
 
@@ -527,6 +571,7 @@ export class SubscriptionService {
       );
     }
 
+    await this.setupFees?.record(created);
     await this.subscriptionShop?.onActivated(created, plan);
   }
 
@@ -639,6 +684,22 @@ export class SubscriptionService {
 
     if (!subscription || subscription.status !== SubscriptionStatus.ACTIVE) {
       this.logger.log(`Skipping provisioning for item ${itemId}; subscription is not active`);
+
+      return;
+    }
+
+    if (provider && isDomainProvider(provider)) {
+      // Delivered by its add-on module, which reports when it is ready or failed (service lifecycle events).
+      await this.subscriptionItemsRepository.updateProviderReference(
+        itemId,
+        String(item.configSnapshot?.['domain'] ?? item.id),
+      );
+      await this.addonLifecycleService.activateAfterProvisioning({
+        subscription,
+        plan: await this.servicePlansRepository.findByIdOrThrow(subscription.planId),
+        item: (await this.subscriptionItemsRepository.findByIdWithRelations(itemId)) ?? item,
+        provider,
+      });
 
       return;
     }
@@ -1003,10 +1064,20 @@ export class SubscriptionService {
       throw new BadRequestException(decision.reason || 'Cancellation not permitted');
     }
 
+    // The next period was paid at the provider already: it is still charged, and the subscription ends with it.
+    const committed =
+      !!subscription.currentPeriodEnd && ((await this.ordering?.isNextPeriodCommitted(subscriptionId)) ?? false);
     const canceled = await this.subscriptionsRepository.update(subscriptionId, {
-      status: SubscriptionStatus.PENDING_CANCEL,
+      status: committed ? SubscriptionStatus.ACTIVE : SubscriptionStatus.PENDING_CANCEL,
       cancelRequestedAt: new Date(),
-      cancelEffectiveAt: decision.effectiveAt,
+      cancelEffectiveAt: committed
+        ? this.billingScheduleService.calculateSchedule(
+            plan.billingIntervalType,
+            plan.billingIntervalValue,
+            plan.billingDayOfMonth,
+            subscription.currentPeriodEnd,
+          ).currentPeriodEnd
+        : decision.effectiveAt,
     });
 
     this.billingNotificationPublisher.publishSubscription('subscription.cancel_scheduled', canceled, plan);
@@ -1057,8 +1128,9 @@ export class SubscriptionService {
 
   async resumeSubscription(subscriptionId: string, userId: string): Promise<SubscriptionEntity> {
     const subscription = await this.getSubscription(subscriptionId, userId);
+    const scheduled = subscription.status === SubscriptionStatus.ACTIVE && !!subscription.cancelEffectiveAt;
 
-    if (subscription.status !== SubscriptionStatus.PENDING_CANCEL) {
+    if (subscription.status !== SubscriptionStatus.PENDING_CANCEL && !scheduled) {
       throw new BadRequestException('Subscription is not pending cancel');
     }
 
@@ -1283,6 +1355,7 @@ export class SubscriptionService {
       withdrawalEligibility: eligibility,
       withdrawalResult,
       periodTotalPrice,
+      ...(plan ? await this.startTotalPrices(subscription, plan) : {}),
       currency,
       priceVariant: subscription.priceVariant ?? 'standard',
       meters: await this.meterBillingService.buildSubscriptionMeterSummaries({
@@ -1294,6 +1367,56 @@ export class SubscriptionService {
       createdAt: subscription.createdAt,
       updatedAt: subscription.updatedAt,
     };
+  }
+
+  /** Setup fee and first price of the plan as the customer pays them (gross); empty for plans without either. */
+  private async startTotalPrices(
+    subscription: SubscriptionEntity,
+    plan: ServicePlanEntity,
+  ): Promise<Pick<SubscriptionResponseDto, 'setupFeeTotalPrice' | 'firstPeriodTotalPrice' | 'firstPeriodEndsAt'>> {
+    const setupNet = Number(subscription.setupFeeNet ?? 0);
+    const rate = subscriptionFirstRate(plan, subscription);
+
+    if (!rate && !(setupNet > 0)) {
+      return {};
+    }
+
+    const { treatment, forceChargeNonEuIssuerEuB2b } = await this.invoiceTaxContextService.resolveForUser(
+      subscription.userId,
+    );
+    const gross = (unitPriceNet: number): number =>
+      this.taxCalculationService.computeLines(
+        [{ description: 'Start price', quantity: 1, unitPriceNet, taxCategory: resolvePlanTaxCategory(plan) }],
+        { taxTreatment: treatment, forceChargeNonEuIssuerEuB2b },
+      ).totalGross;
+
+    return {
+      ...(setupNet > 0 ? { setupFeeTotalPrice: gross(setupNet) } : {}),
+      ...(rate ? { firstPeriodTotalPrice: gross(rate.periodNet), firstPeriodEndsAt: rate.until } : {}),
+    };
+  }
+
+  /** Prices for the order confirmation, when the start of the subscription costs something else than its renewal. */
+  private async confirmationStartPrices(created: SubscriptionEntity, plan: ServicePlanEntity) {
+    if (created.setupFeeNet == null && created.firstPeriodNet == null) {
+      return undefined;
+    }
+
+    try {
+      const items = await this.subscriptionItemsRepository.findBySubscription(created.id);
+      const response = await this.mapToResponse(created, items, undefined, undefined, plan);
+
+      return {
+        setupFee: response.setupFeeTotalPrice,
+        firstPrice: response.firstPeriodTotalPrice,
+        firstPeriodEndsAt: response.firstPeriodEndsAt,
+        renewalPrice: response.periodTotalPrice,
+      };
+    } catch (error) {
+      this.logger.warn(`Start prices of ${created.number} are missing in its email: ${(error as Error).message}`);
+
+      return undefined;
+    }
   }
 
   async mapManyToResponses(subscriptions: SubscriptionEntity[]): Promise<SubscriptionResponseDto[]> {
@@ -1348,4 +1471,8 @@ export class SubscriptionService {
       mapSubscriptionToSearchDocument(subscription, getRequiredTenantId(), { planName }),
     );
   }
+}
+
+function omitKeys(config: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(config).filter(([key]) => !keys.includes(key)));
 }

@@ -282,6 +282,10 @@ export interface OfferPlanTemplateLineDto {
   customerCloud?: boolean;
   /** Account the employee recommends (one of the customer's valid accounts). */
   recommendedCloudAccountId?: string | null;
+  /** Negotiated setup fee of the plan (net, without add-ons); 0: none; missing: the plan's. */
+  setupFeeNet?: number | null;
+  /** Negotiated plan price per period during the first interval; missing: the plan's first price. */
+  firstPeriodNet?: number | null;
 }
 
 export interface OfferLineInputDto {

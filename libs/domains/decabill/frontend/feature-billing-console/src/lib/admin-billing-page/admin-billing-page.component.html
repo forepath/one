@@ -75,9 +75,7 @@
             </span>
           </fpc-summary-card>
         </fpc-summary-bar>
-        @if (summary$ | async; as summary) {
-          <framework-fx-notice [unconverted]="summary.unconverted" />
-        }
+        <framework-fx-notice [unconverted]="customerUnconverted()" />
 
         <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
         <fpc-tab-group
@@ -154,7 +152,6 @@
               @if (statisticsError$ | async; as err) {
                 <fpc-alert flush variant="danger" [message]="err" />
               }
-              <framework-fx-notice [unconverted]="statisticsUnconverted()" />
 
               <fpc-panel-grid [columns]="1" [bordered]="false">
                 <fpc-panel [title]="turnoverChartTitle">

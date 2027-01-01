@@ -1,0 +1,9 @@
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
+
+{{#if activated}}{{{t "email.domainActivated.body" domainName=domainName}}}{{/if}}{{#if failed}}{{{t "email.domainFailed.body" domainName=domainName}}}{{/if}}{{#if renewalFailed}}{{{t "email.domainRenewalFailed.body" domainName=domainName}}}{{/if}}{{#if expiring}}{{{t "email.domainExpiring.body" domainName=domainName}}}{{/if}}{{#if expired}}{{{t "email.domainExpired.body" domainName=domainName}}}{{/if}}{{#if verificationRequired}}{{{t "email.domainVerificationRequired.body" domainName=domainName}}}{{/if}}{{#if transferOut}}{{{t "email.domainTransferOut.body" domainName=domainName}}}{{/if}}{{#if ended}}{{{t "email.domainEnded.body" domainName=domainName}}}{{/if}}
+
+{{#if expiresAt}}
+{{{t "email.domainEvent.expiresAt" expiresAt=expiresAt}}}
+
+{{/if}}
+{{#if activated}}{{{t "email.domainActivated.action"}}}{{/if}}{{#if failed}}{{{t "email.domainFailed.action"}}}{{/if}}{{#if renewalFailed}}{{{t "email.domainRenewalFailed.action"}}}{{/if}}{{#if expiring}}{{{t "email.domainExpiring.action"}}}{{/if}}{{#if expired}}{{{t "email.domainExpired.action"}}}{{/if}}{{#if verificationRequired}}{{{t "email.domainVerificationRequired.action"}}}{{/if}}{{#if transferOut}}{{{t "email.domainTransferOut.action"}}}{{/if}}{{#if ended}}{{{t "email.domainEnded.action"}}}{{/if}}

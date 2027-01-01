@@ -72,6 +72,13 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     billingFacade = stub({
       loadAuditLogs: jest.fn(),
       auditLogsTotalByInvoice$: of({ i1: 60 }),
+      summary$: of({ unconverted: [{ currency: 'CLP', amount: 500 }] }),
+      statisticsSummary$: of({
+        unconverted: [
+          { currency: 'CLP', amount: 700 },
+          { currency: 'ARS', amount: 20 },
+        ],
+      }),
       statisticsDunning$: of({
         series: [
           {
@@ -676,6 +683,13 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
         accountingOpen: true,
       }),
     );
+  });
+
+  it('names amounts without an exchange rate once for the summary and the statistics', () => {
+    expect(component.customerUnconverted()).toEqual([
+      { currency: 'ARS', amount: 20 },
+      { currency: 'CLP', amount: 700 },
+    ]);
   });
 
   it("statistics: dunning flows as four series and today's open amounts per dunning level", () => {

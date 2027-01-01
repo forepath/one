@@ -30,6 +30,10 @@ export function customerCloudPlanPricingView<T extends ServicePlanEntity>(plan: 
     marginFixed: plan.customerCloudMarginFixed ?? '0',
     baseCurrencyBasePrice: plan.customerCloudBaseCurrencyBasePrice ?? null,
     baseCurrencyMarginFixed: plan.customerCloudBaseCurrencyMarginFixed ?? null,
+    setupFee: plan.customerCloudSetupFee ?? null,
+    firstBasePrice: plan.customerCloudFirstBasePrice ?? null,
+    baseCurrencySetupFee: plan.customerCloudBaseCurrencySetupFee ?? null,
+    baseCurrencyFirstBasePrice: plan.customerCloudBaseCurrencyFirstBasePrice ?? null,
     // The infrastructure base is never charged on customer cloud prices: nothing to recalculate.
     autoRecalculatePriceDaily: false,
     pricingVariant: 'customer_cloud',
@@ -52,6 +56,10 @@ export function customerCloudAddonPricingView<T extends Pick<AddonEntity, 'id' |
     ...addon,
     basePrice: addon.customerCloudBasePrice ?? '0',
     baseCurrencyBasePrice: addon.customerCloudBaseCurrencyBasePrice ?? null,
+    setupFee: addon.customerCloudSetupFee ?? null,
+    firstBasePrice: addon.customerCloudFirstBasePrice ?? null,
+    baseCurrencySetupFee: addon.customerCloudBaseCurrencySetupFee ?? null,
+    baseCurrencyFirstBasePrice: addon.customerCloudBaseCurrencyFirstBasePrice ?? null,
     pricingVariant: 'customer_cloud',
   };
 }
@@ -79,6 +87,42 @@ export function addonCatalogTarget(
   return addon?.pricingVariant === 'customer_cloud'
     ? CatalogPriceTargetType.ADDON_CUSTOMER_CLOUD
     : CatalogPriceTargetType.ADDON;
+}
+
+/** Catalog target of a plan's explicit setup fee (customer cloud view: its own price set). */
+export function planSetupCatalogTarget(
+  plan: Pick<ServicePlanEntity, 'pricingVariant'> | null | undefined,
+): CatalogPriceTargetType {
+  return plan?.pricingVariant === 'customer_cloud'
+    ? CatalogPriceTargetType.SERVICE_PLAN_SETUP_CUSTOMER_CLOUD
+    : CatalogPriceTargetType.SERVICE_PLAN_SETUP;
+}
+
+/** Catalog target of a plan's explicit first rate (customer cloud view: its own price set). */
+export function planFirstCatalogTarget(
+  plan: Pick<ServicePlanEntity, 'pricingVariant'> | null | undefined,
+): CatalogPriceTargetType {
+  return plan?.pricingVariant === 'customer_cloud'
+    ? CatalogPriceTargetType.SERVICE_PLAN_FIRST_CUSTOMER_CLOUD
+    : CatalogPriceTargetType.SERVICE_PLAN_FIRST;
+}
+
+/** Catalog target of an add-on's explicit setup fee (customer cloud view: its own price set). */
+export function addonSetupCatalogTarget(
+  addon: Pick<AddonEntity, 'pricingVariant'> | null | undefined,
+): CatalogPriceTargetType {
+  return addon?.pricingVariant === 'customer_cloud'
+    ? CatalogPriceTargetType.ADDON_SETUP_CUSTOMER_CLOUD
+    : CatalogPriceTargetType.ADDON_SETUP;
+}
+
+/** Catalog target of an add-on's explicit first rate (customer cloud view: its own price set). */
+export function addonFirstCatalogTarget(
+  addon: Pick<AddonEntity, 'pricingVariant'> | null | undefined,
+): CatalogPriceTargetType {
+  return addon?.pricingVariant === 'customer_cloud'
+    ? CatalogPriceTargetType.ADDON_FIRST_CUSTOMER_CLOUD
+    : CatalogPriceTargetType.ADDON_FIRST;
 }
 
 /** Whether a plan view ignores the server type infrastructure base. */

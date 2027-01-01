@@ -16,6 +16,7 @@ import { BillingActionCenterRegistrar } from './billing-action-center.registrar'
 import { BillingCostCentersActionSource } from './billing-cost-centers.action-source';
 import { BillingDeliveryActionSource } from './billing-delivery.action-source';
 import { BillingDocumentsActionSource } from './billing-documents.action-source';
+import { BillingDomainsActionSource } from './billing-domains.action-source';
 import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
@@ -89,6 +90,7 @@ describe('Decabill action center sources', () => {
       new BillingVehiclesActionSource(runner as never),
       new BillingSignaturesActionSource(runner as never),
       new BillingServicesActionSource(runner as never),
+      new BillingDomainsActionSource(runner as never),
       setupSource(runner, { accounting: true, datev: true, global: true }),
       new PlatformWebhooksActionSource(runner),
       new PlatformEmailDeliveryActionSource(runner),
@@ -126,6 +128,7 @@ describe('Decabill action center sources', () => {
       new BillingVehiclesActionSource(runner as never),
       new BillingSignaturesActionSource(runner as never),
       new BillingServicesActionSource(runner as never),
+      new BillingDomainsActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
 

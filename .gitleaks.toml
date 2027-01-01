@@ -50,3 +50,14 @@ regexTarget = 'secret'
 regexes = [
   '''^pkcs8\.length$''',
 ]
+
+[[allowlists]]
+description = 'API path misread as generic-api-key (ResellerInterface DNS call next to the word "credentials", #871)'
+condition = 'AND'
+paths = [
+  '''(^|/)contributors/resellerinterface/resellerinterface-dns\.provider\.ts$''',
+]
+regexTarget = 'secret'
+regexes = [
+  '''^dns/getZoneDetails$''',
+]

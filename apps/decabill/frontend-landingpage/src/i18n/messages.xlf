@@ -186,7 +186,7 @@
         <source>Emits Factur-X / ZUGFeRD PDFs with embedded EN 16931 XML, plus XRechnung, Peppol BIS 3.0, and UBL per customer, so invoices align with German and EU e-invoicing mandates.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT7" datatype="html">
-        <source>Built-in provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted.</source>
+        <source>Built-in provisioning at Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest via scripts on Ubuntu, Debian, Rocky Linux, AlmaLinux and CentOS Stream, delivered by cloud-init or by an end-to-end encrypted node agent on the server, with subscription-driven lifecycle and backorders when capacity is exhausted. Domains are sold through OpenSRS, Dynadot, ResellerInterface and Cloudflare with their DNS zone. Domains are sold through OpenSRS, Dynadot, ResellerInterface and Cloudflare with their DNS zone.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT8" datatype="html">
         <source>Service types and plans with provider schemas and pricing previews, exposed via a public offerings API for marketing sites, with prices per currency (set by hand or derived at ECB rates) and a billing currency per customer.</source>
@@ -2456,6 +2456,15 @@
       <trans-unit id="featureDecabillHome-backOfficeTile8Desc" datatype="html">
         <source>Connect Claude, Cursor, or any other MCP client to the built-in MCP server. It looks things up and runs actions with exactly the rights of one access token, and admins decide what is off limits</source>
         </trans-unit>
+      <trans-unit id="featureDecabillCloud-first-price" datatype="html">
+        <source>First period <x id="PRICE" equiv-text="money(plan.firstPriceGross)"/></source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-setup-fee" datatype="html">
+        <source>plus <x id="PRICE" equiv-text="money(plan.setupGross)"/> setup fee, once</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillHome-howPointDomains" datatype="html">
+        <source>You sell domains through OpenSRS, Dynadot, ResellerInterface or Cloudflare, with setup fee, first and renewal price per ending</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

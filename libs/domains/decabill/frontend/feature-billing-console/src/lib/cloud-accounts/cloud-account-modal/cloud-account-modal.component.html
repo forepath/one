@@ -1,4 +1,4 @@
-<fpc-modal [(open)]="open" size="lg" [title]="creating() ? createTitle : editTitle" data-testid="cloud-account-modal">
+<fpc-modal [(open)]="open" size="lg" [title]="title()" data-testid="cloud-account-modal">
   @if (error(); as message) {
     <fpc-alert flush variant="danger" [message]="message" data-testid="cloud-account-modal-error" />
   }
@@ -39,6 +39,14 @@
   </fpc-item-card>
 
   <fpc-item-card class="d-block mb-3" title="Credentials" i18n-title="@@featureCloudAccounts-credentialsCardTitle">
+    @if (outboundAddresses(); as addresses) {
+      <fpc-alert class="d-block mb-3" variant="info" data-testid="domain-account-addresses">
+        <span i18n="@@featureDomainAccounts-allowAddresses"
+          >If your registrar only accepts requests from allowed addresses, allow ours there first:</span
+        >
+        <span class="ms-1 fw-medium font-monospace">{{ addresses }}</span>
+      </fpc-alert>
+    }
     @for (field of provider()?.credentialFields ?? []; track field.envKey) {
       <fpc-form-field [forId]="'cloudAccountCredential' + field.envKey" [label]="field.label" [required]="creating()">
         <fpc-form-control

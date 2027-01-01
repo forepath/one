@@ -27,6 +27,7 @@ import {
 } from '../utils/config-change-billing-source-ref.util';
 import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
 import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { restorePriceChangeRates } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
@@ -155,7 +156,13 @@ export class SubscriptionConfigChangeBillingService {
     }
 
     // The prices are the accepted ones; the amount depends on whether the period was invoiced since then.
-    const change = await this.chargePeriods.priceChange(subscription, plan, snapshot.periodDeltaNet, changedAt);
+    const change = await this.chargePeriods.priceChange(
+      subscription,
+      plan,
+      snapshot.periodDeltaNet,
+      changedAt,
+      params.rates,
+    );
     const invoice = change.periodInvoiced
       ? await this.invoicesRepository.findLatestBillableBySubscription(subscription.id)
       : null;
@@ -193,6 +200,7 @@ export class SubscriptionConfigChangeBillingService {
         currentPeriodNet: Number(snapshot?.currentPeriodNet),
         periodDeltaNet: Number(snapshot?.periodDeltaNet),
       },
+      rates: restorePriceChangeRates(params.plan, snapshot?.addonFirstRates),
       primarySourceRef: configChangePrimarySourceRef(params.change.id),
       carrySourceRef: configChangeCarrySourceRef(params.change.id),
       adjustmentKinds: CONFIG_CHANGE_ADJUSTMENT_KINDS,

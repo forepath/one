@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -17,7 +28,6 @@ import {
   type PersonalAccessTokenResponseDto,
   type SecondFactorChallenge,
   type WebAuthnAssertion,
-  type TwoFactorStatus,
   type UpdatePersonalAccessTokenDto,
 } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
@@ -32,7 +42,6 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcItemCardComponent,
-  FpcOtpInputComponent,
   FpcFormTextDirective,
   FpcLabelComponent,
   FpcModalComponent,
@@ -88,7 +97,6 @@ const emptyForm = (): TokenFormState => ({
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcItemCardComponent,
-    FpcOtpInputComponent,
     FpcFormTextDirective,
     FpcLabelComponent,
     FpcModalComponent,
@@ -113,28 +121,20 @@ export class IdentityTokenManagerComponent implements OnInit {
   private readonly notify = inject(NotifyService);
 
   /**
-   * Creating a token is a step-up action: password accounts (users mode) confirm with their password and, when login
-   * 2FA is enrolled, a current code; SAML sessions must be recent (the API answers `STEP_UP_REQUIRED` otherwise).
+   * Creating a token is a step-up action: password accounts (users mode) confirm with their password and, when the
+   * API then asks for it, with the second factor (same prompt as at login, incl. backup codes); SAML sessions must be recent (the API answers `STEP_UP_REQUIRED` otherwise).
    */
   readonly requiresPassword = this.environment.authentication.type === 'users';
   readonly isSaml = this.environment.authentication.type === 'saml';
-  readonly twoFactorStatus = toSignal(this.authFacade.twoFactorStatus$, {
-    initialValue: null as TwoFactorStatus | null,
-  });
-  readonly requiresSecondFactor = computed(() => this.requiresPassword && !!this.twoFactorStatus()?.method);
-  /**
-   * Authenticator codes exist before submitting; email codes are only sent when the server asks for the second
-   * factor (first submit without a code answers STEP_UP_2FA_REQUIRED and mails the code).
-   */
-  readonly secondFactorCodeRequiredUpfront = computed(
-    () => this.requiresSecondFactor() && this.twoFactorStatus()?.method === 'totp',
-  );
   /** Second factor the API asked for on the last submit (offered methods, WebAuthn request options). */
   readonly secondFactorChallenge = toSignal(this.facade.secondFactorChallenge$, {
     initialValue: null as SecondFactorChallenge | null,
   });
   /** Method picked in the second-factor prompt of the open modal. */
   readonly secondFactorMethod = signal<Login2faMethod | null>(null);
+  private readonly secondFactorPrompt = viewChild(IdentitySecondFactorPromptComponent, {
+    read: ElementRef<HTMLElement>,
+  });
   readonly stepUpRequired = toSignal(this.facade.stepUpRequired$, { initialValue: false });
 
   readonly createTokenModalOpen = signal(false);
@@ -254,6 +254,16 @@ export class IdentityTokenManagerComponent implements OnInit {
     { id: 'revoke', label: SHARED_DL_REVOKE, icon: 'trash', danger: true, dividerBefore: true },
   ];
 
+  constructor() {
+    // The prompt appears below the password, often outside the visible part of the modal: go there.
+    effect(() => {
+      const prompt = this.secondFactorPrompt()?.nativeElement;
+
+      prompt?.scrollIntoView?.({ block: 'nearest' });
+      prompt?.querySelector('input')?.focus();
+    });
+  }
+
   createForm = emptyForm();
   editForm = emptyForm();
   tokenToEdit: PersonalAccessTokenResponseDto | null = null;
@@ -262,10 +272,6 @@ export class IdentityTokenManagerComponent implements OnInit {
   ngOnInit(): void {
     this.facade.load();
     this.facade.loadScopes();
-
-    if (this.requiresPassword) {
-      this.authFacade.loadTwoFactorStatus();
-    }
 
     this.saving$
       .pipe(
@@ -366,11 +372,11 @@ export class IdentityTokenManagerComponent implements OnInit {
     const trimmed = code.trim();
     const method = this.secondFactorMethod();
 
-    if (!this.requiresSecondFactor() || !trimmed || method === 'webauthn') {
+    if (!this.secondFactorChallenge() || !trimmed || method === 'webauthn') {
       return {};
     }
 
-    if (!this.secondFactorChallenge() || !method) {
+    if (!method) {
       return { code: trimmed };
     }
 
@@ -380,7 +386,7 @@ export class IdentityTokenManagerComponent implements OnInit {
   /** With a challenge on screen, a code method needs its code; the security key submits on its own. */
   private secondFactorCodeReady(code: string): boolean {
     if (!this.secondFactorChallenge()) {
-      return !this.secondFactorCodeRequiredUpfront() || code.trim().length > 0;
+      return true;
     }
 
     const method = this.secondFactorMethod();

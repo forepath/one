@@ -1,0 +1,84 @@
+<div class="row g-3" data-testid="start-rates">
+  <div class="col-md-6">
+    <fpc-form-field
+      [forId]="idPrefix() + 'SetupFee'"
+      i18n-label="@@featurePricing-setupLabel"
+      label="Setup fee"
+      i18n-hint="@@featurePricing-setupHint"
+      hint="Charged once with the first invoice. Empty: no setup fee."
+    >
+      <fpc-input-group>
+        <fpc-form-control
+          inputType="number"
+          min="0"
+          step="0.01"
+          [controlId]="idPrefix() + 'SetupFee'"
+          [name]="idPrefix() + 'SetupFee'"
+          [value]="rates().setupFee"
+          (valueChange)="set({ setupFee: $event })"
+          [disabled]="disabled()"
+          data-testid="start-rate-setup"
+        />
+        <span class="input-group-text" fpcInputGroupSuffix>{{ baseCurrency() }}</span>
+      </fpc-input-group>
+    </fpc-form-field>
+  </div>
+  <div class="col-md-6">
+    <fpc-form-field
+      [forId]="idPrefix() + 'FirstBasePrice'"
+      i18n-label="@@featurePricing-firstLabel"
+      label="First price"
+      i18n-hint="@@featurePricing-firstHint"
+      hint="Applies to the first billing period. Empty: the regular price."
+    >
+      <fpc-input-group>
+        <fpc-form-control
+          inputType="number"
+          min="0"
+          step="0.01"
+          [controlId]="idPrefix() + 'FirstBasePrice'"
+          [name]="idPrefix() + 'FirstBasePrice'"
+          [value]="rates().firstBasePrice"
+          (valueChange)="set({ firstBasePrice: $event })"
+          [disabled]="disabled()"
+          data-testid="start-rate-first"
+        />
+        <span class="input-group-text" fpcInputGroupSuffix>{{ baseCurrency() }}</span>
+      </fpc-input-group>
+    </fpc-form-field>
+  </div>
+</div>
+@if (firstEstimate(); as amount) {
+  <div class="mb-3">
+    <span class="text-body-secondary" i18n="@@featurePricing-firstEstimate">Estimated first price</span>
+    <strong class="ms-2">{{ amount }}</strong>
+  </div>
+}
+@if (rates().setupFee.trim()) {
+  <div class="mb-3">
+    <div class="small fw-semibold mb-1" i18n="@@featurePricing-setupLabel">Setup fee</div>
+    <framework-catalog-currency-prices
+      [targetType]="setupTarget()"
+      [idPrefix]="idPrefix() + 'SetupPrices'"
+      [baseCurrency]="baseCurrency()"
+      [eurAmount]="rates().setupFee"
+      [rows]="rates().setupFeePrices"
+      (rowsChange)="set({ setupFeePrices: $event })"
+      [disabled]="disabled()"
+    />
+  </div>
+}
+@if (rates().firstBasePrice.trim()) {
+  <div class="mb-3">
+    <div class="small fw-semibold mb-1" i18n="@@featurePricing-firstLabel">First price</div>
+    <framework-catalog-currency-prices
+      [targetType]="firstTarget()"
+      [idPrefix]="idPrefix() + 'FirstPrices'"
+      [baseCurrency]="baseCurrency()"
+      [eurAmount]="firstAmount()"
+      [rows]="rates().firstPrices"
+      (rowsChange)="set({ firstPrices: $event })"
+      [disabled]="disabled()"
+    />
+  </div>
+}

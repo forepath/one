@@ -1,0 +1,56 @@
+{{#> email-layout}} {{#if activated}}
+<h1 class="email-title">{{t "email.domainActivated.title"}}</h1>
+{{/if}} {{#if failed}}
+<h1 class="email-title">{{t "email.domainFailed.title"}}</h1>
+{{/if}} {{#if renewalFailed}}
+<h1 class="email-title">{{t "email.domainRenewalFailed.title"}}</h1>
+{{/if}} {{#if expiring}}
+<h1 class="email-title">{{t "email.domainExpiring.title"}}</h1>
+{{/if}} {{#if expired}}
+<h1 class="email-title">{{t "email.domainExpired.title"}}</h1>
+{{/if}} {{#if verificationRequired}}
+<h1 class="email-title">{{t "email.domainVerificationRequired.title"}}</h1>
+{{/if}} {{#if transferOut}}
+<h1 class="email-title">{{t "email.domainTransferOut.title"}}</h1>
+{{/if}} {{#if ended}}
+<h1 class="email-title">{{t "email.domainEnded.title"}}</h1>
+{{/if}}
+<p>
+  {{#if greetingFallback}}{{t "email.common.greetingFallback"}}{{else}}{{t "email.common.greeting"
+  name=recipientName}}{{/if}}
+</p>
+{{#if activated}}
+<p>{{t "email.domainActivated.body" domainName=domainName}}</p>
+{{/if}} {{#if failed}}
+<p>{{t "email.domainFailed.body" domainName=domainName}}</p>
+{{/if}} {{#if renewalFailed}}
+<p>{{t "email.domainRenewalFailed.body" domainName=domainName}}</p>
+{{/if}} {{#if expiring}}
+<p>{{t "email.domainExpiring.body" domainName=domainName}}</p>
+{{/if}} {{#if expired}}
+<p>{{t "email.domainExpired.body" domainName=domainName}}</p>
+{{/if}} {{#if verificationRequired}}
+<p>{{t "email.domainVerificationRequired.body" domainName=domainName}}</p>
+{{/if}} {{#if transferOut}}
+<p>{{t "email.domainTransferOut.body" domainName=domainName}}</p>
+{{/if}} {{#if ended}}
+<p>{{t "email.domainEnded.body" domainName=domainName}}</p>
+{{/if}} {{#if expiresAt}}
+<p>{{t "email.domainEvent.expiresAt" expiresAt=expiresAt}}</p>
+{{/if}} {{#if activated}}
+<p>{{t "email.domainActivated.action"}}</p>
+{{/if}} {{#if failed}}
+<p>{{t "email.domainFailed.action"}}</p>
+{{/if}} {{#if renewalFailed}}
+<p>{{t "email.domainRenewalFailed.action"}}</p>
+{{/if}} {{#if expiring}}
+<p>{{t "email.domainExpiring.action"}}</p>
+{{/if}} {{#if expired}}
+<p>{{t "email.domainExpired.action"}}</p>
+{{/if}} {{#if verificationRequired}}
+<p>{{t "email.domainVerificationRequired.action"}}</p>
+{{/if}} {{#if transferOut}}
+<p>{{t "email.domainTransferOut.action"}}</p>
+{{/if}} {{#if ended}}
+<p>{{t "email.domainEnded.action"}}</p>
+{{/if}} {{/email-layout}}

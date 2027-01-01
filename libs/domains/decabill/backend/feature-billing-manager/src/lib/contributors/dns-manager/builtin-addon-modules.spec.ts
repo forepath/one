@@ -22,7 +22,7 @@ describe('DNS Manager contributor', () => {
 
   beforeEach(() => jest.clearAllMocks());
 
-  it('adds the Domains page for customers and the domain check job', async () => {
+  it('adds the DNS page for customers and the domain check job', async () => {
     const [module] = createBuiltinAddonModules({
       dnsManager: dnsManager as never,
       domains: domains as never,
@@ -30,7 +30,7 @@ describe('DNS Manager contributor', () => {
     });
 
     expect(module.navigationEntries).toEqual([
-      expect.objectContaining({ id: 'domains', area: 'customer', label: 'Domains' }),
+      expect.objectContaining({ id: 'domains', area: 'customer', label: 'DNS' }),
       expect.objectContaining({ id: 'domains', area: 'admin', label: 'DNS zones' }),
     ]);
     await expect(module.navigationEntries?.[0].isVisible?.({ userId: 'user-1' } as never)).resolves.toBe(true);

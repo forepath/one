@@ -7366,29 +7366,8 @@
       <trans-unit id="featureServiceDetail-usageMetersTitle" datatype="html">
         <source>Usage meters</source>
         </trans-unit>
-      <trans-unit id="featureServiceDetail-fromDate" datatype="html">
-        <source>From</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-toDate" datatype="html">
-        <source>To</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-groupBy" datatype="html">
-        <source>Group by</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-groupByDay" datatype="html">
-        <source>Day</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-groupByMonth" datatype="html">
-        <source>Month</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-meterTotalLabel" datatype="html">
-        <source>Total:</source>
-        </trans-unit>
       <trans-unit id="featureServiceDetail-unknownTab" datatype="html">
         <source>This tab is not available.</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-filters" datatype="html">
-        <source>Filters</source>
         </trans-unit>
       <trans-unit id="featureServiceDetail-tabsAria" datatype="html">
         <source>Service detail tabs</source>
@@ -7422,12 +7401,6 @@
         </trans-unit>
       <trans-unit id="featureServiceDetail-bareServerService" datatype="html">
         <source>Server</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-meterIncludedAllowance" datatype="html">
-        <source><x id="PH" equiv-text="summary.effectiveIncludedUsage"/><x id="value" equiv-text="unit"/> included</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-meterBillableValue" datatype="html">
-        <source><x id="PH" equiv-text="summary.billableValue"/><x id="value" equiv-text="unit"/> billable</source>
         </trans-unit>
       <trans-unit id="featureContainerManager-collectedAt" datatype="html">
         <source>Collected</source>
@@ -16544,21 +16517,12 @@
       <trans-unit id="featureTokenManager-currentPasswordHint" datatype="html">
         <source> Confirm with your password to create a token. </source>
         </trans-unit>
-      <trans-unit id="featureTokenManager-codeLabel" datatype="html">
-        <source>Verification code</source>
-        </trans-unit>
-      <trans-unit id="featureTokenManager-codeHint" datatype="html">
-        <source> Your current two-factor authentication code. </source>
-        </trans-unit>
       <trans-unit id="featureBilling-backorderStatusFulfilling" datatype="html">
         <source>Being fulfilled</source>
         </trans-unit>
       <trans-unit id="featureProjectBoard-commentAuthorSupport" datatype="html">
         <source>Support</source>
         </trans-unit>
-      <trans-unit id="featureTokenManager-emailCodeHint" datatype="html">
-        <source> Leave empty and submit to receive a code by email, then enter it here. </source>
-      </trans-unit>
       <trans-unit id="featureTokenManager-editCurrentPasswordHint" datatype="html">
         <source> Confirm with your password to add scopes to this token. </source>
       </trans-unit>
@@ -20527,17 +20491,6 @@
           <context context-type="linenumber">202</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="featureTokenManager-webauthnHint" datatype="html">
-        <source> After you submit, confirm with your security key or passkey. </source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/token-manager/token-manager.component.html</context>
-          <context context-type="linenumber">274</context>
-        </context-group>
-        <context-group purpose="location">
-          <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/token-manager/token-manager.component.html</context>
-          <context context-type="linenumber">438</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="featureUserManager-clearWebauthnConfirm" datatype="html">
         <source> Remove all security keys and passkeys of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ userToClearWebAuthn.email }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong
       &gt;"/>? They are signed out and can add new security keys afterwards. </source>
@@ -22093,6 +22046,9 @@
           <context context-type="linenumber">10</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="featureServiceMetrics-range12m" datatype="html">
+        <source>12 months</source>
+      </trans-unit>
       <trans-unit id="featureServiceMetrics-rangeAria" datatype="html">
         <source>Time range</source>
         <context-group purpose="location">
@@ -23485,9 +23441,6 @@
       <trans-unit id="featureAdminProfiles-trustUnavailable" datatype="html">
         <source>Trust details are currently unavailable.</source>
         </trans-unit>
-      <trans-unit id="featureSubscriptions-firstPeriodNote" datatype="html">
-        <source>The first period until <x id="date" equiv-text="date"/> is charged by the day (<x id="days" equiv-text="days"/> of <x id="fullDays" equiv-text="fullDays"/> days): <x id="amount" equiv-text="amount"/></source>
-      </trans-unit>
       <trans-unit id="featureCart-firstPeriodNet" datatype="html">
         <source>Until <x id="date" equiv-text="date"/> (<x id="days" equiv-text="days"/> of <x id="fullDays" equiv-text="fullDays"/> days, net)</source>
       </trans-unit>
@@ -31459,21 +31412,6 @@
       <trans-unit id="featureOverview-tabAddons" datatype="html">
         <source>Modules</source>
       </trans-unit>
-      <trans-unit id="featureOverview-addonAreas" datatype="html">
-        <source>Add-on areas</source>
-      </trans-unit>
-      <trans-unit id="featureOverview-searchAddonAreas" datatype="html">
-        <source>Search add-ons</source>
-      </trans-unit>
-      <trans-unit id="featureOverview-colAddonArea" datatype="html">
-        <source>Area</source>
-      </trans-unit>
-      <trans-unit id="featureOverview-colAddon" datatype="html">
-        <source>Add-on</source>
-      </trans-unit>
-      <trans-unit id="featureOverview-noAddonAreas" datatype="html">
-        <source>No add-ons with their own page</source>
-      </trans-unit>
       <trans-unit id="featureInterconnect-backToDashboard" datatype="html">
         <source>Back to dashboard</source>
       </trans-unit>
@@ -32587,6 +32525,9 @@
       <trans-unit id="featureServicePlans-customerCloudPricingCustomHelp" datatype="html">
         <source> Server type prices are never added: the customer pays their provider directly. Add-ons, cloud-init configurations and usage meters keep their standard prices unless overridden in their own settings. </source>
       </trans-unit>
+      <trans-unit id="featureServicePlans-domainAccountPricingCustomHelp" datatype="html">
+        <source>Registrar prices are never added: the customer pays their registrar directly.</source>
+      </trans-unit>
       <trans-unit id="featureServicePlans-customerCloudPricingStandardHelp" datatype="html">
         <source> The same prices as on platform infrastructure apply, including add-ons and usage meters. </source>
       </trans-unit>
@@ -32680,11 +32621,20 @@
       <trans-unit id="featureAdminOffers-customerCloudLine" datatype="html">
         <source>Runs in the customer's cloud account</source>
       </trans-unit>
+      <trans-unit id="featureAdminOffers-domainAccountLine" datatype="html">
+        <source>Ordered in the customer's domain account</source>
+      </trans-unit>
       <trans-unit id="featureAdminOffers-customerCloudLineHelp" datatype="html">
         <source> Customer cloud prices apply. The customer chooses one of their cloud accounts when accepting the offer. </source>
       </trans-unit>
+      <trans-unit id="featureAdminOffers-domainAccountLineHelp" datatype="html">
+        <source>Prices for own registrar accounts apply. The customer chooses one of their domain accounts when accepting the offer.</source>
+      </trans-unit>
       <trans-unit id="featureAdminOffers-customerCloudRecommended" datatype="html">
         <source>Recommended cloud account (optional)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-domainAccountRecommended" datatype="html">
+        <source>Recommended domain account (optional)</source>
       </trans-unit>
       <trans-unit id="featureAdminOffers-customerCloudRecommendedHelp" datatype="html">
         <source>Preselected for the customer when accepting; they can choose another account.</source>
@@ -33752,7 +33702,7 @@
         <source>DNS zones and domains of all customers</source>
       </trans-unit>
       <trans-unit id="featureDnsManager-navDomainsTitle" datatype="html">
-        <source>Own domains and subdomains of your services</source>
+        <source>DNS zones and subdomains of your services</source>
       </trans-unit>
       <trans-unit id="featureDnsZones-colCustomer" datatype="html">
         <source>Customer</source>
@@ -34483,6 +34433,1056 @@
       <trans-unit id="webhookEvent-mcp-settings_updated-description" datatype="html">
         <source>An administrator changed what AI clients may use through the MCP server.</source>
         </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsOrderFailedTitle" datatype="html">
+        <source>Domain orders failed</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsOrderFailedDescription" datatype="html">
+        <source>The registrar refused these registrations or transfers. Open the domain for the reason, then try again or withdraw the order.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsRenewalFailedTitle" datatype="html">
+        <source>Domain changes failed</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsRenewalFailedDescription" datatype="html">
+        <source>A renewal or another change of these domains failed at the registrar. Unrenewed domains expire.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsOrderBlockedTitle" datatype="html">
+        <source>Domain orders waiting for the registrar account</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsOrderBlockedDescription" datatype="html">
+        <source>These orders continue by themselves once the credentials, the balance or the allowed addresses of the registrar account are fixed.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsZoneBlockedTitle" datatype="html">
+        <source>DNS zone not created</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsZoneBlockedDescription" datatype="html">
+        <source>The DNS zone of these domains already exists elsewhere or cannot be created. The domains are registered, but have no DNS here.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsOwnerUnverifiedTitle" datatype="html">
+        <source>Domain owner not confirmed</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsOwnerUnverifiedDescription" datatype="html">
+        <source>The owner of these domains has not confirmed the email address yet. The registry may suspend them.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsRegistrarProblemTitle" datatype="html">
+        <source>Registrar account problem</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsRegistrarProblemDescription" datatype="html">
+        <source>The last check of these registrar accounts failed. Orders and renewals wait until the access works again.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsRegistrarBalanceLowTitle" datatype="html">
+        <source>Registrar balance low</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-domainsRegistrarBalanceLowDescription" datatype="html">
+        <source>Top up these accounts: registrations and renewals are paid from the balance.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-setupFeeNet" datatype="html">
+        <source>Setup fee (net)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-setupFeeNetHint" datatype="html">
+        <source>Charged once. Empty: the fee of the plan, 0: none.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-firstPeriodNet" datatype="html">
+        <source>First price per period (net)</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-firstPeriodNetHint" datatype="html">
+        <source>For the first billing period. Empty: the first price of the plan.</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-domainAccountsPage" datatype="html">
+        <source>Domain accounts</source>
+      </trans-unit>
+      <trans-unit id="featureBilling-priceFirstThenLater" datatype="html">
+        <source><x id="firstPrice" equiv-text="formatAmount(first.firstPeriodTotalPrice)"/> until <x id="date" equiv-text="formatBillingDate(first.firstPeriodEndsAt)"/>, then <x id="laterPrice" equiv-text="later"/></source>
+      </trans-unit>
+      <trans-unit id="featureCart-setupNet" datatype="html">
+        <source>Setup fee, once (net)</source>
+      </trans-unit>
+      <trans-unit id="featureCart-firstRateNet" datatype="html">
+        <source>Price until <x id="date" equiv-text="formatBillingDate(firstRate.endsAt, '-')"/> (net)</source>
+      </trans-unit>
+      <trans-unit id="featureCart-confirmDomains" datatype="html">
+        <source>I have checked the domain names. A registration or transfer cannot be undone.</source>
+      </trans-unit>
+      <trans-unit id="featureDomainAccounts-allowAddresses" datatype="html">
+        <source>If your registrar only accepts requests from allowed addresses, allow ours there first:</source>
+      </trans-unit>
+      <trans-unit id="featureDomainAccounts-createTitle" datatype="html">
+        <source>Add domain account</source>
+      </trans-unit>
+      <trans-unit id="featureDomainAccounts-editTitle" datatype="html">
+        <source>Edit domain account</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-navDomains" datatype="html">
+        <source>Domains</source>
+      </trans-unit>
+      <trans-unit id="featureDomainAccounts-operatorInfo" datatype="html">
+        <source>Without a domain account, your domains are registered through our registrar. Add an account to register, transfer or connect domains in your own registrar account with plans that support it; plans that require one can only be ordered with one.</source>
+      </trans-unit>
+      <trans-unit id="featureDomainAccounts-empty" datatype="html">
+        <source>No domain accounts yet.</source>
+      </trans-unit>
+      <trans-unit id="featureDomainAccounts-title" datatype="html">
+        <source>Domain accounts</source>
+      </trans-unit>
+      <trans-unit id="featureDomainAccounts-deleteTitle" datatype="html">
+        <source>Delete domain account</source>
+      </trans-unit>
+      <trans-unit id="featureCloudAccounts-errorIpNotAllowed" datatype="html">
+        <source>The provider only accepts requests from addresses allowed there. Allow our addresses and verify the account again.</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-useServiceHostnames" datatype="html">
+        <source>Service hostnames</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-useSubdomains" datatype="html">
+        <source>Customer subdomains</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-hostingOwnAccount" datatype="html">
+        <source>Own DNS account</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailNameservers" datatype="html">
+        <source>Nameservers</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailProvider" datatype="html">
+        <source>DNS provider</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailHosting" datatype="html">
+        <source>Kept in</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailParentZone" datatype="html">
+        <source>Part of</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailUses" datatype="html">
+        <source>Used for</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailRecordQuota" datatype="html">
+        <source>Record limit</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailLastChecked" datatype="html">
+        <source>Delegation last checked</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-addedByTeam" datatype="html">
+        <source>By our team</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-detailDescription" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-domainSamePriceWarning" datatype="html">
+        <source>Customers with their own registrar account pay the registrar for the domain themselves. With the same prices they pay for the registration twice.</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-severalRegistrars" datatype="html">
+        <source>Use several registrars</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-severalRegistrarsHelp" datatype="html">
+        <source>Every domain is ordered at the registrar with the lowest renewal price for its ending.</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-domainTlds" datatype="html">
+        <source>Domain endings customers can order</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-domainTldsHint" datatype="html">
+        <source>Separated by commas, for example com, net, org. Empty: every ending of the registrar.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-OPENSRS_USERNAME" datatype="html">
+        <source>OpenSRS user name</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-OPENSRS_USERNAME" datatype="html">
+        <source>Reseller user name for domain orders.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-OPENSRS_API_KEY" datatype="html">
+        <source>OpenSRS API key</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-OPENSRS_API_KEY" datatype="html">
+        <source>API key of the reseller account. Our addresses must be allowed there.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-OPENSRS_SANDBOX" datatype="html">
+        <source>OpenSRS test system</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-OPENSRS_SANDBOX" datatype="html">
+        <source>Uses the test system of the registrar: nothing is really registered or charged.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DYNADOT_API_KEY" datatype="html">
+        <source>Dynadot API key</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DYNADOT_API_KEY" datatype="html">
+        <source>API key for domain orders.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DYNADOT_API_SECRET" datatype="html">
+        <source>Dynadot API secret</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DYNADOT_API_SECRET" datatype="html">
+        <source>Secret that belongs to the API key.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DYNADOT_SANDBOX" datatype="html">
+        <source>Dynadot test system</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DYNADOT_SANDBOX" datatype="html">
+        <source>Uses the test system of the registrar: nothing is really registered or charged.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-RESELLERINTERFACE_USERNAME" datatype="html">
+        <source>ResellerInterface user name</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-RESELLERINTERFACE_USERNAME" datatype="html">
+        <source>User name for domain orders and DNS zones.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-RESELLERINTERFACE_PASSWORD" datatype="html">
+        <source>ResellerInterface password</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-RESELLERINTERFACE_PASSWORD" datatype="html">
+        <source>Password of the API user.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-RESELLERINTERFACE_SANDBOX" datatype="html">
+        <source>ResellerInterface test system</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-RESELLERINTERFACE_SANDBOX" datatype="html">
+        <source>Uses the test system of the registrar: nothing is really registered or charged.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-CLOUDFLARE_REGISTRAR_API_TOKEN" datatype="html">
+        <source>Cloudflare Registrar API token</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-CLOUDFLARE_REGISTRAR_API_TOKEN" datatype="html">
+        <source>Token with access to the registrar of the account. Separate from the DNS token.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-CLOUDFLARE_REGISTRAR_ACCOUNT_ID" datatype="html">
+        <source>Cloudflare Registrar account ID</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-CLOUDFLARE_REGISTRAR_ACCOUNT_ID" datatype="html">
+        <source>Account that holds the domains.</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeFirstPeriodNet" datatype="html">
+        <source>Plan during the first period (net)</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeSetupNet" datatype="html">
+        <source>Setup fee of new add-ons (net, once)</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-domainPlanPrice" datatype="html">
+        <source>Price by domain ending</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeIntro" datatype="html">
+        <source>Enter this code at the new registrar to move the domain there. Whoever has it can take over the domain, so keep it secret.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeCopy" datatype="html">
+        <source>Copy transfer code</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeLocked" datatype="html">
+        <source>The transfer lock is on. Switch it off before you start the transfer.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeStepUp" datatype="html">
+        <source>Enter your account password to confirm that it is you. Accounts without a password continue directly.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-password" datatype="html">
+        <source>Password</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-identityCard" datatype="html">
+        <source>Identity</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeShow" datatype="html">
+        <source>Show code</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeTitle" datatype="html">
+        <source>Transfer code</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactPerson" datatype="html">
+        <source>Person</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactOrganization" datatype="html">
+        <source>Organization</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactType" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-organization" datatype="html">
+        <source>Organization</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-firstName" datatype="html">
+        <source>First name</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-lastName" datatype="html">
+        <source>Last name</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-email" datatype="html">
+        <source>Email</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-phone" datatype="html">
+        <source>Phone</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactCard" datatype="html">
+        <source>Contact</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-street" datatype="html">
+        <source>Street and number</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-postalCode" datatype="html">
+        <source>Postal code</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-city" datatype="html">
+        <source>City</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-state" datatype="html">
+        <source>State or province</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-country" datatype="html">
+        <source>Country</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-addressCard" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-choose" datatype="html">
+        <source>Please choose</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-extraCard" datatype="html">
+        <source>Required by the domain ending</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactLabel" datatype="html">
+        <source>Name in lists (optional)</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactUpdateNote" datatype="html">
+        <source>Domains use this contact. After saving, you can send the new details to the registrar. Registries may ask the owner to confirm a new name or email address.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-phoneHint" datatype="html">
+        <source>With the country code, for example +49 30 123456</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-phoneError" datatype="html">
+        <source>Enter the number with its country code.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-editContact" datatype="html">
+        <source>Edit contact</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-addContact" datatype="html">
+        <source>Add contact</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactSaved" datatype="html">
+        <source>Contact saved.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactsEmpty" datatype="html">
+        <source>No contacts yet. Domains need one as their owner.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactsTitle" datatype="html">
+        <source>Domain contacts</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactsNavTitle" datatype="html">
+        <source>Owners and other contacts of your domains</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactsNavAdminTitle" datatype="html">
+        <source>Domain contacts of all customers</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-planType" datatype="html">
+        <source>Service type</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-planTypeAll" datatype="html">
+        <source>All service types</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-planTypeDomains" datatype="html">
+        <source>All domains</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-planTypeOther" datatype="html">
+        <source>Other</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-customerDomainCardPrice" datatype="html">
+        <source>In your registrar account:</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-tabContacts" datatype="html">
+        <source>Contacts</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactsSearch" datatype="html">
+        <source>Search name, email or city</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-deleteContact" datatype="html">
+        <source>Delete contact</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-applyContact" datatype="html">
+        <source>Send new details to the registrar</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-applyContactConfirm" datatype="html">
+        <source>Send</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colCustomer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colContact" datatype="html">
+        <source>Contact</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-title" datatype="html">
+        <source>Domains</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-applyContactMessage" datatype="html">
+        <source>Send the new details of <x id="name" equiv-text="this.applying()?.label ?? ''"/> to the registrar for all domains that use this contact? The registry may ask the owner to confirm the change.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-applyContactFailed" datatype="html">
+        <source>The registrar did not accept the new details for: <x id="domains" equiv-text="failed.join(', ')"/></source>
+      </trans-unit>
+      <trans-unit id="featureDomains-applyContactDone" datatype="html">
+        <source>New contact details sent to the registrar.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-deleteContactMessage" datatype="html">
+        <source>Delete the contact <x id="name" equiv-text="this.deleting()?.label ?? ''"/>?</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactDeleted" datatype="html">
+        <source>Contact deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-back" datatype="html">
+        <source>Back to domains</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-suspended" datatype="html">
+        <source>The service is suspended. The domain keeps working, but it cannot be changed and is not renewed until the suspension is lifted.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-inProgress" datatype="html">
+        <source>The order is in progress. Registrations usually take minutes, transfers up to a week. Do not order the domain again.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-verificationPending" datatype="html">
+        <source>The registry sent an email to the owner. The link in it must be opened, or the domain may be switched off.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-resendVerification" datatype="html">
+        <source>Send again</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-zoneKept" datatype="html">
+        <source>The domain still uses its previous nameservers. A DNS zone is ready here: add your records, then switch.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-useZone" datatype="html">
+        <source>Use the DNS zone here</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-zoneBlocked" datatype="html">
+        <source>The DNS zone could not be set up yet. The domain is safe; our team has been told and it is tried again.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-openService" datatype="html">
+        <source>Open service</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-openZone" datatype="html">
+        <source>Manage DNS records</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssec" datatype="html">
+        <source>DNSSEC</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecHint" datatype="html">
+        <source>Signs the answers for your domain so that they cannot be forged.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-lock" datatype="html">
+        <source>Transfer lock</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-lockHint" datatype="html">
+        <source>Nobody can move the domain to another registrar while it is on.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-privacy" datatype="html">
+        <source>WHOIS privacy</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-privacyHint" datatype="html">
+        <source>Hides the contact details in public domain directories.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-unsupportedNote" datatype="html">
+        <source>Settings that cannot be changed are not supported by the registrar or the domain ending, or not possible in the current state of the domain.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-historyEmpty" datatype="html">
+        <source>Nothing was ordered at the registrar yet.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-nameserversOwn" datatype="html">
+        <source>Own nameservers (one per line)</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-nameserversDnssecNote" datatype="html">
+        <source>DNSSEC keys of the current zone are removed.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-nameservers" datatype="html">
+        <source>Nameservers</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-sameAsOwner" datatype="html">
+        <source>Same as owner</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-ownerChangeNote" datatype="html">
+        <source>A new owner legally takes over the domain. The registry may ask both sides to confirm by email.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-manageContacts" datatype="html">
+        <source>Manage contacts</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-roleOwner" datatype="html">
+        <source>Owner</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colOperation" datatype="html">
+        <source>Order</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecExternal" datatype="html">
+        <source>The domain uses other nameservers. Sign the zone there and enter the key (DS record) your DNS provider shows you. A wrong key makes the domain unreachable.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dsKeyTag" datatype="html">
+        <source>Key tag</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dsAlgorithm" datatype="html">
+        <source>Algorithm</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dsDigestType" datatype="html">
+        <source>Digest type</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dsDigest" datatype="html">
+        <source>Digest</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dsPublicKey" datatype="html">
+        <source>Public key (some endings such as .de need it)</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dsRecord" datatype="html">
+        <source>DS record</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecSubmit" datatype="html">
+        <source>Switch on</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-detailsTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsTitle" datatype="html">
+        <source>DNS</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-protectionTitle" datatype="html">
+        <source>Protection</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-historyTitle" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-refresh" datatype="html">
+        <source>Read from the registrar again</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-renewNow" datatype="html">
+        <source>Renew now</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-changeNameservers" datatype="html">
+        <source>Change nameservers</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-changeContacts" datatype="html">
+        <source>Change contacts</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-retry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecTitle" datatype="html">
+        <source>Set up DNSSEC</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colStatus" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colRegistrar" datatype="html">
+        <source>Registrar</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-inOwnAccount" datatype="html">
+        <source>In the customer's own account</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colExpires" datatype="html">
+        <source>Runs until</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colRenews" datatype="html">
+        <source>Renewal</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-notRenewed" datatype="html">
+        <source>Not renewed</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-lastSynced" datatype="html">
+        <source>Last checked</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsManagedBy" datatype="html">
+        <source>Managed by</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsOurs" datatype="html">
+        <source>The DNS zone here</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsExternal" datatype="html">
+        <source>Other nameservers</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-roleAdmin" datatype="html">
+        <source>Administrative</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-roleTech" datatype="html">
+        <source>Technical</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-roleBilling" datatype="html">
+        <source>Billing</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colReason" datatype="html">
+        <source>Reason</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-useZoneMessage" datatype="html">
+        <source>Switch <x id="domain" equiv-text="name"/> to our nameservers? From then on only the records of the DNS zone here count. Add the records you need (website, email) before you switch.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-useZoneConfirm" datatype="html">
+        <source>Switch</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecOff" datatype="html">
+        <source>Switch DNSSEC off</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecOffMessage" datatype="html">
+        <source>Remove the DNSSEC keys of <x id="domain" equiv-text="name"/> at the registry? The domain keeps working, but answers can no longer be verified.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecOffConfirm" datatype="html">
+        <source>Switch off</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-renewMessage" datatype="html">
+        <source>Renew <x id="domain" equiv-text="name"/> by one year now? The renewal cannot be undone. It is part of your next billing period and costs nothing extra.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-renewConfirm" datatype="html">
+        <source>Renew</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-refreshed" datatype="html">
+        <source>Domain checked.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-changed" datatype="html">
+        <source>Domain changed.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnssecOn" datatype="html">
+        <source>DNSSEC is on.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-renewed" datatype="html">
+        <source>Domain renewed.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-retried" datatype="html">
+        <source>The order is sent again.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-verificationSent" datatype="html">
+        <source>The email was sent again.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DOMAIN_RENEWAL_LEAD_DAYS" datatype="html">
+        <source>Renewal before expiry (days)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DOMAIN_RENEWAL_LEAD_DAYS" datatype="html">
+        <source>Domains are renewed at the registrar this many days before they expire. A cancellation after that takes effect one period later.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DOMAIN_MIN_BALANCE" datatype="html">
+        <source>Low registrar balance</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DOMAIN_MIN_BALANCE" datatype="html">
+        <source>Staff get a to-do when the prepaid balance of a registrar falls below this amount (0: never).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_OUTBOUND_ADDRESSES" datatype="html">
+        <source>Our IP addresses</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_OUTBOUND_ADDRESSES" datatype="html">
+        <source>Addresses the requests of this installation come from, separated by commas. Shown to customers whose registrar only accepts allowed addresses.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-colDomain" datatype="html">
+        <source>Domain</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-navTitle" datatype="html">
+        <source>Your registered domains</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-navAdminTitle" datatype="html">
+        <source>Registered domains of all customers</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorInvalidName" datatype="html">
+        <source>Enter a valid domain, for example example.com.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorTld" datatype="html">
+        <source>This domain ending is not offered.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorNotRegistered" datatype="html">
+        <source>The domain is not registered yet and cannot be transferred.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorPremium" datatype="html">
+        <source>Premium domains are not offered.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorManaged" datatype="html">
+        <source>This domain is already managed.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorContactRequired" datatype="html">
+        <source>Choose the owner of the domain.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorContactIncomplete" datatype="html">
+        <source>The contact lacks details this domain ending requires. Edit the contact and add them.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorContactInUse" datatype="html">
+        <source>The contact belongs to a domain and cannot be deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorAuthCode" datatype="html">
+        <source>Enter the transfer code (auth code) of the current registrar.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorAccount" datatype="html">
+        <source>Existing domains can only be connected from your own domain account.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorNotInAccount" datatype="html">
+        <source>The domain is not in this domain account.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorNotSupported" datatype="html">
+        <source>The registrar does not support this for the domain ending.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorBusy" datatype="html">
+        <source>Another change of this domain is running. Please try again in a moment.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorInactive" datatype="html">
+        <source>This is not possible in the current state of the domain.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorPrice" datatype="html">
+        <source>There is no price for this domain at the moment. Please try again later.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemOther" datatype="html">
+        <source>The registrar refused the request.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-errorGeneric" datatype="html">
+        <source>The request failed. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainActivatedTitle" datatype="html">
+        <source>Domain active</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainActivatedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> is active.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainFailedTitle" datatype="html">
+        <source>Domain order refused</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainFailedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> could not be ordered. <x id="reason" equiv-text="reason(event)"/></source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainRenewedTitle" datatype="html">
+        <source>Domain renewed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainRenewedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> is renewed until <x id="date" equiv-text="until(event)"/>.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainRenewalFailedTitle" datatype="html">
+        <source>Domain not renewed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainRenewalFailedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> could not be renewed yet. It expires on <x id="date" equiv-text="until(event)"/>.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainExpiringTitle" datatype="html">
+        <source>Domain expires soon</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainExpiringMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> is not renewed and expires on <x id="date" equiv-text="until(event)"/>.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainExpiredTitle" datatype="html">
+        <source>Domain expired</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainExpiredMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> has expired.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainVerificationTitle" datatype="html">
+        <source>Confirm the domain owner</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainVerificationMessage" datatype="html">
+        <source>The registry sent an email to the owner of <x id="domain" equiv-text="name(event)"/>. Open the link in it, or the domain may be switched off.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainTransferOutTitle" datatype="html">
+        <source>Domain moved away</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainTransferOutMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> was moved to another registrar.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainEndedTitle" datatype="html">
+        <source>Domain contract ended</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-domainEndedMessage" datatype="html">
+        <source>The contract for the domain <x id="domain" equiv-text="name(event)"/> has ended. It is not renewed any more.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-accountRequired" datatype="html">
+        <source>This plan manages domains in your own registrar account. Add the account first.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-addAccount" datatype="html">
+        <source>Add domain account</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-orderAtOurs" datatype="html">
+        <source>Our registrar</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-orderAt" datatype="html">
+        <source>Order at</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-orderAction" datatype="html">
+        <source>Order</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-connectName" datatype="html">
+        <source>Domain in the account</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-connectNote" datatype="html">
+        <source>The domain stays in your account and keeps its nameservers and settings. We renew it there from now on, so automatic renewal at the registrar is switched off.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-check" datatype="html">
+        <source>Check</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-name" datatype="html">
+        <source>Domain name</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeInput" datatype="html">
+        <source>Transfer code (auth code)</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-authCodeHint" datatype="html">
+        <source>You get it from the current registrar. Switch off the transfer lock there first.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-contactIncomplete" datatype="html">
+        <source>This domain ending needs more details of the owner.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-completeContact" datatype="html">
+        <source>Complete contact</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-otherContacts" datatype="html">
+        <source>Other contacts for administration, technology or billing</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsModeZone" datatype="html">
+        <source>Manage DNS here</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsModeExternal" datatype="html">
+        <source>Use other nameservers</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-orderNameserversHint" datatype="html">
+        <source>2 to 8 names, for example ns1.example.com</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsAccountRequired" datatype="html">
+        <source>This plan manages DNS in your own DNS account. Add the account first or use other nameservers.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-addDnsAccount" datatype="html">
+        <source>Add DNS account</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsAccountOurs" datatype="html">
+        <source>Our DNS</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-dnsAccount" datatype="html">
+        <source>DNS zone at</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-zoneRegisterNote" datatype="html">
+        <source>A DNS zone is created and connected to the domain automatically.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-zoneTransferNote" datatype="html">
+        <source>A DNS zone is created, but the domain keeps its current nameservers until you switch, so your website and email are not interrupted.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-order" datatype="html">
+        <source>Order domain</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-namePlaceholder" datatype="html">
+        <source>example.com or just example</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-offerNameHint" datatype="html">
+        <source>Registered when the customer accepts the offer, if it is still available then.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-offerNoContacts" datatype="html">
+        <source>This customer has no domain contacts yet. They create them under Domains.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-filterAll" datatype="html">
+        <source>All</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-empty" datatype="html">
+        <source>No domains yet.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-search" datatype="html">
+        <source>Search domain</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-ownAccount" datatype="html">
+        <source>Own account</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-copy" datatype="html">
+        <source>Copy domain</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusOrdered" datatype="html">
+        <source>Ordered</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusPending" datatype="html">
+        <source>In progress</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusActive" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusFailed" datatype="html">
+        <source>Refused</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusExpired" datatype="html">
+        <source>Expired</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusRedemption" datatype="html">
+        <source>Expired (recoverable)</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusTransferringOut" datatype="html">
+        <source>Moving away</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-statusEnded" datatype="html">
+        <source>Ended</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-actionTransfer" datatype="html">
+        <source>Transfer a domain to us</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-actionConnect" datatype="html">
+        <source>Connect a domain from your account</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-actionRegister" datatype="html">
+        <source>Register a new domain</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationTransfer" datatype="html">
+        <source>Transfer</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationRenew" datatype="html">
+        <source>Renewal</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationOwnerChange" datatype="html">
+        <source>Change of owner</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationRegister" datatype="html">
+        <source>Registration</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationSucceeded" datatype="html">
+        <source>Done</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationFailed" datatype="html">
+        <source>Refused</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationUnclear" datatype="html">
+        <source>Being checked</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-operationWaiting" datatype="html">
+        <source>In progress</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-availabilityAvailable" datatype="html">
+        <source>Available</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-availabilityTaken" datatype="html">
+        <source>Already registered</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-availabilityPremium" datatype="html">
+        <source>Premium domain (not offered)</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-availabilityUnsupported" datatype="html">
+        <source>This ending is not offered</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-availabilityInvalid" datatype="html">
+        <source>Not a valid domain</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-availabilityUnknown" datatype="html">
+        <source>Could not be checked right now</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemContact" datatype="html">
+        <source>The registrar does not accept the details of the contact. Correct the contact and try again.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemAuthCode" datatype="html">
+        <source>The transfer code is not correct. Get a new one from the current registrar and try again.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemLocked" datatype="html">
+        <source>The domain is locked at the current registrar. Remove the transfer lock there and try again.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemUnavailable" datatype="html">
+        <source>The domain is no longer available.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemNotFound" datatype="html">
+        <source>The registrar does not have this domain.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemCredentials" datatype="html">
+        <source>The registrar rejects the credentials of the account.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemAddress" datatype="html">
+        <source>The registrar does not accept requests from our addresses. Allow them in the account.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemBalance" datatype="html">
+        <source>The balance of the registrar account is too low.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemDelayed" datatype="html">
+        <source>This takes longer than usual. We are taking care of it, there is nothing for you to do.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemNameservers" datatype="html">
+        <source>This registrar only takes over domains that already use its nameservers. Enter the nameservers of the DNS zone at the current registrar. The transfer then starts by itself.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-problemNotSupported" datatype="html">
+        <source>The registrar does not support this.</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-unknown" datatype="html">
+        <source>Unknown</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-on" datatype="html">
+        <source>On</source>
+      </trans-unit>
+      <trans-unit id="featureDomains-off" datatype="html">
+        <source>Off</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-setupLabel" datatype="html">
+        <source>Setup fee</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-setupHint" datatype="html">
+        <source>Charged once with the first invoice. Empty: no setup fee.</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-firstLabel" datatype="html">
+        <source>First price</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-firstHint" datatype="html">
+        <source>Applies to the first billing period. Empty: the regular price.</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-firstEstimate" datatype="html">
+        <source>Estimated first price</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-startTitle" datatype="html">
+        <source>Prices at the start</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-startHint" datatype="html">
+        <source> All amounts include tax. They are not part of the total above, which is the regular price. </source>
+      </trans-unit>
+      <trans-unit id="featurePricing-setupOnce" datatype="html">
+        <source>Setup fee (once)</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-firstPeriodUntil" datatype="html">
+        <source>First period until <x id="date" equiv-text="formatBillingDate(firstPeriod.endsAt)"/> (<x id="days" equiv-text="firstPeriod.days"/> of <x id="fullDays" equiv-text="firstPeriod.fullDays"/> days)</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-priceUntil" datatype="html">
+        <source>Price until <x id="date" equiv-text="formatBillingDate(firstRate.endsAt)"/></source>
+      </trans-unit>
+      <trans-unit id="featurePricing-priceAfter" datatype="html">
+        <source>Price after that</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-planSetup" datatype="html">
+        <source>plus <x id="amount" equiv-text="money(setupFee)"/> setup fee, once</source>
+      </trans-unit>
+      <trans-unit id="featurePricing-planFirstPrice" datatype="html">
+        <source>first period <x id="amount" equiv-text="money(firstPrice)"/></source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-activated-label" datatype="html">
+        <source>Domain active</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-activated-description" datatype="html">
+        <source>A domain was registered, transferred or connected.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-failed-label" datatype="html">
+        <source>Domain order failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-failed-description" datatype="html">
+        <source>A registration, transfer or connection was refused for good.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewed-label" datatype="html">
+        <source>Domain renewed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewed-description" datatype="html">
+        <source>A domain was renewed at the registrar for another year.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewal_failed-label" datatype="html">
+        <source>Domain renewal failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-renewal_failed-description" datatype="html">
+        <source>The renewal of a domain failed; without a renewal it expires.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expiring-label" datatype="html">
+        <source>Domain about to expire</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expiring-description" datatype="html">
+        <source>A domain that is not renewed any more expires soon.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expired-label" datatype="html">
+        <source>Domain expired</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-expired-description" datatype="html">
+        <source>A domain passed its expiry date without a renewal.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-verification_required-label" datatype="html">
+        <source>Domain owner must confirm</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-verification_required-description" datatype="html">
+        <source>The owner has to confirm the email address of the domain.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-transfer_out-label" datatype="html">
+        <source>Domain leaves</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-transfer_out-description" datatype="html">
+        <source>A transfer to another registrar was started or completed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-ended-label" datatype="html">
+        <source>Domain service ended</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-domain-ended-description" datatype="html">
+        <source>The contract of a domain ended.</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-searchModules" datatype="html">
+        <source>Search modules</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-noMatchingModules" datatype="html">
+        <source>No matching modules</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

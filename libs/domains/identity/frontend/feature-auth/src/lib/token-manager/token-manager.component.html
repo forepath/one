@@ -181,7 +181,7 @@
       </fpc-item-card>
       <fpc-item-card
         class="d-block"
-        [class.mb-3]="requiresPassword || requiresSecondFactor()"
+        [class.mb-3]="requiresPassword"
         title="Access"
         i18n-title="@@featureTokenManager-createAccessCardTitle"
         data-testid="create-token-card-access"
@@ -209,7 +209,7 @@
           </div>
         </div>
       </fpc-item-card>
-      @if (requiresPassword || requiresSecondFactor()) {
+      @if (requiresPassword) {
         <fpc-item-card
           class="d-block"
           title="Confirmation"
@@ -217,74 +217,41 @@
           data-testid="create-token-card-confirmation"
         >
           <div class="row g-3">
-            @if (requiresPassword) {
-              <div class="col-12">
-                <fpc-form-field
-                  forId="createTokenCurrentPassword"
-                  i18n-label="@@featureTokenManager-currentPasswordLabel"
-                  label="Current password"
+            <div class="col-12">
+              <fpc-form-field
+                forId="createTokenCurrentPassword"
+                i18n-label="@@featureTokenManager-currentPasswordLabel"
+                label="Current password"
+                required
+              >
+                <fpc-form-control
+                  controlId="createTokenCurrentPassword"
+                  inputType="password"
+                  name="createTokenCurrentPassword"
+                  autocomplete="current-password"
+                  [(ngModel)]="createForm.currentPassword"
                   required
-                >
-                  <fpc-form-control
-                    controlId="createTokenCurrentPassword"
-                    inputType="password"
-                    name="createTokenCurrentPassword"
-                    autocomplete="current-password"
-                    [(ngModel)]="createForm.currentPassword"
-                    required
-                    [disabled]="(saving$ | async) === true"
-                  />
-                  <div fpcFormFieldHint i18n="@@featureTokenManager-currentPasswordHint">
-                    Confirm with your password to create a token.
-                  </div>
-                </fpc-form-field>
-              </div>
-            }
-            @if (requiresSecondFactor()) {
+                  [disabled]="(saving$ | async) === true"
+                />
+                <div fpcFormFieldHint i18n="@@featureTokenManager-currentPasswordHint">
+                  Confirm with your password to create a token.
+                </div>
+              </fpc-form-field>
+            </div>
+            @if (secondFactorChallenge(); as challenge) {
               <div class="col-12">
-                @if (secondFactorChallenge(); as challenge) {
-                  <identity-auth-second-factor-prompt
-                    idPrefix="createToken"
-                    [methods]="challenge.methods"
-                    [webauthnOptions]="challenge.webauthn"
-                    [autoStart]="true"
-                    [disabled]="(saving$ | async) === true"
-                    [method]="secondFactorMethod()"
-                    (methodChange)="secondFactorMethod.set($event)"
-                    [code]="createForm.code"
-                    (codeChange)="createForm.code = $event"
-                    (assertion)="onCreateAssertion($event)"
-                  />
-                } @else if (twoFactorStatus()?.method === 'webauthn') {
-                  <div class="form-text fpc-form-text--wrap mt-0" i18n="@@featureTokenManager-webauthnHint">
-                    After you submit, confirm with your security key or passkey.
-                  </div>
-                } @else {
-                  <fpc-form-field
-                    forId="createTokenCode"
-                    i18n-label="@@featureTokenManager-codeLabel"
-                    label="Verification code"
-                    [required]="secondFactorCodeRequiredUpfront()"
-                  >
-                    <fpc-otp-input
-                      controlId="createTokenCode"
-                      name="createTokenCode"
-                      i18n-ariaLabel="@@featureTokenManager-codeLabel"
-                      ariaLabel="Verification code"
-                      [(ngModel)]="createForm.code"
-                      [disabled]="(saving$ | async) === true"
-                    />
-                    @if (secondFactorCodeRequiredUpfront()) {
-                      <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
-                        Your current two-factor authentication code.
-                      </div>
-                    } @else {
-                      <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
-                        Leave empty and submit to receive a code by email, then enter it here.
-                      </div>
-                    }
-                  </fpc-form-field>
-                }
+                <identity-auth-second-factor-prompt
+                  idPrefix="createToken"
+                  [methods]="challenge.methods"
+                  [webauthnOptions]="challenge.webauthn"
+                  [autoStart]="true"
+                  [disabled]="(saving$ | async) === true"
+                  [method]="secondFactorMethod()"
+                  (methodChange)="secondFactorMethod.set($event)"
+                  [code]="createForm.code"
+                  (codeChange)="createForm.code = $event"
+                  (assertion)="onCreateAssertion($event)"
+                />
               </div>
             }
           </div>
@@ -338,7 +305,7 @@
     </fpc-item-card>
     <fpc-item-card
       class="d-block"
-      [class.mb-3]="editWidensScopes() && (requiresPassword || requiresSecondFactor())"
+      [class.mb-3]="editWidensScopes() && requiresPassword"
       title="Access"
       i18n-title="@@featureTokenManager-createAccessCardTitle"
       data-testid="edit-token-access-card"
@@ -366,7 +333,7 @@
         </div>
       </div>
     </fpc-item-card>
-    @if (editWidensScopes() && (requiresPassword || requiresSecondFactor())) {
+    @if (editWidensScopes() && requiresPassword) {
       <fpc-item-card
         class="d-block"
         title="Confirmation"
@@ -397,51 +364,20 @@
               </fpc-form-field>
             </div>
           }
-          @if (editWidensScopes() && requiresSecondFactor()) {
+          @if (editWidensScopes() ? secondFactorChallenge() : null; as challenge) {
             <div class="col-12">
-              @if (secondFactorChallenge(); as challenge) {
-                <identity-auth-second-factor-prompt
-                  idPrefix="editToken"
-                  [methods]="challenge.methods"
-                  [webauthnOptions]="challenge.webauthn"
-                  [autoStart]="true"
-                  [disabled]="(saving$ | async) === true"
-                  [method]="secondFactorMethod()"
-                  (methodChange)="secondFactorMethod.set($event)"
-                  [code]="editForm.code"
-                  (codeChange)="editForm.code = $event"
-                  (assertion)="onEditAssertion($event)"
-                />
-              } @else if (twoFactorStatus()?.method === 'webauthn') {
-                <div class="form-text fpc-form-text--wrap mt-0" i18n="@@featureTokenManager-webauthnHint">
-                  After you submit, confirm with your security key or passkey.
-                </div>
-              } @else {
-                <fpc-form-field
-                  forId="editTokenCode"
-                  i18n-label="@@featureTokenManager-codeLabel"
-                  label="Verification code"
-                  [required]="secondFactorCodeRequiredUpfront()"
-                >
-                  <fpc-otp-input
-                    controlId="editTokenCode"
-                    name="editTokenCode"
-                    i18n-ariaLabel="@@featureTokenManager-codeLabel"
-                    ariaLabel="Verification code"
-                    [(ngModel)]="editForm.code"
-                    [disabled]="(saving$ | async) === true"
-                  />
-                  @if (secondFactorCodeRequiredUpfront()) {
-                    <div fpcFormFieldHint i18n="@@featureTokenManager-codeHint">
-                      Your current two-factor authentication code.
-                    </div>
-                  } @else {
-                    <div fpcFormFieldHint i18n="@@featureTokenManager-emailCodeHint">
-                      Leave empty and submit to receive a code by email, then enter it here.
-                    </div>
-                  }
-                </fpc-form-field>
-              }
+              <identity-auth-second-factor-prompt
+                idPrefix="editToken"
+                [methods]="challenge.methods"
+                [webauthnOptions]="challenge.webauthn"
+                [autoStart]="true"
+                [disabled]="(saving$ | async) === true"
+                [method]="secondFactorMethod()"
+                (methodChange)="secondFactorMethod.set($event)"
+                [code]="editForm.code"
+                (codeChange)="editForm.code = $event"
+                (assertion)="onEditAssertion($event)"
+              />
             </div>
           }
         </div>

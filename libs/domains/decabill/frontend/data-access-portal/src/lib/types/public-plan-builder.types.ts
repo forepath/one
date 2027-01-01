@@ -106,6 +106,10 @@ export interface PublicPlanEstimate {
     taxTotal: number;
     totalGross: number;
   };
+  /** Setup fees of the plan and its add-ons, charged once. */
+  setup?: { totalNet: number; taxTotal: number; totalGross: number };
+  /** Price per period until `endsAt`; afterwards the totals above apply. */
+  firstRate?: { totalNet: number; taxTotal: number; totalGross: number; endsAt: string };
 }
 
 /** App of the public list of the Application Store (`GET /contributor/addon/application-store/public-apps`). */
@@ -122,4 +126,28 @@ export interface PublicApplication {
   /** What the app needs at least; null when unknown. */
   minMemoryMb: number | null;
   minDiskGb: number | null;
+}
+
+/** `gross` with the domestic tax of the seller. */
+export interface PublicDomainPrice {
+  net: number;
+  gross: number;
+}
+
+/** A domain ending customers can order. */
+export interface PublicDomainEnding {
+  /** Without the leading dot. */
+  ending: string;
+  planId: string;
+  currency: string;
+  billingIntervalType: string;
+  billingIntervalValue: number;
+  /** First period of a new domain; null: cannot be registered. */
+  registration: PublicDomainPrice | null;
+  /** First period of a domain moved from another provider; null: cannot be transferred. */
+  transfer: PublicDomainPrice | null;
+  /** Every further period. */
+  renewal: PublicDomainPrice;
+  /** Charged once per order; null: none. */
+  setupFee: PublicDomainPrice | null;
 }

@@ -1,4 +1,4 @@
-import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
+import type { FpcBadgeTone, FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import type {
   NetworkBond,
@@ -18,25 +18,24 @@ export interface NetworkRow {
   ref: NetworkManagerViewRef;
   title: string;
   meta: string | null;
-  /** Short label chip at the end of the row (e.g. Primary). */
-  aside: string | null;
-  /** Counter chip at the end of the row. */
+  /** What marks the entry (primary, owner), shown as an icon with the label as its tooltip. */
+  marker: { label: string; icon: string } | null;
+  /** Counter at the end of the row. */
   count: number | null;
-  state: { label: string; tone: FpcBadgeTone } | null;
+  /** Icon-only badge at the end of the row. */
+  state: FpcTableState | null;
 }
 
 export interface NetworkGroup {
   type: NetworkGroupType;
   title: string;
   rows: NetworkRow[];
-  /** Rows before the search. */
-  total: number;
 }
 
 export interface NetworkListLabels {
   groups: Record<NetworkGroupType, string>;
   views: Record<Exclude<NetworkManagerViewType, 'interface'>, string>;
-  /** Chip of bonds and VLANs created through Decabill. */
+  /** Marker of bonds and VLANs created through Decabill. */
   decabill: string;
   active: string;
   inactive: string;
@@ -65,17 +64,17 @@ export function buildNetworkGroups(
         ref: { type: 'firewall' },
         title: labels.views.firewall,
         meta: overview.firewall.active ?? labels.noFirewall,
-        aside: null,
+        marker: null,
         count: overview.firewall.rules.length,
         state: overview.firewall.active
-          ? { label: labels.active, tone: 'success' }
-          : { label: labels.inactive, tone: 'warning' },
+          ? { label: labels.active, tone: 'success', icon: 'shield-check' }
+          : { label: labels.inactive, tone: 'warning', icon: 'shield-slash' },
       },
       {
         ref: { type: 'ports' },
         title: labels.views.ports,
         meta: null,
-        aside: null,
+        marker: null,
         count: overview.listeningPorts.filter((port) => port.public).length,
         state: null,
       },
@@ -85,7 +84,7 @@ export function buildNetworkGroups(
         ref: { type: 'links' },
         title: labels.views.links,
         meta: null,
-        aside: null,
+        marker: null,
         count: (overview.bonds?.length ?? 0) + (overview.vlans?.length ?? 0),
         state: null,
       },
@@ -99,15 +98,13 @@ export function buildNetworkGroups(
               .map((address) => `${address.address}/${address.prefixLength}`)
               .slice(0, 2)
               .join(', ') || null,
-          aside: iface.primary
-            ? labels.primary
-            : (iface.owner?.label ?? (iface.origin === 'decabill' ? labels.decabill : null)),
+          marker: interfaceMarker(iface, labels),
           count: null,
           state: iface.loopback
             ? null
             : isInterfaceUp(iface)
-              ? { label: labels.up, tone: 'success' }
-              : { label: labels.down, tone: 'neutral' },
+              ? { label: labels.up, tone: 'success', icon: 'arrow-up' }
+              : { label: labels.down, tone: 'neutral', icon: 'arrow-down' },
         }),
       ),
     ],
@@ -116,7 +113,7 @@ export function buildNetworkGroups(
         ref: { type: 'routes' },
         title: labels.views.routes,
         meta: null,
-        aside: null,
+        marker: null,
         count: overview.routes.length,
         state: null,
       },
@@ -124,7 +121,7 @@ export function buildNetworkGroups(
         ref: { type: 'policy' },
         title: labels.views.policy,
         meta: null,
-        aside: null,
+        marker: null,
         count: overview.policyRules.length,
         state: null,
       },
@@ -134,7 +131,7 @@ export function buildNetworkGroups(
         ref: { type: 'forwarding' },
         title: labels.views.forwarding,
         meta: overview.forwarding.ipv4 || overview.forwarding.ipv6 ? labels.forwardingOn : labels.forwardingOff,
-        aside: null,
+        marker: null,
         count: overview.masquerades.length > 0 ? overview.masquerades.length : null,
         state: null,
       },
@@ -144,10 +141,10 @@ export function buildNetworkGroups(
         ref: { type: 'history' },
         title: labels.views.history,
         meta: null,
-        aside: null,
+        marker: null,
         count: overview.changes.length,
         state: overview.changes.some((change) => change.status === 'rollback_pending')
-          ? { label: labels.pendingRollback, tone: 'warning' }
+          ? { label: labels.pendingRollback, tone: 'warning', icon: 'hourglass-split' }
           : null,
       },
     ],
@@ -157,11 +154,22 @@ export function buildNetworkGroups(
   return GROUP_ORDER.map((type) => {
     const all = byGroup[type];
     const rows = needle
-      ? all.filter((row) => [row.title, row.meta, row.aside].some((value) => value?.toLowerCase().includes(needle)))
+      ? all.filter((row) =>
+          [row.title, row.meta, row.marker?.label].some((value) => value?.toLowerCase().includes(needle)),
+        )
       : all;
 
-    return { type, title: labels.groups[type], rows, total: all.length };
+    return { type, title: labels.groups[type], rows };
   }).filter((group) => group.rows.length > 0);
+}
+
+/** Primary interface, managed by another add-on, or created through Decabill. */
+function interfaceMarker(iface: NetworkInterface, labels: NetworkListLabels): NetworkRow['marker'] {
+  if (iface.primary) return { label: labels.primary, icon: 'star' };
+
+  if (iface.owner) return { label: iface.owner.label, icon: 'lock' };
+
+  return iface.origin === 'decabill' ? { label: labels.decabill, icon: 'check2' } : null;
 }
 
 /** Primary interface first, then by name, loopback last. */

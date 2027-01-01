@@ -80,8 +80,17 @@ export class CloudAccountModalComponent {
   readonly options = input<CustomerCloudAccountOptions | null>(null);
   readonly saved = output<CustomerCloudAccount>();
 
-  readonly createTitle = $localize`:@@featureCloudAccounts-createTitle:Add cloud account`;
-  readonly editTitle = $localize`:@@featureCloudAccounts-editTitle:Edit cloud account`;
+  readonly title = computed(() => {
+    if (this.isDomain()) {
+      return this.creating()
+        ? $localize`:@@featureDomainAccounts-createTitle:Add domain account`
+        : $localize`:@@featureDomainAccounts-editTitle:Edit domain account`;
+    }
+
+    return this.creating()
+      ? $localize`:@@featureCloudAccounts-createTitle:Add cloud account`
+      : $localize`:@@featureCloudAccounts-editTitle:Edit cloud account`;
+  });
   readonly serviceTypesLabel = $localize`:@@featureCloudAccounts-serviceTypes:Service types`;
   readonly serviceTypesEmpty = $localize`:@@featureCloudAccounts-serviceTypesEmpty:No service type of this provider allows cloud accounts yet. You can assign them later.`;
   readonly keepPlaceholder = $localize`:@@featureCloudAccounts-credentialKeep:Configured. Leave blank to keep.`;
@@ -94,6 +103,14 @@ export class CloudAccountModalComponent {
 
   readonly creating = computed(() => !this.account());
   readonly providers = computed(() => this.options()?.providers ?? []);
+  /** Registrar account: the dialog is opened with the options of one kind, an account knows its own. */
+  readonly isDomain = computed(
+    () => (this.account()?.serviceKind ?? this.providers()[0]?.serviceKind ?? 'server') === 'domain',
+  );
+  /** Our addresses: some registrars refuse requests until the customer allowed them there. */
+  readonly outboundAddresses = computed(() =>
+    this.isDomain() ? (this.options()?.outboundAddresses ?? []).join(', ') : '',
+  );
 
   constructor() {
     effect(() => {

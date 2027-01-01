@@ -1491,12 +1491,12 @@
         <target state="translated">Multi-Cloud-Hosting: unterstützte Provider</target>
       </trans-unit>
       <trans-unit id="featureSpirde-providers-meta-description" datatype="html">
-        <source>The cloud providers, DNS providers and backup storage Spirde works with, in our cloud or in your own account.</source>
-        <target state="translated">Die Cloud-Provider, DNS-Provider und Backup-Speicher, mit denen Spirde arbeitet, in unserer Cloud oder in Ihrem eigenen Konto.</target>
+        <source>The cloud providers, domain registrars, DNS providers and backup storage Spirde works with, in our cloud or in your own account.</source>
+        <target state="translated">Die Cloud-Provider, Registrare, DNS-Provider und Backup-Speicher, mit denen Spirde arbeitet, in unserer Cloud oder in Ihrem eigenen Konto.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-providers-meta-keywords" datatype="html">
-        <source>supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, Cloudflare DNS, S3 backup</source>
-        <target state="translated">unterstützte Cloud-Provider, Managed Server Hetzner, Managed Server AWS, Managed Server Azure, Cloudflare DNS, S3-Backup</target>
+        <source>supported cloud providers, managed server Hetzner, managed server AWS, managed server Azure, domain registrar, Cloudflare DNS, S3 backup</source>
+        <target state="translated">unterstützte Cloud-Provider, Managed Server Hetzner, Managed Server AWS, Managed Server Azure, Domain-Registrar, Cloudflare DNS, S3-Backup</target>
       </trans-unit>
       <trans-unit id="featureSpirde-providers-how" datatype="html">
         <source>How it fits together</source>
@@ -1535,8 +1535,8 @@
         <target state="translated">Frei kombinierbar</target>
       </trans-unit>
       <trans-unit id="featureSpirde-providers-how-combine-text" datatype="html">
-        <source>Servers at one provider, domains and backups at others. Interconnect links servers across providers.</source>
-        <target state="translated">Server bei einem Provider, Domains und Backups bei anderen. Interconnect verbindet Server über Provider hinweg.</target>
+        <source>Servers at one provider, domains, DNS and backups at others. Interconnect links servers across providers.</source>
+        <target state="translated">Server bei einem Provider, Domains, DNS und Backups bei anderen. Interconnect verbindet Server über Provider hinweg.</target>
       </trans-unit>
       <trans-unit id="featureSpirde-providers-how-combine-link" datatype="html">
         <source>How servers are connected</source>
@@ -4001,6 +4001,190 @@
       <trans-unit id="featureSpirde-home-night-backup-text" datatype="html">
         <source>With backups switched on, an encrypted copy goes to your storage.</source>
         <target state="translated">Sind Backups aktiv, geht eine verschlüsselte Kopie auf Ihren Speicher.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-builder-first-rate" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{ dateLabel(first.endsAt) }}"/> you pay <x id="INTERPOLATION_1" equiv-text="{{ price(first.totalGross, result.currency) }}"/> <x id="INTERPOLATION_2" equiv-text="{{ intervalSuffix() }}"/>.</source>
+        <target>Bis zum <x id="INTERPOLATION" equiv-text="{{ dateLabel(first.endsAt) }}"/> zahlen Sie <x id="INTERPOLATION_1" equiv-text="{{ price(first.totalGross, result.currency) }}"/> <x id="INTERPOLATION_2" equiv-text="{{ intervalSuffix() }}"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-builder-setup" datatype="html">
+        <source>Setup fee, charged once:</source>
+        <target>Einrichtungsgebühr, einmalig:</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-pricing-first-price" datatype="html">
+        <source>First period <x id="PRICE" equiv-text="money(plan.firstPriceGross)"/></source>
+        <target>Erste Periode <x id="PRICE" equiv-text="money(plan.firstPriceGross)"/></target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-pricing-setup-fee" datatype="html">
+        <source>plus <x id="PRICE" equiv-text="money(plan.setupGross)"/> setup fee, once</source>
+        <target>zzgl. <x id="PRICE" equiv-text="money(plan.setupGross)"/> Einrichtungsgebühr, einmalig</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-domains" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-domains-text" datatype="html">
+        <source>Where your domains are registered. Register new ones, bring existing ones, or connect your own account with the registrar.</source>
+        <target>Hier werden Ihre Domains registriert. Registrieren Sie neue, bringen Sie vorhandene mit oder verbinden Sie Ihr eigenes Konto beim Registrar.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-domains-link" datatype="html">
+        <source>More about domains</source>
+        <target>Mehr über Domains</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-opensrs" datatype="html">
+        <source>A registrar of the Tucows group with a very wide choice of endings.</source>
+        <target>Ein Registrar der Tucows-Gruppe mit sehr großer Auswahl an Endungen.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-dynadot" datatype="html">
+        <source>A registrar from the United States for the common international endings.</source>
+        <target>Ein Registrar aus den USA für die gängigen internationalen Endungen.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-resellerinterface" datatype="html">
+        <source>A registrar from Germany, also for .de domains.</source>
+        <target>Ein Registrar aus Deutschland, auch für .de-Domains.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-cloudflare-registrar" datatype="html">
+        <source>Domains together with their DNS at Cloudflare.</source>
+        <target>Domains zusammen mit ihrem DNS bei Cloudflare.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-registrar-dns" datatype="html">
+        <source>The name servers of your registrar</source>
+        <target>Die Nameserver Ihres Registrars</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-providers-registrar-dns-text" datatype="html">
+        <source>For domains registered at OpenSRS, Dynadot or ResellerInterface.</source>
+        <target>Für Domains, die bei OpenSRS, Dynadot oder ResellerInterface registriert sind.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-feature-domains" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-feature-domains-text" datatype="html">
+        <source>Register, transfer and renew domains in the same portal as your servers. The DNS zone is set up with them, and you can connect your own registrar account.</source>
+        <target>Registrieren, übertragen und verlängern Sie Domains im selben Portal wie Ihre Server. Die DNS-Zone wird gleich mit eingerichtet, und Sie können Ihr eigenes Registrar-Konto verbinden.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-nav-domains" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-features-domains-link" datatype="html">
+        <source>See the endings</source>
+        <target>Endungen ansehen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-registration" datatype="html">
+        <source>New domain</source>
+        <target>Neue Domain</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-transfer" datatype="html">
+        <source>Transfer</source>
+        <target>Transfer</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-renewal" datatype="html">
+        <source>Renewal</source>
+        <target>Verlängerung</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-dns" datatype="html">
+        <source>DNS comes with it</source>
+        <target>DNS ist dabei</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-dns-text" datatype="html">
+        <source>We set up the DNS zone together with the domain. You manage the records next to your servers, or use your own name servers.</source>
+        <target>Wir richten die DNS-Zone zusammen mit der Domain ein. Sie verwalten die Einträge neben Ihren Servern oder nutzen eigene Nameserver.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-renewal" datatype="html">
+        <source>Renewed in time</source>
+        <target>Rechtzeitig verlängert</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-renewal-text" datatype="html">
+        <source>Your domain is renewed before it expires, for as long as you keep it. You see the date and the price in the portal.</source>
+        <target>Ihre Domain wird verlängert, bevor sie abläuft, solange Sie sie behalten. Datum und Preis sehen Sie im Portal.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-own" datatype="html">
+        <source>Bring what you have</source>
+        <target>Bringen Sie mit, was Sie haben</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-own-text" datatype="html">
+        <source>Move your domains to us with the transfer code, or leave them where they are and connect your own registrar account.</source>
+        <target>Ziehen Sie Ihre Domains mit dem Transfer-Code zu uns um, oder lassen Sie sie, wo sie sind, und verbinden Sie Ihr eigenes Registrar-Konto.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-meta-title" datatype="html">
+        <source>Domains and prices</source>
+        <target>Domains und Preise</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-meta-description" datatype="html">
+        <source>All domain endings you can register or transfer, with the price of the first year and of the renewal. DNS is set up along with the domain.</source>
+        <target>Alle Domain-Endungen, die Sie registrieren oder übertragen können, mit dem Preis für das erste Jahr und für die Verlängerung. DNS wird mit der Domain eingerichtet.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-meta-keywords" datatype="html">
+        <source>register a domain, transfer a domain, domain prices, domain endings, managed DNS</source>
+        <target>Domain registrieren, Domain übertragen, Domain-Preise, Domain-Endungen, Managed DNS</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-title" datatype="html">
+        <source>Your name on the internet</source>
+        <target>Ihr Name im Internet</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-lead" datatype="html">
+        <source>Register a new domain or bring the one you have. It lives in the same portal as your servers, with DNS set up from the start.</source>
+        <target>Registrieren Sie eine neue Domain oder bringen Sie Ihre bestehende mit. Sie liegt im selben Portal wie Ihre Server, und DNS ist von Anfang an eingerichtet.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-order" datatype="html">
+        <source>Order a domain</source>
+        <target>Domain bestellen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-list" datatype="html">
+        <source>Endings and prices</source>
+        <target>Endungen und Preise</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-list-lead" datatype="html">
+        <source> You see the first price and the renewal side by side. Whether your name is free, the portal tells you when you order. </source>
+        <target>Sie sehen den ersten Preis und die Verlängerung nebeneinander. Ob Ihr Name noch frei ist, zeigt das Portal bei der Bestellung.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-search" datatype="html">
+        <source>Search endings</source>
+        <target>Endungen suchen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-ending" datatype="html">
+        <source>Ending</source>
+        <target>Endung</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-setup" datatype="html">
+        <source>plus <x id="INTERPOLATION"/> once</source>
+        <target>zzgl. einmalig <x id="INTERPOLATION"/></target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-unavailable" datatype="html">
+        <source>Not available</source>
+        <target>Nicht verfügbar</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-none" datatype="html">
+        <source> We do not offer this ending yet. Ask us about it. </source>
+        <target>Diese Endung bieten wir noch nicht an. Fragen Sie uns danach.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-note" datatype="html">
+        <source> New domain and transfer show the price of the first period. Prices are for customers in Germany, including DNS and VAT. Names a registry sells as premium cost more. The price that counts is the one shown before you order. </source>
+        <target>Bei neuer Domain und Transfer steht der Preis für den ersten Zeitraum. Die Preise gelten für Kunden in Deutschland inklusive DNS und MwSt. Namen, die eine Registry als Premium verkauft, kosten mehr. Es gilt der Preis, der Ihnen vor der Bestellung angezeigt wird.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-loading" datatype="html">
+        <source>Loading endings</source>
+        <target>Endungen werden geladen</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-empty" datatype="html">
+        <source>The price list is being prepared. Ask us about the domain you need.</source>
+        <target>Die Preisliste ist in Vorbereitung. Fragen Sie uns nach der Domain, die Sie brauchen.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care" datatype="html">
+        <source>More than a name</source>
+        <target>Mehr als ein Name</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-care-lead" datatype="html">
+        <source>You choose the name. The platform takes care of the rest.</source>
+        <target>Sie wählen den Namen. Um den Rest kümmert sich die Plattform.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-cta" datatype="html">
+        <source>Looking for another ending?</source>
+        <target>Sie suchen eine andere Endung?</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-domains-cta-lead" datatype="html">
+        <source>Tell us which one you need, or how many domains you want to bring along.</source>
+        <target>Sagen Sie uns, welche Sie brauchen oder wie viele Domains Sie mitbringen möchten.</target>
       </trans-unit>
     </body>
   </file>

@@ -1,22 +1,38 @@
 <!-- One panel with the charts as nested panels: their sticky titles stack below the sticky Monitoring header. -->
 <fpc-panel
-  class="service-metrics"
+  class="chart-section"
   title="Monitoring"
   i18n-title="@@featureServiceMetrics-title"
   flush
   data-testid="service-metrics"
 >
-  <framework-metric-range-selector fpcPanelActions [range]="range()" (rangeChange)="setRange($event)" />
+  <div fpcPanelActions class="d-flex align-items-center gap-2">
+    @if (loading()) {
+      <span class="d-inline-flex" role="status" data-testid="service-metrics-loading">
+        <fpc-spinner size="sm" />
+        <span class="visually-hidden" i18n="@@featureServiceMetrics-loading">Loading metrics…</span>
+      </span>
+    }
+    <framework-metric-range-selector [range]="range()" (rangeChange)="setRange($event)" />
+  </div>
 
   @if (error(); as message) {
     <fpc-alert [flush]="true" variant="danger" [message]="message" />
   }
 
   @if (loading() && !data()) {
-    <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
-      <fpc-spinner size="sm" />
-      <span i18n="@@featureServiceMetrics-loading">Loading metrics…</span>
-    </div>
+    <!-- Empty charts in the place of the coming ones: the page keeps its shape when the data arrives. -->
+    <fpc-panel-grid [columns]="2" aria-hidden="true">
+      @for (placeholder of placeholders; track placeholder) {
+        <fpc-panel
+          title="Metrics"
+          i18n-title="@@featureServiceMetrics-pendingChart"
+          data-testid="service-metrics-placeholder"
+        >
+          <div class="chart-section__chart"><framework-empty-chart [height]="chartHeight" /></div>
+        </fpc-panel>
+      }
+    </fpc-panel-grid>
   } @else if (data(); as response) {
     @if (response.sources.length === 0) {
       <fpc-empty-state
@@ -49,6 +65,7 @@
               </span>
             }
             <apx-chart
+              class="chart-section__chart"
               [series]="chart.series"
               [chart]="chart.chart"
               [colors]="chart.colors"
@@ -69,11 +86,13 @@
             [attr.data-testid]="'service-metrics-source-' + source.sourceKey"
           >
             <fpc-badge fpcPanelTitlePrefix size="sm" color="secondary">{{ sourceLabel(source) }}</fpc-badge>
-            <framework-empty-chart
-              [height]="220"
-              i18n-message="@@featureServiceMetrics-noData"
-              message=" No data for this time range yet. "
-            />
+            <div class="chart-section__chart">
+              <framework-empty-chart
+                [height]="chartHeight"
+                i18n-message="@@featureServiceMetrics-noData"
+                message=" No data for this time range yet. "
+              />
+            </div>
           </fpc-panel>
         }
       </fpc-panel-grid>

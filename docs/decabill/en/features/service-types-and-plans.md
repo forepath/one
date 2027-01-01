@@ -33,6 +33,8 @@ A service type links a product name to one or more interchangeable provider ids 
 
 The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest register as **contributor Nest modules** at startup (metadata + provisioning hooks) with `compatibilityGroup: host-cloud-init`. Additional providers can be registered via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` or full `DYNAMIC_BILLING_PROVIDER_MODULES` with optional `nestModule`).
 
+Providers have a kind: `server` (default) or `domain` (registrars). `GET /service-types/providers?kind=` filters by it. A service type holds providers of one kind only; domain plans bill one year in advance and always include the Domain and DNS add-ons, see [Domains](./domains.md). The public offerings leave domain plans out unless their service type is requested (`serviceTypeId`), so they never appear as the cheapest plan.
+
 ### Config Schema
 
 The optional `configSchema` is a JSON-schema-like object:
@@ -165,6 +167,22 @@ EUR is the canonical catalog currency: the customer price per period (base price
 
 The console plan editor has a price currency select next to the base price and a **Prices in other currencies** section: currency and amount per row, and a read-only hint with the derived price (today's ECB rate) for rows without an amount and for the currencies in use.
 
+### Setup fee and first price
+
+Every recurring plan and add-on can have two more prices, in both price sets (standard and [customer cloud](./customer-cloud-accounts.md#pricing)) and in every currency. They are sent as `startRates` on create and update:
+
+| Field            | Meaning                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `setupFee`       | Charged once with the first invoice. Refunded in full on a withdrawal                                                    |
+| `firstBasePrice` | Base price of the first billing period; margins apply as usual. Empty: the regular price from the start. `0` is possible |
+
+- Fields that are not sent stay as they are, `null` removes a price. `setupFeePrices` and `firstPrices` hold amounts in other currencies, otherwise the ECB rate is used. The `customerCloud…` fields hold the customer cloud price set.
+- The later price is always shown next to a different first price: plan list, cart, order confirmation, emails and websites.
+- The prices are frozen on the subscription when it is ordered. Changing a plan never charges a setup fee again; an add-on added later charges its own.
+- **Offers** can negotiate all three prices per line. The offer total is the regular price of one period; setup fee and first price are listed below the line on the offer page and in the PDF. **Promotions** reduce the first price while it applies.
+- One-time plans and usage meters have neither. Plans without the fields bill exactly as before.
+- Public offerings carry `setupGross` and `firstPriceGross`.
+
 ### Customer Geography Selection
 
 When `allowCustomerLocationSelection` is true **and** the merged provider schema defines `region` or `location` as a string with a non-empty enum, customers may pass geography in `POST /subscriptions` `requestedConfig`. Setting the flag without a supported schema returns 400.
@@ -203,14 +221,17 @@ Unauthenticated endpoints for external pricing pages:
 | GET    | `/public/service-plan-offerings/cheapest`          | Lowest-priced active plan                                                |
 | GET    | `/public/service-plan-offerings/{planId}/options`  | Providers, regions, server types and add-ons of a plan with final prices |
 | POST   | `/public/service-plan-offerings/{planId}/estimate` | Price of a selection                                                     |
+| GET    | `/public/domain-endings`                           | Domain endings with first price, transfer, renewal and setup fee         |
 
-The last two power price calculators on websites (60 requests per minute and client). They use the pricing of real orders with the issuer's domestic tax and never return provider prices, margins or credentials. A selection the plan does not offer is refused; plans that are inactive or cannot be ordered answer `404`. With `customerCloud`, plans that allow [customer cloud accounts](./customer-cloud-accounts.md) answer with those prices.
+The two plan routes with `options` and `estimate` power price calculators on websites (60 requests per minute and client). They use the pricing of real orders with the issuer's domestic tax and never return provider prices, margins or credentials. A selection the plan does not offer is refused; plans that are inactive or cannot be ordered answer `404`. With `customerCloud`, plans that allow [customer cloud accounts](./customer-cloud-accounts.md) answer with those prices.
+
+`GET /public/domain-endings` lists every ending of the active [domain plans](./domains.md) once, at the cheapest plan, in the currency of `?currency=` (30 requests per minute and client). Prices are calculated like an order, with the add-ons every order of the plan contains (Domain and DNS) and the issuer's domestic tax. Registrars, their prices and margins are not part of the answer. Plans that need the customer's own registrar account and endings without a price are left out. Whether a name is free is only checked for signed-in customers.
 
 Each add-on of the options carries `preselected` (switched on by default), `feature` (the module key of an integrated add-on, otherwise `null`) and `fields` (its order form fields with a fixed choice, for example the automatic updates of the Updates add-on).
 
 For plans with [operating system selection](./customer-os-image-selection.md), `osImages` lists the images to choose from in the region (plan allow-list, provisioning options and mandatory add-ons applied) and `osImage` the preselected one. `incompatibleOsImages` of an add-on names the offered images it does not run on. The list is empty when the platform has no credentials for the provider (customer cloud accounts); the order asks for the operating system then.
 
-**Link into the order wizard.** A calculator can hand its selection to the console: `/subscriptions?order=true&plan=<planId>` opens the wizard for the plan, further parameters preselect the rest. Unknown or unavailable values are ignored, and the API checks every order again.
+**Link into the order wizard.** A calculator can hand its selection to the console: `/subscriptions?order=true&plan=<planId>` opens the wizard for the plan, further parameters preselect the rest. Unknown or unavailable values are ignored, and the API checks every order again. Without a plan, `/orders/subscriptions?order=true&serviceType=<serviceTypeId>` opens the plan catalog filtered to a service type (`serviceType=domain`: all domain plans).
 
 | Parameter                                     | Content                                                                     |
 | --------------------------------------------- | --------------------------------------------------------------------------- |
