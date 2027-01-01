@@ -1,21 +1,15 @@
-import {
-  EMAIL_DELIVER_JOB_NAME,
-  EMAIL_DELIVER_MAX_ATTEMPTS,
-  EMAIL_DELIVER_REMOVE_ON_COMPLETE,
-  EMAIL_DELIVER_REMOVE_ON_FAIL,
-} from '../constants/notification.constants';
+import { emailDeliverJob } from '../jobs/email-deliver.job';
 
 import { EmailNotificationDispatcherService } from './email-notification-dispatcher.service';
 
 describe('EmailNotificationDispatcherService', () => {
-  const queue = { add: jest.fn() };
+  const jobs = { enqueue: jest.fn() };
   const emailService = { isEnabled: jest.fn().mockReturnValue(true) };
   const options = {
     applicationId: 'decabill',
     eventCatalog: [],
     scopeMode: 'tenant_id' as const,
     controllerPath: 'admin/webhooks',
-    queueName: 'billing',
     resolveScopeKey: () => 'default',
     assertAdmin: () => undefined,
     email: {
@@ -29,12 +23,12 @@ describe('EmailNotificationDispatcherService', () => {
   };
 
   beforeEach(() => {
-    queue.add.mockReset().mockResolvedValue(undefined);
+    jobs.enqueue.mockReset().mockResolvedValue(undefined);
     emailService.isEnabled.mockReturnValue(true);
   });
 
   it('enqueues email-deliver when SMTP is enabled', async () => {
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     await service.publish({
       eventType: 'invoice.issued',
@@ -44,24 +38,19 @@ describe('EmailNotificationDispatcherService', () => {
       templateContext: { invoiceNumber: 'INV-1' },
     });
 
-    expect(queue.add).toHaveBeenCalledWith(
-      EMAIL_DELIVER_JOB_NAME,
+    expect(jobs.enqueue).toHaveBeenCalledWith(
+      emailDeliverJob,
       expect.objectContaining({
         eventType: 'invoice.issued',
         to: 'a@example.com',
         templateKey: 'invoice-issued',
         templateContext: { invoiceNumber: 'INV-1' },
       }),
-      expect.objectContaining({
-        attempts: EMAIL_DELIVER_MAX_ATTEMPTS,
-        removeOnComplete: EMAIL_DELIVER_REMOVE_ON_COMPLETE,
-        removeOnFail: EMAIL_DELIVER_REMOVE_ON_FAIL,
-      }),
     );
   });
 
   it('queues normalized cc recipients (no duplicates, never the primary recipient)', async () => {
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     await service.publish({
       eventType: 'invoice.issued',
@@ -72,11 +61,13 @@ describe('EmailNotificationDispatcherService', () => {
       templateContext: {},
     });
 
-    expect(queue.add.mock.calls[0][1]).toEqual(expect.objectContaining({ to: 'a@example.com', cc: ['b@example.com'] }));
+    expect(jobs.enqueue.mock.calls[0][1]).toEqual(
+      expect.objectContaining({ to: 'a@example.com', cc: ['b@example.com'] }),
+    );
   });
 
   it('omits cc when none remain after normalization', async () => {
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     await service.publish({
       eventType: 'invoice.issued',
@@ -87,11 +78,11 @@ describe('EmailNotificationDispatcherService', () => {
       templateContext: {},
     });
 
-    expect(queue.add.mock.calls[0][1]).not.toHaveProperty('cc');
+    expect(jobs.enqueue.mock.calls[0][1]).not.toHaveProperty('cc');
   });
 
   it('maps non-UUID correlation ids to UUID event ids for delivery persistence', async () => {
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     await service.publish({
       eventType: 'invoice.issued',
@@ -102,14 +93,14 @@ describe('EmailNotificationDispatcherService', () => {
       correlationId: 'price-recalc:tenant-a:user-1:2026-07-25',
     });
 
-    const payload = queue.add.mock.calls[0][1] as { eventId: string };
+    const payload = jobs.enqueue.mock.calls[0][1] as { eventId: string };
 
     expect(payload.eventId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(payload.eventId).not.toBe('price-recalc:tenant-a:user-1:2026-07-25');
   });
 
   it('encrypts sensitive context fields out of the Redis payload', async () => {
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     await service.publish({
       eventType: 'user.password_reset_requested',
@@ -119,7 +110,7 @@ describe('EmailNotificationDispatcherService', () => {
       templateContext: { code: 'OTP-SECRET', expiryText: '1 hour' },
     });
 
-    const payload = queue.add.mock.calls[0][1] as {
+    const payload = jobs.enqueue.mock.calls[0][1] as {
       templateContext: Record<string, unknown>;
       encryptedTemplateSecrets?: string;
     };
@@ -131,7 +122,7 @@ describe('EmailNotificationDispatcherService', () => {
   });
 
   it('rejects event types that are not allowlisted', async () => {
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     await expect(
       service.publish({
@@ -143,12 +134,12 @@ describe('EmailNotificationDispatcherService', () => {
       }),
     ).rejects.toThrow('Email event type is not allowlisted');
 
-    expect(queue.add).not.toHaveBeenCalled();
+    expect(jobs.enqueue).not.toHaveBeenCalled();
   });
 
   it('skips enqueue when SMTP is disabled', async () => {
     emailService.isEnabled.mockReturnValue(false);
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     await service.publish({
       eventType: 'invoice.issued',
@@ -158,15 +149,15 @@ describe('EmailNotificationDispatcherService', () => {
       templateContext: {},
     });
 
-    expect(queue.add).not.toHaveBeenCalled();
+    expect(jobs.enqueue).not.toHaveBeenCalled();
   });
 
   it('publishFireAndForget swallows enqueue errors', async () => {
     const { Logger } = await import('@nestjs/common');
     const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
-    queue.add.mockRejectedValueOnce(new Error('redis down'));
-    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+    jobs.enqueue.mockRejectedValueOnce(new Error('redis down'));
+    const service = new EmailNotificationDispatcherService(options, jobs as never, emailService as never);
 
     service.publishFireAndForget({
       eventType: 'invoice.issued',

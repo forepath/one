@@ -22,7 +22,7 @@ import {
   getUserFromRequest,
   type RequestWithUser,
 } from '@forepath/identity/backend';
-import { InjectQueue } from '@nestjs/bullmq';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
@@ -32,7 +32,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Queue } from 'bullmq';
 import { In, Repository, type FindOptionsSelect } from 'typeorm';
 
 import {
@@ -51,7 +50,6 @@ import type {
 } from '../dto/agent-tasks';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
@@ -109,7 +107,7 @@ export class AgentTasksService {
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly realtime: AgentTaskRealtimeService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly jobs?: JobEnqueuer,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
@@ -460,7 +458,7 @@ export class AgentTasksService {
   }
 
   private async runNowInternal(task: AgentTaskEntity, actor: TaskActor): Promise<AgentTaskRunNowResponseDto> {
-    if (!this.controllerQueue) {
+    if (!this.jobs) {
       throw new ServiceUnavailableException('Task runs are unavailable (queue not configured)');
     }
 
@@ -488,7 +486,7 @@ export class AgentTasksService {
       return { taskId: task.id, queued: false };
     }
 
-    await enqueueAgentTaskOccurrence(this.controllerQueue, {
+    await enqueueAgentTaskOccurrence(this.jobs, {
       taskId: task.id,
       scheduledFor: new Date().toISOString(),
       trigger: 'manual',

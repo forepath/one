@@ -73,30 +73,11 @@ export class AccountingProcessorSyncService {
 
     // Second pass: accounts created for new settlement currencies during the first one.
     for (let pass = 0; pass < 2; pass += 1) {
-      const accounts = (
-        await this.dataSource
-          .getRepository(AccountingFinancialAccountEntity)
-          .find({ where: { kind: 'processor', isActive: true } })
-      ).filter((account) => !done.has(account.id));
+      const accounts = (await this.findAccounts()).filter((account) => !done.has(account.id));
 
       for (const account of accounts) {
         done.add(account.id);
-
-        try {
-          results.push({ accountId: account.id, imported: await this.syncAccount(account) });
-        } catch (error) {
-          const message = (error as Error).message;
-
-          this.logger.warn(`Processor sync for ${account.name} failed: ${message}`);
-          results.push({ accountId: account.id, imported: 0, error: message });
-
-          try {
-            // Generic code only: the processor's message stays in the log.
-            this.notifications?.publishAccountingFinancialAccountSyncFailed(account, 'processor_sync_failed');
-          } catch {
-            // Webhooks are best effort.
-          }
-        }
+        results.push(await this.syncAndReport(account));
       }
 
       if (accounts.length === 0 || pass > 0) {
@@ -105,6 +86,49 @@ export class AccountingProcessorSyncService {
     }
 
     return results;
+  }
+
+  /** Active accounts at payment providers; none while accounting is switched off. */
+  async findAccountIds(): Promise<string[]> {
+    return this.config.isEnabled() ? (await this.findAccounts()).map(({ id }) => id) : [];
+  }
+
+  /** Fetches the movements of one account. A failure is reported, and the next run tries again. */
+  async syncAccountById(accountId: string): Promise<void> {
+    const account = this.config.isEnabled()
+      ? (await this.findAccounts()).find(({ id }) => id === accountId)
+      : undefined;
+
+    if (account) {
+      await this.syncAndReport(account);
+    }
+  }
+
+  private findAccounts(): Promise<AccountingFinancialAccountEntity[]> {
+    return this.dataSource
+      .getRepository(AccountingFinancialAccountEntity)
+      .find({ where: { kind: 'processor', isActive: true } });
+  }
+
+  private async syncAndReport(
+    account: AccountingFinancialAccountEntity,
+  ): Promise<{ accountId: string; imported: number; error?: string }> {
+    try {
+      return { accountId: account.id, imported: await this.syncAccount(account) };
+    } catch (error) {
+      const message = (error as Error).message;
+
+      this.logger.warn(`Processor sync for ${account.name} failed: ${message}`);
+
+      try {
+        // Generic code only: the processor's message stays in the log.
+        this.notifications?.publishAccountingFinancialAccountSyncFailed(account, 'processor_sync_failed');
+      } catch {
+        // Webhooks are best effort.
+      }
+
+      return { accountId: account.id, imported: 0, error: message };
+    }
   }
 
   async syncAccount(account: AccountingFinancialAccountEntity): Promise<number> {

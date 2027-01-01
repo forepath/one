@@ -1,4 +1,11 @@
-export const OPENCODE_MCP_SERVERS_REFRESH_JOB_NAME = 'opencode-mcp-servers.refresh';
+import { defineJobTarget } from '@forepath/shared/backend/util-queue';
+
+/** Loads the catalog again. Started by a schedule, and at the first start while there is none. */
+export const opencodeMcpServersRefreshTarget = defineJobTarget<{ reason?: string }>({
+  name: 'opencode-mcp-servers.refresh',
+  unitName: 'opencode-mcp-servers.refresh',
+  queue: 'maintenance',
+});
 
 /** Default official MCP Registry base URL (no trailing slash). */
 export const OPENCODE_MCP_REGISTRY_BASE_URL = 'https://registry.modelcontextprotocol.io';

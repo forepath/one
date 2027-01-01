@@ -1,5 +1,4 @@
 import { UserEntity, UsersRepository } from '@forepath/identity/backend';
-import { BullModule } from '@nestjs/bullmq';
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -23,7 +22,7 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
-import { ALERT_DELIVERY_QUEUE_NAME, ALERT_MODULE_KEY } from './constants/alert-manager.constants';
+import { ALERT_MODULE_KEY } from './constants/alert-manager.constants';
 import { AdminAlertServiceController } from './controllers/admin-alert-service.controller';
 import { AdminAlertsController } from './controllers/admin-alerts.controller';
 import { AlertServiceController } from './controllers/alert-service.controller';
@@ -52,8 +51,6 @@ export const ALERT_MANAGER_CONTRIBUTOR_KEY = ALERT_MODULE_KEY;
 /** Alerts add-on contributor: rules, channels, presets, history, and server metrics where no node agent reports them. */
 @Module({
   imports: [
-    // Options (connection, prefix) come from the application's queue setup.
-    BullModule.registerQueue({ name: ALERT_DELIVERY_QUEUE_NAME }),
     TypeOrmModule.forFeature([
       SubscriptionEntity,
       SubscriptionItemEntity,

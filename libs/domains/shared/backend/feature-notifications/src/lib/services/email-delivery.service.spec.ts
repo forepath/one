@@ -18,7 +18,6 @@ describe('EmailDeliveryService', () => {
     eventCatalog: [],
     scopeMode: 'tenant_id' as const,
     controllerPath: 'admin/webhooks',
-    queueName: 'billing',
     resolveScopeKey: () => 'default',
     assertAdmin: () => undefined,
     email: {

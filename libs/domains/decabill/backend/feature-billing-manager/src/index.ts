@@ -364,6 +364,8 @@ export * from './lib/services/subscription-instant-cancel.job-handler';
 export * from './lib/services/subscription-renewal-reminder.job-handler';
 export * from './lib/queue/admin-bill-now-enqueue.token';
 export * from './lib/queue/admin-bill-now.payload';
+export * from './lib/jobs/billing-job-scope';
+export * from './lib/jobs/billing-jobs';
 export * from './lib/queue/billing-queue.constants';
 export * from './lib/queue/plan-price-migrate.payload';
 export * from './lib/queue/plan-price-migrate-enqueue.token';
@@ -440,15 +442,6 @@ export * from './lib/contributors/interconnect/entities/interconnect-ula.entity'
 export * from './lib/contributors/interconnect/entities/interconnect-summary.entity';
 export * from './lib/contributors/interconnect/entities/interconnect-network-use.entity';
 export * from './lib/contributors/alert-manager/entities/alert-manager.entities';
-export {
-  ALERT_DELIVERY_CONCURRENCY,
-  ALERT_DELIVERY_QUEUE_NAME,
-} from './lib/contributors/alert-manager/constants/alert-manager.constants';
-export {
-  AlertDeliveryBusyError,
-  type AlertDeliveryJobPayload,
-  AlertDeliveryService,
-} from './lib/contributors/alert-manager/services/alert-delivery.service';
 export * from './lib/contributors/interconnect/constants/interconnect.constants';
 export * from './lib/contributors/interconnect/interconnect.contributor.module';
 export * from './lib/contributors/interconnect/dto/interconnect.dto';
@@ -473,7 +466,6 @@ export * from './lib/contributors/hetzner/hetzner.contributor.module';
 export * from './lib/services/provisioning-dispatch.service';
 export * from './lib/services/provider-catalog-dispatch.service';
 export * from './lib/services/vat-id-validation.job-handler';
-export * from './lib/queue/billing-queue.constants';
 export * from './lib/notifications/billing-notification.events';
 export * from './lib/notifications/billing-notification.publisher';
 export * from './lib/notifications/billing-in-app-notification.rules';

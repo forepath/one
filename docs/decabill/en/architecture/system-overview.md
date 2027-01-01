@@ -103,7 +103,7 @@ Static API key clients cannot use this stream because there is no end-user subsc
 
 ### Background Processing
 
-Repeatable coordinator jobs enqueue unit jobs on the **`billing`** BullMQ queue. Workers process subscription billing, expiration, invoice overdue marking, open-position invoicing, renewal reminders, subscription item updates (SSH/docker compose pull), backorder retries, and admin bill-now operations.
+Repeatable coordinator jobs enqueue unit jobs on the BullMQ queue of their kind of work. Workers process subscription billing, expiration, invoice overdue marking, open-position invoicing, renewal reminders, subscription item updates (SSH/docker compose pull), backorder retries, and admin bill-now operations.
 
 Schedulers register coordinators; workers execute units; the API process serves HTTP and optionally Bull Board.
 

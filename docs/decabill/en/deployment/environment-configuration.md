@@ -625,21 +625,25 @@ The bundled Compose stacks run **[Valkey](https://valkey.io)**, the open-source,
 
 Used by **backend billing manager only**. See **[Background Jobs](./background-jobs.md)**.
 
-| Variable                    | Description                                                                                                          | Default                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `VALKEY_HOST`               | Valkey host                                                                                                          | `localhost` (compose: `valkey`)                                         |
-| `VALKEY_PORT`               | Valkey port inside container/network                                                                                 | `6379`                                                                  |
-| `VALKEY_HOST_PORT`          | Host port published by compose                                                                                       | `6380`                                                                  |
-| `VALKEY_PASSWORD`           | Optional password                                                                                                    | empty                                                                   |
-| `VALKEY_DB`                 | Valkey DB index                                                                                                      | `0`                                                                     |
-| `VALKEY_KEY_PREFIX`         | Key prefix                                                                                                           | `decabill-billing`                                                      |
-| `CACHE_CLIENT`              | Client library for all Valkey connections (BullMQ queues, caches, update state): `glide` (Valkey GLIDE) or `ioredis` | `glide`                                                                 |
-| `QUEUE_ROLE`                | `api`, `scheduler`, `worker`, or `all`                                                                               | `all` locally; `api` in API container                                   |
-| `QUEUE_WORKER_CONCURRENCY`  | Worker concurrency                                                                                                   | `5`                                                                     |
-| `QUEUE_BULL_BOARD_ENABLED`  | Enable Bull Board on API / `all`                                                                                     | `true` in dev API compose                                               |
-| `QUEUE_BULL_BOARD_PATH`     | Bull Board path                                                                                                      | `/admin/queues`                                                         |
-| `QUEUE_BULL_BOARD_USERNAME` | Bull Board HTTP Basic user                                                                                           | `admin` in development / test; required otherwise when Bull Board is on |
-| `QUEUE_BULL_BOARD_PASSWORD` | Bull Board HTTP Basic password                                                                                       | required in production                                                  |
+| Variable                           | Description                                                                                                          | Default                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `VALKEY_HOST`                      | Valkey host                                                                                                          | `localhost` (compose: `valkey`)                                         |
+| `VALKEY_PORT`                      | Valkey port inside container/network                                                                                 | `6379`                                                                  |
+| `VALKEY_HOST_PORT`                 | Host port published by compose                                                                                       | `6380`                                                                  |
+| `VALKEY_PASSWORD`                  | Optional password                                                                                                    | empty                                                                   |
+| `VALKEY_DB`                        | Valkey DB index                                                                                                      | `0`                                                                     |
+| `VALKEY_KEY_PREFIX`                | Key prefix                                                                                                           | `decabill-billing`                                                      |
+| `CACHE_CLIENT`                     | Client library for all Valkey connections (BullMQ queues, caches, update state): `glide` (Valkey GLIDE) or `ioredis` | `glide`                                                                 |
+| `QUEUE_ROLE`                       | `api`, `scheduler`, `worker`, or `all`                                                                               | `all` locally; `api` in API container                                   |
+| `QUEUE_WORKER_CONCURRENCY`         | Parallel jobs of a queue without a value of its own                                                                  | `5`                                                                     |
+| `QUEUE_WORKER_CONCURRENCY_<QUEUE>` | Parallel jobs of one queue, see [Queues](./background-jobs.md#queues)                                                | see the table of queues                                                 |
+| `QUEUE_WORKER_QUEUES`              | Queues this worker serves, separated by commas                                                                       | empty (all)                                                             |
+| `QUEUE_HISTORY_CLEANUP_INTERVAL`   | How often finished jobs past their time are deleted                                                                  | `1h`                                                                    |
+| `DB_POOL_SIZE`                     | Database connections per process                                                                                     | `20`                                                                    |
+| `QUEUE_BULL_BOARD_ENABLED`         | Enable Bull Board on API / `all`                                                                                     | `false`                                                                 |
+| `QUEUE_BULL_BOARD_PATH`            | Bull Board path                                                                                                      | `/admin/queues`                                                         |
+| `QUEUE_BULL_BOARD_USERNAME`        | Bull Board HTTP Basic user                                                                                           | `admin` in development / test; required otherwise when Bull Board is on |
+| `QUEUE_BULL_BOARD_PASSWORD`        | Bull Board HTTP Basic password                                                                                       | empty; required when Bull Board is on                                   |
 
 ## OpenSearch (Search Indexes)
 

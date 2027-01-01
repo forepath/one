@@ -4,7 +4,6 @@ import { Module } from '@nestjs/common';
 
 import type { BillingNotificationEventType } from '../notifications/billing-notification.events';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { BILLING_QUEUE_NAME } from '../queue/billing-queue.constants';
 import { ensureAdmin } from '../utils/billing-access.utils';
 
 import { BillingIdentityNotificationBridgeModule } from './billing-identity-notification-bridge.module';
@@ -16,7 +15,6 @@ export const billingUpdatesModule = UpdatesModule.register({
   productScope: 'decabill',
   serviceName: 'billing-manager',
   controllerPath: 'admin/billing/updates',
-  queueName: BILLING_QUEUE_NAME,
   resolveScopeKey: () => getTenantIdOrDefault(),
   assertAdmin: (req) => {
     const userInfo = getUserFromRequest(req as RequestWithUser);

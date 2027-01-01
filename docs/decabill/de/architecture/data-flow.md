@@ -128,7 +128,7 @@ Wiederkehrende Gebühren sammeln sich als offene Posten, bis der Scheduler für 
 ```mermaid
 sequenceDiagram
     participant SCH as Rolle scheduler
-    participant Q as BullMQ-Queue billing
+    participant Q as BullMQ-Queues
     participant W as Rolle worker
     participant DB as PostgreSQL
 

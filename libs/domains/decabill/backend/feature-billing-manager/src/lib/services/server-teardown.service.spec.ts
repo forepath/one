@@ -118,15 +118,15 @@ describe('ServerTeardownService', () => {
     expect(items.recordServerTeardownFailure).toHaveBeenCalled();
   });
 
-  describe('retryDue', () => {
+  describe('retry', () => {
     const due = (id: string) => ({ itemId: id, subscriptionId: 'sub-1', tenantId: 'tenant-a' });
 
-    it('retries claimed servers only and goes on after an error', async () => {
-      items.findDueServerTeardowns.mockResolvedValue([due('taken'), due('broken'), due('item-1')]);
+    it('retries claimed servers only', async () => {
+      items.findDueServerTeardowns.mockResolvedValue([due('taken'), due('item-1')]);
       items.claimServerTeardown.mockImplementation(async (id: string) => id !== 'taken');
-      items.findByIdAndSubscriptionId.mockImplementation(async (id: string) => (id === 'broken' ? null : item()));
+      items.findByIdAndSubscriptionId.mockResolvedValue(item());
 
-      await service.retryDue();
+      for (const found of await service.findDue()) await service.retry(found);
 
       expect(provisioning.deprovision).toHaveBeenCalledTimes(1);
       expect(items.completeServerTeardown).toHaveBeenCalledWith('item-1', 'srv-1');

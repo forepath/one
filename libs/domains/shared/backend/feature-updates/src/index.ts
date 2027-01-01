@@ -14,3 +14,4 @@ export * from './lib/utils/changelog-scope.parser';
 export * from './lib/utils/version.utils';
 export * from './lib/utils/instance-id.utils';
 export * from './lib/utils/resolve-update-check-job-payload';
+export * from './lib/jobs/update-check.job';

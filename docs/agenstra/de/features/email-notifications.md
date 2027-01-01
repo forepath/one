@@ -2,7 +2,7 @@
 
 # E-Mail-Benachrichtigungen (Agenstra)
 
-Transaktionale Identity-E-Mails (Bestätigung, Passwort-Zurücksetzung) werden asynchron über BullMQ zugestellt (`email-deliver` in der Queue `agent-controller`).
+Transaktionale Identity-E-Mails (Bestätigung, Passwort-Zurücksetzung) werden asynchron über BullMQ zugestellt (`email-deliver` in der Queue `emails`).
 
 ## Versand
 

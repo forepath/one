@@ -43,3 +43,6 @@ export * from './lib/migrations/1799900500000_CreateInAppNotifications';
 export * from './lib/migrations/1799900600000_AddInAppNotificationResolution';
 export * from './lib/in-app/in-app-notification.gateway.base';
 export * from './lib/in-app/in-app-notifications.module';
+export * from './lib/jobs/email-deliver.job';
+export * from './lib/jobs/webhook-deliver.job';
+export * from './lib/jobs/webhook-delivery-retention.job';

@@ -1,3 +1,5 @@
+import { opencodeProvidersRefreshTarget } from '../constants/opencode-providers.constants';
+
 import { OpencodeProvidersBootstrapService } from './opencode-providers-bootstrap.service';
 
 describe('OpencodeProvidersBootstrapService', () => {
@@ -7,20 +9,20 @@ describe('OpencodeProvidersBootstrapService', () => {
       hasOnlyEmptyModels: jest.fn().mockResolvedValue(state.emptyModels),
       hasNoModelStatus: jest.fn().mockResolvedValue(state.noStatus),
     };
-    const queue = { add: jest.fn().mockResolvedValue(undefined) };
+    const jobs = { enqueue: jest.fn().mockResolvedValue(undefined) };
 
-    return { catalog, queue, service: new OpencodeProvidersBootstrapService(catalog as never, queue as never) };
+    return { catalog, jobs, service: new OpencodeProvidersBootstrapService(catalog as never, jobs as never) };
   }
 
   it('refreshes once when the stored catalog predates model statuses', async () => {
-    const { queue, service } = build({ empty: false, emptyModels: false, noStatus: true });
+    const { jobs, service } = build({ empty: false, emptyModels: false, noStatus: true });
 
     await service.onModuleInit();
 
-    expect(queue.add).toHaveBeenCalledWith(
-      'opencode-providers.refresh',
+    expect(jobs.enqueue).toHaveBeenCalledWith(
+      opencodeProvidersRefreshTarget,
       { reason: 'bootstrap-model-status' },
-      { jobId: expect.stringContaining('opencode-providers-refresh-model-status') },
+      { id: ['coordinator', 'opencode-providers-refresh-model-status'] },
     );
   });
 
@@ -28,8 +30,8 @@ describe('OpencodeProvidersBootstrapService', () => {
     const empty = build({ empty: true, emptyModels: false, noStatus: false });
 
     await empty.service.onModuleInit();
-    expect(empty.queue.add).toHaveBeenCalledWith(
-      'opencode-providers.refresh',
+    expect(empty.jobs.enqueue).toHaveBeenCalledWith(
+      opencodeProvidersRefreshTarget,
       { reason: 'bootstrap' },
       expect.anything(),
     );
@@ -38,18 +40,18 @@ describe('OpencodeProvidersBootstrapService', () => {
     const emptyModels = build({ empty: false, emptyModels: true, noStatus: true });
 
     await emptyModels.service.onModuleInit();
-    expect(emptyModels.queue.add).toHaveBeenCalledWith(
-      'opencode-providers.refresh',
+    expect(emptyModels.jobs.enqueue).toHaveBeenCalledWith(
+      opencodeProvidersRefreshTarget,
       { reason: 'bootstrap-empty-models' },
       expect.anything(),
     );
   });
 
   it('does nothing for a filled catalog with model statuses', async () => {
-    const { queue, service } = build({ empty: false, emptyModels: false, noStatus: false });
+    const { jobs, service } = build({ empty: false, emptyModels: false, noStatus: false });
 
     await service.onModuleInit();
 
-    expect(queue.add).not.toHaveBeenCalled();
+    expect(jobs.enqueue).not.toHaveBeenCalled();
   });
 });

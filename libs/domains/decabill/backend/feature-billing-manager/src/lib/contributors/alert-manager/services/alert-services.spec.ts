@@ -302,7 +302,7 @@ function setup() {
   const publisher = { publish: jest.fn() };
   const auditLog = { log: jest.fn() };
   const dispatcher = { publish: jest.fn() };
-  const queue = { add: jest.fn() };
+  const jobs = { enqueue: jest.fn() };
   const getMetrics = jest.fn(
     async (_sub: string, _item: string, _actor: object, _range: string, wants?: (t: string, k: string) => boolean) => ({
       sources: sources.filter((source) => !wants || wants(source.sourceType, source.sourceKey)),
@@ -358,7 +358,7 @@ function setup() {
     incidentsRepository as never,
     emails,
     limits,
-    queue as never,
+    jobs as never,
   );
   const http = { deliver: jest.fn(async () => ({ success: true, httpStatus: 200 }) as object) };
 
@@ -491,7 +491,7 @@ function setup() {
     offered,
     presetsService,
     publisher,
-    queue,
+    jobs,
     rules,
     rulesService,
     samples,
@@ -615,7 +615,7 @@ describe('rules on a service', () => {
 
 describe('checking', () => {
   it('fires once, tells the default channel and resolves', async () => {
-    const { check, deliveries, incidents, publisher, queue, setCpu } = setup();
+    const { check, deliveries, incidents, publisher, jobs, setCpu } = setup();
 
     setCpu(95);
     await check();
@@ -624,7 +624,7 @@ describe('checking', () => {
       { status: 'firing', value: 95, threshold: 90, serviceName: 'Server item-a' },
     ]);
     expect(deliveries.rows).toMatchObject([{ kind: 'triggered', status: 'queued' }]);
-    expect(queue.add).toHaveBeenCalledTimes(1);
+    expect(jobs.enqueue).toHaveBeenCalledTimes(1);
     expect(eventsOf(publisher, 'alert.triggered')).toHaveLength(1);
 
     setCpu(10, later(2));
@@ -904,7 +904,7 @@ describe('checking', () => {
   });
 
   it('sends what the add-on says about its notice', async () => {
-    const { delivery, evaluator, queue } = setup();
+    const { delivery, evaluator, jobs } = setup();
     const message = { en: 'The swarm shop cannot be managed.', de: 'Der Swarm shop kann nicht verwaltet werden.' };
     const deliver = jest.spyOn(delivery, 'queueIncident');
 
@@ -920,7 +920,7 @@ describe('checking', () => {
       NOW,
     );
     expect(deliver).toHaveBeenCalledWith(expect.anything(), 'triggered', null, message);
-    expect(queue.add.mock.calls[0]?.[1]).toMatchObject({ message });
+    expect(jobs.enqueue.mock.calls[0]?.[1]).toMatchObject({ message });
   });
 
   it('follows notices of other add-ons', async () => {
@@ -1317,7 +1317,7 @@ describe('sending', () => {
   });
 
   it('sends a test once, with a short time limit', async () => {
-    const { deliveries, delivery, deliveryId, http, queue } = await withWebhook();
+    const { deliveries, delivery, deliveryId, http, jobs } = await withWebhook();
 
     http.deliver.mockResolvedValue(NO_ANSWER);
     await delivery.deliver(deliveryId);
@@ -1325,7 +1325,7 @@ describe('sending', () => {
       expect.objectContaining({ timeoutMs: 5_000, signal: expect.any(AbortSignal) }),
     );
     expect(deliveries.rows).toMatchObject([{ status: 'failed', error: 'timeout', attempts: 1 }]);
-    expect(queue.add.mock.calls[0]?.[2]).toMatchObject({ attempts: 1 });
+    expect(jobs.enqueue.mock.calls[0]?.[2]).toMatchObject({ attempts: 1 });
   });
 
   it('runs at most two requests of a customer at once, and others meanwhile', async () => {
@@ -1394,7 +1394,7 @@ describe('sending', () => {
     const running = [await send(), await send()].map((id) => env.delivery.deliver(id, 'alice'));
 
     await new Promise(setImmediate);
-    expect(env.queue.add.mock.calls[0]?.[1]).toMatchObject({ shareOf: 'alice' });
+    expect(env.jobs.enqueue.mock.calls[0]?.[1]).toMatchObject({ shareOf: 'alice' });
 
     const find = jest.spyOn(env.deliveriesRepository, 'findById');
 
@@ -1493,14 +1493,14 @@ describe('sending', () => {
   });
 
   it('survives a queue that is down and queues the message again', async () => {
-    const { check, deliveries, lifecycle, queue, setCpu } = setup();
+    const { check, deliveries, lifecycle, jobs, setCpu } = setup();
 
-    queue.add.mockRejectedValueOnce(new Error('down'));
+    jobs.enqueue.mockRejectedValueOnce(new Error('down'));
     setCpu(95);
     await check();
     expect(deliveries.rows).toMatchObject([{ status: 'queued' }]);
     await lifecycle.maintain(later(10));
-    expect(queue.add).toHaveBeenCalledTimes(2);
+    expect(jobs.enqueue).toHaveBeenCalledTimes(2);
   });
 });
 

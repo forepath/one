@@ -69,7 +69,7 @@ Bei der Initialisierung des Moduls protokolliert der Prozess eine Zeile:
 
 ### Controller-spezifisch
 
-Ist BullMQ konfiguriert, registriert der Controller **`queueNames`** für die Benachrichtigungs-Queue und stellt Gauges für die Anzahl der BullMQ-Jobs bereit (`bullmq_queue_jobs_waiting`, `active`, `delayed`, `paused`, `completed`, `failed`), gelabelt nach Queue-Name.
+Ist BullMQ konfiguriert, stellt der Controller Gauges für die Anzahl der BullMQ-Jobs bereit (`bullmq_queue_jobs_waiting`, `active`, `delayed`, `paused`, `completed`, `failed`), gelabelt nach Queue-Name.
 
 Fachliche Gauges (Meter `forepath.agenstra`, alle 60 Sekunden abgefragt, wenn OTEL aktiviert ist und der Prozess die HTTP-API bedient, `QUEUE_ROLE` `api` oder `all`). Jede Abfrage ersetzt die Zeitreihen eines Gauges, sodass Zeitreihen gelöschter Workspaces verschwinden. Label-Werte außerhalb einer bekannten Liste werden als `other` gemeldet.
 

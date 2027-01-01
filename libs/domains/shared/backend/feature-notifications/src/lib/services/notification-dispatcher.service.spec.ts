@@ -1,13 +1,8 @@
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel';
-import { enqueueUnitJob } from '@forepath/shared/backend/util-queue';
 
-import { WEBHOOK_DELIVER_JOB_NAME } from '../constants/notification.constants';
+import { webhookDeliverJob } from '../jobs/webhook-deliver.job';
 
 import { NotificationDispatcherService } from './notification-dispatcher.service';
-
-jest.mock('@forepath/shared/backend/util-queue', () => ({
-  enqueueUnitJob: jest.fn().mockResolvedValue(undefined),
-}));
 
 jest.mock('@forepath/shared/backend/util-otel', () => ({
   ...jest.requireActual('@forepath/shared/backend/util-otel'),
@@ -20,22 +15,19 @@ describe('NotificationDispatcherService', () => {
     eventCatalog: ['invoice.issued'],
     scopeMode: 'tenant_id' as const,
     controllerPath: 'admin/billing/webhooks',
-    queueName: 'billing',
     resolveScopeKey: () => 'tenant-a',
     assertAdmin: () => undefined,
   };
   const endpointsRepository = {
     findMatchingForDispatch: jest.fn(),
   };
-  const queue = {
-    add: jest.fn().mockResolvedValue(undefined),
-  };
-  const enqueueUnitJobMock = enqueueUnitJob as jest.MockedFunction<typeof enqueueUnitJob>;
+  const enqueue = jest.fn().mockResolvedValue(undefined);
+  const jobs = { enqueue };
   let service: NotificationDispatcherService;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new NotificationDispatcherService(endpointsRepository as never, options, queue as never);
+    service = new NotificationDispatcherService(endpointsRepository as never, options, jobs as never);
   });
 
   it('enqueues delivery jobs only for matching enabled endpoints in scope', async () => {
@@ -52,18 +44,16 @@ describe('NotificationDispatcherService', () => {
     });
 
     expect(endpointsRepository.findMatchingForDispatch).toHaveBeenCalledWith('tenant-a', 'invoice.issued');
-    expect(enqueueUnitJobMock).toHaveBeenCalledTimes(1);
-    expect(enqueueUnitJobMock).toHaveBeenCalledWith(
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledWith(
+      webhookDeliverJob,
       expect.objectContaining({
-        queue,
-        jobName: WEBHOOK_DELIVER_JOB_NAME,
-        payload: expect.objectContaining({
-          endpointId: 'endpoint-1',
-          scopeKey: 'tenant-a',
-          clientId: 'client-a',
-          attempt: 1,
-        }),
+        endpointId: 'endpoint-1',
+        scopeKey: 'tenant-a',
+        clientId: 'client-a',
+        attempt: 1,
       }),
+      { id: ['webhook', expect.any(String), 'endpoint-1'] },
     );
   });
 
@@ -75,9 +65,11 @@ describe('NotificationDispatcherService', () => {
 
     await service.publish({ type: 'invoice.issued', scopeKey: 'tenant-a', data: { invoiceId: 'inv-1' } });
 
-    expect(enqueueUnitJobMock).toHaveBeenCalledTimes(1);
-    expect(enqueueUnitJobMock).toHaveBeenCalledWith(
-      expect.objectContaining({ payload: expect.objectContaining({ endpointId: 'endpoint-post' }) }),
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledWith(
+      webhookDeliverJob,
+      expect.objectContaining({ endpointId: 'endpoint-post' }),
+      expect.anything(),
     );
   });
 
@@ -88,7 +80,7 @@ describe('NotificationDispatcherService', () => {
 
     await service.publish({ type: 'meter.created', scopeKey: 'tenant-a', data: { meterId: 'm-1' } });
 
-    expect(enqueueUnitJobMock).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledTimes(1);
   });
 
   it('includes tenant_id in envelope for tenant-scoped applications', () => {
@@ -107,7 +99,7 @@ describe('NotificationDispatcherService', () => {
     const instanceService = new NotificationDispatcherService(
       endpointsRepository as never,
       { ...options, scopeMode: 'instance', applicationId: 'agenstra' },
-      queue as never,
+      jobs as never,
     );
     const envelope = instanceService.buildEnvelope({
       type: 'ticket.created',
@@ -132,7 +124,7 @@ describe('NotificationDispatcherService', () => {
       data: { ticketId: 't-1' },
     });
 
-    expect(enqueueUnitJobMock).not.toHaveBeenCalled();
+    expect(enqueue).not.toHaveBeenCalled();
   });
 
   it('throttles high-volume chat events using time buckets', async () => {
@@ -146,11 +138,9 @@ describe('NotificationDispatcherService', () => {
       data: { message: 'hello' },
     });
 
-    expect(enqueueUnitJobMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        jobIdParts: ['chat_message.created', 'endpoint-1', 'client-a', 2],
-      }),
-    );
+    expect(enqueue).toHaveBeenCalledWith(webhookDeliverJob, expect.anything(), {
+      id: ['webhook', 'chat_message.created', 'endpoint-1', 'client-a', 2],
+    });
   });
 
   describe('notifications.events.emitted_total', () => {
@@ -174,14 +164,14 @@ describe('NotificationDispatcherService', () => {
         'notifications.events.published_total',
         expect.anything(),
       );
-      expect(enqueueUnitJobMock).not.toHaveBeenCalled();
+      expect(enqueue).not.toHaveBeenCalled();
     });
 
     it('omits tenant_id in instance scope and keeps the per-endpoint published counter', async () => {
       const instanceService = new NotificationDispatcherService(
         endpointsRepository as never,
         { ...options, scopeMode: 'instance', applicationId: 'agenstra' },
-        queue as never,
+        jobs as never,
       );
 
       endpointsRepository.findMatchingForDispatch.mockResolvedValue([{ id: 'endpoint-1', clientId: null }]);

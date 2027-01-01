@@ -1,16 +1,13 @@
 import { randomUUID } from 'crypto';
 
-import { enqueueUnitJob } from '@forepath/shared/backend';
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel';
+import { JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import { isWebhookSensitiveEventType } from '@forepath/shared/backend/util-webhook';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Queue } from 'bullmq';
 
 import {
   NOTIFICATIONS_API_VERSION,
   NOTIFICATIONS_MODULE_OPTIONS,
-  WEBHOOK_DELIVER_JOB_NAME,
-  WEBHOOK_DELIVER_MAX_ATTEMPTS,
   WEBHOOK_THROTTLED_EVENT_TYPES,
   getWebhookChatThrottleMs,
 } from '../constants/notification.constants';
@@ -20,6 +17,7 @@ import type {
   WebhookDeliverJobPayload,
 } from '../interfaces/notification.interfaces';
 import type { NotificationsModuleOptions } from '../interfaces/notifications-module.options';
+import { webhookDeliverJob } from '../jobs/webhook-deliver.job';
 import { WebhookEndpointsRepository } from '../repositories/webhook-endpoints.repository';
 
 @Injectable()
@@ -29,7 +27,7 @@ export class NotificationDispatcherService {
   constructor(
     private readonly endpointsRepository: WebhookEndpointsRepository,
     @Inject(NOTIFICATIONS_MODULE_OPTIONS) private readonly options: NotificationsModuleOptions,
-    private readonly queue: Queue,
+    private readonly jobs: JobEnqueuer,
   ) {}
 
   async publish(context: NotificationPublishContext): Promise<void> {
@@ -63,13 +61,8 @@ export class NotificationDispatcherService {
           attempt: 1,
         };
 
-        await enqueueUnitJob({
-          queue: this.queue,
-          jobName: WEBHOOK_DELIVER_JOB_NAME,
-          payload,
-          jobIdNamespace: 'webhook',
-          jobIdParts: this.buildJobIdParts(context, envelope.id, endpoint.id),
-          opts: { attempts: WEBHOOK_DELIVER_MAX_ATTEMPTS },
+        await this.jobs.enqueue(webhookDeliverJob, payload, {
+          id: ['webhook', ...this.buildJobIdParts(context, envelope.id, endpoint.id)],
         });
 
         recordSharedCounter('notifications.events.published_total', {

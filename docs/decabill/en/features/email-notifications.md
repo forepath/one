@@ -2,7 +2,7 @@
 
 # Email notifications (Decabill)
 
-Transactional customer emails are delivered asynchronously via BullMQ (`email-deliver` on the `billing` queue), using the same retry pattern as outbound webhooks.
+Transactional customer emails are delivered asynchronously via BullMQ (`email-deliver` on the `emails` queue), using the same retry pattern as outbound webhooks.
 
 ## Transport
 

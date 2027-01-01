@@ -1,8 +1,7 @@
-import { enqueueUnitJob, buildJobId } from '@forepath/shared/backend/util-queue';
+import { buildJobId, JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Queue } from 'bullmq';
 
-import { UPDATE_CHECK_JOB_NAME, UPDATES_MODULE_OPTIONS } from '../constants/updates.constants';
+import { UPDATES_MODULE_OPTIONS, updateCheckTarget } from '../constants/updates.constants';
 import type { UpdatesModuleOptions } from '../interfaces/updates-module.options';
 import type {
   ApplicationNotificationEventType,
@@ -25,7 +24,7 @@ export class UpdateCheckService {
     private readonly store: UpdatesRedisStore,
     private readonly githubReleasesClient: GitHubReleasesClient,
     @Inject(UPDATES_MODULE_OPTIONS) private readonly options: UpdatesModuleOptions,
-    private readonly queue: Queue,
+    private readonly jobs: JobEnqueuer,
   ) {}
 
   async runCheck(): Promise<void> {
@@ -119,13 +118,7 @@ export class UpdateCheckService {
       ...(triggeredBy ? { triggeredBy } : {}),
     };
 
-    await enqueueUnitJob({
-      queue: this.queue,
-      jobName: UPDATE_CHECK_JOB_NAME,
-      payload,
-      jobIdNamespace: 'updates',
-      jobIdParts: [scopeKey, triggeredAt],
-    });
+    await this.jobs.enqueue(updateCheckTarget, payload);
 
     const jobId = buildJobId('updates', scopeKey, triggeredAt);
 

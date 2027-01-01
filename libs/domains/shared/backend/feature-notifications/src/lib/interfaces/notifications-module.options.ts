@@ -32,8 +32,9 @@ export interface NotificationsModuleOptions {
   eventCatalog: readonly string[];
   scopeMode: NotificationScopeMode;
   controllerPath: string;
-  queueName: string;
   resolveScopeKey: () => string;
   assertAdmin: (req: Request) => void;
+  /** Runs a delivery inside the tenant named by its scope key. Not needed without tenants. */
+  runInScope?: <T>(scopeKey: string, work: () => Promise<T>) => Promise<T>;
   email?: NotificationsEmailOptions;
 }

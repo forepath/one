@@ -21,7 +21,7 @@ This document describes the major runtime components in Decabill, their responsi
 - REST controllers for subscriptions, invoices, service catalog, customer profile, admin billing, and public offerings
 - Socket.IO **billing** namespace for dashboard server status
 - TypeORM entities and migrations (billing tables plus identity migrations bundled at startup)
-- BullMQ queue **`billing`** with coordinator and unit jobs (see job registry in the app)
+- BullMQ queues, one per kind of work, with coordinator and unit jobs (see [Background Jobs](../deployment/background-jobs.md#queues))
 - Stripe checkout session creation and webhook endpoint processing
 - Provider integrations (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) for availability checks and provisioning
 - Invoice PDF generation (ZUGFeRD-style HTML template) and filesystem storage

@@ -232,3 +232,5 @@ export * from './lib/modules/controller-settings.module';
 
 // Remote MCP server
 export * from './lib/mcp/agenstra-mcp.options';
+export * from './lib/jobs/controller-jobs';
+export * from './lib/queue/controller-queues';

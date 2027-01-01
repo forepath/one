@@ -5,7 +5,6 @@ describe('NotificationsModule.register', () => {
     applicationId: 'test',
     scopeMode: 'instance' as const,
     controllerPath: 'admin/webhooks',
-    queueName: 'test-queue',
     resolveScopeKey: () => 'instance',
     assertAdmin: () => undefined,
   };

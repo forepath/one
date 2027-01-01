@@ -1,10 +1,7 @@
-import { buildCoordinatorJobId } from '@forepath/shared/backend';
-import { InjectQueue } from '@nestjs/bullmq';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import { Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
-import { Queue } from 'bullmq';
 
-import { OPENCODE_PROVIDERS_REFRESH_JOB_NAME } from '../constants/opencode-providers.constants';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
+import { opencodeProvidersRefreshTarget } from '../constants/opencode-providers.constants';
 
 import { OpencodeProvidersCatalogService } from './opencode-providers-catalog.service';
 
@@ -17,11 +14,11 @@ export class OpencodeProvidersBootstrapService implements OnModuleInit {
 
   constructor(
     private readonly catalog: OpencodeProvidersCatalogService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly jobs?: JobEnqueuer,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    if (!this.controllerQueue) {
+    if (!this.jobs) {
       return;
     }
 
@@ -37,16 +34,14 @@ export class OpencodeProvidersBootstrapService implements OnModuleInit {
       }
 
       const reason = empty ? 'bootstrap' : emptyModels ? 'bootstrap-empty-models' : 'bootstrap-model-status';
-      const jobId = buildCoordinatorJobId(
-        empty
-          ? 'opencode-providers-refresh-bootstrap'
-          : emptyModels
-            ? 'opencode-providers-refresh-empty-models'
-            : 'opencode-providers-refresh-model-status',
-      );
+      const id = empty
+        ? 'opencode-providers-refresh-bootstrap'
+        : emptyModels
+          ? 'opencode-providers-refresh-empty-models'
+          : 'opencode-providers-refresh-model-status';
 
-      await this.controllerQueue.add(OPENCODE_PROVIDERS_REFRESH_JOB_NAME, { reason }, { jobId });
-      this.logger.log(`Enqueued ${OPENCODE_PROVIDERS_REFRESH_JOB_NAME} (${reason})`);
+      await this.jobs.enqueue(opencodeProvidersRefreshTarget, { reason }, { id: ['coordinator', id] });
+      this.logger.log(`Enqueued ${opencodeProvidersRefreshTarget.name} (${reason})`);
     } catch (error) {
       const err = error as { message?: string };
 

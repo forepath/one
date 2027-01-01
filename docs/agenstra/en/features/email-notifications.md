@@ -2,7 +2,7 @@
 
 # Email notifications (Agenstra)
 
-Identity transactional emails (confirmation, password reset) are delivered asynchronously via BullMQ (`email-deliver` on the `agent-controller` queue).
+Identity transactional emails (confirmation, password reset) are delivered asynchronously via BullMQ (`email-deliver` on the `emails` queue).
 
 ## Transport
 

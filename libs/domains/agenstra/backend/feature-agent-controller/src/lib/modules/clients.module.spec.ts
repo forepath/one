@@ -12,14 +12,14 @@ import {
   UsersRepository,
 } from '@forepath/identity/backend';
 import {
+  JobEnqueuer,
   ActionCenterSilenceEntity,
   InAppNotificationBusService,
   InAppNotificationRelayService,
   InAppNotificationStoreService,
 } from '@forepath/shared/backend';
 import { RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
-import { getQueueToken } from '@nestjs/bullmq';
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -82,7 +82,7 @@ import { ClientAgentProxyService } from '../services/client-agent-proxy.service'
 import { ClientsService } from '../services/clients.service';
 import { ExternalImportSyncMarkerService } from '../services/external-import-sync-marker.service';
 
-import { AgenstraNotificationsModule, AGENSTRA_CONTROLLER_QUEUE_NAME } from './agenstra-notifications.module';
+import { AgenstraNotificationsModule } from './agenstra-notifications.module';
 import { ClientsModule } from './clients.module';
 import { ContextImportModule } from './context-import.module';
 
@@ -139,6 +139,14 @@ class StubContextImportModule {}
 })
 class StubAgenstraNotificationsModule {}
 
+/** Unit test: never open real Redis connections. */
+@Global()
+@Module({
+  providers: [{ provide: JobEnqueuer, useValue: { enqueue: jest.fn(), queue: jest.fn() } }],
+  exports: [JobEnqueuer],
+})
+class StubQueueModule {}
+
 describe('ClientsModule', () => {
   let module: TestingModule;
   const mockRepository = {
@@ -176,15 +184,12 @@ describe('ClientsModule', () => {
 
   beforeEach(async () => {
     const moduleBuilder = Test.createTestingModule({
-      imports: [ClientsModule],
+      imports: [ClientsModule, StubQueueModule],
     })
       .overrideModule(ContextImportModule)
       .useModule(StubContextImportModule)
       .overrideModule(AgenstraNotificationsModule)
       .useModule(StubAgenstraNotificationsModule)
-      // Unit test: never open real Redis connections (BullMQ creates queue clients eagerly on compile).
-      .overrideProvider(getQueueToken(AGENSTRA_CONTROLLER_QUEUE_NAME))
-      .useValue({ add: jest.fn().mockResolvedValue(undefined), close: jest.fn().mockResolvedValue(undefined) })
       .overrideProvider(RedisCacheService)
       .useValue({
         getJson: jest.fn().mockResolvedValue(null),

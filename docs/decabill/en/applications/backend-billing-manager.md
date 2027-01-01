@@ -62,9 +62,9 @@ The same container image runs different responsibilities based on `QUEUE_ROLE`:
 
 ### `worker`
 
-- Consumes BullMQ jobs from the **`billing`** queue
+- Consumes BullMQ jobs from all queues (see [Background Jobs](../deployment/background-jobs.md#queues))
 - Processes unit jobs enqueued by coordinators (billing, expiration, invoices, reminders, backorder retry, subscription item update, admin bill-now)
-- Respects `QUEUE_WORKER_CONCURRENCY` (default **5**)
+- Runs a number of parallel jobs per queue (`QUEUE_WORKER_CONCURRENCY_<QUEUE>`)
 
 ### `scheduler`
 
@@ -74,7 +74,7 @@ The same container image runs different responsibilities based on `QUEUE_ROLE`:
 ### `all`
 
 - Combines API, scheduler, and worker for local development
-- Enables Bull Board by default when not explicitly disabled
+- May expose Bull Board when enabled
 
 Docker Compose runs three containers (`backend-billing-manager`, `backend-billing-manager-worker`, `backend-billing-manager-scheduler`) sharing **`decabill-billing-api`**.
 
@@ -196,7 +196,7 @@ Published client package: `@forepath/decabill-billing-manager-client` (generated
 When enabled on an API or `all` process:
 
 - URL: `http://localhost:3200/admin/queues`
-- Default credentials: `admin` / `bullmq` (override with `QUEUE_BULL_BOARD_USERNAME` and `QUEUE_BULL_BOARD_PASSWORD`)
+- Credentials: `QUEUE_BULL_BOARD_USERNAME` (default `admin`) and your `QUEUE_BULL_BOARD_PASSWORD`
 
 Disable in production unless tightly access-controlled.
 

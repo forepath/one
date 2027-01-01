@@ -1,27 +1,35 @@
-import { ALERT_DELIVERY_QUEUE_NAME, BillingModule, CONTRIBUTOR_COLLECT_QUEUE_NAME } from '@forepath/decabill/backend';
-import { SharedQueueModule, shouldRegisterRepeatableJobs, shouldRunQueueWorkers } from '@forepath/shared/backend';
+import {
+  BILLING_JOBS,
+  BILLING_LEGACY_QUEUES,
+  BILLING_QUEUES,
+  BILLING_RETIRED_SCHEDULES,
+  BillingJobScope,
+  BillingModule,
+} from '@forepath/decabill/backend';
+import { JOB_SCOPE, JobsModule, SharedQueueModule } from '@forepath/shared/backend';
 import { DynamicModule, Module } from '@nestjs/common';
-
-import { BillingQueueRegistrarService } from './billing-queue-registrar.service';
-import { BILLING_QUEUE_NAME } from './job-registry';
-import { AlertDeliveryProcessor } from './processors/alert-delivery.processor';
-import { BillingJobsProcessor } from './processors/billing-jobs.processor';
-import { ContributorCollectProcessor } from './processors/contributor-collect.processor';
 
 @Module({})
 export class BillingQueueModule {
   static register(): DynamicModule {
+    const billing = BillingModule.withContributors();
+
     return {
       module: BillingQueueModule,
       imports: [
         SharedQueueModule.forRoot({
-          queueNames: [BILLING_QUEUE_NAME, ALERT_DELIVERY_QUEUE_NAME, CONTRIBUTOR_COLLECT_QUEUE_NAME],
+          queueNames: BILLING_QUEUES.map(({ name }) => name),
+          legacyQueueNames: BILLING_LEGACY_QUEUES.map(({ name }) => name),
         }),
-        BillingModule.withContributors(),
-      ],
-      providers: [
-        ...(shouldRunQueueWorkers() ? [BillingJobsProcessor, AlertDeliveryProcessor, ContributorCollectProcessor] : []),
-        ...(shouldRegisterRepeatableJobs() ? [BillingQueueRegistrarService] : []),
+        JobsModule.register({
+          queues: BILLING_QUEUES,
+          jobs: BILLING_JOBS,
+          imports: [billing],
+          scope: { provide: JOB_SCOPE, useClass: BillingJobScope },
+          legacyQueues: BILLING_LEGACY_QUEUES,
+          retiredSchedules: BILLING_RETIRED_SCHEDULES,
+        }),
+        billing,
       ],
     };
   }

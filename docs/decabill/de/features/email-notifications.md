@@ -2,7 +2,7 @@
 
 # E-Mail-Benachrichtigungen (Decabill)
 
-Transaktionale E-Mails an Kunden werden asynchron über BullMQ zugestellt (`email-deliver` in der Queue `billing`) und nutzen dasselbe Retry-Muster wie ausgehende Webhooks.
+Transaktionale E-Mails an Kunden werden asynchron über BullMQ zugestellt (`email-deliver` in der Queue `emails`) und nutzen dasselbe Retry-Muster wie ausgehende Webhooks.
 
 ## Transport
 

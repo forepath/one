@@ -1,12 +1,10 @@
-import { runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
-import { BillingTenantService } from '../services/billing-tenant.service';
 import { NodeExecutionService } from '../services/node-execution.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
 import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../utils/subscription-live-access.utils';
@@ -18,8 +16,6 @@ import { sanitizeMetricCharts } from './service-metrics.utils';
 const DEFAULT_RETENTION_DAYS = 30;
 const SCRIPT_TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_CHARS = 65_536;
-/** Script add-ons collected per tenant and run (protects the worker; the rest follows on the next run). */
-const MAX_PER_RUN = 200;
 
 /**
  * Parses the stdout of a metrics script: `{"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}`
@@ -59,8 +55,8 @@ export function parseMetricsScriptOutput(stdout: string, collectedAt: Date): Met
 }
 
 /**
- * Runs the metrics scripts of active script add-ons (node agent, otherwise SSH) (scheduled, all tenants) and stores the samples; deletes
- * samples older than the retention (`BILLING_ADDON_METRICS_RETENTION_DAYS`, default 30).
+ * Runs the metrics scripts of active script add-ons through the node agent, otherwise over SSH, and stores the samples.
+ * Deletes samples older than the retention (`BILLING_ADDON_METRICS_RETENTION_DAYS`, default 30).
  */
 @Injectable()
 export class AddonMetricsCollectorService {
@@ -72,18 +68,9 @@ export class AddonMetricsCollectorService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly samplesRepository: AddonMetricSamplesRepository,
     private readonly nodeExecution: NodeExecutionService,
-    @Optional() private readonly tenants?: BillingTenantService,
   ) {}
 
-  async run(): Promise<void> {
-    const tenantIds = this.tenants?.getConfiguredTenants() ?? [];
-
-    for (const tenantId of tenantIds.length > 0 ? tenantIds : ['default']) {
-      await runWithTenantId(tenantId, () => this.collectTenant(tenantId)).catch((error: unknown) =>
-        this.logger.warn(`Add-on metrics collection failed for tenant ${tenantId}: ${(error as Error).message}`),
-      );
-    }
-
+  async deleteExpired(): Promise<void> {
     const deleted = await this.samplesRepository.deleteOlderThan(
       new Date(Date.now() - this.retentionDays() * 86_400_000),
     );
@@ -91,7 +78,8 @@ export class AddonMetricsCollectorService {
     if (deleted > 0) this.logger.log(`Deleted ${deleted} add-on metric samples past retention`);
   }
 
-  private async collectTenant(tenantId: string): Promise<void> {
+  /** Add-ons of a tenant with a metrics script on a running service. */
+  async findCollectableIds(tenantId: string): Promise<string[]> {
     const rows = await this.subscriptionAddons
       .createQueryBuilder('sa')
       .innerJoinAndSelect('sa.addon', 'addon')
@@ -103,20 +91,20 @@ export class AddonMetricsCollectorService {
       .andWhere("coalesce(addon.metrics_script_template, '') <> ''")
       .andWhere('sub.status IN (:...statuses)', { statuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
       .orderBy('sa.created_at', 'ASC')
-      .take(MAX_PER_RUN)
       .getMany();
 
-    for (const row of rows) {
-      await this.collectOne(row).catch((error: unknown) =>
-        this.logger.warn(`Metrics script of add-on ${row.addon?.key} (${row.id}) failed: ${(error as Error).message}`),
-      );
-    }
+    return rows.map(({ id }) => id);
   }
 
-  private async collectOne(row: SubscriptionAddonEntity): Promise<void> {
-    const addon = row.addon;
+  /** Runs the metrics script of one add-on on its servers and stores the result. */
+  async collect(subscriptionAddonId: string): Promise<void> {
+    const row = await this.subscriptionAddons.findOne({
+      where: { id: subscriptionAddonId },
+      relations: { addon: true },
+    });
+    const addon = row?.addon;
 
-    if (!addon?.metricsScriptTemplate) return;
+    if (!row || !addon?.metricsScriptTemplate) return;
 
     const items = await this.subscriptionItemsRepository.findBySubscription(row.subscriptionId);
 

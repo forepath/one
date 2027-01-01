@@ -727,7 +727,7 @@ Die Migration `RemoveSensitiveEventsFromGetWebhooks1795410000000` hat diese Erei
 
 ## Zustellung und Wiederholungen
 
-Zustellungen werden in die BullMQ-Queue `agent-controller` eingereiht. Jede Zustellung wird bis zu **3-mal** mit exponentiellem Backoff wiederholt (beginnend bei 5 Sekunden). Jeder Versuch wird mit seiner Versuchsnummer im Zustellverlauf protokolliert. Der Zähler `consecutive_failures` des Endpunkts wird erst erhöht, wenn alle Wiederholungen für ein Ereignis ausgeschöpft sind. Endpunkte werden nach **10** aufeinanderfolgenden fehlgeschlagenen Ereignissen automatisch deaktiviert.
+Zustellungen werden in die BullMQ-Queue `webhooks` eingereiht. Jede Zustellung wird bis zu **3-mal** mit exponentiellem Backoff wiederholt (beginnend bei 5 Sekunden). Jeder Versuch wird mit seiner Versuchsnummer im Zustellverlauf protokolliert. Der Zähler `consecutive_failures` des Endpunkts wird erst erhöht, wenn alle Wiederholungen für ein Ereignis ausgeschöpft sind. Endpunkte werden nach **10** aufeinanderfolgenden fehlgeschlagenen Ereignissen automatisch deaktiviert.
 
 ## Aufbewahrung des Zustellprotokolls
 

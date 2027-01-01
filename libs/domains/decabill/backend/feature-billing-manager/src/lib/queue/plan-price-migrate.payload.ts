@@ -1,9 +1,5 @@
 import type { TaxCategory } from '../constants/tax-category.constants';
 
-export const PlanPriceMigrateJobName = {
-  UNIT: 'plan-price-migrate.unit',
-} as const;
-
 export interface PlanCommercialPricingSnapshot {
   basePrice?: string | null;
   marginPercent?: string | null;

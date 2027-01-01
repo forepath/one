@@ -1,20 +1,17 @@
 import {
-  enqueueUnitJob,
+  defineJobTarget,
   getTenantIdOrDefault,
+  JobEnqueuer,
   WebhookHttpClient,
   WebhookSignatureService,
 } from '@forepath/shared/backend';
-import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
-import type { Queue } from 'bullmq';
 
 import {
   ALERT_CHANNEL_PAUSE_AFTER,
   ALERT_CHANNEL_PAUSE_MS,
-  ALERT_DELIVERY_JOB_NAME,
   ALERT_DELIVERY_MAX_ATTEMPTS,
   ALERT_DELIVERY_MAX_IN_FLIGHT,
-  ALERT_DELIVERY_QUEUE_NAME,
   ALERT_DELIVERY_TIMEOUT_MS,
   ALERT_DELIVERY_TOTAL_TIMEOUT_MS,
   type AlertDeliveryError,
@@ -47,6 +44,15 @@ export interface AlertDeliveryJobPayload {
   message?: AlertNoticeMessage;
 }
 
+/** Own queue: receivers belong to customers and may never answer. */
+export const alertDeliveryTarget = defineJobTarget<AlertDeliveryJobPayload>({
+  name: 'alert-delivery',
+  queue: 'alerts',
+  id: ({ deliveryId }) => ['alert-delivery', deliveryId],
+  attempts: ALERT_DELIVERY_MAX_ATTEMPTS,
+  backoff: '20s',
+});
+
 /** Thrown to let the queue try again; carries no address. */
 export class AlertDeliveryRetryError extends Error {}
 
@@ -71,7 +77,7 @@ export class AlertDeliveryService {
     private readonly incidents: AlertIncidentsRepository,
     private readonly emails: AlertEmailService,
     private readonly limits: AlertLimitsService,
-    @InjectQueue(ALERT_DELIVERY_QUEUE_NAME) private readonly queue: Queue,
+    private readonly jobs: JobEnqueuer,
   ) {}
 
   /** Queues a message of an alert to the channels of its rule (null: the default channel, empty: none). */
@@ -212,22 +218,16 @@ export class AlertDeliveryService {
     message?: AlertNoticeMessage,
   ): Promise<void> {
     try {
-      await enqueueUnitJob<AlertDeliveryJobPayload>({
-        queue: this.queue,
-        jobName: ALERT_DELIVERY_JOB_NAME,
-        payload: {
+      await this.jobs.enqueue(
+        alertDeliveryTarget,
+        {
           tenantId: getTenantIdOrDefault(),
           deliveryId,
           ...(shareOf ? { shareOf } : {}),
           ...(message ? { message } : {}),
         },
-        jobIdNamespace: 'alert-delivery',
-        jobIdParts: [deliveryId],
-        opts: {
-          attempts: kind === 'test' ? 1 : ALERT_DELIVERY_MAX_ATTEMPTS,
-          backoff: { type: 'exponential', delay: 20_000 },
-        },
-      });
+        kind === 'test' ? { attempts: 1 } : {},
+      );
     } catch (error) {
       this.logger.warn(`Queueing alert message ${deliveryId} failed: ${(error as Error).message}`);
     }

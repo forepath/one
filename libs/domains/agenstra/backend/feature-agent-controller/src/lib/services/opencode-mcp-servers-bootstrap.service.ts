@@ -1,10 +1,7 @@
-import { buildCoordinatorJobId } from '@forepath/shared/backend';
-import { InjectQueue } from '@nestjs/bullmq';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import { Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
-import { Queue } from 'bullmq';
 
-import { OPENCODE_MCP_SERVERS_REFRESH_JOB_NAME } from '../constants/opencode-mcp-servers.constants';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
+import { opencodeMcpServersRefreshTarget } from '../constants/opencode-mcp-servers.constants';
 
 import { OpencodeMcpServersCatalogService } from './opencode-mcp-servers-catalog.service';
 
@@ -17,11 +14,11 @@ export class OpencodeMcpServersBootstrapService implements OnModuleInit {
 
   constructor(
     private readonly catalog: OpencodeMcpServersCatalogService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly jobs?: JobEnqueuer,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    if (!this.controllerQueue) {
+    if (!this.jobs) {
       return;
     }
 
@@ -30,10 +27,10 @@ export class OpencodeMcpServersBootstrapService implements OnModuleInit {
         return;
       }
 
-      const jobId = buildCoordinatorJobId('opencode-mcp-servers-refresh-bootstrap');
+      const id = 'opencode-mcp-servers-refresh-bootstrap';
 
-      await this.controllerQueue.add(OPENCODE_MCP_SERVERS_REFRESH_JOB_NAME, { reason: 'bootstrap' }, { jobId });
-      this.logger.log(`Enqueued ${OPENCODE_MCP_SERVERS_REFRESH_JOB_NAME} (bootstrap)`);
+      await this.jobs.enqueue(opencodeMcpServersRefreshTarget, { reason: 'bootstrap' }, { id: ['coordinator', id] });
+      this.logger.log(`Enqueued ${opencodeMcpServersRefreshTarget.name} (bootstrap)`);
     } catch (error) {
       const err = error as { message?: string };
 

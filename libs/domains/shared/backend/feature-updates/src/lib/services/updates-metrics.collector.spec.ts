@@ -22,7 +22,6 @@ describe('UpdatesMetricsCollector', () => {
     productScope: 'agenstra',
     serviceName: 'agent-controller',
     controllerPath: 'admin/updates',
-    queueName: 'controller',
     assertAdmin: jest.fn(),
     resolveScopeKey: () => 'default',
   };

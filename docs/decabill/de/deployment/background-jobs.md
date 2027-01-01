@@ -25,19 +25,44 @@ Worker und Scheduler setzen voraus, dass die API die Schemamigrationen bereits a
 
 ## Job-Registry
 
-Die Registrierung der Jobs (Queue-Namen, Wiederholungsintervalle, Job-Namen) befindet sich in:
+Jeder Job hat eine eigene Datei, die Queue, Zeitplan, Zeitlimit und Versuche nennt:
 
-`apps/decabill/backend-billing-manager/src/queue/job-registry.ts`
+- Jobs: `libs/domains/decabill/backend/feature-billing-manager/src/lib/jobs/*.job.ts`, aufgelistet in `billing-jobs.ts`
+- Queues: `libs/domains/decabill/backend/feature-billing-manager/src/lib/queue/billing-queue.constants.ts`
 
-### Queue
+### Queues
 
-- **Queue-Name:** `billing` (`BILLING_QUEUE_NAME`)
-- **Add-on-Jobs:** `billing-contributors` (`CONTRIBUTOR_COLLECT_QUEUE_NAME`), mit eigenem Worker und fester Parallelität von 10. Jedes Add-on hat pro Mandant einen eigenen Einzel-Job: Seine Jobs laufen nacheinander, verschiedene Add-ons laufen parallel. Ein Add-on, das auf einen nicht antwortenden Server wartet, hält weder die anderen Add-ons noch die Abrechnung auf.
-- **Alarmmeldungen:** `billing-alerts` (`ALERT_DELIVERY_QUEUE_NAME`), mit eigenem Worker und fester Parallelität von 5, weil die Empfänger Kunden gehören und langsam antworten können. Höchstens zwei Anfragen eines Kunden laufen gleichzeitig.
+Arbeiten, die sich nicht gegenseitig aufhalten dürfen, haben eigene Queues. Jeder Worker bedient alle, jede mit ihrer eigenen Anzahl gleichzeitiger Jobs:
+
+| Queue          | Gleichzeitige Jobs je Worker | Arbeit                                                                                                          |
+| -------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `schedule`     | 3                            | Alle Koordinatoren, damit kein langsamer Job einen Zeitplan aufhält                                             |
+| `emails`       | 5                            | E-Mails                                                                                                         |
+| `webhooks`     | 10                           | Webhook-Zustellungen                                                                                            |
+| `billing`      | 5                            | Wiederkehrende Abrechnung, Rechnungen, Mahnungen, Preisänderungen                                               |
+| `payments`     | 3                            | Zahlungsanbieter: automatische Zahlungen, Konten der Zahlungsabwickler                                          |
+| `services`     | 10                           | Server der Kunden: Bereitstellung, Konfigurationsänderungen, Updates, Abbau                                     |
+| `deadlines`    | 3                            | Erinnerungen und Ablauf von Abonnements, Dokumenten und Fahrzeugen                                              |
+| `output`       | 3                            | Spooler, DATEV-Exporte, Abschluss unterzeichneter Dokumente                                                     |
+| `accounting`   | 2                            | Buchungen, Wechselkurse, Kostenstellen                                                                          |
+| `metering`     | 5                            | Messwerte der Add-ons                                                                                           |
+| `maintenance`  | 2                            | Aufräumen, Suchindizes, Update-Prüfung                                                                          |
+| `contributors` | 10                           | Jobs von Add-ons, die mit Servern der Kunden sprechen. Die Jobs eines Add-ons und Mandanten laufen nacheinander |
+| `alerts`       | 5                            | Alarmmeldungen an Empfänger der Kunden. Höchstens zwei Anfragen eines Kunden laufen gleichzeitig                |
+
+- **Mehr oder weniger gleichzeitige Jobs:** `QUEUE_WORKER_CONCURRENCY_<QUEUE>`, in Großbuchstaben und mit `_` statt `-`, z. B. `QUEUE_WORKER_CONCURRENCY_SERVICES=20`. Ohne diese Variable gilt der Wert aus der Tabelle.
+- **Ein Worker nur für bestimmte Queues:** `QUEUE_WORKER_QUEUES=services,contributors`. Zusammen müssen Ihre Worker alle Queues abdecken. Ein unbekannter Name verhindert den Start.
+- **Datenbankverbindungen:** Alle Jobs eines Prozesses teilen sich `DB_POOL_SIZE` Verbindungen (Standard 20). Erhöhen Sie den Wert mit der Anzahl gleichzeitiger Jobs und halten Sie die Summe aller Prozesse unter `max_connections` von PostgreSQL.
+- **Zeitlimit:** Jeder Job hat eines. Ein Job, der es überschreitet, wird abgebrochen und zählt als fehlgeschlagener Versuch.
+- **Gestoppter Worker:** Ein Job, der gerade lief, wird von einem anderen Worker fortgesetzt, sobald seine Sperre abgelaufen ist.
+
+### Update von einer älteren Version
+
+Ältere Versionen nutzten die Queues `billing`, `billing-contributors`, `billing-alerts`. Jobs, die dort nach dem Update noch warten, werden verarbeitet, auch verzögerte Jobs und Wiederholungen. Ihre Zeitpläne werden beim ersten Start des Schedulers in die neuen Queues übernommen. Stoppen Sie alle Worker und Scheduler der alten Version, bevor Sie die neue starten.
 
 ### Koordinator-Jobs (wiederkehrend)
 
-Vom Scheduler aus `getBillingRepeatableJobs()` registriert:
+Vom Scheduler in der Queue `schedule` registriert. Jeder sucht nach Arbeit und übergibt sie an ihre eigene Queue:
 
 | Name des Koordinator-Jobs                 | Umgebungsvariable für das Intervall             | Standardintervall       |
 | ----------------------------------------- | ----------------------------------------------- | ----------------------- |
@@ -71,6 +96,8 @@ Vom Scheduler aus `getBillingRepeatableJobs()` registriert:
 | `cost-center-catch-up.coordinator`        | `BILLING_COST_CENTER_CATCH_UP_INTERVAL_MS`      | 5 min                   |
 | `cost-center-allocation.coordinator`      | `BILLING_COST_CENTER_ALLOCATION_CRON` (Cron)    | am 5., 03:30            |
 | `vehicle-reminders.coordinator`           | `BILLING_VEHICLE_REMINDERS_CRON` (Cron)         | täglich 06:15           |
+| `addon-metrics-collect.coordinator`       | `BILLING_ADDON_METRICS_COLLECT_INTERVAL`        | 5m                      |
+| `queue-history-cleanup`                   | `QUEUE_HISTORY_CLEANUP_INTERVAL`                | 1h                      |
 
 Die Koordinatoren der Buchhaltung werden nur registriert, wenn `BILLING_ACCOUNTING_ENABLED=true` gesetzt ist (beim Ausschalten werden sie aus Valkey entfernt); solange die Voraussetzungen der Buchhaltung fehlen, tun sie außerdem nichts. Siehe [Buchhaltung](../features/accounting.md). Ausnahme: `accounting-fx-rates.coordinator` wird immer registriert, weil Berichte Belege in Fremdwährung auch ohne Buchhaltung umrechnen. Er ruft die EZB-Kurse nur ab, wenn ein Mandant die Buchhaltung oder eine andere funktionale Währung als EUR nutzt oder ein Beleg in einer anderen Währung als EUR existiert (reine EUR-Installationen stellen keine ausgehende Verbindung her). Beim ersten Abruf (noch kein EZB-Kurs gespeichert) wird einmalig der Feed mit dem Verlauf der letzten 90 Tage gelesen, damit aktuelle Belege sofort umgerechnet werden können. Kurse lassen sich auch auf der Console-Seite _Wechselkurse_ festlegen oder abrufen (siehe [Buchhaltung: Wechselkurse ohne Buchhaltung](../features/accounting.md#wechselkurse-ohne-buchhaltung)). Die Koordinatoren der Kostenstellen werden immer registriert: Der Catch-up bucht Belege auf Kostenstellen, der Umlage-Koordinator wendet die aktiven Umlageschlüssel für den Vormonat bei Mandanten mit `BILLING_COST_CENTER_ALLOCATION_AUTO_RUN=true` an (siehe [Kostenrechnung](../features/cost-accounting.md)). Der Koordinator für Fahrzeugerinnerungen wird immer registriert: Er sendet die Webhooks für fällige und überfällige Fuhrparktermine (Wartung, Führerscheinkontrollen) einmal je Fälligkeitsdatum und löscht erfasste Positionen ohne Fahrt nach `BILLING_VEHICLE_POSITION_RETENTION_DAYS` (siehe [Fahrzeuge und Fahrtenbuch](../features/vehicles.md)). Der DATEV-Koordinator wird nur registriert, wenn `BILLING_DATEV_EXPORT_ENABLED=true` gesetzt ist. Der Koordinator für überfällige Rechnungen markiert auch Lieferantenrechnungen als überfällig. Der Koordinator für die Preisneuberechnung wird nur registriert, wenn `BILLING_PRICE_RECALC_ENABLED=true` gesetzt ist (Standard true). Siehe [Automatische tägliche Preisneuberechnung](../features/automatic-price-recalculation.md).
 
@@ -78,7 +105,7 @@ Der Job `update-check` ruft das neueste GitHub-Release ab, um verfügbare Anwend
 
 Der Koordinator `search-reindex` verteilt `search-reindex.unit`-Jobs je Entität, um OpenSearch nach Upgrades nachträglich zu befüllen. Laufende Anlage-, Änderungs- und Löschvorgänge schreiben ebenfalls in die Indizes; `search-index-sync.unit` wiederholt fehlgeschlagene Live-Synchronisierungen. Siehe [Suchindizes](../features/search-indexes.md).
 
-Die Job-IDs der Koordinatoren verwenden Punkte als Trennzeichen (z. B. `coordinator.subscription-billing`) über `buildCoordinatorJobId`.
+Die Job-IDs der Koordinatoren verwenden Punkte als Trennzeichen (z. B. `coordinator.subscription-billing`).
 
 ### Einzel-Jobs (vom Worker verarbeitet)
 
@@ -99,7 +126,7 @@ Koordinatoren verteilen Einzel-Jobs wie:
 - `backorder-retry.unit`
 - `price-recalc.unit` (wenn `BILLING_PRICE_RECALC_ENABLED=true`)
 - `plan-price-migrate.unit` (eingereiht bei einer Planänderung durch Administratoren, wenn `migrateExistingSubscriptions` true ist und sich kaufmännische Preisfelder ändern)
-- Koordinator- und Einzel-Jobs für „Jetzt abrechnen“ durch Administratoren (`AdminBillNowJobName`)
+- Koordinator- und Einzel-Jobs für „Jetzt abrechnen“ durch Administratoren
 - `datev-export.coordinator` und `datev-export.unit` (wenn `BILLING_DATEV_EXPORT_ENABLED=true`)
 - `webhook-deliver`: Zustellung ausgehender Webhook-Benachrichtigungen
 - `email-deliver`: Zustellung transaktionaler E-Mails (Handlebars + nodemailer)
@@ -120,21 +147,25 @@ Job-IDs der DATEV-Einzel-Jobs:
 
 Die mitgelieferten Compose-Stacks betreiben **[Valkey](https://valkey.io)**, den quelloffenen, Redis-kompatiblen In-Memory-Speicher. Valkey und Redis (7.2+) sind hier austauschbar. Konfigurieren Sie die Verbindung mit den Variablen `VALKEY_*` oder den älteren Namen `REDIS_*`. Sind beide gesetzt, hat die Familie Vorrang, die zu `CACHE_CLIENT` passt (`glide`: `VALKEY_*`, `ioredis`: `REDIS_*`); die andere dient als Fallback.
 
-| Variable                    | Zweck                                                                                                                        | Standard (lokales Compose)    |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `VALKEY_HOST`               | Hostname von Valkey                                                                                                          | `valkey` in Compose           |
-| `VALKEY_PORT`               | Port von Valkey im Netzwerk                                                                                                  | `6379`                        |
-| `VALKEY_HOST_PORT`          | Abbildung auf den Host-Port in Compose                                                                                       | `6380`                        |
-| `VALKEY_PASSWORD`           | Optionales Passwort                                                                                                          | leer                          |
-| `VALKEY_DB`                 | Datenbankindex von Valkey                                                                                                    | `0`                           |
-| `VALKEY_KEY_PREFIX`         | Namespace der Schlüssel                                                                                                      | `decabill-billing`            |
-| `CACHE_CLIENT`              | Client-Bibliothek für alle Valkey-Verbindungen (BullMQ-Queues, Caches, Update-Status): `glide` (Valkey GLIDE) oder `ioredis` | `glide`                       |
-| `QUEUE_ROLE`                | `api`, `scheduler`, `worker` oder `all`                                                                                      | `api` im API-Container        |
-| `QUEUE_WORKER_CONCURRENCY`  | Standardparallelität der Worker                                                                                              | `5`                           |
-| `QUEUE_BULL_BOARD_ENABLED`  | Bull-Board-Oberfläche nur in API / `all` einbinden                                                                           | `true` für die API in Compose |
-| `QUEUE_BULL_BOARD_PATH`     | Route von Bull Board                                                                                                         | `/admin/queues`               |
-| `QUEUE_BULL_BOARD_USERNAME` | Benutzername für HTTP Basic                                                                                                  | `admin`                       |
-| `QUEUE_BULL_BOARD_PASSWORD` | Passwort für HTTP Basic (erforderlich)                                                                                       | `bullmq` im lokalen Compose   |
+| Variable                           | Zweck                                                                                                                        | Standard (lokales Compose)                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `VALKEY_HOST`                      | Hostname von Valkey                                                                                                          | `valkey` in Compose                               |
+| `VALKEY_PORT`                      | Port von Valkey im Netzwerk                                                                                                  | `6379`                                            |
+| `VALKEY_HOST_PORT`                 | Abbildung auf den Host-Port in Compose                                                                                       | `6380`                                            |
+| `VALKEY_PASSWORD`                  | Optionales Passwort                                                                                                          | leer                                              |
+| `VALKEY_DB`                        | Datenbankindex von Valkey                                                                                                    | `0`                                               |
+| `VALKEY_KEY_PREFIX`                | Namespace der Schlüssel                                                                                                      | `decabill-billing`                                |
+| `CACHE_CLIENT`                     | Client-Bibliothek für alle Valkey-Verbindungen (BullMQ-Queues, Caches, Update-Status): `glide` (Valkey GLIDE) oder `ioredis` | `glide`                                           |
+| `QUEUE_ROLE`                       | `api`, `scheduler`, `worker` oder `all`                                                                                      | `api` im API-Container                            |
+| `QUEUE_WORKER_CONCURRENCY`         | Gleichzeitige Jobs einer Queue ohne eigenen Wert                                                                             | `5`                                               |
+| `QUEUE_WORKER_CONCURRENCY_<QUEUE>` | Gleichzeitige Jobs einer Queue, siehe [Queues](#queues)                                                                      | siehe Tabelle der Queues                          |
+| `QUEUE_WORKER_QUEUES`              | Queues, die dieser Worker bedient, durch Kommas getrennt                                                                     | leer (alle)                                       |
+| `QUEUE_HISTORY_CLEANUP_INTERVAL`   | Wie oft beendete Jobs nach Ablauf ihrer Zeit gelöscht werden                                                                 | `1h`                                              |
+| `DB_POOL_SIZE`                     | Datenbankverbindungen je Prozess                                                                                             | `20`                                              |
+| `QUEUE_BULL_BOARD_ENABLED`         | Bull-Board-Oberfläche nur in API / `all` einbinden                                                                           | `false`                                           |
+| `QUEUE_BULL_BOARD_PATH`            | Route von Bull Board                                                                                                         | `/admin/queues`                                   |
+| `QUEUE_BULL_BOARD_USERNAME`        | Benutzername für HTTP Basic                                                                                                  | `admin`                                           |
+| `QUEUE_BULL_BOARD_PASSWORD`        | Passwort für HTTP Basic (erforderlich)                                                                                       | leer; erforderlich, wenn Bull Board aktiviert ist |
 
 Die Variablen für Scheduler-Intervalle (`BILLING_SCHEDULER_INTERVAL`, `EXPIRATION_SCHEDULER_INTERVAL`, `CONFIG_CHANGE_SCHEDULER_INTERVAL` usw.) steuern die **Wiederholungsintervalle der Koordinatoren** in BullMQ. Die Rückforderung hängender Konfigurationsänderungen nutzt `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS` (kein Intervall), siehe [Konfigurationsänderung von Abonnements](../features/subscription-config-change.md#betrieb).
 
@@ -151,26 +182,25 @@ Valkey für die Abrechnung wird auf Host-Port **6380** veröffentlicht, damit es
 
 ## Bull Board
 
-Wenn Bull Board im API-Container aktiviert ist (`QUEUE_BULL_BOARD_ENABLED=true`, Standard im lokalen Compose):
+Standardmäßig ausgeschaltet. Wenn Sie Bull Board im API-Container aktivieren (`QUEUE_BULL_BOARD_ENABLED=true`, zusammen mit einem Passwort):
 
 - URL: **`http://localhost:3200/admin/queues`** (Port **3200** der Abrechnungs-API)
 - Der Pfad liegt **nicht** unter dem globalen Nest-Präfix `/api`
 - HTTP-Basic-Authentifizierung: `QUEUE_BULL_BOARD_USERNAME` / `QUEUE_BULL_BOARD_PASSWORD`
-- Standardwerte im lokalen Compose: `admin` / `bullmq`; überschreiben Sie diese in der Produktion
 
 In der Produktion schlägt der Start fehl, wenn das Board ohne Passwort aktiviert ist.
 
-Abgeschlossene und fehlgeschlagene Jobs werden **nicht automatisch entfernt** (`removeOnComplete: false`, `removeOnFail: false`), damit der Ausführungsverlauf sichtbar bleibt. Betrachten Sie die **letzten drei Läufe** und **48 Stunden** als Mindestaufbewahrung, bevor Sie manuell aufräumen.
+Beendete Jobs bleiben eine Weile sichtbar: abgeschlossene Jobs **48 Stunden**, fehlgeschlagene **14 Tage** (abgeschlossene E-Mails 1 Stunde, fehlgeschlagene 1 Tag, weil sie personenbezogene Daten enthalten). Danach löscht sie der Job `queue-history-cleanup`, standardmäßig jede Stunde (`QUEUE_HISTORY_CLEANUP_INTERVAL`). Die **letzten drei Läufe** jedes Zeitplans bleiben immer erhalten.
 
 Einzel-Jobs nutzen eine **stabile jobId** als Sperre für laufende Arbeit: Solange ein Job mit dieser ID wartet oder aktiv ist, wird kein neuer eingereiht. Vor dem Hinzufügen entfernt `enqueueUnitJob` einen abgeschlossenen oder fehlgeschlagenen Datensatz mit derselben ID und reiht den nächsten Lauf ein. BullMQ 5 behandelt ein zweites Hinzufügen mit dieser ID als erfolgreiche Leeroperation; ohne diesen Schritt blieben Koordinatoren (z. B. `contributor-collect`) hinter der Aufbewahrung in Bull Board hängen.
 
 Die Routen von Bull Board umgehen die Origin-Erlaubnisliste der API und den HybridAuthGuard, damit Aktionen im Dashboard (Retry, Löschen, Aufräumen) mit Basic-Authentifizierung im Browser funktionieren.
 
-Worker- und Scheduler-Container setzen `QUEUE_BULL_BOARD_ENABLED=false`, damit sie keinen HTTP-Server nur für Bull Board starten.
+Worker- und Scheduler-Container stellen Bull Board nie bereit, weil sie keinen HTTP-Server haben.
 
 ## Mandantenkontext in Jobs
 
-Einzel-Jobs ermitteln `tenant_id` aus den Daten des Job-Payloads, damit mandantenfähige Abrechnungsläufe auf ihren Mandanten beschränkt bleiben. Siehe `resolve-billing-job-tenant-id.ts` im Queue-Modul des Billing Managers.
+Einzel-Jobs ermitteln `tenant_id` aus den Daten des Job-Payloads, damit mandantenfähige Abrechnungsläufe auf ihren Mandanten beschränkt bleiben.
 
 ## Weiterführende Dokumentation
 

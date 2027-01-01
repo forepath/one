@@ -17,13 +17,10 @@ import { AGENSTRA_NOTIFICATION_EVENTS } from '../notifications/agenstra-notifica
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { assertNotificationAdmin } from '../notifications/assert-notification-admin.util';
 
-export const AGENSTRA_CONTROLLER_QUEUE_NAME = 'agent-controller';
-
 const notificationsModule = NotificationsModule.register({
   applicationId: 'agenstra',
   scopeMode: 'instance',
   controllerPath: 'admin/webhooks',
-  queueName: AGENSTRA_CONTROLLER_QUEUE_NAME,
   eventCatalog: AGENSTRA_NOTIFICATION_EVENTS,
   resolveScopeKey: () => INSTANCE_SCOPE_KEY,
   assertAdmin: assertNotificationAdmin,

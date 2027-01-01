@@ -1,13 +1,12 @@
 import { EmailService, EmailTemplateRendererService } from '@forepath/shared/backend/util-email';
+import { JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import {
   WebhookHttpClient,
   WebhookSignatureService,
   assertWebhookEventCatalog,
 } from '@forepath/shared/backend/util-webhook';
-import { BullModule, getQueueToken } from '@nestjs/bullmq';
 import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Queue } from 'bullmq';
 
 import { NOTIFICATIONS_MODULE_OPTIONS } from './constants/notification.constants';
 import { createWebhookEndpointsController } from './controllers/webhook-endpoints.controller';
@@ -43,19 +42,16 @@ export class NotificationsModule {
           EmailDeliveryService,
           {
             provide: EmailNotificationDispatcherService,
-            useFactory: (moduleOptions: NotificationsModuleOptions, queue: Queue, emailService: EmailService) =>
-              new EmailNotificationDispatcherService(moduleOptions, queue, emailService),
-            inject: [NOTIFICATIONS_MODULE_OPTIONS, getQueueToken(options.queueName), EmailService],
+            useFactory: (moduleOptions: NotificationsModuleOptions, jobs: JobEnqueuer, emailService: EmailService) =>
+              new EmailNotificationDispatcherService(moduleOptions, jobs, emailService),
+            inject: [NOTIFICATIONS_MODULE_OPTIONS, JobEnqueuer, EmailService],
           },
         ]
       : [];
 
     return {
       module: NotificationsModule,
-      imports: [
-        TypeOrmModule.forFeature([WebhookEndpointEntity, WebhookDeliveryEntity, EmailDeliveryEntity]),
-        BullModule.registerQueue({ name: options.queueName }),
-      ],
+      imports: [TypeOrmModule.forFeature([WebhookEndpointEntity, WebhookDeliveryEntity, EmailDeliveryEntity])],
       controllers: [createWebhookEndpointsController(options.controllerPath)],
       providers: [
         optionsProvider,
@@ -71,9 +67,9 @@ export class NotificationsModule {
           useFactory: (
             endpointsRepository: WebhookEndpointsRepository,
             moduleOptions: NotificationsModuleOptions,
-            queue: Queue,
-          ) => new NotificationDispatcherService(endpointsRepository, moduleOptions, queue),
-          inject: [WebhookEndpointsRepository, NOTIFICATIONS_MODULE_OPTIONS, getQueueToken(options.queueName)],
+            jobs: JobEnqueuer,
+          ) => new NotificationDispatcherService(endpointsRepository, moduleOptions, jobs),
+          inject: [WebhookEndpointsRepository, NOTIFICATIONS_MODULE_OPTIONS, JobEnqueuer],
         },
         ...emailProviders,
       ],

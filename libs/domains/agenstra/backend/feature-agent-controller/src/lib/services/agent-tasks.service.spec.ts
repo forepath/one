@@ -1,5 +1,6 @@
 import { ensureClientAccess, getUserFromRequest } from '@forepath/identity/backend';
 import type { ClientAgentCredentialsRepository, ClientUsersRepository } from '@forepath/identity/backend';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
@@ -10,7 +11,6 @@ import {
 import type { Queue } from 'bullmq';
 import { In, type Repository } from 'typeorm';
 
-import { AGENT_TASK_UNIT_JOB_NAME } from '../constants/agent-tasks.constants';
 import type { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import type { AgentTaskEntity } from '../entities/agent-task.entity';
 import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
@@ -50,7 +50,7 @@ describe('AgentTasksService', () => {
   let runRepo: { count: jest.Mock; find: jest.Mock };
   let credentials: { findByClientAndAgent: jest.Mock };
   let realtime: { emitTaskUpsert: jest.Mock; emitTaskRemoved: jest.Mock };
-  let queue: { getJob: jest.Mock; add: jest.Mock };
+  let queue: { name: string; getJob: jest.Mock; add: jest.Mock };
   let publisher: { publishAgentTask: jest.Mock };
   let service: AgentTasksService;
   const existingTask = (overrides: Partial<AgentTaskEntity> = {}): AgentTaskEntity =>
@@ -87,7 +87,7 @@ describe('AgentTasksService', () => {
       {} as ClientUsersRepository,
       credentials as unknown as ClientAgentCredentialsRepository,
       realtime as unknown as AgentTaskRealtimeService,
-      withQueue ? (queue as unknown as Queue) : undefined,
+      withQueue ? new JobEnqueuer([queue as unknown as Queue]) : undefined,
       publisher as unknown as AgenstraNotificationPublisher,
     );
 
@@ -122,7 +122,11 @@ describe('AgentTasksService', () => {
     runRepo = { count: jest.fn().mockResolvedValue(0), find: jest.fn().mockResolvedValue([]) };
     credentials = { findByClientAndAgent: jest.fn().mockResolvedValue({ id: 'cred' }) };
     realtime = { emitTaskUpsert: jest.fn(), emitTaskRemoved: jest.fn() };
-    queue = { getJob: jest.fn().mockResolvedValue(undefined), add: jest.fn().mockResolvedValue(undefined) };
+    queue = {
+      name: 'agent-runs',
+      getJob: jest.fn().mockResolvedValue(undefined),
+      add: jest.fn().mockResolvedValue(undefined),
+    };
     publisher = { publishAgentTask: jest.fn() };
     service = build();
   });
@@ -623,7 +627,7 @@ describe('AgentTasksService', () => {
 
       await expect(service.runNow(clientId, agentId, taskId, {} as never)).resolves.toEqual({ taskId, queued: true });
       expect(queue.add).toHaveBeenCalledWith(
-        AGENT_TASK_UNIT_JOB_NAME,
+        'agent-task.unit',
         expect.objectContaining({ taskId, trigger: 'manual', scheduledFor: expect.any(String) }),
         expect.objectContaining({ jobId: expect.stringMatching(/^agent-task\./) }),
       );

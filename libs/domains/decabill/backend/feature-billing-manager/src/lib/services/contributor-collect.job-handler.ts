@@ -9,10 +9,6 @@ import { ContributorJobRegistryService } from './contributor-job-registry.servic
 
 const GENERIC_JOB_ERROR = 'Job failed';
 
-/** Own queue: contributor jobs wait for customers' servers, which may not answer, and must not hold up billing jobs. */
-export const CONTRIBUTOR_COLLECT_QUEUE_NAME = 'billing-contributors';
-export const CONTRIBUTOR_COLLECT_CONCURRENCY = 10;
-
 /** An add-on, provider, stack or script with jobs. Its jobs run one after the other, different ones in parallel. */
 export interface ContributorJobOwner {
   source: RegisteredContributorJob['source'];

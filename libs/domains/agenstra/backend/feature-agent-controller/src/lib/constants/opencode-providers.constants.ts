@@ -1,4 +1,11 @@
-export const OPENCODE_PROVIDERS_REFRESH_JOB_NAME = 'opencode-providers.refresh';
+import { defineJobTarget } from '@forepath/shared/backend/util-queue';
+
+/** Loads the catalog again. Started by a schedule, and at the first start while there is none. */
+export const opencodeProvidersRefreshTarget = defineJobTarget<{ reason?: string }>({
+  name: 'opencode-providers.refresh',
+  unitName: 'opencode-providers.refresh',
+  queue: 'maintenance',
+});
 
 /** Default models.dev catalog URL. */
 export const OPENCODE_PROVIDERS_MODELS_DEV_URL = 'https://models.dev/api.json';

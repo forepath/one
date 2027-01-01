@@ -2,10 +2,9 @@ import {
   AGENT_TASK_ACTIVE_RUN_STATUSES,
   buildAgentTaskResumeSessionSuffix,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { InjectQueue } from '@nestjs/bullmq';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Queue } from 'bullmq';
 import { type FindOptionsWhere, In, IsNull, LessThan, QueryFailedError, Repository } from 'typeorm';
 
 import {
@@ -22,7 +21,6 @@ import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { recordAgentTaskRunFinished } from '../utils/agenstra-metrics.utils';
 import { enqueueAgentHandoff, isAgentHandoffDeliveryAccepted } from '../utils/agent-handoff-queue.utils';
@@ -76,7 +74,7 @@ export class AgentTaskRunnerService {
     private readonly remoteChat: RemoteAgentsSessionService,
     private readonly tasks: AgentTasksService,
     private readonly chatSync: AgentTaskChatSyncService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
+    @Optional() private readonly jobs?: JobEnqueuer,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
@@ -445,12 +443,12 @@ export class AgentTaskRunnerService {
   }
 
   private async enqueueDelivery(handoffId: string): Promise<void> {
-    if (!this.controllerQueue) {
+    if (!this.jobs) {
       return;
     }
 
     try {
-      await enqueueAgentHandoff(this.controllerQueue, { handoffId }, { delivery: true });
+      await enqueueAgentHandoff(this.jobs, { handoffId }, { delivery: true });
     } catch (error) {
       // The handoff coordinator re-enqueues undelivered responses.
       this.logger.warn(

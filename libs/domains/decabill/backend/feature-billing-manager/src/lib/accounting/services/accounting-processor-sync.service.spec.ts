@@ -443,6 +443,20 @@ describe('AccountingProcessorSyncService', () => {
     expect(accountRepo.save).not.toHaveBeenCalled();
   });
 
+  it('fetches one account for its own job and reports a failure', async () => {
+    expect(await service.findAccountIds()).toEqual(['fa-stripe']);
+
+    processor.listBalanceTransactions!.mockRejectedValueOnce(new Error('Stripe unavailable'));
+    await expect(service.syncAccountById('fa-stripe')).resolves.toBeUndefined();
+    expect(processor.listBalanceTransactions).toHaveBeenCalledTimes(1);
+
+    await service.syncAccountById('deleted');
+    expect(processor.listBalanceTransactions).toHaveBeenCalledTimes(1);
+
+    config.isEnabled.mockReturnValue(false);
+    expect(await service.findAccountIds()).toEqual([]);
+  });
+
   it('does nothing while accounting is disabled', async () => {
     config.isEnabled.mockReturnValue(false);
 

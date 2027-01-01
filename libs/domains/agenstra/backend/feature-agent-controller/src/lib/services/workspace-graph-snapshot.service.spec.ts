@@ -4,21 +4,16 @@ import type {
   AgentGraphStatus,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { ClientAgentCredentialEntity, UserRole } from '@forepath/identity/backend';
-import { buildJobId } from '@forepath/shared/backend/util-queue';
-import { getQueueToken } from '@nestjs/bullmq';
+import { buildJobId, JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import {
-  WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_ID_NAMESPACE,
-  WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_NAME,
-} from '../constants/workspace-graph-snapshot.constants';
+import { workspaceGraphSnapshotTarget } from '../constants/workspace-graph-snapshot.constants';
 import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
 import { TicketEntity } from '../entities/ticket.entity';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceGraphSnapshotsRepository } from '../repositories/workspace-graph-snapshots.repository';
 import {
@@ -844,12 +839,13 @@ describe('WorkspaceGraphSnapshotService', () => {
     });
   });
 
-  describe('change-driven rebuilds on the controller queue', () => {
+  describe('change-driven rebuilds on the queue', () => {
     const queued = new Map<
       string,
       { state: string; data: { clientId: string; since: number }; changeDelay: jest.Mock }
     >();
     const queue = {
+      name: 'knowledge',
       getJob: jest.fn(async (id: string) => {
         const job = queued.get(id);
 
@@ -859,8 +855,8 @@ describe('WorkspaceGraphSnapshotService', () => {
     };
     let queuedService: WorkspaceGraphSnapshotService;
     let queuedChanges: WorkspaceGraphChangeNotifierService;
-    const mainId = buildJobId(WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_ID_NAMESPACE, CLIENT_A);
-    const followUpId = buildJobId(WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_ID_NAMESPACE, CLIENT_A, 'next');
+    const mainId = buildJobId(workspaceGraphSnapshotTarget.name, CLIENT_A);
+    const followUpId = buildJobId(workspaceGraphSnapshotTarget.name, CLIENT_A, 'next');
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
     beforeEach(async () => {
@@ -872,7 +868,7 @@ describe('WorkspaceGraphSnapshotService', () => {
         providers: [
           WorkspaceGraphSnapshotService,
           WorkspaceGraphChangeNotifierService,
-          { provide: getQueueToken(AGENSTRA_CONTROLLER_QUEUE_NAME), useValue: queue },
+          { provide: JobEnqueuer, useValue: new JobEnqueuer([queue as never]) },
           { provide: WorkspaceGraphSnapshotsRepository, useValue: snapshots },
           { provide: ClientsRepository, useValue: clientsRepository },
           { provide: ClientAgentGraphProxyService, useValue: graphProxy },
@@ -902,7 +898,7 @@ describe('WorkspaceGraphSnapshotService', () => {
       await settle();
 
       expect(queue.add).toHaveBeenCalledWith(
-        WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_NAME,
+        'workspace-graph-snapshot.unit',
         { clientId: CLIENT_A, since: expect.any(Number) },
         expect.objectContaining({ jobId: mainId, delay: WORKSPACE_GRAPH_DIRTY_DEBOUNCE_MS, attempts: 1 }),
       );
@@ -932,7 +928,7 @@ describe('WorkspaceGraphSnapshotService', () => {
       queuedChanges.notify(CLIENT_A, 'ticketUpsert');
       await settle();
       expect(queue.add).toHaveBeenCalledWith(
-        WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_NAME,
+        'workspace-graph-snapshot.unit',
         expect.anything(),
         expect.objectContaining({ jobId: followUpId }),
       );

@@ -1,18 +1,12 @@
 import { EmailService } from '@forepath/shared/backend/util-email';
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel';
-import { enqueueUnitJob } from '@forepath/shared/backend/util-queue';
+import { JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { Queue } from 'bullmq';
 
-import {
-  EMAIL_DELIVER_JOB_NAME,
-  EMAIL_DELIVER_MAX_ATTEMPTS,
-  EMAIL_DELIVER_REMOVE_ON_COMPLETE,
-  EMAIL_DELIVER_REMOVE_ON_FAIL,
-  NOTIFICATIONS_MODULE_OPTIONS,
-} from '../constants/notification.constants';
+import { NOTIFICATIONS_MODULE_OPTIONS } from '../constants/notification.constants';
 import type { EmailDeliverJobPayload, EmailPublishContext } from '../interfaces/notification.interfaces';
 import type { NotificationsModuleOptions } from '../interfaces/notifications-module.options';
+import { emailDeliverJob } from '../jobs/email-deliver.job';
 import { assertEmailDeliveryAllowed } from '../utils/assert-email-delivery-allowed';
 import { normalizeEmailCc } from '../utils/normalize-email-cc';
 import { resolveEmailEventId } from '../utils/resolve-email-event-id';
@@ -24,7 +18,7 @@ export class EmailNotificationDispatcherService {
 
   constructor(
     @Inject(NOTIFICATIONS_MODULE_OPTIONS) private readonly options: NotificationsModuleOptions,
-    private readonly queue: Queue,
+    private readonly jobs: JobEnqueuer,
     @Optional() private readonly emailService?: EmailService,
   ) {}
 
@@ -60,18 +54,7 @@ export class EmailNotificationDispatcherService {
       attempt: 1,
     };
 
-    await enqueueUnitJob({
-      queue: this.queue,
-      jobName: EMAIL_DELIVER_JOB_NAME,
-      payload,
-      jobIdNamespace: 'email',
-      jobIdParts: [payload.eventId, payload.templateKey, payload.to],
-      opts: {
-        attempts: EMAIL_DELIVER_MAX_ATTEMPTS,
-        removeOnComplete: EMAIL_DELIVER_REMOVE_ON_COMPLETE,
-        removeOnFail: EMAIL_DELIVER_REMOVE_ON_FAIL,
-      },
-    });
+    await this.jobs.enqueue(emailDeliverJob, payload);
 
     recordSharedCounter('notifications.events.published_total', {
       channel: 'email',

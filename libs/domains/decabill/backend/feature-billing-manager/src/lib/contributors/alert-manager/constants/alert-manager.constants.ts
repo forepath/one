@@ -14,10 +14,6 @@ export const ALERT_MAINTENANCE_JOB = 'alert-maintenance';
 export const ALERT_READ_SCOPE = 'alerts:read';
 /** Task on the customer dashboard: one per running alert. */
 export const ALERT_CUSTOMER_TASK_TYPE = `${ALERT_MODULE_KEY}.firing`;
-/** Own queue and worker: receivers that answer slowly never hold up billing jobs. */
-export const ALERT_DELIVERY_QUEUE_NAME = 'billing-alerts';
-export const ALERT_DELIVERY_JOB_NAME = 'alert-delivery.unit';
-export const ALERT_DELIVERY_CONCURRENCY = 5;
 export const ALERT_DELIVERY_MAX_ATTEMPTS = 3;
 export const ALERT_DELIVERY_TIMEOUT_MS = 5_000;
 /** The request together with looking up the name of the receiver. */

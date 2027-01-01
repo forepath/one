@@ -10,7 +10,6 @@ describe('WebhookEndpointService', () => {
     eventCatalog: ['invoice.issued', 'invoice.created'],
     scopeMode: 'tenant_id' as const,
     controllerPath: 'admin/billing/webhooks',
-    queueName: 'billing',
     resolveScopeKey: () => 'tenant-a',
     assertAdmin: () => undefined,
   };

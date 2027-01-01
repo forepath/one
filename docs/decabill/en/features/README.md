@@ -621,7 +621,7 @@ Optional Prometheus metrics scrape and OTLP export for the billing manager. Disa
 - Kill switch via `OTEL_ENABLED`
 - Prometheus exposition at `/otel/metrics` (outside `/api`)
 - HTTP Basic auth for scrapers
-- BullMQ queue job gauges for the billing queue
+- BullMQ job gauges per queue
 - Host and runtime metrics
 
 ## Feature Relationships

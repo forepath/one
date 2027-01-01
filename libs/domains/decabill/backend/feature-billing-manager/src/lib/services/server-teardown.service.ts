@@ -1,4 +1,3 @@
-import { runWithTenantId } from '@forepath/shared/backend';
 import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import {
@@ -23,6 +22,12 @@ import { BillingAuditLogService } from './billing-audit-log.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 
 type TeardownSubscription = Pick<SubscriptionEntity, 'id' | 'number' | 'userId'>;
+
+export interface DueServerTeardown {
+  tenantId: string;
+  subscriptionId: string;
+  itemId: string;
+}
 
 /**
  * Deletes servers of ended services on the platform's provider accounts. The subscription ends whether or not the
@@ -67,20 +72,19 @@ export class ServerTeardownService {
   }
 
   /** Coordinator job (all tenants): deletes the servers whose next attempt is due. */
-  async retryDue(now = new Date()): Promise<void> {
-    for (const due of await this.items.findDueServerTeardowns(now, SERVER_TEARDOWN_RETRY_BATCH)) {
-      await runWithTenantId(due.tenantId, async () => {
-        const until = new Date(now.getTime() + SERVER_TEARDOWN_CLAIM_MS);
+  findDue(now = new Date()): Promise<DueServerTeardown[]> {
+    return this.items.findDueServerTeardowns(now, SERVER_TEARDOWN_RETRY_BATCH);
+  }
 
-        if (!(await this.items.claimServerTeardown(due.itemId, now, until))) return;
+  /** Deletes one due server, unless another worker took it. A failure plans the next try. */
+  async retry(due: DueServerTeardown, now = new Date()): Promise<void> {
+    const until = new Date(now.getTime() + SERVER_TEARDOWN_CLAIM_MS);
 
-        const { subscription, item } = await this.load(due.subscriptionId, due.itemId);
+    if (!(await this.items.claimServerTeardown(due.itemId, now, until))) return;
 
-        await this.deleteServer(subscription, item);
-      }).catch((error: unknown) =>
-        this.logger.warn(`Deleting the server of item ${due.itemId} failed: ${(error as Error).message}`),
-      );
-    }
+    const { subscription, item } = await this.load(due.subscriptionId, due.itemId);
+
+    await this.deleteServer(subscription, item);
   }
 
   /** Admin action: tries the deletion right away. */

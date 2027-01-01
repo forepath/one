@@ -15,6 +15,13 @@ export interface EnqueueUnitJobOptions<T> {
 
 const TERMINAL_JOB_STATES = new Set(['completed', 'failed']);
 
+/** True when a job with this id is waiting, delayed or running. */
+export async function isInFlight(queue: Queue, jobId: string): Promise<boolean> {
+  const existing = await queue.getJob(jobId);
+
+  return !!existing && !TERMINAL_JOB_STATES.has(await existing.getState());
+}
+
 /**
  * Enqueues a unit job with a stable jobId to prevent duplicate in-flight processing.
  * BullMQ 5 returns an existing custom jobId as a successful no-op (no throw), so finished

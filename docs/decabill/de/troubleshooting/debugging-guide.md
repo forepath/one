@@ -164,7 +164,7 @@ Verwenden Sie den Network-Tab der Browser-DevTools oder einen Socket.IO-Client m
 
 ### Worker-Performance
 
-- Stimmen Sie `QUEUE_WORKER_CONCURRENCY` auf CPU und die Limits externer APIs ab
+- Stimmen Sie `QUEUE_WORKER_CONCURRENCY_<QUEUE>` auf CPU und die Limits externer APIs ab
 - Skalieren Sie horizontal mit zusätzlichen Worker-Containern
 - Beobachten Sie den Arbeitsspeicher von Valkey, während sich der Job-Verlauf ansammelt (Jobs werden nicht automatisch entfernt)
 

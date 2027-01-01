@@ -9,7 +9,7 @@ import { assertUpdatesAdmin } from '../notifications/assert-updates-admin.util';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgentManagerInstanceScrapeService } from '../services/agent-manager-instance-scrape.service';
 
-import { AGENSTRA_CONTROLLER_QUEUE_NAME, AgenstraNotificationsModule } from './agenstra-notifications.module';
+import { AgenstraNotificationsModule } from './agenstra-notifications.module';
 
 let notificationPublisherRef: AgenstraNotificationPublisher | null = null;
 let instanceScrapeRef: AgentManagerInstanceScrapeService | null = null;
@@ -18,7 +18,6 @@ const updatesModule = UpdatesModule.register({
   productScope: 'agenstra',
   serviceName: 'agent-controller',
   controllerPath: 'admin/updates',
-  queueName: AGENSTRA_CONTROLLER_QUEUE_NAME,
   resolveScopeKey: () => INSTANCE_SCOPE_KEY,
   assertAdmin: assertUpdatesAdmin,
   publishNotification: (type, data) => {

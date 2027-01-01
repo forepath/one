@@ -1,8 +1,19 @@
+import { defineJobTarget } from '@forepath/shared/backend/util-queue';
+
 import type { UpdatesModuleOptions } from '../interfaces/updates-module.options';
+import type { UpdateCheckJobPayload } from '../interfaces/updates.interfaces';
 
 export const UPDATES_MODULE_OPTIONS = Symbol('UPDATES_MODULE_OPTIONS');
 
 export const UPDATE_CHECK_JOB_NAME = 'update-check';
+
+/** Apart from the job itself, because the job calls the service that starts it. */
+export const updateCheckTarget = defineJobTarget<UpdateCheckJobPayload>({
+  name: 'update-check',
+  unitName: UPDATE_CHECK_JOB_NAME,
+  queue: 'maintenance',
+  id: ({ scopeKey, triggeredAt }) => ['updates', scopeKey, triggeredAt],
+});
 
 export const INSTANCE_HEARTBEAT_TTL_SECONDS = 300;
 

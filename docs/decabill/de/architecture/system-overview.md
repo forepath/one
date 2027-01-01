@@ -103,7 +103,7 @@ Clients mit statischem API-Schlüssel können diesen Stream nicht nutzen, weil i
 
 ### Hintergrundverarbeitung
 
-Wiederkehrende Koordinator-Jobs stellen Einzel-Jobs in die BullMQ-Queue **`billing`** ein. Worker verarbeiten Abonnementabrechnung, Ablauf, das Markieren überfälliger Rechnungen, die Rechnungsstellung für offene Posten, Verlängerungserinnerungen, Aktualisierungen von Abonnementpositionen (SSH/docker compose pull), erneute Versuche für Nachbestellungen und „Jetzt abrechnen“ durch Administratoren.
+Wiederkehrende Koordinator-Jobs stellen Einzel-Jobs in die BullMQ-Queue ihrer Arbeitsart ein. Worker verarbeiten Abonnementabrechnung, Ablauf, das Markieren überfälliger Rechnungen, die Rechnungsstellung für offene Posten, Verlängerungserinnerungen, Aktualisierungen von Abonnementpositionen (SSH/docker compose pull), erneute Versuche für Nachbestellungen und „Jetzt abrechnen“ durch Administratoren.
 
 Scheduler registrieren die Koordinatoren, Worker führen die Einzel-Jobs aus, und der API-Prozess bedient HTTP sowie optional Bull Board.
 

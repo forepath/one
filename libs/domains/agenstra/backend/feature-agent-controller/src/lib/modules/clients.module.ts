@@ -20,7 +20,6 @@ import {
 } from '@forepath/shared/backend/util-dynamic-provider-registry';
 import { FileStorageModule } from '@forepath/shared/backend/util-file-storage';
 import { RedisCacheModule, RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
-import { BullModule } from '@nestjs/bullmq';
 import { forwardRef, Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -195,7 +194,7 @@ import { WorkspaceGraphSnapshotService } from '../services/workspace-graph-snaps
 import { WorkspaceGraphViewService } from '../services/workspace-graph-view.service';
 
 import { agenstraActionCenterModule } from './agenstra-action-center.module';
-import { AgenstraNotificationsModule, AGENSTRA_CONTROLLER_QUEUE_NAME } from './agenstra-notifications.module';
+import { AgenstraNotificationsModule } from './agenstra-notifications.module';
 import { AgenstraUpdatesModule } from './agenstra-updates.module';
 import { ContextImportModule } from './context-import.module';
 import { StatisticsModule } from './statistics.module';
@@ -250,7 +249,6 @@ import { StatisticsModule } from './statistics.module';
       ClientIsolationSnapshotEntity,
       WorkspaceGraphSnapshotEntity,
     ]),
-    BullModule.registerQueue({ name: AGENSTRA_CONTROLLER_QUEUE_NAME }),
     RedisCacheModule,
     FileStorageModule,
     AgenstraSearchModule,

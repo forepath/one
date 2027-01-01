@@ -7,7 +7,7 @@ describe('assertBullBoardAuthConfigured', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     process.env = { ...originalEnv, QUEUE_ROLE: 'all' };
-    delete process.env.QUEUE_BULL_BOARD_ENABLED;
+    process.env.QUEUE_BULL_BOARD_ENABLED = 'true';
     delete process.env.QUEUE_BULL_BOARD_USERNAME;
     delete process.env.QUEUE_BULL_BOARD_PASSWORD;
   });

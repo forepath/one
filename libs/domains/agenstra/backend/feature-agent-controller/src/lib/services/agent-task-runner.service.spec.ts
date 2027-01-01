@@ -1,3 +1,4 @@
+import { JobEnqueuer } from '@forepath/shared/backend';
 import type { Queue } from 'bullmq';
 import { FindOperator, QueryFailedError, type Repository } from 'typeorm';
 
@@ -81,7 +82,7 @@ describe('AgentTaskRunnerService', () => {
   let tasks: { emitTaskUpsert: jest.Mock };
   let publisher: { publishAgentTaskRun: jest.Mock; publishAgentHandoff: jest.Mock };
   let chatSync: { emitLiveRunUpdate: jest.Mock };
-  let queue: { getJob: jest.Mock; add: jest.Mock };
+  let queue: { name: string; getJob: jest.Mock; add: jest.Mock };
   let runner: AgentTaskRunnerService;
   const run = (overrides: Partial<AgentTaskRunEntity> = {}): AgentTaskRunEntity =>
     ({
@@ -194,7 +195,11 @@ describe('AgentTaskRunnerService', () => {
     remoteChat = { sendChatStreaming: jest.fn().mockResolvedValue({ text: 'All good.' }) };
     tasks = { emitTaskUpsert: jest.fn() };
     chatSync = { emitLiveRunUpdate: jest.fn() };
-    queue = { getJob: jest.fn().mockResolvedValue(undefined), add: jest.fn().mockResolvedValue(undefined) };
+    queue = {
+      name: 'agent-handoffs',
+      getJob: jest.fn().mockResolvedValue(undefined),
+      add: jest.fn().mockResolvedValue(undefined),
+    };
     publisher = { publishAgentTaskRun: jest.fn(), publishAgentHandoff: jest.fn() };
     runner = new AgentTaskRunnerService(
       taskRepo as unknown as Repository<AgentTaskEntity>,
@@ -203,7 +208,7 @@ describe('AgentTaskRunnerService', () => {
       remoteChat as unknown as RemoteAgentsSessionService,
       tasks as unknown as AgentTasksService,
       chatSync as unknown as AgentTaskChatSyncService,
-      queue as unknown as Queue,
+      new JobEnqueuer([queue as unknown as Queue]),
       publisher as unknown as AgenstraNotificationPublisher,
     );
   });

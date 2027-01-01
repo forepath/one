@@ -122,14 +122,14 @@ HTTP **3100** (REST `/api/`, Socket.IO-Namespaces unter `/socket/`, VNC `/socket
 
 ### Controller-Worker (`QUEUE_ROLE=worker`)
 
-Verarbeitet einzelne Jobs: Kontextimport, **Neuindizierung der Wissens-Embeddings**, Aufnahme von Egress-Ereignissen, Aktualisierung der Isolationsfähigkeiten, autonome Ticket-Automatisierung. Standardwert: **`QUEUE_WORKER_CONCURRENCY=5`**.
+Verarbeitet einzelne Jobs: Kontextimport, **Neuindizierung der Wissens-Embeddings**, Aufnahme von Egress-Ereignissen, Aktualisierung der Isolationsfähigkeiten, autonome Ticket-Automatisierung. Jede Queue hat ihre eigene Anzahl gleichzeitiger Jobs (siehe [Queues](./background-jobs.md#queues)).
 
 | Profil          | vCPU | Speicherlimit | Hinweise                                                             |
 | --------------- | ---- | ------------- | -------------------------------------------------------------------- |
 | Lokal / Staging | 1    | 2 GiB         | Auf Laptops geringere Parallelität                                   |
 | Produktion      | 2-4  | 4-8 GiB       | Embedding- und Import-Batches belasten CPU und Arbeitsspeicher stark |
 
-Skalieren Sie Worker-Replikate horizontal. Stimmen Sie **`QUEUE_WORKER_CONCURRENCY`** auf die CPU und die Rate Limits des Embedding-Providers ab.
+Skalieren Sie Worker-Replikate horizontal. Stimmen Sie **`QUEUE_WORKER_CONCURRENCY_<QUEUE>`** auf die CPU und die Rate Limits des Embedding-Providers ab.
 
 ### Controller-Scheduler (`QUEUE_ROLE=scheduler`)
 

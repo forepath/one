@@ -1,4 +1,5 @@
 import type { ClientAgentCredentialsRepository } from '@forepath/identity/backend';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
@@ -40,7 +41,7 @@ describe('AgentHandoffsService', () => {
   let credentials: { findByClientAndAgent: jest.Mock };
   let agentProxy: { getClientAgents: jest.Mock; getClientAgent: jest.Mock };
   let chatsProxy: { create: jest.Mock };
-  let queue: { add: jest.Mock; getJob: jest.Mock };
+  let queue: { name: string; add: jest.Mock; getJob: jest.Mock };
   let service: AgentHandoffsService;
   let publisher: { publishAgentHandoff: jest.Mock };
   const handoff = (overrides: Partial<AgentHandoffEntity> = {}): AgentHandoffEntity =>
@@ -66,7 +67,7 @@ describe('AgentHandoffsService', () => {
       credentials as unknown as ClientAgentCredentialsRepository,
       agentProxy as unknown as ClientAgentProxyService,
       chatsProxy as unknown as ClientAgentChatsProxyService,
-      withQueue ? (queue as unknown as Queue) : undefined,
+      withQueue ? new JobEnqueuer([queue as unknown as Queue]) : undefined,
       publisher as unknown as AgenstraNotificationPublisher,
     );
 
@@ -128,7 +129,11 @@ describe('AgentHandoffsService', () => {
       })),
     };
     chatsProxy = { create: jest.fn().mockResolvedValue({ id: targetChatId, kind: 'handoff' }) };
-    queue = { add: jest.fn().mockResolvedValue(undefined), getJob: jest.fn().mockResolvedValue(undefined) };
+    queue = {
+      name: 'agent-handoffs',
+      add: jest.fn().mockResolvedValue(undefined),
+      getJob: jest.fn().mockResolvedValue(undefined),
+    };
     publisher = { publishAgentHandoff: jest.fn() };
     service = build();
   });
