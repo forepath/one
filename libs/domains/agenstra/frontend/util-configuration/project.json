@@ -4,6 +4,6 @@
   "sourceRoot": "libs/domains/agenstra/frontend/util-configuration/src",
   "prefix": "agenstra",
   "projectType": "library",
-  "tags": ["domain:agenstra", "scope:frontend", "type:util"],
+  "tags": ["domain:agenstra", "scope:frontend", "type:util", "license:agpl"],
   "targets": {}
 }

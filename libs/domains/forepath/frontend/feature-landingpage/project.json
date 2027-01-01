@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/forepath/frontend/feature-landingpage/src",
   "prefix": "framework",
   "projectType": "library",
-  "tags": ["domain:forepath", "scope:frontend", "type:feature"],
+  "tags": [
+    "domain:forepath",
+    "scope:frontend",
+    "type:feature",
+    "license:source-available"
+  ],
   "targets": {}
 }

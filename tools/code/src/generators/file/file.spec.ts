@@ -67,11 +67,11 @@ describe('area and contributor generator', () => {
     expect(read(tree, `${CONSOLE}/src/index.ts`)).toBe("export { default } from './offers.area-ui';\n");
     expect(JSON.parse(read(tree, `${BACKEND}/project.json`))).toMatchObject({
       name: 'decabill-area-offers-backend',
-      tags: ['domain:decabill', 'scope:backend', 'type:area', 'area:offers'],
+      tags: ['domain:decabill', 'scope:backend', 'type:area', 'area:offers', 'license:agpl'],
     });
     expect(JSON.parse(read(tree, `${CONSOLE}/package.json`))).toMatchObject({
       name: '@decabill/offers-console',
-      license: 'AGPL-3.0-only',
+      license: 'AGPL-3.0-or-later',
     });
     expect(JSON.parse(read(tree, 'tsconfig.base.json')).compilerOptions.paths).toEqual({
       '@decabill/offers': [`${BACKEND}/src/index.ts`],

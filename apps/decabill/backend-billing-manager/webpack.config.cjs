@@ -30,6 +30,11 @@ module.exports = {
       ],
       tsConfig: './tsconfig.app.json',
       assets: [
+        {
+          glob: 'LICENSE',
+          input: 'apps/decabill/backend-billing-manager',
+          output: '.',
+        },
         './src/assets',
         './src/migrations',
         {

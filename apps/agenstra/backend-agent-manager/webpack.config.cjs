@@ -20,6 +20,11 @@ module.exports = {
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
       assets: [
+        {
+          glob: 'LICENSE',
+          input: 'apps/agenstra/backend-agent-manager',
+          output: '.',
+        },
         './src/assets',
         './src/migrations',
         {

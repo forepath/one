@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "tools/release-integrity/src",
-  "tags": ["type:tool", "scope:repo"],
+  "tags": ["type:tool", "scope:repo", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,8 @@
         "outputPath": "tools/release-integrity/dist",
         "main": "tools/release-integrity/src/cli.ts",
         "tsConfig": "tools/release-integrity/tsconfig.lib.json",
-        "generatePackageJson": false
+        "generatePackageJson": false,
+        "assets": ["tools/release-integrity/LICENSE"]
       }
     },
     "release-manifest": {

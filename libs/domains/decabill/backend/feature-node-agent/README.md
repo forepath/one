@@ -8,4 +8,4 @@ Run `nx test decabill-backend-feature-node-agent` to execute the unit tests via 
 
 ## License
 
-Licensed under **BUSL-1.1** with an Additional Use Grant. See [LICENSE](./LICENSE).
+This library is licensed under the **Business Source License 1.1 (BUSL-1.1)** with an Additional Use Grant: free in production for companies with total finances up to €2,000,000 per year. Each version becomes AGPL-3.0 three years after its release. See [LICENSE](./LICENSE).

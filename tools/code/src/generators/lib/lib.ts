@@ -7,6 +7,7 @@ import {
   applyAngularComponentConventions,
   applyWorkspaceEslintOverrides,
 } from '../utils/angular-component-conventions';
+import { applyLicense } from '../utils/license';
 import { useInferredTestAndLintTargets } from '../utils/use-inferred-targets';
 import { LibGeneratorSchema } from './schema';
 
@@ -89,6 +90,8 @@ export async function libGenerator(tree: Tree, options: LibGeneratorSchema) {
       return depConstraints;
     },
   );
+
+  applyLicense(tree, libRoot, options.license);
 
   await formatFiles(tree);
 }

@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/spirde/frontend/util-configuration/src",
   "prefix": "spirde",
   "projectType": "library",
-  "tags": ["domain:spirde", "scope:frontend", "type:util"],
+  "tags": [
+    "domain:spirde",
+    "scope:frontend",
+    "type:util",
+    "license:source-available"
+  ],
   "targets": {}
 }

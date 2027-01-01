@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/shared/platform-authentication",
   "projectType": "application",
-  "tags": ["type:app", "scope:backend", "scope:frontend"],
+  "tags": ["type:app", "scope:backend", "scope:frontend", "license:agpl"],
   "targets": {
     "up": {
       "executor": "nx:run-commands",

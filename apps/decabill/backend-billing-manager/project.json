@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/decabill/backend-billing-manager/src",
   "projectType": "application",
-  "tags": ["domain:decabill", "type:app", "scope:backend"],
+  "tags": ["domain:decabill", "type:app", "scope:backend", "license:agpl"],
   "implicitDependencies": [
     "shared-platform-authentication",
     "decabill-backend-feature-billing-manager",

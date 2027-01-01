@@ -3,6 +3,6 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/frontend/util-live/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:frontend", "type:util"],
+  "tags": ["domain:shared", "scope:frontend", "type:util", "license:agpl"],
   "targets": {}
 }

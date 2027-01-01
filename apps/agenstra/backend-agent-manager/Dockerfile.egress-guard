@@ -41,6 +41,7 @@ RUN apk upgrade --no-cache && \
     && install -d -m 0750 -o egressproxy -g egressproxy /var/log/agenstra-egress \
     && squid -v | head -n 1
 
+COPY LICENSE /usr/share/doc/agenstra/LICENSE
 COPY egress-guard/default/ /etc/agenstra-egress/default/
 COPY egress-guard/entrypoint.sh /usr/local/bin/agenstra-egress-entrypoint
 COPY egress-guard/agenstra-egress /usr/local/bin/agenstra-egress

@@ -3,7 +3,12 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/forepath/backend-communication/src",
   "projectType": "application",
-  "tags": ["domain:forepath", "type:app", "scope:backend"],
+  "tags": [
+    "domain:forepath",
+    "type:app",
+    "scope:backend",
+    "license:source-available"
+  ],
   "implicitDependencies": ["forepath-backend-feature-communication-manager"],
   "targets": {
     "build": {

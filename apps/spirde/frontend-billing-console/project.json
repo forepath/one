@@ -10,7 +10,12 @@
       "de": "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:spirde", "type:app", "scope:frontend"],
+  "tags": [
+    "domain:spirde",
+    "type:app",
+    "scope:frontend",
+    "license:source-available"
+  ],
   "implicitDependencies": [
     "shared-platform-authentication",
     "decabill-backend-billing-manager"
@@ -47,6 +52,11 @@
             "glob": "**/*",
             "input": ".cache/monaco-editor",
             "output": "/assets/monaco/"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/spirde/frontend-billing-console",
+            "output": "/"
           }
         ],
         "styles": [

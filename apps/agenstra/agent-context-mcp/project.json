@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/agenstra/agent-context-mcp/src",
   "projectType": "application",
-  "tags": ["domain:agenstra", "type:app", "scope:backend"],
+  "tags": ["domain:agenstra", "type:app", "scope:backend", "license:agpl"],
   "implicitDependencies": ["agenstra-shared-util-opencode-config"],
   "targets": {
     "build": {
@@ -11,7 +11,8 @@
       "outputs": ["{workspaceRoot}/dist/apps/agenstra/agent-context-mcp"],
       "options": {
         "commands": [
-          "npx esbuild apps/agenstra/agent-context-mcp/src/main.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/apps/agenstra/agent-context-mcp/agenstra-context-mcp.cjs --tsconfig=apps/agenstra/agent-context-mcp/tsconfig.app.json --legal-comments=none"
+          "npx esbuild apps/agenstra/agent-context-mcp/src/main.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/apps/agenstra/agent-context-mcp/agenstra-context-mcp.cjs --tsconfig=apps/agenstra/agent-context-mcp/tsconfig.app.json --legal-comments=none",
+          "cp apps/agenstra/agent-context-mcp/LICENSE dist/apps/agenstra/agent-context-mcp/LICENSE"
         ],
         "parallel": false
       }

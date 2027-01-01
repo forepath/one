@@ -15,6 +15,12 @@ const {
   countViolations,
   isOld,
 } = require('./lib/old-code.cjs');
+const {
+  checkLicense,
+  checkReadme,
+  updateLicense,
+  updateReadme,
+} = require('./lib/licenses.cjs');
 const here = dirname(fileURLToPath(import.meta.url));
 const workspace = resolve(here, '../..');
 const recordedFile = join(here, 'known-violations.json');
@@ -43,6 +49,15 @@ const problems = migrated.flatMap((root) => [
   ...findCircles(workspace, root),
 ]);
 
+if (update) {
+  roots.forEach((root) => updateLicense(workspace, root));
+  updateReadme(workspace, roots);
+}
+
+problems.push(
+  ...roots.flatMap((root) => checkLicense(workspace, root)),
+  ...checkReadme(workspace, roots),
+);
 problems.push(...checkAgentRules(workspace, { update }));
 
 for (const file of Object.keys(layout.exceptions)) {

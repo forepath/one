@@ -4,6 +4,6 @@
   "sourceRoot": "libs/domains/decabill/frontend/feature-billing-console/src",
   "prefix": "framework",
   "projectType": "library",
-  "tags": ["domain:decabill", "scope:frontend", "type:feature"],
+  "tags": ["domain:decabill", "scope:frontend", "type:feature", "license:busl"],
   "targets": {}
 }

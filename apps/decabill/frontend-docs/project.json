@@ -10,7 +10,12 @@
       "de": "apps/shared/frontend-docs/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:decabill", "type:app", "scope:frontend"],
+  "tags": [
+    "domain:decabill",
+    "type:app",
+    "scope:frontend",
+    "license:source-available"
+  ],
   "targets": {
     "generate-docs": {
       "executor": "nx:run-commands",
@@ -54,6 +59,11 @@
             "glob": "**/*.yaml",
             "input": "libs/domains/decabill/backend/feature-billing-manager/spec",
             "output": "spec/billing-manager"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/decabill/frontend-docs",
+            "output": "/"
           }
         ],
         "styles": [

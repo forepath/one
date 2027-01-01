@@ -117,5 +117,21 @@
       "domain:identity",
       "domain:shared"
     ]
+  },
+  {
+    "sourceTag": "license:agpl",
+    "onlyDependOnLibsWithTags": ["license:agpl"]
+  },
+  {
+    "sourceTag": "license:busl",
+    "onlyDependOnLibsWithTags": ["license:agpl", "license:busl"]
+  },
+  {
+    "sourceTag": "license:source-available",
+    "onlyDependOnLibsWithTags": [
+      "license:agpl",
+      "license:busl",
+      "license:source-available"
+    ]
   }
 ]

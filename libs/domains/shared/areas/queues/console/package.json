@@ -1,8 +1,8 @@
 {
   "name": "@forepath/queues-console",
   "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
   "private": true,
-  "license": "AGPL-3.0-only",
   "sideEffects": false,
   "dependencies": {
     "@angular/common": "22.2.7",

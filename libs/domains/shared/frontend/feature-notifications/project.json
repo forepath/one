@@ -4,6 +4,6 @@
   "sourceRoot": "libs/domains/shared/frontend/feature-notifications/src",
   "prefix": "shared",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:frontend", "type:feature"],
+  "tags": ["domain:shared", "scope:frontend", "type:feature", "license:agpl"],
   "targets": {}
 }

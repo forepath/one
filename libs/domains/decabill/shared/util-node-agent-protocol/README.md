@@ -12,4 +12,4 @@ Run `nx test decabill-shared-util-node-agent-protocol` to execute the unit tests
 
 ## License
 
-Licensed under **BUSL-1.1** with an Additional Use Grant. See [LICENSE](./LICENSE).
+This library is licensed under the **GNU Affero General Public License 3.0 (AGPL-3.0)** with an additional permission: you may combine it with our other parts, and extensions that only use the host API may have their own license. See [LICENSE](./LICENSE).

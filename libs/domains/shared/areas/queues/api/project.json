@@ -3,6 +3,12 @@
   "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/areas/queues/api/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:shared", "type:api", "area:queues"],
+  "tags": [
+    "domain:shared",
+    "scope:shared",
+    "type:api",
+    "area:queues",
+    "license:agpl"
+  ],
   "targets": {}
 }

@@ -16,4 +16,4 @@ See [docs/forepath/applications/backend-communication.md](../../../docs/forepath
 
 ## License
 
-Source-available, internal use only. See [LICENSE](./LICENSE).
+This application is **source available**. You may read it, and start it on your own computer to prepare a contribution. See [LICENSE](./LICENSE).

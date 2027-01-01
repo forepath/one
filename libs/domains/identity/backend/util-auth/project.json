@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/identity/backend/util-auth/src",
   "projectType": "library",
-  "tags": ["domain:identity", "scope:backend", "type:util"],
+  "tags": ["domain:identity", "scope:backend", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,10 @@
         "outputPath": "dist/libs/domains/identity/backend/util-auth",
         "main": "libs/domains/identity/backend/util-auth/src/index.ts",
         "tsConfig": "libs/domains/identity/backend/util-auth/tsconfig.lib.json",
-        "assets": ["libs/domains/identity/backend/util-auth/*.md"]
+        "assets": [
+          "libs/domains/identity/backend/util-auth/*.md",
+          "libs/domains/identity/backend/util-auth/LICENSE"
+        ]
       }
     },
     "typecheck": {

@@ -2985,8 +2985,8 @@
         <source>AGPL-3.0 License</source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-openSourceFeature1" datatype="html">
-        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agenstra Studio<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> includes workspaces, tickets, and agent oversight</source>
-        </trans-unit>
+        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agent manager<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> runs agents in isolated containers, with a complete API</source>
+      </trans-unit>
       <trans-unit id="featurePortalPricing-openSourceFeature2" datatype="html">
         <source>Single-machine agent runtime</source>
         </trans-unit>
@@ -3021,8 +3021,8 @@
         <source>Multi-machine agent runtime orchestration</source>
         </trans-unit>
       <trans-unit id="featurePortalPricing-startupFeature4" datatype="html">
-        <source>Full web console for agent management</source>
-        </trans-unit>
+        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agenstra Studio<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>, the full web console with workspaces, tickets, and agent oversight</source>
+      </trans-unit>
       <trans-unit id="featurePortalPricing-startupNote" datatype="html">
         <source>For businesses with Total Finances &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
         </trans-unit>

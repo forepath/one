@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/backend/util-container-runtime/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:backend", "type:util"],
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
   "targets": {
     "generate-host-script": {
       "executor": "nx:run-commands",

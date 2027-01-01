@@ -219,7 +219,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html) for more details.
 
-**Note**: This component is sublicensed under AGPL-3.0, while other Decabill components (such as the billing console) may use different licenses. Modifications and derivative works of this backend must remain under AGPL-3.0 and must be made available to users, including when accessed over a network.
+**Note**: This component is licensed under AGPL-3.0, while other Decabill components (such as the billing console) may use different licenses. Modifications and derivative works of this backend must remain under AGPL-3.0 and must be made available to users, including when accessed over a network.
 
 ---
 

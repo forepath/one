@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/decabill/frontend/feature-landingpage/src",
   "prefix": "framework",
   "projectType": "library",
-  "tags": ["domain:decabill", "scope:frontend", "type:feature"],
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:feature",
+    "license:source-available"
+  ],
   "targets": {}
 }

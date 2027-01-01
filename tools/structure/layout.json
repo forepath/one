@@ -324,5 +324,32 @@
     "flatFiles": 15
   },
   "packagesLoadedWhileRunning": {},
+  "licenses": {
+    "$comment": "One tag in project.json decides the license. File, package.json, README and lint follow it. Unclear means agpl",
+    "products": {
+      "agenstra": "Agenstra",
+      "decabill": "Decabill"
+    },
+    "groups": {
+      "agpl": {
+        "title": "Open: GNU AGPL 3.0",
+        "spdx": "AGPL-3.0-or-later",
+        "text": "AGPL-3.0.txt",
+        "description": "Whoever changes these parts and offers them to others, also over a network, has to share the changes. An additional permission in each file allows two things: to combine them with our other parts below, and to write extensions with a license of your choice, as long as they only use the host API."
+      },
+      "busl": {
+        "title": "Commercial: Business Source License 1.1",
+        "spdx": "BUSL-1.1",
+        "text": "BUSL-1.1-<product>.txt",
+        "description": "Free in production for companies with total finances up to €2,000,000 per year. Everyone else needs a commercial license for production. Each version becomes AGPL 3.0 three years after its release."
+      },
+      "source-available": {
+        "title": "View only: source available",
+        "spdx": "LicenseRef-Source-Available",
+        "text": "source-available.txt",
+        "description": "These are the parts that only we run, such as our websites. You may read them, and start them on your own computer to prepare a contribution. Nothing else is allowed."
+      }
+    }
+  },
   "exceptions": {}
 }

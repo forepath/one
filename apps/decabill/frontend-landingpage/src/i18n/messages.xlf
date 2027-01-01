@@ -939,8 +939,8 @@
         <source> One platform, flexible surfaces </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemLead" datatype="html">
-        <source> Decabill is the billing platform your team runs revenue on. Deploy the open source stack on your infrastructure or choose Decabill Cloud when you want us to operate the platform. </source>
-        </trans-unit>
+        <source>Decabill is the billing platform your team runs revenue on. Run it on your own infrastructure or choose Decabill Cloud when you want us to operate the platform.</source>
+      </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceBadge" datatype="html">
         <source>Open source</source>
         </trans-unit>
@@ -948,11 +948,11 @@
         <source> Decabill Open Source </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceLead" datatype="html">
-        <source> The full billing stack you run yourself: billing manager, customer console, and landing surfaces in one deployable platform your team controls end to end. </source>
-        </trans-unit>
+        <source>The billing manager and its connections to server providers, registrars, and payment services are open source. Your team controls the heart of your billing end to end.</source>
+      </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceAside" datatype="html">
-        <source> Self-hosted on your infrastructure. Same product capabilities without handing operations to a vendor. </source>
-        </trans-unit>
+        <source>Self-hosted on your infrastructure. The customer console and the add-ons are included from the Startup plan on, which is free for smaller companies.</source>
+      </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceCta" datatype="html">
         <source>Get started</source>
         </trans-unit>
@@ -1676,6 +1676,9 @@
       <trans-unit id="featureDecabillPricing-startupFeature4" datatype="html">
         <source>Automatic product provisioning from subscriptions</source>
         </trans-unit>
+      <trans-unit id="featureDecabillPricing-startupFeature5" datatype="html">
+        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Add-ons<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> to sell with your servers: Antivirus, Updates, Network, Interconnect, Containers, DNS, Domains, Backups, Alerts, and Application Store</source>
+      </trans-unit>
       <trans-unit id="featureDecabillPricing-startupNote" datatype="html">
         <source>For businesses with Total Finances &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
         </trans-unit>
@@ -2118,7 +2121,7 @@
         <source>The full platform without running it yourself</source>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-teaserLead" datatype="html">
-        <source>Decabill Cloud is the same billing platform as the open source stack. We handle the infrastructure, upgrades, and scaling, so your team spends its time on customers and revenue.</source>
+        <source>Decabill Cloud is the same billing platform as the self-hosted version. We handle the infrastructure, upgrades, and scaling, so your team spends its time on customers and revenue.</source>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-teaserVisualBadge" datatype="html">
         <source>Managed billing platform</source>

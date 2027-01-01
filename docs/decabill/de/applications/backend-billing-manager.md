@@ -219,7 +219,7 @@ Dieses Programm ist freie Software: Sie können es unter den Bedingungen der GNU
 
 Dieses Programm wird in der Hoffnung verbreitet, dass es nützlich ist, jedoch OHNE JEDE GEWÄHRLEISTUNG, sogar ohne die implizite Gewährleistung der MARKTGÄNGIGKEIT oder EIGNUNG FÜR EINEN BESTIMMTEN ZWECK. Weitere Einzelheiten finden Sie in der [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html).
 
-**Hinweis**: Diese Komponente ist unter der AGPL-3.0 unterlizenziert, während andere Decabill-Komponenten (etwa die Billing Console) andere Lizenzen verwenden können. Änderungen und abgeleitete Werke dieses Backends müssen unter der AGPL-3.0 bleiben und den Benutzern zugänglich gemacht werden, auch wenn der Zugriff über ein Netzwerk erfolgt.
+**Hinweis**: Diese Komponente steht unter der AGPL-3.0, während andere Decabill-Komponenten (etwa die Billing Console) andere Lizenzen verwenden können. Änderungen und abgeleitete Werke dieses Backends müssen unter der AGPL-3.0 bleiben und den Benutzern zugänglich gemacht werden, auch wenn der Zugriff über ein Netzwerk erfolgt.
 
 ---
 

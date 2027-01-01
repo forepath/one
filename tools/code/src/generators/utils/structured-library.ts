@@ -1,5 +1,6 @@
 import { formatFiles, type Tree, updateJson } from '@nx/devkit';
 
+import { readLicense } from './license';
 import {
   isKebabCase,
   type LibraryPlace,
@@ -22,9 +23,6 @@ export interface StructuredLibraryOptions {
   family?: string;
 }
 
-const LICENSE_FOLDER = 'tools/structure/licenses';
-const DEFAULT_LICENSE = 'AGPL-3.0';
-const SPDX: Record<string, string> = { 'AGPL-3.0': 'AGPL-3.0-only' };
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
 const UP = '../../../../../../';
 
@@ -220,12 +218,7 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
     throw new Error(`${place.root} already exists`);
   }
 
-  const license = options.license ?? DEFAULT_LICENSE;
-  const licenseText = tree.read(`${LICENSE_FOLDER}/${license}.txt`, 'utf-8');
-
-  if (!licenseText) {
-    throw new Error(`Unknown license "${license}". The texts are in ${LICENSE_FOLDER}/`);
-  }
+  const license = readLicense(tree, place.root, options.license);
 
   const partKey = (layout.partAliases[place.partName] ?? place.partName) as 'backend' | 'console' | 'api';
   const isConsole = partKey === 'console';
@@ -244,6 +237,7 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
         `scope:${part.scope}`,
         `type:${partKey === 'api' ? 'api' : kindName}`,
         `${kindName}:${place.key}`,
+        license.tag,
       ],
       targets: place.kind === 'contributors' ? { build: buildTarget(place.root, isConsole) } : {},
     }),
@@ -251,7 +245,7 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
       name: packageName,
       version: '0.0.1',
       private: true,
-      license: SPDX[license] ?? license,
+      license: license.spdx,
       ...(isConsole ? { sideEffects: false } : { type: 'commonjs', main: './src/index.js', types: './src/index.d.ts' }),
     }),
     'README.md': readme(
@@ -259,7 +253,7 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
       packageName,
       options.description ?? `The ${place.partName} part of the ${kindName} ${place.key}.`,
     ),
-    LICENSE: licenseText,
+    LICENSE: license.text,
     'eslint.config.mjs': eslintConfig(partKey),
     'jest.config.ts': jestConfig(projectName, place.root, isConsole),
     ...tsconfigFiles(isConsole),

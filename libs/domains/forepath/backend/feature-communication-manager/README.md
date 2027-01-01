@@ -19,4 +19,4 @@ nx test forepath-backend-feature-communication-manager
 
 ## License
 
-Source-available. See [LICENSE](./LICENSE).
+This library is **source available**. You may read it, and start it on your own computer to prepare a contribution. See [LICENSE](./LICENSE).

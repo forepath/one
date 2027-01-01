@@ -3,6 +3,11 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/forepath/backend/feature-communication-manager/src",
   "projectType": "library",
-  "tags": ["domain:forepath", "scope:backend", "type:feature"],
+  "tags": [
+    "domain:forepath",
+    "scope:backend",
+    "type:feature",
+    "license:source-available"
+  ],
   "targets": {}
 }

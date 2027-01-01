@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/forepath/one"><img src="https://img.shields.io/badge/GitHub-forepath%2Fone-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License"></a>
   <a href="https://nx.dev"><img src="https://img.shields.io/badge/powered%20by-Nx-143055?style=flat&logo=nx&logoColor=white" alt="Nx"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="https://angular.dev"><img src="https://img.shields.io/badge/Angular-DD0031?style=flat&logo=angular&logoColor=white" alt="Angular"></a>
@@ -192,100 +192,172 @@ Workspace tooling under [`tools/`](./tools/) covers [code generators](./tools/co
 
 ## License
 
-The repository default is the **MIT License** (see [LICENSE](./LICENSE)). Individual applications and libraries may be sublicensed. Always check the `LICENSE` file in a component before you use, modify, or distribute it.
+The repository is open source under the **GNU Affero General Public License 3.0** (see [LICENSE](./LICENSE)). The advanced parts that we earn money with are under the **Business Source License 1.1**, and what only we run is **source available**. Every application, library and tool has its own `LICENSE` file. That file applies.
 
-Copyright (c) 2025 IPvX UG (haftungsbeschränkt). Portions of this software were originally Copyright (c) 2017-2025 Narwhal Technologies Inc.
+Copyright (c) 2025 IPvX UG (haftungsbeschränkt). Some configuration files originally came from Nx, see [NOTICE](./NOTICE). Versions that are already published keep the license they were published with.
+
+<!-- licenses:start -->
 
 <details>
-<summary><b>AGPL-3.0 components</b></summary>
+<summary><b>Open: GNU AGPL 3.0</b></summary>
 
-Modifications and derivative works must remain under AGPL-3.0 and must be made available to users, including when the software is accessed over a network.
+Whoever changes these parts and offers them to others, also over a network, has to share the changes. An additional permission in each file allows two things: to combine them with our other parts below, and to write extensions with a license of your choice, as long as they only use the host API.
 
-- [`apps/agenstra/backend-agent-manager`](./apps/agenstra/backend-agent-manager/) ([LICENSE](./apps/agenstra/backend-agent-manager/LICENSE))
 - [`apps/agenstra/agent-context-mcp`](./apps/agenstra/agent-context-mcp/) ([LICENSE](./apps/agenstra/agent-context-mcp/LICENSE))
+- [`apps/agenstra/backend-agent-manager`](./apps/agenstra/backend-agent-manager/) ([LICENSE](./apps/agenstra/backend-agent-manager/LICENSE))
+- [`apps/decabill/backend-billing-manager`](./apps/decabill/backend-billing-manager/) ([LICENSE](./apps/decabill/backend-billing-manager/LICENSE))
+- [`apps/shared/mcp-devkit`](./apps/shared/mcp-devkit/) ([LICENSE](./apps/shared/mcp-devkit/LICENSE))
+- [`apps/shared/mcp-proxy`](./apps/shared/mcp-proxy/) ([LICENSE](./apps/shared/mcp-proxy/LICENSE))
+- [`apps/shared/platform-authentication`](./apps/shared/platform-authentication/) ([LICENSE](./apps/shared/platform-authentication/LICENSE))
 - [`libs/domains/agenstra/backend/feature-agent-manager`](./libs/domains/agenstra/backend/feature-agent-manager/) ([LICENSE](./libs/domains/agenstra/backend/feature-agent-manager/LICENSE))
+- [`libs/domains/agenstra/backend/feature-isolation-lab`](./libs/domains/agenstra/backend/feature-isolation-lab/) ([LICENSE](./libs/domains/agenstra/backend/feature-isolation-lab/LICENSE))
+- [`libs/domains/agenstra/backend/util-microvm-bridge`](./libs/domains/agenstra/backend/util-microvm-bridge/) ([LICENSE](./libs/domains/agenstra/backend/util-microvm-bridge/LICENSE))
+- [`libs/domains/agenstra/frontend/util-configuration`](./libs/domains/agenstra/frontend/util-configuration/) ([LICENSE](./libs/domains/agenstra/frontend/util-configuration/LICENSE))
+- [`libs/domains/agenstra/shared/util-opencode-config`](./libs/domains/agenstra/shared/util-opencode-config/) ([LICENSE](./libs/domains/agenstra/shared/util-opencode-config/LICENSE))
+- [`libs/domains/agenstra/shared/util-opencode-mcp-servers`](./libs/domains/agenstra/shared/util-opencode-mcp-servers/) ([LICENSE](./libs/domains/agenstra/shared/util-opencode-mcp-servers/LICENSE))
+- [`libs/domains/agenstra/shared/util-opencode-providers`](./libs/domains/agenstra/shared/util-opencode-providers/) ([LICENSE](./libs/domains/agenstra/shared/util-opencode-providers/LICENSE))
+- [`libs/domains/decabill/backend/feature-billing-manager`](./libs/domains/decabill/backend/feature-billing-manager/) ([LICENSE](./libs/domains/decabill/backend/feature-billing-manager/LICENSE))
+- [`libs/domains/decabill/frontend/util-configuration`](./libs/domains/decabill/frontend/util-configuration/) ([LICENSE](./libs/domains/decabill/frontend/util-configuration/LICENSE))
+- [`libs/domains/decabill/shared/util-app-store`](./libs/domains/decabill/shared/util-app-store/) ([LICENSE](./libs/domains/decabill/shared/util-app-store/LICENSE))
+- [`libs/domains/decabill/shared/util-node-agent-protocol`](./libs/domains/decabill/shared/util-node-agent-protocol/) ([LICENSE](./libs/domains/decabill/shared/util-node-agent-protocol/LICENSE))
+- [`libs/domains/identity/backend/feature-auth`](./libs/domains/identity/backend/feature-auth/) ([LICENSE](./libs/domains/identity/backend/feature-auth/LICENSE))
+- [`libs/domains/identity/backend/feature-mcp`](./libs/domains/identity/backend/feature-mcp/) ([LICENSE](./libs/domains/identity/backend/feature-mcp/LICENSE))
+- [`libs/domains/identity/backend/util-auth`](./libs/domains/identity/backend/util-auth/) ([LICENSE](./libs/domains/identity/backend/util-auth/LICENSE))
+- [`libs/domains/identity/frontend/data-access-auth`](./libs/domains/identity/frontend/data-access-auth/) ([LICENSE](./libs/domains/identity/frontend/data-access-auth/LICENSE))
+- [`libs/domains/identity/frontend/feature-auth`](./libs/domains/identity/frontend/feature-auth/) ([LICENSE](./libs/domains/identity/frontend/feature-auth/LICENSE))
+- [`libs/domains/identity/frontend/util-auth`](./libs/domains/identity/frontend/util-auth/) ([LICENSE](./libs/domains/identity/frontend/util-auth/LICENSE))
+- [`libs/domains/shared/areas/queues/api`](./libs/domains/shared/areas/queues/api/) ([LICENSE](./libs/domains/shared/areas/queues/api/LICENSE))
+- [`libs/domains/shared/areas/queues/backend`](./libs/domains/shared/areas/queues/backend/) ([LICENSE](./libs/domains/shared/areas/queues/backend/LICENSE))
+- [`libs/domains/shared/areas/queues/console`](./libs/domains/shared/areas/queues/console/) ([LICENSE](./libs/domains/shared/areas/queues/console/LICENSE))
+- [`libs/domains/shared/backend/feature-action-center`](./libs/domains/shared/backend/feature-action-center/) ([LICENSE](./libs/domains/shared/backend/feature-action-center/LICENSE))
+- [`libs/domains/shared/backend/feature-agent-harness`](./libs/domains/shared/backend/feature-agent-harness/) ([LICENSE](./libs/domains/shared/backend/feature-agent-harness/LICENSE))
 - [`libs/domains/shared/backend/feature-monitoring`](./libs/domains/shared/backend/feature-monitoring/) ([LICENSE](./libs/domains/shared/backend/feature-monitoring/LICENSE))
-- [`apps/agenstra/frontend-agent-console`](./apps/agenstra/frontend-agent-console/) ([LICENSE](./apps/agenstra/frontend-agent-console/LICENSE))
-- [`libs/domains/agenstra/frontend/feature-agent-console`](./libs/domains/agenstra/frontend/feature-agent-console/) ([LICENSE](./libs/domains/agenstra/frontend/feature-agent-console/LICENSE))
-- [`libs/domains/agenstra/frontend/data-access-agent-console`](./libs/domains/agenstra/frontend/data-access-agent-console/) ([LICENSE](./libs/domains/agenstra/frontend/data-access-agent-console/LICENSE))
+- [`libs/domains/shared/backend/feature-notifications`](./libs/domains/shared/backend/feature-notifications/) ([LICENSE](./libs/domains/shared/backend/feature-notifications/LICENSE))
+- [`libs/domains/shared/backend/feature-updates`](./libs/domains/shared/backend/feature-updates/) ([LICENSE](./libs/domains/shared/backend/feature-updates/LICENSE))
+- [`libs/domains/shared/backend/util-access`](./libs/domains/shared/backend/util-access/) ([LICENSE](./libs/domains/shared/backend/util-access/LICENSE))
+- [`libs/domains/shared/backend/util-cloud-providers`](./libs/domains/shared/backend/util-cloud-providers/) ([LICENSE](./libs/domains/shared/backend/util-cloud-providers/LICENSE))
+- [`libs/domains/shared/backend/util-container-runtime`](./libs/domains/shared/backend/util-container-runtime/) ([LICENSE](./libs/domains/shared/backend/util-container-runtime/LICENSE))
+- [`libs/domains/shared/backend/util-crypto`](./libs/domains/shared/backend/util-crypto/) ([LICENSE](./libs/domains/shared/backend/util-crypto/LICENSE))
+- [`libs/domains/shared/backend/util-dynamic-provider-registry`](./libs/domains/shared/backend/util-dynamic-provider-registry/) ([LICENSE](./libs/domains/shared/backend/util-dynamic-provider-registry/LICENSE))
+- [`libs/domains/shared/backend/util-email`](./libs/domains/shared/backend/util-email/) ([LICENSE](./libs/domains/shared/backend/util-email/LICENSE))
+- [`libs/domains/shared/backend/util-file-storage`](./libs/domains/shared/backend/util-file-storage/) ([LICENSE](./libs/domains/shared/backend/util-file-storage/LICENSE))
+- [`libs/domains/shared/backend/util-http-context`](./libs/domains/shared/backend/util-http-context/) ([LICENSE](./libs/domains/shared/backend/util-http-context/LICENSE))
+- [`libs/domains/shared/backend/util-i18n`](./libs/domains/shared/backend/util-i18n/) ([LICENSE](./libs/domains/shared/backend/util-i18n/LICENSE))
+- [`libs/domains/shared/backend/util-live`](./libs/domains/shared/backend/util-live/) ([LICENSE](./libs/domains/shared/backend/util-live/LICENSE))
+- [`libs/domains/shared/backend/util-network-address`](./libs/domains/shared/backend/util-network-address/) ([LICENSE](./libs/domains/shared/backend/util-network-address/LICENSE))
+- [`libs/domains/shared/backend/util-opensearch`](./libs/domains/shared/backend/util-opensearch/) ([LICENSE](./libs/domains/shared/backend/util-opensearch/LICENSE))
+- [`libs/domains/shared/backend/util-otel`](./libs/domains/shared/backend/util-otel/) ([LICENSE](./libs/domains/shared/backend/util-otel/LICENSE))
+- [`libs/domains/shared/backend/util-provisioning-geography`](./libs/domains/shared/backend/util-provisioning-geography/) ([LICENSE](./libs/domains/shared/backend/util-provisioning-geography/LICENSE))
+- [`libs/domains/shared/backend/util-queue`](./libs/domains/shared/backend/util-queue/) ([LICENSE](./libs/domains/shared/backend/util-queue/LICENSE))
+- [`libs/domains/shared/backend/util-redis-cache`](./libs/domains/shared/backend/util-redis-cache/) ([LICENSE](./libs/domains/shared/backend/util-redis-cache/LICENSE))
+- [`libs/domains/shared/backend/util-security`](./libs/domains/shared/backend/util-security/) ([LICENSE](./libs/domains/shared/backend/util-security/LICENSE))
+- [`libs/domains/shared/backend/util-settings-overrides`](./libs/domains/shared/backend/util-settings-overrides/) ([LICENSE](./libs/domains/shared/backend/util-settings-overrides/LICENSE))
+- [`libs/domains/shared/backend/util-versions`](./libs/domains/shared/backend/util-versions/) ([LICENSE](./libs/domains/shared/backend/util-versions/LICENSE))
+- [`libs/domains/shared/backend/util-webhook`](./libs/domains/shared/backend/util-webhook/) ([LICENSE](./libs/domains/shared/backend/util-webhook/LICENSE))
+- [`libs/domains/shared/frontend/data-access-action-center`](./libs/domains/shared/frontend/data-access-action-center/) ([LICENSE](./libs/domains/shared/frontend/data-access-action-center/LICENSE))
+- [`libs/domains/shared/frontend/data-access-agent-harness`](./libs/domains/shared/frontend/data-access-agent-harness/) ([LICENSE](./libs/domains/shared/frontend/data-access-agent-harness/LICENSE))
+- [`libs/domains/shared/frontend/data-access-communication`](./libs/domains/shared/frontend/data-access-communication/) ([LICENSE](./libs/domains/shared/frontend/data-access-communication/LICENSE))
+- [`libs/domains/shared/frontend/data-access-notification-center`](./libs/domains/shared/frontend/data-access-notification-center/) ([LICENSE](./libs/domains/shared/frontend/data-access-notification-center/LICENSE))
+- [`libs/domains/shared/frontend/data-access-notifications`](./libs/domains/shared/frontend/data-access-notifications/) ([LICENSE](./libs/domains/shared/frontend/data-access-notifications/LICENSE))
+- [`libs/domains/shared/frontend/data-access-settings`](./libs/domains/shared/frontend/data-access-settings/) ([LICENSE](./libs/domains/shared/frontend/data-access-settings/LICENSE))
+- [`libs/domains/shared/frontend/data-access-updates`](./libs/domains/shared/frontend/data-access-updates/) ([LICENSE](./libs/domains/shared/frontend/data-access-updates/LICENSE))
+- [`libs/domains/shared/frontend/feature-action-center`](./libs/domains/shared/frontend/feature-action-center/) ([LICENSE](./libs/domains/shared/frontend/feature-action-center/LICENSE))
+- [`libs/domains/shared/frontend/feature-landingpage`](./libs/domains/shared/frontend/feature-landingpage/) ([LICENSE](./libs/domains/shared/frontend/feature-landingpage/LICENSE))
+- [`libs/domains/shared/frontend/feature-notification-center`](./libs/domains/shared/frontend/feature-notification-center/) ([LICENSE](./libs/domains/shared/frontend/feature-notification-center/LICENSE))
+- [`libs/domains/shared/frontend/feature-notifications`](./libs/domains/shared/frontend/feature-notifications/) ([LICENSE](./libs/domains/shared/frontend/feature-notifications/LICENSE))
+- [`libs/domains/shared/frontend/feature-settings`](./libs/domains/shared/frontend/feature-settings/) ([LICENSE](./libs/domains/shared/frontend/feature-settings/LICENSE))
+- [`libs/domains/shared/frontend/feature-updates`](./libs/domains/shared/frontend/feature-updates/) ([LICENSE](./libs/domains/shared/frontend/feature-updates/LICENSE))
+- [`libs/domains/shared/frontend/ui-components`](./libs/domains/shared/frontend/ui-components/) ([LICENSE](./libs/domains/shared/frontend/ui-components/LICENSE))
+- [`libs/domains/shared/frontend/util-access`](./libs/domains/shared/frontend/util-access/) ([LICENSE](./libs/domains/shared/frontend/util-access/LICENSE))
 - [`libs/domains/shared/frontend/util-configuration`](./libs/domains/shared/frontend/util-configuration/) ([LICENSE](./libs/domains/shared/frontend/util-configuration/LICENSE))
 - [`libs/domains/shared/frontend/util-cookie-consent`](./libs/domains/shared/frontend/util-cookie-consent/) ([LICENSE](./libs/domains/shared/frontend/util-cookie-consent/LICENSE))
-- [`libs/domains/shared/frontend/util-express-server`](./libs/domains/shared/frontend/util-express-server/) ([LICENSE](./libs/domains/shared/frontend/util-express-server/LICENSE))
 - [`libs/domains/shared/frontend/util-docs-parser`](./libs/domains/shared/frontend/util-docs-parser/) ([LICENSE](./libs/domains/shared/frontend/util-docs-parser/LICENSE))
-- [`libs/domains/shared/frontend/util-runtime-config-server`](./libs/domains/shared/frontend/util-runtime-config-server/) ([LICENSE](./libs/domains/shared/frontend/util-runtime-config-server/LICENSE))
+- [`libs/domains/shared/frontend/util-express-server`](./libs/domains/shared/frontend/util-express-server/) ([LICENSE](./libs/domains/shared/frontend/util-express-server/LICENSE))
+- [`libs/domains/shared/frontend/util-live`](./libs/domains/shared/frontend/util-live/) ([LICENSE](./libs/domains/shared/frontend/util-live/LICENSE))
+- [`libs/domains/shared/frontend/util-loading-indicator`](./libs/domains/shared/frontend/util-loading-indicator/) ([LICENSE](./libs/domains/shared/frontend/util-loading-indicator/LICENSE))
 - [`libs/domains/shared/frontend/util-meta`](./libs/domains/shared/frontend/util-meta/) ([LICENSE](./libs/domains/shared/frontend/util-meta/LICENSE))
-- [`libs/domains/shared/backend/util-http-context`](./libs/domains/shared/backend/util-http-context/) ([LICENSE](./libs/domains/shared/backend/util-http-context/LICENSE))
-- [`apps/decabill/backend-billing-manager`](./apps/decabill/backend-billing-manager/) ([LICENSE](./apps/decabill/backend-billing-manager/LICENSE))
-- [`libs/domains/decabill/backend/feature-billing-manager`](./libs/domains/decabill/backend/feature-billing-manager/) ([LICENSE](./libs/domains/decabill/backend/feature-billing-manager/LICENSE))
+- [`libs/domains/shared/frontend/util-provisioning-geography`](./libs/domains/shared/frontend/util-provisioning-geography/) ([LICENSE](./libs/domains/shared/frontend/util-provisioning-geography/LICENSE))
+- [`libs/domains/shared/frontend/util-runtime-config-server`](./libs/domains/shared/frontend/util-runtime-config-server/) ([LICENSE](./libs/domains/shared/frontend/util-runtime-config-server/LICENSE))
+- [`libs/domains/shared/frontend/util-versions`](./libs/domains/shared/frontend/util-versions/) ([LICENSE](./libs/domains/shared/frontend/util-versions/LICENSE))
+- [`libs/domains/shared/shared/util-agent-harness`](./libs/domains/shared/shared/util-agent-harness/) ([LICENSE](./libs/domains/shared/shared/util-agent-harness/LICENSE))
+- [`libs/domains/shared/shared/util-barcode`](./libs/domains/shared/shared/util-barcode/) ([LICENSE](./libs/domains/shared/shared/util-barcode/LICENSE))
+- [`libs/domains/shared/shared/util-currency`](./libs/domains/shared/shared/util-currency/) ([LICENSE](./libs/domains/shared/shared/util-currency/LICENSE))
+- [`libs/domains/shared/shared/util-network-address`](./libs/domains/shared/shared/util-network-address/) ([LICENSE](./libs/domains/shared/shared/util-network-address/LICENSE))
+- [`libs/domains/shared/shared/util-otel-core`](./libs/domains/shared/shared/util-otel-core/) ([LICENSE](./libs/domains/shared/shared/util-otel-core/LICENSE))
+- [`libs/domains/shared/shared/util-release-keys`](./libs/domains/shared/shared/util-release-keys/) ([LICENSE](./libs/domains/shared/shared/util-release-keys/LICENSE))
+- [`libs/domains/shared/shared/util-release-signing`](./libs/domains/shared/shared/util-release-signing/) ([LICENSE](./libs/domains/shared/shared/util-release-signing/LICENSE))
+- [`libs/domains/shared/shared/util-security`](./libs/domains/shared/shared/util-security/) ([LICENSE](./libs/domains/shared/shared/util-security/LICENSE))
+- [`tools/agent`](./tools/agent/) ([LICENSE](./tools/agent/LICENSE))
+- [`tools/ai`](./tools/ai/) ([LICENSE](./tools/ai/LICENSE))
+- [`tools/code`](./tools/code/) ([LICENSE](./tools/code/LICENSE))
+- [`tools/desktop-release`](./tools/desktop-release/) ([LICENSE](./tools/desktop-release/LICENSE))
+- [`tools/docs`](./tools/docs/) ([LICENSE](./tools/docs/LICENSE))
+- [`tools/e2e`](./tools/e2e/) ([LICENSE](./tools/e2e/LICENSE))
+- [`tools/eslint-rules`](./tools/eslint-rules/) ([LICENSE](./tools/eslint-rules/LICENSE))
 - [`tools/graph`](./tools/graph/) ([LICENSE](./tools/graph/LICENSE))
+- [`tools/release-integrity`](./tools/release-integrity/) ([LICENSE](./tools/release-integrity/LICENSE))
+- [`tools/sbom`](./tools/sbom/) ([LICENSE](./tools/sbom/LICENSE))
+- [`tools/seo`](./tools/seo/) ([LICENSE](./tools/seo/LICENSE))
+- [`tools/structure`](./tools/structure/) ([LICENSE](./tools/structure/LICENSE))
 
 </details>
 
 <details>
-<summary><b>BUSL-1.1 components</b></summary>
+<summary><b>Commercial: Business Source License 1.1</b></summary>
 
-These components permit non-production use and limited production use subject to the Additional Use Grant. Each converts to AGPL-3.0 after its Change Date, three years from the release date.
+Free in production for companies with total finances up to €2,000,000 per year. Everyone else needs a commercial license for production. Each version becomes AGPL 3.0 three years after its release.
 
 - [`apps/agenstra/backend-agent-controller`](./apps/agenstra/backend-agent-controller/) ([LICENSE](./apps/agenstra/backend-agent-controller/LICENSE))
-- [`libs/domains/agenstra/backend/feature-agent-controller`](./libs/domains/agenstra/backend/feature-agent-controller/) ([LICENSE](./libs/domains/agenstra/backend/feature-agent-controller/LICENSE))
+- [`apps/agenstra/frontend-agent-console`](./apps/agenstra/frontend-agent-console/) ([LICENSE](./apps/agenstra/frontend-agent-console/LICENSE))
 - [`apps/agenstra/native-agent-console`](./apps/agenstra/native-agent-console/) ([LICENSE](./apps/agenstra/native-agent-console/LICENSE))
-- [`apps/decabill/frontend-billing-console`](./apps/decabill/frontend-billing-console/) ([LICENSE](./apps/decabill/frontend-billing-console/LICENSE))
-- [`libs/domains/decabill/frontend/feature-billing-console`](./libs/domains/decabill/frontend/feature-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/feature-billing-console/LICENSE))
-- [`libs/domains/decabill/frontend/data-access-billing-console`](./libs/domains/decabill/frontend/data-access-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/data-access-billing-console/LICENSE))
-- [`apps/decabill/native-billing-console`](./apps/decabill/native-billing-console/) ([LICENSE](./apps/decabill/native-billing-console/LICENSE))
 - [`apps/decabill/backend-node-agent`](./apps/decabill/backend-node-agent/) ([LICENSE](./apps/decabill/backend-node-agent/LICENSE))
+- [`apps/decabill/frontend-billing-console`](./apps/decabill/frontend-billing-console/) ([LICENSE](./apps/decabill/frontend-billing-console/LICENSE))
+- [`apps/decabill/native-billing-console`](./apps/decabill/native-billing-console/) ([LICENSE](./apps/decabill/native-billing-console/LICENSE))
+- [`libs/domains/agenstra/backend/feature-agent-controller`](./libs/domains/agenstra/backend/feature-agent-controller/) ([LICENSE](./libs/domains/agenstra/backend/feature-agent-controller/LICENSE))
+- [`libs/domains/agenstra/frontend/data-access-agent-console`](./libs/domains/agenstra/frontend/data-access-agent-console/) ([LICENSE](./libs/domains/agenstra/frontend/data-access-agent-console/LICENSE))
+- [`libs/domains/agenstra/frontend/feature-agent-config`](./libs/domains/agenstra/frontend/feature-agent-config/) ([LICENSE](./libs/domains/agenstra/frontend/feature-agent-config/LICENSE))
+- [`libs/domains/agenstra/frontend/feature-agent-console`](./libs/domains/agenstra/frontend/feature-agent-console/) ([LICENSE](./libs/domains/agenstra/frontend/feature-agent-console/LICENSE))
 - [`libs/domains/decabill/backend/feature-node-agent`](./libs/domains/decabill/backend/feature-node-agent/) ([LICENSE](./libs/domains/decabill/backend/feature-node-agent/LICENSE))
-- [`libs/domains/decabill/shared/util-node-agent-protocol`](./libs/domains/decabill/shared/util-node-agent-protocol/) ([LICENSE](./libs/domains/decabill/shared/util-node-agent-protocol/LICENSE))
+- [`libs/domains/decabill/frontend/data-access-billing-console`](./libs/domains/decabill/frontend/data-access-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/data-access-billing-console/LICENSE))
+- [`libs/domains/decabill/frontend/feature-billing-console`](./libs/domains/decabill/frontend/feature-billing-console/) ([LICENSE](./libs/domains/decabill/frontend/feature-billing-console/LICENSE))
 
 </details>
 
 <details>
-<summary><b>Source-available components</b></summary>
+<summary><b>View only: source available</b></summary>
 
-You may view the source code to understand how the software works. No other rights are granted, including copying, modifying, distributing, or running the software.
+These are the parts that only we run, such as our websites. You may read them, and start them on your own computer to prepare a contribution. Nothing else is allowed.
 
-**ForePath**
-
-- [`apps/forepath/frontend-landingpage`](./apps/forepath/frontend-landingpage/) ([LICENSE](./apps/forepath/frontend-landingpage/LICENSE))
-- [`apps/forepath/backend-communication`](./apps/forepath/backend-communication/) ([LICENSE](./apps/forepath/backend-communication/LICENSE))
-- [`libs/domains/forepath/frontend/feature-landingpage`](./libs/domains/forepath/frontend/feature-landingpage/) ([LICENSE](./libs/domains/forepath/frontend/feature-landingpage/LICENSE))
-- [`libs/domains/forepath/backend/feature-communication-manager`](./libs/domains/forepath/backend/feature-communication-manager/) ([LICENSE](./libs/domains/forepath/backend/feature-communication-manager/LICENSE))
-- [`apps/forepath/frontend-billing-console`](./apps/forepath/frontend-billing-console/) ([LICENSE](./apps/forepath/frontend-billing-console/LICENSE))
-- [`libs/domains/forepath/frontend/data-access-project-estimator`](./libs/domains/forepath/frontend/data-access-project-estimator/) ([LICENSE](./libs/domains/forepath/frontend/data-access-project-estimator/LICENSE))
-- [`libs/domains/forepath/frontend/util-configuration`](./libs/domains/forepath/frontend/util-configuration/) ([LICENSE](./libs/domains/forepath/frontend/util-configuration/LICENSE))
-
-**Agenstra**
-
-- [`apps/agenstra/frontend-landingpage`](./apps/agenstra/frontend-landingpage/) ([LICENSE](./apps/agenstra/frontend-landingpage/LICENSE))
-- [`libs/domains/agenstra/frontend/feature-landingpage`](./libs/domains/agenstra/frontend/feature-landingpage/) ([LICENSE](./libs/domains/agenstra/frontend/feature-landingpage/LICENSE))
-- [`apps/agenstra/frontend-docs`](./apps/agenstra/frontend-docs/) ([LICENSE](./apps/agenstra/frontend-docs/LICENSE))
-- [`libs/domains/agenstra/frontend/data-access-portal`](./libs/domains/agenstra/frontend/data-access-portal/) ([LICENSE](./libs/domains/agenstra/frontend/data-access-portal/LICENSE))
 - [`apps/agenstra/frontend-billing-console`](./apps/agenstra/frontend-billing-console/) ([LICENSE](./apps/agenstra/frontend-billing-console/LICENSE))
-
-**Decabill**
-
-- [`apps/decabill/frontend-landingpage`](./apps/decabill/frontend-landingpage/) ([LICENSE](./apps/decabill/frontend-landingpage/LICENSE))
+- [`apps/agenstra/frontend-docs`](./apps/agenstra/frontend-docs/) ([LICENSE](./apps/agenstra/frontend-docs/LICENSE))
+- [`apps/agenstra/frontend-landingpage`](./apps/agenstra/frontend-landingpage/) ([LICENSE](./apps/agenstra/frontend-landingpage/LICENSE))
 - [`apps/decabill/frontend-docs`](./apps/decabill/frontend-docs/) ([LICENSE](./apps/decabill/frontend-docs/LICENSE))
-- [`libs/domains/decabill/frontend/feature-landingpage`](./libs/domains/decabill/frontend/feature-landingpage/) ([LICENSE](./libs/domains/decabill/frontend/feature-landingpage/LICENSE))
-- [`libs/domains/decabill/frontend/data-access-portal`](./libs/domains/decabill/frontend/data-access-portal/) ([LICENSE](./libs/domains/decabill/frontend/data-access-portal/LICENSE))
-
-**Spirde**
-
-- [`apps/spirde/frontend-landingpage`](./apps/spirde/frontend-landingpage/) ([LICENSE](./apps/spirde/frontend-landingpage/LICENSE))
+- [`apps/decabill/frontend-landingpage`](./apps/decabill/frontend-landingpage/) ([LICENSE](./apps/decabill/frontend-landingpage/LICENSE))
+- [`apps/forepath/backend-communication`](./apps/forepath/backend-communication/) ([LICENSE](./apps/forepath/backend-communication/LICENSE))
+- [`apps/forepath/frontend-billing-console`](./apps/forepath/frontend-billing-console/) ([LICENSE](./apps/forepath/frontend-billing-console/LICENSE))
+- [`apps/forepath/frontend-landingpage`](./apps/forepath/frontend-landingpage/) ([LICENSE](./apps/forepath/frontend-landingpage/LICENSE))
+- [`apps/shared/frontend-docs`](./apps/shared/frontend-docs/) ([LICENSE](./apps/shared/frontend-docs/LICENSE))
 - [`apps/spirde/frontend-billing-console`](./apps/spirde/frontend-billing-console/) ([LICENSE](./apps/spirde/frontend-billing-console/LICENSE))
+- [`apps/spirde/frontend-landingpage`](./apps/spirde/frontend-landingpage/) ([LICENSE](./apps/spirde/frontend-landingpage/LICENSE))
+- [`libs/domains/agenstra/frontend/data-access-portal`](./libs/domains/agenstra/frontend/data-access-portal/) ([LICENSE](./libs/domains/agenstra/frontend/data-access-portal/LICENSE))
+- [`libs/domains/agenstra/frontend/feature-landingpage`](./libs/domains/agenstra/frontend/feature-landingpage/) ([LICENSE](./libs/domains/agenstra/frontend/feature-landingpage/LICENSE))
+- [`libs/domains/decabill/frontend/data-access-portal`](./libs/domains/decabill/frontend/data-access-portal/) ([LICENSE](./libs/domains/decabill/frontend/data-access-portal/LICENSE))
+- [`libs/domains/decabill/frontend/feature-landingpage`](./libs/domains/decabill/frontend/feature-landingpage/) ([LICENSE](./libs/domains/decabill/frontend/feature-landingpage/LICENSE))
+- [`libs/domains/forepath/backend/feature-communication-manager`](./libs/domains/forepath/backend/feature-communication-manager/) ([LICENSE](./libs/domains/forepath/backend/feature-communication-manager/LICENSE))
+- [`libs/domains/forepath/frontend/data-access-project-estimator`](./libs/domains/forepath/frontend/data-access-project-estimator/) ([LICENSE](./libs/domains/forepath/frontend/data-access-project-estimator/LICENSE))
+- [`libs/domains/forepath/frontend/feature-landingpage`](./libs/domains/forepath/frontend/feature-landingpage/) ([LICENSE](./libs/domains/forepath/frontend/feature-landingpage/LICENSE))
+- [`libs/domains/forepath/frontend/util-configuration`](./libs/domains/forepath/frontend/util-configuration/) ([LICENSE](./libs/domains/forepath/frontend/util-configuration/LICENSE))
+- [`libs/domains/shared/frontend/feature-docs`](./libs/domains/shared/frontend/feature-docs/) ([LICENSE](./libs/domains/shared/frontend/feature-docs/LICENSE))
 - [`libs/domains/spirde/frontend/feature-landingpage`](./libs/domains/spirde/frontend/feature-landingpage/) ([LICENSE](./libs/domains/spirde/frontend/feature-landingpage/LICENSE))
 - [`libs/domains/spirde/frontend/util-configuration`](./libs/domains/spirde/frontend/util-configuration/) ([LICENSE](./libs/domains/spirde/frontend/util-configuration/LICENSE))
 
-**Shared**
-
-- [`apps/shared/frontend-docs`](./apps/shared/frontend-docs/) ([LICENSE](./apps/shared/frontend-docs/LICENSE))
-- [`libs/domains/shared/frontend/feature-docs`](./libs/domains/shared/frontend/feature-docs/) ([LICENSE](./libs/domains/shared/frontend/feature-docs/LICENSE))
-
 </details>
+
+<!-- licenses:end -->
 
 ## Contributing
 
-Contributions are welcome across the monorepo, including bug fixes, features, documentation, tests, and design improvements. Read [CONTRIBUTING.md](./CONTRIBUTING.md) for setup, coding standards, and the pull request process. When you change a sublicensed component, make sure your changes comply with that component's license.
+Contributions are welcome across the monorepo, including bug fixes, features, documentation, tests, and design improvements. Read [CONTRIBUTING.md](./CONTRIBUTING.md) for setup, coding standards, and the pull request process. Your contribution comes under the license of the component that you change.
 
 - Questions and ideas: [GitHub Discussions](https://github.com/forepath/one/discussions)
 - Bugs and feature requests: [GitHub Issues](https://github.com/forepath/one/issues)

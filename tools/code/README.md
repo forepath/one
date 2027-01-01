@@ -18,7 +18,7 @@ Create the libraries of one area (a business topic that always belongs to the pr
 - **domain** (required) – Product domain. Contributors can also use `shared`
 - **parts** – Comma-separated: `backend`, `console`, `api`. In Agenstra `controller` and `manager` instead of `backend`
 - **family** – Contributors only: `provider`, `addon`, `integrated` or `script` (default: `addon`)
-- **license** – Name of a text in `tools/structure/licenses` (default: `AGPL-3.0`)
+- **license** – `agpl` (default), `busl` or `source-available`. All generators that create a project have this option
 - **description** – One sentence for the README
 
 ```bash

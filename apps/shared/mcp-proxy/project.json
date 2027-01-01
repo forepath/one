@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/shared/mcp-proxy/src",
   "projectType": "application",
-  "tags": ["type:app", "scope:backend"],
+  "tags": ["type:app", "scope:backend", "license:agpl"],
   "implicitDependencies": ["shared-mcp-devkit"],
   "targets": {
     "build": {
@@ -17,7 +17,13 @@
         "bundle": false,
         "main": "apps/shared/mcp-proxy/src/main.ts",
         "tsConfig": "apps/shared/mcp-proxy/tsconfig.app.json",
-        "assets": [],
+        "assets": [
+          {
+            "glob": "LICENSE",
+            "input": "apps/shared/mcp-proxy",
+            "output": "."
+          }
+        ],
         "generatePackageJson": true,
         "esbuildOptions": {
           "sourcemap": true,

@@ -1,7 +1,7 @@
 {
   "name": "@forepath/decabill/shared/util-node-agent-protocol",
   "version": "0.0.1",
-  "license": "BUSL-1.1-or-later",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "commonjs",
   "main": "./src/index.js",

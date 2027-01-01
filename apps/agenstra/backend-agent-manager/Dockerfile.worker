@@ -103,6 +103,7 @@ RUN env VERSION="${OPENCODE_VERSION}" HOME=/home/agenstra bash -c 'curl -fsSL ht
     chown -R "${APP_UID}:${APP_GID}" /home/agenstra/.opencode
 
 # Desktop branding + helpers (copied from Nx build context: dist/.../worker-desktop).
+COPY LICENSE /usr/share/doc/agenstra/LICENSE
 COPY worker-desktop/wallpaper.jpg /usr/share/backgrounds/agenstra/wallpaper.jpg
 COPY worker-desktop/xstartup /etc/agenstra/vnc/xstartup
 COPY worker-desktop/xfce4-panel.xml /etc/agenstra/desktop/xfce4-panel.xml

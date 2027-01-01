@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "tools/e2e",
-  "tags": ["type:tool", "scope:repo"],
+  "tags": ["type:tool", "scope:repo", "license:agpl"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

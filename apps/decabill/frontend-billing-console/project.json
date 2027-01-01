@@ -10,7 +10,7 @@
       "de": "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:decabill", "type:app", "scope:frontend"],
+  "tags": ["domain:decabill", "type:app", "scope:frontend", "license:busl"],
   "implicitDependencies": [
     "shared-platform-authentication",
     "decabill-backend-billing-manager"
@@ -52,6 +52,11 @@
             "glob": "pdf.worker.min.mjs",
             "input": "node_modules/pdfjs-dist/build",
             "output": "/assets/pdfjs/"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/decabill/frontend-billing-console",
+            "output": "/"
           }
         ],
         "styles": [

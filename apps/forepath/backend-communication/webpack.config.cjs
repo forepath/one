@@ -18,7 +18,14 @@ module.exports = {
       compiler: 'tsc',
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
-      assets: ['./src/assets'],
+      assets: [
+        {
+          glob: 'LICENSE',
+          input: 'apps/forepath/backend-communication',
+          output: '.',
+        },
+        './src/assets',
+      ],
       outputHashing: 'none',
       optimization: false,
       sourceMap: true,

@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "tools/desktop-release/src",
-  "tags": ["type:tool", "scope:repo"],
+  "tags": ["type:tool", "scope:repo", "license:agpl"],
   "targets": {
     "typecheck": {
       "executor": "nx:run-commands",

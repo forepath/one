@@ -1,3 +1,35 @@
+Copyright (c) 2025 IPvX UG (haftungsbeschränkt)
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version, with the additional permission below. It is distributed without
+any warranty. The full license follows.
+
+Additional permission under section 7 of the GNU Affero General Public License
+version 3:
+
+1. Our other parts. You may combine or link this program with parts of the
+   ForePath repository (https://github.com/forepath/one) that IPvX UG
+   (haftungsbeschränkt) publishes under the Business Source License 1.1 or under
+   the Source-Available License, and convey the result. Those parts stay under
+   their own license, and this permission grants no rights to them.
+
+2. Extensions. You may combine or link this program with an extension and convey
+   the result. The extension may have a license of its choice. An extension is a
+   separate work that uses this program only through its host API and contains no
+   other code of it. The host API consists of the libraries whose README names
+   them as part of the host API.
+
+In both cases, the GNU Affero General Public License continues to apply to all
+of this program, including your changes to it. The source code that you have to
+offer does not have to include the parts and extensions named above.
+
+If you convey a modified version, you may remove this additional permission from
+your version.
+
+--------------------------------------------------------------------------------
+
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
 
@@ -105,8 +137,8 @@ form of a work.
 
   A "Standard Interface" means an interface that either is an official
 standard defined by a recognized standards body, or, in the case of
-interfaces specified for a particular programming language, one that is
-widely used among developers working in that language.
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
 
   The "System Libraries" of an executable work include anything, other
 than the work as a whole, that (a) is included in the normal form of
@@ -569,8 +601,8 @@ address new problems or concerns.
 Program specifies that a certain numbered version of the GNU Affero General
 Public License "or any later version" applies to it, you have the
 option of following the terms and conditions either of that numbered
-version or of any later version published by the Free Software Foundation.
-If the Program does not specify a version number of the
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
 GNU Affero General Public License, you may choose any version ever published
 by the Free Software Foundation.
 
@@ -629,8 +661,8 @@ to attach them to the start of each source file to most effectively
 state the exclusion of warranty; and each file should have at least
 the "copyright" line and a pointer to where the full notice is found.
 
-    framework-backend-feature-agent-manager
-    Copyright (c) 2025 IPvX UG (haftungsbeschränkt)
+    <one line to give the program's name and a brief idea of what it does.>
+    Copyright (C) <year>  <name of author>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU Affero General Public License as published by

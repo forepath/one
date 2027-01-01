@@ -5,6 +5,7 @@ import { applicationGenerator as generatorFn } from '@nx/node';
 
 import { McpGeneratorSchema } from './schema';
 import { resolveDomainAppPaths } from '../utils/domain-app-paths';
+import { applyLicense } from '../utils/license';
 
 export async function mcpGenerator(tree: Tree, options: McpGeneratorSchema) {
   const { projectName, appRoot } = resolveDomainAppPaths(options.name, 'mcp', options, 'shared');
@@ -58,6 +59,10 @@ export async function mcpGenerator(tree: Tree, options: McpGeneratorSchema) {
   if (options.protected) {
     // TODO: Bootstrap authentication
   }
+
+  applyLicense(tree, appRoot, options.license);
+
+  if (tree.exists(`${appRoot}-e2e/project.json`)) applyLicense(tree, `${appRoot}-e2e`, options.license);
 
   await formatFiles(tree);
 }

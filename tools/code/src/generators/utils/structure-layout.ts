@@ -9,6 +9,10 @@ export interface StructurePart {
 export interface StructureLayout {
   parts: Record<'backend' | 'console' | 'api', StructurePart>;
   partAliases: Record<string, 'backend' | 'console' | 'api'>;
+  licenses?: {
+    products: Record<string, string>;
+    groups: Record<string, { spdx: string; text: string }>;
+  };
   folders: Record<string, { contains: string; endings: string[]; folderPerItem?: boolean }>;
 }
 

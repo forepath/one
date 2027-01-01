@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Pre-commit hook for TSEF Nx monorepo
+# Pre-commit hook of this repository
 # This hook runs before each commit to ensure code quality and consistency
 
 echo "🔍 Running pre-commit checks..."

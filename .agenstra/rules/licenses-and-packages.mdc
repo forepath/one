@@ -7,7 +7,10 @@ alwaysApply: false
 ---
 # Licenses and Packages
 
-- **License:** every application, library and tool has a `LICENSE` file. The generators write AGPL 3.0. Another license is a decision of the owners.
+- **One tag decides the license:** `license:agpl` (standard), `license:busl` or `license:source-available` in `project.json`. After a change run `node tools/structure/check.mjs --update`. It writes `LICENSE`, `package.json` and the lists in the README.
+- **Anything but AGPL is a decision of the owners.** Connections to services are AGPL, and add-ons that we sell are BUSL. Unclear means AGPL.
+- **Who may use whom:** open uses only open, commercial uses open and commercial, source available uses everything. Lint checks it. If open code needs a commercial part, the open code defines the interface.
+- **Every build copies its `LICENSE`**, and so does every container image.
 - **Exact versions:** no `^`, `~` or ranges. Install with `npm install --save-exact`. The main `package.json` sets the version, and all others use the same one. Only our own libraries may use `*`.
 - **New packages need a reason.** First look for a function that exists in the repository or in Node.js.
 - **Package list:** the `package.json` of a library lists exactly what its own code needs. `npx nx lint <project> --fix` corrects it. Packages that are only loaded while running are in `tools/structure/layout.json` with a reason.

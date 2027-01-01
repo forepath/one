@@ -10,7 +10,7 @@
       "de": "apps/agenstra/frontend-agent-console/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:agenstra", "type:app", "scope:frontend"],
+  "tags": ["domain:agenstra", "type:app", "scope:frontend", "license:busl"],
   "implicitDependencies": [
     "shared-platform-authentication",
     "agenstra-backend-agent-controller"
@@ -47,6 +47,11 @@
             "glob": "**/*",
             "input": ".cache/monaco-editor",
             "output": "/assets/monaco/"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/agenstra/frontend-agent-console",
+            "output": "/"
           }
         ],
         "styles": [

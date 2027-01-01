@@ -4,6 +4,6 @@
   "sourceRoot": "libs/domains/identity/frontend/util-auth/src",
   "prefix": "identity",
   "projectType": "library",
-  "tags": ["domain:identity", "scope:frontend", "type:util"],
+  "tags": ["domain:identity", "scope:frontend", "type:util", "license:agpl"],
   "targets": {}
 }

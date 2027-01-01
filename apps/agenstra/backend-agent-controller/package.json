@@ -1,7 +1,7 @@
 {
   "name": "backend-agent-controller",
   "version": "0.0.0",
-  "license": "BUSL-1.1-or-later",
+  "license": "BUSL-1.1",
   "private": true,
   "dependencies": {
     "@aws-sdk/client-cloudwatch": "3.1173.0",

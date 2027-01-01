@@ -26,10 +26,22 @@
         "message": "What scope would you like to assign to the library?",
         "type": "list",
         "items": [
-          { "value": "frontend", "label": "Frontend" },
-          { "value": "backend", "label": "Backend" },
-          { "value": "keycloak", "label": "Keycloak" },
-          { "value": "shared", "label": "Shared" }
+          {
+            "value": "frontend",
+            "label": "Frontend"
+          },
+          {
+            "value": "backend",
+            "label": "Backend"
+          },
+          {
+            "value": "keycloak",
+            "label": "Keycloak"
+          },
+          {
+            "value": "shared",
+            "label": "Shared"
+          }
         ]
       }
     },
@@ -45,10 +57,22 @@
         "message": "What type of library would you like to create?",
         "type": "list",
         "items": [
-          { "value": "data-access", "label": "Data Access" },
-          { "value": "feature", "label": "Feature" },
-          { "value": "ui", "label": "UI" },
-          { "value": "util", "label": "Utility" }
+          {
+            "value": "data-access",
+            "label": "Data Access"
+          },
+          {
+            "value": "feature",
+            "label": "Feature"
+          },
+          {
+            "value": "ui",
+            "label": "UI"
+          },
+          {
+            "value": "util",
+            "label": "Utility"
+          }
         ]
       }
     },
@@ -73,14 +97,26 @@
         "message": "Which base Nx library generator would you like to use?",
         "type": "list",
         "items": [
-          { "value": "js", "label": "Nx JS Library (@nx/js:library)" },
-          { "value": "node", "label": "Nx Node Library (@nx/node:library)" },
+          {
+            "value": "js",
+            "label": "Nx JS Library (@nx/js:library)"
+          },
+          {
+            "value": "node",
+            "label": "Nx Node Library (@nx/node:library)"
+          },
           {
             "value": "angular",
             "label": "Nx Angular Library (@nx/angular:library)"
           }
         ]
       }
+    },
+    "license": {
+      "type": "string",
+      "enum": ["agpl", "busl", "source-available"],
+      "default": "agpl",
+      "description": "License group in tools/structure/layout.json. Anything but the default is a decision of the owners"
     }
   },
   "required": ["name", "scope", "type", "baseGenerator", "domain"]

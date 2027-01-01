@@ -3,6 +3,7 @@ import * as path from 'path';
 import { formatFiles, generateFiles, Tree } from '@nx/devkit';
 
 import { resolveDomainAppPaths } from '../utils/domain-app-paths';
+import { applyLicense } from '../utils/license';
 import { NativeGeneratorSchema } from './schema';
 
 export async function nativeGenerator(tree: Tree, options: NativeGeneratorSchema) {
@@ -23,6 +24,8 @@ export async function nativeGenerator(tree: Tree, options: NativeGeneratorSchema
     displayTitle,
     debPackageName: domain,
   });
+
+  applyLicense(tree, appRoot, options.license);
 
   await formatFiles(tree);
 }

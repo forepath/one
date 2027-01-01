@@ -4,6 +4,6 @@
   "sourceRoot": "libs/domains/identity/frontend/feature-auth/src",
   "prefix": "identity",
   "projectType": "library",
-  "tags": ["domain:identity", "scope:frontend", "type:feature"],
+  "tags": ["domain:identity", "scope:frontend", "type:feature", "license:agpl"],
   "targets": {}
 }

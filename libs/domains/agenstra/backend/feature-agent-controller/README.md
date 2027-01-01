@@ -789,10 +789,4 @@ nx test agenstra-backend-feature-agent-controller --coverage
 
 ## License
 
-This library is licensed under the **Business Source License 1.1 (BUSL-1.1)**.
-
-Copyright (c) 2025 IPvX UG (haftungsbeschränkt)
-
-See the [LICENSE](./LICENSE) file for full license text.
-
-**Note**: This component is sublicensed under BUSL-1.1, while the rest of the project remains under the MIT License.
+This library is licensed under the **Business Source License 1.1 (BUSL-1.1)** with an Additional Use Grant: free in production for companies with total finances up to €2,000,000 per year. Each version becomes AGPL-3.0 three years after its release. See [LICENSE](./LICENSE).

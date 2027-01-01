@@ -4,7 +4,7 @@
   "root": "tools/code",
   "sourceRoot": "tools/code/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -34,7 +34,8 @@
             "input": "./tools/code",
             "glob": "executors.json",
             "output": "."
-          }
+          },
+          "tools/code/LICENSE"
         ]
       }
     },

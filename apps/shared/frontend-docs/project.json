@@ -10,6 +10,11 @@
       "de": "apps/shared/frontend-docs/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:shared", "type:app", "scope:frontend"],
+  "tags": [
+    "domain:shared",
+    "type:app",
+    "scope:frontend",
+    "license:source-available"
+  ],
   "targets": {}
 }

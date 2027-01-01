@@ -47,6 +47,13 @@ module.exports = {
       compiler: 'tsc',
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
+      assets: [
+        {
+          glob: 'LICENSE',
+          input: 'apps/decabill/backend-node-agent',
+          output: '.',
+        },
+      ],
       outputHashing: 'none',
       optimization: false,
       sourceMap: false,

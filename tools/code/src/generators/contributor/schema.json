@@ -25,8 +25,9 @@
     },
     "license": {
       "type": "string",
-      "default": "AGPL-3.0",
-      "description": "Name of a text in tools/structure/licenses. Anything but the default is a decision of the owners"
+      "enum": ["agpl", "busl", "source-available"],
+      "default": "agpl",
+      "description": "License group in tools/structure/layout.json. Anything but the default is a decision of the owners"
     },
     "description": {
       "type": "string",

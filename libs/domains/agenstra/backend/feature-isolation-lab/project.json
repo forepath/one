@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/agenstra/backend/feature-isolation-lab/src",
   "projectType": "library",
-  "tags": ["domain:agenstra", "scope:backend", "type:feature"],
+  "tags": ["domain:agenstra", "scope:backend", "type:feature", "license:agpl"],
   "targets": {
     "isolation-lab": {
       "executor": "nx:run-commands",

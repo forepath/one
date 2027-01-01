@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/identity/frontend/data-access-auth/src",
   "prefix": "identity",
   "projectType": "library",
-  "tags": ["domain:identity", "scope:frontend", "type:data-access"],
+  "tags": [
+    "domain:identity",
+    "scope:frontend",
+    "type:data-access",
+    "license:agpl"
+  ],
   "targets": {}
 }
