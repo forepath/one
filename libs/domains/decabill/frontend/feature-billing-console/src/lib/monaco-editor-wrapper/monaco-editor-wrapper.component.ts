@@ -11,9 +11,13 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { FpcButtonComponent, FpcButtonGroupComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcButtonComponent,
+  FpcButtonGroupComponent,
+  FpcEmptyStateComponent,
+} from '@forepath/shared/frontend/ui-components';
+import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
 import type { editor } from 'monaco-editor';
-import * as monaco from 'monaco-editor';
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
 
 import { ThemeService } from '../theme.service';
@@ -23,7 +27,7 @@ import { applyDecabillMonacoEditorTheme } from './monaco-decabill-theme';
 @Component({
   selector: 'framework-monaco-editor-wrapper',
   standalone: true,
-  imports: [CommonModule, MonacoEditorModule, FpcButtonComponent, FpcButtonGroupComponent],
+  imports: [CommonModule, MonacoEditorModule, FpcButtonComponent, FpcButtonGroupComponent, FpcEmptyStateComponent],
   templateUrl: './monaco-editor-wrapper.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './monaco-editor-wrapper.component.scss',
@@ -31,6 +35,7 @@ import { applyDecabillMonacoEditorTheme } from './monaco-decabill-theme';
 export class MonacoEditorWrapperComponent implements OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly themeService = inject(ThemeService);
+  protected readonly monacoLoader = inject(MonacoLoaderService);
 
   value = input<string>('');
   language = input<string>('plaintext');
@@ -58,8 +63,16 @@ export class MonacoEditorWrapperComponent implements OnDestroy {
   }));
 
   constructor() {
+    this.monacoLoader.load();
+
+    // Also defines the themes before the first editor is created with one of them.
     effect(() => {
-      applyDecabillMonacoEditorTheme(this.themeService.isDarkMode());
+      const monaco = this.monacoLoader.monaco();
+      const isDarkMode = this.themeService.isDarkMode();
+
+      if (monaco) {
+        applyDecabillMonacoEditorTheme(monaco, isDarkMode);
+      }
     });
 
     effect(() => {
@@ -94,7 +107,7 @@ export class MonacoEditorWrapperComponent implements OnDestroy {
       const model = editorInstance?.getModel();
 
       if (model) {
-        monaco.editor.setModelLanguage(model, language);
+        this.monacoLoader.monaco()?.editor.setModelLanguage(model, language);
       }
     });
   }
@@ -121,12 +134,11 @@ export class MonacoEditorWrapperComponent implements OnDestroy {
     }
 
     this.editorInstance.set(editorInstance);
-    applyDecabillMonacoEditorTheme(this.themeService.isDarkMode());
 
     const model = editorInstance.getModel();
 
     if (model) {
-      monaco.editor.setModelLanguage(model, this.language());
+      this.monacoLoader.monaco()?.editor.setModelLanguage(model, this.language());
     }
 
     this.isApplyingExternalValue = true;

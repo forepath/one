@@ -24,10 +24,32 @@
     </fpc-button-group>
   </div>
   <div class="editor-section d-flex flex-column flex-grow-1 border border-top-0 rounded-bottom overflow-hidden">
-    <ngx-monaco-editor
-      class="flex-grow-1"
-      [options]="editorOptions()"
-      (onInit)="onEditorInit($event)"
-    ></ngx-monaco-editor>
+    @if (monacoLoader.state() === 'ready') {
+      <ngx-monaco-editor
+        class="flex-grow-1"
+        [options]="editorOptions()"
+        (onInit)="onEditorInit($event)"
+      ></ngx-monaco-editor>
+    } @else if (monacoLoader.state() === 'failed') {
+      <fpc-empty-state
+        class="flex-grow-1 min-h-0"
+        icon="exclamation-triangle"
+        size="sm"
+        i18n-message="@@featureEditor-loadFailed"
+        message="The editor could not be loaded."
+      >
+        <fpc-button fpcEmptyStateActions size="sm" variant="secondary" (clicked)="monacoLoader.load()">
+          <span i18n="@@featureEditor-loadRetry">Try again</span>
+        </fpc-button>
+      </fpc-empty-state>
+    } @else {
+      <fpc-empty-state
+        class="flex-grow-1 min-h-0"
+        loading
+        size="sm"
+        i18n-title="@@featureEditor-loading"
+        title="Loading editor..."
+      />
+    }
   </div>
 </div>

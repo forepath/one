@@ -206,6 +206,8 @@ Monaco Editor integration for code editing with:
 - File system browser with multi-select, copy/cut/paste, and queued moves (see feature library `docs/file-tree.md`)
 - Save functionality
 
+The editor and the diff viewer load with the first text file or diff a user opens, not with the page. If loading fails, the editor area shows a message with **Try again**.
+
 ## WebSocket Communication
 
 The application opens **two** Socket.IO connections to the controller **`WEBSOCKET_URL`** when needed:

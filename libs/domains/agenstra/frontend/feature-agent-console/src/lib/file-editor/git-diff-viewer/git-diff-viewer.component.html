@@ -41,6 +41,23 @@
           <p class="mb-0">{{ error() }}</p>
         </div>
       </div>
+    } @else if (monacoLoader.state() === 'failed') {
+      <div class="d-flex justify-content-center align-items-center h-100">
+        <fpc-empty-state
+          icon="exclamation-triangle"
+          size="sm"
+          i18n-message="@@featureMonacoEditor-loadFailed"
+          message="The editor could not be loaded."
+        >
+          <fpc-button fpcEmptyStateActions size="sm" variant="secondary" (clicked)="monacoLoader.load()">
+            <span i18n="@@featureMonacoEditor-loadRetry">Try again</span>
+          </fpc-button>
+        </fpc-empty-state>
+      </div>
+    } @else if (monacoLoader.state() !== 'ready') {
+      <div class="d-flex justify-content-center align-items-center h-100">
+        <fpc-spinner size="sm" variant="primary" i18n-label="@@featureMonacoEditor-loading" label="Loading editor..." />
+      </div>
     } @else {
       <div #diffEditorContainer class="diff-editor-container h-100"></div>
     }

@@ -38936,6 +38936,15 @@
       <trans-unit id="featureContainerSwarm-warnManagersRejoining" datatype="html">
         <source>The swarm was recovered and works. Managers from before are still missing. They join again as soon as they answer.</source>
       </trans-unit>
+      <trans-unit id="featureEditor-loadFailed" datatype="html">
+        <source>The editor could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="featureEditor-loadRetry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="featureEditor-loading" datatype="html">
+        <source>Loading editor...</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

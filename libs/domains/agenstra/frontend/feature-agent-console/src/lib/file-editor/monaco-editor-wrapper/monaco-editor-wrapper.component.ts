@@ -25,8 +25,8 @@ import {
   FpcEmptyStateComponent,
   FpcFormCheckComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
 import type { editor } from 'monaco-editor';
-import * as monaco from 'monaco-editor';
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
 
 import { ThemeService } from '../../theme.service';
@@ -54,6 +54,7 @@ interface Marked {
 export class MonacoEditorWrapperComponent implements OnDestroy, DoCheck {
   private readonly ngZone = inject(NgZone);
   private readonly themeService = inject(ThemeService);
+  protected readonly monacoLoader = inject(MonacoLoaderService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly bodyStore = inject(AgentFileBodyStore);
@@ -120,6 +121,13 @@ export class MonacoEditorWrapperComponent implements OnDestroy, DoCheck {
   private mediaLoadToken = 0;
 
   constructor() {
+    // Previews of binary files need no editor.
+    effect(() => {
+      if (!this.isBinary() && !this.bodyOmitted()) {
+        untracked(() => this.monacoLoader.load());
+      }
+    });
+
     effect(() => {
       const filePath = this.filePath();
       const previousFilePath = this.lastFilePath;
@@ -150,7 +158,7 @@ export class MonacoEditorWrapperComponent implements OnDestroy, DoCheck {
       const editor = this.editorInstance();
 
       if (editor) {
-        monaco.editor.setTheme(isDarkMode ? 'vs-dark' : 'vs-light');
+        this.monacoLoader.monaco()?.editor.setTheme(isDarkMode ? 'vs-dark' : 'vs-light');
       }
     });
 
@@ -294,10 +302,10 @@ export class MonacoEditorWrapperComponent implements OnDestroy, DoCheck {
     const model = editorInstance.getModel();
 
     if (model) {
-      monaco.editor.setModelLanguage(model, this.language());
+      this.monacoLoader.monaco()?.editor.setModelLanguage(model, this.language());
     }
 
-    monaco.editor.setTheme(this.themeService.isDarkMode() ? 'vs-dark' : 'vs-light');
+    this.monacoLoader.monaco()?.editor.setTheme(this.themeService.isDarkMode() ? 'vs-dark' : 'vs-light');
 
     if (this.contentChangeDisposable) {
       this.contentChangeDisposable.dispose();
@@ -576,7 +584,7 @@ export class MonacoEditorWrapperComponent implements OnDestroy, DoCheck {
         const model = editor.getModel();
 
         if (model) {
-          monaco.editor.setModelLanguage(model, newLanguage);
+          this.monacoLoader.monaco()?.editor.setModelLanguage(model, newLanguage);
         }
       }
     }

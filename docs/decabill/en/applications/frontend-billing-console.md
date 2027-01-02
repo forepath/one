@@ -95,7 +95,7 @@ Production and Docker deployments run the compiled Express server from `src/serv
 - Locale detection from URL prefix, `Accept-Language`, or `DEFAULT_LOCALE`
 - Static serving of per-locale Angular browser bundles
 - SPA fallback: non-file routes receive `index.html` for client routing
-- Monaco-related middleware for assets when bundled
+- Monaco assets under `assets/monaco`: the browser requests the bundled editor (`min/vs`) when the first code editor is displayed, never on page load. ApexCharts likewise loads with the first chart.
 
 ### Environment variables (server)
 
