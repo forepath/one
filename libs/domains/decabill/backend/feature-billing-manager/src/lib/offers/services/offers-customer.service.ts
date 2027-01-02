@@ -1,16 +1,19 @@
+import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  documentTermsLayerFromFields,
+  mapEffectiveDocumentTermsToResponse,
+} from '@decabill/documents-api';
 import { CUSTOMERS, type CustomersApi, toCustomerReferencesPayload } from '@decabill/profiles-api';
 import {
-  Inject,
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
   Optional,
 } from '@nestjs/common';
 
-import { mapEffectiveDocumentTermsToResponse } from '../../dto/document-terms.dto';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
-import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type {
   AcceptOfferDto,
@@ -34,7 +37,7 @@ export class OffersCustomerService {
     private readonly offersRepository: OffersRepository,
     private readonly offerLineItemsRepository: OfferLineItemsRepository,
     private readonly offerArchiveService: OfferArchiveService,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly offerResponseService: OfferResponseService,
     private readonly offerConfirmationService: OfferConfirmationService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
@@ -94,7 +97,7 @@ export class OffersCustomerService {
       taxTotal: Number(offer.taxTotal),
       billToOpenPositions: offer.billToOpenPositions,
       lineItems: lines.map((line) => mapOfferLineItemToResponse(line)),
-      ...mapEffectiveDocumentTermsToResponse(this.documentTermsConfig.resolve(documentTermsLayerFromFields(offer))),
+      ...mapEffectiveDocumentTermsToResponse(this.documentTerms.resolve(documentTermsLayerFromFields(offer))),
       note: offer.note ?? null,
       invoicing: this.offerInvoicingConfig.resolve(offer),
       // The customer's profile can require an order reference on every order.

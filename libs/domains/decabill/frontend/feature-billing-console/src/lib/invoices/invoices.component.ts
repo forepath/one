@@ -87,8 +87,8 @@ import {
 
 import { getInvoiceStatusBadgeTone, getInvoiceStatusLabel } from '../billing-status-labels';
 import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
+import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
+import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
 import { dunningErrorMessage } from '../dunning/dunning.util';
 import {
@@ -115,8 +115,8 @@ type PaymentReturnFeedback = 'waiting';
     CommonModule,
     FormsModule,
     NextBillingDayPipe,
-    DocumentTermsSummaryComponent,
-    DocumentNoteSummaryComponent,
+    DocumentTermsSummaryDirective,
+    DocumentNoteSummaryDirective,
     InvoiceDunningSummaryComponent,
     DunningBadgesComponent,
     FxNoticeComponent,

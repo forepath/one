@@ -12,7 +12,6 @@ import { type AddonNavigationResult, AddonNavigationService } from '../services/
 
 import { catalogQuickSearchSources } from './catalog/catalog.quick-search';
 import { datevQuickSearchSources } from './datev/datev.quick-search';
-import { documentQuickSearchSources } from './documents/documents.quick-search';
 import { inventoryQuickSearchSources } from './inventory/inventory.quick-search';
 import { invoiceQuickSearchSources } from './invoices/invoices.quick-search';
 import { offerQuickSearchSources } from './offers/offers.quick-search';
@@ -35,7 +34,6 @@ export class QuickSearchRecordsService implements QuickSearchRecordsApi {
   private readonly sources: readonly HostQuickSearchSource[] = [
     ...catalogQuickSearchSources(),
     ...datevQuickSearchSources(),
-    ...documentQuickSearchSources(),
     ...inventoryQuickSearchSources(),
     ...invoiceQuickSearchSources(),
     ...offerQuickSearchSources(),

@@ -1,11 +1,12 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import type { CustomerRecord } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { resetInvoicePdfTemplateCacheForTests } from '../templates/invoice-pdf-template.loader';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 import { buildEpcQrDataUri } from '../utils/epc-qr.util';
 
 import {
@@ -22,7 +23,7 @@ jest.mock('../utils/epc-qr.util', () => {
 });
 
 describe('InvoicePdfTemplateService', () => {
-  const service = new InvoicePdfTemplateService();
+  const service = new InvoicePdfTemplateService(new DocumentTermsStub());
 
   beforeEach(() => {
     resetInvoicePdfTemplateCacheForTests();
@@ -262,7 +263,7 @@ describe('InvoicePdfTemplateService', () => {
       service.buildViewModel(withRef, lineItems, issuer, buyer, presentation);
       expect(qr).toHaveBeenLastCalledWith(expect.objectContaining({ creditorReference: undefined }));
 
-      new InvoicePdfTemplateService({ isEnabled: () => true } as never).buildViewModel(
+      new InvoicePdfTemplateService(new DocumentTermsStub(), { isEnabled: () => true } as never).buildViewModel(
         withRef,
         lineItems,
         issuer,
@@ -440,7 +441,7 @@ describe('InvoicePdfTemplateService', () => {
 
   describe('document branding', () => {
     const logo = 'data:image/png;base64,iVBORw0KGgoAAAAA';
-    const branded = new InvoicePdfTemplateService(undefined, {
+    const branded = new InvoicePdfTemplateService(new DocumentTermsStub(), undefined, {
       getBranding: () => ({ logoDataUri: logo, accentColor: '#1d4ed8' }),
     } as never);
 

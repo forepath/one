@@ -15,6 +15,15 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { documentNoteToInput } from '@decabill/documents-api';
+import {
+  documentTermsFormFromTerms,
+  documentTermsFormToInput,
+  emptyDocumentTermsForm,
+  isDocumentTermsFormValid,
+  type DocumentTermsFormModel,
+  type EffectiveDocumentTerms,
+} from '@decabill/documents-api';
 import {
   AdminOffersFacade,
   BillingCapabilitiesFacade,
@@ -22,7 +31,6 @@ import {
   AdminOffersService,
   CustomerReferencesService,
   type CustomerReferenceScope,
-  type EffectiveDocumentTerms,
   fillPeriodSeriesPoints,
   type AdminOfferDetailResponse,
   type AdminOfferListItem,
@@ -138,19 +146,11 @@ import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
 } from '../document-delivery/delivery-choice/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
-import { documentNoteToInput } from '../document-note/document-note.util';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
-import {
-  documentTermsFormFromTerms,
-  documentTermsFormToInput,
-  emptyDocumentTermsForm,
-  isDocumentTermsFormValid,
-  type DocumentTermsFormModel,
-} from '../document-terms/document-terms.util';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import { DocumentNoteFieldDirective } from '../documents/directives/document-note-field.directive';
+import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
+import { DocumentTermsFieldsDirective } from '../documents/directives/document-terms-fields.directive';
+import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
+import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { OfferInvoicingFieldsComponent } from '../offer-invoicing/offer-invoicing-fields/offer-invoicing-fields.component';
 import {
   emptyOfferInvoicingForm,
@@ -206,7 +206,7 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
     OfferCloudAccountChoicesComponent,
     OfferLineStartPricesComponent,
     FpcCollapsibleCardComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     CustomerReferencesFieldsComponent,
     CustomerReferencesOrderFormComponent,
     CustomerReferencesSummaryComponent,
@@ -219,11 +219,11 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
     BillingAdminUserSelectComponent,
     AdminOfferLineEditorComponent,
     PricingTotalsSummaryComponent,
-    DocumentTermsFieldsComponent,
+    DocumentTermsFieldsDirective,
     OfferInvoicingFieldsComponent,
-    DocumentTermsSummaryComponent,
-    DocumentNoteFieldComponent,
-    DocumentNoteSummaryComponent,
+    DocumentTermsSummaryDirective,
+    DocumentNoteFieldDirective,
+    DocumentNoteSummaryDirective,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcBoardLaneComponent,

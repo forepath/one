@@ -3,9 +3,6 @@ import { createLocalizedHandlebars, MessageCatalog, type LanguageMessageCatalogs
 
 import { BOOKING_MESSAGES } from './messages/booking.messages';
 import { COMMON_MESSAGES } from './messages/common.messages';
-import { DOCUMENT_RENDER_MESSAGES } from './messages/document-render.messages';
-import { DOCUMENT_SIGNING_MESSAGES } from './messages/document-signing.messages';
-import { DOCUMENTS_MESSAGES } from './messages/documents.messages';
 import { DUNNING_MESSAGES } from './messages/dunning.messages';
 import { EFFORT_REPORT_MESSAGES } from './messages/effort-report.messages';
 import { EMAIL_MESSAGES } from './messages/email.messages';
@@ -34,9 +31,6 @@ export const BILLING_MESSAGE_AREAS: Readonly<Record<string, LanguageMessageCatal
   vehicle: VEHICLE_MESSAGES,
   booking: BOOKING_MESSAGES,
   lines: LINES_MESSAGES,
-  documents: DOCUMENTS_MESSAGES,
-  documentRender: DOCUMENT_RENDER_MESSAGES,
-  documentSigning: DOCUMENT_SIGNING_MESSAGES,
 };
 
 /** All billing messages plus the identity email messages (the billing email pipeline also renders identity mails). */

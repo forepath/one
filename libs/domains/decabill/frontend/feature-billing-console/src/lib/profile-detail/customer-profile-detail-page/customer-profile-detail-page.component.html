@@ -226,7 +226,12 @@
               }
             }
             @case ('documents') {
-              <framework-linked-documents linkType="customer_profile" [targetId]="profileId()" [nested]="false" />
+              <ng-container
+                frameworkLinkedDocuments
+                linkType="customer_profile"
+                [targetId]="profileId()"
+                [nested]="false"
+              />
             }
             @case ('references') {
               @if (userId()) {

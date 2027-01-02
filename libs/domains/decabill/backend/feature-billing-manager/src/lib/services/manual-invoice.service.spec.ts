@@ -1,8 +1,9 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
 import { ManualInvoiceService } from './manual-invoice.service';
 
@@ -74,6 +75,7 @@ describe('ManualInvoiceService', () => {
     auditLog as never,
     invoiceTaxContextService as never,
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
+    new DocumentTermsStub(),
   );
   const draftInvoice = {
     id: 'inv-1',
@@ -374,6 +376,7 @@ describe('ManualInvoiceService', () => {
       auditLog as never,
       invoiceTaxContextService as never,
       { findByIds: jest.fn().mockResolvedValue([]) } as never,
+      new DocumentTermsStub(),
       undefined,
       undefined,
       offerInvoiceRelease as never,

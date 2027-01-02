@@ -20,7 +20,8 @@ export function withDeclaredEvents(
   const byTemplate = <T>(read: (email: EventEmail) => T): Record<string, T> =>
     Object.fromEntries(emails.map(([, email]) => [email.template, read(email)]));
   const templates: EmailTemplateSources = byTemplate(({ html, text }) => ({ html, text }));
-  const messages = [...new Map(emails.map(([, email]) => [email.template, email.messages])).values()];
+  // Emails may share their texts, and events an email.
+  const messages = [...new Set(new Map(emails.map(([, email]) => [email.template, email.messages])).values())];
 
   return {
     ...options,

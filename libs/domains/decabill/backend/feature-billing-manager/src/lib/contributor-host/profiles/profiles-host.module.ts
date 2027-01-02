@@ -22,7 +22,6 @@ import { DatevCreditorAccountEntity } from '../../entities/datev-creditor-accoun
 import { DatevDebtorAccountEntity } from '../../entities/datev-debtor-account.entity';
 import { InvoiceEntity } from '../../entities/invoice.entity';
 import { PaymentAttemptEntity } from '../../entities/payment-attempt.entity';
-import { ReferenceDocumentEntity } from '../../entities/reference-document.entity';
 import { SubscriptionEntity } from '../../entities/subscription.entity';
 import { SupplierContractEntity } from '../../entities/supplier-contract.entity';
 import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
@@ -40,7 +39,6 @@ import { AccountNumbersService } from './account-numbers.service';
 import { AccountsOfProfilesService } from './accounts-of-profiles.service';
 import { BackordersOfProfilesService } from './backorders-of-profiles.service';
 import { CustomerChannelsService } from './customer-channels.service';
-import { DocumentsOfProfilesService } from './documents-of-profiles.service';
 import { DunningOfProfilesService } from './dunning-of-profiles.service';
 import { EmployeeHourlyRatesService } from './employee-hourly-rates.service';
 import { InventoryOfProfilesService } from './inventory-of-profiles.service';
@@ -95,7 +93,6 @@ const OFFERS = [
       DatevDebtorAccountEntity,
       InvoiceEntity,
       PaymentAttemptEntity,
-      ReferenceDocumentEntity,
       SubscriptionEntity,
       SupplierContractEntity,
       SupplierInvoiceEntity,
@@ -110,7 +107,6 @@ const OFFERS = [
     CustomerChannelsService,
     DatevCreditorAccountsRepository,
     DatevDebtorAccountsRepository,
-    DocumentsOfProfilesService,
     DunningOfProfilesService,
     EmployeeHourlyRatesService,
     InventoryOfProfilesService,

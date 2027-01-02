@@ -10,6 +10,7 @@ import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { EXCHANGE_RATES, type ExchangeRatesApi, TaxCategory, vatAccountingCurrency } from '@decabill/tax-currency-api';
 import { type OutputLanguage, getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
@@ -35,7 +36,6 @@ import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { EInvoiceUblService } from './e-invoice-ubl.service';
 import { EInvoiceXmlService } from './e-invoice-xml.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
-import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import {
   buildCreditNotePdfPresentation,
   buildInvoicePdfPresentation,
@@ -71,7 +71,7 @@ export class InvoicePdfService {
     private readonly eInvoiceXmlService: EInvoiceXmlService,
     private readonly eInvoiceEmbedService: EInvoiceEmbedService,
     private readonly invoicePdfTemplateService: InvoicePdfTemplateService,
-    private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
+    private readonly invoicePdfHtmlRendererService: HtmlPdfRendererService,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,

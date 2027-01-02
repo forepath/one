@@ -1,37 +1,18 @@
+import { REFERENCE_DOCUMENTS, ReferenceDocumentOwner, type ReferenceDocumentsApi } from '@decabill/documents-api';
 import type { ReferenceFile, ReferenceFilesApi } from '@decabill/profiles-api';
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, In, Repository } from 'typeorm';
+import { Inject, Injectable } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
 
-import { ReferenceDocumentOwner } from '../../constants/customer-reference.constants';
-import { ReferenceDocumentEntity } from '../../entities/reference-document.entity';
-
-const ownerType = ReferenceDocumentOwner.CUSTOMER_REFERENCE;
-
-/** Files of references are still here, because supplier invoices have the same kind. */
+/** The area for documents keeps the files of references. An area cannot offer the interfaces of another one. */
 @Injectable()
 export class ReferenceFilesService implements ReferenceFilesApi<EntityManager> {
-  constructor(@InjectRepository(ReferenceDocumentEntity) private readonly files: Repository<ReferenceDocumentEntity>) {}
+  constructor(@Inject(REFERENCE_DOCUMENTS) private readonly documents: ReferenceDocumentsApi<Buffer, EntityManager>) {}
 
   async listFiles(referenceIds: readonly string[]): Promise<ReferenceFile[]> {
-    const rows = await this.files.find({
-      where: { ownerType, ownerId: In([...referenceIds]) },
-      order: { createdAt: 'ASC' },
-    });
-
-    return rows.map(({ id, ownerId, fileName, contentType, byteSize, caption, uploadedByAdmin, createdAt }) => ({
-      id,
-      ownerId,
-      fileName,
-      contentType,
-      byteSize: Number(byteSize),
-      caption: caption ?? null,
-      uploadedByAdmin,
-      createdAt,
-    }));
+    return await this.documents.listByOwners(ReferenceDocumentOwner.CUSTOMER_REFERENCE, referenceIds);
   }
 
   async deleteFiles(referenceId: string, manager: EntityManager): Promise<void> {
-    await manager.getRepository(ReferenceDocumentEntity).delete({ ownerType, ownerId: referenceId });
+    await this.documents.deleteByOwner(ReferenceDocumentOwner.CUSTOMER_REFERENCE, referenceId, manager);
   }
 }

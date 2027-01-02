@@ -7,8 +7,9 @@ import {
 } from '@decabill/platform-api';
 import type { CustomerRecord, SupplierRecord } from '@decabill/profiles-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
-import { type OutputLanguage, getTenantIdOrDefault, resolveOutputLanguage } from '@forepath/shared/backend';
+import { getTenantIdOrDefault, type OutputLanguage, resolveOutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
@@ -17,7 +18,6 @@ import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
 
-import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 
@@ -25,7 +25,7 @@ import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 export class SupplierInvoicePdfService {
   constructor(
     private readonly invoicePdfTemplateService: InvoicePdfTemplateService,
-    private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
+    private readonly invoicePdfHtmlRendererService: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,

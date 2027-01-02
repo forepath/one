@@ -1,15 +1,15 @@
+import type {
+  DeliveryTermsCode,
+  DocumentTermsColumns,
+  DocumentTermsInput,
+  EffectiveDocumentTerms,
+} from '@decabill/documents-api';
 import type { NotificationRouting } from '@decabill/notifications-api';
 // Types based on OpenAPI spec for Billing Service API
 
 import type { CatalogCurrencyPrice, CatalogPrice, StartRatesInput, StartRatesResponse } from './catalog-prices.types';
 import type { CustomerCloudAccountMode, CustomerCloudPricingMode } from './customer-cloud-accounts.types';
 import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
-import type {
-  DeliveryTermsCode,
-  DocumentTerms,
-  DocumentTermsInput,
-  EffectiveDocumentTerms,
-} from './document-terms.types';
 import type { ServicePlanInventoryArticle } from './inventory.types';
 import type { NodeAgentSummary } from './node-agent.types';
 import type { DeliveryAddressSnapshot, OrderHandling } from './shop.types';
@@ -817,7 +817,7 @@ export interface ServicePlanImage {
   createdAt: string;
 }
 
-export interface ServicePlanResponse extends DocumentTerms {
+export interface ServicePlanResponse extends DocumentTermsColumns {
   id: string;
   serviceTypeId: string | null;
   name: string;

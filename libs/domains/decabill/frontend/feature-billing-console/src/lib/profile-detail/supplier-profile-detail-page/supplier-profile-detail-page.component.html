@@ -160,7 +160,12 @@
               <framework-supplier-articles [supplierId]="profileId()" [ariaLabel]="tabLabel(tab)" />
             }
             @case ('documents') {
-              <framework-linked-documents linkType="supplier_profile" [targetId]="profileId()" [nested]="false" />
+              <ng-container
+                frameworkLinkedDocuments
+                linkType="supplier_profile"
+                [targetId]="profileId()"
+                [nested]="false"
+              />
             }
           }
         }

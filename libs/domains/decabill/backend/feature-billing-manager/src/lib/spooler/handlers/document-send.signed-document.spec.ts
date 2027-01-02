@@ -1,7 +1,8 @@
 // archiver ships ESM only; the download handlers module imports it (never executed here).
 jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
 
-import { DocumentEventType, DocumentStatus } from '../../documents/constants/document.constants';
+import { DocumentStatus } from '@decabill/documents-api';
+
 import type { SpoolJobEntity } from '../entities/spool-job.entity';
 import { requiredScopesForSpoolJob, spoolJobVisibilityForScopes } from '../spool-job-scopes.util';
 import { SpoolPermanentError } from '../spool-kind-handler.interface';
@@ -39,9 +40,12 @@ describe('signed documents in the spooler', () => {
         ...payload,
       },
     }) as unknown as SpoolJobEntity;
-  const signedDocuments = { findById: jest.fn() };
-  const documentNotifications = { deliverToCustomer: jest.fn() };
-  const documentEvents = { append: jest.fn() };
+  const signedDocuments = {
+    findById: jest.fn(),
+    sendFinalCopy: jest.fn(),
+    recordDelivery: jest.fn(),
+    publishDelivered: jest.fn(async () => undefined),
+  };
   const fileStorage = { readFile: jest.fn(async () => Buffer.from('%PDF-signed')) };
   const postalLetterService = { dispatch: jest.fn(async () => ({ externalId: 'ext-1' })) };
   const postalLettersRepository = { findByDocumentClaim: jest.fn(async () => null) };
@@ -53,7 +57,6 @@ describe('signed documents in the spooler', () => {
   };
   const auditLog = { log: jest.fn() };
   const preferredLetter = { sendIfPreferred: jest.fn() };
-  const notifications = { publishDocument: jest.fn() };
   const none = {} as never;
   const handler = new DocumentSendSpoolHandler(
     none,
@@ -75,35 +78,31 @@ describe('signed documents in the spooler', () => {
     none,
     none,
     preferredLetter as never,
-    notifications as never,
-    notifications as never,
-    notifications as never,
-    notifications as never,
+    none,
+    none,
+    none,
     signedDocuments as never,
-    documentNotifications as never,
-    documentEvents as never,
     fileStorage as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
     signedDocuments.findById.mockResolvedValue(signed());
-    documentNotifications.deliverToCustomer.mockResolvedValue(true);
+    signedDocuments.sendFinalCopy.mockResolvedValue(true);
   });
 
   it('emails the final copy to the customer, logs the delivery and offers the preferred letter', async () => {
     await expect(handler.run(job({ channel: 'email' }))).resolves.toEqual({});
 
-    expect(documentNotifications.deliverToCustomer).toHaveBeenCalledWith(expect.objectContaining({ id: 'doc-1' }));
-    expect(documentEvents.append).toHaveBeenCalledWith(
-      expect.objectContaining({ documentId: 'doc-1', type: DocumentEventType.DELIVERED, actorUserId: 'admin-1' }),
-    );
+    expect(signedDocuments.sendFinalCopy).toHaveBeenCalledWith('doc-1');
+    expect(signedDocuments.recordDelivery).toHaveBeenCalledWith('doc-1', {
+      channel: 'email',
+      spoolJobId: 'job-1',
+      supplementary: false,
+      actorUserId: 'admin-1',
+    });
     expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'document.send' }));
-    expect(notifications.publishDocument).toHaveBeenCalledWith(
-      'document.delivered',
-      expect.objectContaining({ id: 'doc-1' }),
-      { channel: 'email' },
-    );
+    expect(signedDocuments.publishDelivered).toHaveBeenCalledWith('doc-1', 'email');
     expect(preferredLetter.sendIfPreferred).toHaveBeenCalledWith(
       expect.objectContaining({ documentType: 'signed_document', documentNumber: 'DOC-2026-00001', userId: 'cust-1' }),
     );
@@ -129,7 +128,7 @@ describe('signed documents in the spooler', () => {
     await expect(handler.run(job({ channel: 'email' }))).rejects.toThrow(/no longer waiting/);
 
     signedDocuments.findById.mockResolvedValue(signed());
-    documentNotifications.deliverToCustomer.mockResolvedValue(false);
+    signedDocuments.sendFinalCopy.mockResolvedValue(false);
     await expect(handler.run(job({ channel: 'email' }))).rejects.toBeInstanceOf(SpoolPermanentError);
 
     signedDocuments.findById.mockResolvedValue(signed({ status: DocumentStatus.VOIDED }));

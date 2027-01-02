@@ -1,4 +1,11 @@
 import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  type DocumentTermsLayer,
+  documentTermsLayerFromFields,
+  toDocumentTermsColumns,
+} from '@decabill/documents-api';
+import {
   AUDIT_LOGS,
   type AuditLogsApi,
   BILLING_DEFAULT_LANGUAGE_KEY,
@@ -9,13 +16,13 @@ import {
 } from '@decabill/platform-api';
 import { CUSTOMERS, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
 import {
+  isEuMemberState,
+  localizeTaxNote,
   OSS_THRESHOLD,
   type OssThresholdApi,
   TAX_CONTEXT,
   type TaxContextApi,
   TaxMode,
-  isEuMemberState,
-  localizeTaxNote,
 } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
@@ -38,15 +45,9 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
 import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
-import {
-  type DocumentTermsLayer,
-  documentTermsLayerFromFields,
-  toDocumentTermsColumns,
-} from '../utils/document-terms.utils';
 import { buildInvoicePaymentReference } from '../utils/payment-reference.util';
 
 import { AutoBillingService } from './auto-billing.service';
-import { BillingDocumentTermsConfigService } from './billing-document-terms-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -88,7 +89,7 @@ export class InvoiceIssuanceService {
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
@@ -129,7 +130,7 @@ export class InvoiceIssuanceService {
     // The document language is frozen on issue (kept when already set): regenerated PDFs, credit notes and copies
     // reuse it. Texts snapshotted onto the invoice (tax note, default delivery terms text) are written in it.
     const language = invoice.language ? resolveOutputLanguage(invoice.language) : this.customerLanguage(profile);
-    const terms = this.documentTermsConfig.resolveFor(
+    const terms = this.documentTerms.resolveFor(
       language,
       options?.terms,
       documentTermsLayerFromFields(invoice),

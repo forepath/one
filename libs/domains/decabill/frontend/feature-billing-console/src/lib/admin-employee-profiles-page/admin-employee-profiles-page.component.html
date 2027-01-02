@@ -161,7 +161,8 @@
       [flush]="true"
       data-testid="admin-employee-profile-documents"
     >
-      <framework-linked-documents
+      <ng-container
+        frameworkLinkedDocuments
         linkType="employee_profile"
         [targetId]="editForm.id"
         [hostModalOpen]="editModalOpen"

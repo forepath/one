@@ -113,6 +113,9 @@
       "@forepath/shared/backend/util-settings-overrides": [
         "libs/domains/shared/backend/util-settings-overrides/src/index.ts"
       ],
+      "@forepath/shared/backend/util-html-pdf": [
+        "libs/domains/shared/backend/util-html-pdf/src/index.ts"
+      ],
       "@forepath/shared/backend/util-http-context": [
         "libs/domains/shared/backend/util-http-context/src/index.ts"
       ],
@@ -766,6 +769,15 @@
       ],
       "@decabill/backup-manager-console": [
         "libs/domains/decabill/contributors/backup-manager/console/src/index.ts"
+      ],
+      "@decabill/documents": [
+        "libs/domains/decabill/areas/documents/backend/src/index.ts"
+      ],
+      "@decabill/documents-console": [
+        "libs/domains/decabill/areas/documents/console/src/index.ts"
+      ],
+      "@decabill/documents-api": [
+        "libs/domains/decabill/areas/documents/api/src/index.ts"
       ],
       "@decabill/profiles": [
         "libs/domains/decabill/areas/profiles/backend/src/index.ts"

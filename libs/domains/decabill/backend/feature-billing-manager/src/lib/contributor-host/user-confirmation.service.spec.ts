@@ -42,4 +42,24 @@ describe('UserConfirmationService', () => {
 
     expect(auth.assertStepUp).not.toHaveBeenCalled();
   });
+
+  it('knows who has a password to confirm with', async () => {
+    await expect(service.canConfirm('u1')).resolves.toBe(true);
+
+    users.findByIdForTenant.mockResolvedValueOnce({ passwordHash: null });
+    await expect(service.canConfirm('u1')).resolves.toBe(false);
+
+    const withoutAccounts = new UserConfirmationService(
+      users as never,
+      {
+        get: () => {
+          throw new Error('not there');
+        },
+      } as never,
+    );
+
+    await expect(withoutAccounts.canConfirm('u1')).resolves.toBe(false);
+    jest.mocked(getAuthenticationMethod).mockReturnValue('oidc');
+    await expect(service.canConfirm('u1')).resolves.toBe(false);
+  });
 });

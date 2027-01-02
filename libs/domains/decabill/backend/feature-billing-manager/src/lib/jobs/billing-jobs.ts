@@ -11,9 +11,6 @@ import { contributorCollectJob } from './contributor-collect.job';
 import { costCenterAllocationJob } from './cost-center-allocation.job';
 import { costCenterCatchUpJob } from './cost-center-catch-up.job';
 import { datevExportJob } from './datev-export.job';
-import { documentCompletionJob } from './document-completion.job';
-import { documentExpirationJob } from './document-expiration.job';
-import { documentRemindersJob } from './document-reminders.job';
 import { dunningJob } from './dunning.job';
 import { invoiceAutoPaymentJob } from './invoice-auto-payment.job';
 import { invoiceOverdueJob } from './invoice-overdue.job';
@@ -53,9 +50,6 @@ export const BILLING_JOBS: readonly AnyJobDefinition[] = [
   costCenterAllocationJob,
   costCenterCatchUpJob,
   datevExportJob,
-  documentCompletionJob,
-  documentExpirationJob,
-  documentRemindersJob,
   dunningJob,
   invoiceAutoPaymentJob,
   invoiceOverdueJob,

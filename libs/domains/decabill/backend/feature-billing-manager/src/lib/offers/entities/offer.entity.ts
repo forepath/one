@@ -1,9 +1,9 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { CustomerType } from '@decabill/profiles-api';
 import { EinvoiceTaxCategoryCode, TaxMode } from '@decabill/tax-currency-api';
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import type { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { DeliveryTermsCode } from '../../constants/document-terms.constants';
 import type { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 

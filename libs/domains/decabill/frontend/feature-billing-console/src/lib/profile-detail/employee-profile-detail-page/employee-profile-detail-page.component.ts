@@ -28,7 +28,7 @@ import {
 
 import { accountingMonthLabel, accountingSeriesChart } from '../../accounting/accounting-ui';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
-import { LinkedDocumentsComponent } from '../../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../../documents/directives/linked-documents.directive';
 import { VehicleAccidentsListComponent } from '../../vehicles/vehicle-accidents-list/vehicle-accidents-list.component';
 import { VehicleFuelListComponent } from '../../vehicles/vehicle-fuel-list/vehicle-fuel-list.component';
 import { VehicleTripsListComponent } from '../../vehicles/vehicle-trips-list/vehicle-trips-list.component';
@@ -78,7 +78,7 @@ const LIST_ROOT = '/administration/employee-profiles';
     FpcTabComponent,
     FpcTabGroupComponent,
     CostCenterChartComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     EmployeeLendingsComponent,
     EmployeeLicenceChecksComponent,
     VehicleAccidentsListComponent,

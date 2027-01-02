@@ -1,5 +1,14 @@
 import { randomUUID } from 'crypto';
 
+import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  documentTermsLayerFromFields,
+  hasDeliveryTermsInput,
+  mapDocumentTermsToResponse,
+  mapEffectiveDocumentTermsToResponse,
+  toDeliveryTermsColumns,
+} from '@decabill/documents-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import {
@@ -50,7 +59,6 @@ import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '.
 import { PlanAddonOptionDto } from '../dto/addon-response.dto';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import type { CustomerPricedAttachedMeterDto } from '../dto/customer-pricing.dto';
-import { mapDocumentTermsToResponse, mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
 import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto';
@@ -78,7 +86,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import {
   CatalogPriceViewsService,
   sameCatalogPrices,
@@ -100,13 +107,6 @@ import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.co
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
 import { planShipsGoods } from '../shop/services/shop-catalog.service';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
-import {
-  documentTermsLayerFromFields,
-  hasDeliveryTermsInput,
-  normalizeDeliveryTermsInput,
-  normalizePaymentDueDaysInput,
-  toDeliveryTermsColumns,
-} from '../utils/document-terms.utils';
 import { assertDomainPlanBilling } from '../utils/domain-plan.utils';
 import {
   canViewInternalPricing,
@@ -158,7 +158,7 @@ export class ServicePlansController {
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly notificationPublisher: CatalogEventsService,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     @Inject(PLAN_PRICE_MIGRATE_ENQUEUE)
     private readonly planPriceMigrateEnqueue: PlanPriceMigrateEnqueuePort,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
@@ -597,8 +597,8 @@ export class ServicePlansController {
       allowedOsImages,
       taxCategory: dto.taxCategory ?? TaxCategory.STANDARD,
       inventoryArticles: await this.normalizeInventoryArticles(dto.inventoryArticles),
-      paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays),
-      ...toDeliveryTermsColumns(normalizeDeliveryTermsInput(dto)),
+      paymentDueDays: this.documentTerms.normalizePaymentDueDays(dto.paymentDueDays),
+      ...toDeliveryTermsColumns(this.documentTerms.normalizeDeliveryTerms(dto)),
       isActive: dto.isActive ?? true,
       orderHandling: dto.orderHandling ?? OrderHandling.INSTANT,
       ...oneTimeIntervalDefaults(dto.billingIntervalType),
@@ -864,7 +864,7 @@ export class ServicePlansController {
 
     const deliveryTermsUpdate = hasDeliveryTermsInput(dto)
       ? toDeliveryTermsColumns(
-          normalizeDeliveryTermsInput({
+          this.documentTerms.normalizeDeliveryTerms({
             deliveryTermsCode: dto.deliveryTermsCode !== undefined ? dto.deliveryTermsCode : existing.deliveryTermsCode,
             deliveryTermsPlace:
               dto.deliveryTermsPlace !== undefined ? dto.deliveryTermsPlace : existing.deliveryTermsPlace,
@@ -914,7 +914,9 @@ export class ServicePlansController {
       ...(dto.inventoryArticles !== undefined
         ? { inventoryArticles: await this.normalizeInventoryArticles(dto.inventoryArticles) }
         : {}),
-      ...(dto.paymentDueDays !== undefined ? { paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays) } : {}),
+      ...(dto.paymentDueDays !== undefined
+        ? { paymentDueDays: this.documentTerms.normalizePaymentDueDays(dto.paymentDueDays) }
+        : {}),
       ...deliveryTermsUpdate,
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       ...(dto.orderHandling !== undefined ? { orderHandling: dto.orderHandling } : {}),
@@ -1185,7 +1187,7 @@ export class ServicePlansController {
       customerCloudCustomerPrice: this.pricingService.calculate(customerCloudPlanPricingView(row)).totalPrice,
       ...mapDocumentTermsToResponse(row),
       effectiveDocumentTerms: mapEffectiveDocumentTermsToResponse(
-        this.documentTermsConfig.resolve(documentTermsLayerFromFields(row)),
+        this.documentTerms.resolve(documentTermsLayerFromFields(row)),
       ),
       withdrawalPolicy,
       meters: await this.meterService.listEffectivePlanMeters(row.id, row.serviceTypeId),

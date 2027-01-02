@@ -44,7 +44,7 @@ Siehe **[Authentifizierung](../features/authentication.md)**.
 
 ### Schutz vor Überschreiben
 
-Einträge, die Sie bearbeiten können, enthalten eine `version`. Senden Sie diese beim Ändern oder Löschen im Header **`X-Entry-Version`** zurück. Hat inzwischen jemand anderes den Eintrag geändert, wird nichts gespeichert. Die Antwort ist dann **409** mit dem Code `ENTRY_CHANGED` und dem aktuellen Eintrag. Ohne den Header wird nichts verglichen, bestehende Integrationen funktionieren also weiter. Welche Routen den Header unterstützen, steht in der OpenAPI-Spezifikation.
+Einträge, die Sie bearbeiten können, enthalten eine `version`. Bei Dokumenten, Dokumentvorlagen und Bausteinen heißt sie `entryVersion`, weil deren `version` die veröffentlichte ist. Senden Sie diese beim Ändern oder Löschen im Header **`X-Entry-Version`** zurück. Hat inzwischen jemand anderes den Eintrag geändert, wird nichts gespeichert. Die Antwort ist dann **409** mit dem Code `ENTRY_CHANGED` und dem aktuellen Eintrag. Ohne den Header wird nichts verglichen, bestehende Integrationen funktionieren also weiter. Welche Routen den Header unterstützen, steht in der OpenAPI-Spezifikation.
 
 Der Code `ENTRY_BUSY` bedeutet, dass eine andere Änderung am selben Eintrag ungewöhnlich lange dauert. Versuchen Sie es kurz danach erneut.
 

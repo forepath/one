@@ -1,5 +1,6 @@
+import { DOCUMENT_TERMS, type DocumentTermsApi, normalizeDocumentNote } from '@decabill/documents-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
-import { CUSTOMERS, type CustomersApi, customerReferencesFromPayload } from '@decabill/profiles-api';
+import { customerReferencesFromPayload, CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import { TAX_CALCULATION, TAX_CONTEXT, type TaxCalculationApi, type TaxContextApi } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
@@ -20,8 +21,6 @@ import { OfferInvoiceReleaseService } from '../offers/services/offer-invoice-rel
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { normalizeDeliveryTermsInput, normalizePaymentDueDaysInput } from '../utils/document-terms.utils';
 import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
 import { assertDraftEditable, assertNotOfferHeldDraft, isOfferHeldDraft } from '../utils/invoice-mutability.util';
 import { mapManualInvoiceLineItemsToInputs } from '../utils/map-manual-invoice-line-items.util';
@@ -43,6 +42,7 @@ export class ManualInvoiceService {
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     @Optional() private readonly costCenterResolver?: CostCenterResolverService,
     @Optional() private readonly notifications?: InvoicesEventsService,
     @Optional() private readonly offerInvoiceRelease?: OfferInvoiceReleaseService,
@@ -208,8 +208,8 @@ export class ManualInvoiceService {
     const issued = await this.invoiceIssuanceService.issueDraft(invoiceRefId, {
       skipNotification: !notifyCustomer,
       terms: {
-        paymentDueDays: normalizePaymentDueDaysInput(dto?.dueInDays),
-        deliveryTerms: normalizeDeliveryTermsInput(dto ?? {}),
+        paymentDueDays: this.documentTerms.normalizePaymentDueDays(dto?.dueInDays),
+        deliveryTerms: this.documentTerms.normalizeDeliveryTerms(dto ?? {}),
       },
     });
 

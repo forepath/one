@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 
 import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import { generateConfirmationCode, validateConfirmationCode } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   ConflictException,
@@ -35,16 +36,12 @@ import {
   mapBillingIssuerToAddressee,
 } from '../utils/billing-issuer-addressee.utils';
 import {
-  PUBLIC_WITHDRAWAL_MATCH_ERROR,
   isValidSubscriptionNumber,
   matchesCustomerProfile,
   normalizeSubscriptionNumber,
+  PUBLIC_WITHDRAWAL_MATCH_ERROR,
 } from '../utils/customer-profile-match.utils';
 import { matchesSubscriptionDates, toUtcCalendarDate } from '../utils/subscription-date-match.utils';
-import {
-  generateWithdrawalConfirmationCode,
-  validateWithdrawalConfirmationCode,
-} from '../utils/withdrawal-confirmation-code.utils';
 
 import { SubscriptionService } from './subscription.service';
 
@@ -156,7 +153,7 @@ export class PublicWithdrawalService {
       now,
     );
 
-    const code = generateWithdrawalConfirmationCode();
+    const code = generateConfirmationCode();
     const expiresAt = computePublicWithdrawalExpiresAt(now);
     const request = await this.publicWithdrawalRequestsRepository.createRequest(match.subscription.id, code, expiresAt);
     const profileEmail = match.profile.email?.trim();
@@ -210,7 +207,7 @@ export class PublicWithdrawalService {
 
     await this.publicWithdrawalRequestsRepository.invalidateExpiredForArticleOrder(order.id, now);
 
-    const code = generateWithdrawalConfirmationCode();
+    const code = generateConfirmationCode();
     const expiresAt = computePublicWithdrawalExpiresAt(now);
     const request = await this.publicWithdrawalRequestsRepository.createArticleOrderRequest(order.id, code, expiresAt);
     const profileEmail = profile.email?.trim();
@@ -242,7 +239,7 @@ export class PublicWithdrawalService {
     const normalizedCode = dto.code.trim().toUpperCase();
 
     // Also when the code was verified before (resumed request): every token needs the code again.
-    if (!validateWithdrawalConfirmationCode(normalizedCode, request.confirmationCode)) {
+    if (!validateConfirmationCode(normalizedCode, request.confirmationCode)) {
       const attempts = await this.publicWithdrawalRequestsRepository.registerFailedCodeAttempt(
         request.id,
         now,

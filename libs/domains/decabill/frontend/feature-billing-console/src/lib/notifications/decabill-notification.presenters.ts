@@ -14,7 +14,6 @@ import { addonsPresenters } from './addons/addons.presenters';
 import { cloudAccountsPresenters } from './cloud-accounts/cloud-accounts.presenters';
 import type { DecabillNotificationContext } from './decabill-notification.types';
 import { dnsPresenters } from './dns/dns.presenters';
-import { documentsPresenters } from './documents/documents.presenters';
 import { invoicesPresenters } from './invoices/invoices.presenters';
 import { createDecabillNotificationContext, createNotificationLinks } from './notification-links.utils';
 import { offersPresenters } from './offers/offers.presenters';
@@ -38,7 +37,6 @@ export function decabillNotificationPresenters(
       ...accountingPresenters(),
       ...cloudAccountsPresenters(links),
       ...dnsPresenters(links),
-      ...documentsPresenters(links),
       ...invoicesPresenters(links),
       ...offersPresenters(links),
       ...paymentsPresenters(links),

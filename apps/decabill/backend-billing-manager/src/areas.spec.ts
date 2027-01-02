@@ -23,6 +23,7 @@ describe('AREAS', () => {
       'area signing',
       'area tax-currency',
       'area profiles',
+      'area documents',
     ]);
   });
 
@@ -69,6 +70,14 @@ describe('AREAS', () => {
       'BILLING_ACCOUNTING_FX_SOURCE accounting enum global ecb',
       'BILLING_ACCOUNTING_ECB_RATES_URL accounting url global',
       'BILLING_ACCOUNTING_FX_CRON accounting cron global 30 16 * * 1-5 true',
+      'DOCUMENT_DEFAULT_EXPIRY_DAYS documents integer tenant 1 365 30',
+      'DOCUMENT_REMINDER_FIRST_DAYS documents integer tenant 1 90 3',
+      'DOCUMENT_REMINDER_INTERVAL_DAYS documents integer tenant 1 90 5',
+      'DOCUMENT_ALLOW_PAPER_DEFAULT documents boolean tenant false',
+      'DOCUMENT_SIGNING_CONSENT_TEXT documents text tenant',
+      'DOCUMENT_SIGNING_CONSENT_TEXT_EN documents text tenant',
+      'DOCUMENT_SIGNING_CONSENT_TEXT_DE documents text tenant',
+      'DOCUMENT_SIGNING_CODE_TTL_MINUTES documents integer tenant 5 60 15',
     ]);
   });
 
@@ -76,6 +85,7 @@ describe('AREAS', () => {
     const names = [...BILLING_JOBS, ...AREAS.flatMap(({ queueJobs = [] }) => queueJobs)].map(({ name }) => name);
 
     expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual(expect.arrayContaining(['document-reminders', 'document-expiration', 'document-completion']));
     expect(names).toContain('stored-files.backfill');
     expect(names).toContain('accounting-fx-rates');
     expect(names).toContain('vat-id-validation');
@@ -130,7 +140,24 @@ describe('AREAS', () => {
       'customer_reference.created',
       'customer_reference.updated',
       'customer_reference.deleted',
+      'reference_document.uploaded',
+      'reference_document.deleted',
+      'document.created',
+      'document.updated',
+      'document.sent',
+      'document.completed',
+      'document.declined',
+      'document.voided',
+      'document.expired',
+      'document.deleted',
+      'document.delivered',
+      'document.party.invited',
+      'document.party.viewed',
+      'document.party.signed',
+      'document.party.declined',
+      'document_template.version_published',
+      'document_building_block.version_published',
     ]);
-    expect(events.filter((type) => !documented?.includes(`- ${type}\n`))).toEqual([]);
+    expect(events.filter((type) => !`${documented}\n`.includes(`- ${type}\n`))).toEqual([]);
   });
 });

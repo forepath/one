@@ -4,6 +4,7 @@ import { CUSTOMER_REFERENCES, type CustomerRecord, type CustomerReferencesApi } 
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import {
@@ -13,7 +14,6 @@ import {
 } from '../../services/e-invoice-document-options';
 import { EInvoiceEmbedService } from '../../services/e-invoice-embed.service';
 import { EInvoiceXmlService } from '../../services/e-invoice-xml.service';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { facturXMetadata } from '../../services/invoice-pdf.service';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -39,7 +39,7 @@ export class OfferPdfService {
     private readonly eInvoiceXmlService: EInvoiceXmlService,
     private readonly eInvoiceEmbedService: EInvoiceEmbedService,
     private readonly offerPdfTemplateService: OfferPdfTemplateService,
-    private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
+    private readonly invoicePdfHtmlRendererService: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,

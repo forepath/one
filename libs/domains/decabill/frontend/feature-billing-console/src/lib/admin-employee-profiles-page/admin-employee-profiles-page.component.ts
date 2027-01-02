@@ -64,7 +64,7 @@ import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/bi
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE } from '../billing-country-options';
 import { getCountryDisplayName, getCustomerTrustLevelLabel, getUnavailableLabel } from '../billing-status-labels';
 import { OutputLanguageFieldComponent } from '../document-delivery/output-language-field/output-language-field.component';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import {
   PROFILE_DETAIL_HOST,
   type ProfileDetailHost,
@@ -139,7 +139,7 @@ export function employeeRatePayload(
   imports: [
     RouterOutlet,
     FpcCollapsibleCardComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     OutputLanguageFieldComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,

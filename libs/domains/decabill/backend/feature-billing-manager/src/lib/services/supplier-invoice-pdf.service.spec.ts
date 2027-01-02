@@ -1,9 +1,10 @@
 import type { IssuerProfile } from '@decabill/platform-api';
 import type { SupplierRecord } from '@decabill/profiles-api';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
-import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
 
@@ -41,14 +42,14 @@ describe('SupplierInvoicePdfService', () => {
   } as unknown as SupplierInvoiceEntity;
 
   function setup(defaultLanguage?: 'en' | 'de') {
-    const template = new InvoicePdfTemplateService();
+    const template = new InvoicePdfTemplateService(new DocumentTermsStub());
     const buildHtml = jest.spyOn(template, 'buildHtml');
     const renderer = { renderHtmlToPdf: jest.fn().mockResolvedValue(new Uint8Array([1])) };
     const fileStorage = { writeSupplierInvoiceFile: jest.fn().mockResolvedValue(undefined) };
     const registry = { registerFromBuffer: jest.fn().mockResolvedValue(undefined) };
     const service = new SupplierInvoicePdfService(
       template,
-      renderer as unknown as InvoicePdfHtmlRendererService,
+      renderer as unknown as HtmlPdfRendererService,
       fileStorage as never,
       registry as never,
       defaultLanguage ? ({ defaultLanguage: () => defaultLanguage } as never) : undefined,

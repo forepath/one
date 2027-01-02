@@ -17,9 +17,6 @@ export interface NotificationLinks {
   readonly endedSubscription: LinkOf;
   readonly invoice: LinkOf;
   readonly offer: LinkOf;
-  readonly document: LinkOf;
-  /** Staff sign on a page of its own. */
-  readonly signature: LinkOf;
   readonly cloudAccount: LinkOf;
   readonly dnsAccount: LinkOf;
 }

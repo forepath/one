@@ -31,7 +31,7 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { formatInventoryQuantity, inventoryRequestState } from '../inventory/inventory-labels';
 import { dbServerPaging } from '../shared/server-paging';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
@@ -67,7 +67,7 @@ const ARTICLE_ORDER_STATUSES: readonly ArticleOrderStatus[] = [
   selector: 'framework-admin-article-orders-page',
   standalone: true,
   imports: [
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     DeliveryAddressLinesComponent,
     FormsModule,
     FpcConfirmDialogComponent,

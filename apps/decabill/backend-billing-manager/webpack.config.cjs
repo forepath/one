@@ -92,8 +92,7 @@ module.exports = {
         },
         {
           glob: '*.template.html',
-          input:
-            'libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/templates',
+          input: 'libs/domains/decabill/areas/documents/backend/src/templates',
           output: 'templates',
         },
         {
@@ -118,18 +117,6 @@ module.exports = {
           glob: '*.template.txt',
           input:
             'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/dns/templates',
-          output: 'templates',
-        },
-        {
-          glob: '*.template.html',
-          input:
-            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/documents/templates',
-          output: 'templates',
-        },
-        {
-          glob: '*.template.txt',
-          input:
-            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/documents/templates',
           output: 'templates',
         },
         {
@@ -219,8 +206,8 @@ module.exports = {
         {
           glob: '*.ttf',
           input:
-            'libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/assets/fonts',
-          output: 'assets/fonts',
+            'libs/domains/decabill/areas/documents/backend/src/templates/fonts',
+          output: 'templates/fonts',
         },
         {
           glob: '*.template.html',

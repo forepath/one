@@ -71,7 +71,6 @@ import {
   emptyCustomerReferencesForm,
   isCustomerReferencesFormValid,
 } from '../customer-references/customer-references.util';
-import { PlanOrderTermsComponent } from '../document-terms/plan-order-terms/plan-order-terms.component';
 import { isDomainPlan } from '../domain-plan.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import type {
@@ -81,6 +80,8 @@ import type {
 } from '../pricing-totals-summary/pricing-totals.util';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
 import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal/delivery-addresses-modal.component';
+
+import { PlanOrderTermsComponent } from './plan-order-terms/plan-order-terms.component';
 
 interface CheckoutResultLink {
   label: string;

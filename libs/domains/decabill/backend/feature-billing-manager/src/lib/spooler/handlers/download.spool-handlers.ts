@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { DOCUMENTS_API, type DocumentsApi } from '@decabill/documents-api';
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
@@ -22,7 +23,6 @@ import { assertGlobalAccounting, resolveAccountingScope } from '../../accounting
 import { CostCenterBookingsQueryDto } from '../../cost-centers/dto/cost-center.dto';
 import { CostCentersAdminService } from '../../cost-centers/services/cost-centers-admin.service';
 import { resolveCostCenterReadScope } from '../../cost-centers/utils/cost-center-scope.util';
-import { DocumentDeliveryClaimsService } from '../../documents/services/document-delivery-claims.service';
 import { CollectionService } from '../../dunning/services/collection.service';
 import { DunningService } from '../../dunning/services/dunning.service';
 import { OffersAdminService } from '../../offers/services/offers-admin.service';
@@ -246,7 +246,7 @@ export class SignedDocumentSpoolHandler implements SpoolKindHandler {
 
   constructor(
     private readonly fileStorage: FileStorageService,
-    @Optional() private readonly documents?: DocumentDeliveryClaimsService,
+    @Optional() @Inject(DOCUMENTS_API) private readonly documents?: DocumentsApi,
   ) {}
 
   async run(job: SpoolJobEntity): Promise<SpoolRunResult> {

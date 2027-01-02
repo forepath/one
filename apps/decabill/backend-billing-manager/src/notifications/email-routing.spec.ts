@@ -1,5 +1,6 @@
 import { NotificationRoutingGroup } from '@decabill/notifications-api';
-import { BILLING_EMAIL_EVENTS, BILLING_EMAIL_ROUTING } from '@forepath/decabill/backend';
+
+import { ALL_EMAIL_EVENTS, ALL_EMAIL_ROUTING } from './area-notifications.testing';
 
 describe('routes of the emails to customers', () => {
   const fixed = [
@@ -10,13 +11,13 @@ describe('routes of the emails to customers', () => {
   ];
 
   it('has every email in exactly one group, or with a fixed recipient', () => {
-    expect(Object.keys(BILLING_EMAIL_ROUTING).sort()).toEqual([...BILLING_EMAIL_EVENTS].sort());
+    expect(Object.keys(ALL_EMAIL_ROUTING).sort()).toEqual([...ALL_EMAIL_EVENTS].sort());
   });
 
   it('keeps codes, case files and security notices on their fixed recipients', () => {
     expect(
-      Object.keys(BILLING_EMAIL_ROUTING)
-        .filter((type) => BILLING_EMAIL_ROUTING[type] === null)
+      Object.keys(ALL_EMAIL_ROUTING)
+        .filter((type) => ALL_EMAIL_ROUTING[type] === null)
         .sort(),
     ).toEqual([...fixed].sort());
   });
@@ -30,6 +31,6 @@ describe('routes of the emails to customers', () => {
     [NotificationRoutingGroup.SALES, ['offer.accepted']],
     [NotificationRoutingGroup.SERVICE, ['addon.provision_failed']],
   ])('sends to the route for %s: %s', (group, events) => {
-    expect(events.map((type) => BILLING_EMAIL_ROUTING[type])).toEqual(events.map(() => group));
+    expect(events.map((type) => ALL_EMAIL_ROUTING[type])).toEqual(events.map(() => group));
   });
 });

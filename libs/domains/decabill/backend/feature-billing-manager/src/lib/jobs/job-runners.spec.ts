@@ -20,9 +20,6 @@ import { ContributorCollectFinder, ContributorCollectRunner } from './contributo
 import { CostCenterAllocationRunner } from './cost-center-allocation.job';
 import { CostCenterCatchUpRunner } from './cost-center-catch-up.job';
 import { DatevExportFinder, DatevExportRunner } from './datev-export.job';
-import { DocumentCompletionFinder, DocumentCompletionRunner } from './document-completion.job';
-import { DocumentExpirationFinder, DocumentExpirationRunner } from './document-expiration.job';
-import { DocumentRemindersFinder, DocumentRemindersRunner } from './document-reminders.job';
 import { DunningFinder, DunningRunner } from './dunning.job';
 import { InvoiceAutoPaymentFinder, InvoiceAutoPaymentRunner } from './invoice-auto-payment.job';
 import { InvoiceOverdueFinder, InvoiceOverdueRunner } from './invoice-overdue.job';
@@ -124,9 +121,6 @@ describe('jobs of the billing manager', () => {
     [BackorderRetryFinder, BackorderRetryRunner, 'findPendingBackorderIds', 'retryBackorder', 'backorderId'],
     [OfferExpirationFinder, OfferExpirationRunner, 'findExpiredOfferIds', 'expireOffer', 'offerId'],
     [OfferInvoiceReleaseFinder, OfferInvoiceReleaseRunner, 'findDueInvoiceIds', 'processInvoice', 'invoiceId'],
-    [DocumentCompletionFinder, DocumentCompletionRunner, 'findStuckDocumentIds', 'completeDocument', 'documentId'],
-    [DocumentRemindersFinder, DocumentRemindersRunner, 'findDueDocumentIds', 'remindDocument', 'documentId'],
-    [DocumentExpirationFinder, DocumentExpirationRunner, 'findExpiredDocumentIds', 'expireDocument', 'documentId'],
     [OpenPositionInvoiceFinder, null, 'findUserIdsForTodayBillingDay', '', 'userId'],
   ] as Array<[AnyClass, AnyClass | null, string, string, string]>)(
     '%p hands out one job per record',

@@ -1,30 +1,13 @@
 import type { LanguageMessageCatalogs } from '@forepath/shared/backend/util-i18n';
 
 /**
- * Payment and delivery terms, Incoterms® 2020 rule names, tax treatment notes and labels, customer reference labels and
- * generated e-invoice XML texts. Codes (Incoterms, tax categories, UNTDID) are never translated.
+ * Settlement of credit notes, tax treatment notes and labels, customer reference labels and
+ * generated e-invoice XML texts. Codes (tax categories, UNTDID) are never translated.
  */
 export const TERMS_MESSAGES: LanguageMessageCatalogs = {
   en: {
-    'terms.payment.immediate': 'Payable immediately without deduction.',
-    'terms.payment.withinDays': {
-      one: 'Payable within {count} day of the invoice date without deduction.',
-      other: 'Payable within {count} days of the invoice date without deduction.',
-    },
     'terms.payment.creditNoteSettlement':
       'Offset against the open balance of invoice {invoiceNumber}; any amount already paid is refunded or credited to future invoices.',
-    'terms.delivery.incoterms': '{code} – {name}{place} (Incoterms® 2020)',
-    'terms.incoterms.EXW': 'Ex Works',
-    'terms.incoterms.FCA': 'Free Carrier',
-    'terms.incoterms.CPT': 'Carriage Paid To',
-    'terms.incoterms.CIP': 'Carriage and Insurance Paid To',
-    'terms.incoterms.DAP': 'Delivered at Place',
-    'terms.incoterms.DPU': 'Delivered at Place Unloaded',
-    'terms.incoterms.DDP': 'Delivered Duty Paid',
-    'terms.incoterms.FAS': 'Free Alongside Ship',
-    'terms.incoterms.FOB': 'Free on Board',
-    'terms.incoterms.CFR': 'Cost and Freight',
-    'terms.incoterms.CIF': 'Cost, Insurance and Freight',
     'terms.taxMode.domestic_vat': 'Domestic VAT',
     'terms.taxMode.eu_reverse_charge': 'EU reverse charge',
     'terms.taxMode.eu_b2c_oss': 'EU B2C (OSS)',
@@ -40,25 +23,8 @@ export const TERMS_MESSAGES: LanguageMessageCatalogs = {
     'terms.einvoice.projectReference': 'Project reference',
   },
   de: {
-    'terms.payment.immediate': 'Zahlbar sofort ohne Abzug.',
-    'terms.payment.withinDays': {
-      one: 'Zahlbar innerhalb von {count} Tag ab Rechnungsdatum ohne Abzug.',
-      other: 'Zahlbar innerhalb von {count} Tagen ab Rechnungsdatum ohne Abzug.',
-    },
     'terms.payment.creditNoteSettlement':
       'Verrechnung mit dem offenen Betrag der Rechnung {invoiceNumber}; bereits gezahlte Beträge werden erstattet oder mit künftigen Rechnungen verrechnet.',
-    'terms.delivery.incoterms': '{code} – {name}{place} (Incoterms® 2020)',
-    'terms.incoterms.EXW': 'Ab Werk',
-    'terms.incoterms.FCA': 'Frei Frachtführer',
-    'terms.incoterms.CPT': 'Frachtfrei',
-    'terms.incoterms.CIP': 'Frachtfrei versichert',
-    'terms.incoterms.DAP': 'Geliefert benannter Ort',
-    'terms.incoterms.DPU': 'Geliefert benannter Ort entladen',
-    'terms.incoterms.DDP': 'Geliefert verzollt',
-    'terms.incoterms.FAS': 'Frei Längsseite Schiff',
-    'terms.incoterms.FOB': 'Frei an Bord',
-    'terms.incoterms.CFR': 'Kosten und Fracht',
-    'terms.incoterms.CIF': 'Kosten, Versicherung und Fracht',
     'terms.taxMode.domestic_vat': 'Inländische Umsatzsteuer',
     'terms.taxMode.eu_reverse_charge': 'Steuerschuldnerschaft des Leistungsempfängers (EU)',
     'terms.taxMode.eu_b2c_oss': 'EU-Verbraucher (OSS)',

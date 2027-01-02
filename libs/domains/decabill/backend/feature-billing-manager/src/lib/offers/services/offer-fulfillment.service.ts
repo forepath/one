@@ -1,3 +1,4 @@
+import { documentTermsLayerFromFields } from '@decabill/documents-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   CUSTOMER_CURRENCIES,
@@ -19,7 +20,6 @@ import { OpenPositionsRepository } from '../../repositories/open-positions.repos
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { SubscriptionService } from '../../services/subscription.service';
-import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';

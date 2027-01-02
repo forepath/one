@@ -12,12 +12,12 @@ import {
 } from '@decabill/platform-api';
 import { outputFormatter, type OutputFormatter } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import type * as Handlebars from 'handlebars';
 import { DataSource } from 'typeorm';
 
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { VehicleAttachmentOwner, VehicleTripStatus, VehicleTripType } from '../constants/vehicle.constants';
 import { VehicleAccidentEntity } from '../entities/vehicle-accident.entity';
 import { VehicleAttachmentEntity } from '../entities/vehicle-attachment.entity';
@@ -65,7 +65,7 @@ function template(fileName: string): Handlebars.TemplateDelegate {
 export class VehicleDocumentsPdfService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly htmlRenderer: InvoicePdfHtmlRendererService,
+    private readonly htmlRenderer: HtmlPdfRendererService,
     @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,
     private readonly fileStorage: FileStorageService,
     @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,

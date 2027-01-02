@@ -1,4 +1,10 @@
 import {
+  deliveryTermsFromColumns,
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  normalizeDocumentNote,
+} from '@decabill/documents-api';
+import {
   DEFAULT_DOCUMENT_BRANDING,
   DOCUMENT_BRANDING,
   type DocumentBranding,
@@ -17,8 +23,6 @@ import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
 import { loadInvoicePdfTemplate } from '../templates/invoice-pdf-template.loader';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';
 import { buildEpcQrDataUri } from '../utils/epc-qr.util';
 import { formatPaymentReference } from '../utils/payment-reference.util';
 
@@ -29,7 +33,7 @@ import {
   formatDocumentDate,
   formatServicePeriod,
 } from './invoice-pdf-amount.util';
-import { type InvoicePdfPresentationOptions, buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
+import { buildInvoicePdfPresentation, type InvoicePdfPresentationOptions } from './invoice-pdf-presentation.util';
 import type {
   InvoicePdfAddressView,
   InvoicePdfPaymentDetailsView,
@@ -41,6 +45,7 @@ export class InvoicePdfTemplateService {
   private readonly compiledTemplate = billingPdfHandlebars.compile(loadInvoicePdfTemplate());
 
   constructor(
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     @Optional() private readonly accountingConfig?: AccountingConfigService,
     @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
   ) {}
@@ -92,9 +97,11 @@ export class InvoicePdfTemplateService {
         : undefined;
     const paymentTerms =
       presentation.paymentTermsText ??
-      (presentation.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays, lang) : undefined);
+      (presentation.includeDocumentTerms
+        ? this.documentTerms.formatPaymentTerms(invoice.paymentDueDays, lang)
+        : undefined);
     const deliveryTerms = presentation.includeDocumentTerms
-      ? formatDeliveryTerms(deliveryTermsFromColumns(invoice), lang)
+      ? this.documentTerms.formatDeliveryTerms(deliveryTermsFromColumns(invoice), lang)
       : undefined;
     const note = normalizeDocumentNote(presentation.note);
 

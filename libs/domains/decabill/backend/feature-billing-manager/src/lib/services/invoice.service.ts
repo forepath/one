@@ -1,14 +1,16 @@
+import { mapDocumentTermsToResponse, normalizeDocumentNote } from '@decabill/documents-api';
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
-  CUSTOMERS,
   type CustomerReferenceSnapshot,
+  CUSTOMERS,
   type CustomersApi,
-  TRUST_SCORES,
-  type TrustScoresApi,
   mergeCustomerReferences,
   toCustomerReferencesPayload,
+  TRUST_SCORES,
+  type TrustScoresApi,
 } from '@decabill/profiles-api';
 import {
+  invoiceCountsTowardOssLedger,
   type LineItemInput,
   OSS_THRESHOLD,
   type OssThresholdApi,
@@ -17,7 +19,6 @@ import {
   type TaxCalculationApi,
   TaxCategory,
   type TaxContextApi,
-  invoiceCountsTowardOssLedger,
 } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
@@ -30,7 +31,6 @@ import { isAutoPaymentBlocking } from '../constants/auto-payment-status.constant
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { mapDocumentTermsToResponse } from '../dto/document-terms.dto';
 import type { InvoiceDetailResponseDto } from '../dto/invoice-detail-response.dto';
 import type { InvoiceResponseDto } from '../dto/invoice-response.dto';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
@@ -50,7 +50,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
 import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { type LocalizedText, renderLocalizedText } from '../utils/line-text.util';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { roundMoney } from '../utils/settlement-state.util';

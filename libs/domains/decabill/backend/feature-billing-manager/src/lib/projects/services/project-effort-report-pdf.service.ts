@@ -2,10 +2,10 @@ import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { buildProjectEffortReportStorageKey } from '../../utils/project-effort-report-storage.util';
 
 import { ProjectEffortReportPdfTemplateService } from './project-effort-report-pdf-template.service';
@@ -15,7 +15,7 @@ import type { ProjectEffortReportViewModel } from './project-effort-report-pdf-v
 export class ProjectEffortReportPdfService {
   constructor(
     private readonly templateService: ProjectEffortReportPdfTemplateService,
-    private readonly htmlRenderer: InvoicePdfHtmlRendererService,
+    private readonly htmlRenderer: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,

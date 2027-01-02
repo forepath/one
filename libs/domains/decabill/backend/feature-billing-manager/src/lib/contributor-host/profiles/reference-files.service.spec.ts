@@ -1,40 +1,26 @@
+import type { ReferenceDocumentsApi } from '@decabill/documents-api';
+import type { EntityManager } from 'typeorm';
+
 import { ReferenceFilesService } from './reference-files.service';
 
 describe('ReferenceFilesService', () => {
-  it('lists files without their place in the storage', async () => {
-    const createdAt = new Date();
-    const files = {
-      find: jest.fn().mockResolvedValue([
-        {
-          id: 'f1',
-          ownerId: 'r1',
-          fileName: 'po.pdf',
-          byteSize: '12',
-          uploadedByAdmin: false,
-          storageKey: 'x',
-          createdAt,
-        },
-      ]),
-    };
+  const documents = { listByOwners: jest.fn(), deleteByOwner: jest.fn() };
+  const service = new ReferenceFilesService(documents as unknown as ReferenceDocumentsApi<Buffer, EntityManager>);
 
-    await expect(new ReferenceFilesService(files as never).listFiles(['r1'])).resolves.toEqual([
-      {
-        id: 'f1',
-        ownerId: 'r1',
-        fileName: 'po.pdf',
-        contentType: undefined,
-        byteSize: 12,
-        caption: null,
-        uploadedByAdmin: false,
-        createdAt,
-      },
-    ]);
+  it('asks the area for documents for the files of references', async () => {
+    const files = [{ id: 'f1', ownerId: 'r1' }];
+
+    documents.listByOwners.mockResolvedValue(files);
+
+    await expect(service.listFiles(['r1', 'r2'])).resolves.toBe(files);
+    expect(documents.listByOwners).toHaveBeenCalledWith('customer_reference', ['r1', 'r2']);
   });
 
-  it('deletes the files of a reference in the transaction of the caller', async () => {
-    const rows = { delete: jest.fn() };
+  it('deletes them in the transaction of the reference', async () => {
+    const manager = {} as EntityManager;
 
-    await new ReferenceFilesService({} as never).deleteFiles('r1', { getRepository: () => rows } as never);
-    expect(rows.delete).toHaveBeenCalledWith({ ownerType: 'customer_reference', ownerId: 'r1' });
+    await service.deleteFiles('r1', manager);
+
+    expect(documents.deleteByOwner).toHaveBeenCalledWith('customer_reference', 'r1', manager);
   });
 });

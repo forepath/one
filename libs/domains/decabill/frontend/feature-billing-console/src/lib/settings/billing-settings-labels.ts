@@ -1,11 +1,10 @@
-import type { SettingsLabels, SettingsCategoryLabel } from '@forepath/shared/frontend/util-contributor-ui';
+import type { SettingsCategoryLabel, SettingsLabels } from '@forepath/shared/frontend/util-contributor-ui';
 
 import { ACCOUNTING_SETTING_LABELS } from './constants/accounting-setting-labels.constants';
 import { CATALOG_SETTING_LABELS } from './constants/catalog-setting-labels.constants';
 import { COST_CENTERS_SETTING_LABELS } from './constants/cost-centers-setting-labels.constants';
 import { DATEV_SETTING_LABELS } from './constants/datev-setting-labels.constants';
 import { DNS_SETTING_LABELS } from './constants/dns-setting-labels.constants';
-import { DOCUMENTS_SETTING_LABELS } from './constants/documents-setting-labels.constants';
 import { DUNNING_SETTING_LABELS } from './constants/dunning-setting-labels.constants';
 import { FILES_SETTING_LABELS } from './constants/files-setting-labels.constants';
 import { INVENTORY_SETTING_LABELS } from './constants/inventory-setting-labels.constants';
@@ -173,7 +172,6 @@ export const BILLING_SETTINGS_LABELS: SettingsLabels = {
     ...COST_CENTERS_SETTING_LABELS,
     ...DATEV_SETTING_LABELS,
     ...DNS_SETTING_LABELS,
-    ...DOCUMENTS_SETTING_LABELS,
     ...DUNNING_SETTING_LABELS,
     ...FILES_SETTING_LABELS,
     ...INVENTORY_SETTING_LABELS,

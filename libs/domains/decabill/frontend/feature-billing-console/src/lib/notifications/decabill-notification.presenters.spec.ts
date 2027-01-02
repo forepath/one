@@ -28,18 +28,16 @@ function backendRuleTypes(): string[] {
     .flatMap((file) => [...file.matchAll(/^ {2}'([a-z_]+(?:\.[a-z_]+)+)': \{/gm)].map(([, type]) => type));
 }
 
-/** Types that contributors with a library of their own describe themselves. */
+/** Types that areas and contributors with a library of their own describe themselves. */
 function libraryTypes(): string[] {
-  const files = globSync('*/console/src/labels/*.notices.ts', {
-    cwd: join(__dirname, '../../../../../contributors'),
+  const files = globSync('{areas,contributors}/*/console/src/labels/*.notices.ts', {
+    cwd: join(__dirname, '../../../../..'),
   });
 
   return files.flatMap((file) =>
-    [
-      ...readFileSync(join(__dirname, '../../../../../contributors', file), 'utf-8').matchAll(
-        /^ {6}'([a-z_.]+)': \{/gm,
-      ),
-    ].map((match) => match[1]),
+    [...readFileSync(join(__dirname, '../../../../..', file), 'utf-8').matchAll(/^ {6}'([a-z_.]+)': \{/gm)].map(
+      (match) => match[1],
+    ),
   );
 }
 
@@ -100,7 +98,7 @@ describe('decabillNotificationPresenters', () => {
     const types = backendRuleTypes();
     const described = new Set([...Object.keys(set.types), ...libraryTypes()]);
 
-    expect(types.length).toBeGreaterThanOrEqual(40);
+    expect(types.length).toBeGreaterThanOrEqual(39);
     expect(types.filter((type) => !described.has(type))).toEqual([]);
     expect(set.types['addon.notice']).toBeDefined();
   });
@@ -136,21 +134,15 @@ describe('decabillNotificationPresenters', () => {
     });
   });
 
-  it('links invoices, documents and operations', () => {
+  it('links invoices and operations', () => {
     const invoice = event('payment.failed', { invoiceNumber: 'R-7', totalGross: 10, currency: 'EUR' });
 
     expect(set.types['payment.failed'].link?.(invoice)).toEqual({ commands: ['/invoices'] });
-    expect(set.types['document.party.invited'].link?.(event('document.party.invited', { documentId: 'd-1' }))).toEqual({
-      commands: ['/documents', 'd-1'],
-    });
 
     staff = true;
     expect(set.types['payment.failed'].link?.(invoice)).toEqual({
       commands: ['/administration/billing'],
       queryParams: { 'inv-q': 'R-7' },
-    });
-    expect(set.types['document.party.invited'].link?.(event('document.party.invited', { documentId: 'd-1' }))).toEqual({
-      commands: ['/administration/documents', 'd-1', 'sign'],
     });
     expect(set.types['datev_export.failed'].link?.(event('datev_export.failed'))).toEqual({
       commands: ['/administration/datev-exports'],

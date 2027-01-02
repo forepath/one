@@ -46,7 +46,7 @@ An area is one business topic that always belongs to the product, such as `offer
 | backend | `services/` | One class per task | `.service.ts` |
 | backend | `sockets/` | Live messages and their handlers | `.socket.ts`, `.handler.ts`, `.gateway.ts` |
 | backend | `spec/` | This part's own API description | `.yaml` |
-| backend | `templates/` | Emails, documents and scripts | `.hbs`, `.html`, `.txt`, `.sh`, `.template.ts` |
+| backend | `templates/` | Emails, documents and scripts | `.hbs`, `.html`, `.txt`, `.ttf`, `.sh`, `.template.ts` |
 | backend | `testing/` | Test data and fakes, never part of the built library | `.testing.ts` |
 | backend | `types/` | Types that several files need | `.types.ts` |
 | backend | `utils/` | Pure functions without injection | `.utils.ts` |

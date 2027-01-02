@@ -1,11 +1,9 @@
+import { type DocumentRecord, DOCUMENTS_API, type DocumentsApi, DocumentStatus } from '@decabill/documents-api';
 import { CUSTOMER_EMAILS, type CustomerEmailsApi } from '@decabill/notifications-api';
-import { Inject, BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
-import { DocumentStatus } from '../documents/constants/document.constants';
-import type { DocumentEntity } from '../documents/entities/document.entity';
-import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -69,7 +67,7 @@ export class DocumentDeliveryService {
     private readonly postalLetterService: PostalLetterService,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
     private readonly offerConfirmationService: OfferConfirmationService,
-    @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
+    @Optional() @Inject(DOCUMENTS_API) private readonly signedDocuments?: DocumentsApi,
   ) {}
 
   async spoolInvoice(
@@ -189,7 +187,7 @@ export class DocumentDeliveryService {
     documentId: string,
     channel: SpooledDeliveryChannel,
     adminUserId?: string,
-  ): Promise<{ document: DocumentEntity; job: SpoolJobEntity }> {
+  ): Promise<{ document: DocumentRecord; job: SpoolJobEntity }> {
     const document = await this.signedDocuments?.findById(documentId);
 
     if (!document || !this.signedDocuments) {
@@ -212,7 +210,7 @@ export class DocumentDeliveryService {
   }
 
   /** Completed, with a final PDF and a customer, and not delivered yet; resolves the customer's user id. */
-  assertSignedDocumentSendable(document: DocumentEntity): string {
+  assertSignedDocumentSendable(document: DocumentRecord): string {
     if (document.status !== DocumentStatus.COMPLETED || !document.finalStorageKey) {
       throw new BadRequestException('Only completed documents can be sent');
     }
@@ -263,7 +261,7 @@ export class DocumentDeliveryService {
       case DeliverableDocumentType.ORDER_CONFIRMATION:
         return await this.offersRepository.claimConfirmationSent(documentId, at, channel);
       case DeliverableDocumentType.SIGNED_DOCUMENT:
-        return (await this.signedDocuments?.claim(documentId, at, channel)) ?? false;
+        return (await this.signedDocuments?.claimDelivery(documentId, at, channel)) ?? false;
     }
   }
 
@@ -281,7 +279,7 @@ export class DocumentDeliveryService {
       case DeliverableDocumentType.ORDER_CONFIRMATION:
         return await this.offersRepository.releaseConfirmationSent(documentId, at);
       case DeliverableDocumentType.SIGNED_DOCUMENT:
-        return (await this.signedDocuments?.release(documentId, at)) ?? false;
+        return (await this.signedDocuments?.releaseDelivery(documentId, at)) ?? false;
     }
   }
 

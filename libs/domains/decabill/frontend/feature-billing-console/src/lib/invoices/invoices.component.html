@@ -234,11 +234,11 @@
           </div>
         </fpc-item-card>
 
-        <framework-document-terms-summary [terms]="detail" />
+        <ng-container frameworkDocumentTermsSummary [terms]="detail" />
 
         <framework-customer-references-summary [references]="detail.customerReferences" />
 
-        <framework-document-note-summary [note]="detail.note" />
+        <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
         @if (previewDunningError(); as message) {
           <fpc-alert

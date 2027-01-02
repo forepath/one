@@ -1,5 +1,6 @@
 export * from './lib/constants/page-limit.constants';
 export * from './lib/bounded-read';
+export * from './lib/confirmation-code.utils';
 export * from './lib/constants/entry-version.constants';
 export * from './lib/cookies';
 export * from './lib/cors';

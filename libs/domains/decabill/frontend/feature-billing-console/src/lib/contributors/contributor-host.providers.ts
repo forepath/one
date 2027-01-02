@@ -1,6 +1,7 @@
 import type { Provider } from '@angular/core';
 import { type Environment, ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import {
+  ACCOUNT_SELECT,
   CONSOLE_CAPABILITIES,
   CONSOLE_FRAME_HOST,
   CUSTOMER_SELECT,
@@ -12,6 +13,7 @@ import {
   PAGE_TABS,
   type PageTabsApi,
   COUNTRIES,
+  LINK_TARGET_SEARCH,
   SECOND_FACTOR,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import { IDENTITY_AUTH_ENVIRONMENT, type IdentityAuthEnvironment } from '@forepath/identity/frontend';
@@ -28,6 +30,7 @@ import { ContributorOffersService } from './contributor-offers.service';
 import { ContributorPageTabComponent } from './contributor-page-tab/contributor-page-tab.component';
 import { CONTRIBUTOR_SECOND_FACTOR } from './contributor-second-factor';
 import { CONTRIBUTOR_PAGE_TABS, type ContributorPageTab } from './contributor-ui.types';
+import { LinkTargetSearchService } from './link-target-search.service';
 import { QuickSearchHostService } from './quick-search-host.service';
 
 const loadCodeEditor: CodeEditorLoader = () =>
@@ -45,6 +48,8 @@ export const CONTRIBUTOR_HOST_PROVIDERS: readonly Provider[] = [
   { provide: NOTIFY, useExisting: NotifyService },
   { provide: CLIPBOARD, useExisting: ClipboardService },
   { provide: CUSTOMER_SELECT, useValue: BillingAdminUserSelectComponent },
+  { provide: ACCOUNT_SELECT, useValue: BillingAdminUserSelectComponent },
+  { provide: LINK_TARGET_SEARCH, useExisting: LinkTargetSearchService },
   { provide: COUNTRIES, useValue: BILLING_COUNTRY_OPTIONS },
   {
     provide: HAS_ACCOUNT_PASSWORD,

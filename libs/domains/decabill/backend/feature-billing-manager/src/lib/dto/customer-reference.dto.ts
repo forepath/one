@@ -1,8 +1,6 @@
-import { CUSTOMER_REFERENCE_LABEL_MAX_LENGTH, CUSTOMER_REFERENCE_MAX_LENGTH } from '@decabill/profiles-api';
+import { CUSTOMER_REFERENCE_MAX_LENGTH } from '@decabill/profiles-api';
 import { Type } from 'class-transformer';
 import { IsOptional, IsString, Matches, MaxLength, ValidateIf, ValidateNested } from 'class-validator';
-
-import { ReferenceDocumentOwner } from '../constants/customer-reference.constants';
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_DATE_MESSAGE = 'Dates must be given as YYYY-MM-DD';
@@ -68,26 +66,4 @@ export interface CustomerReferencesResponseDto {
 export class UpdateDocumentReferencesDto {
   @CustomerReferencesField()
   customerReferences?: CustomerReferencesInputDto;
-}
-
-/** Multipart fields next to the uploaded `file`. */
-export class UploadReferenceDocumentDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(CUSTOMER_REFERENCE_LABEL_MAX_LENGTH)
-  caption?: string;
-}
-
-export interface ReferenceDocumentResponseDto {
-  id: string;
-  ownerType: ReferenceDocumentOwner;
-  ownerId: string;
-  fileName: string;
-  contentType: string;
-  byteSize: number;
-  caption: string | null;
-  uploadedByAdmin: boolean;
-  /** The document can still be deleted (its reference is not used by a final document). */
-  deletable: boolean;
-  createdAt: Date;
 }

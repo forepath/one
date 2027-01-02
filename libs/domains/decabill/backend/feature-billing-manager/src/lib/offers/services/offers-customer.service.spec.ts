@@ -1,7 +1,7 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../../constants/document-terms.constants';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { DocumentTermsStub } from '../../testing/document-terms.testing';
 import { OfferStatus } from '../constants/offer-status.constants';
 
 import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
@@ -51,7 +51,7 @@ describe('OffersCustomerService status guards', () => {
     offersRepository as never,
     offerLineItemsRepository as never,
     offerArchiveService as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     offerResponseService,
     offerConfirmationService as never,
     new OfferInvoicingConfigService(),

@@ -21,6 +21,8 @@ export interface UserConfirmationProof {
 
 /** Asks for the password again before something sensitive happens. */
 export interface UserConfirmationApi {
+  /** Whether the account has a password here that `assertConfirmed` asks for. */
+  canConfirm(userId: string): Promise<boolean>;
   /**
    * Refuses the request (401) without the right password and second factor. Accounts without a local password have
    * nothing to enter.

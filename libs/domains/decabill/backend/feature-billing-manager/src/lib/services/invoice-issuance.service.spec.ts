@@ -1,10 +1,10 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
-import { BillingDocumentTermsConfigService } from './billing-document-terms-config.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
 
 describe('InvoiceIssuanceService', () => {
@@ -78,7 +78,7 @@ describe('InvoiceIssuanceService', () => {
     publishSubscription: jest.fn(),
     publish: jest.fn(),
   };
-  const documentTermsConfig = new BillingDocumentTermsConfigService();
+  const documentTerms = new DocumentTermsStub();
   const inventoryWithdrawalRequests = { raiseForInvoiceLines: jest.fn().mockResolvedValue(undefined) };
   /** Transaction manager routing the invoice writes through the repository mock (assertions stay on update). */
   let lastWritten: unknown;
@@ -130,7 +130,7 @@ describe('InvoiceIssuanceService', () => {
     invoiceTaxContextService as never,
     ossThresholdService as never,
     billingSearchIndexService as never,
-    documentTermsConfig,
+    documentTerms,
     inventoryWithdrawalRequests as never,
     dataSource as never,
     documentSettlementService as never,
@@ -303,17 +303,14 @@ describe('InvoiceIssuanceService', () => {
 
     afterEach(() => {
       delete process.env.BILLING_DEFAULT_LANGUAGE;
-      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE;
-      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT;
-      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE;
-      documentTermsConfig.onModuleInit();
+      documentTerms.reset();
     });
 
     it('freezes the customer language on issue and snapshots the tax note and default terms in it', async () => {
-      process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE = 'CUSTOM';
-      process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT = 'Online access';
-      process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE = 'Online-Zugang';
-      documentTermsConfig.onModuleInit();
+      const custom = { code: DeliveryTermsCode.CUSTOM, place: null };
+
+      documentTerms.defaults = { paymentDueDays: 14, deliveryTerms: { ...custom, text: 'Online access' } };
+      documentTerms.germanDefaults = { paymentDueDays: 14, deliveryTerms: { ...custom, text: 'Online-Zugang' } };
       invoicesRepository.findByIdOrThrow.mockResolvedValue({
         ...draftInvoice,
         taxNote:
@@ -479,16 +476,9 @@ describe('InvoiceIssuanceService', () => {
     const daysUntilDue = (patch: Partial<InvoiceEntity>): number =>
       Math.round(((patch.dueDate as Date).getTime() - (patch.issuedAt as Date).getTime()) / 86_400_000);
 
-    afterEach(() => {
-      delete process.env.BILLING_DEFAULT_PAYMENT_DUE_DAYS;
-      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE;
-      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_PLACE;
-      documentTermsConfig.onModuleInit();
-    });
+    afterEach(() => documentTerms.reset());
 
     it('falls back to 14 days and no delivery terms without plan or global settings', async () => {
-      documentTermsConfig.onModuleInit();
-
       await service.issueDraft('inv-1');
 
       expect(updatePatch()).toEqual(
@@ -503,10 +493,10 @@ describe('InvoiceIssuanceService', () => {
     });
 
     it('uses the global default when the plan leaves terms empty', async () => {
-      process.env.BILLING_DEFAULT_PAYMENT_DUE_DAYS = '21';
-      process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE = 'exw';
-      process.env.BILLING_DEFAULT_DELIVERY_TERMS_PLACE = 'Munich';
-      documentTermsConfig.onModuleInit();
+      documentTerms.defaults = {
+        paymentDueDays: 21,
+        deliveryTerms: { code: DeliveryTermsCode.EXW, place: 'Munich', text: null },
+      };
 
       await service.issueDraft('inv-1');
 
@@ -521,8 +511,7 @@ describe('InvoiceIssuanceService', () => {
     });
 
     it('applies the subscription plan terms over the global default', async () => {
-      process.env.BILLING_DEFAULT_PAYMENT_DUE_DAYS = '21';
-      documentTermsConfig.onModuleInit();
+      documentTerms.defaults = { paymentDueDays: 21, deliveryTerms: null };
       servicePlansRepository.findByIdOrThrow.mockResolvedValue({
         id: 'plan-1',
         billingIntervalType: 'month',

@@ -221,38 +221,6 @@ describe('billing email templates', () => {
     ).toBe('1. Mahnung zur Rechnung INV-1');
   });
 
-  it('renders the document emails in German (signature request, code, completion)', () => {
-    const request = renderer.render(roots, 'document-signature-requested', FULL_CONTEXT, {
-      messages: BILLING_MESSAGES,
-      language: 'de',
-    });
-    const code = renderer.render(roots, 'document-signing-code', FULL_CONTEXT, {
-      messages: BILLING_MESSAGES,
-      language: 'de',
-    });
-    const completed = renderer.render(roots, 'document-completed', FULL_CONTEXT, {
-      messages: BILLING_MESSAGES,
-      language: 'en',
-    });
-    const de = BILLING_MESSAGES.forLanguage('de');
-
-    expect(request.text).toContain('Acme GmbH bittet Sie, das Dokument „NDA“ (DOC-2026-00001) zu unterschreiben.');
-    expect(request.text).toContain('Dokument prüfen und unterschreiben: https://console.example.com/sign/token');
-    expect(request.text).toContain('Dieser Link ist persönlich');
-    expect(code.html).toContain('ABC123');
-    expect(code.text).toContain('Der Code ist 15 Minuten gültig.');
-    expect(completed.text).toContain('The signed document with its signature protocol is attached.');
-    expect(completed.text).toContain('with the Document ID a1b2c3d');
-    expect(
-      resolveEmailSubject(
-        BILLING_EMAIL_SUBJECTS,
-        'document-signature-requested',
-        { documentTitle: 'NDA', documentNumber: 'DOC-2026-00001' },
-        de,
-      ),
-    ).toBe('Bitte unterschreiben: NDA (DOC-2026-00001)');
-  });
-
   it('builds the same English subjects with and without the catalog', () => {
     const en = BILLING_MESSAGES.forLanguage('en');
 

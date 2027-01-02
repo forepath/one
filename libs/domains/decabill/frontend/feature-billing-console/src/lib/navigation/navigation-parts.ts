@@ -6,7 +6,6 @@ import { cloudAccountsNavigation } from './cloud-accounts.navigation';
 import { costCentersNavigation } from './cost-centers.navigation';
 import { customersNavigation } from './customers.navigation';
 import { datevNavigation } from './datev.navigation';
-import { documentsNavigation } from './documents.navigation';
 import { dunningNavigation } from './dunning.navigation';
 import { employeesNavigation } from './employees.navigation';
 import { inventoryNavigation } from './inventory.navigation';
@@ -28,7 +27,6 @@ export const NAVIGATION_PARTS: readonly (() => NavigationPart)[] = [
   costCentersNavigation,
   customersNavigation,
   datevNavigation,
-  documentsNavigation,
   dunningNavigation,
   employeesNavigation,
   inventoryNavigation,

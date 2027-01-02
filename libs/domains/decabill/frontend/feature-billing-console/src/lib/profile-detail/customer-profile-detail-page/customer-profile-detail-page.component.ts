@@ -42,7 +42,7 @@ import { getCustomerTypeLabel, getVatIdValidationStatusLabel } from '../../billi
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
 import { CustomerReferenceDialogsComponent } from '../../customer-references/customer-reference-dialogs/customer-reference-dialogs.component';
 import { CustomerReferencesRegistryComponent } from '../../customer-references/customer-references-registry/customer-references-registry.component';
-import { LinkedDocumentsComponent } from '../../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../../documents/directives/linked-documents.directive';
 import { CustomerCloudAccountsComponent } from '../customer-cloud-accounts/customer-cloud-accounts.component';
 import { CustomerDnsAccountsComponent } from '../customer-dns-accounts/customer-dns-accounts.component';
 import { CustomerDunningCasesComponent } from '../customer-dunning-cases/customer-dunning-cases.component';
@@ -106,7 +106,7 @@ const LIST_ROOT = '/administration/customer-profiles';
     CustomerReferenceDialogsComponent,
     CustomerReferencesRegistryComponent,
     CustomerDunningCasesComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     ProfileAccountActionsComponent,
     ProfileAccountPanelComponent,
     ProfileTrustPanelComponent,

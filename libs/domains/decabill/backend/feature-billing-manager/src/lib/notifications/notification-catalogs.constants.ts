@@ -6,8 +6,6 @@ import { CLOUD_ACCOUNTS_EMAIL_SUBJECTS } from './cloud-accounts/cloud-accounts-e
 import { CLOUD_ACCOUNTS_NOTICES } from './cloud-accounts/cloud-accounts-notices.constants';
 import { DNS_EMAIL_SUBJECTS } from './dns/dns-emails.constants';
 import { DNS_NOTICES } from './dns/dns-notices.constants';
-import { DOCUMENTS_EMAIL_SUBJECTS } from './documents/documents-emails.constants';
-import { DOCUMENTS_NOTICES } from './documents/documents-notices.constants';
 import { DUNNING_EMAIL_SUBJECTS } from './dunning/dunning-emails.constants';
 import { INVOICES_EMAIL_SUBJECTS } from './invoices/invoices-emails.constants';
 import { INVOICES_NOTICES } from './invoices/invoices-notices.constants';
@@ -27,7 +25,6 @@ export const BILLING_NOTICES: Readonly<Record<string, EventNotice>> = {
   ...ACCOUNTING_NOTICES,
   ...CLOUD_ACCOUNTS_NOTICES,
   ...DNS_NOTICES,
-  ...DOCUMENTS_NOTICES,
   ...INVOICES_NOTICES,
   ...OFFERS_NOTICES,
   ...OUTPUT_NOTICES,
@@ -40,7 +37,6 @@ export const BILLING_NOTICES: Readonly<Record<string, EventNotice>> = {
 export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
   ...CLOUD_ACCOUNTS_EMAIL_SUBJECTS,
   ...DNS_EMAIL_SUBJECTS,
-  ...DOCUMENTS_EMAIL_SUBJECTS,
   ...DUNNING_EMAIL_SUBJECTS,
   ...INVOICES_EMAIL_SUBJECTS,
   ...OFFERS_EMAIL_SUBJECTS,

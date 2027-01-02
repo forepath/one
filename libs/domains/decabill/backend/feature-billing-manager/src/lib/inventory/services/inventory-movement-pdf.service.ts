@@ -12,6 +12,7 @@ import {
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import {
   code128Geometry,
   compressSerialNumbers,
@@ -23,7 +24,6 @@ import {
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { loadInventoryMovementPdfTemplate } from '../../templates/inventory-movement-pdf-template.loader';
 import {
   INVENTORY_MOVEMENT_DOCUMENT,
@@ -143,7 +143,7 @@ export class InventoryMovementPdfService {
   private readonly template = billingPdfHandlebars.compile(loadInventoryMovementPdfTemplate());
 
   constructor(
-    private readonly htmlRenderer: InvoicePdfHtmlRendererService,
+    private readonly htmlRenderer: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,

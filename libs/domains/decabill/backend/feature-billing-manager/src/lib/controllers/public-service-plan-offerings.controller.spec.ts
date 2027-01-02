@@ -1,3 +1,4 @@
+import { DOCUMENT_TERMS } from '@decabill/documents-api';
 import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
 import { TAX_CALCULATION, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
@@ -8,7 +9,6 @@ import { DataSource } from 'typeorm';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlanPriceVariantsRepository } from '../repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
@@ -17,11 +17,12 @@ import { ProviderLocationsService } from '../services/provider-locations.service
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { registerTestClouds } from '../testing/clouds.testing';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { PublicServicePlanOfferingsController } from './public-service-plan-offerings.controller';
 
-const savedHetznerToken = process.env['HETZNER_API_TOKEN'];
+const savedHetznerToken = process.env['HETZNER_API_'];
 
 beforeAll(() => {
   process.env['HETZNER_API_TOKEN'] = 'test-token';
@@ -84,7 +85,7 @@ describe('PublicServicePlanOfferingsController', () => {
         },
         { provide: PricingService, useValue: { calculate } },
         { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
-        BillingDocumentTermsConfigService,
+        { provide: DOCUMENT_TERMS, useValue: new DocumentTermsStub() },
         {
           provide: TAX_CONTEXT,
           useValue: {
@@ -206,7 +207,7 @@ describe('PublicServicePlanOfferingsController', () => {
         },
         { provide: PricingService, useValue: { calculate } },
         { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
-        BillingDocumentTermsConfigService,
+        { provide: DOCUMENT_TERMS, useValue: new DocumentTermsStub() },
         {
           provide: TAX_CONTEXT,
           useValue: {
@@ -351,7 +352,7 @@ describe('PublicServicePlanOfferingsController', () => {
           },
           { provide: PricingService, useValue: { calculate } },
           { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
-          BillingDocumentTermsConfigService,
+          { provide: DOCUMENT_TERMS, useValue: new DocumentTermsStub() },
           {
             provide: TAX_CONTEXT,
             useValue: {

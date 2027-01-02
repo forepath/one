@@ -36,8 +36,8 @@ describe('kinds of records in the quick search', () => {
   const kinds = Object.assign({}, ...lists);
 
   it('belong to one area each', () => {
-    expect(lists.flatMap((list) => Object.keys(list))).toHaveLength(30);
-    expect(Object.keys(kinds)).toHaveLength(30);
+    expect(lists.flatMap((list) => Object.keys(list))).toHaveLength(27);
+    expect(Object.keys(kinds)).toHaveLength(27);
   });
 
   it('stay in the area of the record, so the console mode follows', () => {

@@ -5,6 +5,7 @@ import {
   type IssuerProfile,
 } from '@decabill/platform-api';
 import type { PostalAddressPosition, PostalLetterRecipient } from '@forepath/decabill/backend/util-contributor-host';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
   outputFormatter,
@@ -12,11 +13,10 @@ import {
   resolveCountryDisplayName,
 } from '@forepath/shared/backend/util-i18n';
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { PDFDocument, PageSizes } from 'pdf-lib';
+import { PageSizes, PDFDocument } from 'pdf-lib';
 
 import type { DeliverableDocumentType } from '../constants/document-delivery.constants';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
-import { InvoicePdfHtmlRendererService } from '../services/invoice-pdf-html-renderer.service';
 import { loadPostalCoverPageTemplate } from '../templates/postal-cover-page-template.loader';
 
 export interface BuildPostalLetterParams {
@@ -61,7 +61,7 @@ export class PostalLetterDocumentService {
   private readonly coverTemplate = billingPdfHandlebars.compile(loadPostalCoverPageTemplate());
 
   constructor(
-    private readonly renderer: InvoicePdfHtmlRendererService,
+    private readonly renderer: HtmlPdfRendererService,
     @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
   ) {}
 

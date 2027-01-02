@@ -36,11 +36,4 @@ export const BILLING_EMAIL_EVENTS = [
   'customer_dns_account.unlocked',
   'dunning_notice.issued',
   'collection_case.submitted',
-  'document.signature_requested',
-  'document.signature_reminder',
-  'document.signing_code',
-  'document.completed',
-  'document.declined',
-  'document.voided',
-  'document.expired',
 ] as const;

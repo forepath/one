@@ -1,19 +1,14 @@
+import { type DocumentRecord, DOCUMENTS_API, type DocumentsApi, DocumentStatus } from '@decabill/documents-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Inject, BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
-import { DocumentEventType, DocumentStatus } from '../../documents/constants/document.constants';
-import type { DocumentEntity } from '../../documents/entities/document.entity';
-import { DocumentEventsRepository } from '../../documents/repositories/document-events.repository';
-import { DocumentDeliveryClaimsService } from '../../documents/services/document-delivery-claims.service';
-import { DocumentNotificationsService } from '../../documents/services/document-notifications.service';
 import type { DunningNoticeEntity } from '../../dunning/entities/dunning-notice.entity';
 import { DunningCasesRepository, DunningNoticesRepository } from '../../dunning/repositories/dunning.repositories';
 import { DunningDocumentsService } from '../../dunning/services/dunning-documents.service';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
 import { DunningEmailsService } from '../../notifications/dunning/dunning-emails.service';
 import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
 import { InvoicesEmailsService } from '../../notifications/invoices/invoices-emails.service';
@@ -38,7 +33,7 @@ import { InvoiceService } from '../../services/invoice.service';
 import { DocumentDeliveryService, type DocumentSendPayload } from '../document-delivery.service';
 import type { SpoolJobEntity } from '../entities/spool-job.entity';
 import { PreferredLetterService } from '../preferred-letter.service';
-import { SpoolPermanentError, type SpoolKindHandler, type SpoolRunResult } from '../spool-kind-handler.interface';
+import { type SpoolKindHandler, SpoolPermanentError, type SpoolRunResult } from '../spool-kind-handler.interface';
 import { SpoolJobKind } from '../spooler.constants';
 
 type DeliverableDocument =
@@ -46,7 +41,7 @@ type DeliverableDocument =
   | { type: DeliverableDocumentType.OFFER; offer: OfferEntity }
   | { type: DeliverableDocumentType.ORDER_CONFIRMATION; offer: OfferEntity }
   | { type: DeliverableDocumentType.DUNNING_NOTICE; notice: DunningNoticeEntity; invoice: InvoiceEntity }
-  | { type: DeliverableDocumentType.SIGNED_DOCUMENT; document: DocumentEntity };
+  | { type: DeliverableDocumentType.SIGNED_DOCUMENT; document: DocumentRecord };
 
 function documentUserId(document: DeliverableDocument): string {
   if (document.type === DeliverableDocumentType.OFFER || document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
@@ -89,13 +84,10 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly dunningDocuments: DunningDocumentsService,
     private readonly offerConfirmationService: OfferConfirmationService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly documentWebhooks?: DocumentsEventsService,
     @Optional() private readonly offerEvents?: OffersEventsService,
     @Optional() private readonly dunningEvents?: DunningEventsService,
     @Optional() private readonly invoiceEvents?: InvoicesEventsService,
-    @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
-    @Optional() private readonly documentNotifications?: DocumentNotificationsService,
-    @Optional() private readonly documentEvents?: DocumentEventsRepository,
+    @Optional() @Inject(DOCUMENTS_API) private readonly signedDocuments?: DocumentsApi,
     @Optional() private readonly fileStorage?: FileStorageService,
   ) {}
 
@@ -170,7 +162,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     let queued: boolean;
 
     if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
-      queued = (await this.documentNotifications?.deliverToCustomer(document.document)) ?? false;
+      queued = (await this.signedDocuments?.sendFinalCopy(document.document.id)) ?? false;
     } else if (document.type === DeliverableDocumentType.OFFER) {
       const storageKey = await this.offerArchiveService.getStoredPdfKey(document.offer);
 
@@ -522,11 +514,11 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
       const signed = document.document;
 
-      await this.documentEvents?.append({
-        documentId: signed.id,
-        type: DocumentEventType.DELIVERED,
+      await this.signedDocuments?.recordDelivery(signed.id, {
+        channel,
+        spoolJobId: job.id,
+        supplementary: payload.supplementary === true,
         actorUserId: payload.adminUserId,
-        details: { channel, spoolJobId: job.id, supplementary: payload.supplementary === true },
       });
       await this.auditLog.log({
         process: `document.send${suffix}`,
@@ -590,7 +582,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
   private publishSent(document: DeliverableDocument, context: DocumentSentContext): void {
     try {
       if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
-        this.documentWebhooks?.publishDocument('document.delivered', document.document, { channel: context.channel });
+        void this.signedDocuments?.publishDelivered(document.document.id, context.channel).catch(() => undefined);
       } else if (document.type === DeliverableDocumentType.OFFER) {
         this.offerEvents?.publishOfferSent(document.offer, context);
       } else if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {

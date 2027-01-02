@@ -1,11 +1,12 @@
 import { toEventMessage } from '@decabill/notifications';
-import { BILLING_NOTICES, BILLING_NOTIFICATION_EVENTS, checkDecabillRegistrations } from '@forepath/decabill/backend';
+import { checkDecabillRegistrations } from '@forepath/decabill/backend';
 
 import { CONTRIBUTORS } from '../contributors';
 
-const messageOf = (type: string, data: Record<string, unknown>) => toEventMessage(type, data, BILLING_NOTICES[type]);
-const resolvedBy = (type: string, data: Record<string, unknown>) => BILLING_NOTICES[type]?.resolves?.(data) ?? null;
-const isBillingEvent = (type: string): boolean => (BILLING_NOTIFICATION_EVENTS as readonly string[]).includes(type);
+import { ALL_EVENTS, ALL_NOTICES } from './area-notifications.testing';
+
+const messageOf = (type: string, data: Record<string, unknown>) => toEventMessage(type, data, ALL_NOTICES[type]);
+const resolvedBy = (type: string, data: Record<string, unknown>) => ALL_NOTICES[type]?.resolves?.(data) ?? null;
 /** Payload keys that must never reach a live notification. */
 const FORBIDDEN_PARAM_KEYS = [
   'email',
@@ -29,10 +30,10 @@ describe('Decabill in-app notification rules', () => {
     );
 
     expect(ofContributors.length).toBeGreaterThan(10);
-    expect(Object.keys(BILLING_NOTICES).filter((type) => !isBillingEvent(type))).toEqual([]);
+    expect(Object.keys(ALL_NOTICES).filter((type) => !ALL_EVENTS.includes(type))).toEqual([]);
 
-    for (const [, rule] of [...Object.entries(BILLING_NOTICES), ...ofContributors]) {
-      const keys = (rule.params ?? []).map((spec) => (typeof spec === 'string' ? spec : spec[1]));
+    for (const [, rule] of [...Object.entries(ALL_NOTICES), ...ofContributors]) {
+      const keys = (rule?.params ?? []).map((spec) => (typeof spec === 'string' ? spec : spec[1]));
 
       for (const forbidden of FORBIDDEN_PARAM_KEYS) {
         expect(keys).not.toContain(forbidden);
@@ -40,8 +41,8 @@ describe('Decabill in-app notification rules', () => {
     }
 
     // Module notices are published by the sink (rate limited, with default message), not by the rule catalog.
-    expect(BILLING_NOTICES['addon.notice']).toBeUndefined();
-    expect(BILLING_NOTIFICATION_EVENTS).toContain('addon.notice');
+    expect(ALL_NOTICES['addon.notice']).toBeUndefined();
+    expect(ALL_EVENTS).toContain('addon.notice');
   });
 
   it('maps customer events with whitelisted params (renames, drops nested values and error texts)', () => {

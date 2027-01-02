@@ -1,7 +1,7 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../../constants/document-terms.constants';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { DocumentTermsStub } from '../../testing/document-terms.testing';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -32,7 +32,7 @@ describe('OfferArchiveService.getPdfBuffer', () => {
     {} as never,
     {} as never,
     {} as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     invoicingConfig,
   );
   const sent = (pdfStorageKey: string | null): OfferEntity =>
@@ -114,7 +114,7 @@ describe('OfferArchiveService.archive', () => {
     update: jest.fn(async (_id: string, patch: Partial<OfferEntity>) => ({ ...draft, ...patch })),
   };
   const offerLineItemsRepository = { findByOfferId: jest.fn(), update: jest.fn() };
-  const documentTermsConfig = new BillingDocumentTermsConfigService();
+  const documentTerms = new DocumentTermsStub();
   const archiveProfiles = {
     findByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
     isProfileComplete: jest.fn().mockReturnValue(true),
@@ -159,17 +159,14 @@ describe('OfferArchiveService.archive', () => {
     { publishOffer: jest.fn() } as never,
     { scheduleUpsert: jest.fn() } as never,
     { log: jest.fn() } as never,
-    documentTermsConfig,
+    documentTerms,
     invoicingConfig,
   );
 
-  afterEach(() => {
-    delete process.env.BILLING_DEFAULT_PAYMENT_DUE_DAYS;
-  });
+  afterEach(() => documentTerms.reset());
 
   it('freezes the offer terms (global default for unset facets) before rendering the PDF', async () => {
-    process.env.BILLING_DEFAULT_PAYMENT_DUE_DAYS = '10';
-    documentTermsConfig.onModuleInit();
+    documentTerms.defaults = { paymentDueDays: 10, deliveryTerms: null };
     offersRepository.findByIdOrThrow.mockResolvedValue(draft);
     offerLineItemsRepository.findByOfferId.mockResolvedValue(draft.lineItems);
 
@@ -192,7 +189,6 @@ describe('OfferArchiveService.archive', () => {
   });
 
   it('freezes the customer language and renders the PDF in it', async () => {
-    documentTermsConfig.onModuleInit();
     offersRepository.findByIdOrThrow.mockResolvedValue(draft);
     offerLineItemsRepository.findByOfferId.mockResolvedValue(draft.lineItems);
     archiveProfiles.findByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
@@ -290,7 +286,7 @@ describe('OfferArchiveService finalize and send', () => {
     { publishOffer: jest.fn(), publishOfferSent: jest.fn() } as never,
     searchIndex as never,
     auditLog as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     invoicingConfig,
   );
   const archived = (patch: Partial<OfferEntity> = {}): OfferEntity =>

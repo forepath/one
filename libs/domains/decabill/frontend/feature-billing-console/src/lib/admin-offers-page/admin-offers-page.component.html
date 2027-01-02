@@ -601,7 +601,8 @@
     title="Payment and delivery terms"
     i18n-title="@@featureServicePlans-documentTerms"
   >
-    <framework-document-terms-fields
+    <ng-container
+      frameworkDocumentTermsFields
       [form]="createTermsForm"
       idPrefix="createOffer"
       [inherited]="documentTermsDefaults()"
@@ -632,7 +633,7 @@
     i18n-title="@@featureAdminOffers-createNoteCardTitle"
     data-testid="admin-offers-create-note-card"
   >
-    <framework-document-note-field controlId="createOfferNote" [(value)]="createNote" />
+    <ng-container frameworkDocumentNoteField controlId="createOfferNote" [(value)]="createNote" />
   </fpc-item-card>
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     <framework-pricing-totals-summary
@@ -691,7 +692,8 @@
       title="Payment and delivery terms"
       i18n-title="@@featureServicePlans-documentTerms"
     >
-      <framework-document-terms-fields
+      <ng-container
+        frameworkDocumentTermsFields
         [form]="editTermsForm"
         idPrefix="editOffer"
         [inherited]="documentTermsDefaults()"
@@ -722,7 +724,7 @@
       i18n-title="@@featureAdminOffers-editNoteCardTitle"
       data-testid="admin-offers-edit-note-card"
     >
-      <framework-document-note-field controlId="editOfferNote" [(value)]="editNote" />
+      <ng-container frameworkDocumentNoteField controlId="editOfferNote" [(value)]="editNote" />
     </fpc-item-card>
     @if (editForm.id) {
       <fpc-collapsible-card
@@ -733,7 +735,12 @@
         [flush]="true"
         data-testid="admin-offer-edit-documents"
       >
-        <framework-linked-documents linkType="offer" [targetId]="editForm.id" [hostModalOpen]="editModalOpen" />
+        <ng-container
+          frameworkLinkedDocuments
+          linkType="offer"
+          [targetId]="editForm.id"
+          [hostModalOpen]="editModalOpen"
+        />
       </fpc-collapsible-card>
     }
   }
@@ -863,11 +870,11 @@
         </div>
       </fpc-item-card>
 
-      <framework-document-terms-summary [terms]="detail.effectiveDocumentTerms ?? detail" />
+      <ng-container frameworkDocumentTermsSummary [terms]="detail.effectiveDocumentTerms ?? detail" />
 
       <framework-customer-references-summary [references]="detail.customerReferences" />
 
-      <framework-document-note-summary [note]="detail.note" />
+      <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
       <fpc-item-card
         class="d-block"
@@ -994,7 +1001,12 @@
         [flush]="true"
         data-testid="admin-offer-preview-documents"
       >
-        <framework-linked-documents linkType="offer" [targetId]="detail.id" [hostModalOpen]="previewOfferModalOpen" />
+        <ng-container
+          frameworkLinkedDocuments
+          linkType="offer"
+          [targetId]="detail.id"
+          [hostModalOpen]="previewOfferModalOpen"
+        />
       </fpc-collapsible-card>
     </article>
   }

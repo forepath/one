@@ -89,7 +89,6 @@ describe('DocumentSendSpoolHandler', () => {
     notifications as never,
     notifications as never,
     notifications as never,
-    notifications as never,
   );
 
   beforeEach(() => {

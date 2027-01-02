@@ -17,6 +17,14 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { documentNoteToInput } from '@decabill/documents-api';
+import {
+  documentTermsFormToInput,
+  emptyDocumentTermsForm,
+  isDocumentTermsFormValid,
+  type DocumentTermsFormModel,
+  type DocumentTermsColumns,
+} from '@decabill/documents-api';
 import {
   AdminBillingFacade,
   AdminBillingService,
@@ -43,7 +51,6 @@ import {
   type SupplierInvoiceDetailResponse,
   type SupplierInvoiceLineItemDto,
   type TaxPreviewRates,
-  type DocumentTerms,
   type CustomerReferences,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
@@ -159,17 +166,10 @@ import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
 } from '../document-delivery/delivery-choice/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
-import { documentNoteToInput } from '../document-note/document-note.util';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
-import {
-  documentTermsFormToInput,
-  emptyDocumentTermsForm,
-  isDocumentTermsFormValid,
-  type DocumentTermsFormModel,
-} from '../document-terms/document-terms.util';
+import { DocumentNoteFieldDirective } from '../documents/directives/document-note-field.directive';
+import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
+import { DocumentTermsFieldsDirective } from '../documents/directives/document-terms-fields.directive';
+import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { AdminInvoiceDunningModalComponent } from '../dunning/admin-invoice-dunning-modal/admin-invoice-dunning-modal.component';
 import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
@@ -258,7 +258,7 @@ interface InvoicePreviewView {
   totalGross: number;
   balanceDue: number;
   /** Payment / delivery terms frozen on the invoice (customer invoices only). */
-  terms?: Partial<DocumentTerms> | null;
+  terms?: Partial<DocumentTermsColumns> | null;
   /** Document note (customer invoices only). */
   note?: string | null;
   /** The customer's references (customer invoices) or our order references (supplier invoices). */
@@ -284,10 +284,10 @@ type AdminBillingPerspective = 'customer' | 'supplier';
     FxNoticeComponent,
     FpcMoneyPipe,
     FpcDatePipe,
-    DocumentTermsFieldsComponent,
-    DocumentTermsSummaryComponent,
-    DocumentNoteFieldComponent,
-    DocumentNoteSummaryComponent,
+    DocumentTermsFieldsDirective,
+    DocumentTermsSummaryDirective,
+    DocumentNoteFieldDirective,
+    DocumentNoteSummaryDirective,
     FpcBoardLaneComponent,
     FpcSectionRowComponent,
     FpcSectionColumnComponent,

@@ -419,7 +419,7 @@
       <fpc-tab id="documents" [label]="tabLabel('documents')">
         @if (projectId) {
           <div class="section__content-wrapper d-flex flex-column h-100" data-testid="project-documents">
-            <framework-linked-documents linkType="project" [targetId]="projectId" [nested]="false" />
+            <ng-container frameworkLinkedDocuments linkType="project" [targetId]="projectId" [nested]="false" />
           </div>
         }
       </fpc-tab>
@@ -842,7 +842,7 @@
       i18n-title="@@featureProjectDetail-billDeliveryCardTitle"
       data-testid="project-bill-delivery-card"
     >
-      <framework-document-note-field class="d-block" controlId="billTimeNote" [(value)]="billNote" />
+      <ng-container frameworkDocumentNoteField controlId="billTimeNote" [(value)]="billNote" />
       @if (postalAvailable()) {
         <framework-delivery-choice
           class="d-block mt-3"

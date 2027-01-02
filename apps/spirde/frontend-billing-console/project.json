@@ -9,6 +9,7 @@
     "locales": {
       "de": [
         "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/documents/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/files/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/notifications/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/platform/console/src/i18n/messages.de.xlf",

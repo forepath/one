@@ -33,7 +33,7 @@ import { accountingMonthLabel, accountingSeriesChart } from '../../accounting/ac
 import { AdminBillingPageComponent } from '../../admin-billing-page/admin-billing-page.component';
 import { getCustomerTypeLabel, getVatIdValidationStatusLabel } from '../../billing-status-labels';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
-import { LinkedDocumentsComponent } from '../../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../../documents/directives/linked-documents.directive';
 import { PROFILE_DETAIL_HOST, parseProfileTab, type ProfileHostAction } from '../profile-detail-host';
 import { formatCurrencyAmounts, monthsAgoIso, profileDisplayName, todayIso } from '../profile-detail.util';
 import {
@@ -73,7 +73,7 @@ const LIST_ROOT = '/administration/supplier-profiles';
     FpcTabComponent,
     FpcTabGroupComponent,
     CostCenterChartComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     ProfileRelatedListComponent,
     SupplierArticlesComponent,
     ProfileTrustPanelComponent,

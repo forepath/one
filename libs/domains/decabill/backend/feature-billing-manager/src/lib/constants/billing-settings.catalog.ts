@@ -7,7 +7,6 @@ import { CATALOG_SETTINGS } from './settings/catalog.settings';
 import { COST_CENTERS_SETTINGS } from './settings/cost-centers.settings';
 import { DATEV_SETTINGS } from './settings/datev.settings';
 import { DNS_SETTINGS } from './settings/dns.settings';
-import { DOCUMENTS_SETTINGS } from './settings/documents.settings';
 import { DUNNING_SETTINGS } from './settings/dunning.settings';
 import { FILES_SETTINGS } from './settings/files.settings';
 import { INVENTORY_SETTINGS } from './settings/inventory.settings';
@@ -48,7 +47,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   ...COST_CENTERS_SETTINGS,
   ...DATEV_SETTINGS,
   ...DNS_SETTINGS,
-  ...DOCUMENTS_SETTINGS,
   ...DUNNING_SETTINGS,
   ...FILES_SETTINGS,
   ...INVENTORY_SETTINGS,
@@ -152,6 +150,7 @@ export const BILLING_SETTINGS_ORDER: readonly string[] = [
   'UPDATE_CHECK_CRON',
   'UPDATE_CHECK_TIMEZONE',
   'STORED_FILES_BACKFILL_INTERVAL',
+  'SEARCH_REINDEX_INTERVAL',
 ];
 
 /** All categories in the order of the page. Those of the add-ons are sorted by name. */

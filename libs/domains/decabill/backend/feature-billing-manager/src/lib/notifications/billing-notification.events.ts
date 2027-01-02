@@ -299,23 +299,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'customer_dns_account.unlocked',
   'customer_dns_account.verified',
   'customer_dns_account.verification_failed',
-  'reference_document.uploaded',
-  'reference_document.deleted',
-  'document.created',
-  'document.updated',
-  'document.sent',
-  'document.completed',
-  'document.declined',
-  'document.voided',
-  'document.expired',
-  'document.deleted',
-  'document.delivered',
-  'document.party.invited',
-  'document.party.viewed',
-  'document.party.signed',
-  'document.party.declined',
-  'document_template.version_published',
-  'document_building_block.version_published',
 ] as const;
 
 export type BillingNotificationEventType = (typeof BILLING_NOTIFICATION_EVENTS)[number];

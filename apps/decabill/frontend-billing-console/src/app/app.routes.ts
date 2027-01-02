@@ -1,5 +1,6 @@
 import { inject, LOCALE_ID } from '@angular/core';
 import { Route } from '@angular/router';
+import { createDocumentsRoutes, provideDocuments } from '@decabill/documents-console';
 import { createFilesRoutes } from '@decabill/files-console';
 import { provideNotificationFields } from '@decabill/notifications-console';
 import { loadConsoleFrame } from '@decabill/platform-console';
@@ -46,11 +47,12 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
       ...createTaxCurrencyRoutes([authGuard, billingAdminGuard]),
       ...createSigningKeysRoutes([authGuard, billingAdminGuard, adminOnlyGuard]),
       ...createVerifyRoutes(),
+      ...createDocumentsRoutes({ customer: [authGuard], staff: [authGuard, billingAdminGuard] }),
     ],
     [...AREA_UIS, ...CONTRIBUTOR_UIS, ...parts],
     loadConsoleFrame,
     loadQuickSearch,
-    [provideNotificationFields()],
+    [provideDocuments(), provideNotificationFields()],
   );
 }
 

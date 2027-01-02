@@ -1,7 +1,7 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { BadRequestException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../../constants/document-terms.constants';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { DocumentTermsStub } from '../../testing/document-terms.testing';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 
@@ -84,7 +84,7 @@ describe('OffersAdminService', () => {
     offerArchiveService as never,
     billingNotificationPublisher as never,
     billingSearchIndexService as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
     new OfferInvoicingConfigService(),
   );
@@ -177,7 +177,7 @@ describe('OffersAdminService', () => {
       offerArchiveService as never,
       billingNotificationPublisher as never,
       billingSearchIndexService as never,
-      new BillingDocumentTermsConfigService(),
+      new DocumentTermsStub(),
       { findByIds: jest.fn().mockResolvedValue([]) } as never,
       new OfferInvoicingConfigService(),
       undefined,
@@ -417,7 +417,7 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     offerArchiveService as never,
     { publishOffer: jest.fn() } as never,
     { scheduleUpsert: jest.fn() } as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
     new OfferInvoicingConfigService(),
     undefined,
@@ -614,7 +614,7 @@ describe('OffersAdminService order confirmation and held invoices', () => {
     {} as never,
     { publishOffer: jest.fn() } as never,
     { scheduleUpsert: jest.fn() } as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
     new OfferInvoicingConfigService(),
     undefined,

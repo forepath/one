@@ -54,7 +54,7 @@ describe('DocumentDeliveryService', () => {
   });
 
   describe('signed documents', () => {
-    const signedDocuments = { findById: jest.fn(), claim: jest.fn(), release: jest.fn() };
+    const signedDocuments = { findById: jest.fn(), claimDelivery: jest.fn(), releaseDelivery: jest.fn() };
     const withDocuments = new DocumentDeliveryService(
       spooler as never,
       invoicesRepository as never,
@@ -78,12 +78,12 @@ describe('DocumentDeliveryService', () => {
 
     it('claims a completed document for its customer and spools the send', async () => {
       signedDocuments.findById.mockResolvedValue(completed);
-      signedDocuments.claim.mockResolvedValue(true);
+      signedDocuments.claimDelivery.mockResolvedValue(true);
 
       const { job } = await withDocuments.spoolSignedDocument('doc-1', DocumentDeliveryChannel.LETTER, 'admin-1');
 
       expect(postalLetterService.prepare).toHaveBeenCalledWith('cust-1');
-      expect(signedDocuments.claim).toHaveBeenCalledWith('doc-1', expect.any(Date), 'letter');
+      expect(signedDocuments.claimDelivery).toHaveBeenCalledWith('doc-1', expect.any(Date), 'letter');
       expect(spooler.create).toHaveBeenCalledWith(
         expect.objectContaining({
           kind: SpoolJobKind.DOCUMENT_SEND,
@@ -103,19 +103,19 @@ describe('DocumentDeliveryService', () => {
       signedDocuments.findById.mockResolvedValue({ ...completed, ...patch });
 
       await expect(withDocuments.spoolSignedDocument('doc-1', DocumentDeliveryChannel.EMAIL)).rejects.toThrow(message);
-      expect(signedDocuments.claim).not.toHaveBeenCalled();
+      expect(signedDocuments.claimDelivery).not.toHaveBeenCalled();
     });
 
     it('claims and releases signed documents through the document claims', async () => {
-      signedDocuments.claim.mockResolvedValue(true);
-      signedDocuments.release.mockResolvedValue(true);
+      signedDocuments.claimDelivery.mockResolvedValue(true);
+      signedDocuments.releaseDelivery.mockResolvedValue(true);
       const at = new Date();
 
       await expect(
         withDocuments.claim(DeliverableDocumentType.SIGNED_DOCUMENT, 'doc-1', at, DocumentDeliveryChannel.EMAIL),
       ).resolves.toBe(true);
       await expect(withDocuments.release(DeliverableDocumentType.SIGNED_DOCUMENT, 'doc-1', at)).resolves.toBe(true);
-      expect(signedDocuments.release).toHaveBeenCalledWith('doc-1', at);
+      expect(signedDocuments.releaseDelivery).toHaveBeenCalledWith('doc-1', at);
     });
   });
 

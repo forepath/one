@@ -45,12 +45,6 @@ export function createNotificationLinks({ isStaff, serviceLink }: DecabillNotifi
     { staff, customer, search, param }: Readonly<Record<'staff' | 'customer' | 'search' | 'param', string>>,
   ): NotificationLink =>
     isStaff() ? toLink([staff], { [search]: notificationParam(event, param) || undefined }) : toLink([customer]);
-  const toDocument = (event: ServerNotificationEvent, staffPage: readonly string[]): NotificationLink => {
-    const id = notificationParam(event, 'documentId');
-    const list = isStaff() ? '/administration/documents' : '/documents';
-
-    return toLink(id ? [list, id, ...(isStaff() ? staffPage : [])] : [list]);
-  };
   /** Staff open the accounts of a customer from the profile. */
   const toAccount = (event: ServerNotificationEvent, idParam: string, page: readonly string[]): NotificationLink => {
     const id = notificationParam(event, idParam);
@@ -83,8 +77,6 @@ export function createNotificationLinks({ isStaff, serviceLink }: DecabillNotifi
       }),
     offer: (event) =>
       toList(event, { staff: '/administration/offers', customer: '/offers', search: 'off-q', param: 'offerNumber' }),
-    document: (event) => toDocument(event, []),
-    signature: (event) => toDocument(event, ['sign']),
     cloudAccount: (event) => toAccount(event, 'customerCloudAccountId', ['/cloud-accounts']),
     dnsAccount: (event) => toAccount(event, 'customerDnsAccountId', ['/cloud-accounts', 'dns']),
   };

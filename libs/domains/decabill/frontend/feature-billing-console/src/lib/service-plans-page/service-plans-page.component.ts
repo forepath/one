@@ -3,6 +3,14 @@ import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectio
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
+  documentTermsFormFromTerms,
+  documentTermsFormToInput,
+  emptyDocumentTermsForm,
+  isDocumentTermsFormValid,
+  type DocumentTermsFormModel,
+  type EffectiveDocumentTerms,
+} from '@decabill/documents-api';
+import {
   ServicePlansFacade,
   ServiceTypesFacade,
   ServiceTypesService,
@@ -52,7 +60,6 @@ import {
   type TaxCategory,
   type TaxPreviewRates,
   type UpdateServicePlanDto,
-  type EffectiveDocumentTerms,
   isNoneServiceTypeId,
   AdminDnsZonesService,
   type DnsPlanZoneOffer,
@@ -137,14 +144,7 @@ import {
   getUnavailableLabel,
 } from '../billing-status-labels';
 import { DNS_LABEL_MODE_OPTIONS, dnsLabelModeLabels } from '../dns-zones-page/dns-label-modes';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
-import {
-  documentTermsFormFromTerms,
-  documentTermsFormToInput,
-  emptyDocumentTermsForm,
-  isDocumentTermsFormValid,
-  type DocumentTermsFormModel,
-} from '../document-terms/document-terms.util';
+import { DocumentTermsFieldsDirective } from '../documents/directives/document-terms-fields.directive';
 import { DOMAIN_TLDS_CONFIG_KEY, isDomainServiceType } from '../domain-plan.util';
 import { InventoryArticleImagesComponent } from '../inventory/inventory-article-images/inventory-article-images.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
@@ -274,7 +274,7 @@ interface ServerTypeProviderGroup {
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
-    DocumentTermsFieldsComponent,
+    DocumentTermsFieldsDirective,
     InventoryArticleSelectComponent,
     PlanPricesDialogComponent,
   ],

@@ -228,11 +228,11 @@
       </div>
     </fpc-item-card>
     <div class="d-flex flex-column gap-3 mt-3">
-      <framework-document-terms-summary [terms]="detail" />
+      <ng-container frameworkDocumentTermsSummary [terms]="detail" />
 
       <framework-customer-references-summary [references]="detail.customerReferences" />
 
-      <framework-document-note-summary [note]="detail.note" />
+      <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
       @if (detail.invoicing && hasOneOffLines(detail)) {
         <p class="small text-body-secondary mb-0" data-testid="offer-preview-invoicing">

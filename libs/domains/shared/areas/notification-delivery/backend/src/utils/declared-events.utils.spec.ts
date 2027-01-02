@@ -58,6 +58,15 @@ describe('events of areas and contributors', () => {
     expect(translate).toHaveBeenCalledWith('email.acmeFound.subject', { name: 'web' });
   });
 
+  it('takes texts that several emails share once', () => {
+    const email = FOUND.email as NonNullable<typeof FOUND.email>;
+    const again = { ...FOUND, type: 'acme_scan.again', email: { ...email, template: 'acme-again' } };
+    const shared = withDeclaredEvents(options, [FOUND, again]);
+
+    expect(Object.keys(shared.email?.templates ?? {})).toEqual(['acme-found', 'acme-again']);
+    expect(shared.email?.messages?.translate('en', 'email.acmeFound.title')).toBe('Found');
+  });
+
   it('leaves the texts of the application as they were', () => {
     expect(options.email?.messages?.has?.('email.acmeFound.title')).not.toBe(true);
   });

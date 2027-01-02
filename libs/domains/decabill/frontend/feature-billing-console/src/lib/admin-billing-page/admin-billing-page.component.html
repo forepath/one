@@ -706,7 +706,8 @@
       </fpc-form-field>
     }
     @if (pendingAction() === 'void' && !pendingSupplierInvoice()) {
-      <framework-document-note-field
+      <ng-container
+        frameworkDocumentNoteField
         controlId="actionCreditNoteNote"
         i18n-label="@@featureAdminBilling-creditNoteNote"
         label="Note on the credit note (optional)"
@@ -900,14 +901,14 @@
         </div>
       </fpc-item-card>
 
-      <framework-document-terms-summary [terms]="detail.terms" />
+      <ng-container frameworkDocumentTermsSummary [terms]="detail.terms" />
 
       <framework-customer-references-summary
         [references]="detail.customerReferences"
         [heading]="detail.supplierReferences ? ourReferencesHeading : null"
       />
 
-      <framework-document-note-summary [note]="detail.note" />
+      <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
       <fpc-item-card class="d-block" flush title="Line items" i18n-title="@@featureInvoices-lineItems">
         <div class="table-responsive">
@@ -1165,7 +1166,7 @@
       i18n-title="@@featureAdminInvoices-createNoteCardTitle"
       data-testid="admin-invoice-create-note-card"
     >
-      <framework-document-note-field controlId="createInvoiceNote" [(value)]="createNote" />
+      <ng-container frameworkDocumentNoteField controlId="createInvoiceNote" [(value)]="createNote" />
     </fpc-item-card>
     <fpc-item-card
       class="d-block"
@@ -1471,7 +1472,7 @@
       i18n-title="@@featureAdminInvoices-editNoteCardTitle"
       data-testid="admin-invoice-edit-note-card"
     >
-      <framework-document-note-field controlId="editInvoiceNote" [(value)]="editNote" />
+      <ng-container frameworkDocumentNoteField controlId="editInvoiceNote" [(value)]="editNote" />
     </fpc-item-card>
     <fpc-item-card
       class="d-block"
@@ -1575,7 +1576,7 @@
           This invoice was held for an accepted offer. It is issued with the offer's payment and delivery terms.
         </p>
       } @else {
-        <framework-document-terms-fields [form]="issueTermsForm" idPrefix="issueInvoice" />
+        <ng-container frameworkDocumentTermsFields [form]="issueTermsForm" idPrefix="issueInvoice" />
       }
     </fpc-item-card>
     <fpc-item-card

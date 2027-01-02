@@ -1,3 +1,4 @@
+import { DOCUMENT_DELIVERY, DOCUMENT_RECORD_SOURCES, REFERENCE_OWNER_SOURCES } from '@decabill/documents-api';
 import { FILE_LOCATIONS } from '@decabill/files-api';
 import { AUDIT_LOGS, ISSUER_PROFILES, PROFILE_LANGUAGES, TENANTS } from '@decabill/platform-api';
 import { BOOKS, CURRENCY_USAGE } from '@decabill/tax-currency-api';
@@ -12,10 +13,10 @@ import {
   COLLECTION_SETTINGS,
   CURRENCY_RATES,
   CUSTOMER_DNS_ACCOUNTS,
-  DNS_ZONES,
   DNS_ZONE_GRANTS,
   DNS_ZONE_HOSTING,
   DNS_ZONE_OFFERS,
+  DNS_ZONES,
   EVENTS,
   HOSTNAME_LEASES,
   HOSTNAME_RECORDS,
@@ -25,19 +26,19 @@ import {
   NODE_EXECUTION,
   PLANS,
   PORT_CLAIMS,
-  PROVIDERS,
   PROVIDER_CREDENTIALS,
+  PROVIDERS,
   QUICK_SEARCH_RECORDS,
   REGISTRARS,
-  SERVICES,
   SERVICE_HOSTNAMES,
   SERVICE_LIFECYCLE,
   SERVICE_MEASUREMENTS,
-  SUBSCRIPTIONS,
+  SERVICES,
   SUBSCRIPTION_ADDONS,
+  SUBSCRIPTIONS,
   TENANT_VIEWS,
-  USERS,
   USER_CONFIRMATION,
+  USERS,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { UserEntity, UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_SOURCES } from '@forepath/search-index-api';
@@ -96,12 +97,15 @@ import { BooksService } from './books.service';
 import { ContributorEventsService } from './contributor-events.service';
 import { CurrencyRatesService } from './currency-rates.service';
 import { CurrencyUsageService } from './currency-usage.service';
+import { DocumentLettersService } from './document-letters.service';
+import { DocumentRecordSourcesService } from './document-records/document-record-sources.service';
 import { RegistrarsService } from './domain-registrars/registrars.service';
 import { FileLocationsService } from './file-locations/file-locations.service';
 import { NodeAgentsHostService } from './node-agents-host.service';
 import { PortClaimsService } from './port-claims.service';
 import { ProfileLanguagesService } from './profile-languages.service';
 import { ProvidersService } from './providers.service';
+import { ReferenceOwnerSourcesService } from './reference-owner-sources.service';
 import { ServiceMeasurementsService } from './service-measurements.service';
 import { UserConfirmationService } from './user-confirmation.service';
 
@@ -157,6 +161,9 @@ const PLATFORM = [
   offer(CURRENCY_USAGE, CurrencyUsageService),
   offer(SEARCH_SOURCES, SearchIndexSourcesService),
   offer(QUICK_SEARCH_RECORDS, QuickSearchRecordsService),
+  offer(DOCUMENT_RECORD_SOURCES, DocumentRecordSourcesService),
+  offer(REFERENCE_OWNER_SOURCES, ReferenceOwnerSourcesService),
+  offer(DOCUMENT_DELIVERY, DocumentLettersService),
 ];
 
 /** The side of the host API that contributors inject. They only see the tokens, never the classes behind them. */
@@ -198,6 +205,8 @@ const PLATFORM = [
     DnsZoneGrantsRepository,
     DnsZonesRepository,
     DnsZonesService,
+    DocumentLettersService,
+    DocumentRecordSourcesService,
     DunningConfigService,
     HostnameReservationService,
     LeasedHostnameDnsService,
@@ -208,6 +217,7 @@ const PLATFORM = [
     NodeAgentsRepository,
     ProfileLanguagesService,
     ProvidersService,
+    ReferenceOwnerSourcesService,
     RegistrarsService,
     FileLocationsService,
     QuickSearchRecordsService,

@@ -1,5 +1,6 @@
+import { DOCUMENTS_API, type DocumentsApi } from '@decabill/documents-api';
 import { TENANTS, type TenantsApi } from '@decabill/platform-api';
-import { Inject, BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { instanceToPlain } from 'class-transformer';
 
 import type { AccountingExportQueryDto } from '../accounting/dto/accounting.dto';
@@ -8,7 +9,6 @@ import { AccountingVatReturnService } from '../accounting/services/accounting-va
 import { assertGlobalAccounting, resolveAccountingScope } from '../accounting/utils/accounting-scope.util';
 import type { CostCenterBookingsQueryDto } from '../cost-centers/dto/cost-center.dto';
 import { resolveCostCenterReadScope } from '../cost-centers/utils/cost-center-scope.util';
-import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { buildOrderConfirmationNumber } from '../offers/services/offer-pdf-presentation.util';
 import { assertOfferAccepted } from '../offers/utils/offer-capabilities.util';
@@ -44,7 +44,7 @@ export class SpoolDownloadService {
     private readonly datev: DatevExportAdminService,
     private readonly vatReturns: AccountingVatReturnService,
     private readonly imports: AccountingBankImportService,
-    @Optional() private readonly documents?: DocumentDeliveryClaimsService,
+    @Optional() @Inject(DOCUMENTS_API) private readonly documents?: DocumentsApi,
   ) {}
 
   /** Final signed PDF (completed documents) or content PDF (sent documents) of a signable document. */

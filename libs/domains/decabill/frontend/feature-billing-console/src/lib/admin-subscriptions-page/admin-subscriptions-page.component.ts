@@ -91,7 +91,7 @@ import {
   resolveNamedLabel,
 } from '../billing-status-labels';
 import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {
@@ -143,7 +143,7 @@ function hasLeftoverServer(sub: AdminSubscriptionListItem, item: SubscriptionIte
   imports: [
     ServiceNameComponent,
     ServiceRenameComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     SubscriptionReferencesModalComponent,
     FpcItemCardComponent,
     CommonModule,

@@ -202,7 +202,7 @@
     },
     "templates": {
       "contains": "Emails, documents and scripts",
-      "endings": [".hbs", ".html", ".txt", ".sh", ".template.ts"]
+      "endings": [".hbs", ".html", ".txt", ".ttf", ".sh", ".template.ts"]
     },
     "testing": {
       "contains": "Test data and fakes, never part of the built library",

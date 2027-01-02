@@ -1,3 +1,4 @@
+import * as documents from '@decabill/documents-api';
 import { AUDIT_LOGS, ISSUER_PROFILES, TENANTS } from '@decabill/platform-api';
 import * as host from '@forepath/decabill/backend/util-contributor-host';
 import { MODULE_METADATA } from '@nestjs/common/constants';
@@ -82,5 +83,15 @@ describe('ContributorPlatformModule', () => {
       ]),
     );
     expect(new Set(exported).size).toBe(exported.length);
+  });
+
+  it('offers what the documents need from the application', () => {
+    expect(read(MODULE_METADATA.EXPORTS)).toEqual(
+      expect.arrayContaining([
+        documents.DOCUMENT_RECORD_SOURCES,
+        documents.REFERENCE_OWNER_SOURCES,
+        documents.DOCUMENT_DELIVERY,
+      ]),
+    );
   });
 });

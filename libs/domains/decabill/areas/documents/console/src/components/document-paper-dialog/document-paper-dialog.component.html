@@ -1,0 +1,25 @@
+<fpc-modal [(open)]="open" size="xl" [title]="title">
+  @if (open()) {
+    <div class="d-flex flex-column gap-3">
+      @if (error(); as message) {
+        <fpc-alert flush variant="danger" [message]="message" />
+      }
+      <framework-paper-signature-capture
+        idPrefix="docAdminPaper"
+        [fields]="fields()"
+        [disabled]="submitting()"
+        (captureChange)="capture.set($event)"
+      />
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!capture()"
+      [loading]="submitting()"
+      (clicked)="submit()"
+      data-testid="doc-paper-submit"
+      >{{ title }}</fpc-button
+    >
+  </div>
+</fpc-modal>

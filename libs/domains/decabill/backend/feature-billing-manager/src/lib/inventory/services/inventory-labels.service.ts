@@ -4,6 +4,7 @@ import {
   OUTPUT_LANGUAGE,
   type OutputLanguageApi,
 } from '@decabill/platform-api';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import {
   code128Geometry,
   gtinBarcodeGeometry,
@@ -11,10 +12,9 @@ import {
   isValidGtin,
   renderBarcodeSvg,
 } from '@forepath/shared/shared/util-barcode';
-import { Inject, BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { billingPdfHandlebars } from '../../i18n/billing-messages';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { loadInventoryLabelsTemplate } from '../../templates/inventory-labels-template.loader';
 import {
   INVENTORY_LABELS_MAX,
@@ -58,7 +58,7 @@ export class InventoryLabelsService {
   constructor(
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly serialUnits: InventorySerialUnitsRepository,
-    private readonly htmlRenderer: InvoicePdfHtmlRendererService,
+    private readonly htmlRenderer: HtmlPdfRendererService,
     @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
   ) {}

@@ -1,25 +1,18 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { DocumentsEmailsService, DocumentsEventsService } from '@decabill/documents';
 import { CustomerEmailsService, NotificationPublisherService, toEventMessage } from '@decabill/notifications';
 import { NOTIFICATION_ROUTING_SENSITIVE_GROUPS } from '@decabill/notifications-api';
 import { customerReferenceEntries } from '@decabill/profiles-api';
 import {
   AccountingEventsService,
-  BILLING_EMAIL_EVENTS,
-  BILLING_EMAIL_ROUTING,
-  BILLING_EMAIL_SUBJECTS,
-  BILLING_MESSAGES,
-  BILLING_NOTICES,
-  BILLING_NOTIFICATION_EVENTS,
   CatalogEventsService,
   CloudAccountsEmailsService,
   CloudAccountsEventsService,
   CostCentersEventsService,
   DnsEmailsService,
   DnsEventsService,
-  DocumentsEmailsService,
-  DocumentsEventsService,
   DunningEmailsService,
   DunningEventsService,
   InventoryEventsService,
@@ -51,6 +44,16 @@ import { runWithTenantId } from '@forepath/shared/backend';
 import { EmailTemplateRendererService, resolveEmailSubject } from '@forepath/shared/backend/util-email';
 import { Logger } from '@nestjs/common';
 
+import {
+  ALL_EMAIL_EVENTS,
+  ALL_EMAIL_ROUTING,
+  ALL_EMAIL_SUBJECTS,
+  ALL_EVENTS,
+  ALL_MESSAGES,
+  ALL_NOTICES,
+  ALL_TEMPLATES,
+  recordedKeyOf,
+} from './area-notifications.testing';
 import { LANGUAGES } from './customer-emails.testing';
 import { example, hashOf, revive } from './notification-outputs.testing';
 
@@ -113,7 +116,6 @@ const EVENT_SERVICES = [
   CloudAccountsEventsService,
   CostCentersEventsService,
   DnsEventsService,
-  DocumentsEventsService,
   DunningEventsService,
   InventoryEventsService,
   InvoicesEventsService,
@@ -146,7 +148,10 @@ const EMAIL_SERVICES = [
 const eventServices = (dispatcher: object): Methods[] => {
   const events = new NotificationPublisherService(dispatcher as never);
 
-  return EVENT_SERVICES.map((Service) => new Service(events) as unknown as Methods);
+  return [
+    ...EVENT_SERVICES.map((Service) => new Service(events)),
+    new DocumentsEventsService(events, { changed: () => undefined } as never),
+  ] as unknown as Methods[];
 };
 const emailServices = (dispatcher: object, profile: object | null, account: string | null, reference: boolean) => {
   const directory = new RecipientDirectoryService(
@@ -230,12 +235,16 @@ describe('outputs of the notifications', () => {
 
       const rendered = sent.map(({ templateKey, templateContext, language }) => ({
         subject: resolveEmailSubject(
-          BILLING_EMAIL_SUBJECTS,
+          ALL_EMAIL_SUBJECTS,
           templateKey,
           templateContext,
-          BILLING_MESSAGES.forLanguage(language),
+          ALL_MESSAGES.forLanguage(language),
         ),
-        ...renderer.render(roots, templateKey, templateContext, { messages: BILLING_MESSAGES, language }),
+        ...renderer.render(roots, templateKey, templateContext, {
+          messages: ALL_MESSAGES,
+          templates: ALL_TEMPLATES,
+          language,
+        }),
       }));
 
       record(keyOf('email', entry), [name, result, sent.map((email) => sorted(email)), rendered]);
@@ -245,7 +254,7 @@ describe('outputs of the notifications', () => {
   it('shows the same messages in the consoles', () => {
     const fields = [
       ...new Set(
-        Object.values(BILLING_NOTICES).flatMap(({ params }) =>
+        Object.values(ALL_NOTICES).flatMap(({ params }) =>
           params.map((param) => (typeof param === 'string' ? param : param[1])),
         ),
       ),
@@ -261,11 +270,11 @@ describe('outputs of the notifications', () => {
       {},
     ];
 
-    for (const type of BILLING_NOTIFICATION_EVENTS) {
+    for (const type of ALL_EVENTS) {
       found[`notice ${type}`] = hashOf(
         variants.map((variant) => [
-          toEventMessage(type, variant, BILLING_NOTICES[type]),
-          BILLING_NOTICES[type]?.resolves?.(variant) ?? null,
+          toEventMessage(type, variant, ALL_NOTICES[type]),
+          ALL_NOTICES[type]?.resolves?.(variant) ?? null,
         ]),
       );
     }
@@ -275,17 +284,17 @@ describe('outputs of the notifications', () => {
     const roots = resolveBillingEmailTemplateRoots();
     const find = (file: string): string =>
       readFileSync(join(roots.find((root) => existsSync(join(root, file))) as string, file), 'utf8');
-    const routed = Object.entries(BILLING_EMAIL_ROUTING).filter(([, group]) => group !== null);
-    const fixed = Object.keys(BILLING_EMAIL_ROUTING).filter((type) => BILLING_EMAIL_ROUTING[type] === null);
+    const routed = Object.entries(ALL_EMAIL_ROUTING).filter(([, group]) => group !== null);
+    const fixed = Object.keys(ALL_EMAIL_ROUTING).filter((type) => ALL_EMAIL_ROUTING[type] === null);
 
-    found['catalog events'] = hashOf(BILLING_NOTIFICATION_EVENTS);
-    found['catalog emails'] = hashOf(BILLING_EMAIL_EVENTS);
+    found['catalog events'] = hashOf(ALL_EVENTS);
+    found['catalog emails'] = hashOf(ALL_EMAIL_EVENTS);
     found['routing'] = hashOf(routed.sort());
     found['routing never'] = hashOf(fixed.sort());
     found['routing references'] = hashOf([...byReference].sort());
     found['routing sensitive'] = hashOf([...NOTIFICATION_ROUTING_SENSITIVE_GROUPS].sort());
 
-    for (const key of Object.keys(BILLING_EMAIL_SUBJECTS).sort()) {
+    for (const key of Object.keys(ALL_EMAIL_SUBJECTS).sort()) {
       const contexts = [
         example('full') as Record<string, unknown>,
         {},
@@ -304,18 +313,26 @@ describe('outputs of the notifications', () => {
 
       found[`subject ${key}`] = hashOf(
         contexts.flatMap((context) => [
-          resolveEmailSubject(BILLING_EMAIL_SUBJECTS, key, context),
-          resolveEmailSubject(BILLING_EMAIL_SUBJECTS, key, context, BILLING_MESSAGES.forLanguage('en')),
-          resolveEmailSubject(BILLING_EMAIL_SUBJECTS, key, context, BILLING_MESSAGES.forLanguage('de')),
+          resolveEmailSubject(ALL_EMAIL_SUBJECTS, key, context),
+          resolveEmailSubject(ALL_EMAIL_SUBJECTS, key, context, ALL_MESSAGES.forLanguage('en')),
+          resolveEmailSubject(ALL_EMAIL_SUBJECTS, key, context, ALL_MESSAGES.forLanguage('de')),
         ]),
       );
-      found[`template ${key}`] = hashOf([find(`${key}.template.html`), find(`${key}.template.txt`)]);
+      found[`template ${key}`] = hashOf([
+        ALL_TEMPLATES[key]?.html ?? find(`${key}.template.html`),
+        ALL_TEMPLATES[key]?.text ?? find(`${key}.template.txt`),
+      ]);
     }
 
     found['layout'] = hashOf(find('email-layout.partial.html'));
     found['texts'] = hashOf(
-      Object.entries((BILLING_MESSAGES as unknown as { catalogs: Record<string, object> }).catalogs).map(
-        ([language, texts]) => [language, Object.entries(texts).sort(([a], [b]) => (a < b ? -1 : 1))],
+      Object.entries((ALL_MESSAGES as unknown as { catalogs: Record<string, object> }).catalogs).map(
+        ([language, texts]) => [
+          language,
+          Object.entries(texts)
+            .map(([key, text]) => [recordedKeyOf(key), text])
+            .sort(([a], [b]) => (a < b ? -1 : 1)),
+        ],
       ),
     );
   });

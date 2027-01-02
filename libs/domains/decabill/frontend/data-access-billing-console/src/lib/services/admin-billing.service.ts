@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import type { EffectiveDocumentTerms } from '@decabill/documents-api';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
@@ -51,7 +52,6 @@ import type {
   TriggerDatevExportResponse,
 } from '../types/billing.types';
 import type { TaxPreviewRequestDto, TaxPreviewResponse } from '../types/billing.types';
-import type { EffectiveDocumentTerms } from '../types/document-terms.types';
 import type { MarkDocumentSentDto, SpoolJob } from '../types/spooler.types';
 
 import { AdminSpoolerService } from './admin-spooler.service';

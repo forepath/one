@@ -8,9 +8,6 @@ import {
   AdminBillingFacade,
   AdminCustomerProfilesFacade,
   AdminDatevExportsFacade,
-  AdminDocumentBlocksFacade,
-  AdminDocumentTemplatesFacade,
-  AdminDocumentsFacade,
   AdminEmployeeProfilesFacade,
   AdminInvoiceManagerFacade,
   AdminOffersFacade,
@@ -31,8 +28,6 @@ import {
   CostCentersFacade,
   CustomerProfileFacade,
   CustomerServicesFacade,
-  DocumentSigningFacade,
-  DocumentsFacade,
   EMPLOYEE_PROFILE_FEATURE_KEY,
   InventoryFacade,
   InvoicesFacade,
@@ -57,7 +52,6 @@ import {
   acceptAdminOffer$,
   acceptOffer$,
   accountingReducer,
-  addAdminDocumentLink$,
   addCartItem$,
   addProjectTicketComment$,
   addonsReducer,
@@ -69,9 +63,6 @@ import {
   adminCustomerProfilesReducer,
   adminDatevExportsReducer,
   adminDeclineSubscription$,
-  adminDocumentBlocksReducer,
-  adminDocumentTemplatesReducer,
-  adminDocumentsReducer,
   adminEmployeeProfilesReducer,
   adminInstantCancelSubscription$,
   adminInvoiceManagerMarkPaid$,
@@ -100,8 +91,6 @@ import {
   adminVoidInvoice$,
   adminWithdrawSubscription$,
   applyCartPromotionCode$,
-  archiveAdminDocumentBlock$,
-  archiveAdminDocumentTemplate$,
   archiveAdminOffer$,
   availabilityReducer,
   backordersReducer,
@@ -120,7 +109,6 @@ import {
   checkoutCart$,
   clearProjectTicketTimeEntriesOnDetailClose$,
   clearServiceDetail$,
-  confirmDocumentSigning$,
   confirmPublicWithdrawal$,
   connectBillingDashboardSocket$,
   connectBillingDashboardSocketFailureFallback$,
@@ -131,9 +119,6 @@ import {
   costCentersReducer,
   createAddon$,
   createAdminCustomerProfile$,
-  createAdminDocument$,
-  createAdminDocumentBlock$,
-  createAdminDocumentTemplate$,
   createAdminEmployeeProfile$,
   createAdminOffer$,
   createAdminProject$,
@@ -156,11 +141,9 @@ import {
   customerServicesReducer,
   deactivateAdminPromotion$,
   declineAdminOffer$,
-  declineDocument$,
   declineOffer$,
   deleteAddon$,
   deleteAdminCustomerProfile$,
-  deleteAdminDocument$,
   deleteAdminEmployeeProfile$,
   deleteAdminOffer$,
   deleteAdminProject$,
@@ -176,14 +159,11 @@ import {
   deleteServicePlan$,
   deleteServiceType$,
   deleteSupplierInvoice$,
-  deliverAdminDocument$,
   disableAutoBilling$,
   disconnectBillingDashboardSocket$,
   disconnectCartSocket$,
   disconnectInventorySocket$,
   disconnectProjectBoardSocket$,
-  documentSigningReducer,
-  documentsReducer,
   downloadDatevExport$,
   employeeProfileReducer,
   emptyCart$,
@@ -208,14 +188,6 @@ import {
   loadAdminCustomerProfileTrustScore$,
   loadAdminCustomerProfiles$,
   loadAdminDatevExports$,
-  loadAdminDocument$,
-  loadAdminDocumentBlock$,
-  loadAdminDocumentBlockVersions$,
-  loadAdminDocumentBlocks$,
-  loadAdminDocumentTemplate$,
-  loadAdminDocumentTemplateVersions$,
-  loadAdminDocumentTemplates$,
-  loadAdminDocuments$,
   loadAdminEmployeeProfiles$,
   loadAdminInvoiceManager$,
   loadAdminInvoiceSettlements$,
@@ -254,10 +226,6 @@ import {
   loadCustomerProfile$,
   loadCustomerServices$,
   loadDeliveryAddresses$,
-  loadDocumentDetail$,
-  loadDocumentSigningSession$,
-  loadDocuments$,
-  loadDocumentsToSign$,
   loadEmployeeProfile$,
   loadHistoryInvoices$,
   loadHistoryOffers$,
@@ -325,7 +293,6 @@ import {
   mutateAdminShipment$,
   mutateDeliveryAddress$,
   offersReducer,
-  openDocumentSigning$,
   openProjectTicketDetail$,
   parseSupplierInvoiceDocument$,
   persistCartPanel$,
@@ -340,8 +307,6 @@ import {
   projectsReducer,
   promotionsReducer,
   publicWithdrawalReducer,
-  publishAdminDocumentBlock$,
-  publishAdminDocumentTemplate$,
   recomputeAdminCustomerProfileTrustScore$,
   redeemPromotion$,
   refreshCartOnFocus$,
@@ -357,8 +322,6 @@ import {
   reloadCartAfterCheckoutConflict$,
   reloadCostCenterResources$,
   reloadCostCentersOnTenantChange$,
-  reloadDocumentSigningAfterAction$,
-  reloadDocumentsAfterSigning$,
   reloadEmployeeProfileAfterAdminChange$,
   reloadInventoryOnLiveChange$,
   reloadInventorySlices$,
@@ -373,14 +336,10 @@ import {
   reloadSubscriptionsSummaryAfterMutation$,
   reloadVehicleResources$,
   reloadVehiclesOnTenantChange$,
-  removeAdminDocumentLink$,
   removeCartItem$,
   removeCartPromotionCode$,
-  replaceAdminDocumentParty$,
-  requestDocumentSigningCode$,
   requestPublicWithdrawal$,
   rescheduleAdminOfferHeldInvoice$,
-  resendAdminDocumentInvitation$,
   restartServer$,
   restoreProjectBoardSocketProject$,
   restoreServiceDetailMetersSubscription$,
@@ -395,7 +354,6 @@ import {
   saveAdminEmployeeProfileCustomData$,
   saveAdminSupplierProfileCustomData$,
   scriptsReducer,
-  sendAdminDocument$,
   sendAdminOffer$,
   sendAdminOfferConfirmation$,
   serverActionFailureToast$,
@@ -406,7 +364,6 @@ import {
   setupAutoBillingRedirect$,
   shipmentsReducer,
   shopReducer,
-  signDocument$,
   startServer$,
   stopServer$,
   submitConfigChange$,
@@ -420,9 +377,6 @@ import {
   unsubscribeBillingSubscriptionMeters$,
   updateAddon$,
   updateAdminCustomerProfile$,
-  updateAdminDocument$,
-  updateAdminDocumentBlock$,
-  updateAdminDocumentTemplate$,
   updateAdminEmployeeProfile$,
   updateAdminOffer$,
   updateAdminProject$,
@@ -443,11 +397,9 @@ import {
   updateServicePlan$,
   updateServiceType$,
   updateSupplierInvoice$,
-  uploadPaperSignature$,
   validatePromotion$,
   vehiclesReducer,
   verifyPublicWithdrawalCode$,
-  voidAdminDocument$,
   withdrawArticleOrder$,
   withdrawSubscription$,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -488,11 +440,6 @@ import {
 } from './contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from './contributors/contributor-ui.tokens';
 import { CONTRIBUTOR_PAGE_TABS, DNS_ACCOUNT_SECTIONS, SERVICE_CHART_LINES } from './contributors/contributor-ui.types';
-import {
-  ADMIN_DOCUMENTS_SECTION_KEY,
-  adminDocumentsLegacyTabRedirect,
-} from './documents/admin/admin-documents-routing';
-import { documentUnsavedChangesGuard } from './documents/authoring/unsaved-changes/unsaved-changes';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/accounting-enabled.guard';
 import { billingAdminGuard } from './guards/billing-admin.guard';
 import { contributorPageGuard } from './guards/contributor-page.guard';
@@ -590,16 +537,6 @@ export function createBillingConsoleRoutes(
               confirmPublicWithdrawal$,
             }),
           ],
-        },
-        {
-          // Signing link of external signers: open to anonymous and signed-in visitors alike (no guard).
-          path: 'sign/:token',
-          loadComponent: () =>
-            import('./documents/public-signing-page/public-signing-page.component').then(
-              (m) => m.PublicSigningPageComponent,
-            ),
-          title: () => buildPageTitle($localize`:@@featureDocumentSigning-publicPage:Sign document`),
-          providers: [provideFpcControlSize('md')],
         },
         {
           path: 'dashboard',
@@ -701,30 +638,6 @@ export function createBillingConsoleRoutes(
           canActivate: [authGuard],
           loadComponent: () => import('./invoices/invoices.component').then((m) => m.InvoicesComponent),
           title: () => buildPageTitle($localize`:@@featureContainer-invoicesPage:Invoices`),
-        },
-        {
-          // Documents of the customer: signature requests, copies and shared documents; signing on the detail page.
-          path: 'documents',
-          canActivate: [authGuard],
-          children: [
-            {
-              path: '',
-              pathMatch: 'full',
-              loadComponent: () =>
-                import('./documents/customer/customer-documents-page/customer-documents-page.component').then(
-                  (m) => m.CustomerDocumentsPageComponent,
-                ),
-              title: () => buildPageTitle($localize`:@@featureContainer-documentsPage:Documents`),
-            },
-            {
-              path: ':id',
-              loadComponent: () =>
-                import(
-                  './documents/customer/customer-document-detail-page/customer-document-detail-page.component'
-                ).then((m) => m.CustomerDocumentDetailPageComponent),
-              title: () => buildPageTitle($localize`:@@featureContainer-documentPage:Document`),
-            },
-          ],
         },
         {
           // The customer's own cloud provider accounts ("bring your own cloud"), used by plans that allow them.
@@ -885,90 +798,6 @@ export function createBillingConsoleRoutes(
                   (m) => m.AdminPromotionsPageComponent,
                 ),
               title: () => buildPageTitle($localize`:@@featureContainer-adminPromotionsPage:Promotions`),
-            },
-            {
-              // Documents, templates and building blocks (publishing templates / blocks: admins only, checked in the page).
-              path: 'documents',
-              canActivate: [authGuard, billingAdminGuard],
-              children: [
-                {
-                  path: '',
-                  pathMatch: 'full',
-                  // Old `?tab=templates|building-blocks` links of the former tab page open the list pages.
-                  canActivate: [adminDocumentsLegacyTabRedirect],
-                  loadComponent: () =>
-                    import('./documents/admin/admin-documents-page/admin-documents-page.component').then(
-                      (m) => m.AdminDocumentsPageComponent,
-                    ),
-                  data: { [ADMIN_DOCUMENTS_SECTION_KEY]: 'documents' },
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentsPage:Documents`),
-                },
-                {
-                  // "New document" is a dialog of the documents list: old links open it there (link / template kept).
-                  path: 'new',
-                  pathMatch: 'full',
-                  redirectTo: ({ queryParams }) =>
-                    inject(Router).createUrlTree(['/administration/documents'], {
-                      queryParams: { ...queryParams, new: '1' },
-                    }),
-                },
-                {
-                  path: 'templates',
-                  pathMatch: 'full',
-                  loadComponent: () =>
-                    import('./documents/admin/admin-documents-page/admin-documents-page.component').then(
-                      (m) => m.AdminDocumentsPageComponent,
-                    ),
-                  data: { [ADMIN_DOCUMENTS_SECTION_KEY]: 'templates' },
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentTemplatesPage:Templates`),
-                },
-                {
-                  path: 'building-blocks',
-                  pathMatch: 'full',
-                  loadComponent: () =>
-                    import('./documents/admin/admin-documents-page/admin-documents-page.component').then(
-                      (m) => m.AdminDocumentsPageComponent,
-                    ),
-                  data: { [ADMIN_DOCUMENTS_SECTION_KEY]: 'building-blocks' },
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentBlocksPage:Building blocks`),
-                },
-                {
-                  path: 'templates/:id',
-                  canDeactivate: [documentUnsavedChangesGuard],
-                  loadComponent: () =>
-                    import(
-                      './documents/admin/document-template-editor-page/document-template-editor-page.component'
-                    ).then((m) => m.DocumentTemplateEditorPageComponent),
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentTemplatePage:Template`),
-                },
-                {
-                  path: 'building-blocks/:id',
-                  canDeactivate: [documentUnsavedChangesGuard],
-                  loadComponent: () =>
-                    import(
-                      './documents/admin/document-building-block-editor-page/document-building-block-editor-page.component'
-                    ).then((m) => m.DocumentBuildingBlockEditorPageComponent),
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentBlockPage:Building block`),
-                },
-                {
-                  // "My signatures": the employee signs their own party.
-                  path: ':id/sign',
-                  loadComponent: () =>
-                    import('./documents/employee-signing-page/employee-signing-page.component').then(
-                      (m) => m.EmployeeSigningPageComponent,
-                    ),
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentSignPage:Sign document`),
-                },
-                {
-                  path: ':id',
-                  canDeactivate: [documentUnsavedChangesGuard],
-                  loadComponent: () =>
-                    import('./documents/admin/document-detail-page/document-detail-page.component').then(
-                      (m) => m.DocumentDetailPageComponent,
-                    ),
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentPage:Document`),
-                },
-              ],
             },
             {
               path: 'offers',
@@ -1521,16 +1350,9 @@ export function createBillingConsoleRoutes(
         AdminSupplierInvoiceManagerFacade,
         AdminSubscriptionsFacade,
         AdminPromotionsFacade,
-        AdminDocumentBlocksFacade,
-        AdminDocumentTemplatesFacade,
-        AdminDocumentsFacade,
         AdminShippingZonesFacade,
         AdminOffersFacade,
         OffersFacade,
-        // Signing is shared by /documents/:id, /administration/documents/:id/sign and /sign/:token: registered once here
-        // (route-scoped effects would run twice after visiting two of these routes).
-        DocumentSigningFacade,
-        DocumentsFacade,
         PromotionsFacade,
         ProjectsFacade,
         ProjectTicketsFacade,
@@ -1561,13 +1383,8 @@ export function createBillingConsoleRoutes(
         provideState('adminSupplierInvoiceManager', adminSupplierInvoiceManagerReducer),
         provideState('adminSubscriptions', adminSubscriptionsReducer),
         provideState('adminPromotions', adminPromotionsReducer),
-        provideState('adminDocumentBlocks', adminDocumentBlocksReducer),
-        provideState('adminDocumentTemplates', adminDocumentTemplatesReducer),
-        provideState('adminDocuments', adminDocumentsReducer),
         provideState('adminOffers', adminOffersReducer),
         provideState('offers', offersReducer),
-        provideState('documentSigning', documentSigningReducer),
-        provideState('documents', documentsReducer),
         provideState('promotions', promotionsReducer),
         provideState('projects', projectsReducer),
         provideState('projectTickets', projectTicketsReducer),
@@ -1804,32 +1621,6 @@ export function createBillingConsoleRoutes(
           updateAdminPromotion$,
           deactivateAdminPromotion$,
           loadAdminPromotionRedemptions$,
-          loadAdminDocumentBlocks$,
-          loadAdminDocumentBlock$,
-          createAdminDocumentBlock$,
-          updateAdminDocumentBlock$,
-          publishAdminDocumentBlock$,
-          archiveAdminDocumentBlock$,
-          loadAdminDocumentBlockVersions$,
-          loadAdminDocumentTemplates$,
-          loadAdminDocumentTemplate$,
-          createAdminDocumentTemplate$,
-          updateAdminDocumentTemplate$,
-          publishAdminDocumentTemplate$,
-          archiveAdminDocumentTemplate$,
-          loadAdminDocumentTemplateVersions$,
-          loadAdminDocuments$,
-          loadAdminDocument$,
-          createAdminDocument$,
-          updateAdminDocument$,
-          sendAdminDocument$,
-          voidAdminDocument$,
-          replaceAdminDocumentParty$,
-          resendAdminDocumentInvitation$,
-          addAdminDocumentLink$,
-          removeAdminDocumentLink$,
-          deliverAdminDocument$,
-          deleteAdminDocument$,
           loadAdminOffers$,
           loadAdminOfferStatistics$,
           createAdminOffer$,
@@ -1853,18 +1644,6 @@ export function createBillingConsoleRoutes(
           acceptOffer$,
           declineOffer$,
           reloadOffersAfterResponse$,
-          openDocumentSigning$,
-          loadDocumentSigningSession$,
-          requestDocumentSigningCode$,
-          confirmDocumentSigning$,
-          signDocument$,
-          declineDocument$,
-          uploadPaperSignature$,
-          reloadDocumentSigningAfterAction$,
-          loadDocumentsToSign$,
-          loadDocuments$,
-          loadDocumentDetail$,
-          reloadDocumentsAfterSigning$,
           loadActivePromotions$,
           loadPromotionRedemptions$,
           validatePromotion$,

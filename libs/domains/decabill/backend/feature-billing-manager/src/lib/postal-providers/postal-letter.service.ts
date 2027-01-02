@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 
+import { DOCUMENTS_API, type DocumentsApi } from '@decabill/documents-api';
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
-import { CUSTOMERS, type CustomersApi, buildPostalRecipient } from '@decabill/profiles-api';
+import { buildPostalRecipient, CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import {
   type PostalAddressPosition,
   type PostalLetterRecipient,
@@ -13,8 +14,8 @@ import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-quer
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
-  type OutputLanguage,
   normalizeOutputLanguage,
+  type OutputLanguage,
 } from '@forepath/shared/backend/util-i18n';
 import {
   BadRequestException,
@@ -28,7 +29,6 @@ import {
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { canTransitionPostalLetter } from '../constants/postal-letter.constants';
-import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
 import { letterEventTypeForStatus } from '../notifications/output/output-event-payloads';
@@ -108,7 +108,7 @@ export class PostalLetterService {
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
     @Optional() private readonly notifications?: OutputEventsService,
-    @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
+    @Optional() @Inject(DOCUMENTS_API) private readonly signedDocuments?: DocumentsApi,
   ) {}
 
   /**
@@ -414,7 +414,7 @@ export class PostalLetterService {
       case DeliverableDocumentType.ORDER_CONFIRMATION:
         return await this.offersRepository.releaseConfirmationSent(letter.documentId, letter.claimedAt);
       case DeliverableDocumentType.SIGNED_DOCUMENT:
-        return (await this.signedDocuments?.release(letter.documentId, letter.claimedAt)) ?? false;
+        return (await this.signedDocuments?.releaseDelivery(letter.documentId, letter.claimedAt)) ?? false;
     }
   }
 
@@ -455,8 +455,11 @@ export class PostalLetterService {
         );
       case DeliverableDocumentType.SIGNED_DOCUMENT:
         return (
-          (await this.signedDocuments?.claim(letter.documentId, letter.claimedAt, DocumentDeliveryChannel.LETTER)) ??
-          false
+          (await this.signedDocuments?.claimDelivery(
+            letter.documentId,
+            letter.claimedAt,
+            DocumentDeliveryChannel.LETTER,
+          )) ?? false
         );
     }
   }

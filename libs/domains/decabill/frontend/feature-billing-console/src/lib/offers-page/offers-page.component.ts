@@ -76,8 +76,8 @@ import {
   referencesErrorMessage,
   uploadOrderReferenceDocument,
 } from '../customer-references/customer-references.util';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
+import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
+import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { formatOfferInvoicing } from '../offer-invoicing/offer-invoicing.util';
 import {
   buildCloudAccountSelections,
@@ -99,8 +99,8 @@ type CustomerOffersTab = 'pending' | 'history';
     FormsModule,
     OfferCloudAccountChoicesComponent,
     OfferLineStartPricesComponent,
-    DocumentTermsSummaryComponent,
-    DocumentNoteSummaryComponent,
+    DocumentTermsSummaryDirective,
+    DocumentNoteSummaryDirective,
     CustomerReferencesOrderFormComponent,
     CustomerReferencesSummaryComponent,
     FpcAlertComponent,

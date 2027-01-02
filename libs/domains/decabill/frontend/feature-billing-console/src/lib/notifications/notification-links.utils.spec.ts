@@ -10,7 +10,6 @@ describe('createNotificationLinks', () => {
     subscriptionNumber: 'SUB-1',
     invoiceNumber: 'R-1',
     offerNumber: 'O-1',
-    documentId: 'd',
     customerCloudAccountId: 'c',
     customerDnsAccountId: 'n',
   };
@@ -23,8 +22,6 @@ describe('createNotificationLinks', () => {
     ['service', ['/administration/subscriptions', 's', 'services', 'i', 'details']],
     ['adminService', ['/administration/subscriptions', 's', 'services', 'i', 'details']],
     ['subscriptions', ['/administration/subscriptions', 's', 'services', 'i', 'details']],
-    ['document', ['/administration/documents', 'd']],
-    ['signature', ['/administration/documents', 'd', 'sign']],
     ['cloudAccount', ['/administration/customer-profiles']],
     ['dnsAccount', ['/administration/customer-profiles']],
   ] as const)('lead staff from %s to the administration', (name, commands) => {
@@ -44,8 +41,6 @@ describe('createNotificationLinks', () => {
     ['endedSubscription', ['/subscriptions']],
     ['invoice', ['/invoices']],
     ['offer', ['/offers']],
-    ['document', ['/documents', 'd']],
-    ['signature', ['/documents', 'd']],
     ['cloudAccount', ['/cloud-accounts', 'c']],
     ['dnsAccount', ['/cloud-accounts', 'dns', 'n']],
   ] as const)('lead customers from %s to their own pages', (name, commands) => {
@@ -56,7 +51,6 @@ describe('createNotificationLinks', () => {
     ['service', null],
     ['adminService', null],
     ['subscriptions', { commands: ['/subscriptions'] }],
-    ['document', { commands: ['/documents'] }],
     ['cloudAccount', { commands: ['/cloud-accounts'] }],
     ['dnsAccount', { commands: ['/cloud-accounts', 'dns'] }],
   ] as const)('lead to the list when the entry of %s is unknown', (name, expected) => {

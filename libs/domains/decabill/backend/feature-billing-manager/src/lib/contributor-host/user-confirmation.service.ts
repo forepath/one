@@ -11,6 +11,14 @@ export class UserConfirmationService implements UserConfirmationApi {
     private readonly moduleRef: ModuleRef,
   ) {}
 
+  async canConfirm(userId: string): Promise<boolean> {
+    return (
+      getAuthenticationMethod() === 'users' &&
+      this.findAuthService() !== null &&
+      Boolean((await this.users.findByIdForTenant(userId))?.passwordHash)
+    );
+  }
+
   async assertConfirmed(
     { userId, sid }: { userId: string; sid?: string },
     { currentPassword, ...proof }: UserConfirmationProof,
@@ -23,5 +31,14 @@ export class UserConfirmationService implements UserConfirmationApi {
     await this.moduleRef
       .get(AuthService, { strict: false })
       .assertStepUp({ id: userId, sid }, { currentPassword, ...toSecondFactorProof(proof) });
+  }
+
+  /** `null` when people sign in through OIDC or SAML. */
+  private findAuthService(): AuthService | null {
+    try {
+      return this.moduleRef.get(AuthService, { strict: false });
+    } catch {
+      return null;
+    }
   }
 }

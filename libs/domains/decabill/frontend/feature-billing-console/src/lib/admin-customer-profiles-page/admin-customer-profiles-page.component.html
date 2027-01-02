@@ -315,7 +315,8 @@
       [flush]="true"
       data-testid="admin-customer-profile-documents"
     >
-      <framework-linked-documents
+      <ng-container
+        frameworkLinkedDocuments
         linkType="customer_profile"
         [targetId]="editForm.id"
         [hostModalOpen]="editModalOpen"

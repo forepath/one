@@ -1,10 +1,10 @@
+import { DeliveryTermsCode, DOCUMENT_TERMS } from '@decabill/documents-api';
 import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
@@ -18,7 +18,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
 import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
@@ -34,6 +33,7 @@ import { ScriptService } from '../services/script.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling } from '../shop/constants/shop.constants';
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
 import { ServicePlansController } from './service-plans.controller';
 
@@ -204,7 +204,7 @@ describe('ServicePlansController', () => {
           ),
         },
         { provide: CatalogEventsService, useValue: notificationPublisherStub },
-        BillingDocumentTermsConfigService,
+        { provide: DOCUMENT_TERMS, useValue: new DocumentTermsStub() },
         { provide: PLAN_PRICE_MIGRATE_ENQUEUE, useValue: planPriceMigrateEnqueueStub },
         { provide: InventoryArticlesRepository, useValue: { findByIds: jest.fn().mockResolvedValue([]) } },
         PricingService,

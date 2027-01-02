@@ -1,9 +1,10 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import type { CustomerRecord } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
 import {
   buildCreditNoteDocumentOptions,
@@ -16,7 +17,7 @@ import {
 import { EInvoiceXmlService } from './e-invoice-xml.service';
 
 describe('EInvoiceXmlService', () => {
-  const service = new EInvoiceXmlService();
+  const service = new EInvoiceXmlService(new DocumentTermsStub());
   const invoice = {
     id: 'inv-1',
     invoiceNumber: 'INV-2026-00001',

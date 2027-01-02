@@ -9,7 +9,6 @@ import { CLOUD_ACCOUNTS_SCOPES } from './scopes/cloud-accounts.scopes';
 import { COST_CENTERS_SCOPES } from './scopes/cost-centers.scopes';
 import { DATEV_SCOPES } from './scopes/datev.scopes';
 import { DNS_SCOPES } from './scopes/dns.scopes';
-import { DOCUMENTS_SCOPES } from './scopes/documents.scopes';
 import { DUNNING_SCOPES } from './scopes/dunning.scopes';
 import { INVENTORY_SCOPES } from './scopes/inventory.scopes';
 import { INVOICES_SCOPES } from './scopes/invoices.scopes';
@@ -46,7 +45,6 @@ export const BILLING_PAT_SCOPES = [
   ...PROMOTIONS_SCOPES,
   ...OFFERS_SCOPES,
   ...CLOUD_ACCOUNTS_SCOPES,
-  ...DOCUMENTS_SCOPES,
   ...LETTERS_SCOPES,
   ...DUNNING_SCOPES,
   ...SPOOLER_SCOPES,

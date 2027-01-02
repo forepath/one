@@ -1,22 +1,23 @@
 import type { CustomerRecord } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
 import { EInvoiceEmbedService } from './e-invoice-embed.service';
 import { EInvoiceXmlService } from './e-invoice-xml.service';
-import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 import { InvoicePdfService } from './invoice-pdf.service';
 
 describe('InvoicePdfService', () => {
-  const eInvoiceXmlService = new EInvoiceXmlService();
+  const eInvoiceXmlService = new EInvoiceXmlService(new DocumentTermsStub());
   const eInvoiceEmbedService = new EInvoiceEmbedService();
-  const invoicePdfTemplateService = new InvoicePdfTemplateService();
+  const invoicePdfTemplateService = new InvoicePdfTemplateService(new DocumentTermsStub());
   const invoicePdfHtmlRendererService = {
     renderHtmlToPdf: jest.fn(),
-  } as unknown as InvoicePdfHtmlRendererService;
+  } as unknown as HtmlPdfRendererService;
   const invoicePromotionApplicationsRepository = {
     hasApplicationsForInvoice: jest.fn().mockResolvedValue(false),
   };

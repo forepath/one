@@ -1,10 +1,8 @@
+import { DOCUMENTS_API, type DocumentsApi } from '@decabill/documents-api';
 import type { EmailAttachmentRef, EmailAttachments } from '@forepath/notification-delivery-api';
-import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import { DocumentEntity } from '../documents/entities/document.entity';
 import { CollectionCasesRepository, DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { OfferPdfService } from '../offers/services/offer-pdf.service';
@@ -36,7 +34,7 @@ export class BillingEmailAttachmentResolver implements EmailAttachments {
     @Optional() private readonly dunningNoticesRepository?: DunningNoticesRepository,
     @Optional() private readonly collectionCasesRepository?: CollectionCasesRepository,
     @Optional() private readonly fileStorage?: FileStorageService,
-    @Optional() private readonly dataSource?: DataSource,
+    @Optional() @Inject(DOCUMENTS_API) private readonly documents?: DocumentsApi,
   ) {}
 
   async resolve(refs: EmailAttachmentRef[]): Promise<Array<{ filename: string; content: Buffer }>> {
@@ -115,12 +113,7 @@ export class BillingEmailAttachmentResolver implements EmailAttachments {
     }
 
     // Final signed PDFs of completed documents (their own storage area).
-    if (
-      this.dataSource &&
-      (await this.dataSource
-        .getRepository(DocumentEntity)
-        .exists({ where: { tenantId: getTenantIdOrDefault(), finalStorageKey: storageKey } }))
-    ) {
+    if (await this.documents?.isFinalFile(storageKey)) {
       return 'signed_document';
     }
 

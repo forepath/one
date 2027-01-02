@@ -1,4 +1,10 @@
 import {
+  deliveryTermsFromColumns,
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  normalizeDocumentNote,
+} from '@decabill/documents-api';
+import {
   DEFAULT_DOCUMENT_BRANDING,
   DOCUMENT_BRANDING,
   type DocumentBranding,
@@ -20,14 +26,12 @@ import {
   formatDocumentAmount,
   formatDocumentDate,
 } from '../../services/invoice-pdf-amount.util';
-import { normalizeDocumentNote } from '../../utils/document-note.utils';
-import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../../utils/document-terms.utils';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { loadOfferPdfTemplate } from '../templates/offer-pdf-template.loader';
 import { describeOfferStartPrices } from '../utils/map-offer-line-items.util';
 
-import { type OfferPdfPresentationOptions, buildOfferPdfPresentation } from './offer-pdf-presentation.util';
+import { buildOfferPdfPresentation, type OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
 
 export interface OfferPdfViewModel {
   /** Output language of the document: read by the template's `{{t}}` labels (also `<html lang>`). */
@@ -89,7 +93,10 @@ export interface OfferPdfViewModel {
 export class OfferPdfTemplateService {
   private readonly compiledTemplate = billingPdfHandlebars.compile(loadOfferPdfTemplate());
 
-  constructor(@Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi) {}
+  constructor(
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
+    @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
+  ) {}
 
   buildHtml(
     offer: OfferEntity,
@@ -115,8 +122,8 @@ export class OfferPdfTemplateService {
     const lang = presentation.language ?? documentLanguageOf(offer);
     const t = BILLING_MESSAGES.forLanguage(lang);
     const amount = (value: number | string | null | undefined) => formatDocumentAmount(value, lang);
-    const paymentTerms = formatPaymentTerms(offer.paymentDueDays, lang);
-    const deliveryTerms = formatDeliveryTerms(deliveryTermsFromColumns(offer), lang);
+    const paymentTerms = this.documentTerms.formatPaymentTerms(offer.paymentDueDays, lang);
+    const deliveryTerms = this.documentTerms.formatDeliveryTerms(deliveryTermsFromColumns(offer), lang);
     const note = normalizeDocumentNote(offer.note);
 
     return {

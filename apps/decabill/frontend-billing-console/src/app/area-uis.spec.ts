@@ -10,6 +10,7 @@ describe('AREA_UIS', () => {
 
   it('name themselves', () => {
     expect(AREA_UIS.map(({ key, displayName }) => [key, displayName?.()])).toEqual([
+      ['documents', expect.stringMatching(/\S/)],
       ['files', expect.stringMatching(/\S/)],
       ['notifications', expect.stringMatching(/\S/)],
       ['platform', expect.stringMatching(/\S/)],

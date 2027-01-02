@@ -1,6 +1,7 @@
 import type { IssuerProfile } from '@decabill/platform-api';
 import type { CustomerRecord } from '@decabill/profiles-api';
 
+import { DocumentTermsStub } from '../../testing/document-terms.testing';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
@@ -10,7 +11,7 @@ import { buildOrderConfirmationPresentation } from './offer-pdf-presentation.uti
 import { OfferPdfTemplateService } from './offer-pdf-template.service';
 
 describe('OfferPdfTemplateService', () => {
-  const service = new OfferPdfTemplateService();
+  const service = new OfferPdfTemplateService(new DocumentTermsStub());
   const offer = {
     id: 'off-1',
     offerNumber: 'OFF-2026-00001',

@@ -23,38 +23,39 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { MarkInvoicePaymentStatusDto, RecordInvoiceSettlementDto, VoidInvoiceDto } from '../dto/admin-billing.dto';
 import {
+  type AdminBillingSummaryResponseDto,
   AdminBillNowDto,
   type AdminBillNowResponseDto,
-  type AdminBillingSummaryResponseDto,
+  type AdminInvoiceListItemDto,
   type AdminSubscriptionListItemDto,
   type BillingStatisticsByCountryDto,
   type BillingStatisticsByProductDto,
   type BillingStatisticsSummaryDto,
+  type InvoiceSettlementResponseDto,
+  MarkInvoicePaymentStatusDto,
   type PaginatedAdminInvoicesResponseDto,
   type PaginatedAdminSubscriptionsResponseDto,
   type PaginatedBillingAuditLogsResponseDto,
+  RecordInvoiceSettlementDto,
+  VoidInvoiceDto,
 } from '../dto/admin-billing.dto';
-import type { AdminInvoiceListItemDto, InvoiceSettlementResponseDto } from '../dto/admin-billing.dto';
 import { CancelSubscriptionDto } from '../dto/cancel-subscription.dto';
 import { MarkDocumentSentDto } from '../dto/document-delivery.dto';
-import { type EffectiveDocumentTermsResponseDto, mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { InstantCancelSubscriptionDto } from '../dto/instant-cancel-subscription.dto';
 import {
   CreateManualInvoiceDto,
   IssueManualInvoiceDto,
-  UpdateManualInvoiceDto,
   type ManualInvoiceDetailResponseDto,
+  UpdateManualInvoiceDto,
 } from '../dto/manual-invoice.dto';
 import { ResumeSubscriptionDto } from '../dto/resume-subscription.dto';
 import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
-import { DunningStatisticsService, type DunningStatisticsDto } from '../dunning/services/dunning-statistics.service';
+import { type DunningStatisticsDto, DunningStatisticsService } from '../dunning/services/dunning-statistics.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { AdminBillNowService } from '../services/admin-bill-now.service';
 import { BillingAdminService } from '../services/billing-admin.service';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { BillingStatisticsQueryService } from '../services/billing-statistics-query.service';
 import { InvoiceAdminService } from '../services/invoice-admin.service';
 import { InvoiceService } from '../services/invoice.service';
@@ -77,16 +78,8 @@ export class AdminBillingController {
     @Inject(AUDIT_LOGS) private readonly auditLogService: AuditLogsApi,
     private readonly invoiceService: InvoiceService,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly spoolDownloads: SpoolDownloadService,
   ) {}
-
-  /** Global default payment / delivery terms (`BILLING_DEFAULT_*`), shown as the inherited value in admin forms. */
-  @RequireScopes('billing:admin')
-  @Get('document-terms/defaults')
-  getDocumentTermsDefaults(): EffectiveDocumentTermsResponseDto {
-    return mapEffectiveDocumentTermsToResponse(this.documentTermsConfig.getDefaults());
-  }
 
   @RequireScopes('billing:admin')
   @Get('summary')

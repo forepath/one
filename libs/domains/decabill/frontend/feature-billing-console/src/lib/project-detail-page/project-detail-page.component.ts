@@ -14,6 +14,7 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
+import { documentNoteToInput } from '@decabill/documents-api';
 import {
   AdminBillingService,
   AdminProjectsService,
@@ -121,9 +122,8 @@ import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
 } from '../document-delivery/delivery-choice/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
-import { documentNoteToInput } from '../document-note/document-note.util';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import { DocumentNoteFieldDirective } from '../documents/directives/document-note-field.directive';
+import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
 import {
   applyInventoryArticlePrefill,
@@ -175,7 +175,7 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
     LineItemsComponent,
     LineItemStartDirective,
     LineItemEndDirective,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     VehicleTripFormComponent,
     VehicleVoidDialogComponent,
     DeliveryChoiceComponent,
@@ -193,7 +193,7 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
     BillingAdminSubscriptionSelectComponent,
     BillingAdminUserSelectComponent,
     InventoryArticleSelectComponent,
-    DocumentNoteFieldComponent,
+    DocumentNoteFieldDirective,
     PricingTotalsSummaryComponent,
     FpcAlertComponent,
     FpcPageHeaderComponent,

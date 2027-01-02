@@ -66,7 +66,7 @@ import {
   getVatIdValidationStatusIconClass,
   getVatIdValidationStatusLabel,
 } from '../billing-status-labels';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import {
   PROFILE_DETAIL_HOST,
   type ProfileDetailHost,
@@ -82,7 +82,7 @@ import { profileCompleteState } from '../shared/table-states';
   imports: [
     RouterOutlet,
     FpcCollapsibleCardComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     FpcListEditorComponent,
     FpcListEditorItemDirective,
     FpcInputGroupComponent,

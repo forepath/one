@@ -6,23 +6,23 @@ import {
   type OutputLanguageApi,
 } from '@decabill/platform-api';
 import {
-  CUSTOMERS,
   type CustomerRecord,
-  CustomerType,
-  type CustomersApi,
   customerReferenceDisplayRows,
+  CUSTOMERS,
+  type CustomersApi,
+  CustomerType,
 } from '@decabill/profiles-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import type { CollectionCaseData } from '@forepath/decabill/backend/util-contributor-host';
-import { type OutputLanguage, getTenantIdOrDefault, outputFormatter } from '@forepath/shared/backend';
+import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { PDFDocument } from 'pdf-lib';
 
 import type { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
 import { InvoiceService } from '../../services/invoice.service';
@@ -67,7 +67,7 @@ export class DunningDocumentsService {
 
   constructor(
     private readonly invoiceTemplate: InvoicePdfTemplateService,
-    private readonly htmlRenderer: InvoicePdfHtmlRendererService,
+    private readonly htmlRenderer: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,

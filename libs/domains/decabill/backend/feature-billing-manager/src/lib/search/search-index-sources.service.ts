@@ -6,7 +6,6 @@ import { DataSource } from 'typeorm';
 
 import { catalogIndexSources } from './catalog/catalog.search';
 import { datevIndexSources } from './datev/datev.search';
-import { documentIndexSources } from './documents/documents.search';
 import { invoiceIndexSources } from './invoices/invoices.search';
 import { meterIndexSources } from './metering/metering.search';
 import { offerIndexSources } from './offers/offers.search';
@@ -34,7 +33,6 @@ export class SearchIndexSourcesService implements SearchSourcesApi {
     this.sources = [
       catalogIndexSources,
       datevIndexSources,
-      documentIndexSources,
       invoiceIndexSources,
       meterIndexSources,
       offerIndexSources,

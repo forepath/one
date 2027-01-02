@@ -1,4 +1,10 @@
 import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  documentTermsLayerFromFields,
+  toDocumentTermsColumns,
+} from '@decabill/documents-api';
+import {
   AUDIT_LOGS,
   type AuditLogsApi,
   BILLING_DEFAULT_LANGUAGE_KEY,
@@ -9,11 +15,11 @@ import {
 } from '@decabill/platform-api';
 import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import {
+  localizeTaxNote,
   TAX_CALCULATION,
   TAX_CONTEXT,
   type TaxCalculationApi,
   type TaxContextApi,
-  localizeTaxNote,
 } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
@@ -26,10 +32,8 @@ import { type MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../../d
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
-import { documentTermsLayerFromFields, toDocumentTermsColumns } from '../../utils/document-terms.utils';
 import { resolveManualSentAt } from '../../utils/manual-delivery.util';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
@@ -73,7 +77,7 @@ export class OfferArchiveService {
     private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
@@ -173,7 +177,7 @@ export class OfferArchiveService {
       issuerCountry: taxContext.issuerCountry,
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       // Freeze the terms the customer is offered (draft override, else global default); they carry over to the invoice.
-      ...toDocumentTermsColumns(this.documentTermsConfig.resolveFor(language, documentTermsLayerFromFields(offer))),
+      ...toDocumentTermsColumns(this.documentTerms.resolveFor(language, documentTermsLayerFromFields(offer))),
       // Freeze when the customer is invoiced after acceptance (printed on the order confirmation).
       ...freezeInvoicing(this.offerInvoicingConfig.resolve(offer)),
     });
@@ -417,7 +421,7 @@ export class OfferArchiveService {
       lineItems: lines.map((line) => mapOfferLineItemToResponse(line, { includeInternal: true })),
       taxMode: offer.taxMode ?? null,
       taxNote: offer.taxNote ?? null,
-      ...mapAdminOfferDocumentTerms(offer, this.documentTermsConfig),
+      ...mapAdminOfferDocumentTerms(offer, this.documentTerms),
       note: offer.note ?? null,
       ...mapAdminOfferInvoicing(offer, this.offerInvoicingConfig),
       // Held invoices exist only for accepted offers; the offers admin service lists them on its detail.

@@ -1,0 +1,19 @@
+@if (comparison().isOutdated()) {
+  <fpc-alert flush variant="warning" [message]="message" data-testid="doc-changed-elsewhere">
+    <fpc-button
+      fpcAlertActions
+      variant="secondary"
+      (clicked)="comparison().isOpen.set(true)"
+      data-testid="doc-compare"
+      i18n="@@documents-conflict-compare"
+      >Compare</fpc-button
+    >
+  </fpc-alert>
+}
+
+<fpc-conflict-dialog
+  [rows]="rows()"
+  (applied)="comparison().applyMine()"
+  (discarded)="comparison().discardMine()"
+  (closed)="comparison().isOpen.set(false)"
+/>

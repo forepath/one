@@ -1,12 +1,12 @@
+import { documentTermsLayerFromFields } from '@decabill/documents-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
-import { Inject, BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
-import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
 import { OffersRepository } from '../repositories/offers.repository';

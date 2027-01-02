@@ -4,7 +4,6 @@ import type { EntityManager } from 'typeorm';
 
 import { AccountsOfProfilesService } from './accounts-of-profiles.service';
 import { BackordersOfProfilesService } from './backorders-of-profiles.service';
-import { DocumentsOfProfilesService } from './documents-of-profiles.service';
 import { DunningOfProfilesService } from './dunning-of-profiles.service';
 import { InventoryOfProfilesService } from './inventory-of-profiles.service';
 import { InvoicesOfProfilesService } from './invoices-of-profiles.service';
@@ -38,7 +37,6 @@ export class ProfileContributionSourceService implements ProfileContributionsApi
     purchasing: PurchasingOfProfilesService,
     inventory: InventoryOfProfilesService,
     vehicles: VehiclesOfProfilesService,
-    documents: DocumentsOfProfilesService,
     accounts: AccountsOfProfilesService,
   ) {
     // Invoices come first, because their reason is the first that a refused deletion names.
@@ -55,7 +53,6 @@ export class ProfileContributionSourceService implements ProfileContributionsApi
       purchasing,
       inventory,
       vehicles,
-      documents,
       accounts,
     ];
   }

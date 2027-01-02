@@ -1,5 +1,11 @@
 import { randomUUID } from 'crypto';
 
+import {
+  findReferenceDocumentType,
+  ReferenceDocumentOwner,
+  REFERENCE_DOCUMENTS,
+  type ReferenceDocumentsApi,
+} from '@decabill/documents-api';
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
@@ -26,7 +32,6 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
-import { ReferenceDocumentOwner } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
@@ -52,7 +57,6 @@ import { assertSupplierInvoiceDraftEditable } from '../utils/supplier-invoice-mu
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
 
 import { DocumentSettlementService } from './document-settlement.service';
-import { ReferenceDocumentsService, sniffReferenceDocumentType } from './reference-documents.service';
 import { SupplierContractsService } from './supplier-contracts.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
 
@@ -90,7 +94,9 @@ export class SupplierInvoicesAdminService {
     private readonly documentSettlementService: DocumentSettlementService,
     @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly referenceDocuments?: ReferenceDocumentsService,
+    @Optional()
+    @Inject(REFERENCE_DOCUMENTS)
+    private readonly referenceDocuments?: ReferenceDocumentsApi<Buffer, EntityManager>,
   ) {}
 
   async list(params: {
@@ -116,7 +122,7 @@ export class SupplierInvoicesAdminService {
     return {
       ...detail,
       supportingDocuments: this.referenceDocuments
-        ? await this.referenceDocuments.list(ReferenceDocumentOwner.SUPPLIER_INVOICE, id, { isAdmin: true })
+        ? await this.referenceDocuments.listByOwner(ReferenceDocumentOwner.SUPPLIER_INVOICE, id, { isAdmin: true })
         : [],
     };
   }
@@ -287,10 +293,7 @@ export class SupplierInvoicesAdminService {
     await this.supplierInvoiceLineItemsRepository.deleteByInvoiceId(id);
     await this.supplierInvoicesRepository.delete(id);
     // Supporting documents of a deleted draft are not kept (the stored files stay in the signed registry).
-    await this.dataSource.query(
-      `DELETE FROM billing_reference_documents WHERE owner_type = $1 AND owner_id = $2 AND tenant_id = $3`,
-      [ReferenceDocumentOwner.SUPPLIER_INVOICE, id, getRequiredTenantId()],
-    );
+    await this.referenceDocuments?.deleteByOwner(ReferenceDocumentOwner.SUPPLIER_INVOICE, id);
 
     await this.auditLog.log({
       process: 'supplier_invoice.delete',
@@ -623,7 +626,7 @@ export class SupplierInvoicesAdminService {
       throw new BadRequestException('Document exceeds maximum allowed size');
     }
 
-    const detected = sniffReferenceDocumentType(document.buffer);
+    const detected = findReferenceDocumentType(document.buffer);
 
     if (!detected || !ALLOWED_SUPPLIER_DOCUMENT_TYPES.has(detected)) {
       throw new BadRequestException('Unsupported document type: upload a PDF or an XML e-invoice');

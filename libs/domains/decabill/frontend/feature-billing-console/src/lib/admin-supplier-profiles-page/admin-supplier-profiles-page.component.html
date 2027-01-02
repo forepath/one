@@ -144,7 +144,8 @@
       [flush]="true"
       data-testid="admin-supplier-profile-documents"
     >
-      <framework-linked-documents
+      <ng-container
+        frameworkLinkedDocuments
         linkType="supplier_profile"
         [targetId]="editForm.id"
         [hostModalOpen]="editModalOpen"

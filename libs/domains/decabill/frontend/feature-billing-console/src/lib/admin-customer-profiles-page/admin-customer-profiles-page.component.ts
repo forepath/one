@@ -98,7 +98,7 @@ import {
   consoleOutputLanguage,
   OutputLanguageFieldComponent,
 } from '../document-delivery/output-language-field/output-language-field.component';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { NotificationRoutingDirective } from '../notifications/directives/notification-routing.directive';
@@ -120,7 +120,7 @@ import { trustState } from '../shared/table-states';
   standalone: true,
   imports: [
     RouterOutlet,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     OutputLanguageFieldComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,

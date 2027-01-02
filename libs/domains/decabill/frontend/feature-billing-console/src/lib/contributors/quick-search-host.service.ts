@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { BillingCapabilitiesFacade } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   consoleModeOfUrl,
+  QUICK_SEARCH_OPEN_GUARDS,
   type QuickSearchHostApi,
   type QuickSearchPageArea,
   type QuickSearchPageText,
@@ -10,7 +11,6 @@ import {
 } from '@forepath/decabill/frontend/util-contributor-host';
 import { adminGuard, adminOnlyGuard, authGuard } from '@forepath/identity/frontend';
 
-import { adminDocumentsLegacyTabRedirect } from '../documents/admin/admin-documents-routing';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from '../guards/accounting-enabled.guard';
 import { billingAdminGuard } from '../guards/billing-admin.guard';
 import { contributorPageGuard } from '../guards/contributor-page.guard';
@@ -26,6 +26,7 @@ export class QuickSearchHostService implements QuickSearchHostApi {
     initialValue: false,
   });
   private readonly contributors = inject(CONTRIBUTOR_UI_MODULES);
+  private readonly areaGuards = inject(QUICK_SEARCH_OPEN_GUARDS, { optional: true }) ?? [];
 
   listKinds(): Record<string, QuickSearchRecordKind> {
     return Object.assign(
@@ -51,7 +52,7 @@ export class QuickSearchHostService implements QuickSearchHostApi {
       contributorPageGuard,
       accountingEnabledGuard,
       datevExportEnabledGuard,
-      adminDocumentsLegacyTabRedirect,
+      ...this.areaGuards,
       ...(isAdminOnlyOpen ? [adminOnlyGuard] : []),
       ...(this.isAccountingGlobal() ? [accountingGlobalAccessGuard] : []),
     ]);

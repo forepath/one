@@ -1,10 +1,11 @@
+import { DOCUMENT_TERMS, type DocumentTermsApi, normalizeDocumentNote } from '@decabill/documents-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
-  CUSTOMERS,
   CUSTOMER_CURRENCIES,
   type CustomerCurrenciesApi,
-  type CustomersApi,
   customerReferencesFromPayload,
+  CUSTOMERS,
+  type CustomersApi,
   resolveCustomerNamesByUserId,
 } from '@decabill/profiles-api';
 import {
@@ -32,11 +33,9 @@ import { assertInventoryArticlesExist } from '../../inventory/utils/inventory-ar
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
-import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
@@ -112,7 +111,7 @@ export class OffersAdminService {
     private readonly offerArchiveService: OfferArchiveService,
     private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
@@ -554,7 +553,7 @@ export class OffersAdminService {
         issuerIsInEu: taxContext.treatment.issuerIsInEu,
         expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
         billToOpenPositions: dto.billToOpenPositions ?? false,
-        ...buildOfferDraftDocumentTerms(dto),
+        ...buildOfferDraftDocumentTerms(dto, this.documentTerms),
         ...buildOfferDraftInvoicing(dto),
         note: normalizeDocumentNote(dto.note),
         ...customerReferencesFromPayload(dto.customerReferences),
@@ -768,7 +767,7 @@ export class OffersAdminService {
       lineItems: lines.map((line) => mapOfferLineItemToResponse(line, { includeInternal: true })),
       taxMode: offer.taxMode ?? null,
       taxNote: offer.taxNote ?? null,
-      ...mapAdminOfferDocumentTerms(offer, this.documentTermsConfig),
+      ...mapAdminOfferDocumentTerms(offer, this.documentTerms),
       note: offer.note ?? null,
       ...mapAdminOfferInvoicing(offer, this.offerInvoicingConfig),
       heldInvoices:

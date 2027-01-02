@@ -28,6 +28,12 @@ Mit Decabill verfassen Admins und Manager Verträge und andere zu unterzeichnend
 
 Nur Entwürfe lassen sich ändern oder löschen. In jedem Endzustand funktionieren die Signaturlinks, Codes und Bestätigungen des Dokuments nicht mehr.
 
+## Gleichzeitiges Arbeiten
+
+- **Live-Aktualisierung:** Listen und geöffnete Dokumente laden im Hintergrund neu, wenn jemand ein Dokument ändert, versendet oder unterzeichnet. Kunden sehen das bei ihren eigenen Dokumenten. Externe Unterzeichner sehen den aktuellen Stand, wenn sie ihren Link erneut öffnen.
+- **Editoren** für Entwürfe, Vorlagen und Bausteine ersetzen nie, was Sie eingegeben haben. Hat jemand anderes denselben Eintrag geändert, erscheint über dem Editor ein Hinweis. **Vergleichen** zeigt beide Stände, und Sie wählen für jeden Unterschied, welcher gelten soll.
+- **API-Clients** finden die Version im Feld `entryVersion` eines Dokuments, einer Vorlage oder eines Bausteins und senden sie im Header `X-Entry-Version` zurück. Hat sich der Eintrag inzwischen geändert, wird nichts gespeichert und die Antwort ist 409 mit dem gespeicherten Eintrag. Ohne den Header gilt die letzte Änderung. Die veröffentlichten Versionen von Vorlagen und Bausteinen (`v1`, `v2`) sind etwas anderes und funktionieren wie bisher.
+
 ## Rollen und Berechtigungen
 
 | Wer                           | Darf                                                                                                                                                                                                                        |

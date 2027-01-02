@@ -1,4 +1,4 @@
-import { DocumentsEmailsService } from '@forepath/decabill/backend';
+import { DocumentsEmailsService } from '@decabill/documents';
 
 import { createEmails } from './customer-emails.testing';
 

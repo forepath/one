@@ -1,7 +1,6 @@
+import { DOCUMENT_NOTE_MAX_LENGTH } from '@decabill/documents-api';
 import { applyDecorators } from '@nestjs/common';
 import { IsOptional, IsString, MaxLength } from 'class-validator';
-
-import { DOCUMENT_NOTE_MAX_LENGTH } from '../constants/document-note.constants';
 
 /**
  * Optional document note (invoice, credit note, offer). Omitted / null / blank means "no note"; the value is

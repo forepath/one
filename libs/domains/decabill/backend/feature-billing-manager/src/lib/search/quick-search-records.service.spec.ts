@@ -26,8 +26,8 @@ describe('QuickSearchRecordsService', () => {
   it('has every kind of an area once', () => {
     const kinds = service.listSources().map(({ area, type }) => `${area} ${type}`);
 
-    expect(kinds).toHaveLength(40);
-    expect(new Set(kinds).size).toBe(40);
+    expect(kinds).toHaveLength(36);
+    expect(new Set(kinds).size).toBe(36);
   });
 
   it('limits everything to the tenant, and records of customers to their own', () => {
@@ -44,8 +44,6 @@ describe('QuickSearchRecordsService', () => {
     expect(found['customer invoices'].sql).toContain("IN ('issued'");
     expect(found['customer invoices'].sql).not.toContain("'draft'");
     expect(found['customer offers'].sql).not.toContain("'draft'");
-    expect(found['customer documents'].sql).toContain("<> 'draft'");
-    expect(found['customer documents'].sql).toContain('shared_with_customer');
   });
 
   it('reads no email address and no internal text for customers', () => {

@@ -1,9 +1,7 @@
 import 'reflect-metadata';
 
-import { USERS_ROLES_KEY, UserRole } from '@forepath/identity/backend';
+import { UserRole, USERS_ROLES_KEY } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException, StreamableFile } from '@nestjs/common';
-
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 
 import { AdminBillingController } from './admin-billing.controller';
 
@@ -46,7 +44,6 @@ describe('AdminBillingController', () => {
     auditLogService as never,
     invoiceService as never,
     invoicesRepository as never,
-    new BillingDocumentTermsConfigService(),
     {} as never,
   );
 
@@ -58,15 +55,6 @@ describe('AdminBillingController', () => {
     const usersRoles = Reflect.getMetadata(USERS_ROLES_KEY, AdminBillingController);
 
     expect(usersRoles).toContain(UserRole.ADMIN);
-  });
-
-  it('getDocumentTermsDefaults returns the global default terms', () => {
-    expect(controller.getDocumentTermsDefaults()).toEqual({
-      paymentDueDays: 14,
-      deliveryTermsCode: null,
-      deliveryTermsPlace: null,
-      deliveryTermsText: null,
-    });
   });
 
   it('getSummary delegates to billing admin service', async () => {

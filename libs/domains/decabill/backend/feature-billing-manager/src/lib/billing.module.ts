@@ -25,6 +25,7 @@ import {
   registerDynamicProviders,
 } from '@forepath/shared/backend/util-dynamic-provider-registry';
 import { FileStorageModule } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfModule } from '@forepath/shared/backend/util-html-pdf';
 import { RedisCacheModule } from '@forepath/shared/backend/util-redis-cache';
 import { DynamicModule, Module, OnModuleInit } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -119,7 +120,6 @@ import { AdminBackordersController } from './controllers/admin-backorders.contro
 import { AdminBillingController } from './controllers/admin-billing.controller';
 import { AdminCatalogPricesController } from './controllers/admin-catalog-prices.controller';
 import { AdminCustomerAutoBillingController } from './controllers/admin-customer-auto-billing.controller';
-import { AdminCustomerReferenceDocumentsController } from './controllers/admin-customer-reference-documents.controller';
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
 import { AdminOverviewController } from './controllers/admin-overview.controller';
 import { AdminPromotionsController } from './controllers/admin-promotions.controller';
@@ -132,7 +132,6 @@ import { AvailabilityController } from './controllers/availability.controller';
 import { BackordersController } from './controllers/backorders.controller';
 import { ContributorNavigationController } from './controllers/contributor-navigation.controller';
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
-import { CustomerReferenceDocumentsController } from './controllers/customer-reference-documents.controller';
 import { IntegratedStacksController } from './controllers/integrated-stacks.controller';
 import { InvoicesController } from './controllers/invoices.controller';
 import { MetersController } from './controllers/meters.controller';
@@ -187,22 +186,7 @@ import { CustomerDnsAccountsService } from './dns/services/customer-dns-accounts
 import { DnsZonesService } from './dns/services/dns-zones.service';
 import { LeasedHostnameDnsService } from './dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
-import { DOCUMENT_CONTROLLERS, DOCUMENT_PROVIDERS } from './documents/documents.providers';
-import { DocumentBuildingBlockVersionEntity } from './documents/entities/document-building-block-version.entity';
-import { DocumentBuildingBlockEntity } from './documents/entities/document-building-block.entity';
-import { DocumentEventEntity } from './documents/entities/document-event.entity';
-import { DocumentFieldEntity } from './documents/entities/document-field.entity';
-import { DocumentLinkEntity } from './documents/entities/document-link.entity';
-import { DocumentNumberSequenceEntity } from './documents/entities/document-number-sequence.entity';
-import { DocumentPartyEntity } from './documents/entities/document-party.entity';
-import { DocumentSignatureEntity } from './documents/entities/document-signature.entity';
-import { DocumentTemplateVersionEntity } from './documents/entities/document-template-version.entity';
-import { DocumentTemplateEntity } from './documents/entities/document-template.entity';
-import { DocumentEntity } from './documents/entities/document.entity';
-import { ExternalSignerEntity } from './documents/entities/external-signer.entity';
-import { DocumentCompletionJobHandler } from './documents/services/document-completion.job-handler';
-import { DocumentExpirationJobHandler } from './documents/services/document-expiration.job-handler';
-import { DocumentRemindersJobHandler } from './documents/services/document-reminders.job-handler';
+import { AdminDocumentDeliveryController } from './documents/controllers/admin-document-delivery.controller';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
 import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
 import { AdminCollectionController } from './dunning/controllers/admin-collection.controller';
@@ -261,7 +245,6 @@ import { PromotionRedemptionEntity } from './entities/promotion-redemption.entit
 import { PromotionEntity } from './entities/promotion.entity';
 import { ProviderPriceSnapshotEntity } from './entities/provider-price-snapshot.entity';
 import { PublicWithdrawalRequestEntity } from './entities/public-withdrawal-request.entity';
-import { ReferenceDocumentEntity } from './entities/reference-document.entity';
 import { ReservedHostnameEntity } from './entities/reserved-hostname.entity';
 import { ScriptPayloadEntity } from './entities/script-payload.entity';
 import { ScriptEntity } from './entities/script.entity';
@@ -492,7 +475,6 @@ import { AvailabilityService } from './services/availability.service';
 import { BackorderRetryJobHandler } from './services/backorder-retry.job-handler';
 import { BackorderService } from './services/backorder.service';
 import { BillingAdminService } from './services/billing-admin.service';
-import { BillingDocumentTermsConfigService } from './services/billing-document-terms-config.service';
 import { BillingMetricsCollectorService } from './services/billing-metrics-collector.service';
 import { BillingScheduleService } from './services/billing-schedule.service';
 import { BillingStatisticsQueryService } from './services/billing-statistics-query.service';
@@ -533,7 +515,6 @@ import { InvoiceAutoPaymentJobHandler } from './services/invoice-auto-payment.jo
 import { InvoiceCreationService } from './services/invoice-creation.service';
 import { InvoiceIssuanceService } from './services/invoice-issuance.service';
 import { InvoiceOverdueJobHandler } from './services/invoice-overdue.job-handler';
-import { InvoicePdfHtmlRendererService } from './services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from './services/invoice-pdf-template.service';
 import { InvoicePdfService } from './services/invoice-pdf.service';
 import { INVOICE_SETTLEMENT_LISTENER } from './services/invoice-settlement-listener.port';
@@ -566,7 +547,6 @@ import { ProvisioningDispatchService } from './services/provisioning-dispatch.se
 import { PublicDomainEndingsService } from './services/public-domain-endings.service';
 import { PublicPlanBuilderService } from './services/public-plan-builder.service';
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
-import { ReferenceDocumentsService } from './services/reference-documents.service';
 import { ScriptDeliveryService } from './services/script-delivery.service';
 import { ScriptDispatchService } from './services/script-dispatch.service';
 import { ScriptModuleRegistryService } from './services/script-module-registry.service';
@@ -656,9 +636,9 @@ import {
   AdminVehicleFuelController,
   AdminVehicleGeoController,
   AdminVehicleMaintenanceController,
+  AdminVehiclesController,
   AdminVehicleTelematicsController,
   AdminVehicleTripsController,
-  AdminVehiclesController,
 } from './vehicles/controllers/admin-vehicles.controllers';
 import { ProjectTripsController } from './vehicles/controllers/project-trips.controller';
 import { VEHICLE_ENTITIES } from './vehicles/entities';
@@ -681,6 +661,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
 @Module({
   imports: [
     BillingContributorHostModule,
+    HtmlPdfModule,
     AddonOfferingModule,
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,
@@ -692,18 +673,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       AddonMetricSampleEntity,
       NodeAgentEntity,
       NodeAgentServerKeyEntity,
-      DocumentNumberSequenceEntity,
-      DocumentBuildingBlockEntity,
-      DocumentBuildingBlockVersionEntity,
-      DocumentTemplateEntity,
-      DocumentTemplateVersionEntity,
-      DocumentEntity,
-      DocumentPartyEntity,
-      DocumentFieldEntity,
-      DocumentSignatureEntity,
-      DocumentEventEntity,
-      DocumentLinkEntity,
-      ExternalSignerEntity,
       NodeActionEntity,
       NodeAgentMetricSampleEntity,
       DnsZoneEntity,
@@ -810,7 +779,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       CustomerDnsAccountEntity,
       ServicePlanPriceVariantEntity,
       CustomerCloudAccountServiceTypeEntity,
-      ReferenceDocumentEntity,
       ProjectTicketCommentEntity,
       ProjectTicketActivityEntity,
       ProjectTimeEntryEntity,
@@ -821,7 +789,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityEmailBridgeModule,
   ],
   controllers: [
-    ...DOCUMENT_CONTROLLERS,
+    AdminDocumentDeliveryController,
     ServiceMetricsController,
     PublicNodeAgentController,
     NodeAgentController,
@@ -891,8 +859,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminSubscriptionMetersController,
     AdminSupplierInvoicesController,
     AdminCustomerAutoBillingController,
-    AdminCustomerReferenceDocumentsController,
-    CustomerReferenceDocumentsController,
     AdminDatevExportsController,
     AdminOverviewController,
     AdminCatalogPricesController,
@@ -1019,8 +985,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     IntegratedAddonCatalogService,
     IntegratedScriptCatalogService,
     PlanOsImageValidationService,
-    BillingDocumentTermsConfigService,
-    ...DOCUMENT_PROVIDERS,
     AdminBillNowEnqueueAdapter,
     DatevExportEnqueueAdapter,
     PlanPriceMigrateEnqueueAdapter,
@@ -1077,7 +1041,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     EInvoiceXmlService,
     EInvoiceEmbedService,
     InvoicePdfTemplateService,
-    InvoicePdfHtmlRendererService,
     InvoicePdfService,
     BillingEmailAttachmentResolver,
     InvoiceService,
@@ -1333,7 +1296,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CustomerCloudAccountsService,
     CustomerCloudAccountNoticesService,
     CustomerCloudCatalogSettingsService,
-    ReferenceDocumentsService,
     SubscriptionReferencesService,
     ProjectTimeEntriesService,
     ProjectBillingService,
@@ -1511,9 +1473,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionRenewalReminderJobHandler,
     OpenPositionInvoiceJobHandler,
     OfferExpirationJobHandler,
-    DocumentCompletionJobHandler,
-    DocumentRemindersJobHandler,
-    DocumentExpirationJobHandler,
     ArticleOrdersService,
     OfferFulfillmentJobHandler,
     OfferInvoiceReleaseJobHandler,

@@ -236,7 +236,12 @@
               }
             }
             @case ('documents') {
-              <framework-linked-documents linkType="employee_profile" [targetId]="profileId()" [nested]="false" />
+              <ng-container
+                frameworkLinkedDocuments
+                linkType="employee_profile"
+                [targetId]="profileId()"
+                [nested]="false"
+              />
             }
           }
         }

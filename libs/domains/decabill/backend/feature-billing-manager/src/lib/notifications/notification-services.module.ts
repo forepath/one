@@ -27,8 +27,6 @@ import { CloudAccountsEventsService } from './cloud-accounts/cloud-accounts-even
 import { CostCentersEventsService } from './cost-centers/cost-centers-events.service';
 import { DnsEmailsService } from './dns/dns-emails.service';
 import { DnsEventsService } from './dns/dns-events.service';
-import { DocumentsEmailsService } from './documents/documents-emails.service';
-import { DocumentsEventsService } from './documents/documents-events.service';
 import { DunningEmailsService } from './dunning/dunning-emails.service';
 import { DunningEventsService } from './dunning/dunning-events.service';
 import { InventoryEventsService } from './inventory/inventory-events.service';
@@ -63,8 +61,6 @@ const SERVICES = [
   CostCentersEventsService,
   DnsEventsService,
   DnsEmailsService,
-  DocumentsEventsService,
-  DocumentsEmailsService,
   DunningEventsService,
   DunningEmailsService,
   InventoryEventsService,
