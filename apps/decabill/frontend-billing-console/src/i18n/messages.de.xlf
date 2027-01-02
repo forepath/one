@@ -50952,6 +50952,18 @@
         <source>The swarm was recovered and works. Managers from before are still missing. They join again as soon as they answer.</source>
         <target>Der Swarm wurde wiederhergestellt und arbeitet. Frühere Manager fehlen noch. Sie treten wieder bei, sobald sie antworten.</target>
       </trans-unit>
+      <trans-unit id="featureEditor-loadFailed" datatype="html">
+        <source>The editor could not be loaded.</source>
+        <target>Der Editor konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureEditor-loadRetry" datatype="html">
+        <source>Try again</source>
+        <target>Erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="featureEditor-loading" datatype="html">
+        <source>Loading editor...</source>
+        <target>Editor wird geladen...</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

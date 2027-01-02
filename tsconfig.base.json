@@ -98,6 +98,9 @@
       "@forepath/shared/frontend/util-loading-indicator": [
         "libs/domains/shared/frontend/util-loading-indicator/src/index.ts"
       ],
+      "@forepath/shared/frontend/util-monaco": [
+        "libs/domains/shared/frontend/util-monaco/src/index.ts"
+      ],
       "@forepath/shared/frontend/util-meta": [
         "libs/domains/shared/frontend/util-meta/src/index.ts"
       ],

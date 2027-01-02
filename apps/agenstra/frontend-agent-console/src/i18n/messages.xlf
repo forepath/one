@@ -14230,6 +14230,15 @@
       <trans-unit id="identityPatScope-search-description" datatype="html">
         <source>Search across all kinds of records; finds only what the other scopes of the token cover</source>
       </trans-unit>
+      <trans-unit id="featureMonacoEditor-loadFailed" datatype="html">
+        <source>The editor could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="featureMonacoEditor-loadRetry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="featureMonacoEditor-loading" datatype="html">
+        <source>Loading editor...</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,0 +1,9 @@
+{
+  "name": "shared-frontend-util-monaco",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/frontend/util-monaco/src",
+  "prefix": "shared",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:frontend", "type:util"],
+  "targets": {}
+}

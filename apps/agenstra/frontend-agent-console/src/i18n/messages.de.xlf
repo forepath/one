@@ -18708,6 +18708,18 @@
         <source>Search across all kinds of records; finds only what the other scopes of the token cover</source>
         <target>Suche über alle Arten von Einträgen; findet nur, was die übrigen Scopes des Tokens abdecken</target>
       </trans-unit>
+      <trans-unit id="featureMonacoEditor-loadFailed" datatype="html">
+        <source>The editor could not be loaded.</source>
+        <target>Der Editor konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureMonacoEditor-loadRetry" datatype="html">
+        <source>Try again</source>
+        <target>Erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="featureMonacoEditor-loading" datatype="html">
+        <source>Loading editor...</source>
+        <target>Editor wird geladen...</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

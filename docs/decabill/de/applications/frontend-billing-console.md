@@ -95,7 +95,7 @@ Bereitstellungen in der Produktion und mit Docker führen den kompilierten Expre
 - Erkennung der Sprache aus dem URL-Präfix, aus `Accept-Language` oder aus `DEFAULT_LOCALE`
 - Auslieferung der Angular-Browser-Bundles je Sprache als statische Dateien
 - SPA-Fallback: Routen, die keine Dateien sind, erhalten `index.html` für das clientseitige Routing
-- Monaco-bezogene Middleware für Assets, sofern gebündelt
+- Monaco-Assets unter `assets/monaco`: Der Browser fordert den gebündelten Editor (`min/vs`) an, wenn der erste Code-Editor angezeigt wird, nie beim Laden der Seite. Ebenso wird ApexCharts erst mit dem ersten Diagramm geladen.
 
 ### Umgebungsvariablen (Server)
 

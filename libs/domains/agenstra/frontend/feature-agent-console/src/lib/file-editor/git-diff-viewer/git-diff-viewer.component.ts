@@ -16,9 +16,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { VcsFacade } from '@forepath/agenstra/frontend/data-access-agent-console';
-import { FpcButtonComponent, FpcSpinnerComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcButtonComponent,
+  FpcEmptyStateComponent,
+  FpcSpinnerComponent,
+} from '@forepath/shared/frontend/ui-components';
+import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
 import type { editor } from 'monaco-editor';
-import * as monaco from 'monaco-editor';
 
 import { ThemeService } from '../../theme.service';
 
@@ -35,7 +39,7 @@ function base64ToUtf8(base64: string): string {
 
 @Component({
   selector: 'framework-git-diff-viewer',
-  imports: [CommonModule, FpcButtonComponent, FpcSpinnerComponent],
+  imports: [CommonModule, FpcButtonComponent, FpcEmptyStateComponent, FpcSpinnerComponent],
   templateUrl: './git-diff-viewer.component.html',
   styleUrl: './git-diff-viewer.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -44,6 +48,7 @@ function base64ToUtf8(base64: string): string {
 export class GitDiffViewerComponent implements AfterViewInit, AfterViewChecked, OnDestroy {
   private readonly vcsFacade = inject(VcsFacade);
   private readonly themeService = inject(ThemeService);
+  protected readonly monacoLoader = inject(MonacoLoaderService);
   private readonly destroyRef = inject(DestroyRef);
 
   @ViewChild('diffEditorContainer', { static: false })
@@ -79,6 +84,8 @@ export class GitDiffViewerComponent implements AfterViewInit, AfterViewChecked, 
   readonly loadingDiff$ = this.vcsFacade.loadingDiff$;
 
   constructor() {
+    this.monacoLoader.load();
+
     // Watch for filePath changes to load diff
     effect(() => {
       const filePath = this.filePath();
@@ -118,7 +125,7 @@ export class GitDiffViewerComponent implements AfterViewInit, AfterViewChecked, 
       const theme = this.themeService.isDarkMode() ? 'vs-dark' : 'vs-light';
 
       if (this.diffEditor) {
-        monaco.editor.setTheme(theme);
+        this.monacoLoader.monaco()?.editor.setTheme(theme);
       }
     });
   }
@@ -136,6 +143,7 @@ export class GitDiffViewerComponent implements AfterViewInit, AfterViewChecked, 
   private tryCreateEditor(): void {
     // Only create if all conditions are met
     if (
+      this.monacoLoader.monaco() &&
       this.visible() &&
       !this.loading() &&
       !this.error() &&
@@ -173,7 +181,9 @@ export class GitDiffViewerComponent implements AfterViewInit, AfterViewChecked, 
   }
 
   private createDiffEditor(): void {
-    if (!this.diffEditorContainer?.nativeElement || this.diffEditor) {
+    const monaco = this.monacoLoader.monaco();
+
+    if (!monaco || !this.diffEditorContainer?.nativeElement || this.diffEditor) {
       return;
     }
 
@@ -239,7 +249,9 @@ export class GitDiffViewerComponent implements AfterViewInit, AfterViewChecked, 
     originalSize?: number;
     modifiedSize?: number;
   }): void {
-    if (!this.diffEditor) {
+    const monaco = this.monacoLoader.monaco();
+
+    if (!monaco || !this.diffEditor) {
       return;
     }
 
@@ -336,7 +348,9 @@ export class GitDiffViewerComponent implements AfterViewInit, AfterViewChecked, 
   }
 
   private addCustomDiffDecorations(originalText: string, modifiedText: string): void {
-    if (!this.diffEditor) {
+    const monaco = this.monacoLoader.monaco();
+
+    if (!monaco || !this.diffEditor) {
       return;
     }
 

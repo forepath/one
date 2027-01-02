@@ -54,7 +54,6 @@
             "output": "/assets/pdfjs/"
           }
         ],
-        "externalDependencies": ["monaco-editor"],
         "styles": [
           "node_modules/cookieconsent/build/cookieconsent.min.css",
           "node_modules/leaflet/dist/leaflet.css",
@@ -63,8 +62,7 @@
         "scripts": [
           "node_modules/cookieconsent/build/cookieconsent.min.js",
           "node_modules/@popperjs/core/dist/umd/popper.min.js",
-          "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
-          "node_modules/apexcharts/dist/apexcharts.min.js"
+          "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
         ],
         "localize": true,
         "define": {

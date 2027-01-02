@@ -206,6 +206,8 @@ Integration des Monaco Editors zur Codebearbeitung mit:
 - Dateisystem-Browser mit Mehrfachauswahl, Kopieren/Ausschneiden/Einfügen und Verschiebungen in einer Warteschlange (siehe `docs/file-tree.md` der Feature-Bibliothek)
 - Speicherfunktion
 
+Editor und Diff-Ansicht werden erst geladen, wenn die erste Textdatei oder der erste Diff geöffnet wird, nicht schon mit der Seite. Schlägt das Laden fehl, zeigt der Editorbereich eine Meldung mit **Erneut versuchen**.
+
 ## WebSocket-Kommunikation
 
 Bei Bedarf öffnet die Anwendung **zwei** Socket.IO-Verbindungen zur **`WEBSOCKET_URL`** des Controllers:

@@ -1,9 +1,9 @@
-import * as monaco from 'monaco-editor';
+import type { MonacoApi } from '@forepath/shared/frontend/util-monaco';
 
 export const MONACO_THEME_LIGHT = 'decabill-vs';
 export const MONACO_THEME_DARK = 'decabill-vs-dark';
 
-export function syncDecabillMonacoThemes(): void {
+export function syncDecabillMonacoThemes(monaco: MonacoApi): void {
   monaco.editor.defineTheme(MONACO_THEME_LIGHT, {
     base: 'vs',
     inherit: true,
@@ -18,7 +18,7 @@ export function syncDecabillMonacoThemes(): void {
   });
 }
 
-export function applyDecabillMonacoEditorTheme(isDarkMode: boolean): void {
-  syncDecabillMonacoThemes();
+export function applyDecabillMonacoEditorTheme(monaco: MonacoApi, isDarkMode: boolean): void {
+  syncDecabillMonacoThemes(monaco);
   monaco.editor.setTheme(isDarkMode ? MONACO_THEME_DARK : MONACO_THEME_LIGHT);
 }

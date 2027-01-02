@@ -16,6 +16,26 @@ export default [
         },
       ],
       '@typescript-eslint/no-explicit-any': 'off',
+      // Heavy browser libraries load on demand; a runtime import would put them on every route that reaches the file.
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'monaco-editor',
+              allowTypeImports: true,
+              message:
+                'Use MonacoLoaderService (@forepath/shared/frontend/util-monaco); only import types here.',
+            },
+            {
+              name: 'apexcharts',
+              allowTypeImports: true,
+              message:
+                'ng-apexcharts loads ApexCharts with the first chart; only import types here.',
+            },
+          ],
+        },
+      ],
       'no-fallthrough': ['error', { allowEmptyCase: true }],
       'import/order': [
         'error',
