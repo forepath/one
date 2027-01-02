@@ -419,7 +419,7 @@
       <fpc-tab id="documents" [label]="tabLabel('documents')">
         @if (projectId) {
           <div class="section__content-wrapper d-flex flex-column h-100" data-testid="project-documents">
-            <ng-container frameworkLinkedDocuments linkType="project" [targetId]="projectId" [nested]="false" />
+            <ng-container decabillLinkedDocuments linkType="project" [targetId]="projectId" [nested]="false" />
           </div>
         }
       </fpc-tab>

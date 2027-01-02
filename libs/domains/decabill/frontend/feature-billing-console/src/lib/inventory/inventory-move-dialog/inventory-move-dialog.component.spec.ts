@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { PROFILE_DIRECTORY } from '@decabill/profiles-api';
 import {
   AdminBillingService,
-  AdminCustomerProfilesService,
   AdminInventoryService,
   AdminOffersService,
   AdminProjectsService,
@@ -10,6 +10,7 @@ import {
   InventoryFacade,
   type InventoryStock,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthService } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
@@ -69,7 +70,7 @@ describe('InventoryMoveDialogComponent', () => {
         { provide: AdminOffersService, useValue: {} },
         { provide: AdminSupplierInvoicesService, useValue: {} },
         { provide: AdminProjectsService, useValue: {} },
-        { provide: AdminCustomerProfilesService, useValue: {} },
+        { provide: offeredToken(PROFILE_DIRECTORY), useValue: {} },
         ...(accountingEnabled
           ? [{ provide: BillingCapabilitiesFacade, useValue: { accountingEnabled$: of(true) } }]
           : []),

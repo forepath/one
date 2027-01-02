@@ -14,6 +14,7 @@ import {
 import { USERS, type UsersApi } from '@forepath/decabill/backend/util-contributor-host';
 import { Inject, Injectable } from '@nestjs/common';
 
+import { CUSTOMER_DATA_VERSION, CUSTOMER_PROFILE_VERSION } from '../constants/profile-versions.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { normalizeCustomData } from '../utils/custom-data.utils';
 import { buildCustomerCurrencyInfo } from '../utils/customer-currency-info.utils';
@@ -82,6 +83,7 @@ export class CustomerProfileAnswersService {
       hasPaymentMethodOnFile: Boolean(profile.defaultPaymentMethodExternalId),
       billingCurrency: profile.billingCurrency ?? null,
       effectiveCurrency: this.effectiveCurrency(profile),
+      version: CUSTOMER_PROFILE_VERSION.of(profile),
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
     };
@@ -127,6 +129,7 @@ export class CustomerProfileAnswersService {
       trustScoreUpdatedAt: profile.trustScoreUpdatedAt,
       offerCounts,
       customData: normalizeCustomData(profile.customData),
+      customDataVersion: CUSTOMER_DATA_VERSION.of(profile),
     };
   }
 

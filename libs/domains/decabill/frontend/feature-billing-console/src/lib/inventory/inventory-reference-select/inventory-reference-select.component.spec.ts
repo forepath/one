@@ -1,11 +1,12 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { PROFILE_DIRECTORY } from '@decabill/profiles-api';
 import {
   AdminBillingService,
-  AdminCustomerProfilesService,
   AdminOffersService,
   AdminProjectsService,
   AdminSupplierInvoicesService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { of, throwError } from 'rxjs';
 
 import { InventoryReferenceSelectComponent } from './inventory-reference-select.component';
@@ -24,7 +25,9 @@ describe('InventoryReferenceSelectComponent', () => {
   const offers = { list: jest.fn(() => page([{ id: 'o1', offerNumber: 'OFF-2026-00003', userEmail: 'x@y.z' }])) };
   const supplierInvoices = { list: jest.fn(() => throwError(() => new Error('forbidden'))) };
   const projects = { list: jest.fn(() => page([{ id: 'p1', name: 'Office move' }])) };
-  const customers = { list: jest.fn(() => page([{ id: 'c1', customerNumber: 'CUS-000123', company: 'ACME' }])) };
+  const customers = {
+    listCustomers: jest.fn(() => page([{ id: 'c1', customerNumber: 'CUS-000123', company: 'ACME' }])),
+  };
 
   function create() {
     TestBed.configureTestingModule({
@@ -34,7 +37,7 @@ describe('InventoryReferenceSelectComponent', () => {
         { provide: AdminOffersService, useValue: offers },
         { provide: AdminSupplierInvoicesService, useValue: supplierInvoices },
         { provide: AdminProjectsService, useValue: projects },
-        { provide: AdminCustomerProfilesService, useValue: customers },
+        { provide: offeredToken(PROFILE_DIRECTORY), useValue: customers },
       ],
     });
 

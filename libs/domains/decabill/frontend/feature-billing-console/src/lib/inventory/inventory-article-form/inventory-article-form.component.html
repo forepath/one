@@ -193,7 +193,8 @@
             i18n-label="@@featureInventoryArticleForm-supplier"
             label="Supplier"
           >
-            <framework-billing-admin-supplier-select
+            <ng-container
+              decabillSupplierSelect
               inputId="inventoryArticleSupplier"
               [(selectedSupplierId)]="form.supplierId"
             />

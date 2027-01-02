@@ -1,10 +1,28 @@
 {
   "name": "@decabill/profiles-console",
   "version": "0.0.1",
-  "private": true,
   "license": "BUSL-1.1",
+  "private": true,
   "sideEffects": false,
-  "peerDependencies": {
-    "@forepath/decabill/frontend/util-contributor-host": "0.0.1"
+  "dependencies": {
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7",
+    "@angular/router": "22.2.7",
+    "@decabill/notifications-api": "0.0.1",
+    "@decabill/profiles-api": "0.0.1",
+    "@decabill/tax-currency-api": "0.0.1",
+    "@forepath/decabill/frontend/ui-billing-format": "0.0.1",
+    "@forepath/decabill/frontend/util-contributor-host": "0.0.1",
+    "@forepath/notification-delivery-api": "0.0.1",
+    "@forepath/shared/frontend/ui-charts": "0.0.1",
+    "@forepath/shared/frontend/ui-components": "0.0.1",
+    "@forepath/shared/frontend/util-contributor-ui": "0.0.1",
+    "@forepath/shared/frontend/util-download": "0.0.1",
+    "@forepath/shared/frontend/util-modal-flow": "0.0.1",
+    "@forepath/shared/shared/util-currency": "0.0.1",
+    "@ngrx/effects": "22.0.1",
+    "@ngrx/store": "22.0.1",
+    "rxjs": "7.8.2"
   }
 }

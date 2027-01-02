@@ -2517,9 +2517,6 @@
       <trans-unit id="featureAdminBilling-supplierTab" datatype="html">
         <source>Supplier</source>
         </trans-unit>
-      <trans-unit id="featureAdminInvoices-user" datatype="html">
-        <source>Customer</source>
-        </trans-unit>
       <trans-unit id="featureAdminInvoices-subscriptionOptional" datatype="html">
         <source>Subscription (optional)</source>
         </trans-unit>
@@ -2798,186 +2795,6 @@
         </trans-unit>
       <trans-unit id="featureAdminBilling-chartTurnoverSeries" datatype="html">
         <source>Turnover</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-empty" datatype="html">
-        <source>No billing profiles yet</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustModalTitle" datatype="html">
-        <source>Customer trust score</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustFor" datatype="html">
-        <source>Trust score for</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustBaseScore" datatype="html">
-        <source>Base score:</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustComputedAt" datatype="html">
-        <source>Computed:</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustRecompute" datatype="html">
-        <source> Recompute </source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-createTitle" datatype="html">
-        <source>Create billing profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-create" datatype="html">
-        <source> Create </source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-editTitle" datatype="html">
-        <source>Edit billing profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customerNumber" datatype="html">
-        <source>Customer number</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-datevDebtorNumber" datatype="html">
-        <source>DATEV debtor number</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-save" datatype="html">
-        <source> Save </source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-deleteTitle" datatype="html">
-        <source>Delete profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-delete" datatype="html">
-        <source>Delete</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-deleteConfirm" datatype="html">
-        <source>Delete this billing profile?</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-cannotUndo" datatype="html">
-        <source>This action cannot be undone.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataTitle" datatype="html">
-        <source>Custom data</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataFor" datatype="html">
-        <source>Custom data for</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataAdd" datatype="html">
-        <source>Add line</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataKeyPlaceholder" datatype="html">
-        <source>Key</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataValuePlaceholder" datatype="html">
-        <source>Value</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataSave" datatype="html">
-        <source> Save </source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-firstName" datatype="html">
-        <source>First name</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-lastName" datatype="html">
-        <source>Last name</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-company" datatype="html">
-        <source>Company</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customerType" datatype="html">
-        <source>Customer type</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-customerTypeConsumer" datatype="html">
-        <source>Consumer</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-customerTypeBusiness" datatype="html">
-        <source>Business</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-vatId" datatype="html">
-        <source>VAT ID</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-vatIdValidationStatus" datatype="html">
-        <source>VAT ID validation</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-vatIdValidatedAt" datatype="html">
-        <source>Validated at:</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-email" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-addressLine1" datatype="html">
-        <source>Address line 1</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-addressLine2" datatype="html">
-        <source>Address line 2</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-postalCode" datatype="html">
-        <source>Postal code</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-city" datatype="html">
-        <source>City</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-state" datatype="html">
-        <source>State / region</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-country" datatype="html">
-        <source>Country</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-selectCountry" datatype="html">
-        <source>Select country</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-phone" datatype="html">
-        <source>Phone</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-title" datatype="html">
-        <source>Customer profiles</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-add" datatype="html">
-        <source>Add</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-searchPlaceholder" datatype="html">
-        <source>Search profiles</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colTrust" datatype="html">
-        <source>Trust</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colCustomer" datatype="html">
-        <source>Customer</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colCustomerNumber" datatype="html">
-        <source>Customer no.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colProfile" datatype="html">
-        <source>Profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colUser" datatype="html">
-        <source>User</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colContact" datatype="html">
-        <source>Contact</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colCountry" datatype="html">
-        <source>Country</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colCurrency" datatype="html">
-        <source>Currency</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-colUpdated" datatype="html">
-        <source>Updated</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustFactors" datatype="html">
-        <source>Trust factors</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colFactor" datatype="html">
-        <source>Factor</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colDescription" datatype="html">
-        <source>Description</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-colPoints" datatype="html">
-        <source>Points</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-bulkRecompute" datatype="html">
-        <source>Recompute trust</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-bulkDeleteTitle" datatype="html">
-        <source>Delete billing profiles?</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-bulkDeleteMessage" datatype="html">
-        <source><x id="count" equiv-text="this.selectedProfiles().length"/> selected billing profiles will be deleted. This action cannot be undone.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-datevDebtorNotAssigned" datatype="html">
-        <source>Not assigned yet</source>
         </trans-unit>
       <trans-unit id="featureAdminDatevExports-empty" datatype="html">
         <source>No DATEV exports yet</source>
@@ -4020,135 +3837,6 @@
       <trans-unit id="featureAdminSubscriptions-meterBillableValue" datatype="html">
         <source><x id="PH" equiv-text="summary.billableValue"/><x id="value" equiv-text="unit"/> billable</source>
         </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-empty" datatype="html">
-        <source>No supplier profiles yet</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-createTitle" datatype="html">
-        <source>Create supplier profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-create" datatype="html">
-        <source> Create </source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-editTitle" datatype="html">
-        <source>Edit supplier profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-supplierNumber" datatype="html">
-        <source>Supplier number</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-datevCreditorNumber" datatype="html">
-        <source>DATEV creditor number</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-save" datatype="html">
-        <source> Save </source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-deleteTitle" datatype="html">
-        <source>Delete supplier profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-delete" datatype="html">
-        <source>Delete</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-deleteConfirm" datatype="html">
-        <source>Delete this supplier profile?</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-cannotUndo" datatype="html">
-        <source>This action cannot be undone.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataTitle" datatype="html">
-        <source>Custom data</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataFor" datatype="html">
-        <source>Custom data for</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataAdd" datatype="html">
-        <source>Add line</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataKeyPlaceholder" datatype="html">
-        <source>Key</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataValuePlaceholder" datatype="html">
-        <source>Value</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataSave" datatype="html">
-        <source> Save </source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-firstName" datatype="html">
-        <source>First name</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-lastName" datatype="html">
-        <source>Last name</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-company" datatype="html">
-        <source>Company</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customerType" datatype="html">
-        <source>Type</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-vatId" datatype="html">
-        <source>VAT ID</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-vatIdValidationStatus" datatype="html">
-        <source>VAT ID validation</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-email" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-addressLine1" datatype="html">
-        <source>Address line 1</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-addressLine2" datatype="html">
-        <source>Address line 2</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-postalCode" datatype="html">
-        <source>Postal code</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-city" datatype="html">
-        <source>City</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-state" datatype="html">
-        <source>State / region</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-country" datatype="html">
-        <source>Country</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-phone" datatype="html">
-        <source>Phone</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-defaultExpenseAccount" datatype="html">
-        <source>Default expense account (optional)</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-defaultExpenseAccountHint" datatype="html">
-        <source>Account number of the active chart used for this supplier&apos;s invoice lines unless a line names its own account.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-title" datatype="html">
-        <source>Supplier profiles</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-add" datatype="html">
-        <source>Add</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-searchPlaceholder" datatype="html">
-        <source>Search supplier profiles</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-colStatus" datatype="html">
-        <source>Status</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-colSupplier" datatype="html">
-        <source>Supplier</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-colSupplierNumber" datatype="html">
-        <source>Supplier no.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-colEmail" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-bulkDeleteTitle" datatype="html">
-        <source>Delete supplier profiles?</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-bulkDeleteMessage" datatype="html">
-        <source><x id="count" equiv-text="this.selectedProfiles().length"/> selected supplier profiles will be deleted. This action cannot be undone.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-datevCreditorNotAssigned" datatype="html">
-        <source>Not assigned yet</source>
-        </trans-unit>
       <trans-unit id="featureBillingAdminPromotionSelect-accessDeniedHint" datatype="html">
         <source> You can&apos;t list promotions. Type the promotion code. </source>
         </trans-unit>
@@ -4187,15 +3875,6 @@
         </trans-unit>
       <trans-unit id="featureBillingAdminSupplierContractSelect-loadingPlaceholder" datatype="html">
         <source>Select a supplier first</source>
-        </trans-unit>
-      <trans-unit id="featureBillingAdminSupplierSelect-clearSelectionAria" datatype="html">
-        <source>Clear selected supplier</source>
-        </trans-unit>
-      <trans-unit id="featureBillingAdminSupplierSelect-noSuppliers" datatype="html">
-        <source>No suppliers found.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingAdminSupplierSelect-placeholder" datatype="html">
-        <source>Search by name, number, or email</source>
         </trans-unit>
       <trans-unit id="featureBillingAdminUserSelect-clearSelectionAria" datatype="html">
         <source>Clear selected user</source>
@@ -4254,12 +3933,6 @@
       <trans-unit id="featureContainer-adminBillingPage" datatype="html">
         <source>Billing</source>
         </trans-unit>
-      <trans-unit id="featureContainer-adminProfilesPage" datatype="html">
-        <source>Customer profiles</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSupplierProfilesPage" datatype="html">
-        <source>Supplier profiles</source>
-        </trans-unit>
       <trans-unit id="featureContainer-adminSubscriptionsPage" datatype="html">
         <source>Subscriptions</source>
         </trans-unit>
@@ -4316,9 +3989,6 @@
         </trans-unit>
       <trans-unit id="featureContainer-adminDatevExportsPage" datatype="html">
         <source>DATEV exports</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-countryNotAvailable" datatype="html">
-        <source>N/A</source>
         </trans-unit>
       <trans-unit id="featureBilling-dateRangeFrom" datatype="html">
         <source>from {date}</source>
@@ -4506,18 +4176,6 @@
       <trans-unit id="featureBilling-activeStatusInactive" datatype="html">
         <source>Inactive</source>
         </trans-unit>
-      <trans-unit id="featureBilling-customerTrustGreen" datatype="html">
-        <source>High trust</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-customerTrustYellow" datatype="html">
-        <source>Needs attention</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-customerTrustRed" datatype="html">
-        <source>High risk</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-customerTrustUnknown" datatype="html">
-        <source>Not scored</source>
-        </trans-unit>
       <trans-unit id="featureBilling-timeEntryStatusBilled" datatype="html">
         <source>Billed</source>
         </trans-unit>
@@ -4553,27 +4211,6 @@
         </trans-unit>
       <trans-unit id="featureBilling-datevExportStatusUnknown" datatype="html">
         <source>Unknown (<x id="PH" equiv-text="status"/>)</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-profileComplete" datatype="html">
-        <source>Complete</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-profileIncomplete" datatype="html">
-        <source>Incomplete</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-vatIdValidationNone" datatype="html">
-        <source>Not validated</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-vatIdValidationPending" datatype="html">
-        <source>Pending</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-vatIdValidationValid" datatype="html">
-        <source>Valid</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-vatIdValidationInvalid" datatype="html">
-        <source>Invalid</source>
-        </trans-unit>
-      <trans-unit id="featureBilling-vatIdValidationUnavailable" datatype="html">
-        <source>Unavailable</source>
         </trans-unit>
       <trans-unit id="featureBilling-promotionRedemptionContextNew" datatype="html">
         <source>New subscription</source>
@@ -4803,18 +4440,6 @@
       <trans-unit id="featureContainer-users" datatype="html">
         <source>Users</source>
         </trans-unit>
-      <trans-unit id="featureContainer-adminProfilesTitle" datatype="html">
-        <source>Billing Profiles</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminProfiles" datatype="html">
-        <source>Customers</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSupplierProfilesTitle" datatype="html">
-        <source>Supplier Profiles</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSupplierProfiles" datatype="html">
-        <source>Suppliers</source>
-        </trans-unit>
       <trans-unit id="featureContainer-adminProjectsTitle" datatype="html">
         <source>Projects</source>
         </trans-unit>
@@ -4844,45 +4469,6 @@
         </trans-unit>
       <trans-unit id="featureContainer-adminAccounting" datatype="html">
         <source>Accounting</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-formatLabel" datatype="html">
-        <source>E-invoice format</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-buyerReferenceLabel" datatype="html">
-        <source>Buyer reference / Leitweg-ID</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-endpointLabel" datatype="html">
-        <source>E-invoice address (scheme:id)</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-issuerDefault" datatype="html">
-        <source>Issuer default (<x id="format" equiv-text="label"/>)</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-issuerDefaultUnknown" datatype="html">
-        <source>Issuer default</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-formatHintXrechnung" datatype="html">
-        <source>XRechnung needs a buyer reference (Leitweg-ID for German public buyers) and an e-invoice address.</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-formatHintPeppol" datatype="html">
-        <source>Peppol needs the customer&apos;s e-invoice address (scheme:id).</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-formatHint" datatype="html">
-        <source>Structured invoice data embedded in or sent with every invoice of this customer.</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-buyerReferenceRequired" datatype="html">
-        <source>Required for XRechnung: the Leitweg-ID or the reference the buyer gave you.</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-buyerReferenceHint" datatype="html">
-        <source>Optional reference of the buyer (BT-10), printed on the invoice.</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-endpointInvalid" datatype="html">
-        <source>Use scheme:id, e.g. 0088:4012345000009 (GLN) or 9930:DE123456789 (VAT ID).</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-endpointRequired" datatype="html">
-        <source>Required for Peppol / XRechnung; defaults to the VAT ID when empty.</source>
-        </trans-unit>
-      <trans-unit id="featureEinvoice-endpointHint" datatype="html">
-        <source>Optional electronic address (Peppol participant ID).</source>
         </trans-unit>
       <trans-unit id="featureInventory-inactive" datatype="html">
         <source>Inactive</source>
@@ -8866,90 +8452,6 @@
       <trans-unit id="featureSubscriptions-withdrawOrderConfirm" datatype="html">
         <source>Are you sure you want to withdraw this order?</source>
         </trans-unit>
-      <trans-unit id="featureSubscriptions-editProfileTitle" datatype="html">
-        <source>Edit customer profile</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-editProfileHint" datatype="html">
-        <source> First name, last name, email, address line 1, city and country are required for invoicing. </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-customerNumber" datatype="html">
-        <source>Customer number</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-firstName" datatype="html">
-        <source>First name</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-lastName" datatype="html">
-        <source>Last name</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-company" datatype="html">
-        <source>Company</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-customerType" datatype="html">
-        <source>Customer type</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-vatId" datatype="html">
-        <source>VAT ID</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-vatIdValidationStatus" datatype="html">
-        <source>VAT ID validation</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-vatIdValidatedAt" datatype="html">
-        <source>Validated at:</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-email" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-addressLine1" datatype="html">
-        <source>Address line 1</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-addressLine2" datatype="html">
-        <source>Address line 2</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-postalCode" datatype="html">
-        <source>Postal code</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-city" datatype="html">
-        <source>City</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-state" datatype="html">
-        <source>State / region</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-country" datatype="html">
-        <source>Country</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-phone" datatype="html">
-        <source>Phone</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-autoBillingHeading" datatype="html">
-        <source>Auto-billing</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-autoBillingSetupWaiting" datatype="html">
-        <source> Payment method submitted. Waiting for confirmation from the payment provider... </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-autoBillingSetupConfirmed" datatype="html">
-        <source> Payment method confirmed and saved. </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-autoBillingSetupCanceled" datatype="html">
-        <source> Payment method setup was canceled. </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-paymentMethodStatus" datatype="html">
-        <source>Payment method:</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-paymentMethodOnFile" datatype="html">
-        <source>On file</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-addPaymentMethod" datatype="html">
-        <source> Add payment method </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-enableAutoBilling" datatype="html">
-        <source> Enable auto-billing </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-disableAutoBilling" datatype="html">
-        <source> Disable auto-billing </source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-save" datatype="html">
-        <source> Save </source>
-        </trans-unit>
       <trans-unit id="featureSubscriptions-laneTitle" datatype="html">
         <source>Subscriptions</source>
         </trans-unit>
@@ -11954,21 +11456,6 @@
       <trans-unit id="featureAdminOffers-sendLetterMessage" datatype="html">
         <source>Offer <x id="number" equiv-text="this.offerDisplayTitle(offer)"/> is printed and posted to <x id="customer" equiv-text="this.customerLabel(offer)"/> as a letter.</source>
       </trans-unit>
-      <trans-unit id="featureDeliveryPreference-label" datatype="html">
-        <source>Preferred delivery</source>
-      </trans-unit>
-      <trans-unit id="featureDeliveryPreference-email" datatype="html">
-        <source>Email</source>
-      </trans-unit>
-      <trans-unit id="featureDeliveryPreference-letter" datatype="html">
-        <source> Email and letter by post </source>
-      </trans-unit>
-      <trans-unit id="featureDeliveryPreference-hint" datatype="html">
-        <source>With letters, invoices, credit notes and offers are also posted to the billing address; the email is still sent.</source>
-      </trans-unit>
-      <trans-unit id="featureDeliveryPreference-unavailable" datatype="html">
-        <source>Letters are currently not available; documents are only emailed.</source>
-      </trans-unit>
       <trans-unit id="featureAdminDunning-addNote" datatype="html">
         <source>Add note</source>
       </trans-unit>
@@ -13070,9 +12557,6 @@
       <trans-unit id="featureCostCenterBookings-colTenant" datatype="html">
         <source>Tenant</source>
       </trans-unit>
-      <trans-unit id="featureCostCenters-noChartData" datatype="html">
-        <source>No bookings in the selected period.</source>
-      </trans-unit>
       <trans-unit id="featureCostCenterDetail-back" datatype="html">
         <source>Back to cost centers</source>
       </trans-unit>
@@ -13723,30 +13207,6 @@
       </trans-unit>
       <trans-unit id="featureCurrencySelect-none" datatype="html">
         <source>No currencies found.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-blocker-subscriptions" datatype="html">
-        <source>Subscriptions that have not ended</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-blocker-openPositions" datatype="html">
-        <source>Charges not billed yet</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-blocker-invoices" datatype="html">
-        <source>Invoices with an open balance or credit</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-blocker-offers" datatype="html">
-        <source>Offers awaiting an answer or not fulfilled yet</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-blocker-promotions" datatype="html">
-        <source>Promotion credit left</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-label" datatype="html">
-        <source>Billing currency</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-blockedHint" datatype="html">
-        <source>The billing currency can only be changed while nothing is open. Still open:</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-hint" datatype="html">
-        <source>Prices, invoices and payments use this currency. It can only be changed while nothing is open.</source>
       </trans-unit>
       <trans-unit id="featureBillingCurrency-priceUnavailable" datatype="html">
         <source>Not available in your currency</source>
@@ -16741,48 +16201,6 @@
         </trans-unit>
       <trans-unit id="webhookEvent-credit_note-created-description" datatype="html">
         <source>A credit note was created for an invoice.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-created-label" datatype="html">
-        <source>Customer profile created</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-created-description" datatype="html">
-        <source>A customer profile was created.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-custom_data_added-label" datatype="html">
-        <source>Customer custom data added</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-custom_data_added-description" datatype="html">
-        <source>A custom data entry was added to a customer profile.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-custom_data_deleted-label" datatype="html">
-        <source>Customer custom data deleted</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-custom_data_deleted-description" datatype="html">
-        <source>A custom data entry was removed from a customer profile.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-custom_data_updated-label" datatype="html">
-        <source>Customer custom data updated</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-custom_data_updated-description" datatype="html">
-        <source>A custom data entry of a customer profile was changed.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-deleted-label" datatype="html">
-        <source>Customer profile deleted</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-deleted-description" datatype="html">
-        <source>A customer profile was deleted.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-updated-label" datatype="html">
-        <source>Customer profile updated</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_profile-updated-description" datatype="html">
-        <source>A customer profile was changed, for example its details, currency or VAT ID validation.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_trust-level_changed-label" datatype="html">
-        <source>Customer trust level changed</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_trust-level_changed-description" datatype="html">
-        <source>The trust score of a customer moved to a different trust level.</source>
         </trans-unit>
       <trans-unit id="webhookEvent-datev-creditor_range_exhausted-label" datatype="html">
         <source>DATEV creditor range exhausted</source>
@@ -20133,236 +19551,11 @@
       <trans-unit id="featureBillingActionCenter-employeesNoProfile" datatype="html">
         <source>No employee profile yet</source>
         </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-empty" datatype="html">
-        <source>No employee profiles yet</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-createTitle" datatype="html">
-        <source>Create employee profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-account" datatype="html">
-        <source>Account</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-accountHint" datatype="html">
-        <source>Admin or manager account. The employee number is assigned on create.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-create" datatype="html">
-        <source> Create </source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-editTitle" datatype="html">
-        <source>Edit employee profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-employeeNumber" datatype="html">
-        <source>Employee number</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-save" datatype="html">
-        <source> Save </source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-deleteTitle" datatype="html">
-        <source>Delete employee profile</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-delete" datatype="html">
-        <source>Delete</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-deleteConfirm" datatype="html">
-        <source> Delete this employee profile? Its employee number is not assigned again. </source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-cannotUndo" datatype="html">
-        <source>This action cannot be undone.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataTitle" datatype="html">
-        <source>Custom data</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataFor" datatype="html">
-        <source>Custom data for</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataAdd" datatype="html">
-        <source>Add line</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataKeyPlaceholder" datatype="html">
-        <source>Key</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataValuePlaceholder" datatype="html">
-        <source>Value</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataSave" datatype="html">
-        <source> Save </source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-firstName" datatype="html">
-        <source>First name</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-lastName" datatype="html">
-        <source>Last name</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-email" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-addressLine1" datatype="html">
-        <source>Address line 1</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-addressLine2" datatype="html">
-        <source>Address line 2</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-postalCode" datatype="html">
-        <source>Postal code</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-city" datatype="html">
-        <source>City</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-state" datatype="html">
-        <source>State / region</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-country" datatype="html">
-        <source>Country</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-phone" datatype="html">
-        <source>Phone</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-title" datatype="html">
-        <source>Employees</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-add" datatype="html">
-        <source>Add</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-searchPlaceholder" datatype="html">
-        <source>Search employees</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-colStatus" datatype="html">
-        <source>Status</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-colEmployee" datatype="html">
-        <source>Employee</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-colEmployeeNumber" datatype="html">
-        <source>Employee no.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-colAccount" datatype="html">
-        <source>Account</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-colRole" datatype="html">
-        <source>Role</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-colEmail" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-former" datatype="html">
-        <source>Former</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-formerTitle" datatype="html">
-        <source>The account is no longer an admin or manager, or was deleted</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-bulkDeleteTitle" datatype="html">
-        <source>Delete employee profiles?</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-bulkDeleteMessage" datatype="html">
-        <source><x id="count" equiv-text="this.selectedProfiles().length"/> selected employee profiles will be deleted. This action cannot be undone.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-roleAdmin" datatype="html">
-        <source>Admin</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-roleManager" datatype="html">
-        <source>Manager</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-roleUser" datatype="html">
-        <source>User</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-roleDeleted" datatype="html">
-        <source>Deleted account</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminEmployeeProfilesPage" datatype="html">
-        <source>Employees</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminEmployeeProfilesTitle" datatype="html">
-        <source>Employee profiles</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminEmployeeProfiles" datatype="html">
-        <source>Employees</source>
-        </trans-unit>
       <trans-unit id="identityPatScope-employee_profile-label" datatype="html">
         <source>Employee profiles</source>
         </trans-unit>
       <trans-unit id="identityPatScope-employee_profile-description" datatype="html">
         <source>Own employee number and, for admins, the employee profiles of admins and managers</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-created-label" datatype="html">
-        <source>Employee profile created</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-created-description" datatype="html">
-        <source>Sent when an employee profile is created for an admin or manager account.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-custom_data_added-label" datatype="html">
-        <source>Employee custom data added</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-custom_data_added-description" datatype="html">
-        <source>Sent when a custom data entry is added to an employee profile.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-label" datatype="html">
-        <source>Employee custom data deleted</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-custom_data_deleted-description" datatype="html">
-        <source>Sent when a custom data entry is deleted from an employee profile.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-label" datatype="html">
-        <source>Employee custom data updated</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-custom_data_updated-description" datatype="html">
-        <source>Sent when a custom data entry of an employee profile is changed.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-deleted-label" datatype="html">
-        <source>Employee profile deleted</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-deleted-description" datatype="html">
-        <source>Sent when an employee profile is deleted.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-updated-label" datatype="html">
-        <source>Employee profile updated</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-employee_profile-updated-description" datatype="html">
-        <source>Sent when the details of an employee profile are changed.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueHelp" datatype="html">
-        <source> Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose their internal cost. Leave the dates empty to revalue all hours. </source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueFor" datatype="html">
-        <source>Employee</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueFrom" datatype="html">
-        <source>From</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueTo" datatype="html">
-        <source>To</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueSubmit" datatype="html">
-        <source> Revalue </source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueTitle" datatype="html">
-        <source>Revalue hours</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-rateSection" datatype="html">
-        <source>Internal hourly rate</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-rateAmount" datatype="html">
-        <source>Hourly cost (net)</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-rateHint" datatype="html">
-        <source>What the employee costs internally per hour, used for project statistics. Changes apply to new hours; use Revalue hours for past ones. Empty = no rate.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-rateCurrency" datatype="html">
-        <source>Currency</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-colInternalRate" datatype="html">
-        <source>Internal rate</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalue" datatype="html">
-        <source>Revalue hours</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-noRate" datatype="html">
-        <source>None</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueDone" datatype="html">
-        <source>Hours of <x id="name" equiv-text="this.profilePrimaryTitle(profile)"/> revalued: <x id="valued" equiv-text="result.valued"/> valued, <x id="cleared" equiv-text="result.cleared"/> without a rate.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revalueFailed" datatype="html">
-        <source>The hours could not be revalued.</source>
         </trans-unit>
       <trans-unit id="featureAdminOverview-seriesLabour" datatype="html">
         <source>Internal labour (calculated)</source>
@@ -21884,9 +21077,6 @@
       <trans-unit id="featureEditor-redo" datatype="html">
         <source>Redo (Ctrl+Y)</source>
         </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustUnavailable" datatype="html">
-        <source>Trust details are currently unavailable.</source>
-        </trans-unit>
       <trans-unit id="featureCart-firstPeriodNet" datatype="html">
         <source>Until <x id="date" equiv-text="date"/> (<x id="days" equiv-text="days"/> of <x id="fullDays" equiv-text="fullDays"/> days, net)</source>
       </trans-unit>
@@ -22208,17 +21398,8 @@
       <trans-unit id="featureAdminOffers-referencesTitle" datatype="html">
         <source>Customer references</source>
         </trans-unit>
-      <trans-unit id="featureAdminProfiles-referenceRegistryHeading" datatype="html">
-        <source>References and documents</source>
-        </trans-unit>
       <trans-unit id="featureAdminProjects-referencesTitle" datatype="html">
         <source>Customer references</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-ourCustomerNumber" datatype="html">
-        <source>Our customer number (optional)</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-ourCustomerNumberHint" datatype="html">
-        <source>Our customer or account number at this supplier, as printed on their documents.</source>
         </trans-unit>
       <trans-unit id="featureCart-referencesIntro" datatype="html">
         <source> Optional: your purchase order number and other references, printed on the order documents and invoices. </source>
@@ -22226,143 +21407,17 @@
       <trans-unit id="featureCart-referencesTitle" datatype="html">
         <source>Your references</source>
         </trans-unit>
-      <trans-unit id="featureCustomerReferences-add" datatype="html">
-        <source>Add reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-buyerReference" datatype="html">
-        <source>Buyer reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-buyerReferenceHint" datatype="html">
-        <source>Overrides the customer profile value for this document.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-buyerReferenceLabel" datatype="html">
-        <source>Buyer reference / Leitweg-ID</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-byAdmin" datatype="html">
-        <source>Recorded by us</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-contractReference" datatype="html">
-        <source>Contract reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-contractReferenceLabel" datatype="html">
-        <source>Contract reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-deleteDocumentTitle" datatype="html">
-        <source>Delete document?</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-deleteMessage" datatype="html">
-        <source>Delete <x id="value" equiv-text="target.value"/> and its documents? Orders and invoices keep their copy of the reference.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-deleteTitle" datatype="html">
-        <source>Delete reference?</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-documentHint" datatype="html">
-        <source>PDF, PNG, JPEG or XML, e.g. the signed purchase order.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-documentLabel" datatype="html">
-        <source>Document (optional)</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-empty" datatype="html">
-        <source>No references yet.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-genericError" datatype="html">
-        <source>The request failed. Please try again.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-inUse" datatype="html">
-        <source>In use</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-issuedOnLabel" datatype="html">
-        <source>Dated</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-kindBuyer" datatype="html">
-        <source>Buyer reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-kindContract" datatype="html">
-        <source>Contract</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-kindLabel" datatype="html">
-        <source>Kind</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-kindOrder" datatype="html">
-        <source>Purchase order</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-kindProject" datatype="html">
-        <source>Project</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-labelLabel" datatype="html">
-        <source>Label</source>
-        </trans-unit>
       <trans-unit id="featureCustomerReferences-menuReferences" datatype="html">
         <source>References</source>
         </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderDate" datatype="html">
-        <source>Your order of</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderDateLabel" datatype="html">
-        <source>Order date</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderDocumentHint" datatype="html">
-        <source>PDF, PNG, JPEG or XML. Archived with your order reference.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderDocumentLabel" datatype="html">
-        <source>Purchase order document (optional)</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderReference" datatype="html">
-        <source>Your reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderReferenceHint" datatype="html">
-        <source>Purchase order number of the customer, printed on the order confirmation and the invoices.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderReferenceLabel" datatype="html">
-        <source>Your reference (purchase order number)</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderReferenceRequiredHint" datatype="html">
-        <source>Required: the purchase order number of the customer.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-projectReference" datatype="html">
-        <source>Project reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-projectReferenceLabel" datatype="html">
-        <source>Project reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-recent" datatype="html">
-        <source>Recently used:</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-requiredHint" datatype="html">
-        <source>Offers can only be accepted and orders only be placed with a purchase order number (the standing order reference counts).</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-requiredLabel" datatype="html">
-        <source>Every order needs an order reference</source>
-        </trans-unit>
       <trans-unit id="featureCustomerReferences-save" datatype="html">
         <source>Save</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-standingHint" datatype="html">
-        <source>Printed as your reference on documents without an order reference of their own, e.g. a framework order.</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-standingLabel" datatype="html">
-        <source>Standing order reference (optional)</source>
         </trans-unit>
       <trans-unit id="featureCustomerReferences-subscriptionIntro" datatype="html">
         <source> Applies to the invoices of this subscription issued from now on. Issued invoices keep their references. </source>
         </trans-unit>
       <trans-unit id="featureCustomerReferences-subscriptionTitle" datatype="html">
         <source>References for future invoices</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-title" datatype="html">
-        <source>Your references</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-upload" datatype="html">
-        <source>Upload</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-uploadAria" datatype="html">
-        <source>Document for this reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-validUntilLabel" datatype="html">
-        <source>Valid until</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-valueLabel" datatype="html">
-        <source>Reference</source>
         </trans-unit>
       <trans-unit id="featureOffers-acceptDialogConfirm" datatype="html">
         <source>Accept offer</source>
@@ -22372,9 +21427,6 @@
         </trans-unit>
       <trans-unit id="featureOffers-acceptDialogTitle" datatype="html">
         <source>Accept offer</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-referenceRegistryHeading" datatype="html">
-        <source>Your references and documents</source>
         </trans-unit>
       <trans-unit id="featureSupplierReferences-buyerReference" datatype="html">
         <source>Buyer reference</source>
@@ -22409,24 +21461,6 @@
       <trans-unit id="identityPatScope-references-label" datatype="html">
         <source>Customer references</source>
         </trans-unit>
-      <trans-unit id="webhookEvent-customer_reference-created-description" datatype="html">
-        <source>Sent when a reference of a customer (purchase order, contract, project or buyer reference) is registered.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_reference-created-label" datatype="html">
-        <source>Customer reference registered</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_reference-deleted-description" datatype="html">
-        <source>Sent when an unused reference of a customer is deleted.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_reference-deleted-label" datatype="html">
-        <source>Customer reference deleted</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_reference-updated-description" datatype="html">
-        <source>Sent when the date, validity or label of a customer reference changes.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-customer_reference-updated-label" datatype="html">
-        <source>Customer reference updated</source>
-        </trans-unit>
       <trans-unit id="webhookEvent-reference_document-deleted-description" datatype="html">
         <source>Sent when a document backing a customer reference or a supplier invoice is deleted.</source>
         </trans-unit>
@@ -22439,12 +21473,6 @@
       <trans-unit id="webhookEvent-reference_document-uploaded-label" datatype="html">
         <source>Reference document uploaded</source>
         </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderDateNeutral" datatype="html">
-        <source>Order date</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-orderReferenceNeutral" datatype="html">
-        <source>Order reference</source>
-        </trans-unit>
       <trans-unit id="featureSupplierReferences-previewTitle" datatype="html">
         <source>Our references</source>
         </trans-unit>
@@ -22453,99 +21481,6 @@
       </trans-unit>
       <trans-unit id="fpcCollapsibleCard-hide" datatype="html">
         <source>Hide</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-routeLabel" datatype="html">
-        <source>Invoice emails for this reference</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-routeSave" datatype="html">
-        <source>Save</source>
-      </trans-unit>
-      <trans-unit id="featureSubscriptions-referencesCardTitle" datatype="html">
-        <source>E-invoicing and order references</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-referencesCardTitle" datatype="html">
-        <source>E-invoicing and order references</source>
-      </trans-unit>
-      <trans-unit id="featureSubscriptions-contactCardTitle" datatype="html">
-        <source>Contact</source>
-      </trans-unit>
-      <trans-unit id="featureSubscriptions-addressCardTitle" datatype="html">
-        <source>Address</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-contactCardTitle" datatype="html">
-        <source>Contact</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-addressCardTitle" datatype="html">
-        <source>Address</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-contactCardTitle" datatype="html">
-        <source>Contact</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-addressCardTitle" datatype="html">
-        <source>Address</source>
-      </trans-unit>
-      <trans-unit id="featureSubscriptions-billingCurrencyCardTitle" datatype="html">
-        <source>Billing currency</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-billingCurrencyCardTitle" datatype="html">
-        <source>Billing currency</source>
-      </trans-unit>
-      <trans-unit id="featureBillingCurrency-lockedWarning" datatype="html">
-        <source>The billing currency cannot be changed while something is still open</source>
-      </trans-unit>
-      <trans-unit id="featureSubscriptions-identityCardTitle" datatype="html">
-        <source>Profile details</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-identityCardTitle" datatype="html">
-        <source>Profile details</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-identityCardTitle" datatype="html">
-        <source>Profile details</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-addAria" datatype="html">
-        <source>Add reference</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-colDocuments" datatype="html">
-        <source>Documents</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-colInUse" datatype="html">
-        <source>In use</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-colRecipient" datatype="html">
-        <source>Invoice recipient</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-createReferenceCard" datatype="html">
-        <source>Reference</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-createTitle" datatype="html">
-        <source>Add reference</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-details" datatype="html">
-        <source>Details</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-documentsCard" datatype="html">
-        <source>Documents</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-noDocuments" datatype="html">
-        <source>No documents yet.</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-notInUse" datatype="html">
-        <source>Not used yet</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-searchPlaceholder" datatype="html">
-        <source>Search references</source>
-      </trans-unit>
-      <trans-unit id="featureCustomerReferences-tableLabel" datatype="html">
-        <source>References</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-identityCardTitle" datatype="html">
-        <source>Profile details</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-contactCardTitle" datatype="html">
-        <source>Contact</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-addressCardTitle" datatype="html">
-        <source>Address</source>
       </trans-unit>
       <trans-unit id="featureAccountingAccounts-accountDetailsCardTitle" datatype="html">
         <source>Details</source>
@@ -22964,15 +21899,6 @@
       <trans-unit id="featureAdminInvoices-issueDeliveryCardTitle" datatype="html">
         <source>Delivery</source>
       </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataEntriesCardTitle" datatype="html">
-        <source>Entries</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataEntriesCardTitle" datatype="html">
-        <source>Entries</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-revaluePeriodCardTitle" datatype="html">
-        <source>Period</source>
-      </trans-unit>
       <trans-unit id="featureShipmentsAdmin-carrierCostCardTitle" datatype="html">
         <source>Cost</source>
       </trans-unit>
@@ -22984,9 +21910,6 @@
       </trans-unit>
       <trans-unit id="featureShipmentsAdmin-carrierNotesCardTitle" datatype="html">
         <source>Notes</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataEntriesCardTitle" datatype="html">
-        <source>Entries</source>
       </trans-unit>
       <trans-unit id="featureInventory-compartmentCardTitle" datatype="html">
         <source>Compartment</source>
@@ -23096,9 +22019,6 @@
       <trans-unit id="featureUserManager-emailConfirmationCardTitle" datatype="html">
         <source>Email confirmation</source>
       </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-purchasingCardTitle" datatype="html">
-        <source>Purchasing</source>
-      </trans-unit>
       <trans-unit id="featureVehiclesFuel-entryDetailsCardTitle" datatype="html">
         <source>Details</source>
       </trans-unit>
@@ -23197,18 +22117,6 @@
       </trans-unit>
       <trans-unit id="featureAdminOffers-auditEntriesCardTitle" datatype="html">
         <source>Entries</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataCustomerCardTitle" datatype="html">
-        <source>Customer</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-trustCustomerCardTitle" datatype="html">
-        <source>Customer</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataSupplierCardTitle" datatype="html">
-        <source>Supplier</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataEmployeeCardTitle" datatype="html">
-        <source>Employee</source>
       </trans-unit>
       <trans-unit id="featureAdminSubscriptions-metersSubscriptionCardTitle" datatype="html">
         <source>Subscription</source>
@@ -23326,24 +22234,6 @@
       </trans-unit>
       <trans-unit id="featureDunningLevels-introLabel" datatype="html">
         <source>Introduction</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataNone" datatype="html">
-        <source>No custom data yet.</source>
-      </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataItem" datatype="html">
-        <source>Entry</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataNone" datatype="html">
-        <source>No custom data yet.</source>
-      </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataItem" datatype="html">
-        <source>Entry</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataNone" datatype="html">
-        <source>No custom data yet.</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataItem" datatype="html">
-        <source>Entry</source>
       </trans-unit>
       <trans-unit id="featureShopAdmin-noHighlights" datatype="html">
         <source>No highlights yet.</source>
@@ -23570,9 +22460,6 @@
       <trans-unit id="featureContainer-adminDocumentsTitle" datatype="html">
         <source>Documents, templates and building blocks</source>
       </trans-unit>
-      <trans-unit id="featureDocuments-sectionTitle" datatype="html">
-        <source>Documents</source>
-      </trans-unit>
       <trans-unit id="featureProjectDetail-tabDocuments" datatype="html">
         <source>Documents</source>
       </trans-unit>
@@ -23581,195 +22468,6 @@
       </trans-unit>
       <trans-unit id="featureContainer-navGroupDocumentsTitle" datatype="html">
         <source>Documents: documents, templates, building blocks and signing keys</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-customerProfileDetailPage" datatype="html">
-        <source>Customer profile</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-employeeProfileDetailPage" datatype="html">
-        <source>Employee</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-supplierProfileDetailPage" datatype="html">
-        <source>Supplier profile</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-changeRole" datatype="html">
-        <source>Change role</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-changeRoleMessage" datatype="html">
-        <source>The role decides what the account can see and do. Its sessions are ended so the new role applies at the next sign-in.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-changeRoleTitle" datatype="html">
-        <source>Change role?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-confirmEmail" datatype="html">
-        <source>Confirm email</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-confirmEmailMessage" datatype="html">
-        <source>The email address is marked as confirmed without a confirmation code.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-confirmEmailTitle" datatype="html">
-        <source>Confirm email address?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-createdAt" datatype="html">
-        <source>Registered</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-deleteAccount" datatype="html">
-        <source>Delete</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-deleteMessage" datatype="html">
-        <source>The account is deleted and can no longer sign in. Accounts with invoices or subscriptions cannot be deleted. The profile itself is kept.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-deleteTitle" datatype="html">
-        <source>Delete account?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-deleted" datatype="html">
-        <source>The account was deleted.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-email" datatype="html">
-        <source>Login email</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-email2fa" datatype="html">
-        <source>Email codes</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-emailConfirmed" datatype="html">
-        <source>Email</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-emailConfirmedDone" datatype="html">
-        <source>The email address was confirmed.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-emailConfirmedNo" datatype="html">
-        <source>Not confirmed</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-emailConfirmedYes" datatype="html">
-        <source>Confirmed</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-failed" datatype="html">
-        <source>The action could not be completed.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-failedSignIns" datatype="html">
-        <source>Failed sign-ins</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-keys" datatype="html">
-        <source>Security keys</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-lastActivity" datatype="html">
-        <source>Last activity</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-lock" datatype="html">
-        <source>Lock</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-lockMessage" datatype="html">
-        <source>The account can no longer sign in. All sessions, app sessions and personal access tokens are ended immediately.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-lockTitle" datatype="html">
-        <source>Lock account?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-locked" datatype="html">
-        <source>The account was locked.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-newRole" datatype="html">
-        <source>New role</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-none" datatype="html">
-        <source>The account of this profile no longer exists.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-resetTotp" datatype="html">
-        <source>Reset authenticator</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-resetTotpMessage" datatype="html">
-        <source>The authenticator app is removed from the account and its sessions are ended. It can set up a new one after signing in.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-resetTotpTitle" datatype="html">
-        <source>Reset authenticator app?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-resetWebauthn" datatype="html">
-        <source>Remove security keys</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-resetWebauthnMessage" datatype="html">
-        <source>All security keys and passkeys are removed from the account and its sessions are ended.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-resetWebauthnTitle" datatype="html">
-        <source>Remove security keys?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-revoke" datatype="html">
-        <source>Sign out everywhere</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-revokeMessage" datatype="html">
-        <source>All sessions and app sessions of the account are ended; it has to sign in again. Personal access tokens stay valid.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-revokeTitle" datatype="html">
-        <source>Sign out everywhere?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-revoked" datatype="html">
-        <source>All sessions were ended.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-role" datatype="html">
-        <source>Role</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-roleChanged" datatype="html">
-        <source>The role was changed.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-roleWarningCustomer" datatype="html">
-        <source>A staff account can see the administration. From then on only administrators can manage this account.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-roleWarningEmployee" datatype="html">
-        <source>Employee profiles only apply to administrators and managers. The profile is kept and shown as a former employee.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-secondFactorReset" datatype="html">
-        <source>The second factor was reset.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-selfHint" datatype="html">
-        <source>This is your own account. Manage it under Security instead.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-sessions" datatype="html">
-        <source>Active sessions</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-state" datatype="html">
-        <source>State</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-stateActive" datatype="html">
-        <source>Active</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-stateBackoff" datatype="html">
-        <source>Sign-in paused</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-stateLocked" datatype="html">
-        <source>Locked</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-totp" datatype="html">
-        <source>Authenticator app</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-twoFactor" datatype="html">
-        <source>Two-factor authentication</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-twoFactorOff" datatype="html">
-        <source>Off</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-unlock" datatype="html">
-        <source>Unlock</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-unlockMessage" datatype="html">
-        <source>The account can sign in again. Ended sessions and revoked tokens stay ended.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-unlockTitle" datatype="html">
-        <source>Unlock account?</source>
-      </trans-unit>
-      <trans-unit id="featureProfileAccount-unlocked" datatype="html">
-        <source>The account was unlocked.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-account" datatype="html">
-        <source>Account</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-accountLocked" datatype="html">
-        <source>Account locked</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-accountMissing" datatype="html">
-        <source>No account</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-address" datatype="html">
-        <source>Address</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-back" datatype="html">
-        <source>Back to the list</source>
       </trans-unit>
       <trans-unit id="featureProfileDetail-colAmount" datatype="html">
         <source>Amount</source>
@@ -23891,134 +22589,11 @@
       <trans-unit id="featureProfileDetail-colVehicle" datatype="html">
         <source>Vehicle</source>
       </trans-unit>
-      <trans-unit id="featureProfileDetail-copyId" datatype="html">
-        <source>Copy ID</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-created" datatype="html">
-        <source>Created</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-currency" datatype="html">
-        <source>Billing currency</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-customData" datatype="html">
-        <source>Custom data</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-customerNumber" datatype="html">
-        <source>Customer number</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-customerType" datatype="html">
-        <source>Customer type</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-datevCreditor" datatype="html">
-        <source>DATEV creditor number</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-datevDebtor" datatype="html">
-        <source>DATEV debtor number</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-delete" datatype="html">
-        <source>Delete</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-details" datatype="html">
-        <source>Details</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-edit" datatype="html">
-        <source>Edit</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-email" datatype="html">
-        <source>Email</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-employeeNumber" datatype="html">
-        <source>Employee number</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-formerEmployee" datatype="html">
-        <source>Former employee</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-hourlyRate" datatype="html">
-        <source>Internal hourly rate</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-hours" datatype="html">
-        <source>Recorded hours (last 12 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiAccidents" datatype="html">
-        <source>Accidents (12 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiActiveProjects" datatype="html">
-        <source>Active projects</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiArticles" datatype="html">
-        <source>Articles</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiContracts" datatype="html">
-        <source>Contracts</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiCost12" datatype="html">
-        <source>Internal cost (12 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiDunning" datatype="html">
-        <source>Dunning level</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiHours3" datatype="html">
-        <source>Hours (3 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiKm" datatype="html">
-        <source>Km driven (12 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiLicence" datatype="html">
-        <source>Next licence check</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiOpenBalance" datatype="html">
-        <source>Open balance</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiOpenInvoices" datatype="html">
-        <source>Open invoices</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiOpenPayables" datatype="html">
-        <source>Open payables</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiOverdue" datatype="html">
-        <source>Overdue</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiPendingOffers" datatype="html">
-        <source>Pending offers</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiSpend" datatype="html">
-        <source>Spend (12 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-kpiSubscriptions" datatype="html">
-        <source>Active subscriptions</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-notFound" datatype="html">
-        <source>The profile could not be loaded.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-openInList" datatype="html">
-        <source>Open in list</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-ourCustomerNumber" datatype="html">
-        <source>Our customer number</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-phone" datatype="html">
-        <source>Phone</source>
-      </trans-unit>
       <trans-unit id="featureProfileDetail-relatedEmpty" datatype="html">
         <source>Nothing recorded for this profile yet.</source>
       </trans-unit>
       <trans-unit id="featureProfileDetail-relatedError" datatype="html">
         <source>The list could not be loaded.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-revalue" datatype="html">
-        <source>Revalue costs</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-revalued" datatype="html">
-        <source>The hours of the employee were valued again.</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-revenue" datatype="html">
-        <source>Revenue (last 12 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-spend" datatype="html">
-        <source>Spend (last 12 months)</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-supplierNumber" datatype="html">
-        <source>Supplier number</source>
       </trans-unit>
       <trans-unit id="featureProfileDetail-tabAccidents" datatype="html">
         <source>Accidents</source>
@@ -24053,14 +22628,8 @@
       <trans-unit id="featureProfileDetail-tabOrders" datatype="html">
         <source>Orders</source>
       </trans-unit>
-      <trans-unit id="featureProfileDetail-tabOverview" datatype="html">
-        <source>Overview</source>
-      </trans-unit>
       <trans-unit id="featureProfileDetail-tabProjects" datatype="html">
         <source>Projects</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-tabReferences" datatype="html">
-        <source>References</source>
       </trans-unit>
       <trans-unit id="featureProfileDetail-tabShipments" datatype="html">
         <source>Shipments</source>
@@ -24073,147 +22642,6 @@
       </trans-unit>
       <trans-unit id="featureProfileDetail-tabTrips" datatype="html">
         <source>Trips</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-trust" datatype="html">
-        <source>Trust score</source>
-      </trans-unit>
-      <trans-unit id="featureProfileDetail-vatId" datatype="html">
-        <source>VAT ID</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-base" datatype="html">
-        <source>Base score</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-colCount" datatype="html">
-        <source>Count</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-colFactor" datatype="html">
-        <source>Factor</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-colPoints" datatype="html">
-        <source>Points</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-colTrust" datatype="html">
-        <source>Trust</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-computed" datatype="html">
-        <source>Computed</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-account_email_confirmed" datatype="html">
-        <source>Email confirmed</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-account_email_unconfirmed" datatype="html">
-        <source>Email unconfirmed</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-account_failed_sign_ins" datatype="html">
-        <source>Repeated failed sign-ins</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-account_locked" datatype="html">
-        <source>Account locked</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-account_two_factor_enabled" datatype="html">
-        <source>Two-factor authentication</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-active_or_past_subscription" datatype="html">
-        <source>Subscription history</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-auto_billing_ready" datatype="html">
-        <source>Auto-billing ready</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-auto_payment_exhausted" datatype="html">
-        <source>Auto-payment exhausted</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-backorder_failures" datatype="html">
-        <source>Backorder failures</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-base_score" datatype="html">
-        <source>Base score</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-collection_cases" datatype="html">
-        <source>Handed over to collection</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-dunning_level" datatype="html">
-        <source>Dunning in progress</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-employee_accidents" datatype="html">
-        <source>Accidents</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-employee_hourly_rate_set" datatype="html">
-        <source>Internal hourly rate set</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-employee_incomplete_trips" datatype="html">
-        <source>Incomplete logbook trips</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-employee_licence_issue" datatype="html">
-        <source>Driving licence issue</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-employee_licence_valid" datatype="html">
-        <source>Driving licence checked</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-employee_profile_complete" datatype="html">
-        <source>Complete employee profile</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-employee_regular_time_tracking" datatype="html">
-        <source>Regular time tracking</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-failed_payments" datatype="html">
-        <source>Failed payments</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-multi_period_tenure" datatype="html">
-        <source>Multi-period tenure</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-no_withdrawal" datatype="html">
-        <source>No withdrawals recorded</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-on_time_payments" datatype="html">
-        <source>On-time payments</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-overdue_invoices" datatype="html">
-        <source>Open or overdue invoices</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-product_withdrawal" datatype="html">
-        <source>Withdrawal recorded</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-profile_complete" datatype="html">
-        <source>Complete billing profile</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_contract_on_file" datatype="html">
-        <source>Contract on file</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_documented_invoices" datatype="html">
-        <source>Documented invoices</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_identity_mismatch" datatype="html">
-        <source>Identity mismatch on invoices</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_profile_complete" datatype="html">
-        <source>Complete supplier profile</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_tenure" datatype="html">
-        <source>Established supplier</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_undocumented_invoices" datatype="html">
-        <source>Invoices without document</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_vat_id_invalid" datatype="html">
-        <source>VAT ID invalid</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_vat_id_validated" datatype="html">
-        <source>VAT ID validated</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-supplier_voided_invoices" datatype="html">
-        <source>Voided invoices</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factor-vat_id_invalid" datatype="html">
-        <source>VAT ID invalid</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-factors" datatype="html">
-        <source>Trust factors</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-recompute" datatype="html">
-        <source>Recompute</source>
-      </trans-unit>
-      <trans-unit id="featureProfileTrust-unavailable" datatype="html">
-        <source>Trust details are currently unavailable.</source>
       </trans-unit>
       <trans-unit id="featureProfileDetail-addTimeEntry" datatype="html">
         <source>Add time entry</source>
@@ -24539,15 +22967,6 @@
       <trans-unit id="featureAdminDatevExports-toastQueued" datatype="html">
         <source>The DATEV export was queued.</source>
         </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-toastCreated" datatype="html">
-        <source>Employee profile created.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-toastDeleted" datatype="html">
-        <source>Employee profile deleted.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-toastUpdated" datatype="html">
-        <source>Employee profile saved.</source>
-        </trans-unit>
       <trans-unit id="featureAdminOffers-toastAccepted" datatype="html">
         <source>The offer was accepted for the customer.</source>
         </trans-unit>
@@ -24584,18 +23003,6 @@
       <trans-unit id="featureAdminOffers-toastUpdated" datatype="html">
         <source>The offer was saved.</source>
         </trans-unit>
-      <trans-unit id="featureAdminProfiles-toastCreated" datatype="html">
-        <source>Billing profile created.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-toastCustomDataSaved" datatype="html">
-        <source>Custom data saved.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-toastDeleted" datatype="html">
-        <source>Billing profile deleted.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-toastUpdated" datatype="html">
-        <source>Billing profile saved.</source>
-        </trans-unit>
       <trans-unit id="featureAdminProjects-toastCreated" datatype="html">
         <source>The project was created.</source>
         </trans-unit>
@@ -24631,15 +23038,6 @@
         </trans-unit>
       <trans-unit id="featureAdminSubscriptions-toastWithdrawn" datatype="html">
         <source>The subscription was withdrawn.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-toastCreated" datatype="html">
-        <source>Supplier profile created.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-toastDeleted" datatype="html">
-        <source>Supplier profile deleted.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-toastUpdated" datatype="html">
-        <source>Supplier profile saved.</source>
         </trans-unit>
       <trans-unit id="featureAppManager-appDeleted" datatype="html">
         <source>App deleted.</source>
@@ -24949,9 +23347,6 @@
         </trans-unit>
       <trans-unit id="featureSubscriptions-canceledToast" datatype="html">
         <source>Subscription canceled.</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-profileSavedToast" datatype="html">
-        <source>Billing profile saved.</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-resumedToast" datatype="html">
         <source>Subscription resumed.</source>

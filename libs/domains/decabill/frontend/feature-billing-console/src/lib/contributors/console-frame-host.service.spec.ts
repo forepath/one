@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { OWN_CUSTOMER, OWN_EMPLOYEE } from '@decabill/profiles-api';
 import {
   BillingCapabilitiesFacade,
   CartFacade,
   ContributorNavigationFacade,
-  CustomerProfileFacade,
   CustomerServicesFacade,
-  EmployeeProfileFacade,
   OffersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { ConsoleFrameHostService } from './console-frame-host.service';
@@ -41,14 +41,14 @@ describe('ConsoleFrameHostService', () => {
     };
     const profile$ = new BehaviorSubject<{ customerNumber: string } | null>(null);
     const customerProfile = {
-      getCustomerProfile$: () => profile$,
-      loadCustomerProfile: jest.fn(),
-      clearCustomerProfile: jest.fn(),
+      profile$,
+      load: jest.fn(),
+      clear: jest.fn(),
     };
     const employeeProfile = {
       employeeNumber$: of('E-1'),
-      loadEmployeeProfile: jest.fn(),
-      clearEmployeeProfile: jest.fn(),
+      load: jest.fn(),
+      clear: jest.fn(),
     };
     const offers = { getPendingBadgeCount$: () => of(2), loadOffersSummary: jest.fn(), clearOffers: jest.fn() };
     const cart = { panelOpen$: of(false), connect: jest.fn(), disconnect: jest.fn(), close: jest.fn() };
@@ -65,8 +65,8 @@ describe('ConsoleFrameHostService', () => {
         ConsoleFrameHostService,
         { provide: CONTRIBUTOR_UI_MODULES, useValue: [contributor] },
         { provide: BillingCapabilitiesFacade, useValue: capabilities },
-        { provide: CustomerProfileFacade, useValue: customerProfile },
-        { provide: EmployeeProfileFacade, useValue: employeeProfile },
+        { provide: offeredToken(OWN_CUSTOMER), useValue: customerProfile },
+        { provide: offeredToken(OWN_EMPLOYEE), useValue: employeeProfile },
         { provide: OffersFacade, useValue: offers },
         { provide: CartFacade, useValue: cart },
         { provide: ContributorNavigationFacade, useValue: navigation },
@@ -117,7 +117,7 @@ describe('ConsoleFrameHostService', () => {
     const { host, customerProfile, offers, navigation, cart, services, capabilities, employeeProfile } = create();
 
     host.openSession();
-    expect(customerProfile.loadCustomerProfile).toHaveBeenCalled();
+    expect(customerProfile.load).toHaveBeenCalled();
     expect(offers.loadOffersSummary).toHaveBeenCalledWith({ silent: true });
     expect(navigation.load).toHaveBeenCalled();
     expect(cart.connect).toHaveBeenCalled();
@@ -125,18 +125,18 @@ describe('ConsoleFrameHostService', () => {
     host.openAdministration();
     host.loadEmployee();
     expect(capabilities.loadCapabilities).toHaveBeenCalled();
-    expect(employeeProfile.loadEmployeeProfile).toHaveBeenCalled();
+    expect(employeeProfile.load).toHaveBeenCalled();
 
     host.closeCart();
     expect(cart.close).toHaveBeenCalled();
     host.closeSession();
     host.clearEmployee();
     host.disconnect();
-    expect(customerProfile.clearCustomerProfile).toHaveBeenCalled();
+    expect(customerProfile.clear).toHaveBeenCalled();
     expect(offers.clearOffers).toHaveBeenCalled();
     expect(navigation.clear).toHaveBeenCalled();
     expect(services.clear).toHaveBeenCalled();
-    expect(employeeProfile.clearEmployeeProfile).toHaveBeenCalled();
+    expect(employeeProfile.clear).toHaveBeenCalled();
     expect(cart.disconnect).toHaveBeenCalledTimes(2);
   });
 });

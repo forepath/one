@@ -1,8 +1,13 @@
 import { normalizeNotificationRouting } from '@decabill/notifications-api';
-import type { CustomerProfileResponse, CustomerRecord } from '@decabill/profiles-api';
+import {
+  type CustomerProfileResponse,
+  type CustomerRecord,
+  CUSTOMERS,
+  type CustomersApi,
+} from '@decabill/profiles-api';
 import { type RequestWithUser, getUserFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
-import { BadRequestException, Controller, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
+import { BadRequestException, Controller, HttpCode, HttpStatus, Inject, Post, Req } from '@nestjs/common';
 
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { AutoBillingService } from '../services/auto-billing.service';
@@ -14,6 +19,7 @@ export class CustomerAutoBillingController {
   constructor(
     private readonly autoBillingService: AutoBillingService,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
+    @Inject(CUSTOMERS) private readonly customers: CustomersApi,
   ) {}
 
   @Post('setup')
@@ -82,6 +88,7 @@ export class CustomerAutoBillingController {
       supportsAutoPayment,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      version: this.customers.versionOf(row),
     };
   }
 }

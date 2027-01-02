@@ -26,7 +26,7 @@ import { saveFile } from '@forepath/shared/frontend/util-download';
 import type { Observable } from 'rxjs';
 
 import { formatFileSize } from '../../vehicles/vehicles-ui';
-import { referencesErrorMessage } from '../customer-references.util';
+import { referencesErrorMessage } from '../references-error.utils';
 
 /** Supporting documents of a supplier invoice (delivery note, our purchase order) next to the invoice document. */
 @Component({

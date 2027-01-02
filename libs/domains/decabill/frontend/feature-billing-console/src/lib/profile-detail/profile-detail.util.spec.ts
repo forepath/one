@@ -1,20 +1,9 @@
 import type { DestroyRef } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-import { formatCurrencyAmounts, onMutationSuccess, todayIso } from './profile-detail.util';
+import { onMutationSuccess, todayIso } from './profile-detail.util';
 
 describe('utilities of the detail pages', () => {
-  it('never add up different currencies', () => {
-    expect(formatCurrencyAmounts([])).toBe('-');
-    expect(formatCurrencyAmounts(null)).toBe('-');
-    expect(
-      formatCurrencyAmounts([
-        { currency: 'EUR', amount: 1 },
-        { currency: 'USD', amount: 2 },
-      ]).split(' / '),
-    ).toHaveLength(2);
-  });
-
   it('name the day', () => {
     expect(todayIso(new Date('2026-12-20T22:00:00Z'))).toBe('2026-12-20');
   });

@@ -159,6 +159,18 @@ export class CustomerProfilesRepository {
     await this.repository.delete(id);
   }
 
+  async listOwners(ids: readonly string[]): Promise<{ id: string; userId: string }[]> {
+    if (ids.length === 0) return [];
+
+    return await this.repository
+      .createQueryBuilder('profile')
+      .innerJoin('users', 'user', 'user.id = profile.user_id')
+      .select(['profile.id', 'profile.userId'])
+      .where('profile.id IN (:...ids)', { ids })
+      .andWhere('user.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .getMany();
+  }
+
   /** Customers with a currency of their own, in any tenant: jobs in the background have none. */
   async listBillingCurrencies(
     userIds: readonly string[],

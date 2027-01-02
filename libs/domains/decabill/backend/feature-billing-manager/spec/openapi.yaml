@@ -27051,6 +27051,9 @@ components:
     CustomerProfileResponse:
       type: object
       properties:
+        version:
+          type: string
+          description: Changes with every edit. Send it back in `X-Entry-Version`, so that no change of somebody else is overwritten.
         standingOrderReference:
           type: [string, 'null']
           maxLength: 64

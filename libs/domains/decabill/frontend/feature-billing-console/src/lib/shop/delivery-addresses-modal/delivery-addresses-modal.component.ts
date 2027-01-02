@@ -13,8 +13,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
-  CustomerProfileFacade,
   mutateDeliveryAddressSuccess,
   ShopFacade,
   type DeliveryAddress,
@@ -25,6 +25,7 @@ import {
   type AddressValue,
   isAddressComplete,
 } from '@forepath/decabill/frontend/ui-address-form';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -118,7 +119,7 @@ function optionalText(value: string): string | null {
 })
 export class DeliveryAddressesModalComponent {
   private readonly shopFacade = inject(ShopFacade);
-  private readonly customerProfileFacade = inject(CustomerProfileFacade);
+  private readonly customerProfileFacade = inject(offeredToken(OWN_CUSTOMER));
   private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);
@@ -128,7 +129,7 @@ export class DeliveryAddressesModalComponent {
   readonly loading$ = this.shopFacade.deliveryAddressesLoading$;
   readonly saving = toSignal(this.shopFacade.deliveryAddressSaving$, { initialValue: false });
   readonly error$ = this.shopFacade.deliveryAddressesError$;
-  readonly customerProfile = toSignal(this.customerProfileFacade.getCustomerProfile$(), { initialValue: null });
+  readonly customerProfile = toSignal(this.customerProfileFacade.profile$, { initialValue: null });
 
   readonly countryOptions: BillingCountryOption[] = BILLING_COUNTRY_OPTIONS;
 
@@ -332,12 +333,11 @@ export class DeliveryAddressesModalComponent {
     this.shopFacade.loadDeliveryAddresses();
 
     // The prefill needs the billing profile; load it once when the store has none yet.
-    this.customerProfileFacade
-      .getCustomerProfile$()
+    this.customerProfileFacade.profile$
       .pipe(
         take(1),
         filter((profile) => !profile),
       )
-      .subscribe(() => this.customerProfileFacade.loadCustomerProfile());
+      .subscribe(() => this.customerProfileFacade.load());
   }
 }

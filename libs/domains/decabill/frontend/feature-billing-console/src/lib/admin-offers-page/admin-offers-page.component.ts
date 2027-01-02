@@ -25,12 +25,19 @@ import {
   type EffectiveDocumentTerms,
 } from '@decabill/documents-api';
 import {
+  type CustomerReferenceScope,
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasReferencesInput,
+  isCustomerReferencesFormValid,
+  REFERENCE_REGISTRY,
+} from '@decabill/profiles-api';
+import {
   AdminOffersFacade,
   BillingCapabilitiesFacade,
   AdminBillingService,
   AdminOffersService,
-  CustomerReferencesService,
-  type CustomerReferenceScope,
   fillPeriodSeriesPoints,
   type AdminOfferDetailResponse,
   type AdminOfferListItem,
@@ -64,6 +71,13 @@ import {
   getCustomerSecondaryLabel,
   getUnnumberedOfferLabel,
 } from '@forepath/decabill/frontend/ui-texts';
+import {
+  LinkedDocumentsDirective,
+  offeredToken,
+  ReferenceFieldsDirective,
+  ReferenceOrderFieldsDirective,
+  ReferenceSummaryDirective,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
@@ -130,18 +144,7 @@ import { finalize, firstValueFrom, type Observable, of, switchMap } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { getOfferStatusBadgeTone, getOfferStatusLabel, getUnavailableLabel } from '../billing-status-labels';
-import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
-import { CustomerReferencesOrderFormComponent } from '../customer-references/customer-references-order-form/customer-references-order-form.component';
-import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  hasCustomerReferences,
-  isCustomerReferencesFormValid,
-  referencesErrorMessage,
-  uploadOrderReferenceDocument,
-} from '../customer-references/customer-references.util';
+import { referencesErrorMessage } from '../customer-references/references-error.utils';
 import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
@@ -150,7 +153,6 @@ import { DocumentNoteFieldDirective } from '../documents/directives/document-not
 import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
 import { DocumentTermsFieldsDirective } from '../documents/directives/document-terms-fields.directive';
 import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
-import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { OfferInvoicingFieldsComponent } from '../offer-invoicing/offer-invoicing-fields/offer-invoicing-fields.component';
 import {
   emptyOfferInvoicingForm,
@@ -207,9 +209,9 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
     OfferLineStartPricesComponent,
     FpcCollapsibleCardComponent,
     LinkedDocumentsDirective,
-    CustomerReferencesFieldsComponent,
-    CustomerReferencesOrderFormComponent,
-    CustomerReferencesSummaryComponent,
+    ReferenceFieldsDirective,
+    ReferenceOrderFieldsDirective,
+    ReferenceSummaryDirective,
     DeliveryChoiceComponent,
     FxNoticeComponent,
     FpcMoneyPipe,
@@ -275,7 +277,7 @@ export class AdminOffersPageComponent implements OnInit {
   private readonly facade = inject(AdminOffersFacade);
   private readonly notify = inject(NotifyService);
   private readonly adminOffersService = inject(AdminOffersService);
-  private readonly customerReferencesService = inject(CustomerReferencesService);
+  private readonly customerReferencesService = inject(offeredToken(REFERENCE_REGISTRY));
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly datePipe = inject(DatePipe);
@@ -1108,7 +1110,7 @@ export class AdminOffersPageComponent implements OnInit {
       this.facade.acceptOffer(offer.id, {
         notifyCustomer: this.acceptNotifyCustomer,
         notifyInvoices: this.acceptNotifyInvoices,
-        ...(hasCustomerReferences(input) ? { customerReferences: input } : {}),
+        ...(hasReferencesInput(input) ? { customerReferences: input } : {}),
         ...(cloudAccountSelections ? { cloudAccountSelections } : {}),
       });
     };
@@ -1121,12 +1123,7 @@ export class AdminOffersPageComponent implements OnInit {
 
     this.acceptUploading.set(true);
     this.acceptError.set(null);
-    uploadOrderReferenceDocument(
-      this.customerReferencesService,
-      { kind: 'admin', userId: offer.userId },
-      input,
-      document,
-    ).subscribe({
+    this.customerReferencesService.storeOrder({ kind: 'admin', userId: offer.userId }, input, document).subscribe({
       next: () => {
         this.acceptUploading.set(false);
         accept();

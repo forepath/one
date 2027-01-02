@@ -1,0 +1,63 @@
+<fpc-modal [(open)]="open" size="lg" i18n-title="@@featureAdminEmployeeProfiles-revalueTitle" title="Revalue hours">
+  <div class="d-flex flex-column gap-3">
+    <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureAdminEmployeeProfiles-revalueHelp">
+      Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose
+      their internal cost. Leave the dates empty to revalue all hours.
+    </p>
+    @if (name()) {
+      <fpc-item-card
+        class="d-block"
+        title="Employee"
+        i18n-title="@@featureAdminEmployeeProfiles-revalueFor"
+        data-testid="admin-employee-profiles-revalue-employee-card"
+      >
+        <div class="fw-semibold">{{ name() }}</div>
+      </fpc-item-card>
+    }
+    @if (problem(); as error) {
+      <fpc-alert flush variant="danger" [message]="error" data-testid="admin-employee-profiles-revalue-error" />
+    }
+    <fpc-item-card
+      class="d-block"
+      title="Period"
+      i18n-title="@@featureAdminEmployeeProfiles-revaluePeriodCardTitle"
+      data-testid="admin-employee-profiles-revalue-period-card"
+    >
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field forId="revalueFrom" i18n-label="@@featureAdminEmployeeProfiles-revalueFrom" label="From">
+            <fpc-form-control
+              controlId="revalueFrom"
+              inputType="date"
+              [(ngModel)]="from"
+              name="revalueFrom"
+              data-testid="admin-employee-profiles-revalue-from"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="revalueTo" i18n-label="@@featureAdminEmployeeProfiles-revalueTo" label="To">
+            <fpc-form-control
+              controlId="revalueTo"
+              inputType="date"
+              [(ngModel)]="to"
+              name="revalueTo"
+              data-testid="admin-employee-profiles-revalue-to"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </fpc-item-card>
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submit()"
+      [disabled]="isBusy()"
+      data-testid="admin-employee-profiles-revalue-submit"
+      i18n="@@featureAdminEmployeeProfiles-revalueSubmit"
+    >
+      Revalue
+    </fpc-button>
+  </div>
+</fpc-modal>

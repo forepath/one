@@ -1,13 +1,16 @@
 import { BadRequestException } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 
+import { REFERENCES_LIVE } from '../../constants/profiles-live.constants';
+
 import { ReferenceRegistryService } from './reference-registry.service';
 
 describe('ReferenceRegistryService', () => {
   const references = { findByValue: jest.fn(), countOfCustomer: jest.fn(), create: jest.fn(), update: jest.fn() };
   const auditLog = { log: jest.fn() };
   const events = { publish: jest.fn() };
-  const service = new ReferenceRegistryService(references as never, auditLog as never, events as never);
+  const live = { changed: jest.fn() };
+  const service = new ReferenceRegistryService(references as never, auditLog as never, events as never, live as never);
   const order = { kind: 'order', value: 'PO-1' } as const;
   const actor = { userId: 'u1', isAdmin: false };
 
@@ -36,12 +39,13 @@ describe('ReferenceRegistryService', () => {
   });
 
   it('only adds missing details to a known reference', async () => {
-    references.findByValue.mockResolvedValue({ id: 'r1', ...order, label: 'Framework order' });
+    references.findByValue.mockResolvedValue({ id: 'r1', userId: 'u1', ...order, label: 'Framework order' });
 
     await expect(
       service.getOrCreate('u1', order, actor, { label: 'Other', issuedOn: '2026-12-10' }),
     ).resolves.toMatchObject({ label: 'Framework order', issuedOn: '2026-12-10' });
     expect(references.update).toHaveBeenCalledWith('r1', { issuedOn: '2026-12-10' });
+    expect(live.changed).toHaveBeenCalledWith(REFERENCES_LIVE, { id: 'r1', action: 'updated', userIds: ['u1'] });
 
     references.update.mockClear();
     await service.getOrCreate('u1', order, actor);

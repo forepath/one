@@ -78,7 +78,7 @@ describe('CustomerReferencesService', () => {
     service = new CustomerReferencesService(
       repository,
       profiles as never,
-      new ReferenceRegistryService(repository, auditLog as never, publisher as never),
+      new ReferenceRegistryService(repository, auditLog as never, publisher as never, { changed: jest.fn() } as never),
       new ReferenceAnswersService(contributions as never, files),
       contributions as never,
       new RoutingChangeNoticesService(routingEmails as never),

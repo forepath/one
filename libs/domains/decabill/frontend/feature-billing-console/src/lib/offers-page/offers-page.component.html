@@ -230,7 +230,7 @@
     <div class="d-flex flex-column gap-3 mt-3">
       <ng-container frameworkDocumentTermsSummary [terms]="detail" />
 
-      <framework-customer-references-summary [references]="detail.customerReferences" />
+      <ng-container decabillReferenceSummary [references]="detail.customerReferences" />
 
       <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
@@ -314,7 +314,8 @@
       i18n-title="@@featureOffers-acceptReferencesCardTitle"
       data-testid="offers-accept-references-card"
     >
-      <framework-customer-references-order-form
+      <ng-container
+        decabillReferenceOrderFields
         prefix="offerAccept"
         [requireOrderReference]="acceptTarget()?.customerReferenceRequired ?? false"
         [suggestionScope]="ownReferences"

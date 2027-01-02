@@ -4,7 +4,9 @@ export * from './lib/interceptors/tenant.interceptor';
 // Types
 export * from './lib/types/billing.types';
 export * from './lib/types/suppliers.types';
-export * from './lib/types/employees.types';
+export * from './lib/services/employee-time-entries.service';
+export * from './lib/services/subscription-references.service';
+export * from './lib/services/supplier-contracts.service';
 export * from './lib/types/profile-detail.types';
 export * from './lib/types/promotions.types';
 export * from './lib/types/shipping.types';
@@ -49,18 +51,13 @@ export * from './lib/services/service-plans.service';
 export * from './lib/services/subscriptions.service';
 export * from './lib/services/backorders.service';
 export * from './lib/services/availability.service';
-export * from './lib/services/customer-profile.service';
 export * from './lib/services/invoices.service';
 export * from './lib/services/admin-billing.service';
-export * from './lib/services/admin-customer-profiles.service';
-export * from './lib/services/admin-supplier-profiles.service';
-export * from './lib/services/admin-employee-profiles.service';
 export * from './lib/services/admin-supplier-invoices.service';
 export * from './lib/services/promotions.service';
 export * from './lib/services/admin-promotions.service';
 export * from './lib/services/admin-shipping-zones.service';
 export * from './lib/services/offers.service';
-export * from './lib/services/customer-references.service';
 export * from './lib/services/customer-cloud-accounts.service';
 export * from './lib/services/customer-dns-accounts.service';
 export * from './lib/services/admin-offers.service';
@@ -159,13 +156,6 @@ export * from './lib/state/backorders/backorders.facade';
 export * from './lib/state/backorders/backorders.reducer';
 export * from './lib/state/backorders/backorders.selectors';
 
-// Customer Profile State
-export * from './lib/state/customer-profile/customer-profile.actions';
-export * from './lib/state/customer-profile/customer-profile.effects';
-export * from './lib/state/customer-profile/customer-profile.facade';
-export * from './lib/state/customer-profile/customer-profile.reducer';
-export * from './lib/state/customer-profile/customer-profile.selectors';
-
 // Invoices State
 export * from './lib/state/invoices/invoices.actions';
 export * from './lib/state/invoices/invoices.effects';
@@ -186,30 +176,6 @@ export * from './lib/state/admin-invoice-manager/admin-invoice-manager.effects';
 export * from './lib/state/admin-invoice-manager/admin-invoice-manager.facade';
 export * from './lib/state/admin-invoice-manager/admin-invoice-manager.reducer';
 export * from './lib/state/admin-invoice-manager/admin-invoice-manager.selectors';
-
-// Admin Customer Profiles State
-export * from './lib/state/admin-customer-profiles/admin-customer-profiles.actions';
-export * from './lib/state/admin-customer-profiles/admin-customer-profiles.effects';
-export * from './lib/state/admin-customer-profiles/admin-customer-profiles.facade';
-export * from './lib/state/admin-customer-profiles/admin-customer-profiles.reducer';
-export * from './lib/state/admin-customer-profiles/admin-customer-profiles.selectors';
-
-// Admin Supplier Profiles State
-export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.actions';
-export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.effects';
-export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.facade';
-export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.reducer';
-export * from './lib/state/admin-supplier-profiles/admin-supplier-profiles.selectors';
-export * from './lib/state/admin-employee-profiles/admin-employee-profiles.actions';
-export * from './lib/state/admin-employee-profiles/admin-employee-profiles.effects';
-export * from './lib/state/admin-employee-profiles/admin-employee-profiles.facade';
-export * from './lib/state/admin-employee-profiles/admin-employee-profiles.reducer';
-export * from './lib/state/admin-employee-profiles/admin-employee-profiles.selectors';
-export * from './lib/state/employee-profile/employee-profile.actions';
-export * from './lib/state/employee-profile/employee-profile.effects';
-export * from './lib/state/employee-profile/employee-profile.facade';
-export * from './lib/state/employee-profile/employee-profile.reducer';
-export * from './lib/state/employee-profile/employee-profile.selectors';
 
 // Admin Supplier Invoice Manager State
 export * from './lib/state/admin-supplier-invoice-manager/admin-supplier-invoice-manager.actions';

@@ -14,6 +14,7 @@ describe('AREA_UIS', () => {
       ['files', expect.stringMatching(/\S/)],
       ['notifications', expect.stringMatching(/\S/)],
       ['platform', expect.stringMatching(/\S/)],
+      ['profiles', expect.stringMatching(/\S/)],
       ['search', expect.stringMatching(/\S/)],
       ['signing', expect.stringMatching(/\S/)],
       ['tax-currency', expect.stringMatching(/\S/)],

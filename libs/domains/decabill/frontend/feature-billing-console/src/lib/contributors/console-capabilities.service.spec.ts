@@ -18,6 +18,10 @@ describe('ConsoleCapabilitiesService', () => {
       globalViewsAllowed$: new BehaviorSubject(false),
       viewableTenants$: of(['acme', 'other']),
       fileSigningEnabled$: of(true),
+      einvoiceFormats$: of([{ format: 'xrechnung-cii', label: 'XRechnung 3.0 (CII)' }]),
+      einvoiceDefaultFormat$: of('factur-x-en16931'),
+      postalDeliveryAvailable$: of(true),
+      accountingEnabled$: of(true),
       loadCapabilities: jest.fn(),
     };
 
@@ -44,6 +48,10 @@ describe('ConsoleCapabilitiesService', () => {
     expect(service.homeTenantId).toBe('acme');
     expect(service.viewableTenants()).toEqual(['acme', 'other']);
     expect(service.isFileSigningEnabled()).toBe(true);
+    expect(service.einvoiceFormats()).toEqual([{ format: 'xrechnung-cii', label: 'XRechnung 3.0 (CII)' }]);
+    expect(service.einvoiceDefaultFormat()).toBe('factur-x-en16931');
+    expect(service.isPostalDeliveryAvailable()).toBe(true);
+    expect(service.isAccountingEnabled()).toBe(true);
     expect(service.areGlobalViewsAllowed()).toBe(false);
     facade.globalViewsAllowed$.next(true);
     expect(service.areGlobalViewsAllowed()).toBe(true);

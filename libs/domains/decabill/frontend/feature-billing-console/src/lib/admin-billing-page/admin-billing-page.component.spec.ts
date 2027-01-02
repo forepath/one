@@ -1,15 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { PROFILE_DIRECTORY } from '@decabill/profiles-api';
 import {
   AdminBillingFacade,
   AdminBillingService,
   AdminInvoiceManagerFacade,
   AdminSupplierInvoiceManagerFacade,
   AdminSupplierInvoicesService,
-  AdminSupplierProfilesService,
   BillingCapabilitiesFacade,
   InvoicesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, throwError } from 'rxjs';
@@ -107,7 +108,7 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
         DatePipe,
         { provide: AdminBillingService, useValue: stub(billingService) },
         { provide: AdminSupplierInvoicesService, useValue: stub(supplierService) },
-        { provide: AdminSupplierProfilesService, useValue: stub() },
+        { provide: offeredToken(PROFILE_DIRECTORY), useValue: stub() },
         { provide: AdminBillingFacade, useValue: billingFacade },
         {
           provide: AdminInvoiceManagerFacade,

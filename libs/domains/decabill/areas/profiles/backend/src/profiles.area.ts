@@ -14,6 +14,7 @@ import { SEARCH_INDEX_SOURCES } from '@decabill/search-api';
 import { defineDecabillArea, QUICK_SEARCH_SOURCES } from '@forepath/decabill/backend/util-contributor-host';
 import { listen, provideApi } from '@forepath/shared/backend/util-contributors';
 
+import { CUSTOMERS_LIVE, EMPLOYEES_LIVE, REFERENCES_LIVE, SUPPLIERS_LIVE } from './constants/profiles-live.constants';
 import { PROFILE_SCOPES } from './constants/profiles.scopes';
 import { TRUST_RECOMPUTE_EVENTS } from './constants/trust-recompute.constants';
 import { customerQuickSearchSources } from './contributions/customers.quick-search';
@@ -100,6 +101,7 @@ export default defineDecabillArea({
     EmployeeProfileEntity,
     EmployeeNumberSequenceEntity,
   ],
+  live: [CUSTOMERS_LIVE, SUPPLIERS_LIVE, EMPLOYEES_LIVE, REFERENCES_LIVE],
   queueJobs: [vatIdValidationJob],
   contributes: [
     QUICK_SEARCH_SOURCES([

@@ -1,6 +1,9 @@
 import type { ProfileKind } from '@decabill/profiles-api';
 import { EVENTS, type EventsApi } from '@forepath/decabill/backend/util-contributor-host';
+import { LiveService } from '@forepath/shared/backend/util-live';
 import { Inject, Injectable } from '@nestjs/common';
+
+import { CUSTOMERS_LIVE } from '../constants/profiles-live.constants';
 
 type Change = 'created' | 'updated' | 'deleted';
 type CustomDataChange = 'added' | 'updated' | 'deleted';
@@ -8,7 +11,10 @@ type CustomDataChange = 'added' | 'updated' | 'deleted';
 /** Announces changes. Only ids and numbers: addresses and other personal data are read through the API. */
 @Injectable()
 export class ProfileEventsService {
-  constructor(@Inject(EVENTS) private readonly events: EventsApi) {}
+  constructor(
+    @Inject(EVENTS) private readonly events: EventsApi,
+    private readonly live: LiveService,
+  ) {}
 
   /** `changed` names what changed when it was not the form, for example `currency`. */
   publishCustomer(
@@ -27,6 +33,11 @@ export class ProfileEventsService {
       },
       profile.userId,
     );
+
+    // Afterwards nobody can look up whose profile it was.
+    if (change === 'deleted') {
+      this.live.changed(CUSTOMERS_LIVE, { id: profile.id, action: change, userIds: [profile.userId] });
+    }
   }
 
   publishSupplier(change: Change, profile: { id: string; supplierNumber: string }): void {

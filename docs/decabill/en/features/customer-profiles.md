@@ -127,6 +127,12 @@ Changing the role of a customer account to manager or admin shows an extra warni
 
 The actions use the identity user management API and its rules (`users:admin`; managers only for regular users; no actions on the own account). See [Authentication](./authentication.md#user-management-endpoints-admin-only).
 
+## Changes at the same time
+
+Pages with customers show changes of other people by themselves. Open dialogs keep what was typed. If somebody else has saved the customer in the meantime, the console shows both versions before anything is saved, and you decide which one to go on with. This also applies to customers who edit their own profile.
+
+API clients send the `version` of the profile in the header `X-Entry-Version` and get **409** with the saved profile. Custom data has its own `customDataVersion`, so a change of custom data does not disturb anyone who edits the profile. Without the header the last change wins.
+
 ## Custom Data (Admin Only)
 
 Operators can attach arbitrary string key/value pairs to a billing profile for integrations (ERP ids, CRM references, and similar).

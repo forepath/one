@@ -18,3 +18,12 @@ export function expectedPostalCode(address: Pick<AddressValue, 'country' | 'post
 
   return postalCode && format && !format.pattern.test(postalCode) ? format.example : null;
 }
+
+/** Leaves out an empty country: the API accepts none, but not an empty one. */
+export function withOptionalCountry<T extends { country?: string | null }>(address: T): T {
+  if (address.country?.trim()) return address;
+
+  const { country: _country, ...rest } = address;
+
+  return rest as T;
+}

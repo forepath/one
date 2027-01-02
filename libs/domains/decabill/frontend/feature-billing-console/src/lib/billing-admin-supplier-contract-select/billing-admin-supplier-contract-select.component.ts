@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input, model, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
-  AdminSupplierProfilesService,
   type SupplierContractResponse,
+  SupplierContractsService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcBadgeComponent,
@@ -43,7 +43,7 @@ export class BillingAdminSupplierContractSelectComponent {
   readonly showSuggestionsOnFocus = input(true);
   readonly suggestionLimit = input(20);
 
-  private readonly profilesService = inject(AdminSupplierProfilesService);
+  private readonly contractsService = inject(SupplierContractsService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly searchQuery = signal('');
@@ -91,7 +91,7 @@ export class BillingAdminSupplierContractSelectComponent {
             return of([] as SupplierContractResponse[]);
           }
 
-          return this.profilesService.listContracts(supplierId, term).pipe(
+          return this.contractsService.list(supplierId, term).pipe(
             catchError((error: unknown) => {
               if (isAccessDeniedError(error)) {
                 this.accessDenied.set(true);

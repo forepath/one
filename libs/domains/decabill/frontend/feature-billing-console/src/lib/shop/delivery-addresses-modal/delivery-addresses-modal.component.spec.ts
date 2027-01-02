@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerProfileFacade, ShopFacade } from '@forepath/decabill/frontend/data-access-billing-console';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
+import { ShopFacade } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { EMPTY, of } from 'rxjs';
 
 import { DeliveryAddressesModalComponent } from './delivery-addresses-modal.component';
@@ -27,8 +29,8 @@ describe('DeliveryAddressesModalComponent', () => {
       providers: [
         { provide: ShopFacade, useValue: facade },
         {
-          provide: CustomerProfileFacade,
-          useValue: { getCustomerProfile$: () => of(null), loadCustomerProfile: jest.fn() },
+          provide: offeredToken(OWN_CUSTOMER),
+          useValue: { profile$: of(null), load: jest.fn() },
         },
       ],
     });

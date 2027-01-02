@@ -48,6 +48,10 @@ Clicking a row in **Administration → Supplier profiles** opens the supplier's 
 
 `GET /admin/billing/supplier-profiles/{id}/overview` (`supplier_profile:admin`, admins and managers) returns `profileId`, `trust` (`score`, `level`, `updatedAt`; a stale snapshot is refreshed first) and `counts`.
 
+## Changes at the same time
+
+The list and the detail page show changes of other people by themselves. Open dialogs keep what was typed. If somebody else has saved the supplier in the meantime, the console shows both versions before anything is saved. API clients send `version` (for custom data `customDataVersion`) in the header `X-Entry-Version` and get **409** with the saved profile. Without the header the last change wins.
+
 ## Custom Data (Admin Only)
 
 Operators can attach arbitrary string key/value pairs for integrations (ERP ids, vendor codes, and similar).

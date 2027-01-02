@@ -60,6 +60,7 @@ import {
   DB_DL_DELETE,
   DB_DL_VOID,
 } from '@forepath/decabill/frontend/ui-texts';
+import { LinkedDocumentsDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade, AuthService, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
@@ -123,7 +124,6 @@ import {
   type DeliveryChoice,
 } from '../document-delivery/delivery-choice/delivery-choice.component';
 import { DocumentNoteFieldDirective } from '../documents/directives/document-note-field.directive';
-import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
 import {
   applyInventoryArticlePrefill,

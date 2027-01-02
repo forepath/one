@@ -1,0 +1,219 @@
+<fpc-item-card
+  class="d-block mb-3"
+  title="Profile details"
+  i18n-title="@@featureAdminEmployeeProfiles-identityCardTitle"
+  data-testid="employee-identity-card"
+>
+  <ng-content select="[profileIdentity]" />
+  <div class="row">
+    <div class="col-md-6">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeeFirstName'"
+        i18n-label="@@featureAdminEmployeeProfiles-firstName"
+        label="First name"
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'EmployeeFirstName'"
+          [(ngModel)]="form().firstName"
+          [name]="prefix() + 'EmployeeFirstName'"
+          maxLength="255"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-6">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeeLastName'"
+        i18n-label="@@featureAdminEmployeeProfiles-lastName"
+        label="Last name"
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'EmployeeLastName'"
+          [(ngModel)]="form().lastName"
+          [name]="prefix() + 'EmployeeLastName'"
+          maxLength="255"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+</fpc-item-card>
+<fpc-item-card
+  class="d-block mb-3"
+  title="Contact"
+  i18n-title="@@featureAdminEmployeeProfiles-contactCardTitle"
+  data-testid="employee-contact-card"
+>
+  <div class="row">
+    <div class="col-md-6">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeeEmail'"
+        i18n-label="@@featureAdminEmployeeProfiles-email"
+        label="Email"
+      >
+        <fpc-form-control
+          inputType="email"
+          [controlId]="prefix() + 'EmployeeEmail'"
+          [(ngModel)]="form().email"
+          [name]="prefix() + 'EmployeeEmail'"
+          maxLength="255"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-6">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeePhone'"
+        i18n-label="@@featureAdminEmployeeProfiles-phone"
+        label="Phone"
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'EmployeePhone'"
+          [(ngModel)]="form().phone"
+          [name]="prefix() + 'EmployeePhone'"
+          maxLength="50"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <decabill-output-language-field
+    class="d-block"
+    [controlId]="prefix() + 'EmployeeLanguage'"
+    [value]="form().language ?? null"
+    (valueChange)="form().language = $event"
+  />
+</fpc-item-card>
+<fpc-item-card
+  class="d-block"
+  title="Address"
+  i18n-title="@@featureAdminEmployeeProfiles-addressCardTitle"
+  data-testid="employee-address-card"
+>
+  <fpc-form-field
+    [forId]="prefix() + 'EmployeeAddress1'"
+    i18n-label="@@featureAdminEmployeeProfiles-addressLine1"
+    label="Address line 1"
+  >
+    <fpc-form-control
+      [controlId]="prefix() + 'EmployeeAddress1'"
+      [(ngModel)]="form().addressLine1"
+      [name]="prefix() + 'EmployeeAddress1'"
+      maxLength="255"
+    />
+  </fpc-form-field>
+  <fpc-form-field
+    [forId]="prefix() + 'EmployeeAddress2'"
+    i18n-label="@@featureAdminEmployeeProfiles-addressLine2"
+    label="Address line 2"
+  >
+    <fpc-form-control
+      [controlId]="prefix() + 'EmployeeAddress2'"
+      [(ngModel)]="form().addressLine2"
+      [name]="prefix() + 'EmployeeAddress2'"
+      maxLength="255"
+    />
+  </fpc-form-field>
+  <div class="row">
+    <div class="col-md-4">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeePostalCode'"
+        i18n-label="@@featureAdminEmployeeProfiles-postalCode"
+        label="Postal code"
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'EmployeePostalCode'"
+          [(ngModel)]="form().postalCode"
+          [name]="prefix() + 'EmployeePostalCode'"
+          maxLength="30"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field [forId]="prefix() + 'EmployeeCity'" i18n-label="@@featureAdminEmployeeProfiles-city" label="City">
+        <fpc-form-control
+          [controlId]="prefix() + 'EmployeeCity'"
+          [(ngModel)]="form().city"
+          [name]="prefix() + 'EmployeeCity'"
+          maxLength="255"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeeState'"
+        i18n-label="@@featureAdminEmployeeProfiles-state"
+        label="State / region"
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'EmployeeState'"
+          [(ngModel)]="form().state"
+          [name]="prefix() + 'EmployeeState'"
+          maxLength="255"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+  <fpc-form-field
+    [forId]="prefix() + 'EmployeeCountry'"
+    i18n-label="@@featureAdminEmployeeProfiles-country"
+    label="Country"
+  >
+    <fpc-form-control
+      controlType="select"
+      [controlId]="prefix() + 'EmployeeCountry'"
+      [(ngModel)]="form().country"
+      [name]="prefix() + 'EmployeeCountry'"
+    >
+      <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+      @for (country of countryOptions; track country.code) {
+        <option [value]="country.code">{{ country.name }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+</fpc-item-card>
+<fpc-item-card
+  class="d-block mt-3"
+  title="Internal hourly rate"
+  i18n-title="@@featureAdminEmployeeProfiles-rateSection"
+  data-testid="employee-rate-card"
+>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeeRate'"
+        i18n-label="@@featureAdminEmployeeProfiles-rateAmount"
+        label="Hourly cost (net)"
+        i18n-hint="@@featureAdminEmployeeProfiles-rateHint"
+        hint="What the employee costs internally per hour, used for project statistics. Changes apply to new hours; use Revalue hours for past ones. Empty = no rate."
+      >
+        <fpc-input-group>
+          <fpc-form-control
+            [controlId]="prefix() + 'EmployeeRate'"
+            inputType="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="rate().amount"
+            [name]="prefix() + 'EmployeeRate'"
+            data-testid="admin-employee-profiles-rate"
+          />
+          <span class="input-group-text" fpcInputGroupSuffix>{{ rate().currency || 'EUR' }}</span>
+        </fpc-input-group>
+      </fpc-form-field>
+    </div>
+    <div class="col-sm-6">
+      <fpc-form-field
+        [forId]="prefix() + 'EmployeeRateCurrency'"
+        i18n-label="@@featureAdminEmployeeProfiles-rateCurrency"
+        label="Currency"
+      >
+        <decabill-currency-select [inputId]="prefix() + 'EmployeeRateCurrency'" [(currency)]="rate().currency" />
+      </fpc-form-field>
+    </div>
+    <div class="col-12">
+      <ng-container
+        decabillCurrencyPrices
+        targetType="employee_hourly_rate"
+        [idPrefix]="prefix() + 'EmployeeRatePrices'"
+        [baseCurrency]="rate().currency"
+        [(rows)]="rate().prices"
+      />
+    </div>
+  </div>
+</fpc-item-card>

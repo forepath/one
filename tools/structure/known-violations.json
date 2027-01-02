@@ -75,19 +75,19 @@
     "environment variable": 4
   },
   "libs/domains/decabill/frontend/data-access-billing-console": {
-    "constant outside constants/": 67,
+    "constant outside constants/": 66,
     "file too long": 7,
     "helper not named .utils.ts": 5,
-    "missing test": 53
+    "missing test": 49
   },
   "libs/domains/decabill/frontend/data-access-portal": {
     "constant outside constants/": 1
   },
   "libs/domains/decabill/frontend/feature-billing-console": {
-    "constant outside constants/": 112,
-    "file too long": 67,
-    "helper not named .utils.ts": 37,
-    "missing test": 71,
+    "constant outside constants/": 106,
+    "file too long": 62,
+    "helper not named .utils.ts": 36,
+    "missing test": 70,
     "old @Input or @Output": 37
   },
   "libs/domains/decabill/frontend/feature-landingpage": {

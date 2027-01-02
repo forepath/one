@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T18:17:18.970Z",
+  "generatedAt": "2027-01-02T18:40:54.188Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -10242,28 +10242,10 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-dunning.service.ts",
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-dunning.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -10327,15 +10309,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-invoices.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -10413,24 +10386,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-references.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-references.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-tasks.service.ts",
       "type": "service",
       "attrs": {
@@ -10444,6 +10399,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/dns.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/employee-time-entries.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/employee-time-entries.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -10602,10 +10566,28 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscription-references.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscription-references.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscriptions.service.ts",
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscriptions.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/supplier-contracts.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/supplier-contracts.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -10671,23 +10653,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-customer-profiles",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-customer-profiles",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console",
-        "sliceName": "admin-customer-profiles",
-        "memberFiles": [
-          "admin-customer-profiles.actions.ts",
-          "admin-customer-profiles.effects.ts",
-          "admin-customer-profiles.facade.ts",
-          "admin-customer-profiles.reducer.ts",
-          "admin-customer-profiles.selectors.ts"
-        ]
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-datev-exports",
       "type": "state",
       "attrs": {
@@ -10701,23 +10666,6 @@
           "admin-datev-exports.facade.ts",
           "admin-datev-exports.reducer.ts",
           "admin-datev-exports.selectors.ts"
-        ]
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-employee-profiles",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-employee-profiles",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console",
-        "sliceName": "admin-employee-profiles",
-        "memberFiles": [
-          "admin-employee-profiles.actions.ts",
-          "admin-employee-profiles.effects.ts",
-          "admin-employee-profiles.facade.ts",
-          "admin-employee-profiles.reducer.ts",
-          "admin-employee-profiles.selectors.ts"
         ]
       }
     },
@@ -10841,23 +10789,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-supplier-profiles",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-supplier-profiles",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console",
-        "sliceName": "admin-supplier-profiles",
-        "memberFiles": [
-          "admin-supplier-profiles.actions.ts",
-          "admin-supplier-profiles.effects.ts",
-          "admin-supplier-profiles.facade.ts",
-          "admin-supplier-profiles.reducer.ts",
-          "admin-supplier-profiles.selectors.ts"
-        ]
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/availability",
       "type": "state",
       "attrs": {
@@ -10977,23 +10908,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/customer-profile",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/customer-profile",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console",
-        "sliceName": "customer-profile",
-        "memberFiles": [
-          "customer-profile.actions.ts",
-          "customer-profile.effects.ts",
-          "customer-profile.facade.ts",
-          "customer-profile.reducer.ts",
-          "customer-profile.selectors.ts"
-        ]
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/customer-services",
       "type": "state",
       "attrs": {
@@ -11007,23 +10921,6 @@
           "customer-services.facade.ts",
           "customer-services.reducer.ts",
           "customer-services.selectors.ts"
-        ]
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/employee-profile",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/employee-profile",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console",
-        "sliceName": "employee-profile",
-        "memberFiles": [
-          "employee-profile.actions.ts",
-          "employee-profile.effects.ts",
-          "employee-profile.facade.ts",
-          "employee-profile.reducer.ts",
-          "employee-profile.selectors.ts"
         ]
       }
     },
@@ -30606,6 +30503,172 @@
         "path": "libs/domains/decabill/areas/profiles/console/README.md",
         "languageOrKind": "md",
         "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-customer-profiles.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/admin-customer-profiles.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-employee-profiles.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/admin-employee-profiles.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-supplier-profiles.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/admin-supplier-profiles.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/customer-profile.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/customer-profile.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/customer-references.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/customer-references.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/own-customer.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/own-customer.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/own-employee.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/own-employee.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/profile-directory.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/profile-directory.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/services/reference-registry.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/services/reference-registry.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-customer-profiles",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/state/admin-customer-profiles",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console",
+        "sliceName": "admin-customer-profiles",
+        "memberFiles": [
+          "admin-customer-profiles.actions.ts",
+          "admin-customer-profiles.effects.ts",
+          "admin-customer-profiles.facade.ts",
+          "admin-customer-profiles.reducer.ts",
+          "admin-customer-profiles.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-employee-profiles",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/state/admin-employee-profiles",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console",
+        "sliceName": "admin-employee-profiles",
+        "memberFiles": [
+          "admin-employee-profiles.actions.ts",
+          "admin-employee-profiles.effects.ts",
+          "admin-employee-profiles.facade.ts",
+          "admin-employee-profiles.reducer.ts",
+          "admin-employee-profiles.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-supplier-profiles",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/state/admin-supplier-profiles",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console",
+        "sliceName": "admin-supplier-profiles",
+        "memberFiles": [
+          "admin-supplier-profiles.actions.ts",
+          "admin-supplier-profiles.effects.ts",
+          "admin-supplier-profiles.facade.ts",
+          "admin-supplier-profiles.reducer.ts",
+          "admin-supplier-profiles.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/state/customer-profile",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/state/customer-profile",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console",
+        "sliceName": "customer-profile",
+        "memberFiles": [
+          "customer-profile.actions.ts",
+          "customer-profile.effects.ts",
+          "customer-profile.facade.ts",
+          "customer-profile.reducer.ts",
+          "customer-profile.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/profiles/console/src/state/employee-profile",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/profiles/console/src/state/employee-profile",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-profiles-console",
+        "sliceName": "employee-profile",
+        "memberFiles": [
+          "employee-profile.actions.ts",
+          "employee-profile.effects.ts",
+          "employee-profile.facade.ts",
+          "employee-profile.reducer.ts",
+          "employee-profile.selectors.ts"
+        ]
       }
     },
     {
@@ -74793,6 +74856,16 @@
       }
     },
     {
+      "id": "concept:decabill-gleichzeitige-nderungen",
+      "type": "concept",
+      "attrs": {
+        "title": "Gleichzeitige Änderungen",
+        "docPath": "docs/decabill/de/features/customer-profiles.md",
+        "sectionAnchor": "gleichzeitige-nderungen",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "type": "concept",
       "attrs": {
@@ -82753,6 +82826,16 @@
       }
     },
     {
+      "id": "concept:decabill-changes-at-the-same-time",
+      "type": "concept",
+      "attrs": {
+        "title": "Changes at the same time",
+        "docPath": "docs/decabill/en/features/customer-profiles.md",
+        "sectionAnchor": "changes-at-the-same-time",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-custom-data-admin-only",
       "type": "concept",
       "attrs": {
@@ -88986,12 +89069,17 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
-      "to": "project:decabill-area-documents-api",
+      "to": "project:decabill-frontend-util-contributor-host",
       "type": "depends_on"
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
-      "to": "project:decabill-area-notifications-api",
+      "to": "project:decabill-area-profiles-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:decabill-area-documents-api",
       "type": "depends_on"
     },
     {
@@ -89002,11 +89090,6 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-data-access-updates",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:decabill-frontend-feature-billing-console",
-      "to": "project:decabill-frontend-util-contributor-host",
       "type": "depends_on"
     },
     {
@@ -89022,6 +89105,11 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-util-meta",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:decabill-frontend-ui-address-form",
       "type": "depends_on"
     },
     {
@@ -89062,11 +89150,6 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-util-provisioning-geography",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:decabill-frontend-feature-billing-console",
-      "to": "project:decabill-frontend-ui-address-form",
       "type": "depends_on"
     },
     {
@@ -90675,6 +90758,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-frontend-ui-address-form",
+      "to": "project:decabill-frontend-ui-billing-format",
+      "type": "depends_on"
+    },
+    {
       "from": "project:shared-area-search-index-backend",
       "to": "project:shared-area-search-index-api",
       "type": "depends_on"
@@ -91121,6 +91209,11 @@
     },
     {
       "from": "project:decabill-area-profiles-backend",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-backend",
       "to": "project:shared-backend-util-queue",
       "type": "depends_on"
     },
@@ -91136,6 +91229,11 @@
     },
     {
       "from": "project:decabill-area-profiles-backend",
+      "to": "project:shared-backend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-backend",
       "to": "project:shared-backend-util-currency-input",
       "type": "depends_on"
     },
@@ -91146,7 +91244,97 @@
     },
     {
       "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-area-notifications-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-area-profiles-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-area-tax-currency-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-frontend-ui-billing-format",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
       "to": "project:decabill-frontend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-area-notification-delivery-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-ui-charts",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-util-contributor-ui",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-util-download",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-util-modal-flow",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-shared-util-currency",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-frontend-ui-currency",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-frontend-ui-address-form",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-frontend-ui-texts",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "project:decabill-frontend-util-configuration",
       "type": "depends_on"
     },
     {
@@ -92321,6 +92509,11 @@
     },
     {
       "from": "project:decabill-frontend-billing-console",
+      "to": "project:decabill-area-profiles-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
       "to": "project:decabill-area-search-console",
       "type": "depends_on"
     },
@@ -92417,6 +92610,11 @@
     {
       "from": "project:decabill-frontend-billing-console",
       "to": "project:shared-shared-util-contributor-contract",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "project:decabill-area-profiles-api",
       "type": "depends_on"
     },
     {
@@ -98116,17 +98314,7 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-dunning.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
       "type": "contains"
     },
     {
@@ -98162,11 +98350,6 @@
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-invoices.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
       "type": "contains"
     },
     {
@@ -98211,22 +98394,17 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-references.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-tasks.service.ts",
       "type": "contains"
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/dns.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/employee-time-entries.service.ts",
       "type": "contains"
     },
     {
@@ -98316,7 +98494,17 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscription-references.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscriptions.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/supplier-contracts.service.ts",
       "type": "contains"
     },
     {
@@ -98341,17 +98529,7 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-customer-profiles",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-datev-exports",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-employee-profiles",
       "type": "contains"
     },
     {
@@ -98391,11 +98569,6 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-supplier-profiles",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/availability",
       "type": "contains"
     },
@@ -98431,17 +98604,7 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/customer-profile",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/customer-services",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/employee-profile",
       "type": "contains"
     },
     {
@@ -108952,6 +109115,76 @@
     {
       "from": "project:decabill-area-profiles-console",
       "to": "file:libs/domains/decabill/areas/profiles/console/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-customer-profiles.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-employee-profiles.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-supplier-profiles.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/customer-profile.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/customer-references.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/own-customer.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/own-employee.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/profile-directory.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/reference-registry.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-customer-profiles",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-employee-profiles",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-supplier-profiles",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/state/customer-profile",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-profiles-console",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/state/employee-profile",
       "type": "contains"
     },
     {
@@ -132966,6 +133199,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/customer-profiles.md",
+      "to": "concept:decabill-gleichzeitige-nderungen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-profiles.md",
       "to": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "type": "contains"
     },
@@ -133812,6 +134050,11 @@
     {
       "from": "file:docs/decabill/de/features/employee-profiles.md",
       "to": "concept:decabill-kontoaktionen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/employee-profiles.md",
+      "to": "concept:decabill-gleichzeitige-nderungen",
       "type": "contains"
     },
     {
@@ -135782,6 +136025,11 @@
     {
       "from": "file:docs/decabill/de/features/supplier-profiles.md",
       "to": "concept:decabill-detailseite",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/supplier-profiles.md",
+      "to": "concept:decabill-gleichzeitige-nderungen",
       "type": "contains"
     },
     {
@@ -139121,6 +139369,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/customer-profiles.md",
+      "to": "concept:decabill-changes-at-the-same-time",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-profiles.md",
       "to": "concept:decabill-custom-data-admin-only",
       "type": "contains"
     },
@@ -139967,6 +140220,11 @@
     {
       "from": "file:docs/decabill/en/features/employee-profiles.md",
       "to": "concept:decabill-account-actions",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/employee-profiles.md",
+      "to": "concept:decabill-changes-at-the-same-time",
       "type": "contains"
     },
     {
@@ -141937,6 +142195,11 @@
     {
       "from": "file:docs/decabill/en/features/supplier-profiles.md",
       "to": "concept:decabill-detail-page",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/supplier-profiles.md",
+      "to": "concept:decabill-changes-at-the-same-time",
       "type": "contains"
     },
     {
@@ -218405,6 +218668,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/areas/profiles/backend/src/services/profile-events.service.ts",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/areas/profiles/backend/src/services/profile-overview.service.ts",
       "to": "file:libs/domains/decabill/areas/profiles/backend/src/repositories/customer-profiles.repository.ts",
       "type": "injects"
@@ -218487,6 +218755,11 @@
     {
       "from": "file:libs/domains/decabill/areas/profiles/backend/src/services/references/reference-registry.service.ts",
       "to": "file:libs/domains/decabill/areas/profiles/backend/src/repositories/customer-references.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/profiles/backend/src/services/references/reference-registry.service.ts",
+      "to": "file:libs/domains/shared/backend/util-live/src/lib/live.service.ts",
       "type": "injects"
     },
     {
@@ -222430,136 +222703,6 @@
       "type": "calls"
     },
     {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/trust-score/recompute",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:PUT:/admin/billing/customer-profiles/{id}/currency",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/customer-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/data",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/data/{key}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/customer-profiles/{id}/data/{key}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/employee-profiles",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:GET:/employee-profile",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/employee-profiles",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/data",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/data/{key}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}/data/{key}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
-      "type": "calls"
-    },
-    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
       "to": "api:HTTP:GET:/admin/billing/offers/{id}",
       "type": "calls"
@@ -222845,66 +222988,6 @@
       "type": "calls"
     },
     {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/supplier-profiles",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{supplierId}/contracts",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/supplier-profiles",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/data",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/data/{key}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}/data/{key}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
-      "type": "calls"
-    },
-    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/availability.service.ts",
       "to": "api:HTTP:POST:/availability/check",
       "type": "calls"
@@ -222950,38 +223033,8 @@
       "type": "calls"
     },
     {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "to": "api:HTTP:GET:/customer-profile",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "to": "api:HTTP:POST:/customer-profile",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "to": "api:HTTP:PUT:/customer-profile/currency",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "to": "api:HTTP:POST:/customer-profile/auto-billing/setup",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "to": "api:HTTP:POST:/customer-profile/auto-billing/enable",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "to": "api:HTTP:POST:/customer-profile/auto-billing/disable",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
-      "to": "api:HTTP:POST:/customer-profile/vat-id/revalidate",
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/employee-time-entries.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
       "type": "calls"
     },
     {
@@ -223455,6 +223508,16 @@
       "type": "calls"
     },
     {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscription-references.service.ts",
+      "to": "api:HTTP:PUT:/subscriptions/{id}/references",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscription-references.service.ts",
+      "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/references",
+      "type": "calls"
+    },
+    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscriptions.service.ts",
       "to": "api:HTTP:GET:/subscriptions",
       "type": "calls"
@@ -223502,6 +223565,11 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/subscriptions.service.ts",
       "to": "api:HTTP:POST:/subscriptions/{subscriptionId}/config-change",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/supplier-contracts.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{supplierId}/contracts",
       "type": "calls"
     },
     {
@@ -224450,16 +224518,6 @@
       "type": "contains"
     },
     {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-customer-profiles",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-employee-profiles",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
-      "type": "contains"
-    },
-    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-offers",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
       "type": "contains"
@@ -224472,11 +224530,6 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-shipping-zones",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-shipping-zones.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-supplier-profiles",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
       "type": "contains"
     },
     {
@@ -224497,11 +224550,6 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/contributor-navigation",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/contributor-navigation.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/customer-profile",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/customer-profile.service.ts",
       "type": "contains"
     },
     {
@@ -224747,6 +224795,26 @@
     {
       "from": "file:libs/domains/decabill/areas/documents/console/src/state/documents",
       "to": "file:libs/domains/decabill/areas/documents/console/src/services/documents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-customer-profiles",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-customer-profiles.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-employee-profiles",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-employee-profiles.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/profiles/console/src/state/admin-supplier-profiles",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/admin-supplier-profiles.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/profiles/console/src/state/customer-profile",
+      "to": "file:libs/domains/decabill/areas/profiles/console/src/services/customer-profile.service.ts",
       "type": "contains"
     },
     {
@@ -233705,6 +233773,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-gleichzeitige-nderungen",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-gleichzeitige-nderungen",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
@@ -241436,6 +241514,16 @@
     },
     {
       "from": "concept:decabill-account-actions",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-changes-at-the-same-time",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-changes-at-the-same-time",
       "to": "api:HTTP:POST:/customer-profile",
       "type": "documents"
     },
@@ -259210,6 +259298,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-gleichzeitige-nderungen",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -263186,6 +263279,11 @@
     },
     {
       "from": "concept:decabill-account-actions",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-changes-at-the-same-time",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

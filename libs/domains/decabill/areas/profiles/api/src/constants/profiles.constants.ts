@@ -1,5 +1,10 @@
-/** Key of the area, also the name of its live updates. */
+/** Key of the area. */
 export const PROFILES_AREA = 'profiles';
+
+/** Detail pages that other areas add tabs to. */
+export const CUSTOMER_PROFILE_PAGE_ID = 'customer-profile';
+export const SUPPLIER_PROFILE_PAGE_ID = 'supplier-profile';
+export const EMPLOYEE_PROFILE_PAGE_ID = 'employee-profile';
 
 /** How customers get their documents. With `letter` they are posted in addition to the email. */
 export const CustomerDeliveryPreference = { EMAIL: 'email', LETTER: 'letter' } as const;
@@ -33,3 +38,11 @@ export const CUSTOMER_CURRENCY_BLOCKERS = [
   /** A redeemed promotion with an amount left. */
   'promotions',
 ] as const;
+
+/** What the console can watch. Everything has its own rule for who may read it. */
+export const PROFILES_LIVE_AREAS = {
+  customers: 'customers',
+  suppliers: 'suppliers',
+  employees: 'employees',
+  references: 'customer-references',
+} as const;

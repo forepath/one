@@ -18,7 +18,8 @@
     data-testid="subscription-references-card"
   >
     @if (open()) {
-      <framework-customer-references-fields
+      <ng-container
+        decabillReferenceFields
         prefix="subscriptionRefs"
         [suggestionScope]="scope()"
         [disabled]="saving()"

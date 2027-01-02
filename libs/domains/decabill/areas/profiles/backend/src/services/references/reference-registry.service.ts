@@ -6,8 +6,10 @@ import {
 } from '@decabill/profiles-api';
 import { EVENTS, type EventsApi } from '@forepath/decabill/backend/util-contributor-host';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
+import { LiveService } from '@forepath/shared/backend/util-live';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
+import { REFERENCES_LIVE } from '../../constants/profiles-live.constants';
 import type { CustomerReferenceEntity } from '../../entities/customer-reference.entity';
 import { CustomerReferencesRepository } from '../../repositories/customer-references.repository';
 import type { ReferenceDetails } from '../../types/reference-details.types';
@@ -20,6 +22,7 @@ export class ReferenceRegistryService {
     private readonly references: CustomerReferencesRepository,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Inject(EVENTS) private readonly events: EventsApi,
+    private readonly live: LiveService,
   ) {}
 
   /** A known reference only gets the details that it does not have yet. */
@@ -35,7 +38,10 @@ export class ReferenceRegistryService {
 
     const missing = listMissingDetails(existing, details);
 
-    if (Object.keys(missing).length > 0) await this.references.update(existing.id, missing);
+    if (Object.keys(missing).length > 0) {
+      await this.references.update(existing.id, missing);
+      this.notice('updated', existing);
+    }
 
     return Object.assign(existing, missing);
   }
@@ -62,6 +68,8 @@ export class ReferenceRegistryService {
   }
 
   publish(change: 'created' | 'updated' | 'deleted', reference: CustomerReferenceEntity): void {
+    this.notice(change, reference);
+
     try {
       this.events.publish(`customer_reference.${change}`, {
         customerReference: {
@@ -77,6 +85,11 @@ export class ReferenceRegistryService {
     } catch {
       // The reference itself is stored.
     }
+  }
+
+  /** Names the customer, because changes by query do not know it and a deleted reference has none. */
+  private notice(action: 'created' | 'updated' | 'deleted', { id, userId }: CustomerReferenceEntity): void {
+    this.live.changed(REFERENCES_LIVE, { id, action, userIds: [userId] });
   }
 
   private async create(

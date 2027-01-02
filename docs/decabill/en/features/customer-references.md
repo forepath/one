@@ -69,6 +69,8 @@ Every customer has a registry of references (`billing_customer_references`). Ent
 
 Admin routes are open to admins and managers and scoped to the tenant; customers only reach their own references.
 
+New, changed and deleted references appear by themselves, for the customer and for administrators. An uploaded or deleted document does not send such a notice. Every reference has a `version`. API clients send it in the header `X-Entry-Version` when they change or delete the reference, and get **409** with the saved reference if somebody else was faster. The console then shows both versions.
+
 ## Invoice email route
 
 A registry entry can carry a `notificationRoute` (`{ "email": "...", "cc": [...] }`, up to 20 carbon copies; `null` clears it), set on create or via `PATCH` by the customer or an admin / manager (in the console: when adding a reference, or in its details dialog from the registry table). Invoices, credit notes, payment emails and dunning notices of documents that carry the reference go to this route instead of the profile routing; with several routed references the order reference wins, then contract, project and buyer. The route is looked up when the email is sent, so a corrected address also applies to documents issued earlier. Setting or changing a route sends the same security notice as the profile routing to the profile email. Audit log entries and webhooks only record whether a route is set. See [Email notifications](./email-notifications.md#recipients-and-custom-notification-routing).

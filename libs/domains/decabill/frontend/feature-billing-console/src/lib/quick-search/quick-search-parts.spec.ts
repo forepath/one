@@ -36,8 +36,8 @@ describe('kinds of records in the quick search', () => {
   const kinds = Object.assign({}, ...lists);
 
   it('belong to one area each', () => {
-    expect(lists.flatMap((list) => Object.keys(list))).toHaveLength(27);
-    expect(Object.keys(kinds)).toHaveLength(27);
+    expect(lists.flatMap((list) => Object.keys(list))).toHaveLength(24);
+    expect(Object.keys(kinds)).toHaveLength(24);
   });
 
   it('stay in the area of the record, so the console mode follows', () => {
@@ -66,7 +66,6 @@ describe('kinds of records in the quick search', () => {
     [record('inventory-articles', 'admin'), '/administration/inventory/articles/id-1'],
     [record('inventory-warehouses', 'admin'), '/administration/inventory?warehouse=id-1'],
     [record('vehicles', 'admin'), '/administration/vehicles/id-1'],
-    [record('employee-profiles', 'admin'), '/administration/employee-profiles/id-1'],
     [record('service-plans', 'admin', { number: null }), '/administration/service-plans?q=Title'],
     [record('users', 'admin', { parentId: null }), '/users'],
   ])('%#: %s', (hit, expected) => {

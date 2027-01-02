@@ -1,8 +1,11 @@
+import { CUSTOMERS_LIVE } from '../constants/profiles-live.constants';
+
 import { ProfileEventsService } from './profile-events.service';
 
 describe('ProfileEventsService', () => {
   const events = { publish: jest.fn() };
-  const service = new ProfileEventsService(events as never);
+  const live = { changed: jest.fn() };
+  const service = new ProfileEventsService(events as never, live as never);
 
   beforeEach(() => jest.clearAllMocks());
 
@@ -20,6 +23,14 @@ describe('ProfileEventsService', () => {
         'u1',
       ],
     ]);
+  });
+
+  it('tells the customer that its profile is gone, other changes are noticed by themselves', () => {
+    service.publishCustomer('updated', { id: 'p1', userId: 'u1' });
+    expect(live.changed).not.toHaveBeenCalled();
+
+    service.publishCustomer('deleted', { id: 'p1', userId: 'u1' });
+    expect(live.changed).toHaveBeenCalledWith(CUSTOMERS_LIVE, { id: 'p1', action: 'deleted', userIds: ['u1'] });
   });
 
   it('announces suppliers and employees to staff only', () => {

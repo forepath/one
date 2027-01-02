@@ -85,6 +85,8 @@ export interface CustomerProfileResponse<Time = string>
   supportsAutoPayment?: boolean;
   pendingOffersCount?: number;
   actionRequiredOffersCount?: number;
+  /** Send it as `X-Entry-Version` with a change, so that nothing of somebody else is overwritten. */
+  version: string;
   createdAt: Time;
   updatedAt: Time;
 }
@@ -115,6 +117,8 @@ export interface AdminCustomerProfileDetail<Time = string> extends CustomerProfi
   offerCounts?: AdminOfferProfileCounts;
   /** Only staff sees it. */
   customData: Record<string, string>;
+  /** The same for the custom data alone. */
+  customDataVersion: string;
 }
 
 export interface AdminSupplierProfileListItem<Time = string> extends StoredTrust<Time> {
@@ -146,7 +150,11 @@ export interface AdminSupplierProfileDetail<Time = string>
   defaultExpenseAccountNumber?: string | null;
   /** Our number at the supplier. */
   ourCustomerNumber?: string | null;
+  /** Send it as `X-Entry-Version` with a change, so that nothing of somebody else is overwritten. */
+  version: string;
   customData: Record<string, string>;
+  /** The same for the custom data alone. */
+  customDataVersion: string;
 }
 
 /** What employees see of their own record. */
@@ -178,7 +186,11 @@ export interface AdminEmployeeProfileListItem<Time = string> extends EmployeePro
 
 export interface AdminEmployeeProfileDetail<Time = string> extends AdminEmployeeProfileListItem<Time> {
   numberScope: string;
+  /** Send it as `X-Entry-Version` with a change, so that nothing of somebody else is overwritten. */
+  version: string;
   customData: Record<string, string>;
+  /** The same for the custom data alone. */
+  customDataVersion: string;
   /** Rates in other currencies. */
   hourlyCostRatePrices?: CurrencyPrice[];
 }

@@ -2,13 +2,13 @@ import { DatePipe } from '@angular/common';
 import { ApplicationRef, ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   AvailabilityService,
   BackordersFacade,
   BackordersService,
   CART_SECRET_PLACEHOLDER,
   CartFacade,
-  CustomerProfileFacade,
   ServicePlansFacade,
   ServicePlansService,
   ServiceTypesFacade,
@@ -22,6 +22,7 @@ import {
   SubscriptionsService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
@@ -177,7 +178,17 @@ describe('SubscriptionsComponent (bulk actions)', () => {
         },
         { provide: ServiceTypesService, useValue: stub() },
         { provide: AvailabilityService, useValue: stub() },
-        { provide: CustomerProfileFacade, useValue: stub() },
+        {
+          provide: offeredToken(OWN_CUSTOMER),
+          useValue: {
+            profile$: of(null),
+            loading$: of(false),
+            isUpdating$: of(false),
+            isComplete$: of(false),
+            load: jest.fn(),
+            clear: jest.fn(),
+          },
+        },
         { provide: CartFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
         {
@@ -996,103 +1007,5 @@ describe('SubscriptionsComponent (bulk actions)', () => {
       }),
     );
     expect(cartFacade['addPlan']).not.toHaveBeenCalled();
-  });
-
-  it('profile: saves the buyer reference / e-invoice address normalized and blocks an invalid address', () => {
-    const profileFacade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
-
-    component.profileForm = {
-      customerType: 'business',
-      country: 'DE',
-      buyerReference: ' 991-12345-67 ',
-      einvoiceEndpoint: 'invalid',
-    };
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile']).not.toHaveBeenCalled();
-
-    component.profileForm.einvoiceEndpoint = '';
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile']).toHaveBeenCalledWith(
-      expect.objectContaining({ buyerReference: '991-12345-67', einvoiceEndpoint: null }),
-    );
-    expect(profileFacade['updateCustomerProfile'].mock.calls[0][0]).not.toHaveProperty('einvoiceFormat');
-  });
-
-  it('profile: changes the billing currency only when it was changed and may change', () => {
-    const profileFacade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
-
-    component.profileForm = { country: 'DE' };
-    component.profileCurrency = 'EUR';
-    component.profileCurrencyInitial = 'EUR';
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile'].mock.calls[0]).toHaveLength(1);
-
-    component.profileCurrency = 'USD';
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile'].mock.calls[1][1]).toBe('USD');
-
-    component.profileCurrencyChangeable = false;
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile'].mock.calls[2]).toHaveLength(1);
-  });
-
-  describe('profile modal opened before the profile loaded (deep link ?profile=true)', () => {
-    function useProfileStore(initial: { profile: unknown; loading: boolean; loaded: boolean }) {
-      const profile$ = new BehaviorSubject<unknown>(initial.profile);
-      const loading$ = new BehaviorSubject(initial.loading);
-      const loaded$ = new BehaviorSubject(initial.loaded);
-      const facade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
-
-      facade['getCustomerProfile$'] = jest.fn(() => profile$);
-      facade['getCustomerProfileLoading$'] = jest.fn(() => loading$);
-      facade['getCustomerProfileLoaded$'] = jest.fn(() => loaded$);
-      facade['loadCustomerProfile'] = jest.fn(() => loading$.next(true));
-
-      return { profile$, loading$, loaded$, facade };
-    }
-
-    const stored = {
-      firstName: 'Ada',
-      city: 'Berlin',
-      email: 'ada@example.com',
-      notificationRouting: { invoicing: { email: 'ap@example.com', cc: ['c@example.com'] } },
-    };
-
-    it('waits for the load instead of filling the form from the initial empty state', () => {
-      const store = useProfileStore({ profile: null, loading: false, loaded: false });
-
-      component.openEditProfileModal();
-
-      // Initial state: nothing taken yet; the opener starts the load itself.
-      expect(component.profileForm.city).toBeUndefined();
-      expect(store.facade['loadCustomerProfile']).toHaveBeenCalledTimes(1);
-
-      store.profile$.next(stored);
-      store.loaded$.next(true);
-      store.loading$.next(false);
-
-      expect(component.profileForm).toEqual(
-        expect.objectContaining({ firstName: 'Ada', city: 'Berlin', email: 'ada@example.com' }),
-      );
-      expect(component.profileRouting.invoicing).toEqual({ email: 'ap@example.com', cc: ['c@example.com'] });
-    });
-
-    it('does not start a second load while one is running', () => {
-      const store = useProfileStore({ profile: null, loading: true, loaded: false });
-
-      component.openEditProfileModal();
-
-      expect(store.facade['loadCustomerProfile']).not.toHaveBeenCalled();
-      expect(component.profileForm.city).toBeUndefined();
-    });
-
-    it('fills the form right away when the profile is already loaded', () => {
-      const store = useProfileStore({ profile: stored, loading: false, loaded: true });
-
-      component.openEditProfileModal();
-
-      expect(store.facade['loadCustomerProfile']).not.toHaveBeenCalled();
-      expect(component.profileForm.city).toBe('Berlin');
-    });
   });
 });

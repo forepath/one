@@ -21,3 +21,5 @@ Customers, suppliers and employees: their data, their references, and how far th
 - What an hour of an employee costs never leaves the administration: not in events, and not for the employee.
 - The currency of a customer can only change while nothing is open. Each area reports what is open.
 - Tables and columns keep their names, because other areas read them with SQL.
+- Every answer with an entry has a `version`, custom data a `customDataVersion`. Background data is not part of them.
+- Live notices about customers and references go to staff and to the customer, about employees only to administrators.

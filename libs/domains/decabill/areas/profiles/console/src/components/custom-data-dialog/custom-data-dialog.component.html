@@ -1,0 +1,66 @@
+<fpc-modal [(open)]="open" size="lg" [title]="texts().title">
+  @if (error(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" [attr.data-testid]="testIds().error" />
+  }
+  @if (name()) {
+    <fpc-item-card class="d-block mb-3" [title]="texts().owner" [attr.data-testid]="testIds().owner">
+      <div class="text-body-secondary small">{{ texts().ownerIntro }}</div>
+      <div class="fw-semibold">{{ name() }}</div>
+    </fpc-item-card>
+  }
+  @if (stored() === null) {
+    <div class="d-flex justify-content-center align-items-center py-4">
+      <fpc-spinner variant="primary" />
+    </div>
+  } @else {
+    <fpc-list-editor
+      layout="rows"
+      class="d-block"
+      [label]="texts().entries"
+      [addLabel]="texts().add"
+      [itemLabel]="itemLabel"
+      [emptyText]="texts().empty"
+      emptyIcon="database"
+      [items]="rows()"
+      (add)="addRow()"
+      (remove)="removeRow($event)"
+      [attr.data-testid]="testIds().list"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="rows()" let-row let-i="index">
+        <div class="row g-2">
+          <div class="col-md-4">
+            <fpc-form-control
+              [controlId]="idPrefix() + 'Key' + i"
+              [(ngModel)]="row.key"
+              [name]="idPrefix() + 'Key' + i"
+              [readOnly]="row.existingKey"
+              [placeholder]="texts().key"
+              [ariaLabel]="texts().key + ' ' + (i + 1)"
+            />
+          </div>
+          <div class="col-md-8">
+            <fpc-form-control
+              [controlId]="idPrefix() + 'Value' + i"
+              [(ngModel)]="row.value"
+              [name]="idPrefix() + 'Value' + i"
+              [placeholder]="texts().value"
+              [ariaLabel]="texts().value + ' ' + (row.key || i + 1)"
+            />
+          </div>
+        </div>
+      </ng-template>
+    </fpc-list-editor>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="primary" (clicked)="save()" [disabled]="stored() === null || saving()">
+      {{ texts().save }}
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-conflict-dialog
+  [rows]="conflictRows()"
+  (applied)="applyMine()"
+  (discarded)="discardMine()"
+  (closed)="conflictClosed.emit()"
+/>

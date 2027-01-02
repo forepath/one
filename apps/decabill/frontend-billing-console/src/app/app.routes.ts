@@ -4,6 +4,7 @@ import { createDocumentsRoutes, provideDocuments } from '@decabill/documents-con
 import { createFilesRoutes } from '@decabill/files-console';
 import { provideNotificationFields } from '@decabill/notifications-console';
 import { loadConsoleFrame } from '@decabill/platform-console';
+import { createProfilesRoutes, profilesEventTexts, provideProfiles } from '@decabill/profiles-console';
 import { loadQuickSearch } from '@decabill/search-console';
 import { createSigningKeysRoutes, createVerifyRoutes } from '@decabill/signing-console';
 import { createTaxCurrencyRoutes } from '@decabill/tax-currency-console';
@@ -38,7 +39,7 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
           apiUrl: inject<Environment>(ENVIRONMENT).billing.urls.restApi,
           basePath: 'admin/billing/webhooks',
         }),
-        eventTexts: DECABILL_EVENT_TEXTS,
+        eventTexts: [...DECABILL_EVENT_TEXTS, profilesEventTexts],
       }),
       ...createPackagesRoutes([authGuard, adminOnlyGuard], { pageProblems: problems }),
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
@@ -48,11 +49,15 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
       ...createSigningKeysRoutes([authGuard, billingAdminGuard, adminOnlyGuard]),
       ...createVerifyRoutes(),
       ...createDocumentsRoutes({ customer: [authGuard], staff: [authGuard, billingAdminGuard] }),
+      ...createProfilesRoutes({
+        staff: [authGuard, billingAdminGuard],
+        fullAdmins: [authGuard, adminOnlyGuard],
+      }),
     ],
     [...AREA_UIS, ...CONTRIBUTOR_UIS, ...parts],
     loadConsoleFrame,
     loadQuickSearch,
-    [provideDocuments(), provideNotificationFields()],
+    [provideDocuments(), provideNotificationFields(), provideProfiles()],
   );
 }
 

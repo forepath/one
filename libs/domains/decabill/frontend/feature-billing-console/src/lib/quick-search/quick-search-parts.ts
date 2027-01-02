@@ -1,12 +1,11 @@
 import { accountingQuickSearch } from './accounting.quick-search';
 import { accountsQuickSearch } from './accounts.quick-search';
 import { catalogQuickSearch } from './catalog.quick-search';
-import { customersQuickSearch } from './customers.quick-search';
 import { documentsQuickSearch } from './documents.quick-search';
-import { employeesQuickSearch } from './employees.quick-search';
 import { inventoryQuickSearch } from './inventory.quick-search';
 import { invoicesQuickSearch } from './invoices.quick-search';
 import { offersQuickSearch } from './offers.quick-search';
+import { profilesQuickSearch } from './profiles.quick-search';
 import { projectsQuickSearch } from './projects.quick-search';
 import { promotionsQuickSearch } from './promotions.quick-search';
 import { providerAccountsQuickSearch } from './provider-accounts.quick-search';
@@ -22,12 +21,11 @@ export const QUICK_SEARCH_PARTS: readonly QuickSearchPart[] = [
   accountingQuickSearch,
   accountsQuickSearch,
   catalogQuickSearch,
-  customersQuickSearch,
   documentsQuickSearch,
-  employeesQuickSearch,
   inventoryQuickSearch,
   invoicesQuickSearch,
   offersQuickSearch,
+  profilesQuickSearch,
   projectsQuickSearch,
   promotionsQuickSearch,
   providerAccountsQuickSearch,

@@ -20,6 +20,8 @@ export interface CustomersApi<Manager = unknown> {
   /** By the id of the profile. Answers the request with 404 when it is missing. */
   getById(id: string, manager?: Manager): Promise<CustomerRecord>;
   countAll(): Promise<number>;
+  /** Belongs into every answer with a profile, so that nobody overwrites changes of others. */
+  versionOf(profile: CustomerRecord): string;
   /** Everything that an order needs is there: name, email and postal address. */
   isProfileComplete(profile: CustomerRecord | null): boolean;
   /** Stores what the payment provider told about the customer. */

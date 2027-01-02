@@ -7,6 +7,7 @@ import type {
 import type { UserRecord } from '@forepath/decabill/backend/util-contributor-host';
 import { isAdministrativeRole } from '@forepath/shared/backend/util-access';
 
+import { EMPLOYEE_DATA_VERSION, EMPLOYEE_PROFILE_VERSION } from '../constants/profile-versions.constants';
 import type { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 
 import { normalizeCustomData } from './custom-data.utils';
@@ -55,6 +56,8 @@ export const toEmployeeDetail = (
 ): AdminEmployeeProfileDetail<Date> => ({
   ...toEmployeeListItem(profile, user),
   numberScope: profile.numberScope,
+  version: EMPLOYEE_PROFILE_VERSION.of(profile),
   customData: normalizeCustomData(profile.customData, { skipReserved: true }),
+  customDataVersion: EMPLOYEE_DATA_VERSION.of(profile),
   hourlyCostRatePrices,
 });

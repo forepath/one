@@ -13,7 +13,7 @@ import {
 } from '../../dunning/admin-invoice-dunning-modal/admin-invoice-dunning-modal.component';
 import { CollectionCaseModalComponent } from '../../dunning/collection-case-modal/collection-case-modal.component';
 import { dunningState } from '../../shared/table-states';
-import { profileActionErrorMessage } from '../profile-account-actions/profile-account-actions.component';
+import { profileActionErrorMessage } from '../profile-action-error.util';
 import { appUrl } from '../profile-detail.util';
 import {
   ProfileRelatedListComponent,

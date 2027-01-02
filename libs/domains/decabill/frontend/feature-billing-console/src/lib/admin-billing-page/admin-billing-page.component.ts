@@ -26,19 +26,26 @@ import {
   type DocumentTermsColumns,
 } from '@decabill/documents-api';
 import {
+  type AdminSupplierProfileListItem,
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasReferencesInput,
+  isCustomerReferencesFormValid,
+  PROFILE_DIRECTORY,
+} from '@decabill/profiles-api';
+import {
   AdminBillingFacade,
   AdminBillingService,
   AdminInvoiceManagerFacade,
   AdminSupplierInvoiceManagerFacade,
   AdminSupplierInvoicesService,
-  AdminSupplierProfilesService,
   BillingCapabilitiesFacade,
   computeLineTotalsFromRate,
   fillPeriodSeriesPoints,
   rateForTaxCategory,
   type AdminInvoiceListItem,
   type AdminSupplierInvoiceListItem,
-  type AdminSupplierProfileListItem,
   type BillingAuditLogResponse,
   type InventoryArticle,
   type InvoiceSettlementResponse,
@@ -85,6 +92,12 @@ import {
   getCustomerSecondaryLabel,
   getUnnumberedInvoiceLabel,
 } from '@forepath/decabill/frontend/ui-texts';
+import {
+  offeredToken,
+  ReferenceFieldsDirective,
+  ReferenceSummaryDirective,
+  SupplierSelectDirective,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
@@ -140,7 +153,6 @@ import { filter, finalize, firstValueFrom, Observable, pairwise, Subscription } 
 
 import { BillingAdminSubscriptionSelectComponent } from '../billing-admin-subscription-select/billing-admin-subscription-select.component';
 import { BillingAdminSupplierContractSelectComponent } from '../billing-admin-supplier-contract-select/billing-admin-supplier-contract-select.component';
-import { BillingAdminSupplierSelectComponent } from '../billing-admin-supplier-select/billing-admin-supplier-select.component';
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import {
   getInvoiceSettlementSourceLabel,
@@ -151,15 +163,6 @@ import {
   isBalanceIncreasingSettlement,
 } from '../billing-status-labels';
 import { CostCenterSelectComponent } from '../cost-centers/cost-center-select/cost-center-select.component';
-import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
-import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  hasCustomerReferences,
-  isCustomerReferencesFormValid,
-} from '../customer-references/customer-references.util';
 import { SupplierOrderReferencesFieldsComponent } from '../customer-references/supplier-order-references-fields/supplier-order-references-fields.component';
 import { SupplierSupportingDocumentsComponent } from '../customer-references/supplier-supporting-documents/supplier-supporting-documents.component';
 import {
@@ -278,8 +281,8 @@ type AdminBillingPerspective = 'customer' | 'supplier';
     FpcLineChartComponent,
     SupplierOrderReferencesFieldsComponent,
     SupplierSupportingDocumentsComponent,
-    CustomerReferencesFieldsComponent,
-    CustomerReferencesSummaryComponent,
+    ReferenceFieldsDirective,
+    ReferenceSummaryDirective,
     DeliveryChoiceComponent,
     FxNoticeComponent,
     FpcMoneyPipe,
@@ -296,7 +299,7 @@ type AdminBillingPerspective = 'customer' | 'supplier';
     RouterLink,
     BillingAdminUserSelectComponent,
     BillingAdminSubscriptionSelectComponent,
-    BillingAdminSupplierSelectComponent,
+    SupplierSelectDirective,
     BillingAdminSupplierContractSelectComponent,
     InventoryArticleSelectComponent,
     CostCenterSelectComponent,
@@ -359,7 +362,7 @@ export class AdminBillingPageComponent implements OnInit {
   @ViewChild('createInvoiceUserSelect') private createInvoiceUserSelect?: BillingAdminUserSelectComponent;
   @ViewChild('createInvoiceSubscriptionSelect')
   private createInvoiceSubscriptionSelect?: BillingAdminSubscriptionSelectComponent;
-  @ViewChild('createInvoiceSupplierSelect') private createInvoiceSupplierSelect?: BillingAdminSupplierSelectComponent;
+  @ViewChild('createInvoiceSupplierSelect') private createInvoiceSupplierSelect?: SupplierSelectDirective;
   @ViewChild('createInvoiceContractSelect')
   private createInvoiceContractSelect?: BillingAdminSupplierContractSelectComponent;
   @ViewChild('billNowUserSelect') private billNowUserSelect?: BillingAdminUserSelectComponent;
@@ -372,7 +375,7 @@ export class AdminBillingPageComponent implements OnInit {
   readonly supplierInvoiceManagerFacade = inject(AdminSupplierInvoiceManagerFacade);
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly supplierInvoicesService = inject(AdminSupplierInvoicesService);
-  private readonly supplierProfilesService = inject(AdminSupplierProfilesService);
+  private readonly supplierProfilesService = inject(offeredToken(PROFILE_DIRECTORY));
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly datePipe = inject(DatePipe);
@@ -1405,7 +1408,7 @@ export class AdminBillingPageComponent implements OnInit {
       lineItems: this.mapLineItemsForSubmit(this.createLineItems),
       note: documentNoteToInput(this.createNote),
       // Empty: the invoice takes the subscription's references.
-      ...(hasCustomerReferences(customerReferences) ? { customerReferences } : {}),
+      ...(hasReferencesInput(customerReferences) ? { customerReferences } : {}),
     });
   }
 
@@ -2214,7 +2217,7 @@ export class AdminBillingPageComponent implements OnInit {
   }
 
   private loadSupplierFilterOptions(): void {
-    this.supplierProfilesService.list({ limit: 200, offset: 0 }).subscribe({
+    this.supplierProfilesService.listSuppliers({ limit: 200, offset: 0 }).subscribe({
       next: (response) => this.supplierFilterOptions.set(response.items),
       error: () => this.supplierFilterOptions.set([]),
     });

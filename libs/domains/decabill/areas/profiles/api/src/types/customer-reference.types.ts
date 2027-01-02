@@ -70,6 +70,8 @@ export interface CustomerReferenceItem<Time = string> {
   /** An order or a final document uses it. */
   inUse: boolean;
   documents: CustomerReferenceFile<Time>[];
+  /** Send it as `X-Entry-Version` with a change, so that nothing of somebody else is overwritten. */
+  version: string;
   createdAt: Time;
   updatedAt: Time;
 }

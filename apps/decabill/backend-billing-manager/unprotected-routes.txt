@@ -26,13 +26,8 @@ DELETE /admin/billing/contributor/addon/network-manager/presets/:id
 DELETE /admin/billing/cost-centers/:id
 DELETE /admin/billing/cost-centers/:id/budgets/:year
 DELETE /admin/billing/cost-centers/allocation-keys/:id
-DELETE /admin/billing/customer-profiles/:id
-DELETE /admin/billing/customer-profiles/:id/data/:key
-DELETE /admin/billing/customer-references/:id
 DELETE /admin/billing/dns/zones/:id
 DELETE /admin/billing/dunning/levels
-DELETE /admin/billing/employee-profiles/:id
-DELETE /admin/billing/employee-profiles/:id/data/:key
 DELETE /admin/billing/inventory/articles/:articleId/images/:imageId
 DELETE /admin/billing/inventory/articles/:id
 DELETE /admin/billing/inventory/compartments/:id
@@ -60,8 +55,6 @@ DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manage
 DELETE /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/vlans/:entryId
 DELETE /admin/billing/supplier-invoices/:id
 DELETE /admin/billing/supplier-invoices/:id/supporting-documents/:documentId
-DELETE /admin/billing/supplier-profiles/:id
-DELETE /admin/billing/supplier-profiles/:id/data/:key
 DELETE /admin/billing/vehicles/:id
 DELETE /admin/billing/vehicles/accidents/:id
 DELETE /admin/billing/vehicles/attachments/:id
@@ -101,7 +94,6 @@ DELETE /contributor/addon/network-manager/presets/:id
 DELETE /customer-cloud-accounts/:id
 DELETE /customer-dns-accounts/:id
 DELETE /customer-profile/delivery-addresses/:id
-DELETE /customer-references/:id
 DELETE /customer-tasks/:type/:itemId/check
 DELETE /meters/:id
 DELETE /projects/:projectId/milestones/:id
@@ -145,7 +137,6 @@ PATCH /admin/billing/contributor/addon/interconnect/networks/:networkId/routing/
 PATCH /admin/billing/contributor/addon/interconnect/networks/:networkId/subnets/:subnetId
 PATCH /admin/billing/customer-cloud-accounts/:id
 PATCH /admin/billing/customer-dns-accounts/:id
-PATCH /admin/billing/customer-references/:id
 PATCH /admin/billing/inventory/articles/:articleId/images/:imageId
 PATCH /admin/billing/offers/:id/invoices/:invoiceId
 PATCH /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/bonds/:entryId
@@ -163,7 +154,6 @@ PATCH /contributor/addon/interconnect/networks/:networkId/routing/bgp-peers/:pee
 PATCH /contributor/addon/interconnect/networks/:networkId/subnets/:subnetId
 PATCH /customer-cloud-accounts/:id
 PATCH /customer-dns-accounts/:id
-PATCH /customer-references/:id
 PATCH /service-plans/:planId/images/:imageId
 PATCH /subscriptions/:subscriptionId/items/:itemId/network-manager/bonds/:entryId
 PATCH /subscriptions/:subscriptionId/items/:itemId/network-manager/vlans/:entryId
@@ -252,15 +242,9 @@ POST /admin/billing/cost-centers/allocation-runs/:id/reverse
 POST /admin/billing/cost-centers/reallocations/:groupId/reverse
 POST /admin/billing/customer-cloud-accounts/:id/verify
 POST /admin/billing/customer-dns-accounts/:id/verify
-POST /admin/billing/customer-profiles/:id
 POST /admin/billing/customer-profiles/:id/auto-billing/disable
 POST /admin/billing/customer-profiles/:id/auto-billing/enable
 POST /admin/billing/customer-profiles/:id/auto-billing/setup
-POST /admin/billing/customer-profiles/:id/data
-POST /admin/billing/customer-profiles/:id/data/:key
-POST /admin/billing/customer-profiles/:id/trust-score/recompute
-POST /admin/billing/customer-profiles/:id/vat-id/mark-validated
-POST /admin/billing/customer-profiles/:id/vat-id/revalidate
 POST /admin/billing/datev-exports/:exportId/download/spool
 POST /admin/billing/dns/zones/:id
 POST /admin/billing/dns/zones/:id/verify
@@ -270,11 +254,6 @@ POST /admin/billing/dunning/notices/:noticeId/mark-sent
 POST /admin/billing/dunning/notices/:noticeId/pdf/spool
 POST /admin/billing/dunning/notices/:noticeId/send
 POST /admin/billing/dunning/notices/:noticeId/send-letter
-POST /admin/billing/employee-profiles/:id
-POST /admin/billing/employee-profiles/:id/data
-POST /admin/billing/employee-profiles/:id/data/:key
-POST /admin/billing/employee-profiles/:id/revalue
-POST /admin/billing/employee-profiles/:id/trust-score/recompute
 POST /admin/billing/inventory/articles/:articleId/images
 POST /admin/billing/inventory/articles/:id
 POST /admin/billing/inventory/compartments/:id
@@ -406,12 +385,6 @@ POST /admin/billing/supplier-invoices/:id/mark-paid
 POST /admin/billing/supplier-invoices/:id/mark-unpaid
 POST /admin/billing/supplier-invoices/:id/supporting-documents
 POST /admin/billing/supplier-invoices/:id/void
-POST /admin/billing/supplier-profiles/:id
-POST /admin/billing/supplier-profiles/:id/data
-POST /admin/billing/supplier-profiles/:id/data/:key
-POST /admin/billing/supplier-profiles/:id/trust-score/recompute
-POST /admin/billing/supplier-profiles/:id/vat-id/mark-validated
-POST /admin/billing/supplier-profiles/:id/vat-id/revalidate
 POST /admin/billing/supplier-profiles/:supplierId/contracts/get-or-create
 POST /admin/billing/vehicle-trips/:id
 POST /admin/billing/vehicle-trips/:id/track
@@ -592,7 +565,6 @@ PUT /admin/billing/contributor/addon/interconnect/networks/:networkId/policy
 PUT /admin/billing/contributor/addon/interconnect/networks/:networkId/routing
 PUT /admin/billing/contributor/addon/network-manager/presets/:id
 PUT /admin/billing/cost-centers/:id/budgets/:year
-PUT /admin/billing/customer-profiles/:id/currency
 PUT /admin/billing/dns/plans/:planId/zones
 PUT /admin/billing/dns/zones/:id/plans
 PUT /admin/billing/dunning/customers/:userId/block
@@ -636,7 +608,6 @@ PUT /contributor/addon/interconnect/networks/:networkId/peerings/:peeringId
 PUT /contributor/addon/interconnect/networks/:networkId/policy
 PUT /contributor/addon/interconnect/networks/:networkId/routing
 PUT /contributor/addon/network-manager/presets/:id
-PUT /customer-profile/currency
 PUT /customer-profile/delivery-addresses/:id
 PUT /customer-tasks/:type/:itemId/check
 PUT /integrated-stacks/:key/child-addons

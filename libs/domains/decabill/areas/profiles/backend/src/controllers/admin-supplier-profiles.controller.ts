@@ -6,6 +6,7 @@ import type {
   SupplierProfileOverview,
 } from '@decabill/profiles-api';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/shared/backend/util-access';
+import { Protected, Unprotected } from '@forepath/shared/backend/util-versions';
 import {
   Body,
   Controller,
@@ -20,6 +21,7 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { SUPPLIER_PROFILE_VERSION, SUPPLIER_DATA_VERSION } from '../constants/profile-versions.constants';
 import { CreateAdminSupplierProfileDto, SupplierProfileFieldsDto } from '../dto/admin-supplier-profile.dto';
 import { AddCustomDataDto, UpdateCustomDataDto } from '../dto/custom-data.dto';
 import { ProfileOverviewService } from '../services/profile-overview.service';
@@ -60,6 +62,7 @@ export class AdminSupplierProfilesController {
   }
 
   @Post(':id/trust-score/recompute')
+  @Unprotected('Only calculates the trust score')
   async recomputeTrustScore(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<ProfileTrustScore<Date>> {
@@ -72,6 +75,9 @@ export class AdminSupplierProfilesController {
   }
 
   @Post(':id')
+  @Protected(SUPPLIER_PROFILE_VERSION, {
+    current: (suppliers: AdminSupplierProfilesController, { params }) => suppliers.get(String(params['id'])),
+  })
   async update(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: SupplierProfileFieldsDto,
@@ -80,6 +86,7 @@ export class AdminSupplierProfilesController {
   }
 
   @Post(':id/vat-id/revalidate')
+  @Unprotected('Only asks for the state of the VAT ID again')
   async revalidateVatId(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<AdminSupplierProfileDetail<Date>> {
@@ -87,6 +94,9 @@ export class AdminSupplierProfilesController {
   }
 
   @Post(':id/vat-id/mark-validated')
+  @Protected(SUPPLIER_PROFILE_VERSION, {
+    current: (suppliers: AdminSupplierProfilesController, { params }) => suppliers.get(String(params['id'])),
+  })
   async markVatIdValidated(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<AdminSupplierProfileDetail<Date>> {
@@ -94,6 +104,9 @@ export class AdminSupplierProfilesController {
   }
 
   @Post(':id/data')
+  @Protected(SUPPLIER_DATA_VERSION, {
+    current: (suppliers: AdminSupplierProfilesController, { params }) => suppliers.get(String(params['id'])),
+  })
   async addCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: AddCustomDataDto,
@@ -102,6 +115,9 @@ export class AdminSupplierProfilesController {
   }
 
   @Post(':id/data/:key')
+  @Protected(SUPPLIER_DATA_VERSION, {
+    current: (suppliers: AdminSupplierProfilesController, { params }) => suppliers.get(String(params['id'])),
+  })
   async updateCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Param('key') key: string,
@@ -111,6 +127,9 @@ export class AdminSupplierProfilesController {
   }
 
   @Delete(':id/data/:key')
+  @Protected(SUPPLIER_DATA_VERSION, {
+    current: (suppliers: AdminSupplierProfilesController, { params }) => suppliers.get(String(params['id'])),
+  })
   async deleteCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Param('key') key: string,
@@ -120,6 +139,9 @@ export class AdminSupplierProfilesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Protected(SUPPLIER_PROFILE_VERSION, {
+    current: (suppliers: AdminSupplierProfilesController, { params }) => suppliers.get(String(params['id'])),
+  })
   async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<void> {
     await this.supplierProfilesAdminService.delete(id);
   }

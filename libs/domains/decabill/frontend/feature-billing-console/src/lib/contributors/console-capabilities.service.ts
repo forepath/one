@@ -14,6 +14,11 @@ export class ConsoleCapabilitiesService implements ConsoleCapabilitiesApi {
   readonly viewableTenants = toSignal(this.facade.viewableTenants$, { initialValue: [] });
   readonly isFileSigningEnabled = toSignal(this.facade.fileSigningEnabled$, { initialValue: false });
 
+  readonly einvoiceFormats = toSignal(this.facade.einvoiceFormats$, { initialValue: [] });
+  readonly einvoiceDefaultFormat = toSignal(this.facade.einvoiceDefaultFormat$, { initialValue: null });
+  readonly isPostalDeliveryAvailable = toSignal(this.facade.postalDeliveryAvailable$, { initialValue: false });
+  readonly isAccountingEnabled = toSignal(this.facade.accountingEnabled$, { initialValue: false });
+
   load(): void {
     this.facade.loadCapabilities();
   }

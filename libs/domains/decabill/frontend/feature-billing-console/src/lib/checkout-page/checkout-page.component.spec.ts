@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { OWN_CUSTOMER, REFERENCE_REGISTRY } from '@decabill/profiles-api';
 import {
-  CustomerReferencesService,
   applyCartPromotionCodeFailure,
   applyCartPromotionCodeSuccess,
   CartFacade,
-  CustomerProfileFacade,
   ServicePlansFacade,
   ShopFacade,
   type Cart,
@@ -15,8 +14,11 @@ import {
   type DeliveryAddress,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import type { Action } from '@ngrx/store';
 import { BehaviorSubject, of, Subject } from 'rxjs';
+
+import { PROFILE_PART_STUBS } from '../testing/profile-parts.testing';
 
 import { CheckoutPageComponent } from './checkout-page.component';
 
@@ -142,9 +144,10 @@ describe('CheckoutPageComponent', () => {
     TestBed.configureTestingModule({
       imports: [CheckoutPageComponent],
       providers: [
+        ...PROFILE_PART_STUBS,
         provideRouter([]),
         { provide: CartFacade, useValue: cartFacade },
-        { provide: CustomerReferencesService, useValue: { list: () => of({ items: [], total: 0 }) } },
+        { provide: offeredToken(REFERENCE_REGISTRY), useValue: { list: () => of({ items: [], total: 0 }) } },
         {
           provide: ShopFacade,
           useValue: stub({
@@ -166,7 +169,7 @@ describe('CheckoutPageComponent', () => {
               ]),
           }),
         },
-        { provide: CustomerProfileFacade, useValue: stub({ isCustomerProfileComplete$: () => of(true) }) },
+        { provide: offeredToken(OWN_CUSTOMER), useValue: { profile$: of(null), isComplete$: of(true) } },
         {
           provide: ENVIRONMENT,
           useValue: {

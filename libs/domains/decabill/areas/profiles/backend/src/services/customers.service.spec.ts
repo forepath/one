@@ -30,6 +30,13 @@ describe('CustomersService', () => {
     expect(service.isProfileComplete(null)).toBe(false);
   });
 
+  it('gives the version for answers of other areas', () => {
+    const version = service.versionOf({ firstName: 'Ada' } as never);
+
+    expect(service.versionOf({ firstName: 'Ada', stripeCustomerId: 'cus_1' } as never)).toBe(version);
+    expect(service.versionOf({ firstName: 'Eva' } as never)).not.toBe(version);
+  });
+
   it('stores what the payment provider told', async () => {
     await service.updatePayment('p1', { stripeCustomerId: 'cus_1' });
 

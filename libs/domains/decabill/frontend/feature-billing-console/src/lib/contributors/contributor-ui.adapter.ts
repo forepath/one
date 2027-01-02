@@ -54,8 +54,8 @@ function toPages(ui: DecabillUi): Record<string, readonly ContributorPage[]> {
 function toPageTabs(ui: DecabillUi): Record<string, readonly ContributorPageTab[]> {
   const pages: Record<string, ContributorPageTab[]> = {};
 
-  for (const { pageId, id, label, load } of listContributions(ui, pageTabUi)) {
-    (pages[pageId] ??= []).push({ id, label: label(), lazy: { ui, load } });
+  for (const { pageId, id, label, position, load } of listContributions(ui, pageTabUi)) {
+    (pages[pageId] ??= []).push({ id, label: label(), position, lazy: { ui, load } });
   }
 
   return pages;

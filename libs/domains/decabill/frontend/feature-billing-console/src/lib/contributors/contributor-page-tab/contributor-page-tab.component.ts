@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { PageTabSubject } from '@forepath/decabill/frontend/util-contributor-host';
 
 import { ContributorTabComponent } from '../../service-detail-page/contributor-tab/contributor-tab.component';
 import { CONTRIBUTOR_PAGE_TABS } from '../contributor-ui.types';
@@ -18,7 +19,12 @@ export class ContributorPageTabComponent {
   readonly tabId = input.required<string>();
   readonly recordId = input.required<string>();
   readonly adminMode = input(false);
+  readonly subject = input<PageTabSubject>({});
 
   readonly tab = computed(() => this.tabs[this.pageId()]?.find(({ id }) => id === this.tabId()));
-  readonly tabInputs = computed(() => ({ recordId: this.recordId(), adminMode: this.adminMode() }));
+  readonly tabInputs = computed<Record<string, unknown>>(() => {
+    const record = { recordId: this.recordId(), adminMode: this.adminMode() };
+
+    return this.tab()?.toInputs?.({ ...record, ...this.subject() }) ?? record;
+  });
 }

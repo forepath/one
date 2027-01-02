@@ -69,6 +69,8 @@ Jeder Kunde hat ein Register seiner Referenzen (`billing_customer_references`). 
 
 Admin-Routen stehen Administratoren und Managern offen und sind auf den Mandanten beschränkt; Kunden erreichen nur ihre eigenen Referenzen.
 
+Neue, geänderte und gelöschte Referenzen erscheinen von selbst, beim Kunden und bei Administratoren. Ein hochgeladenes oder gelöschtes Dokument löst keinen solchen Hinweis aus. Jede Referenz hat eine `version`. API-Clients senden sie beim Ändern oder Löschen im Header `X-Entry-Version` und erhalten **409** mit der gespeicherten Referenz, wenn jemand anderes schneller war. Die Konsole zeigt dann beide Stände.
+
 ## Rechnungs-E-Mail-Weiterleitung
 
 Ein Registereintrag kann eine `notificationRoute` tragen (`{ "email": "...", "cc": [...] }`, bis zu 20 Kopien; `null` entfernt sie), gesetzt bei der Anlage oder per `PATCH` durch den Kunden oder einen Administrator / Manager (in der Konsole: beim Hinzufügen einer Referenz oder in deren Details-Dialog aus der Registertabelle). Rechnungen, Gutschriften, Zahlungs-E-Mails und Mahnungen von Dokumenten mit dieser Referenz gehen an diese Weiterleitung statt an die Profilweiterleitung; bei mehreren Referenzen mit Weiterleitung gewinnt die Bestellreferenz, dann Vertrag, Projekt und Käufer. Die Weiterleitung wird beim Versand nachgeschlagen, eine korrigierte Adresse gilt also auch für früher ausgestellte Dokumente. Das Setzen oder Ändern einer Weiterleitung sendet denselben Sicherheitshinweis wie die Profilweiterleitung an die Profil-E-Mail. Audit-Log und Webhooks vermerken nur, ob eine Weiterleitung gesetzt ist. Siehe [E-Mail-Benachrichtigungen](./email-notifications.md#empfänger-und-individuelle-benachrichtigungsweiterleitung).

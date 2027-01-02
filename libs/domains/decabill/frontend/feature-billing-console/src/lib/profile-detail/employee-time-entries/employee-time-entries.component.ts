@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  AdminEmployeeProfilesService,
+  EmployeeTimeEntriesService,
   ProjectTimeEntriesService,
   type EmployeeTimeEntryItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -25,7 +25,7 @@ import type { Observable } from 'rxjs';
 
 import { timeEntryBillingState } from '../../shared/table-states';
 import { VehicleRecordSelectComponent } from '../../vehicles/vehicle-record-select/vehicle-record-select.component';
-import { profileActionErrorMessage } from '../profile-account-actions/profile-account-actions.component';
+import { profileActionErrorMessage } from '../profile-action-error.util';
 import { formatMinutes } from '../profile-detail.util';
 import {
   ProfileRelatedListComponent,
@@ -67,7 +67,7 @@ export function toDatetimeLocal(date: Date): string {
   host: { class: 'd-flex flex-column flex-grow-1 min-h-0' },
 })
 export class EmployeeTimeEntriesComponent {
-  private readonly profilesService = inject(AdminEmployeeProfilesService);
+  private readonly employeeEntries = inject(EmployeeTimeEntriesService);
   private readonly timeEntriesService = inject(ProjectTimeEntriesService);
   private readonly list = viewChild(ProfileRelatedListComponent);
 
@@ -112,7 +112,7 @@ export class EmployeeTimeEntriesComponent {
   ];
 
   readonly load = (q: ProfileRelatedQuery): Observable<ProfileRelatedPage<EmployeeTimeEntryItem>> =>
-    this.profilesService.listTimeEntries(this.profileId(), { limit: q.limit, offset: q.offset });
+    this.employeeEntries.list(this.profileId(), { limit: q.limit, offset: q.offset });
   readonly link = (row: EmployeeTimeEntryItem): string => `/administration/projects/${row.projectId}`;
   readonly rowMenu = (row: EmployeeTimeEntryItem): FpcMenuItem[] => [
     ...(row.billedAt

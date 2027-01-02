@@ -15,14 +15,21 @@ What a contributor may use from the Decabill console, and where it can add somet
 
 ## What the console gives
 
-| Name                                   | For                                                             |
-| -------------------------------------- | --------------------------------------------------------------- |
-| `decabillCustomerSelect`               | Field in which staff choose a customer                          |
-| `decabillCodeEditor`                   | The code editor. It is loaded when it is shown                  |
-| `PAGE_TABS`, `decabillPageTab`         | The tabs others add to an own detail page                       |
-| `CONTRIBUTOR_OFFERS`                   | Finds what others offer, `null` when nobody offers it           |
-| `decabillOfferedDialog`                | Shows a dialog of another contributor, loaded when it is opened |
-| `contributorPageLink`, `recordTabLink` | Links to pages of contributors                                  |
+| Name                                                                                  | For                                                             |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `decabillCustomerSelect`                                                              | Field in which staff choose a customer                          |
+| `decabillCodeEditor`                                                                  | The code editor. It is loaded when it is shown                  |
+| `PAGE_TABS`, `decabillPageTab`                                                        | The tabs others add to an own detail page                       |
+| `CONTRIBUTOR_OFFERS`                                                                  | Finds what others offer, `null` when nobody offers it           |
+| `decabillOfferedDialog`                                                               | Shows a dialog of another contributor, loaded when it is opened |
+| `contributorPageLink`, `recordTabLink`                                                | Links to pages of contributors                                  |
+| `decabillAccountSelect`                                                               | Field in which staff choose an account                          |
+| `decabillSupplierSelect`                                                              | Field in which staff choose a supplier                          |
+| `decabillReferenceFields`, `decabillReferenceOrderFields`, `decabillReferenceSummary` | References of a customer: in a form, in an order, as text       |
+| `decabillCurrencyPrices`                                                              | Prices in other currencies                                      |
+| `decabillLinkedDocuments`                                                             | Documents that belong to an entry                               |
+| `decabillTurnoverChart`                                                               | Turnover of a customer or a supplier                            |
+| `decabillOwnProfileDialog`                                                            | Dialog in which customers edit their own profile                |
 
 ## Using something of another contributor
 

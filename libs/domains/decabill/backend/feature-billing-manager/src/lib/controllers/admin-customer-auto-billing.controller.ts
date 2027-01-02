@@ -75,6 +75,7 @@ export class AdminCustomerAutoBillingController {
       supportsAutoPayment,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      version: this.customers.versionOf(row),
     };
   }
 }

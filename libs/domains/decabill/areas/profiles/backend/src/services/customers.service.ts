@@ -2,6 +2,7 @@ import type { CustomerPaymentPatch, CustomersApi } from '@decabill/profiles-api'
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 
+import { CUSTOMER_PROFILE_VERSION } from '../constants/profile-versions.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { isProfileComplete } from '../utils/profile-fields.utils';
@@ -25,6 +26,10 @@ export class CustomersService implements CustomersApi<EntityManager> {
 
   async countAll(): Promise<number> {
     return await this.profiles.countAll();
+  }
+
+  versionOf(profile: CustomerProfileEntity): string {
+    return CUSTOMER_PROFILE_VERSION.of(profile);
   }
 
   isProfileComplete(profile: Parameters<typeof isProfileComplete>[0]): boolean {

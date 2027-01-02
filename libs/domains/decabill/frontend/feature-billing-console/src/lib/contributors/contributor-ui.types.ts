@@ -7,7 +7,7 @@ import type {
   ContributorOfferUi,
   DecabillUi,
   DnsAccountSectionComponent,
-  PageTabComponent,
+  PageTabContext,
   OfferPlanFieldsComponent,
   OrderPlanFieldsComponent,
   ServiceChartLinesApi,
@@ -58,7 +58,11 @@ export interface ContributorPage {
 export interface ContributorPageTab {
   id: string;
   label: string;
-  lazy: LazyContributorComponent<PageTabComponent>;
+  /** Place among the tabs of a page that sorts them. */
+  position?: number;
+  lazy: LazyContributorComponent;
+  /** Inputs of a tab that is no `PageTabComponent`. */
+  toInputs?: (context: PageTabContext) => Record<string, unknown>;
 }
 
 /** Something a module offers to others, with the state it needs. */

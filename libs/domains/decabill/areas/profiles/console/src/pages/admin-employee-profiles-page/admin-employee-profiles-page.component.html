@@ -1,0 +1,226 @@
+@if (!detailActive()) {
+  <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
+    <fpc-page-header [title]="pageTitle" />
+
+    <!-- One data list: State (complete), Employee, facts; context menu Custom data / Edit / Delete / Copy ID; bulk Delete. -->
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="pageTitle"
+      [columns]="columns"
+      [rows]="profiles()"
+      paging="server"
+      [total]="total()"
+      [(page)]="paging.page"
+      [(pageSize)]="paging.pageSize"
+      persistKey="decabill-admin-employee-profiles"
+      [(query)]="paging.search"
+      [searchPlaceholder]="searchPlaceholder"
+      [loading]="(loading$ | async) === true"
+      refreshable
+      (refresh)="paging.reload()"
+      [error]="(error$ | async) ?? null"
+      selectable
+      [(selected)]="selected"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openDetail($event)"
+      emptyIcon="person-vcard"
+      data-testid="admin-employee-profiles-list"
+    >
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="(creating$ | async) === true"
+        [ariaLabel]="addProfileAriaLabel"
+        [title]="addProfileAriaLabel"
+        (clicked)="openCreateModal()"
+        data-testid="admin-employee-profiles-add"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        fpcDataTableBatch
+        variant="danger"
+        [disabled]="selectedProfiles().length === 0"
+        (clicked)="confirmBulkDelete.set(true)"
+        data-testid="admin-employee-profiles-bulk-delete"
+        iconOnly
+        [ariaLabel]="deleteLabel"
+        [title]="deleteLabel"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+
+      <span fpcDataTableEmpty>
+        <fpc-empty-state
+          icon="person-vcard"
+          size="sm"
+          message="No employee profiles yet"
+          i18n-message="@@featureAdminEmployeeProfiles-empty"
+        />
+      </span>
+      <ng-template fpcTableCell="role" let-row>
+        <span class="employee-badges" data-testid="admin-employee-profiles-role">
+          <fpc-badge [tone]="row.isFormer ? 'neutral' : 'primary'">{{ roleLabel(row) }}</fpc-badge>
+          @if (row.isFormer) {
+            <fpc-badge tone="warning" [title]="formerTitle" data-testid="admin-employee-profiles-former">{{
+              formerLabel
+            }}</fpc-badge>
+          }
+        </span>
+      </ng-template>
+      <ng-template fpcTableCell="updated" let-row>{{ formatDate(row.updatedAt) }}</ng-template>
+    </fpc-data-table>
+  </div>
+}
+<router-outlet (activate)="detailActive.set(true)" (deactivate)="detailActive.set(false)" />
+
+<fpc-confirm-dialog
+  [(open)]="confirmBulkDelete"
+  [title]="bulkDeleteTitle"
+  [message]="bulkDeleteMessage()"
+  [confirmLabel]="deleteLabel"
+  [danger]="true"
+  (confirmed)="deleteSelected()"
+/>
+
+<fpc-modal
+  [(open)]="createModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminEmployeeProfiles-createTitle"
+  title="Create employee profile"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-employee-profiles-mutation-error" />
+  }
+  <decabill-employee-profile-fields [form]="createForm" [rate]="createRate" prefix="create">
+    <ng-container profileIdentity>
+      <fpc-form-field
+        forId="createEmployeeUser"
+        i18n-label="@@featureAdminEmployeeProfiles-account"
+        label="Account"
+        i18n-hint="@@featureAdminEmployeeProfiles-accountHint"
+        hint="Admin or manager account. The employee number is assigned on create."
+      >
+        <ng-container
+          decabillAccountSelect
+          inputId="createEmployeeUser"
+          [roles]="staffRoles"
+          [(selectedUserId)]="createForm.userId"
+          [required]="true"
+        />
+      </fpc-form-field>
+    </ng-container>
+  </decabill-employee-profile-fields>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitCreate()"
+      [disabled]="(creating$ | async) === true || !createForm.userId"
+      data-testid="admin-employee-profiles-create-submit"
+      i18n="@@featureAdminEmployeeProfiles-create"
+    >
+      Create
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal
+  [(open)]="editModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminEmployeeProfiles-editTitle"
+  title="Edit employee profile"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-employee-profiles-mutation-error" />
+  }
+  <decabill-employee-profile-fields [form]="editForm" [rate]="editRate" prefix="edit">
+    <ng-container profileIdentity>
+      <fpc-form-field
+        forId="editEmployeeNumber"
+        i18n-label="@@featureAdminEmployeeProfiles-employeeNumber"
+        label="Employee number"
+      >
+        <fpc-form-control controlId="editEmployeeNumber" [value]="editForm.employeeNumber || ''" readOnly disabled />
+      </fpc-form-field>
+    </ng-container>
+  </decabill-employee-profile-fields>
+  @if (editForm.id) {
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Documents"
+      i18n-title="@@featureDocuments-sectionTitle"
+      collapseId="adminEmployeeProfileDocuments"
+      [flush]="true"
+      data-testid="admin-employee-profile-documents"
+    >
+      <ng-container
+        decabillLinkedDocuments
+        linkType="employee_profile"
+        [targetId]="editForm.id"
+        [hostModalOpen]="editModalOpen"
+      />
+    </fpc-collapsible-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitEdit()"
+      [disabled]="(updating$ | async) === true"
+      data-testid="admin-employee-profiles-edit-submit"
+      i18n="@@featureAdminEmployeeProfiles-save"
+    >
+      Save
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="deleteModalOpen"
+  i18n-title="@@featureAdminEmployeeProfiles-deleteTitle"
+  title="Delete employee profile"
+  i18n-confirmLabel="@@featureAdminEmployeeProfiles-delete"
+  confirmLabel="Delete"
+  [danger]="true"
+  [busy]="(deleting$ | async) === true"
+  (confirmed)="confirmDelete()"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-employee-profiles-mutation-error" />
+  }
+  <p i18n="@@featureAdminEmployeeProfiles-deleteConfirm">
+    Delete this employee profile? Its employee number is not assigned again.
+  </p>
+  <p class="text-danger mb-0">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    <span i18n="@@featureAdminEmployeeProfiles-cannotUndo">This action cannot be undone.</span>
+  </p>
+</fpc-confirm-dialog>
+
+<decabill-custom-data-dialog
+  [(open)]="customDataModalOpen"
+  kind="employee"
+  [name]="customDataProfile ? profilePrimaryTitle(customDataProfile) : ''"
+  [stored]="customData()"
+  [conflict]="customDataModalOpen() ? conflict() : null"
+  [saving]="customDataSaving()"
+  [error]="mutationError()"
+  (saved)="saveCustomData($event)"
+  (conflictClosed)="closeConflict()"
+/>
+
+<decabill-revalue-hours-dialog
+  [(open)]="revalueModalOpen"
+  [profileId]="revalueProfile?.id ?? null"
+  [name]="revalueProfile ? profilePrimaryTitle(revalueProfile) : ''"
+  (revalued)="announce('revalued')"
+/>
+<decabill-profile-conflict-dialog
+  [stored]="editStored()"
+  [current]="editModalOpen() ? conflict() : null"
+  [toValues]="toEditValues"
+  [readMine]="readEditValues"
+  (resolved)="continueEdit($event)"
+  (closed)="closeConflict()"
+/>

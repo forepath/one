@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AdminSupplierProfilesService } from '@forepath/decabill/frontend/data-access-billing-console';
+import { SupplierContractsService } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
 import { BillingAdminSupplierContractSelectComponent } from './billing-admin-supplier-contract-select.component';
@@ -24,7 +24,7 @@ describe('BillingAdminSupplierContractSelectComponent', () => {
       .mockReturnValue(of([{ id: 'c1', supplierId: 'sup-1', contractNumber: 'C-100', createdAt: '' }]));
     TestBed.configureTestingModule({
       imports: [BillingAdminSupplierContractSelectComponent],
-      providers: [{ provide: AdminSupplierProfilesService, useValue: { listContracts } }],
+      providers: [{ provide: SupplierContractsService, useValue: { list: listContracts } }],
     });
   });
 

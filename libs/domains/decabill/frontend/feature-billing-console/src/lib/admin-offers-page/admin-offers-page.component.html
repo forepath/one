@@ -441,7 +441,8 @@
     <fpc-alert flush variant="danger" [message]="message" />
   }
   @if (pendingAccept(); as offer) {
-    <framework-customer-references-order-form
+    <ng-container
+      decabillReferenceOrderFields
       prefix="adminOfferAccept"
       [requireOrderReference]="offer.customerReferenceRequired ?? false"
       [suggestionScope]="acceptScope()"
@@ -612,7 +613,7 @@
     <framework-offer-invoicing-fields [form]="createInvoicingForm" idPrefix="createOffer" />
   </fpc-item-card>
   <fpc-item-card class="d-block mb-3" title="Customer references" i18n-title="@@featureAdminOffers-referencesTitle">
-    <framework-customer-references-fields prefix="createOfferRefs" [(value)]="createReferences" />
+    <ng-container decabillReferenceFields prefix="createOfferRefs" [(value)]="createReferences" />
     <fpc-form-check
       checkId="createOfferReferenceRequired"
       [(checked)]="createReferenceRequired"
@@ -703,7 +704,7 @@
       <framework-offer-invoicing-fields [form]="editInvoicingForm" idPrefix="editOffer" />
     </fpc-item-card>
     <fpc-item-card class="d-block mb-3" title="Customer references" i18n-title="@@featureAdminOffers-referencesTitle">
-      <framework-customer-references-fields prefix="editOfferRefs" [(value)]="editReferences" />
+      <ng-container decabillReferenceFields prefix="editOfferRefs" [(value)]="editReferences" />
       <fpc-form-check
         checkId="editOfferReferenceRequired"
         [(checked)]="editReferenceRequired"
@@ -736,7 +737,7 @@
         data-testid="admin-offer-edit-documents"
       >
         <ng-container
-          frameworkLinkedDocuments
+          decabillLinkedDocuments
           linkType="offer"
           [targetId]="editForm.id"
           [hostModalOpen]="editModalOpen"
@@ -872,7 +873,7 @@
 
       <ng-container frameworkDocumentTermsSummary [terms]="detail.effectiveDocumentTerms ?? detail" />
 
-      <framework-customer-references-summary [references]="detail.customerReferences" />
+      <ng-container decabillReferenceSummary [references]="detail.customerReferences" />
 
       <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
@@ -1002,7 +1003,7 @@
         data-testid="admin-offer-preview-documents"
       >
         <ng-container
-          frameworkLinkedDocuments
+          decabillLinkedDocuments
           linkType="offer"
           [targetId]="detail.id"
           [hostModalOpen]="previewOfferModalOpen"

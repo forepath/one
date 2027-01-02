@@ -104,4 +104,14 @@ describe('CustomerProfilesRepository', () => {
     await expect(repository.listBillingCurrencies(['u1', 'u2'], manager as never)).resolves.toBe(rows);
     expect(manager.query).toHaveBeenCalledWith(expect.stringContaining('billing_currency IS NOT NULL'), [['u1', 'u2']]);
   });
+
+  it('finds the customers of changed profiles in the own tenant only', async () => {
+    mockQueryBuilder.getMany.mockResolvedValue([{ id: 'p1', userId: 'u1' }]);
+
+    await expect(runWithTenantId('acme', () => repository.listOwners(['p1']))).resolves.toEqual([
+      { id: 'p1', userId: 'u1' },
+    ]);
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'acme' });
+    await expect(repository.listOwners([])).resolves.toEqual([]);
+  });
 });

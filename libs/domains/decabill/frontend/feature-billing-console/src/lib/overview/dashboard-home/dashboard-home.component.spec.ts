@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   CustomerAccountStandingService,
-  CustomerProfileFacade,
   CustomerTasksService,
   ShopFacade,
   type CustomerTask,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
@@ -50,10 +51,10 @@ describe('DashboardHomeComponent', () => {
         { provide: CustomerTasksService, useValue: tasks },
         { provide: NotifyService, useValue: notify },
         {
-          provide: CustomerProfileFacade,
+          provide: offeredToken(OWN_CUSTOMER),
           useValue: {
-            getCustomerProfile$: () => profile$,
-            getCustomerProfileLoading$: () => of(false),
+            profile$: profile$,
+            loading$: of(false),
           },
         },
         {

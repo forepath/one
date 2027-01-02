@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import type { CustomerReferenceScope } from '@decabill/profiles-api';
 import {
   AdminBillingFacade,
   AdminBillingService,
@@ -24,7 +25,6 @@ import {
   resolveServiceDisplayLabel,
   resolveSubscriptionItemProvisioningDisplayStatus,
   type AdminSubscriptionListItem,
-  type CustomerReferenceScope,
   type CreateUsageMeterEntryDto,
   type MeterResponse,
   type SubscriptionItemResponse,
@@ -52,6 +52,7 @@ import {
   getCustomerLabel,
   getCustomerSecondaryLabel,
 } from '@forepath/decabill/frontend/ui-texts';
+import { LinkedDocumentsDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -91,7 +92,6 @@ import {
   resolveNamedLabel,
 } from '../billing-status-labels';
 import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
-import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {

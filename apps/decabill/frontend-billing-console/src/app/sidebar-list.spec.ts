@@ -5,16 +5,15 @@ import type { Provider, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { FrameUrlStore, NavigationStore } from '@decabill/platform-console';
+import { OWN_CUSTOMER, OWN_EMPLOYEE } from '@decabill/profiles-api';
 import {
   BillingCapabilitiesFacade,
   CartFacade,
   ContributorNavigationFacade,
-  CustomerProfileFacade,
   CustomerServicesFacade,
-  EmployeeProfileFacade,
   OffersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { CONSOLE_FRAME_HOST } from '@forepath/decabill/frontend/util-contributor-host';
+import { CONSOLE_FRAME_HOST, offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade, IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
 import { NEVER, of } from 'rxjs';
 
@@ -79,9 +78,9 @@ function createNavigation({ isAdmin, isManager, hasAllFunctions, signIn }: Viewe
         globalViewsAllowed$: of(hasAllFunctions),
         accountingEnabled$: of(hasAllFunctions),
       }),
-      provide(CustomerProfileFacade, { getCustomerProfile$: () => NEVER }),
+      provide(offeredToken(OWN_CUSTOMER)),
       provide(OffersFacade, { getPendingBadgeCount$: () => NEVER }),
-      provide(EmployeeProfileFacade),
+      provide(offeredToken(OWN_EMPLOYEE)),
       provide(CartFacade),
       provide(CustomerServicesFacade),
       provide(ContributorNavigationFacade),

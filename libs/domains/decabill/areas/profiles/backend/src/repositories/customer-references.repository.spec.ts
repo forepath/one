@@ -20,6 +20,7 @@ describe('CustomerReferencesRepository', () => {
   const manager = { getRepository: () => transactionRows } as never;
   const rows = {
     createQueryBuilder: jest.fn(),
+    find: jest.fn(),
     findOne: jest.fn(),
     count: jest.fn(),
     create: jest.fn(),
@@ -120,5 +121,15 @@ describe('CustomerReferencesRepository', () => {
     transactionRows.delete.mockClear();
     await expect(repository.delete('r1', alongside)).rejects.toThrow('down');
     expect(transactionRows.delete).not.toHaveBeenCalled();
+  });
+
+  it('finds the customers of changed references in the own tenant only', async () => {
+    rows.find.mockResolvedValue([{ id: 'r1', userId: 'u1' }]);
+
+    await expect(inTenant(() => repository.listOwners(['r1']))).resolves.toEqual([{ id: 'r1', userId: 'u1' }]);
+    expect(rows.find).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ tenantId: 'acme' }) }),
+    );
+    await expect(repository.listOwners([])).resolves.toEqual([]);
   });
 });

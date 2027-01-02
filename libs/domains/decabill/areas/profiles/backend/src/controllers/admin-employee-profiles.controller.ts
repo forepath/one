@@ -13,6 +13,7 @@ import {
   type RequestWithUser,
 } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/shared/backend/util-access';
+import { Protected, Unprotected } from '@forepath/shared/backend/util-versions';
 import {
   BadRequestException,
   Body,
@@ -29,6 +30,7 @@ import {
   Req,
 } from '@nestjs/common';
 
+import { EMPLOYEE_PROFILE_VERSION, EMPLOYEE_DATA_VERSION } from '../constants/profile-versions.constants';
 import { AddCustomDataDto, UpdateCustomDataDto } from '../dto/custom-data.dto';
 import {
   CreateAdminEmployeeProfileDto,
@@ -119,6 +121,7 @@ export class AdminEmployeeProfilesController {
   }
 
   @Post(':id/trust-score/recompute')
+  @Unprotected('Only calculates the trust score')
   async recomputeTrustScore(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<ProfileTrustScore<Date>> {
@@ -131,6 +134,9 @@ export class AdminEmployeeProfilesController {
   }
 
   @Post(':id')
+  @Protected(EMPLOYEE_PROFILE_VERSION, {
+    current: (employees: AdminEmployeeProfilesController, { params }) => employees.get(String(params['id'])),
+  })
   async update(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: UpdateEmployeeProfileDto,
@@ -143,6 +149,7 @@ export class AdminEmployeeProfilesController {
    * correction; valued hours otherwise keep the rate of their day).
    */
   @Post(':id/revalue')
+  @Unprotected('Only values hours at the rate that is stored')
   async revalue(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: RevalueEmployeeCostsDto,
@@ -151,6 +158,9 @@ export class AdminEmployeeProfilesController {
   }
 
   @Post(':id/data')
+  @Protected(EMPLOYEE_DATA_VERSION, {
+    current: (employees: AdminEmployeeProfilesController, { params }) => employees.get(String(params['id'])),
+  })
   async addCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: AddCustomDataDto,
@@ -159,6 +169,9 @@ export class AdminEmployeeProfilesController {
   }
 
   @Post(':id/data/:key')
+  @Protected(EMPLOYEE_DATA_VERSION, {
+    current: (employees: AdminEmployeeProfilesController, { params }) => employees.get(String(params['id'])),
+  })
   async updateCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Param('key') key: string,
@@ -168,6 +181,9 @@ export class AdminEmployeeProfilesController {
   }
 
   @Delete(':id/data/:key')
+  @Protected(EMPLOYEE_DATA_VERSION, {
+    current: (employees: AdminEmployeeProfilesController, { params }) => employees.get(String(params['id'])),
+  })
   async deleteCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Param('key') key: string,
@@ -177,6 +193,9 @@ export class AdminEmployeeProfilesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Protected(EMPLOYEE_PROFILE_VERSION, {
+    current: (employees: AdminEmployeeProfilesController, { params }) => employees.get(String(params['id'])),
+  })
   async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<void> {
     await this.employeeProfilesAdminService.delete(id);
   }

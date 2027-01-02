@@ -20,7 +20,6 @@ import { meteringEventTexts } from '../metering/metering-event-texts.labels';
 import { networkEventTexts } from '../network/network-event-texts.labels';
 import { offersEventTexts } from '../offers/offers-event-texts.labels';
 import { paymentsEventTexts } from '../payments/payments-event-texts.labels';
-import { profilesEventTexts } from '../profiles/profiles-event-texts.labels';
 import { projectsEventTexts } from '../projects/projects-event-texts.labels';
 import { promotionsEventTexts } from '../promotions/promotions-event-texts.labels';
 import { purchasingEventTexts } from '../purchasing/purchasing-event-texts.labels';
@@ -56,7 +55,6 @@ export const DECABILL_EVENT_TEXTS: readonly (() => WebhookEventTexts)[] = [
   networkEventTexts,
   offersEventTexts,
   paymentsEventTexts,
-  profilesEventTexts,
   projectsEventTexts,
   promotionsEventTexts,
   purchasingEventTexts,

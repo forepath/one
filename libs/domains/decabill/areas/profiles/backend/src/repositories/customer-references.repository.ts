@@ -2,7 +2,7 @@ import type { CustomerReferenceKind, CustomerReferenceValue } from '@decabill/pr
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, EntityManager, Repository, SelectQueryBuilder, In } from 'typeorm';
 
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 
@@ -86,6 +86,15 @@ export class CustomerReferencesRepository {
         ),
       )
       .getMany();
+  }
+
+  async listOwners(ids: readonly string[]): Promise<{ id: string; userId: string }[]> {
+    if (ids.length === 0) return [];
+
+    return await this.rows.find({
+      select: { id: true, userId: true },
+      where: { id: In([...ids]), tenantId: getRequiredTenantId() },
+    });
   }
 
   async countOfCustomer(userId: string): Promise<number> {

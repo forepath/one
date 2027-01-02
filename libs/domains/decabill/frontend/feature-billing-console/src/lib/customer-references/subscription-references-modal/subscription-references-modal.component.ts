@@ -13,11 +13,18 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  type CustomerReferences,
-  CustomerReferencesService,
   type CustomerReferenceScope,
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  isCustomerReferencesFormValid,
+} from '@decabill/profiles-api';
+import {
+  type CustomerReferences,
+  SubscriptionReferencesService,
   type SubscriptionResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { ReferenceFieldsDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -27,14 +34,7 @@ import {
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
 
-import { CustomerReferencesFieldsComponent } from '../customer-references-fields/customer-references-fields.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  isCustomerReferencesFormValid,
-  referencesErrorMessage,
-} from '../customer-references.util';
+import { referencesErrorMessage } from '../references-error.utils';
 
 /**
  * Changes the customer's references of a subscription (e.g. a new purchase order per contract year). They apply to
@@ -44,7 +44,7 @@ import {
   selector: 'framework-subscription-references-modal',
   standalone: true,
   imports: [
-    CustomerReferencesFieldsComponent,
+    ReferenceFieldsDirective,
     FpcAlertComponent,
     FpcButtonComponent,
     FpcButtonGroupComponent,
@@ -62,7 +62,7 @@ export class SubscriptionReferencesModalComponent {
   readonly scope = input.required<CustomerReferenceScope>();
   readonly saved = output<SubscriptionResponse>();
 
-  private readonly service = inject(CustomerReferencesService);
+  private readonly service = inject(SubscriptionReferencesService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly form = signal(emptyCustomerReferencesForm());
@@ -90,8 +90,13 @@ export class SubscriptionReferencesModalComponent {
 
     this.saving.set(true);
     this.error.set(null);
-    this.service
-      .updateSubscriptionReferences(this.scope(), subscriptionId, customerReferencesFormToInput(this.form()))
+
+    const references = customerReferencesFormToInput(this.form());
+
+    (this.scope().kind === 'admin'
+      ? this.service.updateForCustomer(subscriptionId, references)
+      : this.service.updateOwn(subscriptionId, references)
+    )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (subscription) => {

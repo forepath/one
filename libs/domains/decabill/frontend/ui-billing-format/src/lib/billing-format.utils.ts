@@ -80,3 +80,36 @@ export function formatBillingClockRange(startedAt: FpcDateInput, endedAt: FpcDat
     ? `${fpcFormatTime(start, locale)} – ${fpcFormatTime(end, locale)}`
     : `${formatBillingDateTime(start)} – ${formatBillingDateTime(end)}`;
 }
+
+/** File size `1.2 MB`. */
+export function formatFileSize(bytes: number | null | undefined): string {
+  if (!bytes || bytes < 0) return '0 B';
+
+  if (bytes < 1024) return `${bytes} B`;
+
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString(billingLocale(), { maximumFractionDigits: 0 })} KB`;
+
+  return `${(bytes / 1024 / 1024).toLocaleString(billingLocale(), { maximumFractionDigits: 1 })} MB`;
+}
+
+/** `90` → `1 h 30 min`. */
+export function formatMinutes(minutes: number | null | undefined): string {
+  const total = Math.max(0, Math.round(minutes ?? 0));
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+
+  if (hours === 0) return `${rest} min`;
+
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+/** `2026-01` or `2026-01-31` → `Jan 2026`. */
+export function formatMonth(bucket: string): string {
+  const [year, month] = bucket.split('-').map(Number);
+
+  if (!year || !month) return bucket;
+
+  return new Intl.DateTimeFormat(billingLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(year, month - 1, 15)),
+  );
+}

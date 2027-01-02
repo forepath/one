@@ -42,6 +42,10 @@ Der Konto-Bereich im Tab Übersicht zeigt das Konto des Mitarbeiters (Anmelde-E-
 
 Wird das Konto zum normalen Benutzer herabgestuft, erscheint ein zusätzlicher Hinweis: Das Mitarbeiterprofil bleibt erhalten und wird als **Ehemalig** angezeigt. Das Löschen des Kontos wird mit `409` abgelehnt, solange Rechnungen, Abonnements oder DNS-Domains darauf verweisen. Ein gelöschtes Konto behält sein Mitarbeiterprofil (angezeigt als **Ehemalig**).
 
+## Gleichzeitige Änderungen
+
+Liste und Detailseite zeigen Änderungen anderer Personen von selbst. Nur vollwertige Administratoren erhalten diese Hinweise. Offene Dialoge behalten das Eingegebene. Hat jemand anderes den Mitarbeiter inzwischen gespeichert, zeigt die Konsole beide Stände, bevor etwas gespeichert wird. API-Clients senden `version` (bei benutzerdefinierten Daten `customDataVersion`) im Header `X-Entry-Version` und erhalten **409** mit dem gespeicherten Profil. Ohne den Header gilt die letzte Änderung. Stundenkostensätze in anderen Währungen gehören nicht zur Version.
+
 ## Interner Stundenkostensatz
 
 Ein Mitarbeiterprofil kann den **internen Stundenkostensatz** (netto) der Person enthalten: Was eine Stunde dieser Person das Unternehmen kostet. Es handelt sich um Personaldaten, die wie das Profil nur Admins sehen; sie werden nie abgerechnet oder gebucht.

@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { PROFILE_DIRECTORY } from '@decabill/profiles-api';
 import {
   AdminCatalogPricesService,
   AdminInventoryService,
-  AdminSupplierProfilesService,
   type InventoryArticle,
   InventoryFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
+
+import { PROFILE_PART_STUBS } from '../../testing/profile-parts.testing';
 
 import { InventoryArticleFormComponent } from './inventory-article-form.component';
 
@@ -39,10 +42,11 @@ describe('InventoryArticleFormComponent', () => {
     TestBed.configureTestingModule({
       imports: [InventoryArticleFormComponent],
       providers: [
+        ...PROFILE_PART_STUBS,
         { provide: InventoryFacade, useValue: facade },
         { provide: NotifyService, useValue: notify },
         { provide: AdminInventoryService, useValue: anyService() },
-        { provide: AdminSupplierProfilesService, useValue: anyService() },
+        { provide: offeredToken(PROFILE_DIRECTORY), useValue: anyService() },
         { provide: AdminCatalogPricesService, useValue: anyService() },
       ],
     });
@@ -57,7 +61,7 @@ describe('InventoryArticleFormComponent', () => {
     return fixture;
   }
 
-  const supplierPicker = () => document.querySelector('framework-billing-admin-supplier-select');
+  const supplierPicker = () => document.querySelector('framework-supplier-select-stub');
   const article = (supplierId: string | null) =>
     ({
       id: 'a1',

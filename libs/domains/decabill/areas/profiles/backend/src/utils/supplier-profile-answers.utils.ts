@@ -1,5 +1,6 @@
 import type { AdminSupplierProfileDetail, AdminSupplierProfileListItem } from '@decabill/profiles-api';
 
+import { SUPPLIER_DATA_VERSION, SUPPLIER_PROFILE_VERSION } from '../constants/profile-versions.constants';
 import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
 
 import { normalizeCustomData } from './custom-data.utils';
@@ -41,5 +42,7 @@ export const toSupplierDetail = (
   phone: profile.phone,
   defaultExpenseAccountNumber: profile.defaultExpenseAccountNumber ?? null,
   ourCustomerNumber: profile.ourCustomerNumber ?? null,
+  version: SUPPLIER_PROFILE_VERSION.of(profile),
   customData: normalizeCustomData(profile.customData),
+  customDataVersion: SUPPLIER_DATA_VERSION.of(profile),
 });

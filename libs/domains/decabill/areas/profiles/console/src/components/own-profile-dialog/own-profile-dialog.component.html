@@ -1,0 +1,333 @@
+<fpc-modal
+  [(open)]="open"
+  size="lg"
+  [closable]="!isUpdating()"
+  [closeOnBackdrop]="!isUpdating()"
+  [closeOnEscape]="!isUpdating()"
+  i18n-title="@@featureSubscriptions-editProfileTitle"
+  title="Edit customer profile"
+>
+  <form (ngSubmit)="save()">
+    @if (error(); as err) {
+      <fpc-alert flush variant="danger" [message]="err" />
+    }
+    <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureSubscriptions-editProfileHint">
+      First name, last name, email, address line 1, city and country are required for invoicing.
+    </p>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Profile details"
+      i18n-title="@@featureSubscriptions-identityCardTitle"
+      data-testid="profile-identity-card"
+    >
+      @if (profile(); as profile) {
+        @if (profile.customerNumber) {
+          <fpc-form-field
+            forId="profileCustomerNumber"
+            i18n-label="@@featureSubscriptions-customerNumber"
+            label="Customer number"
+          >
+            <fpc-form-control controlId="profileCustomerNumber" [value]="profile.customerNumber" readOnly disabled />
+          </fpc-form-field>
+        }
+      }
+      <div class="row">
+        <div class="col-md-6">
+          <fpc-form-field forId="profileFirstName" i18n-label="@@featureSubscriptions-firstName" label="First name">
+            <fpc-form-control
+              controlId="profileFirstName"
+              name="firstName"
+              [(ngModel)]="form.firstName"
+              [disabled]="isUpdating()"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field forId="profileLastName" i18n-label="@@featureSubscriptions-lastName" label="Last name">
+            <fpc-form-control
+              controlId="profileLastName"
+              name="lastName"
+              [(ngModel)]="form.lastName"
+              [disabled]="isUpdating()"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+      <fpc-form-field forId="profileCompany" i18n-label="@@featureSubscriptions-company" label="Company">
+        <fpc-form-control
+          controlId="profileCompany"
+          name="company"
+          [(ngModel)]="form.company"
+          [disabled]="isUpdating()"
+        />
+      </fpc-form-field>
+      <div class="row">
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="profileCustomerType"
+            i18n-label="@@featureSubscriptions-customerType"
+            label="Customer type"
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="profileCustomerType"
+              name="customerType"
+              [(ngModel)]="form.customerType"
+              [disabled]="isUpdating()"
+            >
+              <option value="consumer" i18n="@@featureBilling-customerTypeConsumer">Consumer</option>
+              <option value="business" i18n="@@featureBilling-customerTypeBusiness">Business</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field forId="profileVatId" i18n-label="@@featureSubscriptions-vatId" label="VAT ID">
+            <fpc-form-control
+              controlId="profileVatId"
+              name="vatId"
+              [(ngModel)]="form.vatId"
+              [disabled]="isUpdating()"
+              autocomplete="off"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+      @if (profile(); as validationProfile) {
+        <fpc-form-field
+          forId="profileVatIdValidation"
+          i18n-label="@@featureSubscriptions-vatIdValidationStatus"
+          label="VAT ID validation"
+        >
+          <fpc-input-group>
+            <span class="input-group-text" fpcInputGroupPrefix data-testid="vat-id-validation-icon">
+              <i [class]="vatIconClass(validationProfile.vatIdValidationStatus)" aria-hidden="true"></i>
+            </span>
+            <fpc-form-control
+              controlId="profileVatIdValidation"
+              [value]="vatLabel(validationProfile.vatIdValidationStatus)"
+              readOnly
+              disabled
+            />
+          </fpc-input-group>
+          @if (validationProfile.vatIdValidatedAt) {
+            <div fpcFormFieldHint>
+              <span i18n="@@featureSubscriptions-vatIdValidatedAt">Validated at:</span>
+              {{ formatDate(validationProfile.vatIdValidatedAt) }}
+            </div>
+          }
+        </fpc-form-field>
+      }
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Contact"
+      i18n-title="@@featureSubscriptions-contactCardTitle"
+      data-testid="profile-contact-card"
+    >
+      <div class="row">
+        <div class="col-md-6">
+          <fpc-form-field forId="profileEmail" i18n-label="@@featureSubscriptions-email" label="Email">
+            <fpc-form-control
+              inputType="email"
+              controlId="profileEmail"
+              name="email"
+              [(ngModel)]="form.email"
+              [disabled]="isUpdating()"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field forId="profilePhone" i18n-label="@@featureSubscriptions-phone" label="Phone">
+            <fpc-form-control
+              controlId="profilePhone"
+              name="phone"
+              [(ngModel)]="form.phone"
+              [disabled]="isUpdating()"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+      <decabill-output-language-field
+        class="d-block"
+        controlId="profileLanguage"
+        [disabled]="isUpdating()"
+        [value]="form.language ?? null"
+        (valueChange)="form.language = $event"
+      />
+      @if (isPostalAvailable || form.preferredDeliveryChannel === 'letter') {
+        <decabill-delivery-preference-field
+          class="d-block"
+          controlId="profilePreferredDelivery"
+          [available]="isPostalAvailable"
+          [disabled]="isUpdating()"
+          [value]="form.preferredDeliveryChannel ?? 'email'"
+          (valueChange)="form.preferredDeliveryChannel = $event"
+        />
+      }
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Address"
+      i18n-title="@@featureSubscriptions-addressCardTitle"
+      data-testid="profile-address-card"
+    >
+      <fpc-form-field
+        forId="profileAddressLine1"
+        i18n-label="@@featureSubscriptions-addressLine1"
+        label="Address line 1"
+      >
+        <fpc-form-control
+          controlId="profileAddressLine1"
+          name="addressLine1"
+          [(ngModel)]="form.addressLine1"
+          [disabled]="isUpdating()"
+        />
+      </fpc-form-field>
+      <fpc-form-field
+        forId="profileAddressLine2"
+        i18n-label="@@featureSubscriptions-addressLine2"
+        label="Address line 2"
+      >
+        <fpc-form-control
+          controlId="profileAddressLine2"
+          name="addressLine2"
+          [(ngModel)]="form.addressLine2"
+          [disabled]="isUpdating()"
+        />
+      </fpc-form-field>
+      <div class="row">
+        <div class="col-md-4">
+          <fpc-form-field forId="profilePostalCode" i18n-label="@@featureSubscriptions-postalCode" label="Postal code">
+            <fpc-form-control
+              controlId="profilePostalCode"
+              name="postalCode"
+              [(ngModel)]="form.postalCode"
+              [disabled]="isUpdating()"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-field forId="profileCity" i18n-label="@@featureSubscriptions-city" label="City">
+            <fpc-form-control controlId="profileCity" name="city" [(ngModel)]="form.city" [disabled]="isUpdating()" />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-field forId="profileState" i18n-label="@@featureSubscriptions-state" label="State / region">
+            <fpc-form-control
+              controlId="profileState"
+              name="state"
+              [(ngModel)]="form.state"
+              [disabled]="isUpdating()"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+      <fpc-form-field forId="profileCountry" i18n-label="@@featureSubscriptions-country" label="Country">
+        <fpc-form-control
+          controlType="select"
+          controlId="profileCountry"
+          name="country"
+          [(ngModel)]="form.country"
+          [disabled]="isUpdating()"
+        >
+          <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+          @for (c of countryOptions; track c.code) {
+            <option [value]="c.code">{{ c.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </fpc-item-card>
+    @if (profile()?.supportsAutoPayment !== false && profile() && isComplete()) {
+      <decabill-auto-billing-card class="d-block mt-3" [setup]="paymentSetupReturn()" />
+    }
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Billing currency"
+      i18n-title="@@featureSubscriptions-billingCurrencyCardTitle"
+      collapseId="profileBillingCurrencyCard"
+      [warning]="isCurrencyChangeable ? null : currencyLockedLabel"
+      data-testid="billing-currency-card"
+    >
+      <decabill-billing-currency-field
+        controlId="profileBillingCurrency"
+        [(currency)]="currency"
+        [changeable]="isCurrencyChangeable"
+        [blockers]="currencyBlockers"
+        [disabled]="isUpdating()"
+      />
+    </fpc-collapsible-card>
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="E-invoicing and order references"
+      i18n-title="@@featureSubscriptions-referencesCardTitle"
+      collapseId="profileReferenceSettings"
+      [forceOpen]="!isEndpointValid(form.einvoiceEndpoint)"
+      data-testid="reference-settings-card"
+    >
+      @if (form.customerType === 'business') {
+        <fpc-item-card class="d-block mb-3" data-testid="reference-settings-einvoice">
+          <decabill-einvoice-settings-fields
+            prefix="profile"
+            [disabled]="isUpdating()"
+            [(buyerReference)]="form.buyerReference"
+            [(endpoint)]="form.einvoiceEndpoint"
+          />
+        </fpc-item-card>
+      }
+      <fpc-item-card class="d-block" data-testid="reference-settings-order">
+        <decabill-standing-reference-fields
+          prefix="profile"
+          [disabled]="isUpdating()"
+          [(standingOrderReference)]="form.standingOrderReference"
+          [(orderReferenceRequired)]="form.orderReferenceRequired"
+        />
+      </fpc-item-card>
+    </fpc-collapsible-card>
+    <ng-container decabillNotificationRouting prefix="profile" [disabled]="isUpdating()" [(routing)]="routing" />
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Your references and documents"
+      i18n-title="@@featureSubscriptions-referenceRegistryHeading"
+      collapseId="profileReferenceRegistry"
+      [flush]="true"
+      [(expanded)]="isRegistryOpen"
+      data-testid="reference-registry-card"
+    >
+      <decabill-customer-references-registry
+        prefix="profileRegistry"
+        [scope]="ownReferences"
+        [reloadToken]="registryReload()"
+        (createRequested)="openReferenceCreate()"
+        (detailsRequested)="openReferenceDetails($event)"
+      />
+    </fpc-collapsible-card>
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button
+        variant="primary"
+        type="submit"
+        [disabled]="isUpdating()"
+        [loading]="isUpdating()"
+        i18n="@@featureSubscriptions-save"
+      >
+        Save
+      </fpc-button>
+    </div>
+  </form>
+</fpc-modal>
+<decabill-customer-reference-dialogs
+  prefix="profileReferenceDialog"
+  [scope]="ownReferences"
+  [(createOpen)]="referenceCreateOpen"
+  [(detailsOpen)]="referenceDetailsOpen"
+  [(detailsItem)]="referenceDetailsItem"
+  (changed)="registryReload.set(registryReload() + 1)"
+  (closed)="onReferenceDialogClosed()"
+/>
+<decabill-profile-conflict-dialog
+  [stored]="stored()"
+  [current]="conflict()"
+  [toValues]="toValues"
+  [readMine]="readValues"
+  (resolved)="continueWith($event)"
+  (closed)="closeConflict()"
+/>

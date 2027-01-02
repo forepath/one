@@ -1,6 +1,7 @@
 import type { CustomerProfileResponse } from '@decabill/profiles-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/shared/backend/util-access';
+import { ProtectedValue, type ProtectedValueOptions, Unprotected } from '@forepath/shared/backend/util-versions';
 import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Put, Req } from '@nestjs/common';
 
 import { UpdateCustomerBillingCurrencyDto } from '../dto/customer-billing-currency.dto';
@@ -8,6 +9,13 @@ import { CustomerProfileDto } from '../dto/customer-profile.dto';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { CustomerProfileAnswersService } from '../services/customer-profile-answers.service';
 import { CustomerProfilesService } from '../services/customer-profiles.service';
+
+/** The own profile has no id in its address. Without a profile there is nothing that could be overwritten. */
+const OWN_PROFILE: ProtectedValueOptions<CustomerProfilesController> = {
+  key: (_controller, request) => `own-customer-profile:${getUserFromRequest(request).userId ?? ''}`,
+  version: async (controller, request) => (await controller.get(request))?.version ?? '',
+  current: async (controller, request) => await controller.get(request),
+};
 
 @SignedIn()
 @Controller('customer-profile')
@@ -34,6 +42,7 @@ export class CustomerProfilesController {
   }
 
   @Post()
+  @ProtectedValue(OWN_PROFILE)
   async upsert(@Body() dto: CustomerProfileDto, @Req() req?: RequestWithUser): Promise<CustomerProfileResponse<Date>> {
     const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
 
@@ -51,6 +60,7 @@ export class CustomerProfilesController {
    * otherwise. The generic profile update never changes the currency.
    */
   @Put('currency')
+  @ProtectedValue(OWN_PROFILE)
   async updateCurrency(
     @Body() dto: UpdateCustomerBillingCurrencyDto,
     @Req() req?: RequestWithUser,
@@ -73,6 +83,7 @@ export class CustomerProfilesController {
   }
 
   @Post('vat-id/revalidate')
+  @Unprotected('Only asks for the state of the VAT ID again')
   async revalidateVatId(@Req() req?: RequestWithUser): Promise<CustomerProfileResponse<Date>> {
     const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
 

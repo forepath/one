@@ -127,6 +127,12 @@ Wird die Rolle eines Kundenkontos auf Manager oder Admin geändert, erscheint ei
 
 Die Aktionen nutzen die API der Benutzerverwaltung mit ihren Regeln (`users:admin`; Manager nur für normale Benutzer; keine Aktionen am eigenen Konto). Siehe [Authentifizierung](./authentication.md#endpunkte-der-benutzerverwaltung-nur-admins).
 
+## Gleichzeitige Änderungen
+
+Seiten mit Kunden zeigen Änderungen anderer Personen von selbst. Offene Dialoge behalten das Eingegebene. Hat jemand anderes den Kunden inzwischen gespeichert, zeigt die Konsole beide Stände, bevor etwas gespeichert wird, und Sie entscheiden, womit Sie weiterarbeiten. Das gilt auch für Kunden, die ihr eigenes Profil bearbeiten.
+
+API-Clients senden die `version` des Profils im Header `X-Entry-Version` und erhalten **409** mit dem gespeicherten Profil. Benutzerdefinierte Daten haben eine eigene `customDataVersion`, damit ihre Änderung niemanden stört, der das Profil bearbeitet. Ohne den Header gilt die letzte Änderung.
+
 ## Benutzerdefinierte Daten (nur Administratoren)
 
 Betreiber können einem Abrechnungsprofil beliebige Schlüssel-Wert-Paare (Strings) für Integrationen anhängen (ERP-IDs, CRM-Referenzen und Ähnliches).

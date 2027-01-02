@@ -14,6 +14,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  isCustomerReferencesFormValid,
+} from '@decabill/profiles-api';
+import {
   AdminProjectsService,
   ProjectsFacade,
   type AdminProjectListItem,
@@ -33,6 +39,7 @@ import {
   getCustomerLabel,
   getCustomerSecondaryLabel,
 } from '@forepath/decabill/frontend/ui-texts';
+import { ReferenceFieldsDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
@@ -74,13 +81,6 @@ import {
   formatProjectPricing,
   formatProjectUnbilledTravel,
 } from '../billing-status-labels';
-import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  isCustomerReferencesFormValid,
-} from '../customer-references/customer-references.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -105,7 +105,7 @@ type AdminProjectsTab = 'statistics' | 'projects';
   selector: 'framework-admin-projects-page',
   standalone: true,
   imports: [
-    CustomerReferencesFieldsComponent,
+    ReferenceFieldsDirective,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,

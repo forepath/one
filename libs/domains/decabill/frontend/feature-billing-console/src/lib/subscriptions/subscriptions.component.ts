@@ -18,16 +18,11 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
-import {
-  fromNotificationRoutingForm,
-  type NotificationRoutingForm,
-  toNotificationRoutingForm,
-} from '@decabill/notifications-api';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   AvailabilityService,
   BackordersFacade,
   CartFacade,
-  CustomerProfileFacade,
   ServicePlansFacade,
   ServicePlansService,
   ServiceTypesFacade,
@@ -43,8 +38,6 @@ import {
   type AddCartPlanItemDto,
   CART_SECRET_PLACEHOLDER,
   type CartItem,
-  type CustomerCurrencyBlocker,
-  type CustomerProfileDto,
   type OrderProvisioningOption,
   type OsImage,
   formatOsImageLabel,
@@ -87,10 +80,8 @@ import {
   type ArticleOrderStatus,
   type DeliveryAddress,
   type ShopPlanArticles,
-  type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
-  DEFAULT_BILLING_CURRENCY,
   formatBillingDate,
   formatBillingDateRange,
   formatBillingDateTime,
@@ -106,7 +97,14 @@ import {
   DB_DL_RETRY,
 } from '@forepath/decabill/frontend/ui-texts';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
-import type { OrderPlanFieldsContext, OrderPlanFieldsState } from '@forepath/decabill/frontend/util-contributor-host';
+import {
+  offeredToken,
+  type OrderPlanFieldsContext,
+  type OrderPlanFieldsState,
+  OwnProfileDialogDirective,
+  type PaymentSetupReturn,
+  ReferenceSummaryDirective,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -147,8 +145,6 @@ import {
   FpcStepStripDirective,
   FpcFormTextDirective,
   FpcItemCardComponent,
-  FpcInputGroupComponent,
-  FpcCollapsibleCardComponent,
   FpcStepsComponent,
 } from '@forepath/shared/frontend/ui-components';
 import {
@@ -157,7 +153,6 @@ import {
   showModal,
   watchMutationModalClose,
   type ModalSwapState,
-  swapToOverlayModal,
 } from '@forepath/shared/frontend/util-modal-flow';
 import { requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 import {
@@ -165,23 +160,16 @@ import {
   distinctUntilChanged,
   filter,
   firstValueFrom,
-  interval,
   map,
   merge,
   pairwise,
   startWith,
   take,
-  tap,
   withLatestFrom,
   type Subscription,
 } from 'rxjs';
 
-import {
-  BILLING_COUNTRY_OPTIONS,
-  DEFAULT_BILLING_COUNTRY_CODE,
-  withOptionalCountry,
-  type BillingCountryOption,
-} from '../billing-country-options';
+import { BILLING_COUNTRY_OPTIONS, type BillingCountryOption } from '../billing-country-options';
 import {
   getBackorderStatusBadgeTone,
   getBackorderStatusLabel,
@@ -189,14 +177,11 @@ import {
   getBillingIntervalLabel,
   formatSubscriptionPriceCell,
   getMeterAggregatorLabel,
-  getProfileCompleteLabel,
   getProviderDisplayName,
   getProvisioningStatusBadgeTone,
   getProvisioningStatusLabel,
   getSubscriptionStatusBadgeTone,
   getSubscriptionStatusLabel,
-  getVatIdValidationStatusIconClass,
-  getVatIdValidationStatusLabel,
   resolveNamedLabel,
 } from '../billing-status-labels';
 import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail/cart-article-thumbnail.component';
@@ -209,21 +194,9 @@ import {
   priceUnavailableHint,
   priceUnavailableLabel,
 } from '../customer-price.util';
-import { CustomerReferenceDialogsComponent } from '../customer-references/customer-reference-dialogs/customer-reference-dialogs.component';
-import { CustomerReferencesRegistryComponent } from '../customer-references/customer-references-registry/customer-references-registry.component';
-import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
-import { StandingReferenceFieldsComponent } from '../customer-references/standing-reference-fields/standing-reference-fields.component';
 import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
-import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
-import {
-  consoleOutputLanguage,
-  OutputLanguageFieldComponent,
-} from '../document-delivery/output-language-field/output-language-field.component';
 import { isDomainPlan } from '../domain-plan.util';
-import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
-import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
-import { NotificationRoutingDirective } from '../notifications/directives/notification-routing.directive';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
 import {
   customerCloudPriceDiffers,
@@ -275,10 +248,6 @@ import {
 } from '../pricing-totals-summary/pricing-totals.util';
 import { ContributorTabComponent } from '../service-detail-page/contributor-tab/contributor-tab.component';
 import { addonPickerItems, pickById } from '../shared/addon-picker-items';
-import {
-  BillingCurrencyFieldComponent,
-  billingCurrencyLockedLabel,
-} from '../shared/billing-currency-field/billing-currency-field.component';
 import { dbPagerTotal, dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {
@@ -387,8 +356,6 @@ function articleOrderLineState(status: string | null | undefined): FpcTableState
   }
 }
 
-type AutoBillingSetupFeedback = 'waiting' | 'confirmed' | 'canceled';
-
 type OrderWizardStepId = 'plan' | 'fields' | 'infrastructure' | 'configuration' | 'summary';
 
 /** Plans per page of the plan order catalog (same as the article catalog). */
@@ -417,23 +384,14 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     ContributorTabComponent,
     ServiceNameComponent,
     ServiceRenameComponent,
-    OutputLanguageFieldComponent,
-    FpcInputGroupComponent,
-    CustomerReferencesSummaryComponent,
+    OwnProfileDialogDirective,
+    ReferenceSummaryDirective,
     SubscriptionReferencesModalComponent,
-    CustomerReferencesRegistryComponent,
-    CustomerReferenceDialogsComponent,
-    StandingReferenceFieldsComponent,
-    NotificationRoutingDirective,
-    FpcCollapsibleCardComponent,
     FpcItemCardComponent,
     FpcCheckPickerComponent,
     FpcCheckPickerRowDirective,
     FpcLabelComponent,
     DeliveryAddressLinesComponent,
-    EinvoiceSettingsFieldsComponent,
-    DeliveryPreferenceFieldComponent,
-    BillingCurrencyFieldComponent,
     FpcFormTextDirective,
     FpcStepsComponent,
     FpcStepStripComponent,
@@ -519,13 +477,6 @@ export class SubscriptionsComponent implements OnInit {
   readonly resumeConfirmModalOpen = signal(false);
   readonly cancelBackorderModalOpen = signal(false);
   readonly editProfileModalOpen = signal(false);
-  /** Reference registry card: open state kept across the dialog swap (the profile modal re-renders its content). */
-  readonly referenceRegistryOpen = signal(false);
-  readonly referenceRegistryReload = signal(0);
-  readonly referenceCreateOpen = signal(false);
-  readonly referenceDetailsOpen = signal(false);
-  readonly referenceDetailsItem = signal<CustomerReferenceItem | null>(null);
-  private readonly referenceDialogSwap: ModalSwapState = { suspended: false };
 
   @ViewChild('orderPlanModalScroll') private orderPlanModalScroll?: ElementRef<HTMLElement>;
   /** Dialogs of contributed plan fields open here, next to the wizard. */
@@ -542,7 +493,7 @@ export class SubscriptionsComponent implements OnInit {
   private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly availabilityService = inject(AvailabilityService);
   private readonly backordersFacade = inject(BackordersFacade);
-  private readonly customerProfileFacade = inject(CustomerProfileFacade);
+  private readonly ownCustomer = inject(offeredToken(OWN_CUSTOMER));
   private readonly cartFacade = inject(CartFacade);
   private readonly environment = inject<Environment>(ENVIRONMENT);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -930,7 +881,7 @@ export class SubscriptionsComponent implements OnInit {
   readonly summaryActiveLabel = $localize`:@@featureSubscriptions-summaryActive:Active`;
   readonly customerProfileLabel = $localize`:@@featureSubscriptions-customerProfile:Billing profile`;
   readonly backordersLabel = $localize`:@@featureSubscriptions-backorders:Pending backorders`;
-  readonly isCustomerProfileComplete = toSignal(this.customerProfileFacade.isCustomerProfileComplete$(), {
+  readonly isCustomerProfileComplete = toSignal(this.ownCustomer.isComplete$, {
     initialValue: false,
   });
 
@@ -1019,10 +970,9 @@ export class SubscriptionsComponent implements OnInit {
     () => this.summaryBackordersCount() + (this.articleOrdersSummary()?.backordered ?? 0),
   );
 
-  readonly customerProfile$ = this.customerProfileFacade.getCustomerProfile$();
-  readonly customerProfileUpdating$ = this.customerProfileFacade.getCustomerProfileUpdating$();
-  readonly customerProfileError$ = this.customerProfileFacade.getCustomerProfileError$();
-  readonly isCustomerProfileComplete$ = this.customerProfileFacade.isCustomerProfileComplete$();
+  readonly customerProfile$ = this.ownCustomer.profile$;
+  readonly isCustomerProfileUpdating = toSignal(this.ownCustomer.isUpdating$, { initialValue: false });
+  readonly isCustomerProfileComplete$ = this.ownCustomer.isComplete$;
 
   readonly termsUrl = this.environment.cookieConsent.urls.terms;
   readonly privacyUrl = this.environment.cookieConsent.urls.privacyPolicy;
@@ -1061,7 +1011,7 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   private initialPlanIdFromQuery: string | null = null;
-  autoBillingSetupFeedback: AutoBillingSetupFeedback | null = null;
+  readonly paymentSetupReturn = signal<PaymentSetupReturn | null>(null);
 
   orderPlanId = '';
   orderAddons: PlanAddonOptionDto[] = [];
@@ -1339,18 +1289,11 @@ export class SubscriptionsComponent implements OnInit {
   backorderToRetry: BackorderResponse | null = null;
   backorderToCancel: BackorderResponse | null = null;
 
-  profileForm: CustomerProfileDto = {};
-  /** Custom notification routing of the profile form (recipient + carbon copies per group). */
-  /** Warning on the billing currency card while the currency cannot change. */
-  readonly currencyLockedLabel = billingCurrencyLockedLabel();
-  profileRouting: NotificationRoutingForm = toNotificationRoutingForm(null);
-  /** Letters can be chosen as preferred delivery (tenant has a postal provider). */
-  profilePostalAvailable = false;
-  /** Billing currency in the profile form (effective currency; changed via its own endpoint). */
-  profileCurrency = DEFAULT_BILLING_CURRENCY;
-  profileCurrencyInitial = DEFAULT_BILLING_CURRENCY;
-  profileCurrencyChangeable = true;
-  profileCurrencyBlockers: CustomerCurrencyBlocker[] = [];
+  profileCompleteLabel(isComplete: boolean): string {
+    return isComplete
+      ? $localize`:@@featureBilling-profileComplete:Complete`
+      : $localize`:@@featureBilling-profileIncomplete:Incomplete`;
+  }
 
   planNameByPlanId(plans: ServicePlanResponse[] | null, planId: string, apiPlanName?: string | null): string {
     const catalogName = plans?.find((p) => p.id === planId)?.name;
@@ -1398,18 +1341,6 @@ export class SubscriptionsComponent implements OnInit {
 
   backorderStatusBadgeTone(status: string | null | undefined): FpcBadgeTone {
     return getBackorderStatusBadgeTone(status);
-  }
-
-  profileCompleteLabel(isComplete: boolean): string {
-    return getProfileCompleteLabel(isComplete);
-  }
-
-  vatIdValidationStatusLabel(status: string | null | undefined): string {
-    return getVatIdValidationStatusLabel(status);
-  }
-
-  vatIdValidationStatusIconClass(status: string | null | undefined): string {
-    return getVatIdValidationStatusIconClass(status);
   }
 
   /** Routed tabs: `/orders/subscriptions`, `/orders/articles`, `/orders/backorders`, `/orders/shipments`. */
@@ -2183,7 +2114,7 @@ export class SubscriptionsComponent implements OnInit {
     this.servicePlansFacade.loadServicePlans();
     this.serviceTypesFacade.loadServiceTypes();
     this.serviceTypesFacade.loadProviderDetails();
-    this.customerProfileFacade.loadCustomerProfile();
+    this.ownCustomer.load();
     this.shopFacade.loadDeliveryAddresses();
     this.shopFacade.loadOrdersSummary();
     this.shipmentsFacade.loadSummary();
@@ -2285,10 +2216,9 @@ export class SubscriptionsComponent implements OnInit {
           }
 
           if (autoBilling === 'setup_success') {
-            this.autoBillingSetupFeedback = 'waiting';
-            this.startAutoBillingConfirmationPoll();
+            this.paymentSetupReturn.set({ isCanceled: false });
           } else if (autoBilling === 'setup_cancel') {
-            this.autoBillingSetupFeedback = 'canceled';
+            this.paymentSetupReturn.set({ isCanceled: true });
           }
 
           const clearParams: Record<string, null> = {};
@@ -5152,146 +5082,8 @@ export class SubscriptionsComponent implements OnInit {
     this.backordersFacade.cancelBackorder(this.backorderToCancel.id);
   }
 
-  /** Plus in the registry: the profile modal steps aside for the create dialog and comes back when it closes. */
-  openReferenceCreate(): void {
-    swapToOverlayModal({
-      underlyingOpen: this.editProfileModalOpen,
-      overlayOpen: this.referenceCreateOpen,
-      swapState: this.referenceDialogSwap,
-    });
-  }
-
-  /** A registry row: same swap for the details dialog (documents, invoice recipient). */
-  openReferenceDetails(item: CustomerReferenceItem): void {
-    this.referenceDetailsItem.set(item);
-    swapToOverlayModal({
-      underlyingOpen: this.editProfileModalOpen,
-      overlayOpen: this.referenceDetailsOpen,
-      swapState: this.referenceDialogSwap,
-    });
-  }
-
-  onReferenceDialogClosed(): void {
-    restoreUnderlyingModal({ underlyingOpen: this.editProfileModalOpen, swapState: this.referenceDialogSwap });
-  }
-
   openEditProfileModal(): void {
     showModal(this.editProfileModalOpen);
-
-    // Wait for a completed load: deep links (`?profile=true`) open the modal before ngOnInit dispatched the first
-    // load, when the store still holds its initial empty state (loading false, profile null). Saving that empty
-    // form would overwrite the stored profile with blanks.
-    combineLatest([
-      this.customerProfileFacade.getCustomerProfile$(),
-      this.customerProfileFacade.getCustomerProfileLoading$(),
-      this.customerProfileFacade.getCustomerProfileLoaded$(),
-    ])
-      .pipe(
-        tap(([, loading, loaded]) => {
-          if (!loaded && !loading) {
-            this.customerProfileFacade.loadCustomerProfile();
-          }
-        }),
-        filter(([, loading, loaded]) => loaded && !loading),
-        take(1),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(([profile]) => {
-        this.profileForm = {
-          firstName: profile?.firstName ?? undefined,
-          lastName: profile?.lastName ?? undefined,
-          company: profile?.company ?? undefined,
-          customerType: profile?.customerType ?? 'consumer',
-          vatId: profile?.vatId ?? undefined,
-          addressLine1: profile?.addressLine1 ?? undefined,
-          addressLine2: profile?.addressLine2 ?? undefined,
-          postalCode: profile?.postalCode ?? undefined,
-          city: profile?.city ?? undefined,
-          state: profile?.state ?? undefined,
-          country: profile?.country?.trim() || DEFAULT_BILLING_COUNTRY_CODE,
-          email: profile?.email ?? undefined,
-          phone: profile?.phone ?? undefined,
-          buyerReference: profile?.buyerReference ?? '',
-          einvoiceEndpoint: profile?.einvoiceEndpoint ?? '',
-          standingOrderReference: profile?.standingOrderReference ?? '',
-          orderReferenceRequired: profile?.orderReferenceRequired ?? false,
-          preferredDeliveryChannel: profile?.preferredDeliveryChannel ?? 'email',
-          language: profile ? (profile.language ?? null) : consoleOutputLanguage(),
-        };
-        this.profileRouting = toNotificationRoutingForm(profile?.notificationRouting);
-        this.profilePostalAvailable = profile?.postalDeliveryAvailable === true;
-        this.profileCurrency = profile?.effectiveCurrency || DEFAULT_BILLING_CURRENCY;
-        this.profileCurrencyInitial = this.profileCurrency;
-        this.profileCurrencyChangeable = profile?.currencyChangeable !== false;
-        this.profileCurrencyBlockers = profile?.currencyBlockers ?? [];
-        this.cdr.markForCheck();
-      });
-  }
-
-  /** The e-invoice address is empty or valid (an invalid one blocks saving, so its card opens). */
-  einvoiceEndpointValid(endpoint: string | null | undefined): boolean {
-    return isEinvoiceEndpointValid(endpoint);
-  }
-
-  onSubmitProfile(): void {
-    if (!isEinvoiceEndpointValid(this.profileForm.einvoiceEndpoint)) return;
-
-    // The e-invoice format stays an admin setting; customers maintain their reference and address.
-    // The billing currency is only sent when it was changed (and may change: nothing open).
-    const currencyChanged = this.profileCurrencyChangeable && this.profileCurrency !== this.profileCurrencyInitial;
-    const profile = withOptionalCountry({
-      ...this.profileForm,
-      ...einvoiceSettingsPayload(this.profileForm),
-      standingOrderReference: this.profileForm.standingOrderReference?.trim() || null,
-      orderReferenceRequired: this.profileForm.orderReferenceRequired === true,
-      notificationRouting: fromNotificationRoutingForm(this.profileRouting),
-    });
-
-    if (currencyChanged) {
-      this.customerProfileFacade.updateCustomerProfile(profile, this.profileCurrency);
-    } else {
-      this.customerProfileFacade.updateCustomerProfile(profile);
-    }
-  }
-
-  onSetupAutoBilling(): void {
-    this.autoBillingSetupFeedback = null;
-    this.customerProfileFacade.setupAutoBilling();
-  }
-
-  onEnableAutoBilling(): void {
-    this.customerProfileFacade.enableAutoBilling();
-  }
-
-  onDisableAutoBilling(): void {
-    this.customerProfileFacade.disableAutoBilling();
-  }
-
-  private startAutoBillingConfirmationPoll(): void {
-    this.customerProfileFacade.loadCustomerProfile();
-
-    interval(3000)
-      .pipe(
-        take(20),
-        filter(() => this.autoBillingSetupFeedback === 'waiting'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.customerProfileFacade.loadCustomerProfile();
-      });
-
-    this.customerProfile$
-      .pipe(
-        filter((profile) => Boolean(profile?.hasPaymentMethodOnFile)),
-        take(1),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        if (this.autoBillingSetupFeedback === 'waiting') {
-          this.autoBillingSetupFeedback = 'confirmed';
-          this.cdr.detectChanges();
-        }
-      });
   }
 
   private registerModalCloseWatchers(): void {
@@ -5350,13 +5142,6 @@ export class SubscriptionsComponent implements OnInit {
         this.paging.reload();
         this.cdr.detectChanges();
       });
-    watchMutationModalClose({
-      loading$: this.customerProfileUpdating$,
-      error$: this.customerProfileError$,
-      open: this.editProfileModalOpen,
-      destroyRef: this.destroyRef,
-      onSuccess: () => this.notify.success($localize`:@@featureSubscriptions-profileSavedToast:Billing profile saved.`),
-    });
 
     // The confirm dialogs below show no inline error: failures are error toasts (the dialog stays open), load
     // errors stay in the page-top alerts.

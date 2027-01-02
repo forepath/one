@@ -6,9 +6,7 @@ import {
   AccountingFacade,
   AddonsFacade,
   AdminBillingFacade,
-  AdminCustomerProfilesFacade,
   AdminDatevExportsFacade,
-  AdminEmployeeProfilesFacade,
   AdminInvoiceManagerFacade,
   AdminOffersFacade,
   AdminOverviewFacade,
@@ -16,7 +14,6 @@ import {
   AdminShippingZonesFacade,
   AdminSubscriptionsFacade,
   AdminSupplierInvoiceManagerFacade,
-  AdminSupplierProfilesFacade,
   AvailabilityFacade,
   BackordersFacade,
   BillingCapabilitiesFacade,
@@ -26,9 +23,7 @@ import {
   CUSTOMER_SERVICES_FEATURE_KEY,
   ContributorNavigationFacade,
   CostCentersFacade,
-  CustomerProfileFacade,
   CustomerServicesFacade,
-  EMPLOYEE_PROFILE_FEATURE_KEY,
   InventoryFacade,
   InvoicesFacade,
   MetersFacade,
@@ -60,10 +55,8 @@ import {
   adminBillingReducer,
   adminCancelSubscription$,
   adminConfirmSubscription$,
-  adminCustomerProfilesReducer,
   adminDatevExportsReducer,
   adminDeclineSubscription$,
-  adminEmployeeProfilesReducer,
   adminInstantCancelSubscription$,
   adminInvoiceManagerMarkPaid$,
   adminInvoiceManagerMarkSent$,
@@ -87,7 +80,6 @@ import {
   adminSupplierInvoiceManagerMarkUnpaid$,
   adminSupplierInvoiceManagerReducer,
   adminSupplierInvoiceManagerVoid$,
-  adminSupplierProfilesReducer,
   adminVoidInvoice$,
   adminWithdrawSubscription$,
   applyCartPromotionCode$,
@@ -118,13 +110,10 @@ import {
   contributorNavigationReducer,
   costCentersReducer,
   createAddon$,
-  createAdminCustomerProfile$,
-  createAdminEmployeeProfile$,
   createAdminOffer$,
   createAdminProject$,
   createAdminPromotion$,
   createAdminShippingZone$,
-  createAdminSupplierProfile$,
   createInvoice$,
   createManualInvoice$,
   createMeter$,
@@ -137,18 +126,14 @@ import {
   createServiceType$,
   createSubscription$,
   createSupplierInvoice$,
-  customerProfileReducer,
   customerServicesReducer,
   deactivateAdminPromotion$,
   declineAdminOffer$,
   declineOffer$,
   deleteAddon$,
-  deleteAdminCustomerProfile$,
-  deleteAdminEmployeeProfile$,
   deleteAdminOffer$,
   deleteAdminProject$,
   deleteAdminShippingZone$,
-  deleteAdminSupplierProfile$,
   deleteManualInvoice$,
   deleteMeter$,
   deleteMeterEntry$,
@@ -159,15 +144,12 @@ import {
   deleteServicePlan$,
   deleteServiceType$,
   deleteSupplierInvoice$,
-  disableAutoBilling$,
   disconnectBillingDashboardSocket$,
   disconnectCartSocket$,
   disconnectInventorySocket$,
   disconnectProjectBoardSocket$,
   downloadDatevExport$,
-  employeeProfileReducer,
   emptyCart$,
-  enableAutoBilling$,
   enterServiceDetail$,
   expireQueuedDatevExports$,
   initiatePaymentRedirect$,
@@ -185,10 +167,7 @@ import {
   loadAdminBackorders$,
   loadAdminBackordersSummary$,
   loadAdminBillingSummary$,
-  loadAdminCustomerProfileTrustScore$,
-  loadAdminCustomerProfiles$,
   loadAdminDatevExports$,
-  loadAdminEmployeeProfiles$,
   loadAdminInvoiceManager$,
   loadAdminInvoiceSettlements$,
   loadAdminOfferAuditLogs$,
@@ -210,7 +189,6 @@ import {
   loadAdminSubscriptions$,
   loadAdminSupplierInvoiceManager$,
   loadAdminSupplierInvoiceSummary$,
-  loadAdminSupplierProfiles$,
   loadArticleOrders$,
   loadArticleOrdersSummary$,
   loadBackorders$,
@@ -223,10 +201,8 @@ import {
   loadConfigChangeEligibility$,
   loadContributorNavigation$,
   loadCostCenterResource$,
-  loadCustomerProfile$,
   loadCustomerServices$,
   loadDeliveryAddresses$,
-  loadEmployeeProfile$,
   loadHistoryInvoices$,
   loadHistoryOffers$,
   loadInventoryArticle$,
@@ -307,7 +283,6 @@ import {
   projectsReducer,
   promotionsReducer,
   publicWithdrawalReducer,
-  recomputeAdminCustomerProfileTrustScore$,
   redeemPromotion$,
   refreshCartOnFocus$,
   refreshContributorNavigationOnServerEvent$,
@@ -322,7 +297,6 @@ import {
   reloadCartAfterCheckoutConflict$,
   reloadCostCenterResources$,
   reloadCostCentersOnTenantChange$,
-  reloadEmployeeProfileAfterAdminChange$,
   reloadInventoryOnLiveChange$,
   reloadInventorySlices$,
   reloadInvoicesAfterCreate$,
@@ -350,9 +324,6 @@ import {
   runCostCenterMutation$,
   runInventoryMutation$,
   runVehicleMutation$,
-  saveAdminCustomerProfileCustomData$,
-  saveAdminEmployeeProfileCustomData$,
-  saveAdminSupplierProfileCustomData$,
   scriptsReducer,
   sendAdminOffer$,
   sendAdminOfferConfirmation$,
@@ -360,8 +331,6 @@ import {
   serviceDetailReducer,
   servicePlansReducer,
   serviceTypesReducer,
-  setupAutoBilling$,
-  setupAutoBillingRedirect$,
   shipmentsReducer,
   shopReducer,
   startServer$,
@@ -376,16 +345,12 @@ import {
   triggerDatevExportSuccessReload$,
   unsubscribeBillingSubscriptionMeters$,
   updateAddon$,
-  updateAdminCustomerProfile$,
-  updateAdminEmployeeProfile$,
   updateAdminOffer$,
   updateAdminProject$,
   updateAdminPromotion$,
   updateAdminShippingZone$,
-  updateAdminSupplierProfile$,
   updateCart$,
   updateCartItem$,
-  updateCustomerProfile$,
   updateManualInvoice$,
   updateMeter$,
   updateMeterEntry$,
@@ -405,13 +370,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { buildPageTitle } from '@forepath/decabill/frontend/util-configuration';
 import { CONSOLE_MODE_HOME, type DecabillUi } from '@forepath/decabill/frontend/util-contributor-host';
-import {
-  adminOnlyGuard,
-  authGuard,
-  identityAuthProviders,
-  identityAuthRoutes,
-  roleHomeGuard,
-} from '@forepath/identity/frontend';
+import { authGuard, identityAuthProviders, identityAuthRoutes, roleHomeGuard } from '@forepath/identity/frontend';
 import { provideActionCenter, provideActionCenterPresenters } from '@forepath/shared/frontend/feature-action-center';
 import { createUpdatesAdminRoutes, updatesAdminProviders } from '@forepath/shared/frontend/feature-updates';
 import { provideFpcControlSize } from '@forepath/shared/frontend/ui-components';
@@ -446,6 +405,7 @@ import { contributorPageGuard } from './guards/contributor-page.guard';
 import { datevExportEnabledGuard } from './guards/datev-export-enabled.guard';
 import { publicWithdrawalAccessGuard } from './guards/public-withdrawal-access.guard';
 import { provideDecabillNotificationPresenters } from './notifications/decabill-notification.presenters';
+import { profilePageTabs } from './profile-detail/profile-page-tabs.utils';
 import { BILLING_SETTINGS_LABELS } from './settings/billing-settings-labels';
 
 const contributorPageTitle = (page: { title?: string; label?: string }) => () =>
@@ -812,80 +772,6 @@ export function createBillingConsoleRoutes(
               loadComponent: () =>
                 import('./admin-billing-page/admin-billing-page.component').then((m) => m.AdminBillingPageComponent),
               title: () => buildPageTitle($localize`:@@featureContainer-adminBillingPage:Billing`),
-            },
-            {
-              path: 'customer-profiles',
-              canActivate: [authGuard, billingAdminGuard],
-              loadComponent: () =>
-                import('./admin-customer-profiles-page/admin-customer-profiles-page.component').then(
-                  (m) => m.AdminCustomerProfilesPageComponent,
-                ),
-              title: () => buildPageTitle($localize`:@@featureContainer-adminProfilesPage:Customer profiles`),
-              children: [
-                { path: ':profileId', pathMatch: 'full', redirectTo: ':profileId/overview' },
-                {
-                  path: ':profileId/:tab',
-                  loadComponent: () =>
-                    import('./profile-detail/customer-profile-detail-page/customer-profile-detail-page.component').then(
-                      (m) => m.CustomerProfileDetailPageComponent,
-                    ),
-                  title: () =>
-                    buildPageTitle($localize`:@@featureContainer-customerProfileDetailPage:Customer profile`),
-                },
-              ],
-            },
-            {
-              // Employees (admin and manager staff records): admin-only, like the settings.
-              path: 'employee-profiles',
-              canActivate: [authGuard, adminOnlyGuard],
-              loadComponent: () =>
-                import('./admin-employee-profiles-page/admin-employee-profiles-page.component').then(
-                  (m) => m.AdminEmployeeProfilesPageComponent,
-                ),
-              title: () => buildPageTitle($localize`:@@featureContainer-adminEmployeeProfilesPage:Employees`),
-              children: [
-                { path: ':profileId', pathMatch: 'full', redirectTo: ':profileId/overview' },
-                {
-                  path: ':profileId/:tab',
-                  loadComponent: () =>
-                    import('./profile-detail/employee-profile-detail-page/employee-profile-detail-page.component').then(
-                      (m) => m.EmployeeProfileDetailPageComponent,
-                    ),
-                  title: () => buildPageTitle($localize`:@@featureContainer-employeeProfileDetailPage:Employee`),
-                },
-              ],
-              providers: [
-                AdminEmployeeProfilesFacade,
-                provideState('adminEmployeeProfiles', adminEmployeeProfilesReducer),
-                provideEffects({
-                  loadAdminEmployeeProfiles$,
-                  createAdminEmployeeProfile$,
-                  updateAdminEmployeeProfile$,
-                  deleteAdminEmployeeProfile$,
-                  saveAdminEmployeeProfileCustomData$,
-                }),
-              ],
-            },
-            {
-              path: 'supplier-profiles',
-              canActivate: [authGuard, billingAdminGuard],
-              loadComponent: () =>
-                import('./admin-supplier-profiles-page/admin-supplier-profiles-page.component').then(
-                  (m) => m.AdminSupplierProfilesPageComponent,
-                ),
-              title: () => buildPageTitle($localize`:@@featureContainer-adminSupplierProfilesPage:Supplier profiles`),
-              children: [
-                { path: ':profileId', pathMatch: 'full', redirectTo: ':profileId/overview' },
-                {
-                  path: ':profileId/:tab',
-                  loadComponent: () =>
-                    import('./profile-detail/supplier-profile-detail-page/supplier-profile-detail-page.component').then(
-                      (m) => m.SupplierProfileDetailPageComponent,
-                    ),
-                  title: () =>
-                    buildPageTitle($localize`:@@featureContainer-supplierProfileDetailPage:Supplier profile`),
-                },
-              ],
             },
             {
               path: 'subscriptions',
@@ -1320,7 +1206,10 @@ export function createBillingConsoleRoutes(
         // several times (e.g. three POSTs for one licence check).
         ...VEHICLE_STATE_PROVIDERS,
         ...INVENTORY_STATE_PROVIDERS,
-        { provide: CONTRIBUTOR_PAGE_TABS, useValue: collectContributorPageTabs(contributors) },
+        {
+          provide: CONTRIBUTOR_PAGE_TABS,
+          useFactory: () => ({ ...collectContributorPageTabs(contributors), ...profilePageTabs() }),
+        },
         { provide: DNS_ACCOUNT_SECTIONS, useValue: collectDnsAccountSections(contributors) },
         { provide: SERVICE_CHART_LINES, useValue: collectServiceChartLines(contributors) },
         {
@@ -1345,8 +1234,6 @@ export function createBillingConsoleRoutes(
         ContributorNavigationFacade,
         CustomerServicesFacade,
         AdminInvoiceManagerFacade,
-        AdminCustomerProfilesFacade,
-        AdminSupplierProfilesFacade,
         AdminSupplierInvoiceManagerFacade,
         AdminSubscriptionsFacade,
         AdminPromotionsFacade,
@@ -1360,7 +1247,6 @@ export function createBillingConsoleRoutes(
         ProjectTimeEntriesFacade,
         ProjectBoardSocketFacade,
         BackordersFacade,
-        CustomerProfileFacade,
         AvailabilityFacade,
         provideState('subscriptions', subscriptionsReducer),
         provideState('subscriptionConfigChange', subscriptionConfigChangeReducer),
@@ -1378,8 +1264,6 @@ export function createBillingConsoleRoutes(
         provideState(CUSTOMER_SERVICES_FEATURE_KEY, customerServicesReducer),
         provideState('adminDatevExports', adminDatevExportsReducer),
         provideState('adminInvoiceManager', adminInvoiceManagerReducer),
-        provideState('adminCustomerProfiles', adminCustomerProfilesReducer),
-        provideState('adminSupplierProfiles', adminSupplierProfilesReducer),
         provideState('adminSupplierInvoiceManager', adminSupplierInvoiceManagerReducer),
         provideState('adminSubscriptions', adminSubscriptionsReducer),
         provideState('adminPromotions', adminPromotionsReducer),
@@ -1455,9 +1339,6 @@ export function createBillingConsoleRoutes(
           reloadAdminBackordersAfterMutation$,
           mutateAdminBackorder$,
         }),
-        provideState('customerProfile', customerProfileReducer),
-        provideState(EMPLOYEE_PROFILE_FEATURE_KEY, employeeProfileReducer),
-        provideEffects({ loadEmployeeProfile$, reloadEmployeeProfileAfterAdminChange$ }),
         provideState('availability', availabilityReducer),
         provideState('subscriptionServerInfo', subscriptionServerInfoReducer),
         provideState('billingDashboardSocket', billingDashboardSocketReducer),
@@ -1536,12 +1417,6 @@ export function createBillingConsoleRoutes(
           loadBackorders$,
           retryBackorder$,
           cancelBackorder$,
-          loadCustomerProfile$,
-          updateCustomerProfile$,
-          setupAutoBilling$,
-          setupAutoBillingRedirect$,
-          enableAutoBilling$,
-          disableAutoBilling$,
           checkAvailability$,
           checkAvailabilityAlternatives$,
           previewPricing$,
@@ -1580,10 +1455,6 @@ export function createBillingConsoleRoutes(
           adminInvoiceManagerWriteOff$,
           adminInvoiceManagerRefund$,
           loadAdminInvoiceSettlements$,
-          loadAdminCustomerProfiles$,
-          loadAdminCustomerProfileTrustScore$,
-          recomputeAdminCustomerProfileTrustScore$,
-          saveAdminCustomerProfileCustomData$,
           loadAdminSubscriptions$,
           adminCancelSubscription$,
           adminWithdrawSubscription$,
@@ -1598,14 +1469,6 @@ export function createBillingConsoleRoutes(
           pollQueuedDatevExports$,
           expireQueuedDatevExports$,
           downloadDatevExport$,
-          createAdminCustomerProfile$,
-          updateAdminCustomerProfile$,
-          deleteAdminCustomerProfile$,
-          loadAdminSupplierProfiles$,
-          createAdminSupplierProfile$,
-          updateAdminSupplierProfile$,
-          deleteAdminSupplierProfile$,
-          saveAdminSupplierProfileCustomData$,
           loadAdminSupplierInvoiceSummary$,
           loadAdminSupplierInvoiceManager$,
           parseSupplierInvoiceDocument$,

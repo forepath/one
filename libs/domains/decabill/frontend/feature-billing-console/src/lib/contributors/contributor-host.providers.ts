@@ -3,6 +3,8 @@ import { type Environment, ENVIRONMENT } from '@forepath/decabill/frontend/util-
 import {
   ACCOUNT_SELECT,
   CONSOLE_CAPABILITIES,
+  CURRENCY_PRICES,
+  TURNOVER_CHART,
   CONSOLE_FRAME_HOST,
   CUSTOMER_SELECT,
   QUICK_SEARCH_HOST,
@@ -22,7 +24,9 @@ import { API_URL, CLIPBOARD, ContributorInjectorsService, NOTIFY } from '@forepa
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS } from '../billing-country-options';
+import { TurnoverChartComponent } from '../profile-detail/turnover-chart/turnover-chart.component';
 import { ServiceChartLinesService } from '../service-detail-page/chart-lines/service-chart-lines.service';
+import { CatalogCurrencyPricesComponent } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 
 import { ConsoleCapabilitiesService } from './console-capabilities.service';
 import { ConsoleFrameHostService } from './console-frame-host.service';
@@ -50,6 +54,8 @@ export const CONTRIBUTOR_HOST_PROVIDERS: readonly Provider[] = [
   { provide: CUSTOMER_SELECT, useValue: BillingAdminUserSelectComponent },
   { provide: ACCOUNT_SELECT, useValue: BillingAdminUserSelectComponent },
   { provide: LINK_TARGET_SEARCH, useExisting: LinkTargetSearchService },
+  { provide: CURRENCY_PRICES, useValue: CatalogCurrencyPricesComponent },
+  { provide: TURNOVER_CHART, useValue: TurnoverChartComponent },
   { provide: COUNTRIES, useValue: BILLING_COUNTRY_OPTIONS },
   {
     provide: HAS_ACCOUNT_PASSWORD,

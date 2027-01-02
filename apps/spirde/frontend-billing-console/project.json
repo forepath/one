@@ -13,6 +13,7 @@
         "libs/domains/decabill/areas/files/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/notifications/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/platform/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/profiles/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/search/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/signing/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/tax-currency/console/src/i18n/messages.de.xlf",

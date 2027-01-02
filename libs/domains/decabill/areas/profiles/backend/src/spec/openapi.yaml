@@ -23,6 +23,12 @@ paths:
       operationId: updateCustomerProfile
       security:
         - bearerAuth: [customer_profile:write]
+      parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
       requestBody:
         required: true
         content:
@@ -48,6 +54,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /customer-profile/currency:
     put:
       summary: Change the billing currency of the customer
@@ -59,6 +68,12 @@ paths:
       operationId: updateCustomerBillingCurrency
       security:
         - bearerAuth: [customer_profile:write]
+      parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
       requestBody:
         required: true
         content:
@@ -85,7 +100,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Something is still open
+          description: >-
+            Something is still open. Or somebody else has changed it in the meantime (code `ENTRY_CHANGED`, with `current`).
           content:
             application/json:
               schema:
@@ -178,6 +194,11 @@ paths:
       security:
         - bearerAuth: [customer_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -195,6 +216,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomerProfileResponse'
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Admin Billing]
       summary: Delete customer billing profile (admin only)
@@ -202,6 +226,11 @@ paths:
       security:
         - bearerAuth: [customer_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -209,6 +238,9 @@ paths:
       responses:
         '204':
           description: Profile deleted
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /admin/billing/customer-profiles/{id}/data:
     post:
       tags: [Admin Billing]
@@ -220,6 +252,11 @@ paths:
       security:
         - bearerAuth: [customer_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -238,7 +275,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminCustomerProfileDetailResponse'
         '409':
-          description: Custom data key already exists
+          description: >-
+            Custom data key already exists. Or somebody else has changed it in the meantime (code `ENTRY_CHANGED`, with `current`).
   /admin/billing/customer-profiles/{id}/data/{key}:
     post:
       tags: [Admin Billing]
@@ -250,6 +288,11 @@ paths:
       security:
         - bearerAuth: [customer_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -277,6 +320,9 @@ paths:
                 $ref: '#/components/schemas/AdminCustomerProfileDetailResponse'
         '404':
           description: Custom data key not found
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Admin Billing]
       summary: Delete custom data key on customer billing profile (admin only)
@@ -287,6 +333,11 @@ paths:
       security:
         - bearerAuth: [customer_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -308,6 +359,9 @@ paths:
                 $ref: '#/components/schemas/AdminCustomerProfileDetailResponse'
         '404':
           description: Custom data key not found
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /admin/billing/customer-profiles/{id}/currency:
     put:
       tags: [Admin Billing]
@@ -319,6 +373,11 @@ paths:
       security:
         - bearerAuth: [customer_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -349,7 +408,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: Something is still open
+          description: >-
+            Something is still open. Or somebody else has changed it in the meantime (code `ENTRY_CHANGED`, with `current`).
           content:
             application/json:
               schema:
@@ -447,6 +507,11 @@ paths:
       security:
         - bearerAuth: [customer_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -462,6 +527,9 @@ paths:
           description: Not an admin, or insufficient token scope
         '404':
           description: Customer profile not found
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /employee-profile:
     get:
       summary: Get own employee profile
@@ -571,6 +639,11 @@ paths:
       security:
         - bearerAuth: [employee_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -588,6 +661,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Admin Billing]
       summary: Delete employee profile (admin only)
@@ -596,6 +672,11 @@ paths:
       security:
         - bearerAuth: [employee_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -603,6 +684,9 @@ paths:
       responses:
         '204':
           description: Employee profile deleted
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /admin/billing/employee-profiles/{id}/overview:
     get:
       tags: [Admin Billing]
@@ -745,6 +829,11 @@ paths:
       security:
         - bearerAuth: [employee_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -763,7 +852,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
         '409':
-          description: Custom data key already exists
+          description: >-
+            Custom data key already exists. Or somebody else has changed it in the meantime (code `ENTRY_CHANGED`, with `current`).
   /admin/billing/employee-profiles/{id}/data/{key}:
     post:
       tags: [Admin Billing]
@@ -772,6 +862,11 @@ paths:
       security:
         - bearerAuth: [employee_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -799,6 +894,9 @@ paths:
                 $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
         '404':
           description: Custom data key not found
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Admin Billing]
       summary: Delete custom data key on employee profile (admin only)
@@ -806,6 +904,11 @@ paths:
       security:
         - bearerAuth: [employee_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -827,6 +930,9 @@ paths:
                 $ref: '#/components/schemas/AdminEmployeeProfileDetailResponse'
         '404':
           description: Custom data key not found
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /admin/billing/supplier-profiles:
     get:
       tags: [Admin Billing]
@@ -895,6 +1001,11 @@ paths:
       security:
         - bearerAuth: [supplier_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -912,6 +1023,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminSupplierProfileDetailResponse'
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Admin Billing]
       summary: Delete supplier billing profile (admin only)
@@ -920,6 +1034,11 @@ paths:
       security:
         - bearerAuth: [supplier_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -927,6 +1046,9 @@ paths:
       responses:
         '204':
           description: Supplier profile deleted
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /admin/billing/supplier-profiles/{id}/overview:
     get:
       tags: [Admin Billing]
@@ -1017,6 +1139,11 @@ paths:
       security:
         - bearerAuth: [supplier_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1028,6 +1155,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminSupplierProfileDetailResponse'
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /admin/billing/supplier-profiles/{id}/data:
     post:
       tags: [Admin Billing]
@@ -1036,6 +1166,11 @@ paths:
       security:
         - bearerAuth: [supplier_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1054,7 +1189,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminSupplierProfileDetailResponse'
         '409':
-          description: Custom data key already exists
+          description: >-
+            Custom data key already exists. Or somebody else has changed it in the meantime (code `ENTRY_CHANGED`, with `current`).
   /admin/billing/supplier-profiles/{id}/data/{key}:
     post:
       tags: [Admin Billing]
@@ -1063,6 +1199,11 @@ paths:
       security:
         - bearerAuth: [supplier_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1090,6 +1231,9 @@ paths:
                 $ref: '#/components/schemas/AdminSupplierProfileDetailResponse'
         '404':
           description: Custom data key not found
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Admin Billing]
       summary: Delete custom data key on supplier billing profile (admin only)
@@ -1097,6 +1241,11 @@ paths:
       security:
         - bearerAuth: [supplier_profile:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `customDataVersion` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1118,6 +1267,9 @@ paths:
                 $ref: '#/components/schemas/AdminSupplierProfileDetailResponse'
         '404':
           description: Custom data key not found
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /customer-references:
     get:
       tags: [Customer References]
@@ -1195,6 +1347,11 @@ paths:
       security:
         - bearerAuth: [references:write]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1212,6 +1369,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomerReference'
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Customer References]
       summary: Delete own reference
@@ -1221,6 +1381,11 @@ paths:
       security:
         - bearerAuth: [references:write]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1228,6 +1393,9 @@ paths:
       responses:
         '204':
           description: Deleted
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
   /admin/billing/customer-references:
     get:
       tags: [Admin Billing]
@@ -1309,6 +1477,11 @@ paths:
       security:
         - bearerAuth: [references:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1326,6 +1499,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomerReference'
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
     delete:
       tags: [Admin Billing]
       summary: Delete a customer reference (admin)
@@ -1335,6 +1511,11 @@ paths:
       security:
         - bearerAuth: [references:admin]
       parameters:
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` as the caller has read it. Without the header nothing is compared.
         - name: id
           in: path
           required: true
@@ -1342,7 +1523,9 @@ paths:
       responses:
         '204':
           description: Deleted
-
+        '409':
+          description: >-
+            Somebody else has changed it in the meantime (code `ENTRY_CHANGED`). Nothing is saved, and `current` holds it as it is now.
 components:
   schemas:
     CustomerProfileDto:
@@ -1468,6 +1651,8 @@ components:
         - $ref: '#/components/schemas/CustomerProfileResponse'
         - type: object
           properties:
+            customDataVersion:
+              { type: string, description: The same for the custom data alone. }
             numberScope:
               {
                 type: string,
@@ -1625,6 +1810,11 @@ components:
         - $ref: '#/components/schemas/AdminEmployeeProfileListItem'
         - type: object
           properties:
+            version:
+              type: string
+              description: Changes with every edit. Send it back in `X-Entry-Version`, so that no change of somebody else is overwritten.
+            customDataVersion:
+              { type: string, description: The same for the custom data alone. }
             numberScope:
               {
                 type: string,
@@ -1747,6 +1937,11 @@ components:
         - $ref: '#/components/schemas/SupplierProfileFieldsDto'
         - type: object
           properties:
+            version:
+              type: string
+              description: Changes with every edit. Send it back in `X-Entry-Version`, so that no change of somebody else is overwritten.
+            customDataVersion:
+              { type: string, description: The same for the custom data alone. }
             id: { type: string, format: uuid }
             supplierNumber: { type: string }
             trustScore: { type: integer, nullable: true }
@@ -2048,6 +2243,9 @@ components:
           updatedAt,
         ]
       properties:
+        version:
+          type: string
+          description: Changes with every edit. Send it back in `X-Entry-Version`, so that no change of somebody else is overwritten.
         id: { type: string, format: uuid }
         userId: { type: string, format: uuid }
         kind: { $ref: '#/components/schemas/CustomerReferenceKind' }

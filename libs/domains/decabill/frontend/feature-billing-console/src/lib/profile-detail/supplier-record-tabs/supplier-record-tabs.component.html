@@ -1,0 +1,21 @@
+@switch (tab()) {
+  @case ('invoices') {
+    @if (recordId()) {
+      <framework-admin-billing-page class="d-flex flex-column flex-grow-1 min-h-0" [embeddedSupplierId]="recordId()" />
+    }
+  }
+  @case ('contracts') {
+    <framework-profile-related-list
+      [ariaLabel]="contractsLabel"
+      [columns]="contractColumns"
+      [load]="loadContracts"
+      emptyIcon="file-earmark-text"
+    />
+  }
+  @case ('articles') {
+    <framework-supplier-articles [supplierId]="recordId()" />
+  }
+  @case ('documents') {
+    <ng-container decabillLinkedDocuments linkType="supplier_profile" [targetId]="recordId()" [nested]="false" />
+  }
+}

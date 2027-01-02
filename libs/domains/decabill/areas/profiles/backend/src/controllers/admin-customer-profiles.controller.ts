@@ -12,6 +12,7 @@ import {
   type RequestWithUser,
 } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/shared/backend/util-access';
+import { Protected, Unprotected } from '@forepath/shared/backend/util-versions';
 import {
   Body,
   Controller,
@@ -28,6 +29,7 @@ import {
   Req,
 } from '@nestjs/common';
 
+import { CUSTOMER_PROFILE_VERSION, CUSTOMER_DATA_VERSION } from '../constants/profile-versions.constants';
 import { CreateAdminCustomerProfileDto } from '../dto/admin-customer-profile.dto';
 import { AddCustomDataDto, UpdateCustomDataDto } from '../dto/custom-data.dto';
 import { UpdateCustomerBillingCurrencyDto } from '../dto/customer-billing-currency.dto';
@@ -81,6 +83,9 @@ export class AdminCustomerProfilesController {
   }
 
   @Post(':id')
+  @Protected(CUSTOMER_PROFILE_VERSION, {
+    current: (customers: AdminCustomerProfilesController, { params }) => customers.get(String(params['id'])),
+  })
   async update(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: CustomerProfileDto,
@@ -90,6 +95,9 @@ export class AdminCustomerProfilesController {
 
   /** Changes the customer's billing currency (`null` = tenant default); 409 with `blockers` while anything is open. */
   @Put(':id/currency')
+  @Protected(CUSTOMER_PROFILE_VERSION, {
+    current: (customers: AdminCustomerProfilesController, { params }) => customers.get(String(params['id'])),
+  })
   async updateCurrency(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: UpdateCustomerBillingCurrencyDto,
@@ -98,6 +106,7 @@ export class AdminCustomerProfilesController {
   }
 
   @Post(':id/trust-score/recompute')
+  @Unprotected('Only calculates the trust score')
   async recomputeTrustScore(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<ProfileTrustScore<Date>> {
@@ -105,6 +114,7 @@ export class AdminCustomerProfilesController {
   }
 
   @Post(':id/vat-id/revalidate')
+  @Unprotected('Only asks for the state of the VAT ID again')
   async revalidateVatId(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<CustomerProfileResponse<Date>> {
@@ -112,6 +122,9 @@ export class AdminCustomerProfilesController {
   }
 
   @Post(':id/vat-id/mark-validated')
+  @Protected(CUSTOMER_PROFILE_VERSION, {
+    current: (customers: AdminCustomerProfilesController, { params }) => customers.get(String(params['id'])),
+  })
   async markVatIdValidated(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<CustomerProfileResponse<Date>> {
@@ -119,6 +132,9 @@ export class AdminCustomerProfilesController {
   }
 
   @Post(':id/data')
+  @Protected(CUSTOMER_DATA_VERSION, {
+    current: (customers: AdminCustomerProfilesController, { params }) => customers.get(String(params['id'])),
+  })
   async addCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: AddCustomDataDto,
@@ -127,6 +143,9 @@ export class AdminCustomerProfilesController {
   }
 
   @Post(':id/data/:key')
+  @Protected(CUSTOMER_DATA_VERSION, {
+    current: (customers: AdminCustomerProfilesController, { params }) => customers.get(String(params['id'])),
+  })
   async updateCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Param('key') key: string,
@@ -136,6 +155,9 @@ export class AdminCustomerProfilesController {
   }
 
   @Delete(':id/data/:key')
+  @Protected(CUSTOMER_DATA_VERSION, {
+    current: (customers: AdminCustomerProfilesController, { params }) => customers.get(String(params['id'])),
+  })
   async deleteCustomData(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Param('key') key: string,
@@ -145,6 +167,9 @@ export class AdminCustomerProfilesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Protected(CUSTOMER_PROFILE_VERSION, {
+    current: (customers: AdminCustomerProfilesController, { params }) => customers.get(String(params['id'])),
+  })
   async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<void> {
     await this.customerProfilesAdminService.delete(id);
   }

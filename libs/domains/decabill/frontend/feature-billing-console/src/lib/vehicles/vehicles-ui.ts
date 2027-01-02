@@ -649,16 +649,7 @@ export function formatDuration(minutes: number | null | undefined): string {
   return hours > 0 ? `${hours} h ${String(rest).padStart(2, '0')} min` : `${rest} min`;
 }
 
-/** File size `1.2 MB`. */
-export function formatFileSize(bytes: number | null | undefined): string {
-  if (!bytes || bytes < 0) return '0 B';
-
-  if (bytes < 1024) return `${bytes} B`;
-
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString(billingLocale(), { maximumFractionDigits: 0 })} KB`;
-
-  return `${(bytes / 1024 / 1024).toLocaleString(billingLocale(), { maximumFractionDigits: 1 })} MB`;
-}
+export { formatFileSize } from '@forepath/decabill/frontend/ui-billing-format';
 
 /** ISO date-time → `datetime-local` input value (local time, minutes). */
 export function toLocalInput(value: string | Date | null | undefined): string {

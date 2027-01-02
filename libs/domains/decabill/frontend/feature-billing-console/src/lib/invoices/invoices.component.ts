@@ -39,6 +39,7 @@ import {
   dbCopyIdItem,
   getUnnumberedInvoiceLabel,
 } from '@forepath/decabill/frontend/ui-texts';
+import { ReferenceSummaryDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
@@ -86,7 +87,6 @@ import {
 } from 'rxjs';
 
 import { getInvoiceStatusBadgeTone, getInvoiceStatusLabel } from '../billing-status-labels';
-import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
 import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
 import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
@@ -110,7 +110,7 @@ type PaymentReturnFeedback = 'waiting';
   selector: 'framework-billing-invoices',
   standalone: true,
   imports: [
-    CustomerReferencesSummaryComponent,
+    ReferenceSummaryDirective,
     FpcMoneyPipe,
     CommonModule,
     FormsModule,

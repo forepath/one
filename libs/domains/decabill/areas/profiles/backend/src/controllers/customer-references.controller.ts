@@ -1,6 +1,7 @@
 import type { CustomerReferenceItem, CustomerReferenceList } from '@decabill/profiles-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/shared/backend/util-access';
+import { Protected } from '@forepath/shared/backend/util-versions';
 import {
   BadRequestException,
   Body,
@@ -18,6 +19,7 @@ import {
   Req,
 } from '@nestjs/common';
 
+import { CUSTOMER_REFERENCE_VERSION } from '../constants/profile-versions.constants';
 import { CreateCustomerReferenceDto, UpdateCustomerReferenceDto } from '../dto/customer-reference.dto';
 import { CustomerReferencesService } from '../services/references/customer-references.service';
 
@@ -71,6 +73,10 @@ export class CustomerReferencesController {
 
   @Patch(':id')
   @RequireScopes('references:write')
+  @Protected(CUSTOMER_REFERENCE_VERSION, {
+    current: (references: CustomerReferencesController, request) =>
+      references.get(request, String(request.params['id'])),
+  })
   async update(
     @Req() req: RequestWithUser,
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
@@ -84,6 +90,10 @@ export class CustomerReferencesController {
   @Delete(':id')
   @RequireScopes('references:write')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Protected(CUSTOMER_REFERENCE_VERSION, {
+    current: (references: CustomerReferencesController, request) =>
+      references.get(request, String(request.params['id'])),
+  })
   async delete(
     @Req() req: RequestWithUser,
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,

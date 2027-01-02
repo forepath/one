@@ -10,12 +10,10 @@ import {
   getActiveStatusLabel,
   getBackorderStatusBadgeTone,
   getBackorderStatusLabel,
-  getCustomerTrustLevelLabel,
   getInvoiceStatusBadgeTone,
   getInvoiceStatusLabel,
   getOfferStatusBadgeTone,
   getOfferStatusLabel,
-  getProfileCompleteLabel,
   getPromotionRedemptionStatusLabel,
   getProjectStatusLabel,
   getProjectTimeEntryBillingStatusLabel,
@@ -147,29 +145,6 @@ export function activeState(isActive: boolean): FpcTableState {
   return isActive
     ? { label: getActiveStatusLabel(true), tone: 'success', icon: 'check-circle-fill' }
     : { label: getActiveStatusLabel(false), tone: 'neutral', icon: 'pause-circle' };
-}
-
-/** Customer trust traffic light (green / yellow / red; unscored = neutral). */
-export function trustState(level: string | null | undefined): FpcTableState {
-  const label = getCustomerTrustLevelLabel(level);
-
-  switch (level) {
-    case 'green':
-      return { label, tone: 'success', icon: 'shield-check' };
-    case 'yellow':
-      return { label, tone: 'warning', icon: 'shield-exclamation' };
-    case 'red':
-      return { label, tone: 'danger', icon: 'shield-x' };
-    default:
-      return { label, tone: 'neutral', icon: 'shield' };
-  }
-}
-
-/** Billing / supplier profile completeness. */
-export function profileCompleteState(isComplete: boolean): FpcTableState {
-  return isComplete
-    ? { label: getProfileCompleteLabel(true), tone: 'success', icon: 'check-circle-fill' }
-    : { label: getProfileCompleteLabel(false), tone: 'warning', icon: 'clock' };
 }
 
 /** Promotion redemption state (active / exhausted / expired / cancelled). */

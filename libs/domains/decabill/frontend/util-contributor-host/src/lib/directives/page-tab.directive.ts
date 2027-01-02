@@ -1,6 +1,7 @@
 import { Directive, inject, input, inputBinding, type OnInit, ViewContainerRef } from '@angular/core';
 
 import { PAGE_TABS } from '../constants/host-services.tokens';
+import type { PageTabSubject } from '../types/page-tab.types';
 
 /**
  * Shows a tab that another contributor adds to this page:
@@ -15,6 +16,8 @@ export class PageTabDirective implements OnInit {
   readonly tabId = input.required<string>();
   readonly recordId = input.required<string>();
   readonly adminMode = input(false);
+  /** More about the record, for pages whose tabs need it. */
+  readonly subject = input<PageTabSubject | null>(null);
 
   ngOnInit(): void {
     this.container.createComponent(this.tabs.view, {
@@ -23,6 +26,7 @@ export class PageTabDirective implements OnInit {
         inputBinding('tabId', this.tabId),
         inputBinding('recordId', this.recordId),
         inputBinding('adminMode', this.adminMode),
+        ...(this.subject() ? [inputBinding('subject', this.subject)] : []),
       ],
     });
   }

@@ -1,0 +1,24 @@
+<fpc-modal [(open)]="open" size="lg" i18n-title="@@featureAdminProfiles-createTitle" title="Create billing profile">
+  @if (error(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
+  <decabill-customer-profile-fields [form]="form()" prefix="create" [(routing)]="routing">
+    <ng-container profileIdentity>
+      <fpc-form-field forId="createProfileUser" i18n-label="@@featureAdminInvoices-user" label="Customer">
+        <ng-container
+          #userSelect="decabillAccountSelect"
+          decabillAccountSelect
+          inputId="createProfileUser"
+          [users]="users()"
+          [(selectedUserId)]="form().userId"
+          [required]="true"
+        />
+      </fpc-form-field>
+    </ng-container>
+  </decabill-customer-profile-fields>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="primary" (clicked)="submit()" [disabled]="saving()" i18n="@@featureAdminProfiles-create">
+      Create
+    </fpc-button>
+  </div>
+</fpc-modal>

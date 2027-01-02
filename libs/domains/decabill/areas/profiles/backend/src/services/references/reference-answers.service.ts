@@ -3,6 +3,7 @@ import { type CustomerReferenceItem, REFERENCE_FILES, type ReferenceFilesApi } f
 import { Inject, Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 
+import { CUSTOMER_REFERENCE_VERSION } from '../../constants/profile-versions.constants';
 import type { CustomerReferenceEntity } from '../../entities/customer-reference.entity';
 import { referenceKey } from '../../utils/reference-details.utils';
 import { ProfileContributionsService } from '../profile-contributions.service';
@@ -55,6 +56,7 @@ export class ReferenceAnswersService {
             deletable: !inUse,
             createdAt: file.createdAt,
           })),
+        version: CUSTOMER_REFERENCE_VERSION.of(reference),
         createdAt: reference.createdAt,
         updatedAt: reference.updatedAt,
       };

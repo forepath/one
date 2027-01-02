@@ -13,8 +13,15 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
-  CustomerReferencesService,
   type CustomerReferenceScope,
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasReferencesInput,
+  isCustomerReferencesFormValid,
+  REFERENCE_REGISTRY,
+} from '@decabill/profiles-api';
+import {
   OffersFacade,
   type CustomerOfferDetailResponse,
   type CustomerOfferListItem,
@@ -27,6 +34,11 @@ import {
   dbBulkSummary,
   getUnnumberedOfferLabel,
 } from '@forepath/decabill/frontend/ui-texts';
+import {
+  offeredToken,
+  ReferenceOrderFieldsDirective,
+  ReferenceSummaryDirective,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -65,17 +77,7 @@ import {
 import { BehaviorSubject, firstValueFrom, map, of, switchMap } from 'rxjs';
 
 import { canCustomerRespondToOffer, getOfferStatusBadgeTone, getOfferStatusLabel } from '../billing-status-labels';
-import { CustomerReferencesOrderFormComponent } from '../customer-references/customer-references-order-form/customer-references-order-form.component';
-import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  hasCustomerReferences,
-  isCustomerReferencesFormValid,
-  referencesErrorMessage,
-  uploadOrderReferenceDocument,
-} from '../customer-references/customer-references.util';
+import { referencesErrorMessage } from '../customer-references/references-error.utils';
 import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
 import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { formatOfferInvoicing } from '../offer-invoicing/offer-invoicing.util';
@@ -101,8 +103,8 @@ type CustomerOffersTab = 'pending' | 'history';
     OfferLineStartPricesComponent,
     DocumentTermsSummaryDirective,
     DocumentNoteSummaryDirective,
-    CustomerReferencesOrderFormComponent,
-    CustomerReferencesSummaryComponent,
+    ReferenceOrderFieldsDirective,
+    ReferenceSummaryDirective,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcDataTableComponent,
@@ -147,7 +149,7 @@ export class OffersPageComponent implements OnInit {
       cloudAccountSelectionsComplete(this.acceptTarget()?.lineItems ?? [], this.acceptCloudSelections()),
   );
   readonly ownReferences: CustomerReferenceScope = { kind: 'customer' };
-  private readonly customerReferences = inject(CustomerReferencesService);
+  private readonly customerReferences = inject(offeredToken(REFERENCE_REGISTRY));
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly offersFacade = inject(OffersFacade);
@@ -364,7 +366,7 @@ export class OffersPageComponent implements OnInit {
     if (!target || !this.acceptValid() || this.acceptUploading()) return;
 
     const input = customerReferencesFormToInput(this.acceptReferences());
-    const references = hasCustomerReferences(input) ? input : undefined;
+    const references = hasReferencesInput(input) ? input : undefined;
     const document = this.acceptDocument();
     const cloudAccountSelections = buildCloudAccountSelections(target.lineItems ?? [], this.acceptCloudSelections());
     const accept = () => {
@@ -386,7 +388,7 @@ export class OffersPageComponent implements OnInit {
 
     this.acceptUploading.set(true);
     this.acceptError.set(null);
-    uploadOrderReferenceDocument(this.customerReferences, this.ownReferences, input, document).subscribe({
+    this.customerReferences.storeOrder(this.ownReferences, input, document).subscribe({
       next: () => {
         this.acceptUploading.set(false);
         accept();

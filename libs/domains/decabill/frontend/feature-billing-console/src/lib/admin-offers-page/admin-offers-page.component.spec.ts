@@ -1,13 +1,14 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { REFERENCE_REGISTRY } from '@decabill/profiles-api';
 import {
   AdminOffersFacade,
   AdminBillingService,
   AdminOffersService,
-  CustomerReferencesService,
   type AdminOfferListItem,
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
@@ -87,7 +88,7 @@ describe('AdminOffersPageComponent (data list)', () => {
         DecimalPipe,
         { provide: AdminOffersFacade, useValue: facade },
         { provide: AdminOffersService, useValue: service },
-        { provide: CustomerReferencesService, useValue: { list: jest.fn(() => of({ items: [], total: 0 })) } },
+        { provide: offeredToken(REFERENCE_REGISTRY), useValue: { list: jest.fn(() => of({ items: [], total: 0 })) } },
         {
           provide: AdminBillingService,
           useValue: {

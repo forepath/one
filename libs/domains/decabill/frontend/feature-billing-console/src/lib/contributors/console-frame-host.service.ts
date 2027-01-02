@@ -1,18 +1,18 @@
 import { computed, inject, Injectable, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { OWN_CUSTOMER, OWN_EMPLOYEE } from '@decabill/profiles-api';
 import {
   BillingCapabilitiesFacade,
   CartFacade,
   ContributorNavigationFacade,
-  CustomerProfileFacade,
   CustomerServicesFacade,
-  EmployeeProfileFacade,
   OffersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type {
-  ConsoleFrameHostApi,
-  ConsoleNavItem,
-  NavigationPart,
+import {
+  type ConsoleFrameHostApi,
+  type ConsoleNavItem,
+  type NavigationPart,
+  offeredToken,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import { map } from 'rxjs';
 
@@ -28,9 +28,9 @@ export class ConsoleFrameHostService implements ConsoleFrameHostApi {
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly cart = inject(CartFacade);
   private readonly contributorNavigation = inject(ContributorNavigationFacade);
-  private readonly customerProfile = inject(CustomerProfileFacade);
+  private readonly customerProfile = inject(offeredToken(OWN_CUSTOMER));
   private readonly customerServices = inject(CustomerServicesFacade);
-  private readonly employeeProfile = inject(EmployeeProfileFacade);
+  private readonly employeeProfile = inject(offeredToken(OWN_EMPLOYEE));
   private readonly offers = inject(OffersFacade);
   private readonly pages = collectContributorPages(this.contributors);
   private readonly areGlobalViewsAllowed = toSignal(this.capabilities.globalViewsAllowed$, { initialValue: false });
@@ -47,7 +47,7 @@ export class ConsoleFrameHostService implements ConsoleFrameHostApi {
     admin: this.toItems('admin'),
   };
   readonly customerNumber = toSignal(
-    this.customerProfile.getCustomerProfile$().pipe(map((profile) => profile?.customerNumber?.trim() || null)),
+    this.customerProfile.profile$.pipe(map((profile) => profile?.customerNumber?.trim() || null)),
     { initialValue: null },
   );
   readonly employeeNumber = toSignal(this.employeeProfile.employeeNumber$, { initialValue: null });
@@ -67,14 +67,14 @@ export class ConsoleFrameHostService implements ConsoleFrameHostApi {
   }
 
   openSession(): void {
-    this.customerProfile.loadCustomerProfile();
+    this.customerProfile.load();
     this.offers.loadOffersSummary({ silent: true });
     this.contributorNavigation.load();
     this.cart.connect();
   }
 
   closeSession(): void {
-    this.customerProfile.clearCustomerProfile();
+    this.customerProfile.clear();
     this.offers.clearOffers();
     this.contributorNavigation.clear();
     this.customerServices.clear();
@@ -90,11 +90,11 @@ export class ConsoleFrameHostService implements ConsoleFrameHostApi {
   }
 
   loadEmployee(): void {
-    this.employeeProfile.loadEmployeeProfile();
+    this.employeeProfile.load();
   }
 
   clearEmployee(): void {
-    this.employeeProfile.clearEmployeeProfile();
+    this.employeeProfile.clear();
   }
 
   private toItems(area: 'customer' | 'admin'): Signal<ConsoleNavItem[]> {

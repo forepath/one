@@ -14,10 +14,10 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   BackordersFacade,
   BillingDashboardSocketFacade,
-  CustomerProfileFacade,
   getBillingServerLocationLabel,
   InvoicesFacade,
   isBillingServerOff,
@@ -50,6 +50,7 @@ import {
   DB_DL_CONSOLE,
 } from '@forepath/decabill/frontend/ui-texts';
 import { type Environment, ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcTabGroupComponent,
@@ -145,7 +146,7 @@ export class OverviewComponent implements OnInit {
   private readonly notify = inject(NotifyService);
   private readonly backordersFacade = inject(BackordersFacade);
   private readonly projectsFacade = inject(ProjectsFacade);
-  private readonly customerProfileFacade = inject(CustomerProfileFacade);
+  private readonly customerProfileFacade = inject(offeredToken(OWN_CUSTOMER));
   private readonly invoicesFacade = inject(InvoicesFacade);
 
   readonly sshAccessConfirmModalOpen = signal(false);
@@ -354,10 +355,10 @@ export class OverviewComponent implements OnInit {
   readonly projectsLoading$ = this.projectsFacade.loading$;
   readonly projectsError$ = this.projectsFacade.error$;
 
-  readonly customerProfile$ = this.customerProfileFacade.getCustomerProfile$();
-  readonly customerProfileLoading$ = this.customerProfileFacade.getCustomerProfileLoading$();
-  readonly isCustomerProfileComplete$ = this.customerProfileFacade.isCustomerProfileComplete$();
-  readonly isCustomerProfileComplete = toSignal(this.customerProfileFacade.isCustomerProfileComplete$(), {
+  readonly customerProfile$ = this.customerProfileFacade.profile$;
+  readonly customerProfileLoading$ = this.customerProfileFacade.loading$;
+  readonly isCustomerProfileComplete$ = this.customerProfileFacade.isComplete$;
+  readonly isCustomerProfileComplete = toSignal(this.customerProfileFacade.isComplete$, {
     initialValue: false,
   });
   private readonly shopFacade = inject(ShopFacade);
@@ -486,7 +487,7 @@ export class OverviewComponent implements OnInit {
     this.backordersFacade.loadBackorders();
     this.projectsFacade.loadProjects();
     this.projectsFacade.loadCatalogSummary();
-    this.customerProfileFacade.loadCustomerProfile();
+    this.customerProfileFacade.load();
     this.shopFacade.loadDeliveryAddresses();
     this.shipmentsFacade.loadSummary();
     this.invoicesFacade.loadInvoicesSummary();

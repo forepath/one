@@ -9,6 +9,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
+import { LinkedDocumentsDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -31,7 +32,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 
-import { LinkedDocumentsDirective } from '../documents/directives/linked-documents.directive';
 import { formatInventoryQuantity, inventoryRequestState } from '../inventory/inventory-labels';
 import { dbServerPaging } from '../shared/server-paging';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';

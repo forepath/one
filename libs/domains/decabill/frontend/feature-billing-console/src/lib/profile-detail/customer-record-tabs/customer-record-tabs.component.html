@@ -1,0 +1,48 @@
+@switch (tab()) {
+  @case ('subscriptions') {
+    @if (userId()) {
+      <framework-admin-subscriptions-page class="d-flex flex-column flex-grow-1 min-h-0" [embeddedUserId]="userId()" />
+    }
+  }
+  @case ('invoices') {
+    @if (userId()) {
+      <framework-admin-billing-page class="d-flex flex-column flex-grow-1 min-h-0" [embeddedUserId]="userId()" />
+    }
+  }
+  @case ('offers') {
+    @if (userId()) {
+      <framework-admin-offers-page class="d-flex flex-column flex-grow-1 min-h-0" [embeddedUserId]="userId()" />
+    }
+  }
+  @case ('orders') {
+    @if (userId()) {
+      <framework-admin-article-orders-page class="d-flex flex-column flex-grow-1 min-h-0" [embeddedUserId]="userId()" />
+    }
+  }
+  @case ('shipments') {
+    @if (userId()) {
+      <framework-admin-shipments-page class="d-flex flex-column flex-grow-1 min-h-0" [embeddedUserId]="userId()" />
+    }
+  }
+  @case ('dunning') {
+    <framework-customer-dunning-cases [userId]="userId()" />
+  }
+  @case ('projects') {
+    @if (userId()) {
+      <framework-admin-projects-page class="d-flex flex-column flex-grow-1 min-h-0" [embeddedUserId]="userId()" />
+    }
+  }
+  @case ('documents') {
+    <ng-container decabillLinkedDocuments linkType="customer_profile" [targetId]="recordId()" [nested]="false" />
+  }
+  @case ('cloud-accounts') {
+    @if (userId()) {
+      <framework-customer-cloud-accounts [userId]="userId()" />
+    }
+  }
+  @case ('dns-accounts') {
+    @if (userId()) {
+      <framework-customer-dns-accounts [userId]="userId()" />
+    }
+  }
+}

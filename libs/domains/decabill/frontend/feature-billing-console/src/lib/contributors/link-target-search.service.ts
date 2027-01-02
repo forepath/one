@@ -1,20 +1,22 @@
 import { Injectable, inject } from '@angular/core';
 import type { DocumentLinkType } from '@decabill/documents-api';
+import { PROFILE_DIRECTORY, REFERENCE_REGISTRY } from '@decabill/profiles-api';
 import {
   AdminArticleOrdersService,
   AdminBillingService,
-  AdminCustomerProfilesService,
-  AdminEmployeeProfilesService,
   AdminInventoryService,
   AdminOffersService,
   AdminProjectsService,
   AdminShipmentsService,
-  AdminSupplierProfilesService,
   AdminVehiclesService,
-  CustomerReferencesService,
   ProjectTicketsService,
+  SupplierContractsService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { LinkTargetOption, LinkTargetSearch } from '@forepath/decabill/frontend/util-contributor-host';
+import {
+  offeredToken,
+  type LinkTargetOption,
+  type LinkTargetSearch,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import { map, of, type Observable } from 'rxjs';
 
 function personName(first?: string | null, last?: string | null): string {
@@ -27,16 +29,17 @@ function personName(first?: string | null, last?: string | null): string {
  */
 @Injectable({ providedIn: 'root' })
 export class LinkTargetSearchService implements LinkTargetSearch {
-  private readonly customers = inject(AdminCustomerProfilesService);
-  private readonly suppliers = inject(AdminSupplierProfilesService);
-  private readonly employees = inject(AdminEmployeeProfilesService);
+  private readonly customers = inject(offeredToken(PROFILE_DIRECTORY));
+  private readonly suppliers = inject(offeredToken(PROFILE_DIRECTORY));
+  private readonly supplierContracts = inject(SupplierContractsService);
+  private readonly employees = inject(offeredToken(PROFILE_DIRECTORY));
   private readonly offers = inject(AdminOffersService);
   private readonly billing = inject(AdminBillingService);
   private readonly orders = inject(AdminArticleOrdersService);
   private readonly shipments = inject(AdminShipmentsService);
   private readonly projects = inject(AdminProjectsService);
   private readonly tickets = inject(ProjectTicketsService);
-  private readonly references = inject(CustomerReferencesService);
+  private readonly references = inject(offeredToken(REFERENCE_REGISTRY));
   private readonly vehicles = inject(AdminVehiclesService);
   private readonly inventory = inject(AdminInventoryService);
 
@@ -50,7 +53,7 @@ export class LinkTargetSearchService implements LinkTargetSearch {
 
     switch (type) {
       case 'customer_profile':
-        return this.customers.list({ search, limit }).pipe(
+        return this.customers.listCustomers({ search, limit }).pipe(
           map((page) =>
             page.items.map((item) => ({
               id: item.id,
@@ -61,7 +64,7 @@ export class LinkTargetSearchService implements LinkTargetSearch {
           ),
         );
       case 'supplier_profile':
-        return this.suppliers.list({ search, limit }).pipe(
+        return this.suppliers.listSuppliers({ search, limit }).pipe(
           map((page) =>
             page.items.map((item) => ({
               id: item.id,
@@ -71,7 +74,7 @@ export class LinkTargetSearchService implements LinkTargetSearch {
           ),
         );
       case 'employee_profile':
-        return this.employees.list({ search, limit }).pipe(
+        return this.employees.listEmployees({ search, limit }).pipe(
           map((page) =>
             page.items.map((item) => ({
               id: item.id,
@@ -144,8 +147,8 @@ export class LinkTargetSearchService implements LinkTargetSearch {
           : of([]);
       case 'supplier_contract':
         return parentId
-          ? this.suppliers
-              .listContracts(parentId, search)
+          ? this.supplierContracts
+              .list(parentId, search)
               .pipe(
                 map((items) => items.slice(0, limit).map((item) => ({ id: item.id, primary: item.contractNumber }))),
               )
