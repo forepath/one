@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T18:40:54.188Z",
+  "generatedAt": "2027-01-02T18:48:37.415Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -32094,6 +32094,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/shared/frontend/ui-components/src/lib/density/density.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-ui-components"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/ui-components/src/lib/modal/modal-stack.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/ui-components/src/lib/modal/modal-stack.service.ts",
         "languageOrKind": "ts",
         "projectName": "shared-frontend-ui-components"
       }
@@ -109960,6 +109969,11 @@
     {
       "from": "project:shared-frontend-ui-components",
       "to": "file:libs/domains/shared/frontend/ui-components/src/lib/density/density.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-ui-components",
+      "to": "file:libs/domains/shared/frontend/ui-components/src/lib/modal/modal-stack.service.ts",
       "type": "contains"
     },
     {
