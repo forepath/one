@@ -1,4 +1,4 @@
-import { areaToken } from '@forepath/shared/shared/util-contributor-contract';
+import { areaApi, areaToken } from '@forepath/shared/shared/util-contributor-contract';
 
 import type { QuickSearchRecordsApi } from '../search/quick-search.types';
 
@@ -41,7 +41,6 @@ export const ADDON_READINESS = areaToken<AddonReadinessApi>('decabill', 'addon-r
 export const NODE_EXECUTION = areaToken<NodeExecutionApi>('decabill', 'node-execution');
 export const AUDIT_LOG = areaToken<AuditLogApi>('decabill', 'audit-log');
 export const EVENTS = areaToken<EventsApi>('decabill', 'events');
-export const NOTICES = areaToken<NoticesApi>('decabill', 'notices');
 export const ADDRESS_EMAILS = areaToken<AddressEmailsApi>('decabill', 'address-emails');
 export const CUSTOMER_LANGUAGES = areaToken<CustomerLanguagesApi>('decabill', 'customer-languages');
 export const COLLECTION_EMAILS = areaToken<CollectionEmailsApi>('decabill', 'collection-emails');
@@ -55,3 +54,5 @@ export const REGISTRARS = areaToken<RegistrarsApi>('decabill', 'registrars');
 export const SERVICE_LIFECYCLE = areaToken<ServiceLifecycleApi>('decabill', 'service-lifecycle');
 export const ISSUER = areaToken<IssuerApi>('decabill', 'issuer');
 export const QUICK_SEARCH_RECORDS = areaToken<QuickSearchRecordsApi>('decabill', 'quick-search-records');
+/** The area `notifications` offers it. */
+export const NOTICES = areaApi<NoticesApi>('notifications', 1, 'notices');

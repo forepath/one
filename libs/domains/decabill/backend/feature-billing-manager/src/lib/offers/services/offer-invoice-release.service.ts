@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
@@ -34,7 +34,7 @@ export class OfferInvoiceReleaseService {
     private readonly invoicesRepository: InvoicesRepository,
     private readonly offersRepository: OffersRepository,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: OffersEventsService,
     private readonly auditLog: BillingAuditLogService,
   ) {}
 

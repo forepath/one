@@ -17,15 +17,7 @@ import {
   UsersRepository,
   RevokedUserTokensRepository,
 } from '@forepath/identity/backend';
-import {
-  EMAIL_ATTACHMENT_RESOLVER,
-  EmailDeliveriesRepository,
-  EmailDeliveryService,
-  EmailService,
-  EmailTemplateRendererService,
-  NOTIFICATIONS_MODULE_OPTIONS,
-  type NotificationsModuleOptions,
-} from '@forepath/shared/backend';
+import { EmailService } from '@forepath/shared/backend';
 import { RegistrationsModule, type RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import {
   DynamicProviderLoaderService,
@@ -248,7 +240,6 @@ import { DunningStatisticsService } from './dunning/services/dunning-statistics.
 import { DunningViewService } from './dunning/services/dunning-view.service';
 import { DunningService } from './dunning/services/dunning.service';
 import { BillingEmailAttachmentResolver } from './email/billing-email-attachment.resolver';
-import { BillingEmailPublisher } from './email/billing-email.publisher';
 import { AddonMeterEntity } from './entities/addon-meter.entity';
 import { AddonEntity } from './entities/addon.entity';
 import { AvailabilitySnapshotEntity } from './entities/availability-snapshot.entity';
@@ -355,8 +346,9 @@ import { AddonOfferingModule } from './modules/addon-offering.module';
 import { billingActionCenterModule } from './modules/billing-action-center.module';
 import { BillingIdentityEmailBridgeModule } from './modules/billing-identity-email-bridge.module';
 import { BillingIdentityNotificationBridgeModule } from './modules/billing-identity-notification-bridge.module';
-import { billingInAppNotificationsModule, billingLiveModule } from './modules/billing-in-app-notifications.module';
+import { billingLiveModule } from './modules/billing-in-app-notifications.module';
 import { BillingUpdatesModule } from './modules/billing-updates.module';
+import { BillingUserDeletionModule } from './modules/billing-user-deletion.module';
 import { AdminNodeAgentsController, NodeAgentController } from './node-agents/controllers/node-agents.controller';
 import { PublicNodeAgentController } from './node-agents/controllers/public-node-agent.controller';
 import { NodeActionEntity } from './node-agents/entities/node-action.entity';
@@ -380,13 +372,6 @@ import { NodeAgentMaintenanceJobHandler } from './node-agents/services/node-agen
 import { NodeAgentServerKeyService } from './node-agents/services/node-agent-server-key.service';
 import { NodeAgentSessionsService } from './node-agents/services/node-agent-sessions.service';
 import { NodeAgentTransportService } from './node-agents/services/node-agent-transport.service';
-import { BillingInAppNotificationRegistrar } from './notifications/billing-in-app-notification.registrar';
-import { BillingInAppRecipientsModule } from './notifications/billing-in-app-recipients.resolver';
-import { BillingNotificationsGateway } from './notifications/billing-notifications.gateway';
-import { BillingInAppNotificationsController } from './notifications/history/billing-in-app-notifications.controller';
-import { UserNotificationPreferenceEntity } from './notifications/preferences/user-notification-preference.entity';
-import { UserNotificationPreferencesController } from './notifications/preferences/user-notification-preferences.controller';
-import { UserNotificationPreferencesRepository } from './notifications/preferences/user-notification-preferences.repository';
 import { AdminOffersController } from './offers/controllers/admin-offers.controller';
 import { OffersController } from './offers/controllers/offers.controller';
 import { OfferLineItemEntity } from './offers/entities/offer-line-item.entity';
@@ -747,13 +732,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AddonOfferingModule,
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,
+    BillingUserDeletionModule,
     BillingUpdatesModule,
     billingActionCenterModule,
-    billingInAppNotificationsModule,
     billingLiveModule,
-    BillingInAppRecipientsModule,
     TypeOrmModule.forFeature([
-      UserNotificationPreferenceEntity,
       AddonMetricSampleEntity,
       NodeAgentEntity,
       NodeAgentServerKeyEntity,
@@ -984,8 +967,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     UsageController,
     CustomerProfilesController,
     EmployeeProfileController,
-    UserNotificationPreferencesController,
-    BillingInAppNotificationsController,
     CustomerAutoBillingController,
     ProjectsController,
     AdminProjectsController,
@@ -1169,29 +1150,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     InvoicePdfTemplateService,
     InvoicePdfHtmlRendererService,
     InvoicePdfService,
-    BillingEmailPublisher,
     BillingEmailAttachmentResolver,
-    {
-      provide: EMAIL_ATTACHMENT_RESOLVER,
-      useExisting: BillingEmailAttachmentResolver,
-    },
-    {
-      provide: EmailDeliveryService,
-      useFactory: (
-        emailService: EmailService,
-        templateRenderer: EmailTemplateRendererService,
-        deliveriesRepository: EmailDeliveriesRepository,
-        options: NotificationsModuleOptions,
-        attachmentResolver: BillingEmailAttachmentResolver,
-      ) => new EmailDeliveryService(emailService, templateRenderer, deliveriesRepository, options, attachmentResolver),
-      inject: [
-        EmailService,
-        EmailTemplateRendererService,
-        EmailDeliveriesRepository,
-        NOTIFICATIONS_MODULE_OPTIONS,
-        BillingEmailAttachmentResolver,
-      ],
-    },
     InvoiceService,
     InvoiceIssuanceService,
     InvoiceCreationService,
@@ -1574,10 +1533,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingServicesActionSource,
     BillingDomainsActionSource,
     BillingActionCenterRegistrar,
-    UserNotificationPreferencesRepository,
-    BillingNotificationsGateway,
     LiveGateway,
-    BillingInAppNotificationRegistrar,
     TenantUserGuard,
     {
       provide: APP_GUARD,
@@ -1623,8 +1579,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     TenantsGlobalViewsConfigService,
     BillingSettingsService,
     BillingEmailAttachmentResolver,
-    EMAIL_ATTACHMENT_RESOLVER,
-    EmailDeliveryService,
     CancellationPolicyService,
     ServiceHostnameDnsService,
     AddonMetricsCollectorService,

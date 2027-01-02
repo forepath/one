@@ -126,6 +126,10 @@ class CollectionWorld {
         publish: (event: string) => this.published.push(event),
         publishInvoice: (event: string) => this.published.push(event),
       } as any,
+      {
+        publish: (event: string) => this.published.push(event),
+        publishInvoice: (event: string) => this.published.push(event),
+      } as any,
       { log: async () => undefined } as any,
       { onSettlementApplied: async () => undefined, onCollectionCommission: this.commission } as any,
     );

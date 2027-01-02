@@ -1,8 +1,8 @@
 import { ClientEntity } from '@forepath/identity/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import {
   ActionCenterRegistry,
   ActionCenterService,
-  INSTANCE_SCOPE_KEY,
   PlatformEmailDeliveryActionSource,
   PlatformUpdatesActionSource,
   PlatformWebhooksActionSource,

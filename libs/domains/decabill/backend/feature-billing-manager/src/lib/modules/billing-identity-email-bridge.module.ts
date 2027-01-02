@@ -1,49 +1,9 @@
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
-import { IDENTITY_EMAIL_DISPATCHER, assertPatScopes, type IdentityEmailPublishInput } from '@forepath/identity/backend';
-import {
-  EmailNotificationDispatcherService,
-  getTenantIdOrDefault,
-  normalizeOutputLanguage,
-  IDENTITY_EMAIL_EVENTS,
-  IDENTITY_EMAIL_SUBJECTS,
-  NotificationsModule,
-  resolveEmailCompanyName,
-  resolveEmailCompanyFrom,
-  resolveIdentityEmailTemplateRoots,
-  runWithTenantId,
-} from '@forepath/shared/backend';
+import { IDENTITY_EMAIL_DISPATCHER, type IdentityEmailPublishInput } from '@forepath/identity/backend';
+import { EMAIL_DELIVERY, type EmailDelivery } from '@forepath/notification-delivery-api';
+import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
+import { normalizeOutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { Global, Module } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-
-import { BILLING_EMAIL_EVENTS, BILLING_EMAIL_SUBJECTS } from '../email/billing-email-subject.constants';
-import { resolveBillingEmailTemplateRoots } from '../email/resolve-billing-email-template-roots';
-import { BILLING_MESSAGES } from '../i18n/billing-messages';
-import { BILLING_NOTIFICATION_EVENTS } from '../notifications/billing-notification.events';
-import { BILLING_DEFAULT_LANGUAGE_KEY } from '../services/billing-output-language.service';
-
-export const billingNotificationsModule = NotificationsModule.register({
-  applicationId: 'decabill',
-  scopeMode: 'tenant_id',
-  controllerPath: 'admin/billing/webhooks',
-  eventCatalog: BILLING_NOTIFICATION_EVENTS,
-  resolveScopeKey: () => getTenantIdOrDefault(),
-  runInScope: runWithTenantId,
-  assertAdmin: (req) => {
-    const userInfo = getUserFromRequest(req as RequestWithUser);
-
-    ensureAdmin(userInfo);
-    assertPatScopes(userInfo, 'webhooks:admin');
-  },
-  email: {
-    templateRoots: [...resolveBillingEmailTemplateRoots(), ...resolveIdentityEmailTemplateRoots()],
-    emailEventCatalog: [...BILLING_EMAIL_EVENTS, ...IDENTITY_EMAIL_EVENTS],
-    subjectRegistry: { ...BILLING_EMAIL_SUBJECTS, ...IDENTITY_EMAIL_SUBJECTS },
-    messages: BILLING_MESSAGES,
-    resolveDefaultLanguage: () => process.env[BILLING_DEFAULT_LANGUAGE_KEY],
-    resolveCompanyName: () => resolveEmailCompanyName(),
-    resolveCompanyFrom: () => resolveEmailCompanyFrom(),
-  },
-});
 
 /**
  * Preferred output language of an account for identity emails: its employee profile's language, else its customer
@@ -78,15 +38,14 @@ export async function resolveAccountOutputLanguage(
  */
 @Global()
 @Module({
-  imports: [billingNotificationsModule],
   providers: [
     {
       provide: IDENTITY_EMAIL_DISPATCHER,
-      useFactory: (dispatcher: EmailNotificationDispatcherService, dataSource: DataSource) => ({
+      useFactory: (emails: EmailDelivery, dataSource: DataSource) => ({
         publishEmail: async (input: IdentityEmailPublishInput): Promise<void> => {
           const language = await resolveAccountOutputLanguage(dataSource, input.userId);
 
-          await dispatcher.publish({
+          await emails.publish({
             eventType: input.eventType,
             scopeKey: getTenantIdOrDefault(),
             to: input.to,
@@ -96,9 +55,9 @@ export async function resolveAccountOutputLanguage(
           });
         },
       }),
-      inject: [EmailNotificationDispatcherService, DataSource],
+      inject: [EMAIL_DELIVERY, DataSource],
     },
   ],
-  exports: [IDENTITY_EMAIL_DISPATCHER, billingNotificationsModule],
+  exports: [IDENTITY_EMAIL_DISPATCHER],
 })
 export class BillingIdentityEmailBridgeModule {}

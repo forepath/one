@@ -10,7 +10,7 @@ import { DataSource, In, IsNull } from 'typeorm';
 
 import { SettlementDocumentType, SettlementType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { PaymentProcessorFactory } from '../../payment-processors/payment-processor.factory';
 import { AccountingBankImportEntity } from '../entities/accounting-bank-import.entity';
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
@@ -62,7 +62,7 @@ export class AccountingProcessorSyncService {
     private readonly reconciliation: AccountingReconciliationService,
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   async syncAll(): Promise<Array<{ accountId: string; imported: number; error?: string }>> {

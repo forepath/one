@@ -3,7 +3,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
@@ -24,7 +24,7 @@ export class SubscriptionPeriodChargeService {
     private readonly openPositionsRepository: OpenPositionsRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly billingScheduleService: BillingScheduleService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
     private readonly meterBillingService: MeterBillingService,
     private readonly chargePeriods: SubscriptionChargePeriodService,
     @Optional() private readonly languages?: BillingOutputLanguageService,

@@ -1,8 +1,14 @@
 import { inject, LOCALE_ID } from '@angular/core';
 import { Route } from '@angular/router';
-import { createAgentConsoleRoutes } from '@forepath/agenstra/frontend/feature-agent-console';
+import {
+  agenstraEventTexts,
+  createAgentConsoleRoutes,
+  listWebhookWorkspaces,
+} from '@forepath/agenstra/frontend/feature-agent-console';
+import { ENVIRONMENT, type Environment } from '@forepath/agenstra/frontend/util-configuration';
 import { AGENSTRA_UI_API_VERSIONS } from '@forepath/agenstra/frontend/util-contributor-host';
-import { adminOnlyGuard, authGuard } from '@forepath/identity/frontend';
+import { adminGuard, adminOnlyGuard, authGuard } from '@forepath/identity/frontend';
+import { createWebhooksRoutes } from '@forepath/notification-delivery-console';
 import { createPackagesRoutes } from '@forepath/packages-console';
 import { createQueuesRoutes } from '@forepath/queues-console';
 import { loadConsoleParts, type LoadedConsoleParts } from '@forepath/shared/frontend/util-contributor-loader';
@@ -15,6 +21,14 @@ let installedParts: Promise<LoadedConsoleParts> | undefined;
 export function createAppRoutes({ parts, problems }: LoadedConsoleParts): Route[] {
   return createAgentConsoleRoutes(
     [
+      ...createWebhooksRoutes([authGuard, adminGuard], {
+        environment: () => ({
+          apiUrl: inject<Environment>(ENVIRONMENT).console.urls.restApi,
+          basePath: 'admin/webhooks',
+        }),
+        eventTexts: [agenstraEventTexts],
+        workspaces: listWebhookWorkspaces,
+      }),
       ...createPackagesRoutes([authGuard, adminOnlyGuard], { pageProblems: problems }),
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
     ],

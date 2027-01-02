@@ -1,3 +1,9 @@
+import {
+  changedNotificationRoutingGroups,
+  normalizeNotificationRoute,
+  type NotificationRoute,
+  NotificationRoutingGroup,
+} from '@decabill/notifications-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
@@ -10,22 +16,16 @@ import {
   CustomerReferenceKind,
   ReferenceDocumentOwner,
 } from '../constants/customer-reference.constants';
-import {
-  changedNotificationRoutingGroups,
-  normalizeNotificationRoute,
-  type NotificationRoute,
-  NotificationRoutingGroup,
-} from '../constants/notification-routing.constants';
 import type {
   CreateCustomerReferenceDto,
   CustomerReferenceListResponseDto,
   CustomerReferenceResponseDto,
   UpdateCustomerReferenceDto,
 } from '../dto/customer-reference.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 import { ReferenceDocumentEntity } from '../entities/reference-document.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ProfilesEmailsService } from '../notifications/profiles/profiles-emails.service';
+import { ProfilesEventsService } from '../notifications/profiles/profiles-events.service';
 import {
   CUSTOMER_REFERENCE_COLUMN_BY_KIND,
   type CustomerReferenceSnapshot,
@@ -57,8 +57,8 @@ export class CustomerReferencesService {
     private readonly dataSource: DataSource,
     private readonly usersRepository: UsersRepository,
     private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
-    @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
+    @Optional() private readonly publisher?: ProfilesEventsService,
+    @Optional() private readonly billingEmailPublisher?: ProfilesEmailsService,
   ) {}
 
   /** Admin routes: the customer must belong to the current tenant. */

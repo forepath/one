@@ -1,22 +1,16 @@
 import { IDENTITY_EMAIL_DISPATCHER, type IdentityEmailPublishInput } from '@forepath/identity/backend';
-import { EmailNotificationDispatcherService, INSTANCE_SCOPE_KEY } from '@forepath/shared/backend';
+import { EMAIL_DELIVERY, type EmailDelivery, INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import { Global, Module } from '@nestjs/common';
 
-import { AgenstraNotificationsModule } from './agenstra-notifications.module';
-
-/**
- * Global bridge that wires identity transactional email to the shared
- * EmailNotificationDispatcherService (BullMQ email-deliver jobs).
- */
+/** Sends the emails of the sign-in. */
 @Global()
 @Module({
-  imports: [AgenstraNotificationsModule],
   providers: [
     {
       provide: IDENTITY_EMAIL_DISPATCHER,
-      useFactory: (dispatcher: EmailNotificationDispatcherService) => ({
+      useFactory: (emails: EmailDelivery) => ({
         publishEmail: async (input: IdentityEmailPublishInput): Promise<void> => {
-          await dispatcher.publish({
+          await emails.publish({
             eventType: input.eventType,
             scopeKey: INSTANCE_SCOPE_KEY,
             to: input.to,
@@ -25,7 +19,7 @@ import { AgenstraNotificationsModule } from './agenstra-notifications.module';
           });
         },
       }),
-      inject: [EmailNotificationDispatcherService],
+      inject: [EMAIL_DELIVERY],
     },
   ],
   exports: [IDENTITY_EMAIL_DISPATCHER],

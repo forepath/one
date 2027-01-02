@@ -1,9 +1,5 @@
-import {
-  createLocalizedHandlebars,
-  IDENTITY_EMAIL_MESSAGES,
-  MessageCatalog,
-  type LanguageMessageCatalogs,
-} from '@forepath/shared/backend';
+import { IDENTITY_EMAIL_MESSAGES } from '@forepath/notification-delivery-api';
+import { createLocalizedHandlebars, MessageCatalog, type LanguageMessageCatalogs } from '@forepath/shared/backend';
 
 import { BOOKING_MESSAGES } from './messages/booking.messages';
 import { COMMON_MESSAGES } from './messages/common.messages';

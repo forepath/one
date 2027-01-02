@@ -1,7 +1,7 @@
 import { EmailService } from '@forepath/shared/backend';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 
@@ -20,7 +20,7 @@ export class SubscriptionRenewalReminderJobHandler {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly emailService: EmailService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
   ) {}
 
   isEmailEnabled(): boolean {

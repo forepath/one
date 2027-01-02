@@ -8,7 +8,7 @@ import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { PLAN_PRICE_MIGRATE_ENQUEUE } from '../queue/plan-price-migrate-enqueue.token';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -203,7 +203,7 @@ describe('ServicePlansController', () => {
             new IntegratedStackRegistryService(),
           ),
         },
-        { provide: BillingNotificationPublisher, useValue: notificationPublisherStub },
+        { provide: CatalogEventsService, useValue: notificationPublisherStub },
         BillingDocumentTermsConfigService,
         { provide: PLAN_PRICE_MIGRATE_ENQUEUE, useValue: planPriceMigrateEnqueueStub },
         { provide: InventoryArticlesRepository, useValue: { findByIds: jest.fn().mockResolvedValue([]) } },

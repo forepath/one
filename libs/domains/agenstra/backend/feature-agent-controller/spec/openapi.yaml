@@ -8490,6 +8490,11 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          description: The `version` that was loaded. If the webhook has changed since, nothing is saved (409).
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -8503,6 +8508,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookEndpointResponseDto'
+        '409':
+          description: Somebody else has changed the webhook. The answer has the saved one in `current`.
     delete:
       tags: [Admin]
       summary: Delete webhook endpoint (admin)
@@ -15366,6 +15373,9 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
+        version:
+          type: string
+          description: Send it back in the header `X-Entry-Version` when saving.
         scopeKey: { type: string }
         clientId: { type: string, format: uuid, nullable: true }
         name: { type: string }

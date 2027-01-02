@@ -72,7 +72,6 @@ DELETE /admin/billing/vehicles/attachments/:id
 DELETE /admin/billing/vehicles/licence-checks/:id
 DELETE /admin/billing/vehicles/maintenance/items/:id
 DELETE /admin/billing/vehicles/maintenance/records/:id
-DELETE /admin/billing/webhooks/:id
 DELETE /apps/:id
 DELETE /apps/:id/grants
 DELETE /apps/:id/grants/:grantId
@@ -109,8 +108,6 @@ DELETE /customer-profile/delivery-addresses/:id
 DELETE /customer-references/:id
 DELETE /customer-references/documents/:documentId
 DELETE /customer-tasks/:type/:itemId/check
-DELETE /in-app-notifications
-DELETE /in-app-notifications/:id
 DELETE /meters/:id
 DELETE /projects/:projectId/milestones/:id
 DELETE /projects/:projectId/tickets/:id
@@ -172,7 +169,6 @@ PATCH /contributor/addon/interconnect/networks/:networkId/subnets/:subnetId
 PATCH /customer-cloud-accounts/:id
 PATCH /customer-dns-accounts/:id
 PATCH /customer-references/:id
-PATCH /notification-preferences
 PATCH /service-plans/:planId/images/:imageId
 PATCH /subscriptions/:subscriptionId/items/:itemId/network-manager/bonds/:entryId
 PATCH /subscriptions/:subscriptionId/items/:itemId/network-manager/vlans/:entryId
@@ -456,8 +452,6 @@ POST /admin/billing/vehicles/fuel-entries/:id
 POST /admin/billing/vehicles/fuel-entries/:id/void
 POST /admin/billing/vehicles/maintenance/items/:id
 POST /admin/billing/vehicles/maintenance/items/:id/complete
-POST /admin/billing/webhooks/:id/rotate-secret
-POST /admin/billing/webhooks/:id/test
 POST /apps/:id/secret
 POST /article-orders/:id/cancel
 POST /article-orders/:id/withdraw
@@ -663,7 +657,6 @@ PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/i
 PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/network-manager/presets/:assignmentId/overrides
 PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/update-manager/automatic-updates
 PUT /admin/billing/subscriptions/:subscriptionId/references
-PUT /admin/billing/webhooks/:id
 PUT /cart
 PUT /contributor/addon/alert-manager/channels/:id
 PUT /contributor/addon/alert-manager/presets/:id

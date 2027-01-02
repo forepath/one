@@ -8,7 +8,6 @@ import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-action-center';
-import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
 import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import {
@@ -75,12 +74,6 @@ describe('appConfig (agent console)', () => {
     });
 
     it('points the admin areas at the controller API', () => {
-      expect(TestBed.inject(NOTIFICATION_ADMIN_ENVIRONMENT)).toEqual({
-        apiUrl: restApi,
-        webhooksBasePath: 'admin/webhooks',
-        applicationId: 'agenstra',
-        clientFilterEnabled: true,
-      });
       expect(TestBed.inject(SETTINGS_ADMIN_ENVIRONMENT)).toEqual({
         apiUrl: restApi,
         settingsBasePath: 'admin/settings',

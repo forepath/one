@@ -670,7 +670,8 @@
       />
     </fpc-item-card>
   </fpc-collapsible-card>
-  <framework-notification-routing-fields
+  <ng-container
+    frameworkNotificationRouting
     [prefix]="prefix + 'Profile'"
     [routing]="routingFor(prefix)"
     (routingChange)="setRouting(prefix, $event)"

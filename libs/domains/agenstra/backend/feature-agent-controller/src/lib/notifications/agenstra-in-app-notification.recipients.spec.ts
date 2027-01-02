@@ -1,5 +1,5 @@
 import { UserRole } from '@forepath/identity/backend';
-import { INSTANCE_SCOPE_KEY } from '@forepath/shared/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import { In, IsNull } from 'typeorm';
 
 import {

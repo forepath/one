@@ -13,8 +13,8 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { parseMarkSentAt, shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
@@ -67,8 +67,8 @@ export class OfferArchiveService {
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly offerPdfService: OfferPdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingEmailPublisher: OffersEmailsService,
+    private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,

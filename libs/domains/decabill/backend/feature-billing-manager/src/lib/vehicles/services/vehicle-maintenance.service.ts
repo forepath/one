@@ -2,12 +2,10 @@ import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import {
-  toVehicleLicenceCheckWebhookPayload,
-  toVehicleMaintenanceItemWebhookPayload,
-  toVehicleMaintenanceRecordWebhookPayload,
-} from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toVehicleLicenceCheckWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { toVehicleMaintenanceItemWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { toVehicleMaintenanceRecordWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
 import {
   VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS_DEFAULT,
   VEHICLE_LICENCE_CHECK_INTERVAL_MONTHS_SETTING,
@@ -72,7 +70,7 @@ export class VehicleMaintenanceService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly vehicles: VehiclesService,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: VehiclesEventsService,
   ) {}
 
   /** Name of the account's employee profile (staff drivers), or null. */

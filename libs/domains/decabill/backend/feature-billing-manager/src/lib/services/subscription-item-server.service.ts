@@ -11,6 +11,8 @@ import {
   ServerInfo,
   sortResolvedServiceTabs,
   SUSPENDED_SERVICE_MESSAGE,
+  NOTICES,
+  type NoticesApi,
 } from '@forepath/decabill/backend/util-contributor-host';
 import {
   BadRequestException,
@@ -20,6 +22,7 @@ import {
   Logger,
   NotFoundException,
   Optional,
+  Inject,
 } from '@nestjs/common';
 
 import {
@@ -34,12 +37,11 @@ import {
   type ActiveSubscriptionAddonSummaryDto,
   type ServiceDetailTabDto,
 } from '../dto/subscription-item-response.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
@@ -80,8 +82,8 @@ export class SubscriptionItemServerService {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly scriptModuleRegistry: ScriptModuleRegistryService,
@@ -90,7 +92,7 @@ export class SubscriptionItemServerService {
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
     @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly auditLog?: BillingAuditLogService,
     @Optional() private readonly subscriptionSearch?: SubscriptionSearchService,

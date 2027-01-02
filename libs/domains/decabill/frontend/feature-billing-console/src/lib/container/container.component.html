@@ -335,7 +335,7 @@
   }
   @if (signedIn() && notificationCenterOpen() && !fileOnlyMode()) {
     <shared-notification-center-panel [style.--notification-center-inset-start]="sidebarInset()">
-      <framework-customer-events-preference sharedNotificationCenterPreferences />
+      <ng-container ngProjectAs="[sharedNotificationCenterPreferences]" [ngComponentOutlet]="notificationPreferences" />
     </shared-notification-center-panel>
   }
 </div>

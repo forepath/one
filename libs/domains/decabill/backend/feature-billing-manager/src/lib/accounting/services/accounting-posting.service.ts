@@ -21,7 +21,7 @@ import { SupplierInvoiceLineItemEntity } from '../../entities/supplier-invoice-l
 import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
 import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import {
@@ -145,7 +145,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly assets: AccountingFixedAssetService,
     @Optional() private readonly costCenters?: CostCenterResolverService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
     @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
   ) {}
 

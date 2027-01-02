@@ -1,3 +1,5 @@
+import { NOTIFICATIONS_API, type NotificationsApi } from '@decabill/notifications-api';
+import { NOTICES, type NoticesApi } from '@forepath/decabill/backend/util-contributor-host';
 import {
   ActionCenterRegistry,
   ActionCenterService,
@@ -7,11 +9,8 @@ import {
   toActionCenterSilenceWebhookPayload,
   UpdatesQueryService,
 } from '@forepath/shared/backend';
-import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 
 import { BillingCostCentersActionSource } from './billing-cost-centers.action-source';
 import { BillingDeliveryActionSource } from './billing-delivery.action-source';
@@ -37,7 +36,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
   constructor(
     private readonly registry: ActionCenterRegistry,
     private readonly actionCenter: ActionCenterService,
-    private readonly publisher: BillingNotificationPublisher,
+    @Inject(NOTIFICATIONS_API) private readonly publisher: NotificationsApi,
     private readonly dataSource: DataSource,
     private readonly updatesQuery: UpdatesQueryService,
     private readonly documents: BillingDocumentsActionSource,
@@ -50,7 +49,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
     @Optional() private readonly vehicles?: BillingVehiclesActionSource,
     @Optional() private readonly signatures?: BillingSignaturesActionSource,
     @Optional() private readonly services?: BillingServicesActionSource,
-    @Optional() private readonly sink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly sink?: NoticesApi,
     @Optional() private readonly domains?: BillingDomainsActionSource,
   ) {}
 

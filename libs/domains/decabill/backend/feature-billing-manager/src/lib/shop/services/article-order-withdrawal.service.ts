@@ -4,8 +4,8 @@ import { BadRequestException, ConflictException, Injectable, Logger, Optional } 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
-import { toArticleOrderWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toArticleOrderWebhookPayload } from '../../notifications/shop/shop-event-payloads';
+import { ShopEventsService } from '../../notifications/shop/shop-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { InvoiceService } from '../../services/invoice.service';
@@ -50,7 +50,7 @@ export class ArticleOrderWithdrawalService {
     private readonly invoiceService: InvoiceService,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly withdrawalRefund: WithdrawalRefundService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: ShopEventsService,
     private readonly auditLog: BillingAuditLogService,
     private readonly reservations: InventoryReservationService,
     @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,

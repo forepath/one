@@ -15,7 +15,7 @@ import {
 } from '@nestjs/common';
 import { Brackets, DataSource, In, IsNull, type EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { normalizeIban } from '../bank-import/bank-parse.utils';
 import { JournalEntryKind, JournalLinkRole, JournalSourceType } from '../constants/accounting.constants';
@@ -63,7 +63,7 @@ export class AccountingAdminService {
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly references: AccountingReferenceService,
     @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   async overview(scope: AccountingViewScope) {

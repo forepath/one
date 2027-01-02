@@ -2,7 +2,7 @@ import { DEFAULT_CURRENCY, isKnownCurrency, normalizeCurrency } from '@forepath/
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ProfilesEventsService } from '../notifications/profiles/profiles-events.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 
 /** Tenant setting with the billing currency of customers without their own (default EUR). */
@@ -78,7 +78,7 @@ export class CustomerCurrencyService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly customerProfiles: CustomerProfilesRepository,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: ProfilesEventsService,
   ) {}
 
   /** Tenant default billing currency (`BILLING_DEFAULT_CURRENCY`; EUR when unset or not a known code). */

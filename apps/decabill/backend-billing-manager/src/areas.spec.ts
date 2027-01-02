@@ -14,6 +14,8 @@ describe('AREAS', () => {
     expect(set.leftOut).toEqual([]);
     expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual([
       'area files',
+      'area notification-delivery',
+      'area notifications',
       'area search-index',
       'area search',
       'area signing',
@@ -55,6 +57,7 @@ describe('AREAS', () => {
     expect(names).toContain('stored-files.backfill');
     expect(names).toContain('accounting-fx-rates');
     expect(names).toContain('search-reindex');
+    expect(names).toEqual(expect.arrayContaining(['email-deliver', 'webhook-deliver', 'webhook-delivery-retention']));
   });
 
   it('name their webhook events in the API description', () => {

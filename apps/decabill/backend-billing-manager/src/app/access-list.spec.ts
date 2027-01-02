@@ -20,7 +20,7 @@ const ENVIRONMENT = {
   SAML_FRONTEND_CALLBACK_URL: 'https://app.test/callback',
 };
 /** These check in the code that the user is an administrator. */
-const ADMIN_IN_CODE = /^(UpdatesController|WebhookEndpointsController)_/;
+const ADMIN_IN_CODE = /^(UpdatesController_|WebhookEndpointsController$)/;
 const ROOT = join(__dirname, '../../../../..');
 const SPEC_DIRECTORY = join(ROOT, 'dist/api-description/billing-manager');
 

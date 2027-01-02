@@ -1,7 +1,7 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { NOTICES, type NoticesApi } from '@forepath/decabill/backend/util-contributor-host';
+import { Injectable, Optional, Inject } from '@nestjs/common';
 
 import { ScriptEntity } from '../entities/script.entity';
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import {
   buildBareServerScriptFromRequest,
   buildBareServerProvisioningScript,
@@ -32,7 +32,7 @@ export interface BuildProvisioningUserDataParams {
 export class ScriptDispatchService {
   constructor(
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
   ) {}
 
   buildUserData(params: BuildProvisioningUserDataParams): string {

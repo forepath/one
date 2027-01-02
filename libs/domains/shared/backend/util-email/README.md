@@ -8,7 +8,7 @@ Transport-only SMTP email via nodemailer, plus shared Handlebars template loadin
 - `sendOrThrow(options)` — throws on failure so BullMQ workers can retry
 - `isEnabled()` — whether `SMTP_HOST` / `SMTP_PORT` are configured
 
-Content (subjects and bodies) is owned by `feature-notifications` / domain publishers. Do not add inline message helpers here.
+Content (subjects and bodies) is owned by the area `notification-delivery` and the areas that send emails. Do not add inline message helpers here.
 
 ## Templates
 

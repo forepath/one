@@ -22,14 +22,15 @@ import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounti
 import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { OpenPositionEntity } from '../entities/open-position.entity';
 import { PaymentRefundStatus } from '../entities/payment-refund.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
+import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
@@ -102,11 +103,12 @@ export class WithdrawalRefundService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
     private readonly auditLog: BillingAuditLogService,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
+    @Optional() private readonly paymentEvents?: PaymentsEventsService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() @Inject(OSS_THRESHOLD) private readonly ossThresholdService?: OssThresholdApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
@@ -852,7 +854,7 @@ export class WithdrawalRefundService {
         externalId: result.externalRefundId,
         paymentRefundId: refundRecord.id,
       });
-      this.billingNotificationPublisher?.publishPayment(
+      this.paymentEvents?.publishPayment(
         'payment.refunded',
         (await this.invoicesRepository.findById(invoice.id)) ?? (invoice as InvoiceEntity),
         { processor: processorType, externalRefundId: result.externalRefundId, amount },

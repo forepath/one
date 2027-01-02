@@ -24,7 +24,7 @@ import {
 import type { ReferenceDocumentResponseDto } from '../dto/customer-reference.dto';
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 import { ReferenceDocumentEntity } from '../entities/reference-document.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { DocumentsEventsService } from '../notifications/documents/documents-events.service';
 import { mapReferenceDocument } from '../utils/customer-reference.utils';
 import { sniffAttachmentType } from '../vehicles/services/vehicle-accidents.service';
 
@@ -107,7 +107,7 @@ export class ReferenceDocumentsService {
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly customerReferences: CustomerReferencesService,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: DocumentsEventsService,
   ) {}
 
   async list(

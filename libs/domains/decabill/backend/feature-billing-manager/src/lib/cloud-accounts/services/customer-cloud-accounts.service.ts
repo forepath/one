@@ -27,7 +27,7 @@ import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { ServiceTypeEntity } from '../../entities/service-type.entity';
 import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { CloudAccountsEventsService } from '../../notifications/cloud-accounts/cloud-accounts-events.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { ProviderModuleRegistryService } from '../../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
@@ -83,7 +83,7 @@ export class CustomerCloudAccountsService {
     private readonly providerModules: ProviderModuleRegistryService,
     private readonly provisioningDispatch: ProvisioningDispatchService,
     private readonly credentials: CustomerCloudCredentialsService,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: CloudAccountsEventsService,
     @Optional() private readonly notices?: CustomerCloudAccountNoticesService,
   ) {}
 

@@ -4,8 +4,8 @@ import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { shouldNotify } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
@@ -107,8 +107,8 @@ export class OfferResponseService {
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly offerFulfillmentService: OfferFulfillmentService,
     private readonly offerConfirmationService: OfferConfirmationService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingEmailPublisher: OffersEmailsService,
+    private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly customerReferencesService?: CustomerReferencesService,

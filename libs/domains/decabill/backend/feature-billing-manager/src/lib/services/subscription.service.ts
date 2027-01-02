@@ -23,11 +23,11 @@ import { PromotionRedemptionContext } from '../constants/promotion.constants';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import type { WithdrawalEligibilityDto, WithdrawalResultDto } from '../dto/withdrawal-policy.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import {
   SubscriptionOrderPreparationService,
   type PreparedPlanOrderContext,
@@ -134,8 +134,8 @@ export class SubscriptionService {
     private readonly withdrawalRefundService: WithdrawalRefundService,
     private readonly backordersRepository: BackordersRepository,
     private readonly promotionRedemptionService: PromotionRedemptionService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly subscriptionPeriodChargeService: SubscriptionPeriodChargeService,
     private readonly sshExecutor: SshExecutorService,

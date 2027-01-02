@@ -4,11 +4,11 @@ import {
   SocketAuthService,
   UsersRepository,
 } from '@forepath/identity/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import {
   ACTION_CENTER_DEFAULT_NAMESPACE,
   ActionCenterGatewayBase,
   ActionCenterRealtimeService,
-  INSTANCE_SCOPE_KEY,
   toActionCenterViewerRole,
   type ActionCenterSocketAuthResult,
   type ActionCenterViewer,

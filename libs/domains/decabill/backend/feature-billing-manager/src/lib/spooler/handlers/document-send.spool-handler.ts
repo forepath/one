@@ -11,12 +11,15 @@ import { DocumentNotificationsService } from '../../documents/services/document-
 import type { DunningNoticeEntity } from '../../dunning/entities/dunning-notice.entity';
 import { DunningCasesRepository, DunningNoticesRepository } from '../../dunning/repositories/dunning.repositories';
 import { DunningDocumentsService } from '../../dunning/services/dunning-documents.service';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import {
-  BillingNotificationPublisher,
-  type DocumentSentContext,
-} from '../../notifications/billing-notification.publisher';
+import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
+import { DunningEmailsService } from '../../notifications/dunning/dunning-emails.service';
+import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
+import { InvoicesEmailsService } from '../../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../../notifications/invoices/invoices-events.service';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
+import type { DocumentSentContext } from '../../notifications/types/event-context.types';
 import { OfferStatus } from '../../offers/constants/offer-status.constants';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
 import { OffersRepository } from '../../offers/repositories/offers.repository';
@@ -74,7 +77,9 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly offerArchiveService: OfferArchiveService,
     private readonly offerPdfService: OfferPdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly offerEmails: OffersEmailsService,
+    private readonly dunningEmails: DunningEmailsService,
+    private readonly invoiceEmails: InvoicesEmailsService,
     private readonly postalLetterService: PostalLetterService,
     private readonly postalLettersRepository: PostalLettersRepository,
     private readonly documentDelivery: DocumentDeliveryService,
@@ -84,7 +89,10 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly dunningDocuments: DunningDocumentsService,
     private readonly offerConfirmationService: OfferConfirmationService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly documentWebhooks?: DocumentsEventsService,
+    @Optional() private readonly offerEvents?: OffersEventsService,
+    @Optional() private readonly dunningEvents?: DunningEventsService,
+    @Optional() private readonly invoiceEvents?: InvoicesEventsService,
     @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
     @Optional() private readonly documentNotifications?: DocumentNotificationsService,
     @Optional() private readonly documentEvents?: DocumentEventsRepository,
@@ -166,26 +174,26 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     } else if (document.type === DeliverableDocumentType.OFFER) {
       const storageKey = await this.offerArchiveService.getStoredPdfKey(document.offer);
 
-      queued = await this.billingEmailPublisher.publishOfferArchived(document.offer, storageKey);
+      queued = await this.offerEmails.publishOfferArchived(document.offer, storageKey);
     } else if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
       const storageKey = await this.offerConfirmationService.getStoredPdfKey(document.offer);
       const fresh = await this.offersRepository.findByIdOrThrow(document.offer.id);
 
-      queued = await this.billingEmailPublisher.publishOfferAcceptedConfirmation(fresh, storageKey);
+      queued = await this.offerEmails.publishOfferAcceptedConfirmation(fresh, storageKey);
     } else if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
       const storageKey = await this.noticePdfKey(document.notice, document.invoice);
 
-      queued = await this.billingEmailPublisher.publishDunningNotice(document.notice, document.invoice, storageKey);
+      queued = await this.dunningEmails.publishDunningNotice(document.notice, document.invoice, storageKey);
     } else if (document.type === DeliverableDocumentType.INVOICE) {
       const storageKey = await this.invoiceService.getStoredPdfKey(document.invoice);
       const fresh = await this.invoicesRepository.findByIdOrThrow(document.invoice.id);
 
-      queued = await this.billingEmailPublisher.publishInvoiceIssued(fresh, storageKey);
+      queued = await this.invoiceEmails.publishInvoiceIssued(fresh, storageKey);
     } else {
       const invoice = document.invoice;
       const storageKey = await this.invoiceService.getStoredVoidDocumentKey(invoice);
 
-      queued = await this.billingEmailPublisher.publishVoidDocument(
+      queued = await this.invoiceEmails.publishVoidDocument(
         invoice,
         storageKey,
         buildCreditNoteNumber(invoice.invoiceNumber as string),
@@ -580,23 +588,17 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
 
   /** `invoice.sent` (invoice / credit note), `offer.sent` or `dunning_notice.sent`; best effort. */
   private publishSent(document: DeliverableDocument, context: DocumentSentContext): void {
-    const publisher = this.notifications;
-
-    if (!publisher) {
-      return;
-    }
-
     try {
       if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
-        publisher.publishDocument('document.delivered', document.document, { channel: context.channel });
+        this.documentWebhooks?.publishDocument('document.delivered', document.document, { channel: context.channel });
       } else if (document.type === DeliverableDocumentType.OFFER) {
-        publisher.publishOfferSent(document.offer, context);
+        this.offerEvents?.publishOfferSent(document.offer, context);
       } else if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
-        publisher.publishOfferConfirmationSent(document.offer, context);
+        this.offerEvents?.publishOfferConfirmationSent(document.offer, context);
       } else if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
-        publisher.publishDunningNoticeSent(document.notice, context);
+        this.dunningEvents?.publishDunningNoticeSent(document.notice, context);
       } else {
-        publisher.publishInvoiceSent(
+        this.invoiceEvents?.publishInvoiceSent(
           document.invoice,
           document.type === DeliverableDocumentType.CREDIT_NOTE ? 'credit_note' : 'invoice',
           context,

@@ -1,10 +1,10 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import type { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../../entities/subscription.entity';
+import { CloudAccountsEmailsService } from '../../notifications/cloud-accounts/cloud-accounts-emails.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import { CustomerCloudAccountEntity } from '../entities/customer-cloud-account.entity';
 
@@ -20,7 +20,7 @@ export class CustomerCloudAccountNoticesService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly providerRegistry: ProviderRegistryService,
-    @Optional() private readonly email?: BillingEmailPublisher,
+    @Optional() private readonly email?: CloudAccountsEmailsService,
   ) {}
 
   async credentialsRejected(

@@ -1,7 +1,7 @@
 import { isOutputLanguage, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
 import { roundMoney } from '../../utils/settlement-state.util';
 import {
   DEFAULT_DUNNING_LEVELS,
@@ -97,7 +97,7 @@ export function cleanDunningLevelTranslations(
 export class DunningLevelsService {
   constructor(
     private readonly repository: DunningLevelsRepository,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: DunningEventsService,
   ) {}
 
   async getLevels(): Promise<DunningLevelDefinition[]> {

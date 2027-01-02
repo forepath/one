@@ -6,7 +6,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 
 import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import type { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { mapProjectToSearchDocument } from '../../search/projects/projects-search-document.utils';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
@@ -43,7 +43,7 @@ export class ProjectsAdminService {
     private readonly usersRepository: UsersRepository,
     private readonly projectBillingService: ProjectBillingService,
     private readonly projectEffortReportService: ProjectEffortReportService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: ProjectsEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
     @Optional() private readonly catalogPrices?: CatalogPricesService,

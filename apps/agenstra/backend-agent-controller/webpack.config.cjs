@@ -36,19 +36,19 @@ module.exports = {
         {
           glob: '*.template.html',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
         {
           glob: '*.template.txt',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
         {
           glob: 'email-layout.partial.html',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
       ],

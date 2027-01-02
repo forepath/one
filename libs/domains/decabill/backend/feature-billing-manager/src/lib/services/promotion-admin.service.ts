@@ -17,7 +17,7 @@ import type {
 } from '../dto/promotion.dto';
 import type { PromotionEntity } from '../entities/promotion.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PromotionsEventsService } from '../notifications/promotions/promotions-events.service';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -35,7 +35,7 @@ export class PromotionAdminService {
     private readonly promotionRedemptionService: PromotionRedemptionService,
     private readonly catalogPriceViews: CatalogPriceViewsService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: PromotionsEventsService,
   ) {}
 
   async list(limit: number, offset: number, search?: string): Promise<PaginatedAdminPromotionsResponseDto> {

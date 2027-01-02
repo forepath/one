@@ -1,7 +1,6 @@
+import { NOTIFICATIONS_API, type NotificationsApi } from '@decabill/notifications-api';
 import { runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
-
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 
 import { CustomerTrustScoreService } from './customer-trust-score.service';
 import { EmployeeTrustScoreService } from './employee-trust-score.service';
@@ -79,7 +78,7 @@ export class ProfileTrustRecomputeListener implements OnModuleInit, OnModuleDest
   private unsubscribe?: () => void;
 
   constructor(
-    private readonly publisher: BillingNotificationPublisher,
+    @Inject(NOTIFICATIONS_API) private readonly publisher: NotificationsApi,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly supplierTrustScoreService: SupplierTrustScoreService,
     private readonly employeeTrustScoreService: EmployeeTrustScoreService,

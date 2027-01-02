@@ -107,7 +107,8 @@
     i18n-title="@@featureCustomerReferences-routeLabel"
     title="Invoice emails for this reference"
   >
-    <framework-notification-route-fields
+    <ng-container
+      frameworkNotificationRoute
       [prefix]="prefix() + 'NewRoute'"
       [disabled]="busy()"
       [route]="newRoute()"
@@ -207,7 +208,8 @@
       i18n-title="@@featureCustomerReferences-routeLabel"
       title="Invoice emails for this reference"
     >
-      <framework-notification-route-fields
+      <ng-container
+        frameworkNotificationRoute
         [prefix]="prefix() + 'Route'"
         [disabled]="busy() || readOnly()"
         [route]="routeDraft()"

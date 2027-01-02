@@ -2,7 +2,7 @@ import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
 import { mapDocumentBuildingBlockToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
@@ -49,7 +49,7 @@ export class DocumentBuildingBlocksService {
     private readonly repository: DocumentBuildingBlocksRepository,
     private readonly numbers: DocumentNumberSequencesRepository,
     private readonly auditLog: BillingAuditLogService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: DocumentsEventsService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
     @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}

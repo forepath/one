@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import {
   BANK_STATEMENT_FORMATS,
   BankStatementParseError,
@@ -72,7 +72,7 @@ export class AccountingBankImportService {
     private readonly reconciliation: AccountingReconciliationService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** Webhook of a finished import (best effort; never the file name, contents or parser messages). */

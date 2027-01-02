@@ -3,7 +3,7 @@
     "circle": 5,
     "constant outside constants/": 81,
     "enum": 24,
-    "environment variable": 73,
+    "environment variable": 72,
     "file too long": 32,
     "helper not named .utils.ts": 3,
     "missing test": 45
@@ -58,10 +58,10 @@
   },
   "libs/domains/decabill/backend/feature-billing-manager": {
     "circle": 10,
-    "constant outside constants/": 226,
-    "enum": 108,
-    "environment variable": 155,
-    "file too long": 92,
+    "constant outside constants/": 219,
+    "enum": 107,
+    "environment variable": 154,
+    "file too long": 91,
     "helper not named .utils.ts": 72,
     "missing test": 219
   },
@@ -75,10 +75,10 @@
     "environment variable": 4
   },
   "libs/domains/decabill/frontend/data-access-billing-console": {
-    "constant outside constants/": 92,
+    "constant outside constants/": 89,
     "file too long": 8,
     "helper not named .utils.ts": 5,
-    "missing test": 68
+    "missing test": 63
   },
   "libs/domains/decabill/frontend/data-access-portal": {
     "constant outside constants/": 1
@@ -162,13 +162,6 @@
     "constant outside constants/": 4,
     "environment variable": 1,
     "missing test": 1
-  },
-  "libs/domains/shared/backend/feature-notifications": {
-    "circle": 1,
-    "constant outside constants/": 5,
-    "enum": 2,
-    "environment variable": 5,
-    "missing test": 9
   },
   "libs/domains/shared/backend/feature-updates": {
     "constant outside constants/": 1,
@@ -258,11 +251,6 @@
     "constant outside constants/": 12,
     "missing test": 7
   },
-  "libs/domains/shared/frontend/data-access-notifications": {
-    "constant outside constants/": 2,
-    "enum": 2,
-    "missing test": 1
-  },
   "libs/domains/shared/frontend/data-access-settings": {
     "constant outside constants/": 1,
     "missing test": 3
@@ -286,10 +274,6 @@
   "libs/domains/shared/frontend/feature-notification-center": {
     "constant outside constants/": 3,
     "missing test": 4
-  },
-  "libs/domains/shared/frontend/feature-notifications": {
-    "constant outside constants/": 6,
-    "file too long": 4
   },
   "libs/domains/shared/frontend/feature-settings": {
     "constant outside constants/": 2,

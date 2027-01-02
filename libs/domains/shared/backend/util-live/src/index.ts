@@ -9,4 +9,5 @@ export * from './lib/live.module';
 export * from './lib/live.service';
 export * from './lib/live.types';
 export * from './lib/pub-sub-bus';
+export * from './lib/session.gateway.base';
 export * from './lib/socket-sessions';

@@ -1,4 +1,4 @@
-import { inject, type Type } from '@angular/core';
+import { type EnvironmentProviders, inject, type Provider, type Type } from '@angular/core';
 import { Route, Router } from '@angular/router';
 import {
   AccountingFacade,
@@ -122,11 +122,6 @@ import {
   saveAdminEmployeeProfileCustomData$,
   EMPLOYEE_PROFILE_FEATURE_KEY,
   employeeProfileReducer,
-  NOTIFICATION_PREFERENCES_FEATURE_KEY,
-  notificationPreferencesReducer,
-  loadNotificationPreferences$,
-  updateNotificationPreferences$,
-  reloadNotificationPreferencesAfterFailure$,
   loadEmployeeProfile$,
   reloadEmployeeProfileAfterAdminChange$,
   createAdminSupplierProfile$,
@@ -459,7 +454,6 @@ import {
 import { buildPageTitle } from '@forepath/decabill/frontend/util-configuration';
 import type { DecabillUi } from '@forepath/decabill/frontend/util-contributor-host';
 import {
-  adminGuard,
   adminOnlyGuard,
   authGuard,
   identityAuthProviders,
@@ -467,10 +461,6 @@ import {
   roleHomeGuard,
 } from '@forepath/identity/frontend';
 import { provideActionCenter, provideActionCenterPresenters } from '@forepath/shared/frontend/feature-action-center';
-import {
-  createNotificationAdminRoutes,
-  notificationAdminProviders,
-} from '@forepath/shared/frontend/feature-notifications';
 import {
   SETTINGS_ADMIN_LABELS,
   createSettingsAdminRoutes,
@@ -563,6 +553,7 @@ export function createBillingConsoleRoutes(
   areaRoutes: Route[],
   contributorUis: readonly DecabillUi[],
   loadQuickSearch: () => Promise<Type<unknown>>,
+  areaProviders: readonly (EnvironmentProviders | Provider)[] = [],
 ): Route[] {
   const contributors = [...FIRST_PARTY_CONTRIBUTOR_UI_MODULES, ...contributorUis.map(toContributorUiModule)];
   const contributorNgrx = collectContributorNgrx(contributors);
@@ -585,7 +576,6 @@ export function createBillingConsoleRoutes(
         },
         // Identity auth routes (login, register, password reset, email confirmation, user management)
         ...identityAuthRoutes,
-        ...createNotificationAdminRoutes([authGuard, adminGuard]),
         ...createUpdatesAdminRoutes([authGuard, billingAdminGuard]),
         ...areaRoutes,
         {
@@ -1499,7 +1489,7 @@ export function createBillingConsoleRoutes(
       ],
       providers: [
         ...identityAuthProviders,
-        ...notificationAdminProviders,
+        ...areaProviders,
         ...updatesAdminProviders,
         ...provideActionCenter(DECABILL_PLATFORM_ACTION_LINKS),
         provideActionCenterPresenters(decabillActionCenterPresenters),
@@ -1666,12 +1656,6 @@ export function createBillingConsoleRoutes(
         provideState('customerProfile', customerProfileReducer),
         provideState(EMPLOYEE_PROFILE_FEATURE_KEY, employeeProfileReducer),
         provideEffects({ loadEmployeeProfile$, reloadEmployeeProfileAfterAdminChange$ }),
-        provideState(NOTIFICATION_PREFERENCES_FEATURE_KEY, notificationPreferencesReducer),
-        provideEffects({
-          loadNotificationPreferences$,
-          updateNotificationPreferences$,
-          reloadNotificationPreferencesAfterFailure$,
-        }),
         provideState('availability', availabilityReducer),
         provideState('subscriptionServerInfo', subscriptionServerInfoReducer),
         provideState('billingDashboardSocket', billingDashboardSocketReducer),

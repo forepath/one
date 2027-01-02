@@ -1,3 +1,4 @@
+import type { NotificationRoute } from '@decabill/notifications-api';
 import { Type } from 'class-transformer';
 import {
   IsIn,
@@ -17,7 +18,6 @@ import {
   CustomerReferenceKind,
   ReferenceDocumentOwner,
 } from '../constants/customer-reference.constants';
-import type { NotificationRoute } from '../constants/notification-routing.constants';
 
 import { NotificationRouteDto, NotificationRouteField } from './notification-routing.dto';
 

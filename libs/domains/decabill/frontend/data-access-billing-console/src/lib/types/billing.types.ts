@@ -1,3 +1,4 @@
+import type { NotificationRouting } from '@decabill/notifications-api';
 // Types based on OpenAPI spec for Billing Service API
 
 import type { CatalogCurrencyPrice, CatalogPrice, StartRatesInput, StartRatesResponse } from './catalog-prices.types';
@@ -11,7 +12,6 @@ import type {
 } from './document-terms.types';
 import type { ServicePlanInventoryArticle } from './inventory.types';
 import type { NodeAgentSummary } from './node-agent.types';
-import type { NotificationRouting } from './notification-routing.types';
 import type { DeliveryAddressSnapshot, OrderHandling } from './shop.types';
 import type { CustomerDeliveryPreference, DocumentDeliveryChannel, PostalDeliveryCapability } from './spooler.types';
 

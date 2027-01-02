@@ -16,7 +16,7 @@ import { AccountingConfigService } from '../accounting/services/accounting-confi
 import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.constants';
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../notifications/accounting/accounting-events.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { DatevExportRepository } from '../repositories/datev-export.repository';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
@@ -95,7 +95,7 @@ export class DatevExportService {
     private readonly creditorMapper: DatevCreditorMapperService,
     private readonly extfCsvService: DatevExtfCsvService,
     private readonly documentArchiveService: DatevDocumentArchiveService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: AccountingEventsService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly ledgerDatev?: AccountingDatevLedgerService,
     @Optional() private readonly accountingConfig?: AccountingConfigService,

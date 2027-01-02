@@ -1,12 +1,12 @@
+import { NOTICES, type NoticesApi } from '@forepath/decabill/backend/util-contributor-host';
 import type {
   ContributorJobDefinition,
   RegisteredContributorJob,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 import { parseExpression } from 'cron-parser';
 
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { ContributorJobRunsRepository } from '../repositories/contributor-job-runs.repository';
 
 import { ContributorJobRegistryService } from './contributor-job-registry.service';
@@ -30,7 +30,7 @@ export class ContributorCollectJobHandler {
   constructor(
     private readonly jobRegistry: ContributorJobRegistryService,
     private readonly jobRunsRepository: ContributorJobRunsRepository,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
   ) {}
 
   /** Everybody with at least one enabled job. */

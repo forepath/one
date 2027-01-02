@@ -2,7 +2,7 @@ import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend'
 import { Body, Controller, Get, Optional, Param, Put } from '@nestjs/common';
 
 import { IntegratedStackChildAddonsResponseDto, UpdateChildAddonsDto } from '../dto/child-addons.dto';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { sanitizeContributorSourceKey } from '../utils/contributor-nest.types';
 
@@ -15,7 +15,7 @@ import { sanitizeContributorSourceKey } from '../utils/contributor-nest.types';
 export class IntegratedStacksController {
   constructor(
     private readonly addonChildrenService: AddonChildrenService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: ScriptsEventsService,
   ) {}
 
   @Get()

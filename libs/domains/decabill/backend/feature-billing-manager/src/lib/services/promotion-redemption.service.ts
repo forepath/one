@@ -13,7 +13,7 @@ import {
 import type { PromotionRedemptionResponseDto, PromotionValidationResponseDto } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
 import type { PromotionEntity } from '../entities/promotion.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PromotionsEventsService } from '../notifications/promotions/promotions-events.service';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -53,7 +53,7 @@ export class PromotionRedemptionService {
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly currencyPricing?: CurrencyPricingService,
     @Optional() private readonly customerCurrency?: CustomerCurrencyService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: PromotionsEventsService,
   ) {}
 
   /**

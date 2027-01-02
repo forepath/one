@@ -9,7 +9,7 @@ import type {
   SupplierProfileFieldsDto,
 } from '../dto/admin-supplier-profile.dto';
 import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PurchasingEventsService } from '../notifications/purchasing/purchasing-events.service';
 import { DatevCreditorAccountsRepository } from '../repositories/datev-creditor-accounts.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
@@ -26,7 +26,7 @@ export class SupplierProfilesAdminService {
     private readonly supplierProfilesRepository: SupplierProfilesRepository,
     private readonly supplierProfilesService: SupplierProfilesService,
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: PurchasingEventsService,
     private readonly datevCreditorAccountsRepository: DatevCreditorAccountsRepository,
     @Optional() private readonly supplierTrustScoreService?: SupplierTrustScoreService,
   ) {}

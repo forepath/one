@@ -6,7 +6,8 @@ import { DataSource, EntityManager, In } from 'typeorm';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
-import { BillingNotificationPublisher, type BankMatchMode } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
+import type { BankMatchMode } from '../../notifications/types/event-context.types';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import {
   CounterpartyType,
@@ -100,7 +101,7 @@ export class AccountingReconciliationService {
     @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
     /** Books exchange residues of clearing accounts whose foreign balance a movement brought back to zero. */
     @Optional() private readonly fxClearing?: AccountingFxClearingService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** Whether `currency` differs from the functional currency of the books. */

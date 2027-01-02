@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type {
   CreateInventoryCompartmentDto,
@@ -32,7 +32,7 @@ export class InventoryLocationsService {
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: InventoryEventsService,
   ) {}
 
   // ---- Warehouses ----

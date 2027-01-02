@@ -5,9 +5,10 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { BillingEmailPublisher, type DocumentEmailInput } from '../../email/billing-email.publisher';
-import type { DocumentPartyCounts } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DocumentsEmailsService } from '../../notifications/documents/documents-emails.service';
+import type { DocumentEmailInput } from '../../notifications/documents/documents-emails.types';
+import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
+import type { DocumentPartyCounts } from '../../notifications/documents/documents-events.types';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { resolveTenantFrontendBaseUrl } from '../../utils/tenant-frontend-url.utils';
 import { DocumentPartyAction, DocumentPartyKind, DocumentPartyStatus } from '../constants/document.constants';
@@ -68,8 +69,8 @@ export class DocumentNotificationsService {
 
   constructor(
     @InjectRepository(DocumentPartyEntity) private readonly parties: Repository<DocumentPartyEntity>,
-    private readonly emails: BillingEmailPublisher,
-    private readonly webhooks: BillingNotificationPublisher,
+    private readonly emails: DocumentsEmailsService,
+    private readonly webhooks: DocumentsEventsService,
     private readonly issuer: BillingIssuerConfigService,
     @Optional() @Inject(FILES_API) private readonly storedFiles?: FilesApi,
   ) {}

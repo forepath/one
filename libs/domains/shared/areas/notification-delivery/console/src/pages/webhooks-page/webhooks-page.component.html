@@ -1,0 +1,107 @@
+<fpc-page-header [title]="title" />
+
+<shared-webhook-list
+  [webhooks]="state().webhooks"
+  [hasNext]="state().hasNext"
+  [loading]="state().loading"
+  [error]="state().loadError"
+  [saving]="state().saving"
+  [busy]="state().bulkBusy"
+  [(query)]="search"
+  [page]="state().query.page"
+  (pageChange)="facade.load({ page: $event })"
+  [pageSize]="state().query.pageSize"
+  (pageSizeChange)="facade.load({ pageSize: $event })"
+  [(selected)]="selected"
+  (added)="open('create')"
+  (refreshed)="facade.load()"
+  (actionChosen)="runAction($event.webhook, $event.action)"
+  (bulkChosen)="runBulk($event)"
+/>
+
+@switch (dialog()?.kind) {
+  @case ('create') {
+    <shared-webhook-create-modal
+      [eventTypes]="state().eventTypes"
+      [eventsLoading]="state().eventTypesLoading"
+      [saving]="state().saving"
+      [error]="state().saveError"
+      [signingSecret]="state().revealedSecret?.signingSecret ?? null"
+      (saved)="facade.create($event)"
+      (closed)="close()"
+    />
+  }
+  @case ('bulk-delete') {
+    <fpc-confirm-dialog
+      [open]="true"
+      i18n-title="@@featureNotifications-bulkDeleteTitle"
+      title="Delete webhooks"
+      [confirmLabel]="deleteLabel"
+      [danger]="true"
+      (confirmed)="confirmBulkDelete()"
+      (cancelled)="close()"
+    >
+      <p class="mb-0" i18n="@@featureNotifications-bulkDeleteBody">
+        Delete the selected webhooks? Their delivery history is removed too. This cannot be undone.
+      </p>
+    </fpc-confirm-dialog>
+  }
+}
+
+@if (dialog()?.webhook; as webhook) {
+  @switch (dialog()?.kind) {
+    @case ('edit') {
+      <shared-webhook-edit-modal
+        [webhook]="webhook"
+        [eventTypes]="state().eventTypes"
+        [eventsLoading]="state().eventTypesLoading"
+        [saving]="state().saving"
+        [error]="state().saveError"
+        [conflict]="state().conflict"
+        (saved)="facade.update($event.webhook, $event.changes)"
+        (conflictClosed)="facade.dismissConflict()"
+        (closed)="close()"
+      />
+    }
+    @case ('deliveries') {
+      <shared-webhook-deliveries-modal
+        [deliveries]="state().deliveries"
+        [total]="state().deliveriesTotal"
+        [loading]="state().deliveriesLoading"
+        [error]="state().deliveriesError"
+        (pageChosen)="facade.loadDeliveries(webhook.id, $event.page, $event.pageSize)"
+        (closed)="closeDeliveries()"
+      />
+    }
+    @case ('rotate-secret') {
+      <shared-webhook-rotate-secret-modal
+        [webhook]="webhook"
+        [revealed]="state().revealedSecret"
+        [saving]="state().rotating"
+        [error]="state().rotateError"
+        (rotated)="facade.rotateSecret(webhook.id, $event)"
+        (closed)="close()"
+      />
+    }
+    @case ('delete') {
+      <fpc-confirm-dialog
+        [open]="true"
+        i18n-title="@@featureNotifications-deleteWebhookModalTitle"
+        title="Delete webhook"
+        [confirmLabel]="deleteLabel"
+        [danger]="true"
+        (confirmed)="confirmDelete(webhook.id)"
+        (cancelled)="close()"
+      >
+        <p i18n="@@featureNotifications-deleteConfirm">
+          Are you sure you want to delete the webhook <strong>{{ webhook.name }}</strong
+          >?
+        </p>
+        <p class="text-danger mb-0">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <span i18n="@@featureNotifications-cannotUndo">This action cannot be undone.</span>
+        </p>
+      </fpc-confirm-dialog>
+    }
+  }
+}

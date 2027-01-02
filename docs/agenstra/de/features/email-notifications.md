@@ -34,7 +34,7 @@ Lässt sich kein Firmenname ermitteln, entfallen Kopf- und Fußzeile.
 
 ## Vorlagen
 
-- Ablageort: `feature-notifications/src/lib/templates/`
+- Ablageort: `libs/domains/shared/areas/notification-delivery/backend/src/templates/`
 - Dateien: `{name}.template.html` + `{name}.template.txt`
 - Betreffzeilen: `IDENTITY_EMAIL_SUBJECTS` in TypeScript
 - Gestaltung: neutrales, am Rechnungslayout ausgerichtetes Layout-Partial (`email-layout.partial.html`); keine Grußformeln

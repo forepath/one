@@ -17,7 +17,8 @@ import { DocumentDeliveryChannel } from '../../constants/document-delivery.const
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
 import { SettlementDocumentType } from '../../constants/settlement.constants';
 import { InvoiceEntity } from '../../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
+import { ProfilesEventsService } from '../../notifications/profiles/profiles-events.service';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -111,7 +112,8 @@ export class DunningService {
     private readonly settlements: DocumentSettlementService,
     private readonly documents: DunningDocumentsService,
     private readonly documentDelivery: DocumentDeliveryService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: DunningEventsService,
+    private readonly profileEvents: ProfilesEventsService,
     private readonly auditLog: BillingAuditLogService,
     private readonly suspension: ServiceSuspensionService,
     private readonly store: DunningCaseStore,
@@ -694,7 +696,7 @@ export class DunningService {
       userId,
       context: { actorUserId, blocked },
     });
-    this.notifications.publish('customer_profile.updated', { userId, dunningBlocked: blocked }, userId);
+    this.profileEvents.publish('customer_profile.updated', { userId, dunningBlocked: blocked }, userId);
   }
 
   /** Current charges of a case (interest accrued until today). */

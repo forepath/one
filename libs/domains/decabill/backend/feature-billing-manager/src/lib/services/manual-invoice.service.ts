@@ -9,7 +9,7 @@ import type { CreateManualInvoiceDto, IssueManualInvoiceDto, UpdateManualInvoice
 import type { ManualInvoiceDetailResponseDto } from '../dto/manual-invoice.dto';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { OfferInvoiceReleaseService } from '../offers/services/offer-invoice-release.service';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -41,7 +41,7 @@ export class ManualInvoiceService {
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     @Optional() private readonly costCenterResolver?: CostCenterResolverService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: InvoicesEventsService,
     @Optional() private readonly offerInvoiceRelease?: OfferInvoiceReleaseService,
   ) {}
 

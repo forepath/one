@@ -1,10 +1,10 @@
+import { normalizeNotificationRouting } from '@decabill/notifications-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
 import type {
   AdminCustomerProfileDetailDto,
   AdminCustomerProfileListItemDto,
@@ -15,7 +15,7 @@ import type { CustomerProfileResponseDto } from '../dto/customer-profile-respons
 import type { CustomerProfileDto } from '../dto/customer-profile.dto';
 import type { CustomerTrustScoreResponseDto } from '../dto/customer-trust-score.dto';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ProfilesEventsService } from '../notifications/profiles/profiles-events.service';
 import { OfferProfileSummaryService } from '../offers/services/offer-profile-summary.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { DatevDebtorAccountsRepository } from '../repositories/datev-debtor-accounts.repository';
@@ -40,7 +40,7 @@ export class CustomerProfilesAdminService {
     private readonly invoicesRepository: InvoicesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: ProfilesEventsService,
     private readonly datevDebtorAccountsRepository: DatevDebtorAccountsRepository,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly offerProfileSummaryService: OfferProfileSummaryService,

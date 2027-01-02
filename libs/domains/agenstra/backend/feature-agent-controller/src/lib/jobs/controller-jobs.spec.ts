@@ -7,7 +7,7 @@ import { CONTROLLER_JOBS } from './controller-jobs';
 type Expected = { queue: string; every?: number | string; names: string[] };
 
 const pair = (name: string) => [`${name}.coordinator`, `${name}.unit`];
-/** What the single queue of the previous release knew. */
+/** What the single queue of the previous release knew, without the jobs that moved to areas. */
 const PREVIOUS: Record<string, Expected> = {
   'agent-task': { queue: 'agent-runs', every: 30_000, names: pair('agent-task') },
   'autonomous-ticket': { queue: 'agent-runs', every: 60_000, names: pair('autonomous-ticket') },
@@ -21,14 +21,7 @@ const PREVIOUS: Record<string, Expected> = {
   'workspace-graph-snapshot': { queue: 'knowledge', names: ['workspace-graph-snapshot.unit'] },
   'search-reindex': { queue: 'maintenance', every: 900_000, names: pair('search-reindex') },
   'search-index-sync': { queue: 'maintenance', names: ['search-index-sync.unit'] },
-  'webhook-delivery-retention': {
-    queue: 'maintenance',
-    every: 3_600_000,
-    names: ['webhook-delivery-retention.coordinator'],
-  },
   'update-check': { queue: 'maintenance', every: '0 0 * * *', names: ['update-check'] },
-  'email-deliver': { queue: 'emails', names: ['email-deliver'] },
-  'webhook-deliver': { queue: 'webhooks', names: ['webhook-deliver'] },
 };
 const ADDED = 'queue-history-cleanup';
 

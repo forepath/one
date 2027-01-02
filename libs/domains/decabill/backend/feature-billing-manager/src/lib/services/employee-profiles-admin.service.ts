@@ -22,7 +22,7 @@ import type {
   RevalueEmployeeCostsResponseDto,
 } from '../dto/employee-profile.dto';
 import type { EmployeeProfileEntity } from '../entities/employee-profile.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ProfilesEventsService } from '../notifications/profiles/profiles-events.service';
 import {
   ProjectCostValuationService,
   tenantFunctionalCurrency,
@@ -65,7 +65,7 @@ export class EmployeeProfilesAdminService {
     private readonly employeeNumberSequencesRepository: EmployeeNumberSequencesRepository,
     private readonly employeeProfilesService: EmployeeProfilesService,
     private readonly usersRepository: UsersRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: ProfilesEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Optional() private readonly catalogPrices?: CatalogPricesService,
     @Optional() private readonly costValuation?: ProjectCostValuationService,

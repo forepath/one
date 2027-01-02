@@ -18,10 +18,10 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
 import { shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { InventoryArticlesRepository } from '../../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -107,13 +107,13 @@ export class OffersAdminService {
     private readonly auditLog: BillingAuditLogService,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     private readonly offerArchiveService: OfferArchiveService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
-    @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
+    @Optional() private readonly billingEmailPublisher?: OffersEmailsService,
     @Optional() private readonly offerResponseService?: OfferResponseService,
     @Optional() private readonly documentDelivery?: DocumentDeliveryService,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,

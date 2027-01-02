@@ -17,7 +17,7 @@ import type { MeterEntity } from '../entities/meter.entity';
 import type { ServicePlanMeterEntity } from '../entities/service-plan-meter.entity';
 import type { ServiceTypeMeterEntity } from '../entities/service-type-meter.entity';
 import type { ServiceTypeEntity } from '../entities/service-type.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { MeteringEventsService } from '../notifications/metering/metering-events.service';
 import { AddonMetersRepository } from '../repositories/addon-meters.repository';
 import { MetersRepository } from '../repositories/meters.repository';
 import { ServicePlanMetersRepository } from '../repositories/service-plan-meters.repository';
@@ -96,7 +96,7 @@ export class MeterService {
     private readonly addonMetersRepository: AddonMetersRepository,
     private readonly serviceTypeMetersRepository: ServiceTypeMetersRepository,
     private readonly usageRecordsRepository: UsageRecordsRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: MeteringEventsService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly providerRegistry: ProviderRegistryService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,

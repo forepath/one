@@ -4972,10 +4972,6 @@
         <source>Test delivery failed.</source>
         <target>Testzustellung fehlgeschlagen.</target>
       </trans-unit>
-      <trans-unit id="featureNotifications-dismissTestResult" datatype="html">
-        <source>Dismiss</source>
-        <target>Ausblenden</target>
-      </trans-unit>
       <trans-unit id="featureNotifications-searchPlaceholder" datatype="html">
         <source>Search webhooks</source>
         <target>Webhooks suchen</target>
@@ -5105,10 +5101,6 @@
       <trans-unit id="featureNotifications-cannotUndo" datatype="html">
         <source>This action cannot be undone.</source>
         <target>Diese Aktion kann nicht rückgängig gemacht werden.</target>
-      </trans-unit>
-      <trans-unit id="featureNotifications-delete" datatype="html">
-        <source>Delete</source>
-        <target>Löschen</target>
       </trans-unit>
       <trans-unit id="featureNotifications-deliveriesTitle" datatype="html">
         <source>Recent deliveries</source>

@@ -6,7 +6,7 @@ import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/u
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
 import { mapDocumentTemplateToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
@@ -86,7 +86,7 @@ export class DocumentTemplatesService {
     private readonly fileStorage: FileStorageService,
     @Inject(SIGNING_API) private readonly platformSeal: SigningApi<Buffer>,
     private readonly auditLog: BillingAuditLogService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: DocumentsEventsService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
     @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}

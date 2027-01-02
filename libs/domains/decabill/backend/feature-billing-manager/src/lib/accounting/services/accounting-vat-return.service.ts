@@ -17,7 +17,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import {
   JournalEntryKind,
   JournalLinkRole,
@@ -76,7 +76,7 @@ export class AccountingVatReturnService {
     private readonly journal: AccountingJournalService,
     private readonly charts: AccountingChartService,
     @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** VAT return webhook (best effort; never figures, filing reference or notes). */

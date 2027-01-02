@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
@@ -86,7 +86,7 @@ describe('ScriptsController', () => {
         { provide: ScriptService, useValue: configService },
         { provide: AddonChildrenService, useValue: addonChildren },
         { provide: IntegratedStackRegistryService, useValue: stacks },
-        { provide: BillingNotificationPublisher, useValue: notifications },
+        { provide: ScriptsEventsService, useValue: notifications },
         ...(planOsImageValidation ? [{ provide: PlanOsImageValidationService, useValue: planOsImageValidation }] : []),
       ],
     }).compile();

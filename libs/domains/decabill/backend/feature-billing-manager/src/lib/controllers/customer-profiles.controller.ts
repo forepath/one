@@ -1,9 +1,9 @@
+import { normalizeNotificationRouting } from '@decabill/notifications-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Put, Req } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
 import { UpdateCustomerBillingCurrencyDto } from '../dto/customer-billing-currency.dto';
 import { CustomerProfileResponseDto } from '../dto/customer-profile-response.dto';
 import { CustomerProfileDto } from '../dto/customer-profile.dto';

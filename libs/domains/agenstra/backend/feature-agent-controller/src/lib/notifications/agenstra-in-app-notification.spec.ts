@@ -1,7 +1,5 @@
-import { AgenstraNotificationsGateway } from '../gateways/agenstra-notifications.gateway';
 import { createProviderNotifySink, qualifyProviderNoticeCode } from '../providers/provider-notice';
 
-import { AgenstraInAppNotificationRegistrar } from './agenstra-in-app-notification.registrar';
 import {
   AGENSTRA_IN_APP_NOTIFICATION_RULES,
   providerNoticeRecovery,
@@ -301,44 +299,55 @@ describe('provider notify sink', () => {
     expect(() => createProviderNotifySink(undefined, 'atlassian').resolve?.({ code: 'x' })).not.toThrow();
   });
 
-  it('publishes provider.notice_resolved only when the resolver resolved something', async () => {
-    const dispatcher = { publishFireAndForget: jest.fn() };
-    const publisher = new AgenstraNotificationPublisher(dispatcher as never);
-    const resolver = jest.fn().mockResolvedValueOnce(0).mockResolvedValueOnce(2);
+  it('publishes provider.notice_resolved only when a stored notice was open', async () => {
+    const events = { publish: jest.fn() };
+    const notices = { resolve: jest.fn().mockResolvedValueOnce(0).mockResolvedValueOnce(2) };
+    const publisher = new AgenstraNotificationPublisher(events as never, notices as never);
     const flush = () => new Promise((resolve) => setImmediate(resolve));
     const sink = createProviderNotifySink(publisher, 'hetzner', { clientId: 'c-1' });
 
     sink.resolve?.({ code: 'quota_low' });
     await flush();
-    expect(dispatcher.publishFireAndForget).not.toHaveBeenCalled();
-
-    const unregister = publisher.setProviderNoticeResolver(resolver);
+    expect(notices.resolve).toHaveBeenCalledWith('instance', 'provider:hetzner.quota_low:c-1', undefined);
+    expect(events.publish).not.toHaveBeenCalled();
 
     sink.resolve?.({ code: 'quota_low' });
     await flush();
-    sink.resolve?.({ code: 'quota_low' });
-    await flush();
-
-    expect(resolver).toHaveBeenCalledTimes(2);
-    expect(dispatcher.publishFireAndForget).toHaveBeenCalledTimes(1);
-    expect(dispatcher.publishFireAndForget).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: 'provider.notice_resolved',
+    expect(events.publish).toHaveBeenCalledTimes(1);
+    expect(events.publish).toHaveBeenCalledWith({
+      type: 'provider.notice_resolved',
+      scopeKey: 'instance',
+      clientId: 'c-1',
+      data: {
+        providerKey: 'hetzner',
+        code: 'hetzner.quota_low',
         clientId: 'c-1',
-        data: {
-          providerKey: 'hetzner',
-          code: 'hetzner.quota_low',
-          clientId: 'c-1',
-          resolveKey: 'provider:hetzner.quota_low:c-1',
-          resolvedCount: 2,
-        },
-      }),
-    );
+        resolveKey: 'provider:hetzner.quota_low:c-1',
+        resolvedCount: 2,
+      },
+    });
+  });
 
-    unregister();
-    sink.resolve?.({ code: 'quota_low' });
-    await flush();
-    expect(resolver).toHaveBeenCalledTimes(2);
+  it('reports the recovery of a provider to the people who got the notice', async () => {
+    const notices = { resolve: jest.fn().mockResolvedValue(0) };
+
+    new AgenstraNotificationPublisher({ publish: jest.fn() } as never, notices as never).resolveProviderNotice({
+      providerKey: 'hetzner',
+      code: 'hetzner.quota_low',
+      clientId: 'c-1',
+      resolveKey: 'k',
+      recovery: { defaultMessage: { en: 'Fine again' } },
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(notices.resolve).toHaveBeenCalledWith('instance', 'k', {
+      audience: { scopeKey: 'instance', rooms: ['client:c-1', 'staff:admins'] },
+      draft: expect.objectContaining({
+        type: 'provider.notice',
+        severity: 'success',
+        defaultMessage: { en: 'Fine again' },
+        params: expect.objectContaining({ resolved: true }),
+      }),
+    });
   });
 
   it('builds the recovery notice of a resolution', () => {
@@ -364,242 +373,28 @@ describe('provider notify sink', () => {
   });
 
   it('becomes a provider.notice webhook event', () => {
-    const dispatcher = { publishFireAndForget: jest.fn() };
-    const publisher = new AgenstraNotificationPublisher(dispatcher as never);
-    const listener = jest.fn();
+    const events = { publish: jest.fn() };
+    const publisher = new AgenstraNotificationPublisher(events as never, {} as never);
 
-    publisher.addListener(listener);
     createProviderNotifySink(
       publisher,
       'hetzner',
-    )({ code: 'quota_low', severity: 'warning', params: { remaining: 1 } });
-
-    const expected = {
-      providerKey: 'hetzner',
-      code: 'hetzner.quota_low',
+    )({
+      code: 'quota_low',
       severity: 'warning',
-      clientId: null,
       params: { remaining: 1 },
-    };
-
-    expect(dispatcher.publishFireAndForget).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'provider.notice', clientId: undefined, data: expected }),
-    );
-    expect(listener).toHaveBeenCalledWith('provider.notice', undefined, expected);
-  });
-});
-
-describe('AgenstraInAppNotificationRegistrar', () => {
-  function setup() {
-    let listener: ((type: string, clientId: string | undefined, data: Record<string, unknown>) => void) | undefined;
-    let resolver: ((payload: Record<string, unknown>) => Promise<number>) | undefined;
-    const publisher = {
-      addListener: jest.fn((l) => ((listener = l), () => undefined)),
-      setProviderNoticeResolver: jest.fn((r) => ((resolver = r), () => undefined)),
-    };
-    const relay = {
-      publish: jest.fn(),
-      publishLimited: jest.fn(),
-      refreshUser: jest.fn(),
-      resolve: jest.fn().mockResolvedValue(1),
-    };
-    const clients = { findOne: jest.fn().mockResolvedValue({ id: 'c-1', name: 'Workspace One' }) };
-    const registrar = new AgenstraInAppNotificationRegistrar(publisher as never, relay as never, clients as never);
-
-    registrar.onModuleInit();
-
-    return {
-      publisher,
-      relay,
-      clients,
-      registrar,
-      emit: (...args: Parameters<NonNullable<typeof listener>>) => listener?.(...args),
-      resolveNotice: (payload: Record<string, unknown>) => resolver?.(payload),
-    };
-  }
-
-  const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-  it('wires each publisher once and publishes with the workspace name', async () => {
-    const { publisher, relay, registrar, emit } = setup();
-
-    new AgenstraInAppNotificationRegistrar(publisher as never, relay as never, {} as never).onModuleInit();
-    expect(publisher.addListener).toHaveBeenCalledTimes(1);
-
-    emit('graph.build_failed', 'c-1', { clientId: 'c-1', scope: 'workspace' });
-    await flush();
-
-    expect(relay.publish).toHaveBeenCalledWith(
-      { scopeKey: 'instance', rooms: ['client:c-1', 'staff:admins'] },
-      expect.objectContaining({
-        type: 'graph.build_failed',
+    });
+    expect(events.publish).toHaveBeenCalledWith({
+      type: 'provider.notice',
+      scopeKey: 'instance',
+      clientId: undefined,
+      data: {
+        providerKey: 'hetzner',
+        code: 'hetzner.quota_low',
         severity: 'warning',
-        params: { clientId: 'c-1', scope: 'workspace', clientName: 'Workspace One' },
-      }),
-    );
-    registrar.onModuleDestroy();
-  });
-
-  it('uses the rate limit for chatty events and refreshes rooms after membership changes', async () => {
-    const { relay, registrar, emit } = setup();
-
-    emit('egress.blocked', 'c-1', { agentId: 'a-1', host: 'x.test', count: 1 });
-    emit('client_user.created', 'c-1', { userId: 'u-9', clientId: 'c-1' });
-    emit('user.updated', undefined, { id: 'u-8', changed: ['locked'] });
-    emit('chat_message.created', 'c-1', { agentId: 'a-1', message: 'hi' });
-    await flush();
-
-    expect(relay.publishLimited).toHaveBeenCalledWith(
-      'egress.blocked:c-1:a-1',
-      { scopeKey: 'instance', rooms: ['client:c-1', 'staff:admins'] },
-      expect.objectContaining({ type: 'egress.blocked' }),
-      { events: 3, windowMs: 600_000 },
-    );
-    expect(relay.refreshUser).toHaveBeenCalledWith('instance', 'u-9');
-    expect(relay.refreshUser).toHaveBeenCalledWith('instance', 'u-8');
-    expect(relay.publish).not.toHaveBeenCalled();
-    registrar.onModuleDestroy();
-  });
-
-  it('stores problem events with their resolve key', async () => {
-    const { relay, registrar, emit } = setup();
-
-    emit('egress.policy_failed', 'c-1', { agentId: 'a-1', mode: 'enforce' });
-    await flush();
-
-    expect(relay.publish).toHaveBeenCalledWith(
-      { scopeKey: 'instance', rooms: ['client:c-1', 'staff:admins'] },
-      expect.objectContaining({ type: 'egress.policy_failed', resolveKey: 'egress.policy_failed:a-1' }),
-    );
-    expect(relay.resolve).not.toHaveBeenCalled();
-    registrar.onModuleDestroy();
-  });
-
-  it('sends recoveries only through the resolution', async () => {
-    const { relay, registrar, emit } = setup();
-
-    emit('isolation.microvm_available', 'c-1', { clientId: 'c-1', level: 'microvm', state: 'ready' });
-    await flush();
-
-    expect(relay.resolve).toHaveBeenCalledWith('instance', 'isolation.microvm:c-1', {
-      audience: { scopeKey: 'instance', rooms: ['staff:admins'] },
-      draft: expect.objectContaining({
-        type: 'isolation.microvm_available',
-        severity: 'success',
-        params: expect.objectContaining({ clientName: 'Workspace One' }),
-      }),
+        clientId: null,
+        params: { remaining: 1 },
+      },
     });
-    expect(relay.publish).not.toHaveBeenCalled();
-    expect(relay.publishLimited).not.toHaveBeenCalled();
-    registrar.onModuleDestroy();
-  });
-
-  it('resolves and still publishes success events that are relayed on their own', async () => {
-    const { relay, registrar, emit } = setup();
-
-    relay.resolve.mockRejectedValueOnce(new Error('db down'));
-    emit('deployment_run.completed', 'c-1', { workflowId: 'w-1', conclusion: 'success', triggeredByUserId: 'u-1' });
-    await flush();
-
-    expect(relay.resolve).toHaveBeenCalledWith('instance', 'deployment_run.failed:w-1');
-    expect(relay.publish).toHaveBeenCalledWith(
-      { scopeKey: 'instance', rooms: ['user:u-1'] },
-      expect.objectContaining({ type: 'deployment_run.completed', severity: 'success' }),
-    );
-    registrar.onModuleDestroy();
-  });
-
-  it('resolves provider notices with an optional recovery', async () => {
-    const { relay, registrar, resolveNotice } = setup();
-
-    await expect(
-      resolveNotice({ providerKey: 'hetzner', code: 'hetzner.quota_low', clientId: null, resolveKey: 'k:instance' }),
-    ).resolves.toBe(1);
-    expect(relay.resolve).toHaveBeenLastCalledWith('instance', 'k:instance');
-
-    await resolveNotice({
-      providerKey: 'hetzner',
-      code: 'hetzner.quota_low',
-      clientId: 'c-1',
-      resolveKey: 'provider:hetzner.quota_low:c-1',
-      recovery: { defaultMessage: { en: 'Fine again' } },
-    });
-    expect(relay.resolve).toHaveBeenLastCalledWith('instance', 'provider:hetzner.quota_low:c-1', {
-      audience: { scopeKey: 'instance', rooms: ['client:c-1', 'staff:admins'] },
-      draft: expect.objectContaining({
-        type: 'provider.notice',
-        severity: 'success',
-        defaultMessage: { en: 'Fine again' },
-        params: expect.objectContaining({ resolved: true }),
-      }),
-    });
-    registrar.onModuleDestroy();
-  });
-});
-
-describe('AgenstraNotificationsGateway', () => {
-  function setup(userInfo: unknown, user: unknown, accessible: string[] = ['c-1', 'c-2']) {
-    const socketAuthService = { validateAndGetUser: jest.fn().mockResolvedValue(userInfo) };
-    const usersRepository = { findById: jest.fn().mockResolvedValue(user) };
-    const clientsService = { getAccessibleClientIds: jest.fn().mockResolvedValue(accessible) };
-    const gateway = new AgenstraNotificationsGateway(
-      { subscribe: jest.fn() } as never,
-      socketAuthService as never,
-      usersRepository as never,
-      clientsService as never,
-    );
-    const socket = { handshake: { headers: { authorization: 'Bearer t' }, auth: {} }, request: { socket: {} } };
-
-    return {
-      socketAuthService,
-      clientsService,
-      authenticate: () =>
-        (
-          gateway as unknown as {
-            authenticate: (s: unknown) => Promise<{ viewer: unknown; revalidate: () => Promise<unknown> } | null>;
-          }
-        ).authenticate(socket),
-    };
-  }
-
-  const interactive = { userId: 'u-1', userRole: 'user', isApiKeyAuth: false, amr: ['pwd'] };
-
-  it('joins users to the rooms of their workspaces', async () => {
-    const { authenticate, clientsService, socketAuthService } = setup(interactive, {
-      id: 'u-1',
-      role: 'user',
-      lockedAt: null,
-    });
-    const result = await authenticate();
-
-    expect(result?.viewer).toEqual({ userId: 'u-1', scopeKey: 'instance', rooms: ['client:c-1', 'client:c-2'] });
-    expect(clientsService.getAccessibleClientIds).toHaveBeenCalledWith('u-1', 'user', false, { amr: ['pwd'] });
-    expect(socketAuthService.validateAndGetUser).toHaveBeenCalledWith('Bearer t', undefined, { transportSocket: {} });
-  });
-
-  it('gives users without workspace access no workspace rooms', async () => {
-    const result = await setup(interactive, { id: 'u-1', role: 'user', lockedAt: null }, []).authenticate();
-
-    expect(result?.viewer).toEqual({ userId: 'u-1', scopeKey: 'instance', rooms: [] });
-  });
-
-  it.each(['admin', 'manager'])(
-    'joins %s sessions to the staff room (current role from the users table)',
-    async (role) => {
-      const { authenticate, clientsService } = setup(interactive, { id: 'u-1', role, lockedAt: null });
-
-      expect((await authenticate())?.viewer).toEqual({ userId: 'u-1', scopeKey: 'instance', rooms: ['staff:admins'] });
-      expect(clientsService.getAccessibleClientIds).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each([
-    ['invalid tokens', null, { role: 'admin', lockedAt: null }],
-    ['the static credential', { isApiKeyAuth: true }, { role: 'admin', lockedAt: null }],
-    ['personal access tokens', { ...interactive, amr: ['pat'] }, { role: 'admin', lockedAt: null }],
-    ['locked users', interactive, { role: 'user', lockedAt: new Date() }],
-    ['deleted users', interactive, null],
-  ])('rejects %s', async (_label, userInfo, user) => {
-    expect(await setup(userInfo, user).authenticate()).toBeNull();
   });
 });

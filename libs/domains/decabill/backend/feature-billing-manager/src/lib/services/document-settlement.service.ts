@@ -9,10 +9,10 @@ import { SettlementDocumentType, SettlementSource, SettlementType } from '../con
 import { DocumentSettlementEntity } from '../entities/document-settlement.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
-import {
-  BillingNotificationPublisher,
-  type SettlementNotificationContext,
-} from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
+import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
+import { PurchasingEventsService } from '../notifications/purchasing/purchasing-events.service';
+import type { SettlementNotificationContext } from '../notifications/types/event-context.types';
 import { deriveSettlementState, roundMoney, writtenOffNet } from '../utils/settlement-state.util';
 
 import { INVOICE_SETTLEMENT_LISTENER, type InvoiceSettlementListener } from './invoice-settlement-listener.port';
@@ -78,7 +78,9 @@ export class DocumentSettlementService {
     private readonly dataSource: DataSource,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() @Inject(INVOICE_SETTLEMENT_LISTENER) private readonly listener?: InvoiceSettlementListener,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly invoiceEvents?: InvoicesEventsService,
+    @Optional() private readonly paymentEvents?: PaymentsEventsService,
+    @Optional() private readonly purchasingEvents?: PurchasingEventsService,
   ) {}
 
   /** Applies a settlement (own transaction unless a manager is passed). */
@@ -327,10 +329,9 @@ export class DocumentSettlementService {
     previousStatus: InvoiceStatus,
     manager: EntityManager,
   ): void {
-    const publisher = this.notifications;
     const webhook = input.webhook;
 
-    if (!publisher || !webhook) {
+    if (!webhook) {
       return;
     }
 
@@ -346,9 +347,9 @@ export class DocumentSettlementService {
       const ids = { invoiceId: supplierInvoice.id, supplierId: supplierInvoice.supplierId };
 
       if (!wasSettled && document.status === InvoiceStatus.PAID) {
-        publish(() => publisher.publishSupplierInvoicePaid(ids, context));
+        publish(() => this.purchasingEvents?.publishSupplierInvoicePaid(ids, context));
       } else if (wasSettled && !isSettled) {
-        publish(() => publisher.publishSupplierInvoiceUnpaid(ids, context));
+        publish(() => this.purchasingEvents?.publishSupplierInvoiceUnpaid(ids, context));
       }
 
       return;
@@ -359,7 +360,7 @@ export class DocumentSettlementService {
     // Cash received (not the reversal of a refund): like processor payments, every payment emits `payment.succeeded`.
     if (settlement.type === SettlementType.PAYMENT && !input.reversesSettlementId) {
       publish(() =>
-        publisher.publishPayment('payment.succeeded', invoice, {
+        this.paymentEvents?.publishPayment('payment.succeeded', invoice, {
           source: context.source,
           bankTransactionId: context.bankTransactionId ?? null,
           matchMode: context.matchMode ?? null,
@@ -370,11 +371,11 @@ export class DocumentSettlementService {
     }
 
     if (!wasSettled && document.status === InvoiceStatus.PAID) {
-      publish(() => publisher.publishInvoice('invoice.paid', invoice, context));
+      publish(() => this.invoiceEvents?.publishInvoice('invoice.paid', invoice, context));
     } else if (!wasSettled && document.status === InvoiceStatus.CREDITED) {
-      publish(() => publisher.publishInvoice('invoice.credited', invoice, context));
+      publish(() => this.invoiceEvents?.publishInvoice('invoice.credited', invoice, context));
     } else if (wasSettled && !isSettled) {
-      publish(() => publisher.publishInvoice('invoice.unpaid', invoice, context));
+      publish(() => this.invoiceEvents?.publishInvoice('invoice.unpaid', invoice, context));
     }
   }
 

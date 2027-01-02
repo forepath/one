@@ -23,7 +23,7 @@ import {
   OffersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, LocaleService } from '@forepath/decabill/frontend/util-configuration';
-import type { QuickSearchNavEntry } from '@forepath/decabill/frontend/util-contributor-host';
+import { NOTIFICATION_PREFERENCES, type QuickSearchNavEntry } from '@forepath/decabill/frontend/util-contributor-host';
 import {
   AuthenticationFacade,
   IDENTITY_AUTH_ENVIRONMENT,
@@ -73,7 +73,6 @@ import {
 } from '../contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import type { ContributorNavItem } from '../contributors/contributor-ui.types';
-import { CustomerEventsPreferenceComponent } from '../notifications/customer-events-preference/customer-events-preference.component';
 
 import {
   CONSOLE_MODE_HOME,
@@ -109,7 +108,6 @@ import { SidebarAreasComponent } from './sidebar-areas/sidebar-areas.component';
     ActionCenterPanelComponent,
     ActionCenterToggleComponent,
     NotificationCenterPanelComponent,
-    CustomerEventsPreferenceComponent,
     NotificationCenterToggleComponent,
     NotificationToastHostComponent,
     CartPanelComponent,
@@ -1152,6 +1150,7 @@ export class BillingConsoleContainerComponent implements OnInit {
 
   /** The router has loaded it before this component is drawn, so the top bar does not move. */
   readonly quickSearchComponent: Type<unknown> | null = this.route.snapshot?.data?.['quickSearch'] ?? null;
+  protected readonly notificationPreferences = inject(NOTIFICATION_PREFERENCES, { optional: true });
   readonly quickSearchInputs = computed(() => ({
     navigation: this.quickSearchNavigation(),
     mode: this.consoleMode(),

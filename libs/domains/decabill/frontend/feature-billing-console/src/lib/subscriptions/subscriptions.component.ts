@@ -19,6 +19,11 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import {
+  fromNotificationRoutingForm,
+  type NotificationRoutingForm,
+  toNotificationRoutingForm,
+} from '@decabill/notifications-api';
+import {
   AvailabilityService,
   BackordersFacade,
   CartFacade,
@@ -82,9 +87,6 @@ import {
   type ArticleOrderStatus,
   type DeliveryAddress,
   type ShopPlanArticles,
-  fromNotificationRoutingForm,
-  type NotificationRoutingForm,
-  toNotificationRoutingForm,
   type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
@@ -221,7 +223,7 @@ import { isDomainPlan } from '../domain-plan.util';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
-import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
+import { NotificationRoutingDirective } from '../notifications/directives/notification-routing.directive';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
 import {
   customerCloudPriceDiffers,
@@ -422,7 +424,7 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     CustomerReferencesRegistryComponent,
     CustomerReferenceDialogsComponent,
     StandingReferenceFieldsComponent,
-    NotificationRoutingFieldsComponent,
+    NotificationRoutingDirective,
     FpcCollapsibleCardComponent,
     FpcItemCardComponent,
     FpcCheckPickerComponent,

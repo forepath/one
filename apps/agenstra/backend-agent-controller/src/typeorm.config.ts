@@ -61,14 +61,7 @@ import {
   McpSettingsEntity,
   McpActivityEntity,
 } from '@forepath/identity/backend';
-import {
-  ActionCenterSilenceEntity,
-  InAppNotificationEntity,
-  InAppNotificationRecipientEntity,
-  WebhookDeliveryEntity,
-  WebhookEndpointEntity,
-  EmailDeliveryEntity,
-} from '@forepath/shared/backend';
+import { ActionCenterSilenceEntity } from '@forepath/shared/backend';
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
@@ -161,13 +154,8 @@ export const typeormConfig: DataSourceOptions = {
     KnowledgeRelationEntity,
     UserChatSessionReadStateEntity,
     UserEnvironmentReadStateEntity,
-    WebhookEndpointEntity,
-    WebhookDeliveryEntity,
-    EmailDeliveryEntity,
     ControllerSettingsOverrideEntity,
     ActionCenterSilenceEntity,
-    InAppNotificationEntity,
-    InAppNotificationRecipientEntity,
     ...CONTRIBUTORS.flatMap(({ entities = [] }) => entities),
   ],
   migrations: [

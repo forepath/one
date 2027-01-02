@@ -2,8 +2,8 @@ import { runWithTenantId } from '@forepath/shared/backend';
 import { BadRequestException } from '@nestjs/common';
 
 import { resolveAccountingScope, type AccountingViewScope } from '../../accounting/utils/accounting-scope.util';
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import type { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import type { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
+import type { VehiclesEventType } from '../../notifications/vehicles/vehicles-events.types';
 import type { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { resolveAdminViewTenant } from '../../utils/admin-view-tenant.util';
 import { VEHICLES_ALL_TENANTS } from '../constants/vehicle.constants';
@@ -46,9 +46,9 @@ export function tenantCondition(scope: VehicleViewScope, alias: string, params: 
 
 /** Publishes a fleet webhook event in the scope of the written tenant. Best effort. */
 export function publishVehicleEvent(
-  publisher: BillingNotificationPublisher | undefined,
+  publisher: VehiclesEventsService | undefined,
   tenantId: string,
-  type: BillingNotificationEventType,
+  type: VehiclesEventType,
   data: Record<string, unknown>,
 ): void {
   if (!publisher) {

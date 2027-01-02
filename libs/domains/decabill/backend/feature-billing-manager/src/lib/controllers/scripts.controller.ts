@@ -24,7 +24,7 @@ import { CreateScriptDto } from '../dto/create-script.dto';
 import { ScriptResponseDto } from '../dto/script-response.dto';
 import { UpdateScriptDto } from '../dto/update-script.dto';
 import { ScriptEntity } from '../entities/script.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
@@ -61,7 +61,7 @@ export class ScriptsController {
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: ScriptsEventsService,
   ) {}
 
   @Get()

@@ -24,9 +24,9 @@ import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inve
 import type { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import { toArticleOrderWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toArticleOrderWebhookPayload } from '../../notifications/shop/shop-event-payloads';
+import { ShopEventsService } from '../../notifications/shop/shop-events.service';
+import type { ShopEventType } from '../../notifications/shop/shop-events.types';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
@@ -114,7 +114,7 @@ export class ArticleOrdersService implements OnModuleInit {
     private readonly customerProfiles: CustomerProfilesService,
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: ShopEventsService,
     private readonly auditLog: BillingAuditLogService,
     @Inject(TAX_CALCULATION) private readonly taxCalculation: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly taxContext: TaxContextApi,
@@ -957,7 +957,7 @@ export class ArticleOrdersService implements OnModuleInit {
     }
   }
 
-  private async publish(event: BillingNotificationEventType, orderId: string): Promise<void> {
+  private async publish(event: ShopEventType, orderId: string): Promise<void> {
     try {
       const response = await this.get(orderId);
 

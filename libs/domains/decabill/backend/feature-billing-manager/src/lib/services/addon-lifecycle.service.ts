@@ -1,20 +1,24 @@
-import { type AddonLifecycleContext, resolvePlainTextUserData } from '@forepath/decabill/backend/util-contributor-host';
+import {
+  type AddonLifecycleContext,
+  resolvePlainTextUserData,
+  NOTICES,
+  type NoticesApi,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
 import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { addonPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { AddonEntity } from '../entities/addon.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import {
@@ -72,13 +76,13 @@ export class AddonLifecycleService {
   constructor(
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     private readonly addonsRepository: AddonsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly nodeExecution: NodeExecutionService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
     @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly startRates?: StartRatesService,

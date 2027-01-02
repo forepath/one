@@ -10,7 +10,8 @@ class FoundPayload {
   itemId!: string;
 }
 
-const FOUND = event('acme_scan.found', { payload: FoundPayload, scope: 'acme:read', webhook: true });
+const EMAIL = { template: 'acme-found', routing: 'service', html: '', text: '', messages: {} };
+const FOUND = event('acme_scan.found', { payload: FoundPayload, scope: 'acme:read', webhook: true, email: EMAIL });
 const LOST = event('acme_scan.lost', {
   payload: FoundPayload,
   scope: 'acme:read',
@@ -32,7 +33,7 @@ const ACME = defineDecabillContributor({
 
 describe('ContributorEventsService', () => {
   const publisher = { publish: jest.fn() };
-  const emails = { publishDeclaredEvent: jest.fn() };
+  const emails = { send: jest.fn() };
   const relay = { resolve: jest.fn() };
   const service = new ContributorEventsService(
     new RegistrationSet([ACME], { accepts: [] }),
@@ -44,18 +45,35 @@ describe('ContributorEventsService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    emails.publishDeclaredEvent.mockResolvedValue(undefined);
+    emails.send.mockResolvedValue(undefined);
   });
 
   it('sends only the fields that the event declares', () => {
     service.publish('acme_scan.found', { itemId: 'i1', path: '/secret' }, 'u1');
     expect(publisher.publish).toHaveBeenCalledWith('acme_scan.found', { itemId: 'i1' }, 'u1');
-    expect(emails.publishDeclaredEvent).not.toHaveBeenCalled();
+    expect(emails.send).not.toHaveBeenCalled();
   });
 
   it('sends the email with the event', () => {
     service.publish('acme_scan.found', { itemId: 'i1' }, 'u1', email);
-    expect(emails.publishDeclaredEvent).toHaveBeenCalledWith(FOUND, email);
+    expect(emails.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: 'acme_scan.found',
+        userId: 'u1',
+        routing: 'service',
+        templateKey: 'acme-found',
+      }),
+    );
+    expect(emails.send.mock.calls[0][0].context({})).toEqual({ planName: 'Plan', subscriptionNumber: 'S-1' });
+  });
+
+  it('writes dates in the language of the customer', () => {
+    service.publish('acme_scan.found', { itemId: 'i1' }, 'u1', { userId: 'u2', context: { at: new Date(), ok: true } });
+
+    const [{ userId, context }] = emails.send.mock.calls[0];
+
+    expect(userId).toBe('u2');
+    expect(context({ date: () => '01.08.2026' })).toEqual({ at: '01.08.2026', ok: true });
   });
 
   it('reports a wrong field, and sends the event anyway', () => {
@@ -69,7 +87,7 @@ describe('ContributorEventsService', () => {
   it('goes on when the email fails', async () => {
     const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
 
-    emails.publishDeclaredEvent.mockRejectedValue(new Error('no queue'));
+    emails.send.mockRejectedValue(new Error('no queue'));
     service.publish('acme_scan.found', { itemId: 'i1' }, 'u1', email);
     await new Promise(process.nextTick);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('no queue'));

@@ -1,7 +1,7 @@
 import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import type {
   CreateProjectMilestoneDto,
   ProjectMilestoneResponseDto,
@@ -26,7 +26,7 @@ export class ProjectMilestonesService {
     private readonly ticketsRepository: ProjectTicketsRepository,
     private readonly projectBoardRealtime: ProjectBoardRealtimeService,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: ProjectsEventsService,
   ) {}
 
   async list(

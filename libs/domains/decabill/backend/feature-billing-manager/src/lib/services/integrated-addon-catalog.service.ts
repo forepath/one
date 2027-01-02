@@ -12,7 +12,7 @@ import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nest
 
 import type { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { AddonsRepository } from '../repositories/addons.repository';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
@@ -35,7 +35,7 @@ export class IntegratedAddonCatalogService implements OnApplicationBootstrap {
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
     @Optional() private readonly tenants?: BillingTenantService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: CatalogEventsService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {

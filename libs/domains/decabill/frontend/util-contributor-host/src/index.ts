@@ -1,6 +1,7 @@
 export * from './lib/constants/customer-select.tokens';
 export * from './lib/constants/host-api.constants';
 export * from './lib/constants/host-services.tokens';
+export * from './lib/constants/notification-fields.tokens';
 export * from './lib/constants/order-config.constants';
 export * from './lib/constants/ui-contributions.constants';
 export * from './lib/directives/code-editor.directive';

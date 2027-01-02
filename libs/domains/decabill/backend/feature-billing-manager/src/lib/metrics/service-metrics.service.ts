@@ -11,8 +11,10 @@ import {
   type ServiceMetricsResponse,
   type ServiceMetricsSource,
   SUSPENDED_SERVICE_MESSAGE,
+  NOTICES,
+  type NoticesApi,
 } from '@forepath/decabill/backend/util-contributor-host';
-import { ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException, Optional, Inject } from '@nestjs/common';
 
 import {
   CustomerCloudCredentialsService,
@@ -23,7 +25,6 @@ import type { SubscriptionItemEntity } from '../entities/subscription-item.entit
 import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
 import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
 import { nodeAgentChartsFromSamples } from '../node-agents/utils/node-agent-metrics.utils';
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -83,7 +84,7 @@ export class ServiceMetricsService {
     private readonly samplesRepository: AddonMetricSamplesRepository,
     @Optional() private readonly nodeAgentSamples?: NodeAgentMetricSamplesRepository,
     @Optional() private readonly nodeAgents?: NodeAgentsRepository,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 

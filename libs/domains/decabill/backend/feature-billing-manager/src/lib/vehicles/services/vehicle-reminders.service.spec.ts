@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
 
 import { VehicleRemindersService } from './vehicle-reminders.service';
 
@@ -33,7 +33,7 @@ describe('VehicleRemindersService', () => {
       .mockResolvedValueOnce([[], 0]);
     const service = new VehicleRemindersService(
       { query } as unknown as DataSource,
-      {} as unknown as BillingNotificationPublisher,
+      {} as unknown as VehiclesEventsService,
     );
     const result = await service.run('tenant-a');
 
@@ -64,7 +64,7 @@ describe('VehicleRemindersService', () => {
     const query = jest.fn().mockResolvedValue([[], 0]);
     const service = new VehicleRemindersService(
       { query } as unknown as DataSource,
-      {} as unknown as BillingNotificationPublisher,
+      {} as unknown as VehiclesEventsService,
     );
 
     await service.run('tenant-a');

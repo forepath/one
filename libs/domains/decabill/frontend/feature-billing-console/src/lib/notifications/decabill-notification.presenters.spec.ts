@@ -10,24 +10,23 @@ import { collectContributorNotificationPresenters } from '../contributors/contri
 import type { ContributorUiModule } from '../contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
-import { createDecabillNotificationContext, decabillNotificationPresenters } from './decabill-notification.presenters';
+import { decabillNotificationPresenters } from './decabill-notification.presenters';
+import { createDecabillNotificationContext } from './notification-links.utils';
 
 jest.mock('../billing-country-options', () => ({
   BILLING_COUNTRY_OPTIONS: [],
   getCountryDisplayName: (code: string) => code,
 }));
 
-/** Live notification types of the billing manager's rule catalog (the backend is the source of truth). */
+/** Live notices that the areas of the billing manager declare (the backend is the source of truth). */
 function backendRuleTypes(): string[] {
-  const file = readFileSync(
-    join(
-      __dirname,
-      '../../../../../backend/feature-billing-manager/src/lib/notifications/billing-in-app-notification.rules.ts',
-    ),
-    'utf-8',
-  );
+  const cwd = join(__dirname, '../../../../../backend/feature-billing-manager/src/lib');
 
-  return [...file.matchAll(/^ {2}'([a-z_]+(?:\.[a-z_]+)+)': \{/gm)].map((match) => match[1]);
+  return globSync(['notifications/*/*-notices.constants.ts', 'contributors/*/notifications/*-notices.constants.ts'], {
+    cwd,
+  })
+    .map((file) => readFileSync(join(cwd, file), 'utf-8'))
+    .flatMap((file) => [...file.matchAll(/^ {2}'([a-z_]+(?:\.[a-z_]+)+)': \{/gm)].map(([, type]) => type));
 }
 
 /** Types that contributors with a library of their own describe themselves. */

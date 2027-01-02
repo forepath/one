@@ -1,3 +1,9 @@
+import {
+  NOTIFICATION_ROUTE_EMAIL_MAX_LENGTH,
+  NOTIFICATION_ROUTE_MAX_CC,
+  type NotificationRoute,
+  type NotificationRouting,
+} from '@decabill/notifications-api';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -10,13 +16,6 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-
-import {
-  NOTIFICATION_ROUTE_EMAIL_MAX_LENGTH,
-  NOTIFICATION_ROUTE_MAX_CC,
-  type NotificationRoute,
-  type NotificationRouting,
-} from '../constants/notification-routing.constants';
 
 /**
  * One notification route: the recipient and its carbon copies. An empty `email` clears the route; carbon copies

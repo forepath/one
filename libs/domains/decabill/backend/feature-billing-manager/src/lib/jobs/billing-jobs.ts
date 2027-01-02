@@ -1,11 +1,4 @@
-import {
-  type AnyJobDefinition,
-  emailDeliverJob,
-  queueHistoryCleanupJob,
-  updateCheckJob,
-  webhookDeliverJob,
-  webhookDeliveryRetentionJob,
-} from '@forepath/shared/backend';
+import { type AnyJobDefinition, queueHistoryCleanupJob, updateCheckJob } from '@forepath/shared/backend';
 
 import { accountingCatchUpJob } from './accounting-catch-up.job';
 import { accountingProcessorSyncJob } from './accounting-processor-sync.job';
@@ -48,9 +41,6 @@ import { vehicleRemindersJob } from './vehicle-reminders.job';
 
 /** Every background job of the billing manager. Each one is described in its own file. */
 export const BILLING_JOBS: readonly AnyJobDefinition[] = [
-  emailDeliverJob,
-  webhookDeliverJob,
-  webhookDeliveryRetentionJob,
   updateCheckJob,
   queueHistoryCleanupJob('maintenance'),
   accountingCatchUpJob,

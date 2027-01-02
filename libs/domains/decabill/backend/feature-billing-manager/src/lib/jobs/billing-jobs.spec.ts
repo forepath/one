@@ -48,11 +48,8 @@ const PREVIOUS: Record<string, { queue: string; schedule?: number | string; find
 const DIRECT: Record<string, { queue: string; schedule?: number | string }> = {
   'node-agent-maintenance.coordinator': { queue: 'services', schedule: 60_000 },
   'script-payload-cleanup.coordinator': { queue: 'maintenance', schedule: 300_000 },
-  'webhook-delivery-retention.coordinator': { queue: 'maintenance', schedule: 3_600_000 },
   'accounting-catch-up.coordinator': { queue: 'accounting', schedule: 900_000 },
   'update-check': { queue: 'maintenance', schedule: '0 0 * * *' },
-  'email-deliver': { queue: 'emails' },
-  'webhook-deliver': { queue: 'webhooks' },
 };
 const ADDED = ['addon-metrics-retention', 'queue-history-cleanup'];
 

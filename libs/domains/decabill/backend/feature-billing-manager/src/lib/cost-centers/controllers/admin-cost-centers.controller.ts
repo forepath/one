@@ -22,8 +22,8 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { CostCentersEventsService } from '../../notifications/cost-centers/cost-centers-events.service';
+import type { CostCentersEventType } from '../../notifications/cost-centers/cost-centers-events.types';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
@@ -65,7 +65,7 @@ export class AdminCostCentersController {
     private readonly allocations: CostCenterAllocationService,
     private readonly ledger: CostCenterLedgerService,
     private readonly spoolDownloads: SpoolDownloadService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: CostCentersEventsService,
   ) {}
 
   // ── Reads ────────────────────────────────────────────────────────────────
@@ -377,7 +377,7 @@ export class AdminCostCentersController {
     this.emit(tenantId, 'cost_center.budget.deleted', { costCenterId: id, year });
   }
 
-  private emit(tenantId: string, type: BillingNotificationEventType, data: object): void {
+  private emit(tenantId: string, type: CostCentersEventType, data: object): void {
     publishCostCenterEvent(this.notifications, tenantId, type, data as Record<string, unknown>);
   }
 

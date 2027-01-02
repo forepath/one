@@ -40,7 +40,7 @@ describe('ContributorPlatformModule', () => {
     expect(offers.every(({ useExisting }) => typeof useExisting === 'function')).toBe(true);
   });
 
-  it('offers every token of the host API', () => {
+  it('offers every token of the host API that no area offers', () => {
     const exported = read(MODULE_METADATA.EXPORTS);
 
     expect(exported).toEqual(
@@ -48,7 +48,6 @@ describe('ContributorPlatformModule', () => {
         host.SERVICES,
         host.SUBSCRIPTIONS,
         host.NODE_EXECUTION,
-        host.NOTICES,
         host.AUDIT_LOG,
         host.DNS_ZONES,
         host.DNS_ZONE_GRANTS,

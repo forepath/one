@@ -5,7 +5,7 @@ import { addDays, addMonths, endOfMonth } from '@forepath/shared/shared/util-iso
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import {
   JournalEntryKind,
   JournalLinkRole,
@@ -46,7 +46,7 @@ export class AccountingFixedAssetService {
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly journal: AccountingJournalService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   async list(params: { status?: string; tenantId?: string | null; limit: number; offset: number; search?: string }) {

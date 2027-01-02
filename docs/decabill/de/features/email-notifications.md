@@ -28,8 +28,8 @@ Lässt sich kein Firmenname ermitteln, entfallen Kopf- und Fußzeile. Bei Decabi
 
 ## Vorlagen
 
-- Inhalte: Handlebars-Dateien `{name}.template.html` + `{name}.template.txt` unter `feature-billing-manager/src/lib/templates/` (dazu Identity-Vorlagen aus `feature-notifications`)
-- Betreffzeilen: TypeScript-Registry in `billing-email-subject.constants.ts`
+- Inhalte: Handlebars-Dateien `{name}.template.html` + `{name}.template.txt` in `notifications/<Bereich>/templates/` von `feature-billing-manager`, neben den Events des Bereichs (dazu Identity-Vorlagen aus `libs/domains/shared/areas/notification-delivery/backend/src/templates/`)
+- Betreffzeilen: `<Bereich>-emails.constants.ts` im selben Ordner
 - E-Mails von Add-ons, die als Contributor gebaut sind (bisher Antivirus), bringen Vorlage, Betreff und Texte selbst mit, als Teil des Events in `events/`
 - Gestaltung: neutrale, an die Rechnung angelehnte Farbpalette (dieselben CSS-Tokens wie in `invoice-pdf.template.html`); keine Grußformeln
 - Sprache: Jede E-Mail wird in einer Sprache (`en` oder `de`) mit dem Helper `{{t}}` und sprachabhängigen Betreffzeilen gerendert; die Sprache wird im Job-Payload mitgegeben. Kunden-E-Mails verwenden die Sprache des zugehörigen Datensatzes (Rechnung, Angebot, Mahnung, Dokument) oder die Sprache des Kundenprofils, sonst die Standardsprache des Mandanten `BILLING_DEFAULT_LANGUAGE`. Siehe [Dokumentsprachen](./document-languages.md)

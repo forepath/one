@@ -3,7 +3,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import type { CreateAdminProjectDto } from '../../projects/dto/project.dto';
 import { ProjectPricingModel } from '../../projects/entities/project.enums';
 import { ProjectsAdminService } from '../../projects/services/projects-admin.service';
@@ -54,7 +54,7 @@ export class OfferFulfillmentService {
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly openPositionsRepository: OpenPositionsRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: OffersEventsService,
     private readonly auditLog: BillingAuditLogService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     private readonly invoicesRepository: InvoicesRepository,

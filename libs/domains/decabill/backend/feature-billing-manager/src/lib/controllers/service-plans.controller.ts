@@ -66,7 +66,7 @@ import {
 } from '../entities/service-plan.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import {
   PLAN_PRICE_MIGRATE_ENQUEUE,
   type PlanPriceMigrateEnqueuePort,
@@ -157,7 +157,7 @@ export class ServicePlansController {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
-    private readonly notificationPublisher: BillingNotificationPublisher,
+    private readonly notificationPublisher: CatalogEventsService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     @Inject(PLAN_PRICE_MIGRATE_ENQUEUE)
     private readonly planPriceMigrateEnqueue: PlanPriceMigrateEnqueuePort,

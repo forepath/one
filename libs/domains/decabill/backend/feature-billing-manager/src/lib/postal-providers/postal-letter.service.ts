@@ -29,10 +29,8 @@ import { DocumentDeliveryClaimsService } from '../documents/services/document-de
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
-import {
-  BillingNotificationPublisher,
-  letterEventTypeForStatus,
-} from '../notifications/billing-notification.publisher';
+import { letterEventTypeForStatus } from '../notifications/output/output-event-payloads';
+import { OutputEventsService } from '../notifications/output/output-events.service';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -111,7 +109,7 @@ export class PostalLetterService {
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly auditLog: BillingAuditLogService,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: OutputEventsService,
     @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
   ) {}
 

@@ -1,6 +1,6 @@
 import type { Logger } from '@nestjs/common';
 
-import type { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import type { ProfilesEventsService } from '../notifications/profiles/profiles-events.service';
 
 import type { TrustScoreProviderRegistry } from './trust-score-provider.registry';
 import {
@@ -98,7 +98,7 @@ export abstract class ProfileTrustScoreBase<P extends TrustScoredProfile> {
 
   protected constructor(
     protected readonly trustScoreProviderRegistry: TrustScoreProviderRegistry,
-    protected readonly billingNotificationPublisher: BillingNotificationPublisher,
+    protected readonly billingNotificationPublisher: ProfilesEventsService,
   ) {}
 
   protected abstract findProfileByIdOrThrow(profileId: string): Promise<P>;

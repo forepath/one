@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, Optional } from '@nestjs/common';
 
 import { SubscriptionStatus, type SubscriptionEntity } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../../notifications/subscriptions/subscriptions-events.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
@@ -27,7 +27,7 @@ export class SubscriptionConfirmationService {
     private readonly periodCharges: SubscriptionPeriodChargeService,
     private readonly subscriptionService: SubscriptionService,
     private readonly subscriptionShop: SubscriptionShopService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: SubscriptionsEventsService,
     private readonly auditLog: BillingAuditLogService,
     private readonly subscriptionItems: SubscriptionItemsRepository,
     @Optional() private readonly setupFees?: SubscriptionSetupFeeService,

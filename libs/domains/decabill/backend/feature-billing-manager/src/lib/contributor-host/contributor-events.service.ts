@@ -1,15 +1,36 @@
+import {
+  CUSTOMER_EMAILS,
+  type CustomerEmailsApi,
+  type EmailFormat,
+  NOTIFICATIONS_API,
+  type NotificationRoutingGroup,
+  type NotificationsApi,
+} from '@decabill/notifications-api';
 import type {
   CustomerEventEmailDetails,
   EventEmailDetails,
   EventsApi,
 } from '@forepath/decabill/backend/util-contributor-host';
-import { getTenantIdOrDefault, InAppNotificationRelayService } from '@forepath/shared/backend';
-import { checkEventData, RegistrationSet } from '@forepath/shared/backend/util-contributors';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { IN_APP_DELIVERY, type InAppDelivery } from '@forepath/notification-delivery-api';
+import { checkEventData, type EventDefinition, RegistrationSet } from '@forepath/shared/backend/util-contributors';
+import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
+import type { OutputLanguage } from '@forepath/shared/backend/util-i18n';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
-import { type BillingNotificationEventType } from '../notifications/billing-notification.events';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+function emailContext(
+  details: EventEmailDetails | CustomerEventEmailDetails,
+  { date }: EmailFormat<OutputLanguage>,
+): Record<string, unknown> {
+  if ('subscription' in details) {
+    const { planName, context, subscription } = details;
+
+    return { planName, ...context, ...(subscription.number ? { subscriptionNumber: subscription.number } : {}) };
+  }
+
+  return Object.fromEntries(
+    Object.entries(details.context).map(([key, value]) => [key, value instanceof Date ? date(value) : value]),
+  );
+}
 
 /** One call for everything that follows from an event: webhooks, messages in the consoles and the email. */
 @Injectable()
@@ -18,9 +39,9 @@ export class ContributorEventsService implements EventsApi {
 
   constructor(
     private readonly registrations: RegistrationSet,
-    private readonly publisher: BillingNotificationPublisher,
-    private readonly emails: BillingEmailPublisher,
-    @Optional() private readonly relay?: InAppNotificationRelayService,
+    @Inject(NOTIFICATIONS_API) private readonly publisher: NotificationsApi,
+    @Inject(CUSTOMER_EMAILS) private readonly emails: CustomerEmailsApi<OutputLanguage>,
+    @Optional() @Inject(IN_APP_DELIVERY) private readonly relay?: InAppDelivery,
   ) {}
 
   publish(
@@ -34,17 +55,32 @@ export class ContributorEventsService implements EventsApi {
 
     if (problems.length > 0) this.logger.error(`The event ${type} has wrong fields: ${problems.join('; ')}`);
 
-    this.publisher.publish(type as BillingNotificationEventType, checked, userId);
+    this.publisher.publish(type, checked, userId);
 
     if (definition && email) {
-      this.emails
-        .publishDeclaredEvent(definition, email)
-        .catch((error: Error) => this.logger.warn(`The email of ${type} was not sent: ${error.message}`));
+      this.sendEmail(definition, email).catch((error: Error) =>
+        this.logger.warn(`The email of ${type} was not sent: ${error.message}`),
+      );
     }
   }
   async resolve(type: string, data: Record<string, unknown>): Promise<void> {
     const key = this.registrations.event(type)?.notice?.resolveKey?.(data);
 
     if (key) await this.relay?.resolve(getTenantIdOrDefault(), key);
+  }
+
+  private async sendEmail(
+    { type, email }: Pick<EventDefinition, 'type' | 'email'>,
+    details: EventEmailDetails | CustomerEventEmailDetails,
+  ): Promise<void> {
+    if (!email) return;
+
+    await this.emails.send({
+      eventType: type,
+      userId: 'subscription' in details ? details.subscription.userId : details.userId,
+      routing: email.routing as NotificationRoutingGroup,
+      templateKey: email.template,
+      context: (format) => emailContext(details, format),
+    });
   }
 }

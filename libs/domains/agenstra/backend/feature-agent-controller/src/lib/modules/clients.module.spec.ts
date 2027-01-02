@@ -12,13 +12,7 @@ import {
   UserPersonalAccessTokenEntity,
   UsersRepository,
 } from '@forepath/identity/backend';
-import {
-  JobEnqueuer,
-  ActionCenterSilenceEntity,
-  InAppNotificationBusService,
-  InAppNotificationRelayService,
-  InAppNotificationStoreService,
-} from '@forepath/shared/backend';
+import { JobEnqueuer, ActionCenterSilenceEntity } from '@forepath/shared/backend';
 import { RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
 import { Global, Module } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -105,30 +99,8 @@ class StubContextImportModule {}
         addListener: jest.fn(() => () => undefined),
       },
     },
-    {
-      provide: InAppNotificationBusService,
-      useValue: { subscribe: jest.fn(() => () => undefined), publish: jest.fn() },
-    },
-    {
-      provide: InAppNotificationRelayService,
-      useValue: { publish: jest.fn(), publishLimited: jest.fn(), refreshUser: jest.fn() },
-    },
-    {
-      provide: InAppNotificationStoreService,
-      useValue: {
-        list: jest.fn().mockResolvedValue({ items: [], unreadCount: 0, nextBefore: null }),
-        markRead: jest.fn(),
-        remove: jest.fn(),
-        clear: jest.fn(),
-      },
-    },
   ],
-  exports: [
-    AgenstraNotificationPublisher,
-    InAppNotificationBusService,
-    InAppNotificationRelayService,
-    InAppNotificationStoreService,
-  ],
+  exports: [AgenstraNotificationPublisher],
 })
 class StubAgenstraNotificationsModule {}
 

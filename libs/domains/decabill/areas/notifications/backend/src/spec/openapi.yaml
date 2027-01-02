@@ -1,0 +1,82 @@
+paths:
+  /notification-preferences:
+    get:
+      summary: Get own live-notification preferences
+      description: >
+        Personal live-notification preferences of the caller (Decabill console toasts and notification center). A
+        missing row means the defaults (`customerEvents: false`). Requires ADMIN or MANAGER role (customers always
+        receive the live notifications of their own profile and get 403). PAT callers need `employee_profile:admin`;
+        the static API key has no account and is rejected. Live notifications are pushed over the
+        `socket/notifications` Socket.IO namespace (`NOTIFICATIONS_WEBSOCKET_NAMESPACE`; interactive console sessions
+        only, PATs and app tokens are rejected).
+      operationId: getOwnNotificationPreferences
+      security:
+        - bearerAuth: [employee_profile:admin]
+      responses:
+        '200':
+          description: Own preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserNotificationPreferences'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager, or the static API key
+    patch:
+      summary: Update own live-notification preferences
+      description: >
+        Changes the caller's live-notification preferences; omitted fields stay unchanged. `customerEvents` switches
+        live notifications about customers' services, payments and documents on or off (open notification sockets of
+        the caller follow at once). Requires ADMIN or MANAGER role. PAT callers need `employee_profile:admin`.
+      operationId: updateOwnNotificationPreferences
+      security:
+        - bearerAuth: [employee_profile:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserNotificationPreferencesRequest'
+      responses:
+        '200':
+          description: Updated preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserNotificationPreferences'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager, or the static API key
+components:
+  schemas:
+    UserNotificationPreferences:
+      type: object
+      required: [customerEvents]
+      properties:
+        customerEvents:
+          type: boolean
+          description: >-
+            Receive live notifications about customers' services, payments and documents (admins and managers;
+            default false)
+    UpdateUserNotificationPreferencesRequest:
+      type: object
+      properties:
+        customerEvents:
+          type: boolean
+          description: Receive live notifications about customers' services, payments and documents

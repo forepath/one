@@ -1,15 +1,22 @@
 import { inject, LOCALE_ID } from '@angular/core';
 import { Route } from '@angular/router';
 import { createFilesRoutes } from '@decabill/files-console';
+import { provideNotificationFields } from '@decabill/notifications-console';
 import { loadQuickSearch } from '@decabill/search-console';
 import { createSigningKeysRoutes, createVerifyRoutes } from '@decabill/signing-console';
 import { createTaxCurrencyRoutes } from '@decabill/tax-currency-console';
-import { billingAdminGuard, createBillingConsoleRoutes } from '@forepath/decabill/frontend/feature-billing-console';
+import {
+  billingAdminGuard,
+  createBillingConsoleRoutes,
+  DECABILL_EVENT_TEXTS,
+} from '@forepath/decabill/frontend/feature-billing-console';
+import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
   DECABILL_UI_API_VERSIONS,
   type DecabillNotificationContext,
 } from '@forepath/decabill/frontend/util-contributor-host';
-import { adminOnlyGuard, authGuard } from '@forepath/identity/frontend';
+import { adminGuard, adminOnlyGuard, authGuard } from '@forepath/identity/frontend';
+import { createWebhooksRoutes } from '@forepath/notification-delivery-console';
 import { createPackagesRoutes } from '@forepath/packages-console';
 import { createQueuesRoutes } from '@forepath/queues-console';
 import { loadConsoleParts, type LoadedConsoleParts } from '@forepath/shared/frontend/util-contributor-loader';
@@ -23,6 +30,13 @@ let installedParts: Promise<LoadedConsoleParts<DecabillNotificationContext>> | u
 export function createAppRoutes({ parts, problems }: LoadedConsoleParts<DecabillNotificationContext>): Route[] {
   return createBillingConsoleRoutes(
     [
+      ...createWebhooksRoutes([authGuard, adminGuard], {
+        environment: () => ({
+          apiUrl: inject<Environment>(ENVIRONMENT).billing.urls.restApi,
+          basePath: 'admin/billing/webhooks',
+        }),
+        eventTexts: DECABILL_EVENT_TEXTS,
+      }),
       ...createPackagesRoutes([authGuard, adminOnlyGuard], { pageProblems: problems }),
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
       ...createFilesRoutes([authGuard, billingAdminGuard]),
@@ -32,6 +46,7 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
     ],
     [...AREA_UIS, ...CONTRIBUTOR_UIS, ...parts],
     loadQuickSearch,
+    [provideNotificationFields()],
   );
 }
 

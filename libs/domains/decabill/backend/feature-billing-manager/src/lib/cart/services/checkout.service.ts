@@ -13,7 +13,7 @@ import {
 import { PROMOTION_INVALID_CODE_MESSAGE } from '../../constants/promotion.constants';
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
 import { SubscriptionStatus } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { ShopEventsService } from '../../notifications/shop/shop-events.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { CustomerReferencesService } from '../../services/customer-references.service';
@@ -77,7 +77,7 @@ export class CheckoutService {
     private readonly articleOrdersRepository: ArticleOrdersRepository,
     private readonly subscriptionService: SubscriptionService,
     private readonly promotionValidation: PromotionValidationService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: ShopEventsService,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}

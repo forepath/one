@@ -4,8 +4,8 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import { DataSource } from 'typeorm';
 
 import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
-import { toArticleWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toArticleWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
+import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
 import { SupplierProfilesRepository } from '../../repositories/supplier-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
@@ -49,7 +49,7 @@ export class InventoryArticlesService {
     private readonly movementsService: InventoryMovementsService,
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: InventoryEventsService,
     private readonly reservations: InventoryReservationService,
     private readonly catalogPrices: CatalogPricesService,
   ) {}

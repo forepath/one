@@ -1,8 +1,9 @@
 import { runWithTenantId } from '@forepath/shared/backend';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import type { PlanPriceMigrateUnitPayload } from '../queue/plan-price-migrate.payload';
 
 import {
@@ -18,8 +19,9 @@ export class PriceRecalcJobHandler {
 
   constructor(
     private readonly servicePlanPriceRecalcService: ServicePlanPriceRecalcService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
+    private readonly billingNotificationPublisher: CatalogEventsService,
+    private readonly subscriptionEvents: SubscriptionsEventsService,
   ) {}
 
   async processTenant(tenantId: string, runDate?: string): Promise<void> {
@@ -130,21 +132,17 @@ export class PriceRecalcJobHandler {
 
       for (const migration of migrations) {
         try {
-          this.billingNotificationPublisher.publishSubscriptionPriceChanged(
-            migration.subscription,
-            migration.planBilling,
-            {
-              runDate: migration.runDate,
-              productName: migration.productName,
-              oldNet: migration.oldNet,
-              oldTax: migration.oldTax,
-              oldTotal: migration.oldTotal,
-              newNet: migration.newNet,
-              newTax: migration.newTax,
-              newTotal: migration.newTotal,
-              ...(migration.currency ? { currency: migration.currency } : {}),
-            },
-          );
+          this.subscriptionEvents.publishSubscriptionPriceChanged(migration.subscription, migration.planBilling, {
+            runDate: migration.runDate,
+            productName: migration.productName,
+            oldNet: migration.oldNet,
+            oldTax: migration.oldTax,
+            oldTotal: migration.oldTotal,
+            newNet: migration.newNet,
+            newTax: migration.newTax,
+            newTotal: migration.newTotal,
+            ...(migration.currency ? { currency: migration.currency } : {}),
+          });
         } catch (error) {
           this.logger.error(
             `Failed to publish subscription price-change webhook for subscription ${migration.subscription.id}: ${(error as Error).message}`,

@@ -1,8 +1,8 @@
+import type { NotificationRouting } from '@decabill/notifications-api';
 import type { VatIdValidationSource, VatIdValidationStatus } from '@decabill/tax-currency-api';
 
 import type { CustomerType } from '../constants/customer-type.constants';
 import type { CustomerDeliveryPreference } from '../constants/document-delivery.constants';
-import type { NotificationRouting } from '../constants/notification-routing.constants';
 
 import type { CustomerCurrencyBlockerDto } from './customer-billing-currency.dto';
 

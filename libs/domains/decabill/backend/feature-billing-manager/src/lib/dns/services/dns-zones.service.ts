@@ -10,7 +10,7 @@ import {
 import { UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DnsEventsService } from '../../notifications/dns/dns-events.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
 import type { CustomerDnsAccountEntity } from '../entities/customer-dns-account.entity';
@@ -79,7 +79,7 @@ export class DnsZonesService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly usersRepository: UsersRepository,
     private readonly providerFactory: DnsProviderFactory,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: DnsEventsService,
     private readonly customerAccounts: CustomerDnsAccountsService,
   ) {}
 

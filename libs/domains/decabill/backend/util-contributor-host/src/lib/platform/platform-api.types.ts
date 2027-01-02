@@ -236,6 +236,8 @@ export interface NoticesApi {
   ): Promise<number>;
   /** Something changed that tasks for people depend on, so consoles load them again. */
   signalStateChange(tenantId?: string): void;
+  /** Observes those changes. Returns a function that ends it. */
+  onStateChange(listener: (tenantId: string) => void): () => void;
 }
 
 /** Ports that contributors take on servers, see the contribution `portClaims`. */

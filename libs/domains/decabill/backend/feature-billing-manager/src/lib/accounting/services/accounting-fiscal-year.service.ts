@@ -4,7 +4,7 @@ import { addDays, addMonths } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { AccountingPeriodStatus, FiscalYearStatus } from '../constants/accounting.constants';
 import { AccountingFiscalYearEntity } from '../entities/accounting-fiscal-year.entity';
 import { AccountingPeriodEntity } from '../entities/accounting-period.entity';
@@ -30,7 +30,7 @@ export class AccountingFiscalYearService {
     private readonly dataSource: DataSource,
     private readonly config: AccountingConfigService,
     private readonly charts: AccountingChartService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   async listYears(manager?: EntityManager): Promise<AccountingFiscalYearEntity[]> {

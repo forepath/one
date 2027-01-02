@@ -5,8 +5,14 @@ import type {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import type { DeploymentRunSummary, DeploymentWorkflowSummary } from '@forepath/agenstra/shared/util-opencode-config';
 import { ClientEntity, IIdentityNotificationPublisher } from '@forepath/identity/backend';
-import { INSTANCE_SCOPE_KEY, NotificationDispatcherService } from '@forepath/shared/backend';
-import { Injectable } from '@nestjs/common';
+import {
+  EVENT_DELIVERY,
+  type EventDelivery,
+  IN_APP_DELIVERY,
+  type InAppDelivery,
+  INSTANCE_SCOPE_KEY,
+} from '@forepath/notification-delivery-api';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import type { AttachmentResponseDto } from '../dto/attachment.dto';
 import type { ClientResponseDto } from '../dto/client-response.dto';
@@ -20,6 +26,7 @@ import type { ExternalImportConfigEntity } from '../entities/external-import-con
 import type { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
 import type { TicketAutomationRunEntity } from '../entities/ticket-automation-run.entity';
 
+import { providerNoticeRecovery } from './agenstra-in-app-notification.rules';
 import { AGENSTRA_NOTIFICATION_EVENTS, type AgenstraNotificationEventType } from './agenstra-notification.events';
 
 export { AGENSTRA_NOTIFICATION_EVENTS, type AgenstraNotificationEventType };
@@ -260,9 +267,6 @@ export type ProviderNoticeResolvePayload = {
   recovery?: { defaultMessage: { en?: string; de?: string } };
 };
 
-/** Resolves the stored notices of a key; returns how many were open (the in-app registrar). */
-export type ProviderNoticeResolver = (payload: ProviderNoticeResolvePayload) => Promise<number>;
-
 export type TicketCommentNotificationPayload = {
   id: string;
   ticketId: string;
@@ -283,36 +287,22 @@ export type AgenstraNotificationListener = (
 
 @Injectable()
 export class AgenstraNotificationPublisher implements IIdentityNotificationPublisher {
-  private readonly listeners = new Set<AgenstraNotificationListener>();
-  private providerNoticeResolver: ProviderNoticeResolver | null = null;
+  private readonly logger = new Logger(AgenstraNotificationPublisher.name);
 
-  constructor(private readonly dispatcher: NotificationDispatcherService) {}
+  constructor(
+    @Inject(EVENT_DELIVERY) private readonly events: EventDelivery,
+    @Inject(IN_APP_DELIVERY) private readonly notices: InAppDelivery,
+  ) {}
 
-  /**
-   * In-process observers of every published event (e.g. the action center's change signal). Listener errors never
-   * affect the publisher.
-   */
+  /** Hears every event of this process, for example to refresh the action center. */
   addListener(listener: AgenstraNotificationListener): () => void {
-    this.listeners.add(listener);
-
-    return () => this.listeners.delete(listener);
+    return this.events.addListener(({ type, clientId, data }) =>
+      listener(type as AgenstraNotificationEventType, clientId, data),
+    );
   }
 
   publish(type: AgenstraNotificationEventType, data: Record<string, unknown>, clientId?: string): void {
-    this.dispatcher.publishFireAndForget({
-      type,
-      scopeKey: INSTANCE_SCOPE_KEY,
-      clientId,
-      data,
-    });
-
-    for (const listener of this.listeners) {
-      try {
-        listener(type, clientId, data);
-      } catch {
-        // Observers are best effort.
-      }
-    }
+    this.events.publish({ type, scopeKey: INSTANCE_SCOPE_KEY, clientId, data });
   }
 
   publishClient(
@@ -664,46 +654,14 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
     );
   }
 
-  /** Set by the in-app registrar: resolves stored provider notices. Returns the unregister function. */
-  setProviderNoticeResolver(resolver: ProviderNoticeResolver): () => void {
-    this.providerNoticeResolver = resolver;
-
-    return () => {
-      if (this.providerNoticeResolver === resolver) {
-        this.providerNoticeResolver = null;
-      }
-    };
-  }
-
   /**
    * A provider resolved one of its notices: resolves the stored notices and publishes `provider.notice_resolved` only
    * when something was open (a repeated "all good" stays silent). Never throws.
    */
   resolveProviderNotice(payload: ProviderNoticeResolvePayload): void {
-    const resolver = this.providerNoticeResolver;
-
-    if (!resolver) {
-      return;
-    }
-
-    void Promise.resolve()
-      .then(() => resolver(payload))
-      .then((resolved) => {
-        if (resolved > 0) {
-          this.publish(
-            'provider.notice_resolved',
-            {
-              providerKey: payload.providerKey,
-              code: payload.code,
-              clientId: payload.clientId ?? null,
-              resolveKey: payload.resolveKey,
-              resolvedCount: resolved,
-            },
-            payload.clientId ?? undefined,
-          );
-        }
-      })
-      .catch(() => undefined);
+    void this.announceResolution(payload).catch((error: Error) =>
+      this.logger.warn(`Resolving the notice ${payload.code} failed: ${error?.message ?? error}`),
+    );
   }
 
   publishUserCreated(data: Record<string, unknown>): void {
@@ -728,6 +686,22 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
 
   publishClientUserDeleted(data: Record<string, unknown>, clientId: string): void {
     this.publish('client_user.deleted', data, clientId);
+  }
+
+  private async announceResolution(payload: ProviderNoticeResolvePayload): Promise<void> {
+    const { providerKey, code, clientId, resolveKey, recovery } = payload;
+    const notice = recovery && providerNoticeRecovery({ ...payload, defaultMessage: recovery.defaultMessage });
+    const resolved = await this.notices.resolve(
+      INSTANCE_SCOPE_KEY,
+      resolveKey,
+      notice && { audience: { scopeKey: INSTANCE_SCOPE_KEY, rooms: notice.rooms }, draft: notice.draft },
+    );
+
+    if (resolved > 0) {
+      const data = { providerKey, code, clientId: clientId ?? null, resolveKey, resolvedCount: resolved };
+
+      this.publish('provider.notice_resolved', data, clientId ?? undefined);
+    }
   }
 
   private toClientPayload(client: ClientEntity | ClientResponseDto): Record<string, unknown> {

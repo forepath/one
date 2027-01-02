@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { CUSTOMER_EMAILS, type CustomerEmailsApi } from '@decabill/notifications-api';
+import { Inject, BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
@@ -7,7 +8,6 @@ import type { DocumentEntity } from '../documents/entities/document.entity';
 import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { OfferEntity } from '../offers/entities/offer.entity';
 import { OffersRepository } from '../offers/repositories/offers.repository';
@@ -65,7 +65,7 @@ export class DocumentDeliveryService {
     private readonly offersRepository: OffersRepository,
     private readonly invoiceService: InvoiceService,
     private readonly offerArchiveService: OfferArchiveService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    @Inject(CUSTOMER_EMAILS) private readonly billingEmailPublisher: CustomerEmailsApi,
     private readonly postalLetterService: PostalLetterService,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
     private readonly offerConfirmationService: OfferConfirmationService,

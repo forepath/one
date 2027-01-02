@@ -1,13 +1,5 @@
-import {
-  getTenantId,
-  InAppNotificationsModule,
-  readIncomingTenantIdFromHandshake,
-  runWithTenantId,
-} from '@forepath/shared/backend';
+import { getTenantId, readIncomingTenantIdFromHandshake, runWithTenantId } from '@forepath/shared/backend';
 import { LiveModule } from '@forepath/shared/backend/util-live';
-
-/** Shared in-app notification engine for Decabill (relay + cross-process bus); one instance per process. */
-export const billingInAppNotificationsModule = InAppNotificationsModule.register({ applicationId: 'decabill' });
 
 /** Live updates of the console, each tenant for itself. */
 export const billingLiveModule = LiveModule.forRoot({

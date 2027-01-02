@@ -29,7 +29,6 @@ import {
   ServiceLifecycleEventEntity,
   ServicePlanDnsZoneEntity,
   ContributorJobRunEntity,
-  UserNotificationPreferenceEntity,
   CustomerProfileEntity,
   EmployeeProfileEntity,
   EmployeeNumberSequenceEntity,
@@ -150,14 +149,7 @@ import {
   UserEntity,
   UserPersonalAccessTokenEntity,
 } from '@forepath/identity/backend';
-import {
-  ActionCenterSilenceEntity,
-  InAppNotificationEntity,
-  InAppNotificationRecipientEntity,
-  WebhookDeliveryEntity,
-  WebhookEndpointEntity,
-  EmailDeliveryEntity,
-} from '@forepath/shared/backend';
+import { ActionCenterSilenceEntity } from '@forepath/shared/backend';
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
@@ -225,7 +217,6 @@ export const typeormConfig: DataSourceOptions = {
     ServiceLifecycleEventEntity,
     ServicePlanDnsZoneEntity,
     ContributorJobRunEntity,
-    UserNotificationPreferenceEntity,
     AddonEntity,
     AddonMeterEntity,
     SubscriptionAddonEntity,
@@ -343,12 +334,7 @@ export const typeormConfig: DataSourceOptions = {
     UserBackupCodeEntity,
     McpSettingsEntity,
     McpActivityEntity,
-    WebhookEndpointEntity,
-    WebhookDeliveryEntity,
-    EmailDeliveryEntity,
     ActionCenterSilenceEntity,
-    InAppNotificationEntity,
-    InAppNotificationRecipientEntity,
   ],
   migrations: [
     'src/migrations/*.js',

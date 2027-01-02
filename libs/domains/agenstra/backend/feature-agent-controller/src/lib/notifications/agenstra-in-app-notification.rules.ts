@@ -1,4 +1,8 @@
-import { inAppUserRoom, type InAppNotificationDraft, type InAppNotificationSeverity } from '@forepath/shared/backend';
+import {
+  inAppUserRoom,
+  type InAppNotificationDraft,
+  type InAppNotificationSeverity,
+} from '@forepath/notification-delivery-api';
 
 import type { AgenstraNotificationEventType } from './agenstra-notification.events';
 

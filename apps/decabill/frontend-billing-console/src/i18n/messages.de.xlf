@@ -5202,10 +5202,6 @@
         <source>Test delivery failed.</source>
         <target>Testzustellung fehlgeschlagen.</target>
       </trans-unit>
-      <trans-unit id="featureNotifications-dismissTestResult" datatype="html">
-        <source>Dismiss</source>
-        <target>Ausblenden</target>
-      </trans-unit>
       <trans-unit id="featureNotifications-searchPlaceholder" datatype="html">
         <source>Search webhooks</source>
         <target>Webhooks suchen</target>
@@ -5335,10 +5331,6 @@
       <trans-unit id="featureNotifications-cannotUndo" datatype="html">
         <source>This action cannot be undone.</source>
         <target>Diese Aktion kann nicht rückgängig gemacht werden.</target>
-      </trans-unit>
-      <trans-unit id="featureNotifications-delete" datatype="html">
-        <source>Delete</source>
-        <target>Löschen</target>
       </trans-unit>
       <trans-unit id="featureNotifications-deliveriesTitle" datatype="html">
         <source>Recent deliveries</source>
@@ -30072,38 +30064,6 @@
         <source>Our references</source>
         <target>Unsere Referenzen</target>
       </trans-unit>
-      <trans-unit id="featureNotificationRouting-email" datatype="html">
-        <source>Email</source>
-        <target>E-Mail</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-cc" datatype="html">
-        <source>CC</source>
-        <target>CC</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-addCc" datatype="html">
-        <source>Add CC</source>
-        <target>CC hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-ccEmpty" datatype="html">
-        <source>No carbon copies.</source>
-        <target>Keine Kopien.</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-removeCc" datatype="html">
-        <source>Remove {label}</source>
-        <target>{label} entfernen</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-ccAdded" datatype="html">
-        <source>{label} added</source>
-        <target>{label} hinzugefügt</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-ccRemoved" datatype="html">
-        <source>{label} removed</source>
-        <target>{label} entfernt</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-title" datatype="html">
-        <source>Custom notification routing</source>
-        <target>Individuelle Benachrichtigungsweiterleitung</target>
-      </trans-unit>
       <trans-unit id="fpcCollapsibleCard-show" datatype="html">
         <source>Show</source>
         <target>Anzeigen</target>
@@ -30112,26 +30072,6 @@
         <source>Hide</source>
         <target>Ausblenden</target>
       </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintInvoicing" datatype="html">
-        <source>Invoices, credit notes and partial credits.</source>
-        <target>Rechnungen, Gutschriften und Teilgutschriften.</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintPayments" datatype="html">
-        <source>Payment confirmations, failed payments and dunning notices.</source>
-        <target>Zahlungsbestätigungen, fehlgeschlagene Zahlungen und Mahnungen.</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintSales" datatype="html">
-        <source>Offers, order confirmations and shipment notices.</source>
-        <target>Angebote, Auftragsbestätigungen und Versandbenachrichtigungen.</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintContracts" datatype="html">
-        <source>Renewal reminders, price changes, cancellations and withdrawals.</source>
-        <target>Verlängerungserinnerungen, Preisänderungen, Kündigungen und Widerrufe.</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintService" datatype="html">
-        <source>Configuration changes, add-ons and access notices.</source>
-        <target>Konfigurationsänderungen, Add-ons und Zugriffshinweise.</target>
-      </trans-unit>
       <trans-unit id="featureCustomerReferences-routeLabel" datatype="html">
         <source>Invoice emails for this reference</source>
         <target>Rechnungs-E-Mails für diese Referenz</target>
@@ -30139,14 +30079,6 @@
       <trans-unit id="featureCustomerReferences-routeSave" datatype="html">
         <source>Save</source>
         <target>Speichern</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-setRecipient" datatype="html">
-        <source>Set recipient</source>
-        <target>Empfänger festlegen</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-removeRecipient" datatype="html">
-        <source>Remove custom recipient</source>
-        <target>Individuellen Empfänger entfernen</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-referencesCardTitle" datatype="html">
         <source>E-invoicing and order references</source>
@@ -31531,10 +31463,6 @@
       <trans-unit id="featureDunningLevels-translationClosingHint" datatype="html">
         <source>Empty: the default closing text.</source>
         <target>Leer: der Standard-Schlusstext.</target>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintDocuments" datatype="html">
-        <source>Signature requests, reminders, signed documents and document notices.</source>
-        <target>Signaturanfragen, Erinnerungen, signierte Dokumente und Dokumenthinweise.</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-DOCUMENT_DEFAULT_EXPIRY_DAYS" datatype="html">
         <source>Signing deadline (days)</source>
@@ -34595,22 +34523,6 @@
       <trans-unit id="decabillNotifications-creditorRangeExhaustedTitle" datatype="html">
         <source>DATEV creditor numbers used up</source>
         <target>DATEV-Kreditorennummern aufgebraucht</target>
-      </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsHint" datatype="html">
-        <source>Receive live notifications about customers' services, payments and documents.</source>
-        <target>Live-Benachrichtigungen zu Services, Zahlungen und Dokumenten von Kunden erhalten.</target>
-      </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsLabel" datatype="html">
-        <source>Customer events</source>
-        <target>Kundenereignisse</target>
-      </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsOff" datatype="html">
-        <source>You will no longer receive live notifications about customer events.</source>
-        <target>Sie erhalten keine Live-Benachrichtigungen zu Kundenereignissen mehr.</target>
-      </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsOn" datatype="html">
-        <source>You will receive live notifications about customer events.</source>
-        <target>Sie erhalten Live-Benachrichtigungen zu Kundenereignissen.</target>
       </trans-unit>
       <trans-unit id="decabillNotifications-datevExportCompletedMessage" datatype="html">
         <source>The DATEV export for <x id="period" equiv-text="period(event)"/> is ready (<x id="count" equiv-text="notificationNumberParam(event, &#x27;bookingCount&#x27;)"/> bookings).</source>

@@ -3,8 +3,8 @@ import type { OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
-import { toInventoryLendingWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toInventoryLendingWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
+import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -61,7 +61,7 @@ export class InventoryLendingsService {
     private readonly employeeProfilesRepository: EmployeeProfilesRepository,
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: InventoryEventsService,
     private readonly outputLanguage: BillingOutputLanguageService,
   ) {}
 

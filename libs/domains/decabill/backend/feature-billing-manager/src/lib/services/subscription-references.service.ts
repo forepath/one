@@ -4,7 +4,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 
 import type { CustomerReferencesInputDto } from '../dto/customer-reference.dto';
 import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscriptions-search-document.utils';
@@ -26,7 +26,7 @@ export class SubscriptionReferencesService {
   constructor(
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly customerReferences?: CustomerReferencesService,

@@ -8,7 +8,7 @@ describe('DunningService EUR limits and charges', () => {
   const fx = { findRate: jest.fn() };
   const build = (withLimits = true): DunningService =>
     new (DunningService as unknown as new (...args: unknown[]) => DunningService)(
-      ...Array.from({ length: 17 }, () => ({})),
+      ...Array.from({ length: 18 }, () => ({})),
       undefined,
       withLimits ? new EurLimitService(fx as never) : undefined,
     );
@@ -127,6 +127,7 @@ describe('DunningService notice language', () => {
       { listForDocument: async () => [] },
       { ensureNoticePdf: jest.fn() },
       { spoolDunningNotice: jest.fn() },
+      { publish: jest.fn() },
       { publish: jest.fn() },
       { log: jest.fn() },
       {},

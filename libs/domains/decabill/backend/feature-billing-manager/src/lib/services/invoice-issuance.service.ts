@@ -16,10 +16,10 @@ import { DataSource, EntityManager } from 'typeorm';
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InventoryWithdrawalRequestsService } from '../inventory/services/inventory-withdrawal-requests.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoiceNumberSequencesRepository } from '../repositories/invoice-number-sequences.repository';
@@ -75,9 +75,9 @@ export class InvoiceIssuanceService {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
     private readonly auditLog: BillingAuditLogService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: InvoicesEventsService,
     private readonly autoBillingService: AutoBillingService,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,

@@ -12,8 +12,8 @@ import {
 } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { toInventoryMovementWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toInventoryMovementWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
+import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
@@ -136,7 +136,7 @@ export class InventoryMovementsService {
     private readonly usersRepository: UsersRepository,
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: InventoryEventsService,
     private readonly outputLanguage: BillingOutputLanguageService,
     @Optional() @Inject(INVENTORY_VALUATION_HOOK) private readonly valuation?: InventoryValuationHook,
   ) {}

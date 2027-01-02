@@ -5,7 +5,7 @@ import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
 import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
 
 import type { ScriptEntity } from '../entities/script.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 
 import { BillingTenantService } from './billing-tenant.service';
@@ -37,7 +37,7 @@ export class IntegratedScriptCatalogService implements OnApplicationBootstrap {
     private readonly scriptsRepository: ScriptsRepository,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     @Optional() private readonly tenants?: BillingTenantService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: ScriptsEventsService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {

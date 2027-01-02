@@ -1,5 +1,5 @@
 import type { UsersRepository } from '@forepath/identity/backend';
-import { INSTANCE_SCOPE_KEY } from '@forepath/shared/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import type { LiveViewer } from '@forepath/shared/backend/util-live';
 import type { Request } from 'express';
 

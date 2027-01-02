@@ -13,17 +13,19 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
+  fromNotificationRouteForm,
+  type NotificationRouteForm,
+  toNotificationRouteForm,
+} from '@decabill/notifications-api';
+import {
   CUSTOMER_REFERENCE_KINDS,
   CUSTOMER_REFERENCE_MAX_LENGTH,
   type CustomerReferenceItem,
   type CustomerReferenceKind,
   CustomerReferencesService,
   type CustomerReferenceScope,
-  fromNotificationRouteForm,
-  type NotificationRouteForm,
   REFERENCE_DOCUMENT_ACCEPT,
   type ReferenceDocument,
-  toNotificationRouteForm,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 import { DB_DL_DELETE, DB_DL_DOWNLOAD } from '@forepath/decabill/frontend/ui-texts';
@@ -44,7 +46,7 @@ import {
 import { saveFile } from '@forepath/shared/frontend/util-download';
 import { type Observable, of, switchMap } from 'rxjs';
 
-import { NotificationRouteFieldsComponent } from '../../notification-routing/notification-route-fields/notification-route-fields.component';
+import { NotificationRouteDirective } from '../../notifications/directives/notification-route.directive';
 import { formatFileSize } from '../../vehicles/vehicles-ui';
 import { customerReferenceKindLabel, referencesErrorMessage } from '../customer-references.util';
 
@@ -68,7 +70,7 @@ import { customerReferenceKindLabel, referencesErrorMessage } from '../customer-
     FpcKeyValueListComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
-    NotificationRouteFieldsComponent,
+    NotificationRouteDirective,
     FpcEmptyStateComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

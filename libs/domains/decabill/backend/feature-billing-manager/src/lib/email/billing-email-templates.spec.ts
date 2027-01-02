@@ -1,12 +1,11 @@
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
 
 import { OUTPUT_LANGUAGES } from '@forepath/shared/backend';
 import { EmailTemplateRendererService, resolveEmailSubject } from '@forepath/shared/backend/util-email';
 
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
+import { BILLING_EMAIL_SUBJECTS } from '../notifications/notification-catalogs.constants';
 
-import { BILLING_EMAIL_SUBJECTS } from './billing-email-subject.constants';
 import { resolveBillingEmailTemplateRoots } from './resolve-billing-email-template-roots';
 
 /** Every optional value set, so every branch with a translated text renders. */
@@ -137,7 +136,9 @@ describe('billing email templates', () => {
 
   it('has a subject for every email template (without one the email is never sent)', () => {
     const noEmail = /(-pdf|-labels|-cover-page)$/;
-    const files = readdirSync(join(__dirname, '../templates'))
+    const files = roots
+      .filter((root) => existsSync(root))
+      .flatMap((root) => readdirSync(root))
       .filter((name) => name.endsWith('.template.html'))
       .map((name) => name.replace('.template.html', ''));
 

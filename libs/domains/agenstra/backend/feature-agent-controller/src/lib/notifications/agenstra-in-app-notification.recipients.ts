@@ -1,14 +1,12 @@
 import { ClientEntity, ClientUserEntity, UserEntity, UserRole } from '@forepath/identity/backend';
-import {
-  IN_APP_NOTIFICATION_RECIPIENT_RESOLVER,
-  INSTANCE_SCOPE_KEY,
-  type InAppNotificationRecipientResolver,
-} from '@forepath/shared/backend';
+import { INSTANCE_SCOPE_KEY, type InAppNotificationRecipientResolver } from '@forepath/notification-delivery-api';
 import { Global, Injectable, Module } from '@nestjs/common';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
 import { In, IsNull, Repository, type FindOptionsWhere } from 'typeorm';
 
+import { AgenstraInAppNoticesService } from './agenstra-in-app-notices.service';
 import { AGENSTRA_STAFF_ROOM } from './agenstra-in-app-notification.rules';
+import { AGENSTRA_NOTICE_RECIPIENTS, AGENSTRA_NOTICES } from './agenstra-notification.tokens';
 
 /** At most this many recipients per stored event. */
 export const AGENSTRA_IN_APP_MAX_RECIPIENTS = 5_000;
@@ -107,17 +105,16 @@ export class AgenstraInAppNotificationRecipientResolver implements InAppNotifica
   }
 }
 
-/**
- * Provides the recipient resolver to the (global) in-app notification store. Global, because the store resolves its
- * optional `IN_APP_NOTIFICATION_RECIPIENT_RESOLVER` from its own module and the global modules only.
- */
+/** Who gets a notice, and which events become one. Global, because the area `notification-delivery` asks for both. */
 @Global()
 @Module({
   imports: [TypeOrmModule.forFeature([UserEntity, ClientUserEntity, ClientEntity])],
   providers: [
     AgenstraInAppNotificationRecipientResolver,
-    { provide: IN_APP_NOTIFICATION_RECIPIENT_RESOLVER, useExisting: AgenstraInAppNotificationRecipientResolver },
+    AgenstraInAppNoticesService,
+    { provide: AGENSTRA_NOTICE_RECIPIENTS, useExisting: AgenstraInAppNotificationRecipientResolver },
+    { provide: AGENSTRA_NOTICES, useExisting: AgenstraInAppNoticesService },
   ],
-  exports: [IN_APP_NOTIFICATION_RECIPIENT_RESOLVER],
+  exports: [AGENSTRA_NOTICE_RECIPIENTS, AGENSTRA_NOTICES],
 })
 export class AgenstraInAppNotificationRecipientsModule {}

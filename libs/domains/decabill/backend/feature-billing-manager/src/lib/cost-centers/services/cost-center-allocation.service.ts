@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { CostCentersEventsService } from '../../notifications/cost-centers/cost-centers-events.service';
 import {
   COST_CENTER_ALLOCATION_AUTO_RUN_SETTING,
   CostCenterAllocationRunStatus,
@@ -89,7 +89,7 @@ export class CostCenterAllocationService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly ledger: CostCenterLedgerService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: CostCentersEventsService,
   ) {}
 
   // ── Keys ─────────────────────────────────────────────────────────────────

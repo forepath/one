@@ -31,7 +31,7 @@ import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
 import { UpdateAddonDto } from '../dto/update-addon.dto';
 import { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonService } from '../services/addon.service';
@@ -54,7 +54,7 @@ export class AddonsController {
     private readonly baseCurrency: PlanBaseCurrencyService,
     private readonly catalogPrices: CatalogPricesService,
     private readonly addonChildren: AddonChildrenService,
-    @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly notificationPublisher?: CatalogEventsService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
     @Optional() private readonly customerCloudSettings?: CustomerCloudCatalogSettingsService,
     @Optional() private readonly startRates?: StartRatesAdminService,

@@ -19,7 +19,7 @@ const ENVIRONMENT = {
 };
 /** These check in the code that the user is an administrator. */
 const ADMIN_IN_CODE =
-  /^(AdminActionCenter|AdminOverview|AdminControllerSettings|AdminOpencodeConfig|AdminOpencodeLayerFiles|ContextImport|DeploymentConnections)Controller$|^(Updates|WebhookEndpoints)Controller_/;
+  /^(AdminActionCenter|AdminOverview|AdminControllerSettings|AdminOpencodeConfig|AdminOpencodeLayerFiles|ContextImport|DeploymentConnections|WebhookEndpoints)Controller$|^UpdatesController_/;
 const ROOT = join(__dirname, '../../../../..');
 const SPEC_DIRECTORY = join(ROOT, 'dist/api-description/agent-controller');
 

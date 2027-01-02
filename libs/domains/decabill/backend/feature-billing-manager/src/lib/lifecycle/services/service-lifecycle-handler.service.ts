@@ -2,7 +2,7 @@ import { Injectable, type OnModuleInit } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { type SubscriptionEntity, SubscriptionStatus } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../../notifications/subscriptions/subscriptions-events.service';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
@@ -27,7 +27,7 @@ export class ServiceLifecycleHandlerService implements OnModuleInit {
     private readonly plans: ServicePlansRepository,
     private readonly openPositions: OpenPositionsRepository,
     private readonly teardown: SubscriptionTeardownService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: SubscriptionsEventsService,
   ) {}
 
   onModuleInit(): void {

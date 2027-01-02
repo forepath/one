@@ -1,11 +1,4 @@
-import {
-  type AnyJobDefinition,
-  emailDeliverJob,
-  queueHistoryCleanupJob,
-  updateCheckJob,
-  webhookDeliverJob,
-  webhookDeliveryRetentionJob,
-} from '@forepath/shared/backend';
+import { type AnyJobDefinition, queueHistoryCleanupJob, updateCheckJob } from '@forepath/shared/backend';
 
 import { agentHandoffJob } from './agent-handoff.job';
 import { agentTaskJob } from './agent-task.job';
@@ -22,9 +15,6 @@ import { workspaceGraphSnapshotJob } from './workspace-graph-snapshot.job';
 
 /** Every background job of the agent controller. Each one is described in its own file. */
 export const CONTROLLER_JOBS: readonly AnyJobDefinition[] = [
-  emailDeliverJob,
-  webhookDeliverJob,
-  webhookDeliveryRetentionJob,
   updateCheckJob,
   queueHistoryCleanupJob('maintenance'),
   agentHandoffJob,

@@ -22,7 +22,8 @@ import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../../accou
 import { OPEN_OVERDUE_INVOICE_STATUSES, SETTLED_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
 import { InvoiceEntity } from '../../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
+import { InvoicesEventsService } from '../../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
@@ -97,7 +98,8 @@ export class CollectionService implements OnModuleInit {
     private readonly documents: DunningDocumentsService,
     private readonly dunning: DunningService,
     private readonly store: DunningCaseStore,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: DunningEventsService,
+    private readonly invoiceEvents: InvoicesEventsService,
     private readonly auditLog: BillingAuditLogService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly trustScore?: CustomerTrustScoreService,
@@ -477,7 +479,7 @@ export class CollectionService implements OnModuleInit {
     const invoice = await this.invoicesRepository.findByIdOrThrow(closed.invoiceId);
 
     if (wroteOff) {
-      this.notifications.publishInvoice('invoice.written_off', invoice);
+      this.invoiceEvents.publishInvoice('invoice.written_off', invoice);
     }
 
     await this.afterClosed(closed, invoice, note);

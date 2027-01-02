@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-notifications-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/notifications/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:area",
+    "area:notifications",
+    "license:busl"
+  ],
+  "targets": {}
+}

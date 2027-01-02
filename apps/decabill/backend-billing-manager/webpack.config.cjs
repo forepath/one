@@ -97,6 +97,126 @@ module.exports = {
           output: 'templates',
         },
         {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/cloud-accounts/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/cloud-accounts/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/dns/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/dns/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/documents/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/documents/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/dunning/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/dunning/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/invoices/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/invoices/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/offers/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/offers/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/payments/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/payments/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/profiles/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/profiles/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/shipping/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/shipping/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/subscriptions/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.txt',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/subscriptions/templates',
+          output: 'templates',
+        },
+        {
           glob: '*.ttf',
           input:
             'libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/assets/fonts',
@@ -105,19 +225,19 @@ module.exports = {
         {
           glob: '*.template.html',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
         {
           glob: '*.template.txt',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
         {
           glob: 'email-layout.partial.html',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
       ],

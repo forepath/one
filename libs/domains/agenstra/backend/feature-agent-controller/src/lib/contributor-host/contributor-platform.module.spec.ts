@@ -1,6 +1,8 @@
 import * as host from '@forepath/agenstra/backend/util-contributor-host';
 import { MODULE_METADATA } from '@nestjs/common/constants';
 
+import { AGENSTRA_NOTICE_VIEWERS } from '../notifications/agenstra-notification.tokens';
+
 import { ContributorPlatformModule } from './contributor-platform.module';
 
 jest.mock('../modules/clients.module', () => ({ ClientsModule: class {} }));
@@ -26,6 +28,7 @@ describe('ContributorPlatformModule', () => {
       host.ENVIRONMENT_FILES,
       host.CONFIGURATION_NOTICES,
       host.SEARCH_INDEX,
+      AGENSTRA_NOTICE_VIEWERS,
     ]);
     expect(offers.map(({ provide }) => provide)).toEqual(read(MODULE_METADATA.EXPORTS));
     expect(offers.every(({ useExisting }) => typeof useExisting === 'function')).toBe(true);

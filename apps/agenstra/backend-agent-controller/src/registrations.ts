@@ -1,9 +1,17 @@
 import {
+  AGENSTRA_NOTICE_RECIPIENTS,
+  AGENSTRA_NOTICE_VIEWERS,
+  AGENSTRA_NOTICES,
+  AGENSTRA_NOTIFICATION_EVENTS,
   AGENSTRA_SEARCH_INDEX_MAPPINGS,
+  assertNotificationAdmin,
   checkControllerRegistrations,
   ControllerSettingsOverridesRepository,
+  notificationUserIdOf,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import { UserRole, UsersRoles } from '@forepath/identity/backend';
+import { createNotificationDeliveryArea } from '@forepath/notification-delivery';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import { createPackagesArea } from '@forepath/packages';
 import { createSearchIndexArea } from '@forepath/search-index';
 import { type ContributorPackages, withProblems } from '@forepath/shared/backend/util-contributor-packages';
@@ -16,6 +24,18 @@ import { PACKAGES_APPLICATION } from './packages/packages.constants';
 
 /** The jobs that fill the index are part of the agent controller: they have settings and events of their own. */
 const SEARCH_INDEX_AREA = createSearchIndexArea({ mappings: AGENSTRA_SEARCH_INDEX_MAPPINGS });
+const NOTIFICATION_DELIVERY_AREA = createNotificationDeliveryArea({
+  applicationId: 'agenstra',
+  scopeMode: 'instance',
+  controllerPath: 'admin/webhooks',
+  eventCatalog: AGENSTRA_NOTIFICATION_EVENTS,
+  resolveScopeKey: () => INSTANCE_SCOPE_KEY,
+  assertAdmin: assertNotificationAdmin,
+  userIdOf: notificationUserIdOf,
+  recipients: AGENSTRA_NOTICE_RECIPIENTS,
+  viewers: AGENSTRA_NOTICE_VIEWERS,
+  notices: AGENSTRA_NOTICES,
+});
 
 /** Areas and contributors that are built in, and those that the operator has installed. */
 export function createRegistrations(
@@ -32,5 +52,8 @@ export function createRegistrations(
     imports: [ControllerPackagesModule],
   });
 
-  return checkControllerRegistrations([...CONTRIBUTORS, SEARCH_INDEX_AREA, packagesArea], external);
+  return checkControllerRegistrations(
+    [...CONTRIBUTORS, NOTIFICATION_DELIVERY_AREA, SEARCH_INDEX_AREA, packagesArea],
+    external,
+  );
 }

@@ -12,7 +12,7 @@ import {
 } from '@forepath/shared/shared/util-checkbox-tasks';
 import { BadRequestException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { mapTicketToSearchDocument } from '../../search/projects/projects-search-document.utils';
 import type { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import type {
@@ -59,7 +59,7 @@ export class ProjectTicketsService {
     private readonly usersRepository: UsersRepository,
     private readonly projectBoardRealtime: ProjectBoardRealtimeService,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: ProjectsEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly ticketAttachmentsService: ProjectTicketAttachmentsService,
   ) {}

@@ -1,7 +1,6 @@
 DELETE /admin/action-center/silences/:silenceId
 DELETE /admin/opencode/config/files/*path
 DELETE /admin/settings/:settingKey
-DELETE /admin/webhooks/:id
 DELETE /apps/:id
 DELETE /apps/:id/grants
 DELETE /apps/:id/grants/:grantId
@@ -29,8 +28,6 @@ DELETE /connections/atlassian/configs/:id
 DELETE /connections/atlassian/configs/:id/markers
 DELETE /connections/atlassian/connections/:id
 DELETE /connections/deployments/:id
-DELETE /in-app-notifications
-DELETE /in-app-notifications/:id
 DELETE /knowledge/:id
 DELETE /knowledge/:id/attachments/:attachmentId
 DELETE /knowledge/relations/:id
@@ -51,8 +48,6 @@ PATCH /tickets/:id
 PATCH /tickets/:ticketId/automation
 POST /admin/queues/:queue/jobs/:id/retry
 POST /admin/queues/schedules/:name/run
-POST /admin/webhooks/:id/rotate-secret
-POST /admin/webhooks/:id/test
 POST /apps/:id/secret
 POST /clients/:clientId/agents/:agentId/automation/verify-commands
 POST /clients/:clientId/agents/:agentId/tasks
@@ -123,7 +118,6 @@ POST /users/:id/unlock
 PUT /admin/opencode/config
 PUT /admin/opencode/config/files/*path
 PUT /admin/settings/:settingKey
-PUT /admin/webhooks/:id
 PUT /clients/:clientId/agents/:agentId/autonomy
 PUT /clients/:clientId/deployments/workflows/:workflowId
 PUT /clients/:id/agents/:agentId/chats/:chatId

@@ -5,13 +5,13 @@ import { BadRequestException, ConflictException, Injectable, Logger, Optional } 
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import type { InventoryWithdrawalRequestEntity } from '../../inventory/entities/inventory-withdrawal-request.entity';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import { toShipmentWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { ShippingEmailsService } from '../../notifications/shipping/shipping-emails.service';
+import { toShipmentWebhookPayload } from '../../notifications/shipping/shipping-event-payloads';
+import { ShippingEventsService } from '../../notifications/shipping/shipping-events.service';
+import type { ShippingEventType } from '../../notifications/shipping/shipping-events.types';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
 import {
@@ -53,11 +53,11 @@ export class ShipmentsService {
     private readonly shipments: ShipmentsRepository,
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: ShippingEventsService,
     private readonly auditLog: BillingAuditLogService,
     private readonly articleOrders: ArticleOrdersService,
     private readonly carriers: ShipmentCarriersService,
-    @Optional() private readonly emails?: BillingEmailPublisher,
+    @Optional() private readonly emails?: ShippingEmailsService,
     @Optional() private readonly costCenters?: CostCenterResolverService,
   ) {}
 
@@ -501,7 +501,7 @@ export class ShipmentsService {
     return patch;
   }
 
-  private publish(event: BillingNotificationEventType, response: ShipmentResponseDto): void {
+  private publish(event: ShippingEventType, response: ShipmentResponseDto): void {
     try {
       this.notifications.publish(event, toShipmentWebhookPayload(response), response.userId);
     } catch (error) {

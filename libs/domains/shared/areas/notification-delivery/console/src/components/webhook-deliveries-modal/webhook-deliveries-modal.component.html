@@ -1,0 +1,63 @@
+<fpc-modal
+  [open]="true"
+  i18n-title="@@featureNotifications-deliveriesTitle"
+  title="Recent deliveries"
+  size="xl"
+  [scrollable]="true"
+  (closed)="closed.emit()"
+>
+  <fpc-item-card
+    class="d-block mb-3"
+    flush
+    title="Deliveries"
+    i18n-title="@@featureNotifications-deliveriesCardTitle"
+    data-testid="webhook-deliveries-card"
+  >
+    <fpc-data-table
+      nested
+      [ariaLabel]="title"
+      [columns]="columns"
+      [rows]="deliveries()"
+      [searchable]="false"
+      paging="server"
+      [(page)]="page"
+      [(pageSize)]="pageSize"
+      [total]="total()"
+      persistKey="shared-webhook-deliveries"
+      [loading]="loading()"
+      [error]="error()"
+      [expandedRowId]="expandedId()"
+      (rowActivate)="toggle($event.id)"
+      emptyIcon="send"
+      data-testid="webhook-deliveries-table"
+    >
+      <span fpcDataTableEmpty>
+        <fpc-empty-state size="sm" message="No deliveries yet" i18n-message="@@featureNotifications-noDeliveries" />
+      </span>
+
+      <ng-template fpcTableCell="name" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
+      <ng-template fpcTableCell="event" let-row>
+        <span [title]="row.eventType">{{ eventView(row.eventType).label }}</span>
+      </ng-template>
+
+      <ng-template fpcTableRowDetail let-row>
+        <div class="p-3">
+          @if (row.errorMessage) {
+            <div class="delivery-detail-error small text-danger mb-2">
+              <span class="fw-semibold" i18n="@@featureNotifications-deliveryError">Error</span>:
+              {{ row.errorMessage }}
+            </div>
+          }
+          <div class="delivery-detail-block">
+            <div class="delivery-detail-label" i18n="@@featureNotifications-deliveryPayload">Payload</div>
+            <pre class="delivery-detail-content">{{ formatDeliveryBody(row.payload) }}</pre>
+          </div>
+          <div class="delivery-detail-block">
+            <div class="delivery-detail-label" i18n="@@featureNotifications-deliveryResponse">Response</div>
+            <pre class="delivery-detail-content">{{ formatDeliveryBody(row.responseBody) }}</pre>
+          </div>
+        </div>
+      </ng-template>
+    </fpc-data-table>
+  </fpc-item-card>
+</fpc-modal>

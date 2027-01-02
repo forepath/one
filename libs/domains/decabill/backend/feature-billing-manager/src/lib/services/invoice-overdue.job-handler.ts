@@ -3,7 +3,7 @@ import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 
@@ -17,7 +17,7 @@ export class InvoiceOverdueJobHandler {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
     @Optional() private readonly supplierInvoicesRepository?: SupplierInvoicesRepository,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
     @Optional() private readonly auditLog?: BillingAuditLogService,
   ) {}
 

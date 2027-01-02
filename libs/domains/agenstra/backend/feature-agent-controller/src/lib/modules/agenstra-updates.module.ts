@@ -1,5 +1,6 @@
 import { ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
-import { INSTANCE_SCOPE_KEY, UpdatesModule } from '@forepath/shared/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
+import { UpdatesModule } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 

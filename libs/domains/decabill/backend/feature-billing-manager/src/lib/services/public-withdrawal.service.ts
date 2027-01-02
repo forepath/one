@@ -20,8 +20,8 @@ import type {
 } from '../dto/public-withdrawal-response.dto';
 import type { RequestPublicWithdrawalDto } from '../dto/request-public-withdrawal.dto';
 import type { VerifyPublicWithdrawalCodeDto } from '../dto/verify-public-withdrawal-code.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS } from '../entities/public-withdrawal-request.entity';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { PublicWithdrawalRequestsRepository } from '../repositories/public-withdrawal-requests.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
@@ -82,7 +82,7 @@ export class PublicWithdrawalService {
     private readonly publicWithdrawalRequestsRepository: PublicWithdrawalRequestsRepository,
     private readonly subscriptionService: SubscriptionService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     @Optional() private readonly articleOrdersRepository?: ArticleOrdersRepository,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
     @Optional() private readonly articleOrderWithdrawal?: ArticleOrderWithdrawalService,

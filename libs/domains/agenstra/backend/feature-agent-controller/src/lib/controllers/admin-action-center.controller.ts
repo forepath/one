@@ -5,10 +5,10 @@ import {
   RequireScopes,
   type RequestWithUser,
 } from '@forepath/identity/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import {
   ActionCenterService,
   CreateActionCenterSilenceDto,
-  INSTANCE_SCOPE_KEY,
   toActionCenterViewerRole,
   type ActionCenterView,
   type ActionCenterViewer,

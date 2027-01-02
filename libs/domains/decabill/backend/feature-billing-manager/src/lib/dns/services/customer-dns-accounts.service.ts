@@ -27,9 +27,9 @@ import { isUUID } from 'class-validator';
 import { DataSource, In, IsNull, Not } from 'typeorm';
 
 import { customerAccountLocked } from '../../cloud-accounts/utils/customer-account-lock.utils';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DnsEmailsService } from '../../notifications/dns/dns-emails.service';
+import { DnsEventsService } from '../../notifications/dns/dns-events.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type {
   CreateCustomerDnsAccountDto,
@@ -81,8 +81,8 @@ export class CustomerDnsAccountsService {
     private readonly dataSource: DataSource,
     private readonly providerFactory: DnsProviderFactory,
     private readonly usersRepository: UsersRepository,
-    private readonly publisher: BillingNotificationPublisher,
-    private readonly emails: BillingEmailPublisher,
+    private readonly publisher: DnsEventsService,
+    private readonly emails: DnsEmailsService,
     @Optional() private readonly auditLog?: BillingAuditLogService,
   ) {}
 

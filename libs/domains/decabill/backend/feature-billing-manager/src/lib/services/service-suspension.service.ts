@@ -24,7 +24,7 @@ import {
   ServiceSuspensionSource,
   SubscriptionItemEntity,
 } from '../entities/subscription-item.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 
@@ -66,7 +66,7 @@ export class ServiceSuspensionService {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}

@@ -17,7 +17,9 @@ import { type ExistingProvider, Global, Module, type Type } from '@nestjs/common
 import { AgenstraNotificationsModule } from '../modules/agenstra-notifications.module';
 import { ClientsModule } from '../modules/clients.module';
 import { ContextImportModule } from '../modules/context-import.module';
+import { AgenstraInAppViewersService } from '../notifications/agenstra-in-app-viewers.service';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { AGENSTRA_NOTICE_VIEWERS } from '../notifications/agenstra-notification.tokens';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { AgenstraSearchModule } from '../search/agenstra-search.module';
@@ -47,6 +49,7 @@ const PLATFORM = [
   offer(ENVIRONMENT_FILES, ClientAgentFileSystemProxyService),
   offer(CONFIGURATION_NOTICES, AgenstraNotificationPublisher),
   offer(SEARCH_INDEX, AgenstraSearchIndexService),
+  offer(AGENSTRA_NOTICE_VIEWERS, AgenstraInAppViewersService),
 ];
 
 /** What the agent controller offers to contributors: tokens of `@forepath/agenstra/backend/util-contributor-host` only. */

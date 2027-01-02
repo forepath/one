@@ -11065,9 +11065,6 @@
       <trans-unit id="featureNotifications-webhooksPage" datatype="html">
         <source>Webhooks</source>
         </trans-unit>
-      <trans-unit id="featureNotifications-dismissTestResult" datatype="html">
-        <source>Dismiss</source>
-        </trans-unit>
       <trans-unit id="featureNotifications-testSuccess" datatype="html">
         <source>Test delivery succeeded.</source>
         </trans-unit>
@@ -11160,9 +11157,6 @@
         </trans-unit>
       <trans-unit id="featureNotifications-deleteWebhookModalTitle" datatype="html">
         <source>Delete webhook</source>
-        </trans-unit>
-      <trans-unit id="featureNotifications-delete" datatype="html">
-        <source>Delete</source>
         </trans-unit>
       <trans-unit id="featureNotifications-deleteConfirm" datatype="html">
         <source> Are you sure you want to delete the webhook <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ endpointToDelete.name }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong
@@ -22832,62 +22826,17 @@
       <trans-unit id="featureSupplierReferences-previewTitle" datatype="html">
         <source>Our references</source>
         </trans-unit>
-      <trans-unit id="featureNotificationRouting-email" datatype="html">
-        <source>Email</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-cc" datatype="html">
-        <source>CC</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-addCc" datatype="html">
-        <source>Add CC</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-ccEmpty" datatype="html">
-        <source>No carbon copies.</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-removeCc" datatype="html">
-        <source>Remove {label}</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-ccAdded" datatype="html">
-        <source>{label} added</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-ccRemoved" datatype="html">
-        <source>{label} removed</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-title" datatype="html">
-        <source>Custom notification routing</source>
-      </trans-unit>
       <trans-unit id="fpcCollapsibleCard-show" datatype="html">
         <source>Show</source>
       </trans-unit>
       <trans-unit id="fpcCollapsibleCard-hide" datatype="html">
         <source>Hide</source>
       </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintInvoicing" datatype="html">
-        <source>Invoices, credit notes and partial credits.</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintPayments" datatype="html">
-        <source>Payment confirmations, failed payments and dunning notices.</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintSales" datatype="html">
-        <source>Offers, order confirmations and shipment notices.</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintContracts" datatype="html">
-        <source>Renewal reminders, price changes, cancellations and withdrawals.</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintService" datatype="html">
-        <source>Configuration changes, add-ons and access notices.</source>
-      </trans-unit>
       <trans-unit id="featureCustomerReferences-routeLabel" datatype="html">
         <source>Invoice emails for this reference</source>
       </trans-unit>
       <trans-unit id="featureCustomerReferences-routeSave" datatype="html">
         <source>Save</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-setRecipient" datatype="html">
-        <source>Set recipient</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-removeRecipient" datatype="html">
-        <source>Remove custom recipient</source>
       </trans-unit>
       <trans-unit id="featureSubscriptions-referencesCardTitle" datatype="html">
         <source>E-invoicing and order references</source>
@@ -23926,9 +23875,6 @@
       </trans-unit>
       <trans-unit id="featureDunningLevels-translationClosingHint" datatype="html">
         <source>Empty: the default closing text.</source>
-      </trans-unit>
-      <trans-unit id="featureNotificationRouting-hintDocuments" datatype="html">
-        <source>Signature requests, reminders, signed documents and document notices.</source>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-DOCUMENT_DEFAULT_EXPIRY_DAYS" datatype="html">
         <source>Signing deadline (days)</source>
@@ -26224,18 +26170,6 @@
         </trans-unit>
       <trans-unit id="decabillNotifications-creditorRangeExhaustedTitle" datatype="html">
         <source>DATEV creditor numbers used up</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsHint" datatype="html">
-        <source>Receive live notifications about customers' services, payments and documents.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsLabel" datatype="html">
-        <source>Customer events</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsOff" datatype="html">
-        <source>You will no longer receive live notifications about customer events.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-customerEventsOn" datatype="html">
-        <source>You will receive live notifications about customer events.</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-datevExportCompletedMessage" datatype="html">
         <source>The DATEV export for <x id="period" equiv-text="period(event)"/> is ready (<x id="count" equiv-text="notificationNumberParam(event, &#x27;bookingCount&#x27;)"/> bookings).</source>

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ProfilesEventsService } from '../notifications/profiles/profiles-events.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 
 import { ProfileTrustScoreBase, type TrustScoreSnapshot } from './profile-trust-score.base';
@@ -16,7 +16,7 @@ export class CustomerTrustScoreService extends ProfileTrustScoreBase<CustomerPro
   constructor(
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     trustScoreProviderRegistry: TrustScoreProviderRegistry,
-    billingNotificationPublisher: BillingNotificationPublisher,
+    billingNotificationPublisher: ProfilesEventsService,
   ) {
     super(trustScoreProviderRegistry, billingNotificationPublisher);
   }

@@ -1,0 +1,24 @@
+{
+  "name": "@decabill/notifications",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@decabill/notifications-api": "0.0.1",
+    "@forepath/decabill/backend/util-billing-access": "0.0.1",
+    "@forepath/decabill/backend/util-contributor-host": "0.0.1",
+    "@forepath/decabill/backend/util-tenant-query": "0.0.1",
+    "@forepath/notification-delivery-api": "0.0.1",
+    "@forepath/shared/backend/util-access": "0.0.1",
+    "@forepath/shared/backend/util-contributors": "0.0.1",
+    "@forepath/shared/backend/util-http-context": "0.0.1",
+    "@forepath/shared/shared/util-currency": "0.0.1",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/typeorm": "11.0.3",
+    "class-validator": "0.15.1",
+    "typeorm": "1.1.3"
+  }
+}

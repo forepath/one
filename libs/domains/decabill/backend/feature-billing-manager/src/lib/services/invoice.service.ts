@@ -24,12 +24,12 @@ import { mapDocumentTermsToResponse } from '../dto/document-terms.dto';
 import type { InvoiceDetailResponseDto } from '../dto/invoice-detail-response.dto';
 import type { InvoiceResponseDto } from '../dto/invoice-response.dto';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { InvoiceCreditDocumentEntity } from '../entities/invoice-credit-document.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { ProjectEffortReportService } from '../projects/services/project-effort-report.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
@@ -100,13 +100,13 @@ export class InvoiceService {
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly invoiceVoidDocumentsRepository: InvoiceVoidDocumentsRepository,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly auditLog: BillingAuditLogService,
     private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly promotionApplicationService: PromotionApplicationService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: InvoicesEventsService,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,

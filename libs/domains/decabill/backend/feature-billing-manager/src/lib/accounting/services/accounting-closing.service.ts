@@ -4,7 +4,7 @@ import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import {
   FiscalYearStatus,
   JournalEntryKind,
@@ -37,7 +37,7 @@ export class AccountingClosingService {
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly charts: AccountingChartService,
     private readonly journal: AccountingJournalService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** Preview: balances and the mapping that would be used (unmapped accounts listed). */

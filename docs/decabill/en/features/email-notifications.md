@@ -28,8 +28,8 @@ If no company name is resolved, header and footer are omitted. On Decabill, leav
 
 ## Templates
 
-- Bodies: Handlebars `{name}.template.html` + `{name}.template.txt` under `feature-billing-manager/src/lib/templates/` (and identity templates from `feature-notifications`)
-- Subjects: TypeScript registry in `billing-email-subject.constants.ts`
+- Bodies: Handlebars `{name}.template.html` + `{name}.template.txt` in `notifications/<area>/templates/` of `feature-billing-manager`, next to the events of the area (and identity templates from `libs/domains/shared/areas/notification-delivery/backend/src/templates/`)
+- Subjects: `<area>-emails.constants.ts` in the same folder
 - Emails of add-ons that are contributors (so far Antivirus) bring their template, subject and texts themselves, as part of the event in `events/`
 - Visual style: neutral invoice-aligned palette (same CSS tokens as `invoice-pdf.template.html`); no sign-offs
 - Language: every email is rendered in one language (`en` or `de`) with the `{{t}}` helper and per-language subjects; the language travels in the job payload. Customer emails use the language of the record they belong to (invoice, offer, notice, document) or the customer profile language, else the tenant default `BILLING_DEFAULT_LANGUAGE`. See [Document languages](./document-languages.md)

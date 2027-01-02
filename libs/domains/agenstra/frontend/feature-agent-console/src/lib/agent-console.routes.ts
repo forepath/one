@@ -273,10 +273,6 @@ import {
 import { provideActionCenter, provideActionCenterPresenters } from '@forepath/shared/frontend/feature-action-center';
 import { provideRouteNotificationPresenters } from '@forepath/shared/frontend/feature-notification-center';
 import {
-  createNotificationAdminRoutes,
-  notificationAdminProviders,
-} from '@forepath/shared/frontend/feature-notifications';
-import {
   SETTINGS_ADMIN_LABELS,
   createSettingsAdminRoutes,
   settingsAdminProviders,
@@ -297,7 +293,6 @@ import { createContributorPageRoutes, findConfigurationPage } from './contributo
 import { registerToolCallUis } from './contributors/tool-calls.registry';
 import { ticketsRequireActiveClientGuard } from './guards/tickets-require-active-client.guard';
 import { agenstraNotificationPresenters } from './notifications/agenstra-notification.presenters';
-import { provideAgenstraNotificationAdminClientProvider } from './providers/notification-admin.providers';
 import { CONTROLLER_SETTINGS_LABELS } from './settings/controller-settings-labels';
 
 /** The pages of the console. The application adds those of its areas, because libraries may not know areas. */
@@ -321,7 +316,6 @@ const createRoutes = (areaRoutes: Route[], contributorUis: readonly AgenstraUi[]
       },
       // Identity auth routes (login, register, password reset, email confirmation, user management)
       ...identityAuthRoutes,
-      ...createNotificationAdminRoutes([authGuard, adminGuard]),
       ...createUpdatesAdminRoutes([authGuard, adminGuard]),
       ...areaRoutes,
       ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'system-settings'),
@@ -499,7 +493,6 @@ const createRoutes = (areaRoutes: Route[], contributorUis: readonly AgenstraUi[]
     providers: [
       // Identity auth state (authentication reducer, facade, and auth effects)
       ...identityAuthProviders,
-      ...notificationAdminProviders,
       ...updatesAdminProviders,
       ...provideActionCenter(AGENSTRA_PLATFORM_ACTION_LINKS),
       provideActionCenterPresenters(() => agenstraActionCenterPresenters(findConfigurationPage(contributorUis))),
@@ -508,7 +501,6 @@ const createRoutes = (areaRoutes: Route[], contributorUis: readonly AgenstraUi[]
       ),
       ...settingsAdminProviders,
       { provide: SETTINGS_ADMIN_LABELS, useValue: mergeSettingsLabels(CONTROLLER_SETTINGS_LABELS, contributorUis) },
-      provideAgenstraNotificationAdminClientProvider(),
       ...provideContributors(contributorUis),
       // Facades
       AgentsFacade,

@@ -9,7 +9,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException, PayloadTooL
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import { ProjectTicketAttachmentEntity } from '../entities/project-ticket-attachment.entity';
 import { ProjectTicketActionType, ProjectTicketActorType } from '../entities/project.enums';
@@ -41,7 +41,7 @@ export class ProjectTicketAttachmentsService {
     private readonly attachmentsRepo: Repository<ProjectTicketAttachmentEntity>,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    private readonly notificationPublisher: BillingNotificationPublisher,
+    private readonly notificationPublisher: ProjectsEventsService,
   ) {}
 
   async list(projectId: string, ticketId: string, req: RequestWithUser): Promise<ProjectTicketAttachmentResponseDto[]> {

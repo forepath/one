@@ -1,18 +1,18 @@
+import {
+  changedNotificationRoutingGroups,
+  normalizeNotificationRouting,
+  NOTIFICATION_ROUTING_SENSITIVE_GROUPS,
+} from '@decabill/notifications-api';
 import { VatIdValidationStatus, normalizeVatId, type VatIdsApi, VAT_IDS } from '@decabill/tax-currency-api';
 import { normalizeOutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import {
-  changedNotificationRoutingGroups,
-  normalizeNotificationRouting,
-  NOTIFICATION_ROUTING_SENSITIVE_GROUPS,
-} from '../constants/notification-routing.constants';
 import type { CustomerProfileDto } from '../dto/customer-profile.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ProfilesEmailsService } from '../notifications/profiles/profiles-emails.service';
+import { ProfilesEventsService } from '../notifications/profiles/profiles-events.service';
 import { buildPostalRecipient } from '../postal-providers/postal-letter.service';
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
 import { CustomerNumberSequencesRepository } from '../repositories/customer-number-sequences.repository';
@@ -58,9 +58,9 @@ export class CustomerProfilesService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly customerNumberSequencesRepository: CustomerNumberSequencesRepository,
     @Inject(VAT_IDS) private readonly vatIdValidationService: VatIdsApi,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingNotificationPublisher?: ProfilesEventsService,
     @Optional() private readonly postalProviders?: PostalProviderFactory,
-    @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
+    @Optional() private readonly billingEmailPublisher?: ProfilesEmailsService,
   ) {}
 
   /** Letters can be chosen as preferred delivery (the tenant's default postal provider is configured). */

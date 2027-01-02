@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
@@ -47,8 +47,8 @@ export class OfferConfirmationService {
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly offerPdfService: OfferPdfService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingEmailPublisher: OffersEmailsService,
+    private readonly billingNotificationPublisher: OffersEventsService,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
   ) {}

@@ -6141,9 +6141,6 @@
       <trans-unit id="featureNotifications-webhooksPage" datatype="html">
         <source>Webhooks</source>
         </trans-unit>
-      <trans-unit id="featureNotifications-dismissTestResult" datatype="html">
-        <source>Dismiss</source>
-        </trans-unit>
       <trans-unit id="featureNotifications-testSuccess" datatype="html">
         <source>Test delivery succeeded.</source>
         </trans-unit>
@@ -6236,9 +6233,6 @@
         </trans-unit>
       <trans-unit id="featureNotifications-deleteWebhookModalTitle" datatype="html">
         <source>Delete webhook</source>
-        </trans-unit>
-      <trans-unit id="featureNotifications-delete" datatype="html">
-        <source>Delete</source>
         </trans-unit>
       <trans-unit id="featureNotifications-deleteConfirm" datatype="html">
         <source> Are you sure you want to delete the webhook <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ endpointToDelete.name }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong

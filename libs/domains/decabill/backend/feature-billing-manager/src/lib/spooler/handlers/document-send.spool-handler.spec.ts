@@ -75,6 +75,8 @@ describe('DocumentSendSpoolHandler', () => {
     offerArchiveService as never,
     offerPdfService as never,
     billingEmailPublisher as never,
+    billingEmailPublisher as never,
+    billingEmailPublisher as never,
     postalLetterService as never,
     postalLettersRepository as never,
     documentDelivery as never,
@@ -84,6 +86,9 @@ describe('DocumentSendSpoolHandler', () => {
     dunningDocuments as never,
     offerConfirmationService as never,
     preferredLetter as never,
+    notifications as never,
+    notifications as never,
+    notifications as never,
     notifications as never,
   );
 

@@ -3,12 +3,12 @@ import { assertPatScopes, getUserFromRequest, type RequestWithUser } from '@fore
 import { getTenantIdOrDefault, UpdatesModule } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
 
-import type { BillingNotificationEventType } from '../notifications/billing-notification.events';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PlatformEventsService } from '../notifications/platform/platform-events.service';
+import type { PlatformEventType } from '../notifications/platform/platform-events.types';
 
 import { BillingIdentityNotificationBridgeModule } from './billing-identity-notification-bridge.module';
 
-let notificationPublisherRef: BillingNotificationPublisher | null = null;
+let notificationPublisherRef: PlatformEventsService | null = null;
 
 export const billingUpdatesModule = UpdatesModule.register({
   applicationId: 'decabill',
@@ -23,7 +23,7 @@ export const billingUpdatesModule = UpdatesModule.register({
     assertPatScopes(userInfo, 'updates:admin');
   },
   publishNotification: (type, data) => {
-    notificationPublisherRef?.publish(type as BillingNotificationEventType, data);
+    notificationPublisherRef?.publish(type as PlatformEventType, data);
   },
 });
 
@@ -32,12 +32,12 @@ export const billingUpdatesModule = UpdatesModule.register({
   providers: [
     {
       provide: 'BILLING_UPDATES_NOTIFICATION_WIRE',
-      useFactory: (publisher: BillingNotificationPublisher) => {
+      useFactory: (publisher: PlatformEventsService) => {
         notificationPublisherRef = publisher;
 
         return true;
       },
-      inject: [BillingNotificationPublisher],
+      inject: [PlatformEventsService],
     },
   ],
   exports: [billingUpdatesModule],

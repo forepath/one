@@ -16,7 +16,7 @@ import type {
 } from '../dto/admin-billing.dto';
 import { MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../dto/document-delivery.dto';
 import type { InvoiceEntity } from '../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../spooler/document-delivery.service';
@@ -41,7 +41,7 @@ export class InvoiceAdminService {
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
     @Optional() private readonly documentDelivery?: DocumentDeliveryService,
   ) {}
 

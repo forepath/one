@@ -16,6 +16,7 @@ Die Webhook-Seite der Billing Console listet die Endpunkte mit Status, Methode u
 
 - **Lesbare Event-Namen:** Die Event-Auswahl im Dialog zum Anlegen / Bearbeiten zeigt jedes Event mit einem lesbaren Namen, einer Beschreibung in einem Satz und darunter dem rohen Event-Typ (z. B. `ticket.comment.created`). Die Suche durchsucht Namen, Beschreibung und rohen Typ. Zustellungen und Testergebnisse zeigen den lesbaren Namen; fahren Sie mit der Maus darüber, um den rohen Typ zu sehen. Event-Typen, die die Console noch nicht kennt, werden mit einem aus dem Typ abgeleiteten Namen angezeigt.
 - **Erneuern des Signaturgeheimnisses:** **Signaturgeheimnis erneuern** im Kontextmenü der Zeile fragt, wie lange das alte Geheimnis weiter gilt (sofort, 1 Stunde, 24 Stunden (Standard) oder 7 Tage). Während dieser Überschneidung wird jede Zustellung mit beiden Geheimnissen signiert. Das neue Geheimnis wird einmal mit einer Kopierschaltfläche angezeigt, zusammen mit dem Datum, bis zu dem das alte Geheimnis gültig bleibt; nach dem Schließen des Dialogs lässt es sich nicht erneut anzeigen.
+- **Gleichzeitige Änderungen:** Hat jemand anderes den Webhook inzwischen geändert, zeigt die Konsole beide Stände, bevor etwas gespeichert wird. API-Clients senden die `version` des Webhooks im Header `X-Entry-Version` und erhalten 409 mit dem gespeicherten Webhook; ohne den Header gilt die letzte Änderung.
 
 ## Authentifizierungsmodi
 

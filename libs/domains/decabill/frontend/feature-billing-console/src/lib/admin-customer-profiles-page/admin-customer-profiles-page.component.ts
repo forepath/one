@@ -14,6 +14,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterOutlet } from '@angular/router';
 import {
+  fromNotificationRoutingForm,
+  type NotificationRoutingForm,
+  toNotificationRoutingForm,
+} from '@decabill/notifications-api';
+import {
   AdminCustomerProfilesFacade,
   AdminCustomerProfilesService,
   BillingCapabilitiesFacade,
@@ -25,9 +30,6 @@ import {
   type CustomerProfileDto,
   type CustomerReferenceScope,
   type VatIdValidationStatus,
-  fromNotificationRoutingForm,
-  type NotificationRoutingForm,
-  toNotificationRoutingForm,
   type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { DEFAULT_BILLING_CURRENCY, formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
@@ -99,7 +101,7 @@ import {
 import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
-import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
+import { NotificationRoutingDirective } from '../notifications/directives/notification-routing.directive';
 import {
   PROFILE_DETAIL_HOST,
   type ProfileDetailHost,
@@ -126,7 +128,7 @@ import { trustState } from '../shared/table-states';
     CustomerReferencesRegistryComponent,
     CustomerReferenceDialogsComponent,
     StandingReferenceFieldsComponent,
-    NotificationRoutingFieldsComponent,
+    NotificationRoutingDirective,
     FpcCollapsibleCardComponent,
     FpcItemCardComponent,
     DeliveryPreferenceFieldComponent,

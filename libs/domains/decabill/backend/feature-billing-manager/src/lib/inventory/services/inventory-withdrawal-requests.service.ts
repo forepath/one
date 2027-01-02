@@ -6,8 +6,8 @@ import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.ent
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { servicePlanArticleMode, type ServicePlanEntity } from '../../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../../entities/subscription.entity';
-import { toWithdrawalRequestWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toWithdrawalRequestWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
+import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
 import type { OfferLineItemEntity } from '../../offers/entities/offer-line-item.entity';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
@@ -77,7 +77,7 @@ export class InventoryWithdrawalRequestsService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: InventoryEventsService,
     private readonly lendingsService: InventoryLendingsService,
     @Optional() private readonly shipmentsRepository?: ShipmentsRepository,
   ) {}

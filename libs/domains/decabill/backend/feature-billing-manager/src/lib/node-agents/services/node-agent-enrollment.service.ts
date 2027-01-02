@@ -10,7 +10,7 @@ import {
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { ServersEventsService } from '../../notifications/servers/servers-events.service';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
 import { nodeAgentEnrollmentTtlMinutes } from '../node-agent.settings';
 import { NodeAgentsRepository } from '../repositories/node-agents.repository';
@@ -41,7 +41,7 @@ export class NodeAgentEnrollmentService {
     private readonly agents: NodeAgentsRepository,
     private readonly serverKeys: NodeAgentServerKeyService,
     private readonly items: SubscriptionItemsRepository,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: ServersEventsService,
   ) {}
 
   async createEnrollment(subscriptionItemId: string, now = new Date()): Promise<CreatedEnrollment> {

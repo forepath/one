@@ -3035,7 +3035,8 @@
         />
       </fpc-item-card>
     </fpc-collapsible-card>
-    <framework-notification-routing-fields
+    <ng-container
+      frameworkNotificationRouting
       prefix="profile"
       [disabled]="(customerProfileUpdating$ | async) === true"
       [(routing)]="profileRouting"

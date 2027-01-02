@@ -1,12 +1,11 @@
-import { BadRequestException } from '@nestjs/common';
-
 import {
   NOTIFICATION_ROUTING_GROUPS,
   normalizeNotificationRoute,
   normalizeNotificationRouting,
   type NotificationRoute,
   type NotificationRouting,
-} from '../constants/notification-routing.constants';
+} from '@decabill/notifications-api';
+import { BadRequestException } from '@nestjs/common';
 
 const CC_WITHOUT_RECIPIENT = 'Carbon-copy addresses need a routing email';
 

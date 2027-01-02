@@ -4,8 +4,8 @@ import { DataSource, type EntityManager } from 'typeorm';
 
 import { CostCenterAssignmentTarget } from '../../cost-centers/constants/cost-center.constants';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
-import { toVehicleWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toVehicleWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
 import { VehicleStatus } from '../constants/vehicle.constants';
 import type {
   CreateVehicleDto,
@@ -80,7 +80,7 @@ export class VehiclesService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly numberSequences: InventoryNumberSequencesRepository,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: VehiclesEventsService,
   ) {}
 
   async list(

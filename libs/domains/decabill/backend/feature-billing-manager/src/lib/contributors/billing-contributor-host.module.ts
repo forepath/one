@@ -5,7 +5,6 @@ import { PortClaimsService } from '../contributor-host/port-claims.service';
 import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
 import { ServiceLifecycleEventEntity } from '../lifecycle/entities/service-lifecycle-event.entity';
 import { ServiceLifecycleEventsService } from '../lifecycle/services/service-lifecycle-events.service';
-import { BillingNotificationSinkModule } from '../notifications/billing-notification-sink.module';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonOrderingService } from '../services/addon-ordering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
@@ -22,8 +21,7 @@ import { SshExecutorService } from '../services/ssh-executor.service';
  */
 @Global()
 @Module({
-  // Module sink (`BillingNotificationSinkService`): notices of contributors become `addon.notice`.
-  imports: [BillingNotificationSinkModule, TypeOrmModule.forFeature([ServiceLifecycleEventEntity])],
+  imports: [TypeOrmModule.forFeature([ServiceLifecycleEventEntity])],
   providers: [
     AddonModuleRegistryService,
     AddonOrderingService,
@@ -54,7 +52,6 @@ import { SshExecutorService } from '../services/ssh-executor.service';
     NodeExecutionService,
     DnsProviderFactory,
     PortClaimsService,
-    BillingNotificationSinkModule,
   ],
 })
 export class BillingContributorHostModule {}

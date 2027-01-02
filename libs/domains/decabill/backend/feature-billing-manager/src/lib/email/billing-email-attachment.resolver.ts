@@ -1,4 +1,4 @@
-import type { EmailAttachmentRef, EmailAttachmentResolver } from '@forepath/shared/backend';
+import type { EmailAttachmentRef, EmailAttachments } from '@forepath/notification-delivery-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Injectable, Optional } from '@nestjs/common';
@@ -24,7 +24,7 @@ type AttachmentSource = 'invoice' | 'offer' | 'dunning_notice' | 'collection_cas
  * Offer PDFs live in their own storage area and are read from there.
  */
 @Injectable()
-export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
+export class BillingEmailAttachmentResolver implements EmailAttachments {
   constructor(
     private readonly invoicePdfService: InvoicePdfService,
     private readonly effortReportPdfService: ProjectEffortReportPdfService,

@@ -14,7 +14,6 @@ import { DataSource } from 'typeorm';
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceCreditDocumentEntity } from '../entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -24,7 +23,8 @@ import type {
   SubscriptionConfigChangeEntity,
 } from '../entities/subscription-config-change.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -109,12 +109,12 @@ export class SubscriptionConfigChangeBillingService {
     private readonly promotionApplicationService: PromotionApplicationService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
     private readonly auditLog: BillingAuditLogService,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     private readonly chargePeriods: SubscriptionChargePeriodService,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() @Inject(OSS_THRESHOLD) private readonly ossThresholdService?: OssThresholdApi,
     @Optional() private readonly languages?: BillingOutputLanguageService,

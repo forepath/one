@@ -12,7 +12,7 @@ Use the pattern that already exists for a task. A second way to do the same is w
 | Choose one of several providers by a stored key | Registry, filled at the start | `libs/domains/decabill/backend/feature-billing-manager/src/lib/utils` |
 | Describe a job in one place | Declaration plus runner | `libs/domains/shared/backend/util-queue/src/lib/jobs` |
 | Read settings that an administrator can change | Declaration with live values | `libs/domains/shared/backend/util-settings-overrides/src/lib/define-settings.ts` |
-| Tell others that something happened | Event, without knowing who listens | `libs/domains/shared/backend/feature-notifications` |
+| Tell others that something happened | Event, without knowing who listens | `libs/domains/shared/areas/notification-delivery` |
 | Hide how an external system works | Client, which returns our own types | Providers of Decabill and Agenstra |
 | Give pages one door to the state | Facade | Every `*.facade.ts` in the `data-access-` libraries |
 

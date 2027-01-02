@@ -11,10 +11,11 @@ import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { stripeMinimumChargeAmount } from '../constants/stripe-minimum-charge.constants';
 import { DunningAmountDueService } from '../dunning/services/dunning-amount-due.service';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
+import { PaymentsEmailsService } from '../notifications/payments/payments-emails.service';
+import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -43,8 +44,9 @@ export class PaymentOrchestrationService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
     private readonly auditLog: BillingAuditLogService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: PaymentsEventsService,
+    private readonly invoiceEvents: InvoicesEventsService,
+    private readonly billingEmailPublisher: PaymentsEmailsService,
     private readonly autoBillingService: AutoBillingService,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly documentSettlementService: DocumentSettlementService,
@@ -380,7 +382,7 @@ export class PaymentOrchestrationService {
       recordPaymentEvent('succeeded', processorType, mode);
 
       if (result.becameSettled) {
-        this.billingNotificationPublisher.publishInvoice('invoice.paid', current);
+        this.invoiceEvents.publishInvoice('invoice.paid', current);
         incrementCounter('forepath.decabill', 'decabill.invoices.paid', {
           tenant_id: getTenantIdOrDefault(),
           payment_source: mode,

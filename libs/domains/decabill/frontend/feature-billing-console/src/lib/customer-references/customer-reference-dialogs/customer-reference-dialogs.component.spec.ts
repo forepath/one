@@ -1,8 +1,19 @@
+import { Component, input, model } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CustomerReferencesService } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NOTIFICATION_ROUTE_FIELDS } from '@forepath/decabill/frontend/util-contributor-host';
 import { of } from 'rxjs';
 
 import { CustomerReferenceDialogsComponent } from './customer-reference-dialogs.component';
+
+@Component({ selector: 'framework-route-stub', template: '' })
+class RouteStubComponent {
+  readonly prefix = input('');
+  readonly disabled = input(false);
+  readonly label = input<string | null>(null);
+  readonly hint = input<string | null>(null);
+  readonly route = model<unknown>();
+}
 
 describe('CustomerReferenceDialogsComponent', () => {
   const scope = { kind: 'admin', userId: 'u1' } as const;
@@ -26,7 +37,10 @@ describe('CustomerReferenceDialogsComponent', () => {
   function create() {
     TestBed.configureTestingModule({
       imports: [CustomerReferenceDialogsComponent],
-      providers: [{ provide: CustomerReferencesService, useValue: service }],
+      providers: [
+        { provide: CustomerReferencesService, useValue: service },
+        { provide: NOTIFICATION_ROUTE_FIELDS, useValue: RouteStubComponent },
+      ],
     });
 
     const fixture = TestBed.createComponent(CustomerReferenceDialogsComponent);

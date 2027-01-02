@@ -13,8 +13,8 @@ import { DataSource } from 'typeorm';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../../notifications/invoices/invoices-emails.service';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
@@ -61,7 +61,7 @@ export class ProjectBillingService {
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly auditLog: BillingAuditLogService,
@@ -69,7 +69,7 @@ export class ProjectBillingService {
     private readonly projectEffortReportService: ProjectEffortReportService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
     @Optional() private readonly eurLimits?: EurLimitService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: ProjectsEventsService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
     @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}

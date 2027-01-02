@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../notifications/accounting/accounting-events.service';
 import { DatevDebtorAccountsRepository } from '../repositories/datev-debtor-accounts.repository';
 import { resolveNumberScopeKey } from '../utils/number-scope.utils';
 
@@ -24,7 +24,7 @@ function isUniqueConstraintViolation(error: unknown): boolean {
 export class DatevDebtorAccountService {
   constructor(
     private readonly debtorAccountsRepository: DatevDebtorAccountsRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: AccountingEventsService,
   ) {}
 
   async resolveDebtorNumber(tenantId: string, userId: string, config: DatevTenantExportConfig): Promise<number> {

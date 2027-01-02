@@ -9,10 +9,8 @@ import {
   Optional,
 } from '@nestjs/common';
 
-import {
-  BillingNotificationPublisher,
-  type SpoolJobFailureCode,
-} from '../notifications/billing-notification.publisher';
+import { OutputEventsService } from '../notifications/output/output-events.service';
+import type { SpoolJobFailureCode } from '../notifications/output/output-events.types';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { recordSpoolJobFinished } from '../utils/billing-metrics.utils';
 
@@ -67,7 +65,7 @@ export class SpoolerService {
     private readonly repository: SpoolJobsRepository,
     private readonly auditLog: BillingAuditLogService,
     @Optional() @Inject(SPOOLER_ENQUEUE) private readonly enqueuePort?: SpoolerEnqueuePort,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: OutputEventsService,
   ) {}
 
   registerHandler(handler: SpoolKindHandler): void {

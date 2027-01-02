@@ -16,11 +16,9 @@ import {
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
-import {
-  toVehicleAccidentWebhookPayload,
-  toVehicleAttachmentWebhookPayload,
-} from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toVehicleAccidentWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { toVehicleAttachmentWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
 import {
   VEHICLE_ATTACHMENT_DEFAULT_MAX_BYTES,
   VEHICLE_ATTACHMENT_MIME_TYPES,
@@ -79,7 +77,7 @@ export class VehicleAccidentsService {
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: VehiclesEventsService,
   ) {}
 
   // ── Accidents ──────────────────────────────────────────────────────────────

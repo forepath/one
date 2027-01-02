@@ -8,7 +8,7 @@ import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingChartEntity } from '../entities/accounting-chart.entity';
 import { AccountingJournalLineEntity } from '../entities/accounting-journal-line.entity';
@@ -61,11 +61,11 @@ export class AccountingChartService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly countries: AccountingCountriesService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** Best-effort webhook (`publishAfterCommit` when a transaction manager is given). */
-  private notify(manager: EntityManager | null, publish: (publisher: BillingNotificationPublisher) => void): void {
+  private notify(manager: EntityManager | null, publish: (publisher: AccountingEventsService) => void): void {
     const publisher = this.notifications;
 
     if (publisher) {

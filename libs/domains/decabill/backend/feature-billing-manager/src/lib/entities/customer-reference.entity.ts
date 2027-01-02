@@ -1,8 +1,8 @@
+import type { NotificationRoute } from '@decabill/notifications-api';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import { CustomerReferenceKind } from '../constants/customer-reference.constants';
-import type { NotificationRoute } from '../constants/notification-routing.constants';
 
 /**
  * Registry entry of a customer reference (purchase order, contract, project or buyer reference). Entries are created

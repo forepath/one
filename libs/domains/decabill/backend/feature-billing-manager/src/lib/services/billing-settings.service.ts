@@ -26,7 +26,7 @@ import {
   BILLING_SETTINGS,
   BILLING_SETTINGS_CATEGORIES,
 } from '../constants/billing-settings.catalog';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PlatformEventsService } from '../notifications/platform/platform-events.service';
 import { BillingSettingsOverridesRepository } from '../repositories/billing-settings-overrides.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
 
@@ -57,7 +57,7 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
     private readonly tenants: BillingTenantService,
     /** Cross-tenant check: tenants sharing the books keep one functional currency. */
     @Optional() private readonly booksCurrency?: AccountingBooksCurrencyService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: PlatformEventsService,
     @Optional() registrations?: RegistrationSet,
   ) {
     const declared = registrations?.settings ?? [];

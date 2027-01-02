@@ -154,6 +154,7 @@ class DunningWorld {
         },
       } as any,
       notifications,
+      notifications,
       { log: async () => undefined } as any,
       {
         suspendCustomerForDunning: async (...args: any[]) => this.suspended.push(args),

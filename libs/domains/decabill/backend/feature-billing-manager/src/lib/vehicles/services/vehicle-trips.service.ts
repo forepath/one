@@ -1,8 +1,8 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
-import { toVehicleTripWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toVehicleTripWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
 import {
   VEHICLE_TRIP_BILLING_FIELDS,
   VEHICLE_TRIP_EDIT_DAYS_DEFAULT,
@@ -106,7 +106,7 @@ export class VehicleTripsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly vehicles: VehiclesService,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: VehiclesEventsService,
   ) {}
 
   // ── Reads ────────────────────────────────────────────────────────────────

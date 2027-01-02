@@ -3,7 +3,7 @@ import type {
   ProviderNoticeSeverity,
   ProviderNotifySink,
 } from '@forepath/agenstra/backend/util-contributor-host';
-import { IN_APP_NOTIFICATION_TYPE_PATTERN, sanitizeInAppParams } from '@forepath/shared/backend';
+import { IN_APP_NOTIFICATION_TYPE_PATTERN, sanitizeInAppParams } from '@forepath/notification-delivery-api';
 import { Logger } from '@nestjs/common';
 
 import { providerNoticeResolveKey } from '../notifications/agenstra-in-app-notification.rules';

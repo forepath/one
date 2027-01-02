@@ -1,0 +1,30 @@
+<fpc-modal
+  [open]="true"
+  i18n-title="@@featureNotifications-createWebhookTitle"
+  title="Create webhook"
+  size="lg"
+  [closable]="!saving()"
+  (closed)="closed.emit()"
+>
+  @if (signingSecret(); as secret) {
+    <shared-webhook-secret [secret]="secret" />
+  } @else {
+    <form (ngSubmit)="save()">
+      @if (error(); as message) {
+        <fpc-alert flush variant="danger" [message]="message" data-testid="webhook-create-error" />
+      }
+      <shared-webhook-form
+        idPrefix="create"
+        [(value)]="form"
+        [eventTypes]="eventTypes()"
+        [eventsLoading]="eventsLoading()"
+        [disabled]="saving()"
+      />
+      <div *fpcModalFooter>
+        <fpc-button type="submit" variant="primary" [disabled]="saving() || !isValid()" [loading]="saving()">
+          <span i18n="@@featureNotifications-create">Create</span>
+        </fpc-button>
+      </div>
+    </form>
+  }
+</fpc-modal>

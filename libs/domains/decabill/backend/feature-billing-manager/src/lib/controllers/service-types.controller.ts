@@ -48,7 +48,7 @@ import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
 import { ServiceTypeResponseDto } from '../dto/service-type-response.dto';
 import { UpdateServiceTypeDto } from '../dto/update-service-type.dto';
 import { ServiceTypeEntity } from '../entities/service-type.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
@@ -73,7 +73,7 @@ export class ServiceTypesController {
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly providerLocationsService: ProviderLocationsService,
     private readonly meterService: MeterService,
-    private readonly notificationPublisher: BillingNotificationPublisher,
+    private readonly notificationPublisher: CatalogEventsService,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly pricingService: PricingService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,

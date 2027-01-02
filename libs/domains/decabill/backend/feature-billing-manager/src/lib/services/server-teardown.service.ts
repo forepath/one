@@ -14,7 +14,7 @@ import {
 } from '../constants/server-teardown.constants';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 
@@ -43,7 +43,7 @@ export class ServerTeardownService {
     private readonly items: SubscriptionItemsRepository,
     private readonly subscriptions: SubscriptionsRepository,
     private readonly provisioning: ProvisioningDispatchService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: SubscriptionsEventsService,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}

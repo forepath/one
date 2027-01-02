@@ -13,12 +13,12 @@ import {
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
@@ -56,8 +56,8 @@ export class SubscriptionTeardownService {
     private readonly hostnameReservationService: HostnameReservationService,
     private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly withdrawalRefundService: WithdrawalRefundService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     private readonly addonLifecycleService: AddonLifecycleService,
     private readonly serverTeardown: ServerTeardownService,
     private readonly chargePeriods: SubscriptionChargePeriodService,

@@ -36,7 +36,6 @@ import {
   NOTIFICATION_CENTER_ENVIRONMENT,
   NOTIFICATION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-notification-center';
-import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
 import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import { provideNotificationCenter } from '@forepath/shared/frontend/feature-notification-center';
@@ -164,16 +163,6 @@ export const appConfig: ApplicationConfig = {
         privacyPolicyUrl: env.cookieConsent.urls.privacyPolicy,
         legalDisclosureUrl: env.cookieConsent.urls.legalDisclosure,
         statusUrl: env.cookieConsent.urls.status,
-      }),
-      deps: [ENVIRONMENT],
-    },
-    {
-      provide: NOTIFICATION_ADMIN_ENVIRONMENT,
-      useFactory: (env: Environment) => ({
-        apiUrl: env.billing.urls.restApi,
-        webhooksBasePath: 'admin/billing/webhooks',
-        applicationId: 'decabill' as const,
-        clientFilterEnabled: false,
       }),
       deps: [ENVIRONMENT],
     },

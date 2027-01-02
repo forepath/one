@@ -34,7 +34,7 @@ import type {
 } from '../dto/supplier-invoice.dto';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PurchasingEventsService } from '../notifications/purchasing/purchasing-events.service';
 import { SupplierInvoiceLineItemsRepository } from '../repositories/supplier-invoice-line-items.repository';
 import { SupplierInvoiceNumberSequencesRepository } from '../repositories/supplier-invoice-number-sequences.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
@@ -83,7 +83,7 @@ export class SupplierInvoicesAdminService {
     private readonly supplierInvoicePdfService: SupplierInvoicePdfService,
     private readonly fileStorage: FileStorageService,
     private readonly auditLog: BillingAuditLogService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: PurchasingEventsService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,

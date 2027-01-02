@@ -244,12 +244,6 @@
       "@forepath/shared/frontend/data-access-agent-harness": [
         "libs/domains/shared/frontend/data-access-agent-harness/src/index.ts"
       ],
-      "@forepath/shared/frontend/data-access-notifications": [
-        "libs/domains/shared/frontend/data-access-notifications/src/index.ts"
-      ],
-      "@forepath/shared/frontend/feature-notifications": [
-        "libs/domains/shared/frontend/feature-notifications/src/index.ts"
-      ],
       "@shared/backend/util-crypto": [
         "libs/domains/shared/backend/util-crypto/src/index.ts"
       ],
@@ -730,6 +724,24 @@
       ],
       "@decabill/search-api": [
         "libs/domains/decabill/areas/search/api/src/index.ts"
+      ],
+      "@forepath/notification-delivery": [
+        "libs/domains/shared/areas/notification-delivery/backend/src/index.ts"
+      ],
+      "@forepath/notification-delivery-console": [
+        "libs/domains/shared/areas/notification-delivery/console/src/index.ts"
+      ],
+      "@forepath/notification-delivery-api": [
+        "libs/domains/shared/areas/notification-delivery/api/src/index.ts"
+      ],
+      "@decabill/notifications": [
+        "libs/domains/decabill/areas/notifications/backend/src/index.ts"
+      ],
+      "@decabill/notifications-console": [
+        "libs/domains/decabill/areas/notifications/console/src/index.ts"
+      ],
+      "@decabill/notifications-api": [
+        "libs/domains/decabill/areas/notifications/api/src/index.ts"
       ],
       "@decabill/alert-manager": [
         "libs/domains/decabill/contributors/alert-manager/backend/src/index.ts"

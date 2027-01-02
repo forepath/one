@@ -26,7 +26,6 @@ import type {
 } from '../dto/config-change-preview-response.dto';
 import type { ConfigChangeRequestDto } from '../dto/config-change-request.dto';
 import type { ConfigChangeResponseDto } from '../dto/config-change-response.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
@@ -39,7 +38,8 @@ import type {
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -126,8 +126,8 @@ export class SubscriptionConfigChangeService {
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
     private readonly addonService: AddonService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     private readonly addonChildren: AddonChildrenService,
     private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,

@@ -23,7 +23,6 @@ import {
   ISSUER,
   NODE_AGENTS,
   NODE_EXECUTION,
-  NOTICES,
   PLANS,
   SERVICE_HOSTNAMES,
   PORT_CLAIMS,
@@ -59,7 +58,6 @@ import { CustomerDnsAccountsService } from '../dns/services/customer-dns-account
 import { DnsZonesService } from '../dns/services/dns-zones.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { DunningConfigService } from '../dunning/services/dunning-config.service';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { AddonEntity } from '../entities/addon.entity';
 import { BillingAuditLogEntity } from '../entities/billing-audit-log.entity';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
@@ -78,7 +76,7 @@ import { NodeAgentMetricSampleEntity } from '../node-agents/entities/node-agent-
 import { NodeAgentEntity } from '../node-agents/entities/node-agent.entity';
 import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
 import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
+import { DunningEmailsService } from '../notifications/dunning/dunning-emails.service';
 import { VatIdValidationEnqueueAdapter } from '../queue/vat-id-validation-enqueue.adapter';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { BillingAuditLogsRepository } from '../repositories/billing-audit-logs.repository';
@@ -136,10 +134,9 @@ const PLATFORM = [
   offer(NODE_EXECUTION, NodeExecutionService),
   offer(AUDIT_LOG, BillingAuditLogService),
   offer(EVENTS, ContributorEventsService),
-  offer(NOTICES, BillingNotificationSinkService),
   offer(ADDRESS_EMAILS, AddressEmailsService),
   offer(CUSTOMER_LANGUAGES, CustomerLanguagesService),
-  offer(COLLECTION_EMAILS, BillingEmailPublisher),
+  offer(COLLECTION_EMAILS, DunningEmailsService),
   offer(COLLECTION_SETTINGS, DunningConfigService),
   offer(DNS_ZONES, DnsZonesRepository),
   offer(DNS_ZONE_GRANTS, DnsZoneGrantsRepository),
@@ -206,7 +203,6 @@ const PLATFORM = [
     AddressEmailsService,
     BillingAuditLogService,
     BillingAuditLogsRepository,
-    BillingEmailPublisher,
     BillingIssuerConfigService,
     BooksService,
     BuyerProfilesService,
