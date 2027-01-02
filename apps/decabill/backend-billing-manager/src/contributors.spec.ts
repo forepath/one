@@ -103,6 +103,8 @@ describe('CONTRIBUTORS', () => {
       'Pingen: PINGEN_DELIVERY_PRODUCT (enum) default cheap',
       'Pingen: PINGEN_PRINT_MODE (enum) default simplex',
       'Pingen: PINGEN_PRINT_SPECTRUM (enum) default grayscale',
+      'DNS: BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER (integer) default 10',
+      'DNS: BILLING_DNS_PENDING_DOMAIN_DAYS (integer) default 30',
       'Antivirus: BILLING_ANTIVIRUS_COLLECT_INTERVAL (integer) default 300000',
       'Antivirus: BILLING_ANTIVIRUS_COLLECT_CONCURRENCY (integer) default 3',
       'Antivirus: BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS (integer) default 90',
@@ -110,14 +112,19 @@ describe('CONTRIBUTORS', () => {
       'Updates: BILLING_UPDATE_MANAGER_CHECK_INTERVAL (integer) default 21600000',
       'Updates: BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY (integer) default 3',
       'Updates: BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS (integer) default 90',
+      'Network: BILLING_NETWORK_MANAGER_COLLECT_INTERVAL (integer) default 900000',
+      'Network: BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY (integer) default 3',
+      'Network: BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS (integer) default 90',
     ]);
     expect([...new Set(set.settings.map(({ category, scope }) => `${category} (${scope})`))]).toEqual([
       'providers_provisioning (global)',
       'providers_dns (tenant)',
       'providers_payment (global)',
       'providers_postal (tenant)',
+      'addons_dns-manager (tenant)',
       'addons_antivirus (tenant)',
       'addons_update-manager (tenant)',
+      'addons_network-manager (tenant)',
     ]);
   });
 
@@ -127,6 +134,7 @@ describe('CONTRIBUTORS', () => {
       'STRIPE_WEBHOOK_SECRET',
       'BILLING_ANTIVIRUS_COLLECT_INTERVAL',
       'BILLING_UPDATE_MANAGER_CHECK_INTERVAL',
+      'BILLING_NETWORK_MANAGER_COLLECT_INTERVAL',
     ]);
   });
 

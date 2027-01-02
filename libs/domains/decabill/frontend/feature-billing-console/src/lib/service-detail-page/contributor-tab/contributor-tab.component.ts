@@ -1,12 +1,11 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, effect, type EnvironmentInjector, inject, input, signal } from '@angular/core';
-import type { ServiceTabComponent, ServiceTabInputs } from '@forepath/decabill/frontend/util-contributor-host';
+import { Component, effect, type EnvironmentInjector, inject, input, signal, type Type } from '@angular/core';
 import { FpcButtonComponent, FpcEmptyStateComponent } from '@forepath/shared/frontend/ui-components';
 import { ContributorInjectorsService } from '@forepath/shared/frontend/util-contributor-ui';
 
-import type { LazyServiceTab } from '../../contributors/contributor-ui.types';
+import type { LazyContributorComponent } from '../../contributors/contributor-ui.types';
 
-/** Shows the service tab of a contributor library: loads its code and its state first. */
+/** Shows a service tab or another part of a contributor library: loads its code and its state first. */
 @Component({
   selector: 'framework-contributor-tab',
   imports: [NgComponentOutlet, FpcButtonComponent, FpcEmptyStateComponent],
@@ -16,10 +15,10 @@ import type { LazyServiceTab } from '../../contributors/contributor-ui.types';
 export class ContributorTabComponent {
   private readonly injectors = inject(ContributorInjectorsService);
 
-  readonly tab = input.required<LazyServiceTab>();
-  readonly tabInputs = input.required<ServiceTabInputs & Record<string, unknown>>();
+  readonly tab = input.required<LazyContributorComponent>();
+  readonly tabInputs = input.required<Record<string, unknown>>();
 
-  readonly loaded = signal<{ component: ServiceTabComponent; environmentInjector: EnvironmentInjector } | null>(null);
+  readonly loaded = signal<{ component: Type<unknown>; environmentInjector: EnvironmentInjector } | null>(null);
   readonly failed = signal(false);
 
   constructor() {
@@ -30,7 +29,7 @@ export class ContributorTabComponent {
     void this.load(this.tab());
   }
 
-  private async load(tab: LazyServiceTab): Promise<void> {
+  private async load(tab: LazyContributorComponent): Promise<void> {
     this.loaded.set(null);
     this.failed.set(false);
 

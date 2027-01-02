@@ -25,6 +25,7 @@ import { Logger } from '@nestjs/common';
 
 import { BILLING_PAT_SCOPES } from '../auth/billing-pat.scopes';
 import { BILLING_SETTINGS } from '../constants/billing-settings.catalog';
+import { INTERCONNECT_NETWORK_AREA } from '../contributors/interconnect/interconnect-network.area';
 import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
 import { CollectionProviderFactory } from '../dunning/collection-providers/collection-provider.factory';
 import { BILLING_NOTIFICATION_EVENTS } from '../notifications/billing-notification.events';
@@ -84,7 +85,7 @@ export function checkDecabillRegistrations(
 
   return checkRegistrations({
     application: DECABILL_APPLICATION,
-    builtIn,
+    builtIn: [...builtIn, INTERCONNECT_NETWORK_AREA],
     external,
     hostScopes: BILLING_PAT_SCOPES,
     hostEvents: BILLING_NOTIFICATION_EVENTS,

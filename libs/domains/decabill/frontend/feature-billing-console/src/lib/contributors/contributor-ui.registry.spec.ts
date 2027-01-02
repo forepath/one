@@ -9,6 +9,8 @@ import {
   contributorPageLink,
   contributorAreaRows,
   contributorPageNavItems,
+  collectDnsAccountSections,
+  collectDnsZoneRoutes,
 } from './contributor-ui.registry';
 import type { ContributorUiModule } from './contributor-ui.types';
 
@@ -220,6 +222,18 @@ describe('contributor UI registry merge', () => {
         ),
       ).toEqual([]);
     });
+  });
+
+  it('collects the sections for DNS accounts, and only the first page for DNS zones', () => {
+    const section = { ui: { key: 'x' }, load: jest.fn() };
+    const modules: ContributorUiModule[] = [
+      { key: 'none' },
+      { key: 'x', dnsAccountSections: [section], dnsZoneRoutes: [{ path: 'first' }] },
+      { key: 'y', dnsZoneRoutes: [{ path: 'second' }] },
+    ];
+
+    expect(collectDnsAccountSections(modules)).toEqual([section]);
+    expect(collectDnsZoneRoutes(modules)).toEqual([{ path: 'first' }]);
   });
 
   it('collects the tabs modules add to pages of others (first wins per id)', () => {

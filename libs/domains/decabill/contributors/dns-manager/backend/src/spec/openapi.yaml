@@ -1,0 +1,2348 @@
+paths:
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager:
+    get:
+      summary: DNS overview (grants, plan zone offers, limits)
+      operationId: getDnsManagerOverview
+      security:
+        - bearerAuth: [dns:read]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:read`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsManagerOverview'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/subdomains:
+    post:
+      summary: Claim a subdomain of a plan-offered zone
+      operationId: claimDnsSubdomain
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+        The plan's label mode applies (custom, generated or either); the subdomain limit of the add-on applies.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimDnsSubdomainRequest'
+      responses:
+        '200':
+          description: Grant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Subdomain taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/subdomains/suggest:
+    post:
+      summary: Generate a free subdomain and hold it
+      operationId: suggestDnsSubdomain
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+        Picks a free label of a plan-offered zone (label mode `generated` or `custom_or_generated`) and holds it for this
+        service for 15 minutes, replacing an earlier hold of the service in that zone. Nothing is created: claim the
+        label with `POST .../dns-manager/subdomains` (`label`) to add the subdomain. Labels held by other services count
+        as taken.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuggestDnsSubdomainRequest'
+      responses:
+        '200':
+          description: Held label
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsSubdomainSuggestion'
+        '400':
+          description: Zone only allows custom labels, or the subdomain limit is reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or offered zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: No free label could be reserved, retry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}:
+    delete:
+      summary: Release a grant you created
+      operationId: deleteDnsGrant
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+        Subdomains: every record under the subdomain is deleted. Own domains created through the DNS add-on are removed at the provider.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/zones:
+    post:
+      summary: Add an own domain (customer zone)
+      operationId: addDnsCustomerZone
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+        Creates the zone at the DNS provider; delegate the domain to the returned nameservers. Customers need the add-on option for own domains.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDnsCustomerZoneRequest'
+      responses:
+        '200':
+          description: Grant of the new zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Domain already managed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records:
+    get:
+      summary: List records of a grant
+      operationId: listDnsRecords
+      security:
+        - bearerAuth: [dns:read]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:read`.
+        Only records within the grant root are returned.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Create a record
+      operationId: createDnsRecord
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+        The name must lie within the grant root; NS records are not allowed in subdomains; the record limit applies to customers.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records/{recordId}:
+    put:
+      summary: Replace a record
+      operationId: updateDnsRecord
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+        The record is re-read from the provider and must lie within the grant root.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete a record
+      operationId: deleteDnsRecord
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS add-on; the caller must own the subscription. Requires `dns:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones:
+    get:
+      summary: Domains of the caller
+      operationId: dnsListDomains
+      security:
+        - bearerAuth: ['dns:read']
+      description: >-
+        Domains page: own domains (at the operator's DNS or in own DNS accounts) and the subdomains of the caller's services. Requires `dns:read` scope for PAT callers.
+      responses:
+        '200':
+          description: Domains
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsDomainList'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Add an own domain
+      operationId: dnsCreateDomain
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        Without `dnsAccountId` the zone is created at the operator's DNS provider (needs the add-on option for own domains). With `dnsAccountId` an existing zone of that account is connected with its records, or a new one is created there (no plan has to allow that yet, only assigning it to a service needs one). Requires `dns:write` scope for PAT callers.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDnsCustomerZoneRequest'
+      responses:
+        '201':
+          description: Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsDomainDetail'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones/{id}:
+    get:
+      summary: Get a domain
+      operationId: dnsGetDomain
+      security:
+        - bearerAuth: ['dns:read']
+      description: >-
+        An own domain (zone ID) or a subdomain (grant ID). Requires `dns:read` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsDomainDetail'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Remove an own domain
+      operationId: dnsDeleteDomain
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        Refused while services use it (409 `DNS_DOMAIN_ASSIGNED`) and for domains an administrator added (403). Zones at the operator's provider are deleted there; zones in own DNS accounts are only disconnected. Requires `dns:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Removed
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones/{id}/verify:
+    post:
+      summary: Check the delegation of an own domain
+      operationId: dnsVerifyDomain
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        Compares the domain with the provider now (rate limited). Requires `dns:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsDomainDetail'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones/{id}/records:
+    get:
+      summary: List records of an own domain
+      operationId: dnsListDomainRecords
+      security:
+        - bearerAuth: ['dns:read']
+      description: >-
+        Records of subdomains are read through the service. Requires `dns:read` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Create a record in an own domain
+      operationId: dnsCreateDomainRecord
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        Refused while a service of the domain is suspended or the domain is read-only (403). Requires `dns:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '201':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones/{id}/records/{recordId}:
+    put:
+      summary: Replace a record of an own domain
+      operationId: dnsUpdateDomainRecord
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        Records other add-ons manage are read-only (403 `DNS_RECORD_OWNED_BY_MODULE`). Requires `dns:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: recordId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete a record of an own domain
+      operationId: dnsDeleteDomainRecord
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        Records other add-ons manage are read-only (403 `DNS_RECORD_OWNED_BY_MODULE`). Requires `dns:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: recordId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones/{id}/assignable-services:
+    get:
+      summary: Services a domain can be assigned to
+      operationId: dnsListAssignableServices
+      security:
+        - bearerAuth: ['dns:read']
+      description: >-
+        Services of the domain's customer with the DNS add-on, without the ones it is assigned to and the ones whose plan does not allow its hosting. Requires `dns:read` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsAssignableService'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones/{id}/services:
+    post:
+      summary: Assign a domain to a service
+      operationId: dnsAssignDomain
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        A domain may be assigned to several services of the same customer. The plan decides whether domains in own DNS accounts may or must be used (400 `DNS_ACCOUNT_PROHIBITED` / `DNS_ACCOUNT_REQUIRED`). Requires `dns:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignDnsDomainRequest'
+      responses:
+        '201':
+          description: Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsDomainDetail'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/dns-manager/zones/{id}/services/{grantId}:
+    delete:
+      summary: Take a domain off a service
+      operationId: dnsUnassignDomain
+      security:
+        - bearerAuth: ['dns:write']
+      description: >-
+        The domain and its records stay. Refused while another add-on uses the domain on the service (409 `DNS_DOMAIN_USED_BY_ADDON`). Requires `dns:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: grantId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Unassigned
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/dns-manager/zones/{id}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a zone with its services and subdomains
+      operationId: adminDnsGetDomain
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        A zone of the tenant. Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsAdminZone'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/dns-manager/zones/{id}/records:
+    get:
+      tags: [Admin Billing]
+      summary: List records of an own domain
+      operationId: adminDnsListDomainRecords
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        Domains of customers only. Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [Admin Billing]
+      summary: Create a record in an own domain
+      operationId: adminDnsCreateDomainRecord
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        Domains of customers only; records of platform zones are managed at the provider. Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '201':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/dns-manager/zones/{id}/records/{recordId}:
+    put:
+      tags: [Admin Billing]
+      summary: Replace a record of an own domain
+      operationId: adminDnsUpdateDomainRecord
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        Records other add-ons manage are read-only (403 `DNS_RECORD_OWNED_BY_MODULE`). Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: recordId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a record of an own domain
+      operationId: adminDnsDeleteDomainRecord
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        Records other add-ons manage are read-only (403 `DNS_RECORD_OWNED_BY_MODULE`). Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: recordId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/dns-manager/zones/{id}/assignable-services:
+    get:
+      tags: [Admin Billing]
+      summary: Services a domain can be assigned to
+      operationId: adminDnsListAssignableServices
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        Services of the domain's customer with the DNS add-on, without the ones it is assigned to and the ones whose plan does not allow its hosting. Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsAssignableService'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/dns-manager/zones/{id}/services:
+    post:
+      tags: [Admin Billing]
+      summary: Assign a domain to a service
+      operationId: adminDnsAssignDomain
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        A domain may be assigned to several services of the same customer. The plan decides whether domains in own DNS accounts may or must be used (400 `DNS_ACCOUNT_PROHIBITED` / `DNS_ACCOUNT_REQUIRED`). Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminAssignDnsDomainRequest'
+      responses:
+        '201':
+          description: Domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsAdminZone'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/dns-manager/zones/{id}/services/{grantId}:
+    delete:
+      tags: [Admin Billing]
+      summary: Take a domain off a service
+      operationId: adminDnsUnassignDomain
+      security:
+        - bearerAuth: ['dns:admin']
+      description: >-
+        The domain and its records stay. Refused while another add-on uses the domain on the service (409 `DNS_DOMAIN_USED_BY_ADDON`). Requires `dns:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: grantId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Unassigned
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed, read-only or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager:
+    get:
+      tags: [Admin Billing]
+      summary: DNS overview (grants, plan zone offers, limits) (admin)
+      operationId: adminGetDnsManagerOverview
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsManagerOverview'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants:
+    post:
+      tags: [Admin Billing]
+      summary: Grant a zone or subdomain to the service (admin)
+      operationId: adminCreateDnsGrant
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Customer zones are granted whole; platform zones as subdomain (label omitted: generated).
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDnsGrantRequest'
+      responses:
+        '200':
+          description: Grant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Zone already granted or label taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}:
+    post:
+      tags: [Admin Billing]
+      summary: Change grant access (admin)
+      operationId: adminUpdateDnsGrant
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDnsGrantRequest'
+      responses:
+        '200':
+          description: Grant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Remove a grant (admin)
+      operationId: adminDeleteDnsGrant
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Subdomain grants: every record under the subdomain is deleted.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/zones:
+    post:
+      tags: [Admin Billing]
+      summary: Add an own domain (customer zone) (admin)
+      operationId: adminAddDnsCustomerZone
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Creates the zone at the DNS provider; delegate the domain to the returned nameservers. Customers need the add-on option for own domains.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDnsCustomerZoneRequest'
+      responses:
+        '200':
+          description: Grant of the new zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Domain already managed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records:
+    get:
+      tags: [Admin Billing]
+      summary: List records of a grant (admin)
+      operationId: adminListDnsRecords
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Only records within the grant root are returned.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [Admin Billing]
+      summary: Create a record (admin)
+      operationId: adminCreateDnsRecord
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        The name must lie within the grant root; NS records are not allowed in subdomains; the record limit applies to customers.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records/{recordId}:
+    put:
+      tags: [Admin Billing]
+      summary: Replace a record (admin)
+      operationId: adminUpdateDnsRecord
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        The record is re-read from the provider and must lie within the grant root.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a record (admin)
+      operationId: adminDeleteDnsRecord
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  parameters:
+    DnsGrantId:
+      in: path
+      name: grantId
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: DNS zone grant ID
+    DnsRecordId:
+      in: path
+      name: recordId
+      required: true
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{1,128}$'
+      description: Provider record ID
+  schemas:
+    DnsZoneSummary:
+      type: object
+      required:
+        [
+          id,
+          name,
+          kind,
+          status,
+          nameservers,
+          providerType,
+          providerName,
+          inCustomerAccount,
+          lastVerifiedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: spirde.com }
+        kind: { type: string, enum: [platform, customer] }
+        status: { type: string, enum: [pending, active, error] }
+        nameservers: { type: array, items: { type: string } }
+        providerType: { type: string, example: cloudflare }
+        providerName: { type: string, example: Cloudflare }
+        inCustomerAccount:
+          {
+            type: boolean,
+            description: Kept in an own DNS account of the customer instead of at the operator's provider,
+          }
+        lastVerifiedAt: { type: string, format: date-time, nullable: true }
+    DnsGrant:
+      type: object
+      required: [id, scope, root, access, writable, origin, zone, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        scope: { type: string, enum: [zone, subdomain] }
+        label: { type: string, nullable: true }
+        root:
+          {
+            type: string,
+            description: Absolute name every record of the grant lives under,
+          }
+        access: { type: string, enum: [read, write] }
+        writable:
+          {
+            type: boolean,
+            description: Whether the caller may change records (admins always),
+          }
+        origin: { type: string, enum: [admin, customer, custom, generated] }
+        zone: { $ref: '#/components/schemas/DnsZoneSummary' }
+        createdAt: { type: string, format: date-time }
+    DnsManagerOverview:
+      type: object
+      required: [grants, offers, limits, capabilities, isAdminView]
+      properties:
+        grants:
+          { type: array, items: { $ref: '#/components/schemas/DnsGrant' } }
+        offers:
+          type: array
+          items:
+            type: object
+            properties:
+              zoneId: { type: string, format: uuid }
+              zoneName: { type: string }
+              labelMode:
+                { type: string, enum: [generated, custom, custom_or_generated] }
+              canClaim: { type: boolean }
+        limits:
+          type: object
+          properties:
+            defaultAccess: { type: string, enum: [read, write] }
+            recordQuota: { type: integer }
+            subdomainLimit: { type: integer }
+            allowCustomerZones: { type: boolean }
+            subdomainCount: { type: integer }
+            customerZoneCount: { type: integer }
+        capabilities:
+          type: object
+          properties:
+            recordTypes: { type: array, items: { type: string } }
+            proxied: { type: boolean }
+        dnsAccountMode:
+          {
+            type: string,
+            enum: [prohibited, optional, required],
+            description: "Whether own domains of this service may / must be in the customer's own DNS account (plan)",
+          }
+        availableDomains:
+          type: array
+          description: Own domains of the customer that can be assigned to this service
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+        isAdminView: { type: boolean }
+    ClaimDnsSubdomainRequest:
+      type: object
+      required: [zoneId]
+      properties:
+        zoneId: { type: string, format: uuid }
+        label:
+          {
+            type: string,
+            nullable: true,
+            maxLength: 63,
+            description: 'Omit (or set generate) for a generated label. A label held for this service by the suggest endpoint counts as generated (also in generated-only zones).',
+          }
+        generate: { type: boolean }
+    SuggestDnsSubdomainRequest:
+      type: object
+      required: [zoneId]
+      properties:
+        zoneId: { type: string, format: uuid }
+    DnsSubdomainSuggestion:
+      type: object
+      required: [zoneId, label, name, expiresAt]
+      properties:
+        zoneId: { type: string, format: uuid }
+        label: { type: string }
+        name: { type: string, description: 'Full name (label.zone)' }
+        expiresAt:
+          { type: string, format: date-time, description: 'End of the hold' }
+    AddDnsCustomerZoneRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 253, example: example.org }
+        dnsAccountId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: "Own DNS account of the customer (an existing zone is connected, a missing one created). Omitted: the operator's DNS",
+          }
+    CreateDnsGrantRequest:
+      type: object
+      required: [zoneId]
+      properties:
+        zoneId: { type: string, format: uuid }
+        label: { type: string, nullable: true, maxLength: 63 }
+        access: { type: string, enum: [read, write] }
+    UpdateDnsGrantRequest:
+      type: object
+      required: [access]
+      properties:
+        access: { type: string, enum: [read, write] }
+    DnsDomainService:
+      type: object
+      required:
+        [
+          grantId,
+          subscriptionId,
+          itemId,
+          name,
+          subscriptionNumber,
+          access,
+          suspended,
+          removable,
+        ]
+      properties:
+        grantId: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        itemId: { type: string, format: uuid, nullable: true }
+        name: { type: string }
+        subscriptionNumber: { type: string, nullable: true }
+        access: { type: string, enum: [read, write] }
+        suspended: { type: boolean }
+        removable: { type: boolean }
+    DnsDomain:
+      type: object
+      description: Own domain (`own`, ID of the zone) or subdomain of a platform zone (`subdomain`, ID of the grant).
+      required:
+        [
+          id,
+          type,
+          name,
+          parentZone,
+          dnsAccount,
+          status,
+          nameservers,
+          services,
+          writable,
+          readOnlyReason,
+          assignable,
+          deletable,
+          createdAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [own, subdomain] }
+        name: { type: string }
+        parentZone: { type: string, nullable: true, example: spirde.com }
+        dnsAccount:
+          type: object
+          nullable: true
+          description: Own DNS account the domain is in; null at the operator's DNS
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            status: { $ref: '#/components/schemas/CustomerCloudAccountStatus' }
+        status: { type: string, enum: [pending, active, error] }
+        nameservers: { type: array, items: { type: string } }
+        services:
+          type: array
+          items: { $ref: '#/components/schemas/DnsDomainService' }
+        writable: { type: boolean }
+        readOnlyReason:
+          type: string
+          nullable: true
+          enum: [access, suspended, unavailable, account, null]
+        assignable: { type: boolean }
+        deletable:
+          { type: boolean, description: False while a service uses the domain }
+        createdBy:
+          { type: string, nullable: true, enum: [admin, customer, null] }
+        createdAt: { type: string, format: date-time }
+        lastVerifiedAt: { type: string, format: date-time, nullable: true }
+        removalAt:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: When the unused domain is removed unless it is delegated before,
+          }
+    DnsDomainDetail:
+      allOf:
+        - $ref: '#/components/schemas/DnsDomain'
+        - type: object
+          required: [capabilities, recordQuota]
+          properties:
+            capabilities:
+              type: object
+              properties:
+                recordTypes: { type: array, items: { type: string } }
+                proxied: { type: boolean }
+            recordQuota: { type: integer, description: '0 = no limit' }
+    DnsDomainList:
+      type: object
+      required: [domains, limits]
+      properties:
+        domains:
+          type: array
+          items: { $ref: '#/components/schemas/DnsDomain' }
+        limits:
+          type: object
+          description: Domains at the operator's DNS; `accounts` in own DNS accounts
+          properties:
+            canAdd: { type: boolean }
+            maxDomains: { type: integer }
+            domainCount: { type: integer }
+            accounts:
+              type: object
+              properties:
+                canAdd: { type: boolean }
+                maxDomains: { type: integer }
+                domainCount: { type: integer }
+    DnsAdminZone:
+      allOf:
+        - $ref: '#/components/schemas/DnsDomainDetail'
+        - type: object
+          required:
+            [
+              kind,
+              providerName,
+              isServiceHostnameZone,
+              allowCustomerSubdomains,
+              subdomains,
+            ]
+          properties:
+            kind: { type: string, enum: [platform, customer] }
+            ownerUserId: { type: string, format: uuid, nullable: true }
+            ownerEmail: { type: string, nullable: true }
+            providerName:
+              { type: string, description: DNS provider the zone is kept at }
+            description: { type: string, nullable: true }
+            isServiceHostnameZone: { type: boolean }
+            allowCustomerSubdomains: { type: boolean }
+            subdomains:
+              type: array
+              items:
+                type: object
+                properties:
+                  grantId: { type: string, format: uuid }
+                  name: { type: string }
+                  label: { type: string }
+                  origin: { type: string }
+                  access: { type: string, enum: [read, write] }
+                  subscriptionId: { type: string, format: uuid }
+                  itemId: { type: string, format: uuid, nullable: true }
+                  serviceName: { type: string }
+                  customerEmail: { type: string, nullable: true }
+                  createdAt: { type: string, format: date-time }
+    DnsAssignableService:
+      type: object
+      required: [subscriptionId, itemId, name, subscriptionNumber, suspended]
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        itemId: { type: string, format: uuid }
+        name: { type: string }
+        subscriptionNumber: { type: string, nullable: true }
+        suspended: { type: boolean }
+    AssignDnsDomainRequest:
+      type: object
+      required: [subscriptionId, itemId]
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        itemId: { type: string, format: uuid }
+    AdminAssignDnsDomainRequest:
+      type: object
+      required: [subscriptionId, itemId]
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        itemId: { type: string, format: uuid }
+        access: { type: string, enum: [read, write] }
+    DnsRecord:
+      type: object
+      required: [id, type, name, relativeName, content, ttl, protected]
+      properties:
+        id: { type: string }
+        type: { type: string, example: A }
+        name: { type: string, example: www.acme.spirde.com }
+        relativeName: { type: string, example: www }
+        content: { type: string }
+        ttl: { type: integer, description: '1 = automatic' }
+        priority: { type: integer, nullable: true }
+        proxied: { type: boolean, nullable: true }
+        protected:
+          { type: boolean, description: Managed by the platform (not editable) }
+        owner:
+          allOf: [{ $ref: '#/components/schemas/ResourceOwner' }]
+          nullable: true
+          description: 'Set when another add-on (e.g. the Application Store) manages the record: read-only here (DNS_RECORD_OWNED_BY_MODULE).'
+    DnsRecordRequest:
+      type: object
+      required: [type, content]
+      properties:
+        type: { type: string, enum: [A, AAAA, CNAME, TXT, MX, SRV, CAA, NS] }
+        name:
+          {
+            type: string,
+            maxLength: 253,
+            description: 'Relative (www, @) or absolute within the grant root',
+          }
+        content:
+          {
+            type: string,
+            maxLength: 2048,
+            description: 'SRV: "weight port target"; CAA: flags tag "value"',
+          }
+        ttl: { type: integer, minimum: 1, maximum: 86400 }
+        priority: { type: integer, minimum: 0, maximum: 65535, nullable: true }
+        proxied: { type: boolean }

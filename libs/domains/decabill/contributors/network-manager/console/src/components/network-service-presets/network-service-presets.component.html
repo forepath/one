@@ -1,0 +1,58 @@
+<fpc-panel [title]="t.title" [span]="2" flush [attr.data-testid]="'network-service-presets-' + kind()">
+  <fpc-data-table
+    nested
+    [ariaLabel]="t.title"
+    [columns]="columns"
+    [rows]="assigned()"
+    [rowMenu]="rowMenu"
+    (rowAction)="chooseAction($event.row, $event.item.id)"
+    [error]="error()"
+    [loading]="loading()"
+    [emptyIcon]="icon()"
+  >
+    @if (writable() && canAdd()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="dark"
+        iconOnly
+        [disabled]="busy()"
+        [title]="t.add"
+        [ariaLabel]="t.add"
+        (clicked)="openAdd()"
+        data-testid="network-service-preset-add"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" [icon]="icon()" [message]="t.empty" />
+    </span>
+  </fpc-data-table>
+</fpc-panel>
+
+<decabill-network-preset-attach-modal
+  [(open)]="addOpen"
+  [kind]="kind()"
+  [presets]="available()"
+  [busy]="busy()"
+  [error]="actionError()"
+  (submitted)="change({ type: 'attach', presetId: $event })"
+/>
+<decabill-network-preset-switches-modal
+  [(open)]="switchOpen"
+  [preset]="selected()"
+  [writable]="writable()"
+  [busy]="busy()"
+  [error]="actionError()"
+  (submitted)="saveSwitches($event)"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="detachOpen"
+  [title]="t.detach"
+  [message]="kind() === 'ips' ? t.detachIpsText : t.detachText"
+  [confirmLabel]="t.detach"
+  warning
+  (confirmed)="detach()"
+  (cancelled)="detachOpen.set(false)"
+/>

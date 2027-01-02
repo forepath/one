@@ -97,27 +97,14 @@ export const BILLING_NOTIFICATION_EVENTS = [
   // A condition a module notice reported is over (e.g. the resident virus scanner runs again): `{ moduleKey, code,
   // subscriptionId, itemId }` with the code of the original notice. Sent only when an open notice was resolved.
   'addon.notice_resolved',
-  // DNS (DNS Manager add-on and zone administration): ids and names only, never record content.
+  // DNS zones: ids and names only. The DNS add-on declares the events of grants and records itself.
   'dns_zone.created',
   'dns_zone.updated',
   'dns_zone.deleted',
   'dns_zone.verified',
-  // A customer's domain was delegated for the first time / will be / was removed because it never was.
+  // A customer's domain was delegated for the first time.
   'dns_zone.activated',
-  'dns_zone.expiring',
-  'dns_zone.expired',
-  'dns_zone.records_left',
-  'dns_zone.grant.created',
-  'dns_zone.grant.updated',
-  'dns_zone.grant.deleted',
-  'dns_zone.record.created',
-  'dns_zone.record.updated',
-  'dns_zone.record.deleted',
   // Host management add-ons (ids, counts and names only, never scan output, package logs or rule details beyond ids).
-  'firewall_rule.created',
-  'firewall_rule.deleted',
-  'network_change.applied',
-  'network_change.rolled_back',
   // Interconnect (ids, names and statuses only, never keys, tokens or pre-shared keys).
   'interconnect_network.created',
   'interconnect_network.updated',

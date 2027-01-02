@@ -1,4 +1,8 @@
-import type { EventEmailDetails, EventsApi } from '@forepath/decabill/backend/util-contributor-host';
+import type {
+  CustomerEventEmailDetails,
+  EventEmailDetails,
+  EventsApi,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { checkEventData, RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -17,7 +21,12 @@ export class ContributorEventsService implements EventsApi {
     private readonly emails: BillingEmailPublisher,
   ) {}
 
-  publish(type: string, data: Record<string, unknown>, userId?: string, email?: EventEmailDetails): void {
+  publish(
+    type: string,
+    data: Record<string, unknown>,
+    userId?: string,
+    email?: EventEmailDetails | CustomerEventEmailDetails,
+  ): void {
     const definition = this.registrations.event(type);
     const { data: checked, problems } = definition ? checkEventData(definition, data) : { data, problems: [] };
 

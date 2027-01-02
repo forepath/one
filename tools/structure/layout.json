@@ -110,6 +110,7 @@
         ".filter.ts",
         ".import.ts",
         ".meters.ts",
+        ".navigation.ts",
         ".payment.ts",
         ".pipeline.ts",
         ".postal.ts",

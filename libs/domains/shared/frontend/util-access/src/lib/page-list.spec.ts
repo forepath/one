@@ -36,4 +36,12 @@ describe('describePages', () => {
       '/more/page: open',
     ]);
   });
+
+  it('loads lazy pages inside what the caller gives', async () => {
+    const run = jest.fn((load: () => unknown) => load()) as jest.Mock & (<T>(load: () => T) => T);
+    const loadChildren = () => Promise.resolve([{ path: 'page', component: PageComponent }]);
+
+    expect(await describePages([{ path: 'more', loadChildren }], run)).toEqual(['/more/page: open']);
+    expect(run).toHaveBeenCalled();
+  });
 });

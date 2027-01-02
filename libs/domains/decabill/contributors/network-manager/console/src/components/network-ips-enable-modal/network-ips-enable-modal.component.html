@@ -1,0 +1,31 @@
+<fpc-modal [closable]="!busy()" [(open)]="open" [title]="t.enable" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="network-ips-enable-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="t.mode">
+      <fpc-form-field forId="nmIpsEnableMode" [label]="t.mode" [hint]="mode() === 'block' ? t.blockHint : t.detectHint">
+        <fpc-form-control
+          controlType="select"
+          controlId="nmIpsEnableMode"
+          name="nmIpsEnableMode"
+          [(ngModel)]="mode"
+          data-testid="network-ips-enable-mode"
+        >
+          <option value="detect">{{ modes.detect }}</option>
+          <option value="block">{{ modes.block }}</option>
+        </fpc-form-control>
+      </fpc-form-field>
+    </fpc-item-card>
+    <p class="small text-body-secondary mb-0">{{ t.enableHint }}</p>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      (clicked)="submitted.emit(mode())"
+      data-testid="network-ips-enable-submit"
+      >{{ t.enable }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

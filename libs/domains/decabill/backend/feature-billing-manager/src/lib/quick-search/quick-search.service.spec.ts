@@ -10,10 +10,8 @@ import { ALERT_QUICK_SEARCH } from '../contributors/alert-manager/alert-manager.
 import { APP_STORE_QUICK_SEARCH } from '../contributors/application-store/application-store.quick-search';
 import { BACKUP_QUICK_SEARCH } from '../contributors/backup-manager/backup-manager.quick-search';
 import { CONTAINER_QUICK_SEARCH } from '../contributors/container-manager/container-manager.quick-search';
-import { DNS_QUICK_SEARCH } from '../contributors/dns-manager/dns-manager.quick-search';
 import { DOMAIN_QUICK_SEARCH } from '../contributors/domain-manager/domain-manager.quick-search';
 import { INTERCONNECT_QUICK_SEARCH } from '../contributors/interconnect/interconnect.quick-search';
-import { NETWORK_QUICK_SEARCH } from '../contributors/network-manager/network-manager.quick-search';
 import { DocumentEntity } from '../documents/entities/document.entity';
 import { DocumentsRepository } from '../documents/repositories/documents.repository';
 
@@ -44,10 +42,8 @@ const MODULES: Record<string, readonly QuickSearchSource[]> = {
   'application-store': APP_STORE_QUICK_SEARCH,
   'backup-manager': BACKUP_QUICK_SEARCH,
   'container-manager': CONTAINER_QUICK_SEARCH,
-  'dns-manager': DNS_QUICK_SEARCH,
   'domain-manager': DOMAIN_QUICK_SEARCH,
   interconnect: INTERCONNECT_QUICK_SEARCH,
-  'network-manager': NETWORK_QUICK_SEARCH,
 };
 const MODULE_SOURCES = Object.values(MODULES).flat();
 const ALL_SOURCES: readonly CoreQuickSearchSource[] = [...QUICK_SEARCH_SOURCES, ...MODULE_SOURCES];
@@ -326,7 +322,7 @@ describe('QuickSearchService', () => {
     it('show presets of the operator, but none of other customers', async () => {
       await search(customer);
 
-      for (const type of ['alert-manager.preset', 'network-manager.firewall-preset'] as const) {
+      for (const type of ['alert-manager.preset'] as const) {
         expect(text(type, 'customer')).toMatch(new RegExp(`user_id"? = '${OWN}' OR [^)]*user_id"? IS NULL`));
       }
     });

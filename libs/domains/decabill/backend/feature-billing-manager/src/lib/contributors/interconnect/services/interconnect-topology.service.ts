@@ -1,14 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
+import type { HostTunnel } from '@decabill/network-manager-api';
+import type { PortClaim } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
+import { PortClaimsService } from '../../../contributor-host/port-claims.service';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import {
-  type HostPortClaim,
-  hostPortClaimsOfOthers,
-} from '../../network-manager/utils/network-manager-port-claims.utils';
-import type { HostTunnel } from '../../network-manager/utils/network-manager-tunnels.utils';
 import {
   INTERCONNECT_DISPLAY_NAME,
   INTERCONNECT_MODULE_KEY,
@@ -64,6 +62,7 @@ export class InterconnectTopologyService {
     private readonly linksRepository: InterconnectLinksRepository,
     private readonly summariesRepository: InterconnectSummariesRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
+    private readonly portClaimsService: PortClaimsService,
   ) {}
 
   /** Desired link pairs of the network's members (limit checks before a change). */
@@ -136,7 +135,7 @@ export class InterconnectTopologyService {
   }
 
   /** UDP ports of the links that end on a server (for other add-ons that publish ports there). */
-  async portClaims(itemId: string): Promise<HostPortClaim[]> {
+  async portClaims(itemId: string): Promise<PortClaim[]> {
     const memberIds = new Set((await this.membersRepository.findByItemId(itemId)).map((member) => member.id));
     const links = await this.linksRepository.findByMemberIds([...memberIds]);
     const ports = links.flatMap((link) => [
@@ -441,7 +440,7 @@ export class InterconnectTopologyService {
       // Ports of other add-ons on the server (e.g. a VPN application that publishes 51820).
       const range = interconnectPortRange();
 
-      for (const claim of await hostPortClaimsOfOthers(INTERCONNECT_MODULE_KEY, member.itemId)) {
+      for (const claim of await this.portClaimsService.listClaimsOfOthers(INTERCONNECT_MODULE_KEY, member.itemId)) {
         if (claim.protocol === 'tcp') continue;
 
         for (let port = Math.max(claim.from, range.start); port <= Math.min(claim.to, range.end); port++) {

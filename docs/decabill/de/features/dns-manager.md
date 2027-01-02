@@ -92,8 +92,9 @@ Das Add-on DNS ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-
 
 Das Add-on ist ein **eigenständiger hauseigener Contributor**, aufgebaut wie das Add-on Container:
 
-- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` mit den DNS-Controllern für Kunden und Admins, dem DNS-Service, den Label-Reservierungen und der Definition des Add-on-Moduls. Plattform-DNS bleibt im Kern (`dns/`): Provider, Zonen, Zonenangebote der Tarife, Zonenfreigaben und Service-Hostnamen. Die DNS-Provider-Registry ist ein gemeinsamer Host-Singleton.
-- **Konsole** (`contributors/dns-manager`): das Modul `dnsManagerContributorUi` mit Service-Tab, HTTP-Service, Typen und Konstanten.
+- **Backend** (`libs/domains/decabill/contributors/dns-manager/backend`): eine eigene Bibliothek mit den DNS-Controllern für Kunden und Admins, Services, Label-Reservierungen, Einstellungen, dem Hintergrundjob und einer Wurzeldatei (`dns-manager.contributor.ts`), die alles deklariert, was das Add-on beiträgt. Plattform-DNS bleibt im Kern (`dns/`): Provider, Zonen, Zonenangebote der Tarife, Zonenfreigaben und Service-Hostnamen. Die DNS-Provider-Registry ist ein gemeinsamer Host-Singleton.
+- **Konsole** (`libs/domains/decabill/contributors/dns-manager/console`): eine eigene Bibliothek mit der Wurzeldatei `dns-manager.contributor-ui.ts`, dem Service-Tab, den Seiten der Domains, ihrem NgRx-Store, HTTP-Services, Typen und Texten.
+- **Für andere Add-ons** (`libs/domains/decabill/contributors/dns-manager/api`): die Schnittstelle `DnsManagerApi` hinter dem Token `DNS_MANAGER_API`.
 
 ### Konfiguration
 
@@ -187,7 +188,7 @@ Eintragsnamen werden relativ zur Freigabe angegeben (`@` für ihre Wurzel). Vor 
 
 ### Verwaltete Einträge
 
-Einträge, die ein anderes Add-on über die interne Modul-API des Add-ons DNS anlegt (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), z. B. die Hostnamen von Installationen des [Application Stores](./application-store.md), sind in `billing_dns_owned_records` gekennzeichnet (Freigabe, Eintrags-ID beim Provider, Eigentümer-Modul und Referenz; keine Inhalte). Der Tab zeigt sie mit Schloss und dem Namen des Eigentümers und ohne Bearbeiten oder Löschen; die API lehnt Änderungen mit `403` und `code: DNS_RECORD_OWNED_BY_MODULE` ab, über jede Freigabe, die die Zone abdeckt. Der Eigentümer handelt für den Kunden: Einträge kommen nur in Freigaben, die der Kunde beschreiben darf, das Kontingent gilt, und ein bestehender Eintrag gleichen Namens wird nie übernommen. Wird eine Freigabe zurückgegeben, verschwinden ihre Zeilen mit ihren Einträgen.
+Einträge, die ein anderes Add-on über die interne API des Add-ons DNS anlegt (`DnsManagerApi.ensureOwnedRecord`, `removeOwnedRecords`), z. B. die Hostnamen von Installationen des [Application Stores](./application-store.md), sind in `billing_dns_owned_records` gekennzeichnet (Freigabe, Eintrags-ID beim Provider, Eigentümer-Modul und Referenz; keine Inhalte). Der Tab zeigt sie mit Schloss und dem Namen des Eigentümers und ohne Bearbeiten oder Löschen; die API lehnt Änderungen mit `403` und `code: DNS_RECORD_OWNED_BY_MODULE` ab, über jede Freigabe, die die Zone abdeckt. Der Eigentümer handelt für den Kunden: Einträge kommen nur in Freigaben, die der Kunde beschreiben darf, das Kontingent gilt, und ein bestehender Eintrag gleichen Namens wird nie übernommen. Wird eine Freigabe zurückgegeben, verschwinden ihre Zeilen mit ihren Einträgen.
 
 ### Sicherheit
 

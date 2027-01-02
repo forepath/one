@@ -3,7 +3,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { AddonMetricSamplesRepository } from '../../../metrics/addon-metric-samples.repository';
-import { chartsFromSamples } from '../../../metrics/service-metrics.service';
+import { chartsFromSamples } from '../../../metrics/metric-charts.utils';
 import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';

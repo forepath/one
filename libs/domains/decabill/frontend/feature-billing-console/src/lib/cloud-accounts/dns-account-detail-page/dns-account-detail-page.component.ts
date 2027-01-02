@@ -32,7 +32,8 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { distinctUntilChanged, filter, forkJoin, map } from 'rxjs';
 
-import { DnsDomainsListComponent } from '../../contributors/dns-manager/dns-domains-list/dns-domains-list.component';
+import { DNS_ACCOUNT_SECTIONS } from '../../contributors/contributor-ui.types';
+import { ContributorTabComponent } from '../../service-detail-page/contributor-tab/contributor-tab.component';
 import {
   cloudAccountStatusLabel,
   cloudAccountStatusTone,
@@ -89,8 +90,8 @@ export function dnsAccountOverviewItems(account: CustomerDnsAccount): FpcKeyValu
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
+    ContributorTabComponent,
     DnsAccountModalComponent,
-    DnsDomainsListComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
@@ -117,6 +118,7 @@ export class DnsAccountDetailPageComponent {
   readonly verifyLabel = $localize`:@@featureCloudAccounts-verify:Verify`;
   readonly detailsTitle = $localize`:@@featureCloudAccounts-detailsTitle:Details`;
   readonly tabs = DNS_ACCOUNT_TABS;
+  readonly domainSections = inject(DNS_ACCOUNT_SECTIONS);
   readonly availabilityLabel = customerAccountAvailabilityLabel;
   readonly availabilityTone = customerAccountAvailabilityTone;
   readonly statusTone = cloudAccountStatusTone;
@@ -144,6 +146,8 @@ export class DnsAccountDetailPageComponent {
 
     return account ? dnsAccountOverviewItems(account) : [];
   });
+
+  readonly sectionInputs = computed(() => ({ account: this.account(), changed: () => this.reload() }));
 
   constructor() {
     effect(() => {

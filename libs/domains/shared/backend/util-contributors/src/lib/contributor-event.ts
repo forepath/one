@@ -10,8 +10,8 @@ export interface EventNotice {
   readonly audience: string;
   /** `null` when this event is not worth a message. */
   readonly severity: EventSeverity | ((data: EventData) => EventSeverity | null);
-  /** Fields of the event for the text. Never secrets, addresses or error texts of others. */
-  readonly params: readonly string[];
+  /** Fields of the event for the text, or `[name in the text, field]`. Never secrets, addresses or error texts of others. */
+  readonly params: readonly (string | readonly [string, string])[];
   /** Key of the problem that the event reports. The message stays open until an event with the key in `resolves`. */
   readonly resolveKey?: (data: EventData) => string | null;
   /** Key of the problem that the event ends. */

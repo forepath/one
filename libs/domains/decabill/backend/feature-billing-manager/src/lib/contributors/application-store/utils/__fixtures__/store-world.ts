@@ -9,6 +9,7 @@ import {
 } from '@forepath/decabill/shared/util-app-store';
 import { NotFoundException } from '@nestjs/common';
 
+import { PortClaimsService } from '../../../../contributor-host/port-claims.service';
 import {
   ownedStackHash,
   type OwnedStackInfo,
@@ -932,6 +933,7 @@ export function setupStore(
     cast(installations),
     access,
     cast(hostOptions),
+    new PortClaimsService(),
     cast(dns),
     cast(hostnames),
     cast(leasedDns),

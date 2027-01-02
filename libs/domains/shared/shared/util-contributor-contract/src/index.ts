@@ -1,3 +1,4 @@
+export * from './lib/extension-point';
 export * from './lib/registration-key';
 export * from './lib/relations';
 export * from './lib/scopes';

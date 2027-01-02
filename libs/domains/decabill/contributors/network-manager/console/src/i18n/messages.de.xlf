@@ -1,0 +1,1603 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="network-manager-actionAllow" datatype="html">
+        <source>Allow</source>
+        <target>Erlauben</target>
+      </trans-unit>
+      <trans-unit id="network-manager-actionDeny" datatype="html">
+        <source>Deny</source>
+        <target>Verwerfen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-actionLimit" datatype="html">
+        <source>Limit</source>
+        <target>Begrenzen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-actionReject" datatype="html">
+        <source>Reject</source>
+        <target>Ablehnen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-actionsAria" datatype="html">
+        <source>Actions</source>
+        <target>Aktionen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-active" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addAddress" datatype="html">
+        <source>Add address</source>
+        <target>Adresse hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addIpsPresetHint" datatype="html">
+        <source>Mode and protections follow the preset. IDS / IPS is turned on if it is off. Your own allowed addresses stay.</source>
+        <target>Modus und Schutzfunktionen folgen der Vorlage. IDS / IPS wird eingeschaltet, falls es aus ist. Ihre eigenen erlaubten Adressen bleiben.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addNat" datatype="html">
+        <source>Add NAT rule</source>
+        <target>NAT-Regel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addPreset" datatype="html">
+        <source>Apply preset</source>
+        <target>Vorlage anwenden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addPresetHint" datatype="html">
+        <source>The rules of the preset are added to the server and follow its changes. The rules you added yourself stay.</source>
+        <target>Die Regeln der Vorlage kommen auf den Server und folgen ihren Änderungen. Ihre selbst angelegten Regeln bleiben.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addRoute" datatype="html">
+        <source>Add route</source>
+        <target>Route hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addRule" datatype="html">
+        <source>Add rule</source>
+        <target>Regel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addressHint" datatype="html">
+        <source>An address with prefix (203.0.113.10/32); kept after reboots.</source>
+        <target>Eine Adresse mit Präfix (203.0.113.10/32); bleibt nach Neustarts erhalten.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-addressesTitle" datatype="html">
+        <source>Addresses</source>
+        <target>Adressen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-allPorts" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-allowedPorts" datatype="html">
+        <source>Allowed ports</source>
+        <target>Erlaubte Ports</target>
+      </trans-unit>
+      <trans-unit id="network-manager-any" datatype="html">
+        <source>Any</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-anyInterface" datatype="html">
+        <source>Any interface</source>
+        <target>Jede Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiChangeRunning" datatype="html">
+        <source>Another change is still running on this server. Try again in a few minutes.</source>
+        <target>Auf diesem Server läuft noch eine andere Änderung. Versuchen Sie es in ein paar Minuten erneut.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiIpsBusy" datatype="html">
+        <source>IDS / IPS is being set up or removed. Try again in a few minutes.</source>
+        <target>IDS / IPS wird gerade eingerichtet oder entfernt. Versuchen Sie es in einigen Minuten erneut.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiIpsNotEnabled" datatype="html">
+        <source>IDS / IPS is off on this server. Turn it on first.</source>
+        <target>IDS / IPS ist auf diesem Server aus. Schalten Sie es zuerst ein.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiIpsPreset" datatype="html">
+        <source>The mode and the protections come from the preset of this service.</source>
+        <target>Modus und Schutzfunktionen kommen aus der Vorlage dieses Dienstes.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiIpsProtected" datatype="html">
+        <source>This address cannot be blocked: it is on the allowlist or needed to reach the server.</source>
+        <target>Diese Adresse lässt sich nicht sperren: Sie ist erlaubt oder wird gebraucht, um den Server zu erreichen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiPresetAssigned" datatype="html">
+        <source>The service already has this preset or another IDS / IPS preset.</source>
+        <target>Der Dienst hat diese Vorlage oder eine andere IDS-/IPS-Vorlage bereits.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiPresetCooldown" datatype="html">
+        <source>The rollout of this preset failed a short time ago. You can go on in <x id="minutes"/> min.</source>
+        <target>Die Verteilung dieser Vorlage ist vor Kurzem fehlgeschlagen. Sie können in <x id="minutes"/> min fortfahren.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiPresetInUse" datatype="html">
+        <source>Services use this preset. Remove it from them first.</source>
+        <target>Dienste nutzen diese Vorlage. Entfernen Sie sie dort zuerst.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiPresetName" datatype="html">
+        <source>There is already a preset with this name.</source>
+        <target>Es gibt bereits eine Vorlage mit diesem Namen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apiPresetReadOnly" datatype="html">
+        <source>Provided presets cannot be changed.</source>
+        <target>Bereitgestellte Vorlagen lassen sich nicht ändern.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-apply" datatype="html">
+        <source>Apply</source>
+        <target>Anwenden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-applying" datatype="html">
+        <source>Applying the change and checking that the server stays reachable...</source>
+        <target>Die Änderung wird angewendet und geprüft, ob der Server erreichbar bleibt...</target>
+      </trans-unit>
+      <trans-unit id="network-manager-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+        <target>Zurück zum Dashboard</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondCardTitle" datatype="html">
+        <source>Bond</source>
+        <target>Bond</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondDefault" datatype="html">
+        <source>Default</source>
+        <target>Standard</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondHashPolicy" datatype="html">
+        <source>Transmit hash policy</source>
+        <target>Hash-Richtlinie (Senden)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondHint" datatype="html">
+        <source>The primary interface and members of other bonds cannot join. Bonds are kept after reboots; the change is rolled back automatically if the server cannot be reached afterwards.</source>
+        <target>Die primäre Schnittstelle und Mitglieder anderer Bonds können nicht beitreten. Bonds bleiben nach Neustarts erhalten; die Änderung wird automatisch zurückgenommen, wenn der Server danach nicht erreichbar ist.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondLacpFast" datatype="html">
+        <source>Fast (every second)</source>
+        <target>Schnell (jede Sekunde)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondLacpRate" datatype="html">
+        <source>LACP rate</source>
+        <target>LACP-Rate</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondLacpSlow" datatype="html">
+        <source>Slow (every 30 s)</source>
+        <target>Langsam (alle 30 s)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondMembers" datatype="html">
+        <source>Members</source>
+        <target>Mitglieder</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondMiimon" datatype="html">
+        <source>Link monitoring (ms)</source>
+        <target>Link-Überwachung (ms)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondMode8023ad" datatype="html">
+        <source>802.3ad (LACP)</source>
+        <target>802.3ad (LACP)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondModeActiveBackup" datatype="html">
+        <source>active-backup (failover)</source>
+        <target>active-backup (Failover)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondModeBalanceAlb" datatype="html">
+        <source>balance-alb (adaptive load balancing)</source>
+        <target>balance-alb (adaptive Lastverteilung)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondModeBalanceRr" datatype="html">
+        <source>balance-rr (round robin)</source>
+        <target>balance-rr (Round Robin)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondModeBalanceTlb" datatype="html">
+        <source>balance-tlb (adaptive transmit)</source>
+        <target>balance-tlb (adaptives Senden)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondModeBalanceXor" datatype="html">
+        <source>balance-xor (hash)</source>
+        <target>balance-xor (Hash)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondModeBroadcast" datatype="html">
+        <source>broadcast (all members)</source>
+        <target>broadcast (alle Mitglieder)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondNoMembers" datatype="html">
+        <source>No free physical or dummy interfaces.</source>
+        <target>Keine freien physischen oder Dummy-Schnittstellen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondPrimary" datatype="html">
+        <source>Preferred member</source>
+        <target>Bevorzugtes Mitglied</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondPrimaryNone" datatype="html">
+        <source>None</source>
+        <target>Keines</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bondsTitle" datatype="html">
+        <source>Bonds</source>
+        <target>Bonds</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bringDown" datatype="html">
+        <source>Bring down</source>
+        <target>Deaktivieren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bringDownText" datatype="html">
+        <source>Traffic over this interface stops until it is brought up again or the server restarts.</source>
+        <target>Der Verkehr über diese Schnittstelle stoppt, bis sie wieder aktiviert wird oder der Server neu startet.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-bringUp" datatype="html">
+        <source>Bring up</source>
+        <target>Aktivieren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-chainForward" datatype="html">
+        <source>Forward</source>
+        <target>Weiterleitung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-chainInput" datatype="html">
+        <source>Incoming</source>
+        <target>Eingehend</target>
+      </trans-unit>
+      <trans-unit id="network-manager-changeApplied" datatype="html">
+        <source>The change was applied.</source>
+        <target>Die Änderung wurde übernommen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-closeList" datatype="html">
+        <source>Close network list</source>
+        <target>Netzwerkliste schließen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colAction" datatype="html">
+        <source>Action</source>
+        <target>Aktion</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colAddress" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colChain" datatype="html">
+        <source>Chain</source>
+        <target>Kette</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colChange" datatype="html">
+        <source>Change</source>
+        <target>Änderung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colComment" datatype="html">
+        <source>Comment</source>
+        <target>Kommentar</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colDestination" datatype="html">
+        <source>Destination</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colDestinationNetwork" datatype="html">
+        <source>Destination network</source>
+        <target>Zielnetz</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colEgress" datatype="html">
+        <source>Outgoing interface</source>
+        <target>Ausgehende Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colError" datatype="html">
+        <source>Error</source>
+        <target>Fehler</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colFamily" datatype="html">
+        <source>Family</source>
+        <target>Familie</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colGateway" datatype="html">
+        <source>Gateway</source>
+        <target>Gateway</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colInterface" datatype="html">
+        <source>Interface</source>
+        <target>Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colManagedBy" datatype="html">
+        <source>Managed by</source>
+        <target>Verwaltet von</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colMetric" datatype="html">
+        <source>Metric</source>
+        <target>Metrik</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colMode" datatype="html">
+        <source>Mode</source>
+        <target>Modus</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colOrigin" datatype="html">
+        <source>Origin</source>
+        <target>Herkunft</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colParent" datatype="html">
+        <source>Parent interface</source>
+        <target>Übergeordnete Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colPort" datatype="html">
+        <source>Port</source>
+        <target>Port</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colPriority" datatype="html">
+        <source>Priority</source>
+        <target>Priorität</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colProcess" datatype="html">
+        <source>Process</source>
+        <target>Prozess</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colProtocol" datatype="html">
+        <source>Protocol</source>
+        <target>Protokoll</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colPublic" datatype="html">
+        <source>Reachable from outside</source>
+        <target>Von außen erreichbar</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colRaw" datatype="html">
+        <source>Native rule</source>
+        <target>Native Regel</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colScope" datatype="html">
+        <source>Scope</source>
+        <target>Bereich</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colSelector" datatype="html">
+        <source>Selector</source>
+        <target>Auswahl</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colSource" datatype="html">
+        <source>Source</source>
+        <target>Quelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colSourceNetwork" datatype="html">
+        <source>Source network</source>
+        <target>Quellnetz</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colTable" datatype="html">
+        <source>Table</source>
+        <target>Tabelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-colVlanId" datatype="html">
+        <source>VLAN ID</source>
+        <target>VLAN-ID</target>
+      </trans-unit>
+      <trans-unit id="network-manager-createBond" datatype="html">
+        <source>Create bond</source>
+        <target>Bond anlegen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-createPreset" datatype="html">
+        <source>Create preset</source>
+        <target>Vorlage anlegen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-createVlan" datatype="html">
+        <source>Create VLAN</source>
+        <target>VLAN anlegen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-customer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="network-manager-deletePreset" datatype="html">
+        <source>Delete preset</source>
+        <target>Vorlage löschen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-deletePresetText" datatype="html">
+        <source>The preset is deleted for good.</source>
+        <target>Die Vorlage wird endgültig gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-description" datatype="html">
+        <source>Description</source>
+        <target>Beschreibung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-destinationHint" datatype="html">
+        <source>One of the server's addresses or networks; empty for any destination.</source>
+        <target>Eine Adresse oder ein Netz des Servers; leer für jedes Ziel.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-disableFirewall" datatype="html">
+        <source>Disable firewall</source>
+        <target>Firewall ausschalten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-disableFirewallText" datatype="html">
+        <source>Incoming traffic is no longer filtered. The rules stay and apply again when the firewall is enabled.</source>
+        <target>Eingehender Verkehr wird nicht mehr gefiltert. Die Regeln bleiben und gelten wieder, sobald die Firewall eingeschaltet wird.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-dockerCaveat" datatype="html">
+        <source>Docker is installed: ports published by containers bypass ufw and firewalld rules. Bind them to 127.0.0.1 or filter them in the DOCKER-USER chain.</source>
+        <target>Docker ist installiert: Von Containern veröffentlichte Ports umgehen die Regeln von ufw und firewalld. Binden Sie sie an 127.0.0.1 oder filtern Sie sie in der Kette DOCKER-USER.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-down" datatype="html">
+        <source>Down</source>
+        <target>Inaktiv</target>
+      </trans-unit>
+      <trans-unit id="network-manager-edit" datatype="html">
+        <source>Edit</source>
+        <target>Bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-editBond" datatype="html">
+        <source>Edit bond</source>
+        <target>Bond bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-editPreset" datatype="html">
+        <source>Edit preset</source>
+        <target>Vorlage bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-editVlan" datatype="html">
+        <source>Edit VLAN</source>
+        <target>VLAN bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-enableFirewall" datatype="html">
+        <source>Enable firewall</source>
+        <target>Firewall einschalten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-enableRollbackHint" datatype="html">
+        <source>If the server cannot be reached after enabling, the firewall is turned off again automatically.</source>
+        <target>Ist der Server nach dem Einschalten nicht erreichbar, wird die Firewall automatisch wieder ausgeschaltet.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-enableText" datatype="html">
+        <source>Blocks every incoming connection except the ports selected below. The ports in use on the server are preselected.</source>
+        <target>Sperrt jede eingehende Verbindung außer den unten gewählten Ports. Die auf dem Server genutzten Ports sind vorausgewählt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factActiveFirewall" datatype="html">
+        <source>Active firewall</source>
+        <target>Aktive Firewall</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factDefaultPolicy" datatype="html">
+        <source>Incoming default</source>
+        <target>Standard eingehend</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factInstalled" datatype="html">
+        <source>Installed firewalls</source>
+        <target>Installierte Firewalls</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factKind" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factMac" datatype="html">
+        <source>MAC address</source>
+        <target>MAC-Adresse</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factMaster" datatype="html">
+        <source>Member of</source>
+        <target>Mitglied von</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factNetworkStack" datatype="html">
+        <source>Network configuration</source>
+        <target>Netzwerkkonfiguration</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factOs" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factPrimary" datatype="html">
+        <source>Primary interface</source>
+        <target>Primäre Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factProtectedPorts" datatype="html">
+        <source>Protected ports</source>
+        <target>Geschützte Ports</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factReceived" datatype="html">
+        <source>Received</source>
+        <target>Empfangen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factSent" datatype="html">
+        <source>Sent</source>
+        <target>Gesendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-factState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="network-manager-familyBoth" datatype="html">
+        <source>IPv4 and IPv6</source>
+        <target>IPv4 und IPv6</target>
+      </trans-unit>
+      <trans-unit id="network-manager-firewallInactive" datatype="html">
+        <source>No firewall filters incoming traffic on this server.</source>
+        <target>Keine Firewall filtert den eingehenden Verkehr dieses Servers.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-forwardIpv4" datatype="html">
+        <source>Forward IPv4 packets between interfaces</source>
+        <target>IPv4-Pakete zwischen Schnittstellen weiterleiten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-forwardIpv6" datatype="html">
+        <source>Forward IPv6 packets between interfaces</source>
+        <target>IPv6-Pakete zwischen Schnittstellen weiterleiten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-forwardingOff" datatype="html">
+        <source>Forwarding off</source>
+        <target>Weiterleitung aus</target>
+      </trans-unit>
+      <trans-unit id="network-manager-forwardingOn" datatype="html">
+        <source>Forwarding on</source>
+        <target>Weiterleitung an</target>
+      </trans-unit>
+      <trans-unit id="network-manager-forwardingTitle" datatype="html">
+        <source>Forwarding</source>
+        <target>Weiterleitung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-general" datatype="html">
+        <source>General</source>
+        <target>Allgemein</target>
+      </trans-unit>
+      <trans-unit id="network-manager-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+        <target>Die Anfrage ist fehlgeschlagen. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-groupFirewall" datatype="html">
+        <source>Firewall</source>
+        <target>Firewall</target>
+      </trans-unit>
+      <trans-unit id="network-manager-groupForwarding" datatype="html">
+        <source>Forwarding / NAT</source>
+        <target>Weiterleitung / NAT</target>
+      </trans-unit>
+      <trans-unit id="network-manager-groupHistory" datatype="html">
+        <source>History</source>
+        <target>Verlauf</target>
+      </trans-unit>
+      <trans-unit id="network-manager-groupInterfaces" datatype="html">
+        <source>Interfaces</source>
+        <target>Schnittstellen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-groupRoutes" datatype="html">
+        <source>Routes</source>
+        <target>Routen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-inactive" datatype="html">
+        <source>Inactive</source>
+        <target>Inaktiv</target>
+      </trans-unit>
+      <trans-unit id="network-manager-install" datatype="html">
+        <source>Install</source>
+        <target>Installieren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-interfaceAuto" datatype="html">
+        <source>Automatic</source>
+        <target>Automatisch</target>
+      </trans-unit>
+      <trans-unit id="network-manager-interfaceHint" datatype="html">
+        <source>Only traffic arriving on this interface (e.g. a private network).</source>
+        <target>Nur Verkehr, der über diese Schnittstelle ankommt (z. B. ein privates Netz).</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsAddProtection" datatype="html">
+        <source>Add protection</source>
+        <target>Schutz hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsAllow" datatype="html">
+        <source>Allow address</source>
+        <target>Adresse erlauben</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsAllowAddressHint" datatype="html">
+        <source>An address or a network that is never blocked.</source>
+        <target>Eine Adresse oder ein Netz, das nie gesperrt wird.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsAllowlist" datatype="html">
+        <source>Allowed addresses</source>
+        <target>Erlaubte Adressen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsAllowlistHint" datatype="html">
+        <source>Addresses and networks that are never blocked. The addresses Decabill needs are always included.</source>
+        <target>Adressen und Netze, die nie gesperrt werden. Die Adressen, die Decabill braucht, gehören immer dazu.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsBanMinutes" datatype="html">
+        <source>Blocked for (min)</source>
+        <target>Gesperrt für (Min.)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsBanTime" datatype="html">
+        <source>Blocked for</source>
+        <target>Gesperrt für</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsBlock" datatype="html">
+        <source>Block address</source>
+        <target>Adresse sperren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsBlockAddressHint" datatype="html">
+        <source>Blocked until you unblock it, also in the mode "Detect only".</source>
+        <target>Bleibt gesperrt, bis Sie sie entsperren, auch im Modus "Nur erkennen".</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsBlockHint" datatype="html">
+        <source>Addresses with too many failures cannot reach the server until their time is over.</source>
+        <target>Adressen mit zu vielen Fehlversuchen erreichen den Server nicht mehr, bis ihre Sperrzeit abgelaufen ist.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsBlocked" datatype="html">
+        <source>Blocked addresses</source>
+        <target>Gesperrte Adressen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsBlockedOk" datatype="html">
+        <source>The address is blocked.</source>
+        <target>Die Adresse ist gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsDetectHint" datatype="html">
+        <source>Attacks are counted and shown, nothing is blocked automatically. Addresses you block yourself stay blocked.</source>
+        <target>Angriffe werden gezählt und angezeigt, nichts wird automatisch gesperrt. Adressen, die Sie selbst sperren, bleiben gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsDisable" datatype="html">
+        <source>Turn off IDS / IPS</source>
+        <target>IDS / IPS ausschalten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsDisableText" datatype="html">
+        <source>Attacks are no longer detected, every blocked address can reach the server again, and an IDS / IPS preset is removed from the service.</source>
+        <target>Angriffe werden nicht mehr erkannt, alle gesperrten Adressen erreichen den Server wieder, und eine IDS-/IPS-Vorlage wird vom Dienst entfernt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsEnable" datatype="html">
+        <source>Turn on IDS / IPS</source>
+        <target>IDS / IPS einschalten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsEnableHint" datatype="html">
+        <source>Fail2Ban is installed on the server if it is missing. An existing Fail2Ban setup keeps its own rules. SSH logins and repeat offenders are watched first; more protections can be added afterwards.</source>
+        <target>Fail2Ban wird auf dem Server installiert, falls es fehlt. Eine vorhandene Fail2Ban-Einrichtung behält ihre eigenen Regeln. Zunächst werden SSH-Anmeldungen und Wiederholungstäter überwacht; weitere Schutzfunktionen lassen sich danach hinzufügen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsFailedText" datatype="html">
+        <source>IDS / IPS could not be set up.</source>
+        <target>IDS / IPS konnte nicht eingerichtet werden.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsFindMinutes" datatype="html">
+        <source>Within (min)</source>
+        <target>Innerhalb (Min.)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsFindTime" datatype="html">
+        <source>Within</source>
+        <target>Innerhalb</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsForeign" datatype="html">
+        <source>This server already had its own Fail2Ban rules. They are left as they are: <x id="jails"/></source>
+        <target>Auf diesem Server gab es bereits eigene Fail2Ban-Regeln. Sie bleiben unverändert: <x id="jails"/></target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsFtp" datatype="html">
+        <source>FTP logins (<x id="server"/>)</source>
+        <target>FTP-Anmeldungen (<x id="server"/>)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsInstalling" datatype="html">
+        <source>Being set up</source>
+        <target>Wird eingerichtet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsInstallingText" datatype="html">
+        <source>IDS / IPS is being set up. This can take a few minutes; the view refreshes on its own.</source>
+        <target>IDS / IPS wird eingerichtet. Das kann einige Minuten dauern; die Ansicht aktualisiert sich von selbst.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsMailSending" datatype="html">
+        <source>Mail sending (<x id="server"/>)</source>
+        <target>Mailversand (<x id="server"/>)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsMailbox" datatype="html">
+        <source>Mailbox logins (<x id="server"/>)</source>
+        <target>Postfach-Anmeldungen (<x id="server"/>)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsManual" datatype="html">
+        <source>Blocked by hand</source>
+        <target>Von Hand gesperrt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsMaxRetries" datatype="html">
+        <source>Failures</source>
+        <target>Fehlversuche</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsModeBlock" datatype="html">
+        <source>Detect and block</source>
+        <target>Erkennen und sperren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsModeDetect" datatype="html">
+        <source>Detect only</source>
+        <target>Nur erkennen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsMoreBlocked" datatype="html">
+        <source><x id="shown"/> of <x id="total"/> blocked addresses are listed.</source>
+        <target><x id="shown"/> von <x id="total"/> gesperrten Adressen werden aufgeführt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsNoAllowed" datatype="html">
+        <source>No own entries.</source>
+        <target>Keine eigenen Einträge.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsNoBlocked" datatype="html">
+        <source>No address is blocked.</source>
+        <target>Keine Adresse ist gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsNoLive" datatype="html">
+        <source>The addresses cannot be read from the server right now.</source>
+        <target>Die Adressen lassen sich gerade nicht vom Server lesen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsNoProtections" datatype="html">
+        <source>No protections.</source>
+        <target>Keine Schutzfunktionen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsNotInstalled" datatype="html">
+        <source><x id="protection"/>, not installed</source>
+        <target><x id="protection"/>, nicht installiert</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsOff" datatype="html">
+        <source>Off</source>
+        <target>Aus</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsOffText" datatype="html">
+        <source>IDS / IPS is off. Nothing watches for attacks on this server.</source>
+        <target>IDS / IPS ist aus. Auf diesem Server wird nicht auf Angriffe geachtet.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsOwnEntry" datatype="html">
+        <source>Own entry</source>
+        <target>Eigener Eintrag</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsPresetNote" datatype="html">
+        <source>Mode and protections come from the preset <x id="preset"/>. Switch single protections in the list of presets.</source>
+        <target>Modus und Schutzfunktionen kommen aus der Vorlage <x id="preset"/>. Schalten Sie einzelne Schutzfunktionen in der Liste der Vorlagen um.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsProtection" datatype="html">
+        <source>Protection</source>
+        <target>Schutz</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsProtections" datatype="html">
+        <source>Protections</source>
+        <target>Schutzfunktionen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsProtectionsHint" datatype="html">
+        <source>A protection without its software on the server has no effect.</source>
+        <target>Ein Schutz, dessen Software auf dem Server fehlt, hat keine Wirkung.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsReasonContainers" datatype="html">
+        <source>Containers</source>
+        <target>Container</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsReasonDecabill" datatype="html">
+        <source>Management connection</source>
+        <target>Verwaltungsverbindung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsReasonLocal" datatype="html">
+        <source>The server itself</source>
+        <target>Der Server selbst</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsReasonPrivate" datatype="html">
+        <source>Private network of the server</source>
+        <target>Privates Netz des Servers</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsReasonServer" datatype="html">
+        <source>Address of the server</source>
+        <target>Adresse des Servers</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsRecidive" datatype="html">
+        <source>Repeat offenders</source>
+        <target>Wiederholungstäter</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsRemoving" datatype="html">
+        <source>Being removed</source>
+        <target>Wird entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsRemovingText" datatype="html">
+        <source>IDS / IPS is being removed.</source>
+        <target>IDS / IPS wird entfernt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsSettings" datatype="html">
+        <source>IDS / IPS settings</source>
+        <target>IDS-/IPS-Einstellungen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsSince" datatype="html">
+        <source>Since</source>
+        <target>Seit</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsSshd" datatype="html">
+        <source>SSH logins</source>
+        <target>SSH-Anmeldungen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsStoppedText" datatype="html">
+        <source>Fail2Ban is not running on the server. Decabill tries to start it again on its own.</source>
+        <target>Fail2Ban läuft auf dem Server nicht. Decabill versucht von selbst, es wieder zu starten.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsUnblock" datatype="html">
+        <source>Unblock</source>
+        <target>Entsperren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsUnblockedOk" datatype="html">
+        <source>The address is no longer blocked.</source>
+        <target>Die Adresse ist nicht mehr gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsUntil" datatype="html">
+        <source>Until</source>
+        <target>Bis</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsUntilUnblocked" datatype="html">
+        <source>Until unblocked</source>
+        <target>Bis zum Entsperren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsVersion" datatype="html">
+        <source>Fail2Ban version</source>
+        <target>Fail2Ban-Version</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsWebLogins" datatype="html">
+        <source>Web logins (<x id="server"/>)</source>
+        <target>Web-Anmeldungen (<x id="server"/>)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ipsWebScans" datatype="html">
+        <source>Web scanners (<x id="server"/>)</source>
+        <target>Web-Scanner (<x id="server"/>)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-issueDuplicate" datatype="html">
+        <source>The same rule exists on this server already</source>
+        <target>Die gleiche Regel gibt es auf diesem Server schon</target>
+      </trans-unit>
+      <trans-unit id="network-manager-issueInterfaceMissing" datatype="html">
+        <source>The interface does not exist on this server</source>
+        <target>Die Schnittstelle gibt es auf diesem Server nicht</target>
+      </trans-unit>
+      <trans-unit id="network-manager-issueLimit" datatype="html">
+        <source>The server has the highest possible number of rules</source>
+        <target>Der Server hat die höchste mögliche Zahl an Regeln</target>
+      </trans-unit>
+      <trans-unit id="network-manager-issueProtectedPort" datatype="html">
+        <source>Would block SSH or the node agent</source>
+        <target>Würde SSH oder den Node-Agenten sperren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-issueServiceMissing" datatype="html">
+        <source>The software is not installed on this server</source>
+        <target>Die Software ist auf diesem Server nicht installiert</target>
+      </trans-unit>
+      <trans-unit id="network-manager-issueUnsupported" datatype="html">
+        <source>Not supported by the firewall of this server</source>
+        <target>Von der Firewall dieses Servers nicht unterstützt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindAddressAdd" datatype="html">
+        <source>Address added</source>
+        <target>Adresse hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindAddressRemove" datatype="html">
+        <source>Address removed</source>
+        <target>Adresse entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindBond" datatype="html">
+        <source>Bond</source>
+        <target>Bond</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindBondCreate" datatype="html">
+        <source>Bond created</source>
+        <target>Bond angelegt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindBondDelete" datatype="html">
+        <source>Bond removed</source>
+        <target>Bond entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindBondUpdate" datatype="html">
+        <source>Bond changed</source>
+        <target>Bond geändert</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindBridge" datatype="html">
+        <source>Bridge</source>
+        <target>Bridge</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindDummy" datatype="html">
+        <source>Dummy</source>
+        <target>Dummy</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindFirewallDisable" datatype="html">
+        <source>Firewall disabled</source>
+        <target>Firewall ausgeschaltet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindFirewallEnable" datatype="html">
+        <source>Firewall enabled</source>
+        <target>Firewall eingeschaltet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindForwarding" datatype="html">
+        <source>Forwarding changed</source>
+        <target>Weiterleitung geändert</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindIpsRepair" datatype="html">
+        <source>IDS / IPS restored</source>
+        <target>IDS / IPS wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindIpsUpdate" datatype="html">
+        <source>IDS / IPS settings changed</source>
+        <target>IDS-/IPS-Einstellungen geändert</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindLink" datatype="html">
+        <source>Interface state changed</source>
+        <target>Schnittstellenstatus geändert</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindNatAdd" datatype="html">
+        <source>NAT rule added</source>
+        <target>NAT-Regel hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindNatRemove" datatype="html">
+        <source>NAT rule removed</source>
+        <target>NAT-Regel entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindPhysical" datatype="html">
+        <source>Physical</source>
+        <target>Physisch</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindPresetApply" datatype="html">
+        <source>Preset applied</source>
+        <target>Vorlage angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindRouteAdd" datatype="html">
+        <source>Route added</source>
+        <target>Route hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindRouteRemove" datatype="html">
+        <source>Route removed</source>
+        <target>Route entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindRuleCreate" datatype="html">
+        <source>Rule added</source>
+        <target>Regel hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindRuleDelete" datatype="html">
+        <source>Rule removed</source>
+        <target>Regel entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindVlanCreate" datatype="html">
+        <source>VLAN created</source>
+        <target>VLAN angelegt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindVlanDelete" datatype="html">
+        <source>VLAN removed</source>
+        <target>VLAN entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-kindVlanUpdate" datatype="html">
+        <source>VLAN changed</source>
+        <target>VLAN geändert</target>
+      </trans-unit>
+      <trans-unit id="network-manager-listTitle" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="network-manager-managedTitle" datatype="html">
+        <source>Added through Decabill</source>
+        <target>Über Decabill hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-missingTitle" datatype="html">
+        <source>Not found on the server any more</source>
+        <target>Nicht mehr auf dem Server vorhanden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-name" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="network-manager-natHint" datatype="html">
+        <source>Hosts of the source network reach other networks with this server&apos;s address. Turn on forwarding as well.</source>
+        <target>Rechner des Quellnetzes erreichen andere Netze mit der Adresse dieses Servers. Schalten Sie auch die Weiterleitung ein.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-natTitle" datatype="html">
+        <source>NAT (masquerade)</source>
+        <target>NAT (Masquerade)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-nativeTitle" datatype="html">
+        <source>Configured on the server (read-only here)</source>
+        <target>Auf dem Server eingerichtet (hier nur lesend)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-navAdminFirewallPresetsTitle" datatype="html">
+        <source>Firewall presets of all customers</source>
+        <target>Firewall-Vorlagen aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-navAdminIpsPresetsTitle" datatype="html">
+        <source>IDS / IPS presets of all customers</source>
+        <target>IDS-/IPS-Vorlagen aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-navFirewallPresets" datatype="html">
+        <source>Firewall presets</source>
+        <target>Firewall-Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-navFirewallPresetsTitle" datatype="html">
+        <source>Firewall rules for several services</source>
+        <target>Firewall-Regeln für mehrere Dienste</target>
+      </trans-unit>
+      <trans-unit id="network-manager-navIpsPresets" datatype="html">
+        <source>IDS / IPS presets</source>
+        <target>IDS-/IPS-Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-navIpsPresetsTitle" datatype="html">
+        <source>IDS / IPS settings for several services</source>
+        <target>IDS-/IPS-Einstellungen für mehrere Dienste</target>
+      </trans-unit>
+      <trans-unit id="network-manager-no" datatype="html">
+        <source>No</source>
+        <target>Nein</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noAddresses" datatype="html">
+        <source>No addresses.</source>
+        <target>Keine Adressen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noBonds" datatype="html">
+        <source>No bonds yet.</source>
+        <target>Noch keine Bonds.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noChanges" datatype="html">
+        <source>No changes yet.</source>
+        <target>Noch keine Änderungen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noFirewall" datatype="html">
+        <source>No firewall active</source>
+        <target>Keine Firewall aktiv</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noFirewallPresets" datatype="html">
+        <source>No presets yet. A preset holds firewall rules for several services.</source>
+        <target>Noch keine Vorlagen. Eine Vorlage enthält Firewall-Regeln für mehrere Dienste.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noIpsPresets" datatype="html">
+        <source>No presets yet. A preset holds IDS / IPS settings for several services.</source>
+        <target>Noch keine Vorlagen. Eine Vorlage enthält IDS-/IPS-Einstellungen für mehrere Dienste.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noMatches" datatype="html">
+        <source>Nothing matches the search.</source>
+        <target>Nichts passt zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noNat" datatype="html">
+        <source>No NAT rules.</source>
+        <target>Keine NAT-Regeln.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noPolicyRules" datatype="html">
+        <source>No policy rules.</source>
+        <target>Keine Policy-Regeln.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noPorts" datatype="html">
+        <source>No listening ports.</source>
+        <target>Keine offenen Ports.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noRoutes" datatype="html">
+        <source>No routes.</source>
+        <target>Keine Routen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noRules" datatype="html">
+        <source>No firewall rules.</source>
+        <target>Keine Firewall-Regeln.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noServicePresets" datatype="html">
+        <source>No preset is applied to this service.</source>
+        <target>Auf diesen Dienst ist keine Vorlage angewendet.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noVlans" datatype="html">
+        <source>No VLANs yet.</source>
+        <target>Noch keine VLANs.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notInEffectTitle" datatype="html">
+        <source>Takes effect when the firewall is enabled</source>
+        <target>Wirkt, sobald die Firewall eingeschaltet ist</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-firewallRuleCreatedMessage" datatype="html">
+        <source>A firewall rule was added (<x id="backend" equiv-text="notificationParam(event, &#x27;backend&#x27;)"/>).</source>
+        <target>Eine Firewall-Regel wurde hinzugefügt (<x id="backend" equiv-text="notificationParam(event, &#x27;backend&#x27;)"/>).</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-firewallRuleCreatedTitle" datatype="html">
+        <source>Firewall rule added</source>
+        <target>Firewall-Regel hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-firewallRuleDeletedMessage" datatype="html">
+        <source>A firewall rule was removed (<x id="backend" equiv-text="notificationParam(event, &#x27;backend&#x27;)"/>).</source>
+        <target>Eine Firewall-Regel wurde entfernt (<x id="backend" equiv-text="notificationParam(event, &#x27;backend&#x27;)"/>).</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-firewallRuleDeletedTitle" datatype="html">
+        <source>Firewall rule removed</source>
+        <target>Firewall-Regel entfernt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkChangeAppliedMessage" datatype="html">
+        <source>A network change was applied and confirmed.</source>
+        <target>Eine Netzwerkänderung wurde angewendet und bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkChangeAppliedTitle" datatype="html">
+        <source>Network change applied</source>
+        <target>Netzwerkänderung angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkChangeRolledBackMessage" datatype="html">
+        <source>A network change was not confirmed in time and was rolled back.</source>
+        <target>Eine Netzwerkänderung wurde nicht rechtzeitig bestätigt und zurückgesetzt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkChangeRolledBackTitle" datatype="html">
+        <source>Network change rolled back</source>
+        <target>Netzwerkänderung zurückgesetzt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsActiveMessage" datatype="html">
+        <source>Attacks on this server are detected again.</source>
+        <target>Angriffe auf diesen Server werden wieder erkannt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsActiveTitle" datatype="html">
+        <source>IDS / IPS running again</source>
+        <target>IDS / IPS läuft wieder</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsFailedMessage" datatype="html">
+        <source>IDS / IPS could not be set up or removed on this server.</source>
+        <target>IDS / IPS konnte auf diesem Server nicht eingerichtet oder entfernt werden.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsFailedTitle" datatype="html">
+        <source>IDS / IPS not set up</source>
+        <target>IDS / IPS nicht eingerichtet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsInactiveMessage" datatype="html">
+        <source>Attacks on this server are no longer detected: Fail2Ban is not running.</source>
+        <target>Angriffe auf diesen Server werden nicht mehr erkannt: Fail2Ban läuft nicht.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsInactiveTitle" datatype="html">
+        <source>IDS / IPS stopped</source>
+        <target>IDS / IPS gestoppt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsReadyMessage" datatype="html">
+        <source>The earlier problem with IDS / IPS on this server is solved.</source>
+        <target>Das frühere Problem mit IDS / IPS auf diesem Server ist behoben.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkIpsReadyTitle" datatype="html">
+        <source>IDS / IPS set up</source>
+        <target>IDS / IPS eingerichtet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkPresetAppliedMessage" datatype="html">
+        <source>The preset could be applied to this server now.</source>
+        <target>Die Vorlage konnte jetzt auf diesen Server angewendet werden.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkPresetAppliedTitle" datatype="html">
+        <source>Preset applied</source>
+        <target>Vorlage angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkPresetFailedMessage" datatype="html">
+        <source>The preset <x id="preset"/> could not be applied to this server. The rollout stopped here.</source>
+        <target>Die Vorlage <x id="preset"/> konnte auf diesen Server nicht angewendet werden. Die Verteilung wurde hier angehalten.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-notice-networkPresetFailedTitle" datatype="html">
+        <source>Preset not applied</source>
+        <target>Vorlage nicht angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noticeRollbackPending" datatype="html">
+        <source>The change could not be confirmed: the server restores the previous state on its own within a few minutes.</source>
+        <target>Die Änderung konnte nicht bestätigt werden: Der Server stellt den vorherigen Zustand innerhalb weniger Minuten selbst wieder her.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-noticeRolledBack" datatype="html">
+        <source>The server could not be reached after the change, so it restored the previous state.</source>
+        <target>Der Server war nach der Änderung nicht erreichbar und hat deshalb den vorherigen Zustand wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-originDecabill" datatype="html">
+        <source>Decabill</source>
+        <target>Decabill</target>
+      </trans-unit>
+      <trans-unit id="network-manager-originDhcp" datatype="html">
+        <source>DHCP / SLAAC</source>
+        <target>DHCP / SLAAC</target>
+      </trans-unit>
+      <trans-unit id="network-manager-originServer" datatype="html">
+        <source>Server</source>
+        <target>Server</target>
+      </trans-unit>
+      <trans-unit id="network-manager-originSystem" datatype="html">
+        <source>System</source>
+        <target>System</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ownedTitle" datatype="html">
+        <source>Managed by <x id="module" equiv-text="owner.label"/></source>
+        <target>Verwaltet von <x id="module" equiv-text="owner.label"/></target>
+      </trans-unit>
+      <trans-unit id="network-manager-pendingRollback" datatype="html">
+        <source>Rollback pending</source>
+        <target>Rücknahme ausstehend</target>
+      </trans-unit>
+      <trans-unit id="network-manager-portHint" datatype="html">
+        <source>A port (443) or a range (8000-8100); empty for every port.</source>
+        <target>Ein Port (443) oder ein Bereich (8000-8100); leer für alle Ports.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-preset" datatype="html">
+        <source>Preset</source>
+        <target>Vorlage</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetApplied" datatype="html">
+        <source>The preset was applied.</source>
+        <target>Die Vorlage wurde angewendet.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetAssign" datatype="html">
+        <source>Apply to services</source>
+        <target>Auf Dienste anwenden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetAssigned" datatype="html">
+        <source>Applied to</source>
+        <target>Angewendet auf</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetAssignedCount" datatype="html">
+        <source>The preset is being applied to the chosen services.</source>
+        <target>Die Vorlage wird auf die ausgewählten Dienste angewendet.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetCustomerHint" datatype="html">
+        <source>Leave empty to provide the preset to every customer. Customers can use it, but not change it.</source>
+        <target>Leer lassen, um die Vorlage allen Kunden bereitzustellen. Kunden können sie nutzen, aber nicht ändern.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetDeleted" datatype="html">
+        <source>The preset was deleted.</source>
+        <target>Die Vorlage wurde gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetDetach" datatype="html">
+        <source>Remove preset</source>
+        <target>Vorlage entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetDetachIpsText" datatype="html">
+        <source>The settings stay on the server and no longer follow the preset.</source>
+        <target>Die Einstellungen bleiben auf dem Server und folgen der Vorlage nicht mehr.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetDetachText" datatype="html">
+        <source>The rules stay on the server as your own rules and no longer follow the preset.</source>
+        <target>Die Regeln bleiben als Ihre eigenen auf dem Server und folgen der Vorlage nicht mehr.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetDetached" datatype="html">
+        <source>The preset was removed from the service.</source>
+        <target>Die Vorlage wurde vom Dienst entfernt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetEveryone" datatype="html">
+        <source>Every customer</source>
+        <target>Alle Kunden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetFailed" datatype="html">
+        <source>The preset could not be applied.</source>
+        <target>Die Vorlage konnte nicht angewendet werden.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetHalted" datatype="html">
+        <source>The rollout stopped at a service it could not be applied to. Your services after it wait until you go on.</source>
+        <target>Die Verteilung wurde bei einem Dienst angehalten, auf den sich die Vorlage nicht anwenden ließ. Ihre Dienste danach warten, bis Sie sie fortsetzen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetHaltedAdmin" datatype="html">
+        <source>The rollout stopped for customers with a service it could not be applied to. Their services after it wait until the customer or you go on; other customers are not affected.</source>
+        <target>Die Verteilung wurde für Kunden angehalten, bei denen sich die Vorlage auf einen Dienst nicht anwenden ließ. Ihre Dienste danach warten, bis der Kunde oder Sie sie fortsetzen; andere Kunden sind nicht betroffen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetHaltedState" datatype="html">
+        <source>Rollout stopped</source>
+        <target>Verteilung angehalten</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetNoRules" datatype="html">
+        <source>The preset has no rules.</source>
+        <target>Die Vorlage hat keine Regeln.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetNoServices" datatype="html">
+        <source>There is no further service this preset can be applied to.</source>
+        <target>Es gibt keinen weiteren Dienst, auf den diese Vorlage angewendet werden kann.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetNotes" datatype="html">
+        <source>Without effect</source>
+        <target>Ohne Wirkung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetOneCustomer" datatype="html">
+        <source>One customer</source>
+        <target>Ein Kunde</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetOwn" datatype="html">
+        <source>Own preset</source>
+        <target>Eigene Vorlage</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetPending" datatype="html">
+        <source>Waiting to be applied</source>
+        <target>Wartet auf Anwendung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetProvided" datatype="html">
+        <source>Provided</source>
+        <target>Bereitgestellt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetProvidedBy" datatype="html">
+        <source>Available to</source>
+        <target>Verfügbar für</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetReadOnly" datatype="html">
+        <source>This preset is provided for you. You can use it, but not change it.</source>
+        <target>Diese Vorlage wird für Sie bereitgestellt. Sie können sie nutzen, aber nicht ändern.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetResume" datatype="html">
+        <source>Go on</source>
+        <target>Fortsetzen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetResumeRollout" datatype="html">
+        <source>Go on with the rollout</source>
+        <target>Verteilung fortsetzen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetResumed" datatype="html">
+        <source>The rollout goes on.</source>
+        <target>Die Verteilung wird fortgesetzt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetRetry" datatype="html">
+        <source>Try again</source>
+        <target>Erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetRolling" datatype="html">
+        <source>Being applied</source>
+        <target>Wird angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetRolloutHint" datatype="html">
+        <source>Changes are applied to the services with this preset one after another. Services with switched rules wait for a confirmation.</source>
+        <target>Änderungen werden nacheinander auf die Dienste mit dieser Vorlage angewendet. Dienste mit umgeschalteten Regeln warten auf eine Bestätigung.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetRuleTitle" datatype="html">
+        <source>From the preset <x id="preset"/></source>
+        <target>Aus der Vorlage <x id="preset"/></target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetRulesHint" datatype="html">
+        <source>SSH and the node agent stay reachable whatever the rules say.</source>
+        <target>SSH und der Node-Agent bleiben erreichbar, was auch immer die Regeln sagen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetSaved" datatype="html">
+        <source>The preset was saved.</source>
+        <target>Die Vorlage wurde gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetServices" datatype="html">
+        <source>Services of the preset</source>
+        <target>Dienste der Vorlage</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetServicesMenu" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetSkippedCount" datatype="html">
+        <source>Services left out because they have this or another IDS / IPS preset: <x id="count"/></source>
+        <target>Ausgelassene Dienste, weil sie diese oder eine andere IDS-/IPS-Vorlage haben: <x id="count"/></target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetSwitched" datatype="html">
+        <source>Switched here</source>
+        <target>Hier umgeschaltet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetSwitchedCount" datatype="html">
+        <source>Switched on this server: <x id="count"/></source>
+        <target>Auf diesem Server umgeschaltet: <x id="count"/></target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetSwitches" datatype="html">
+        <source>Rules on this server</source>
+        <target>Regeln auf diesem Server</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetSwitchesHint" datatype="html">
+        <source>Rules switched here differ from the preset on this server only. Later changes of the preset then wait for your confirmation.</source>
+        <target>Hier umgeschaltete Regeln weichen nur auf diesem Server von der Vorlage ab. Spätere Änderungen der Vorlage warten dann auf Ihre Bestätigung.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetSync" datatype="html">
+        <source>In sync</source>
+        <target>Aktuell</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetUnused" datatype="html">
+        <source>Not applied to a service</source>
+        <target>Auf keinen Dienst angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetUpdate" datatype="html">
+        <source>Apply update</source>
+        <target>Update anwenden</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetUpdateAvailable" datatype="html">
+        <source>Update available</source>
+        <target>Update verfügbar</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presetVersion" datatype="html">
+        <source>Version</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="network-manager-presets" datatype="html">
+        <source>Presets</source>
+        <target>Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-primary" datatype="html">
+        <source>Primary</source>
+        <target>Primär</target>
+      </trans-unit>
+      <trans-unit id="network-manager-protectedHint" datatype="html">
+        <source>SSH and the node agent port stay reachable: rules that would block them are refused.</source>
+        <target>SSH und der Port des Node-Agenten bleiben erreichbar: Regeln, die sie sperren würden, werden abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-protectedTitle" datatype="html">
+        <source>Keeps SSH or the node agent reachable</source>
+        <target>Hält SSH oder den Node-Agenten erreichbar</target>
+      </trans-unit>
+      <trans-unit id="network-manager-protocolAny" datatype="html">
+        <source>Any protocol</source>
+        <target>Alle Protokolle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-readOnly" datatype="html">
+        <source>Network settings are read-only for this service.</source>
+        <target>Die Netzwerkeinstellungen sind für diesen Service nur lesbar.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="network-manager-remove" datatype="html">
+        <source>Remove</source>
+        <target>Entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeAddressText" datatype="html">
+        <source>The address is removed from the interface and is not restored after a reboot.</source>
+        <target>Die Adresse wird von der Schnittstelle entfernt und nach einem Neustart nicht wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeAddressTitle" datatype="html">
+        <source>Remove address</source>
+        <target>Adresse entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeBondText" datatype="html">
+        <source>The bond is removed and its members are released. Addresses, routes and VLANs on the bond must be removed first.</source>
+        <target>Der Bond wird entfernt und seine Mitglieder werden freigegeben. Adressen, Routen und VLANs auf dem Bond müssen vorher entfernt werden.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeBondTitle" datatype="html">
+        <source>Remove bond</source>
+        <target>Bond entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeNatText" datatype="html">
+        <source>Hosts of this network can no longer reach other networks through this server.</source>
+        <target>Rechner dieses Netzes erreichen über diesen Server keine anderen Netze mehr.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeNatTitle" datatype="html">
+        <source>Remove NAT rule</source>
+        <target>NAT-Regel entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeRouteText" datatype="html">
+        <source>The route is removed from the routing table and is not restored after a reboot.</source>
+        <target>Die Route wird aus der Routing-Tabelle entfernt und nach einem Neustart nicht wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeRouteTitle" datatype="html">
+        <source>Remove route</source>
+        <target>Route entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeRuleText" datatype="html">
+        <source>The rule is removed from the server. The change is rolled back automatically if the server cannot be reached afterwards.</source>
+        <target>Die Regel wird vom Server entfernt. Ist der Server danach nicht erreichbar, wird die Änderung automatisch zurückgenommen.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeRuleTitle" datatype="html">
+        <source>Remove firewall rule</source>
+        <target>Firewall-Regel entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeVlanText" datatype="html">
+        <source>The VLAN is removed from its parent interface. Addresses and routes on the VLAN must be removed first.</source>
+        <target>Das VLAN wird von seiner übergeordneten Schnittstelle entfernt. Adressen und Routen auf dem VLAN müssen vorher entfernt werden.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-removeVlanTitle" datatype="html">
+        <source>Remove VLAN</source>
+        <target>VLAN entfernen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-routeCardTitle" datatype="html">
+        <source>Route</source>
+        <target>Route</target>
+      </trans-unit>
+      <trans-unit id="network-manager-routeHint" datatype="html">
+        <source>Needs a gateway or an interface. The default route cannot be changed; routes are kept after reboots.</source>
+        <target>Braucht ein Gateway oder eine Schnittstelle. Die Standardroute lässt sich nicht ändern; Routen bleiben nach Neustarts erhalten.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ruleCardTitle" datatype="html">
+        <source>Rule</source>
+        <target>Regel</target>
+      </trans-unit>
+      <trans-unit id="network-manager-ruleEnabled" datatype="html">
+        <source>Switched on</source>
+        <target>Eingeschaltet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-rulesStaged" datatype="html">
+        <source>The firewall is disabled. Rules take effect when it is enabled.</source>
+        <target>Die Firewall ist ausgeschaltet. Regeln wirken, sobald sie eingeschaltet wird.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-rulesTitle" datatype="html">
+        <source>Rules</source>
+        <target>Regeln</target>
+      </trans-unit>
+      <trans-unit id="network-manager-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="network-manager-search" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-setting-description-BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS" datatype="html">
+        <source>Firewall and network changes older than this are deleted from the history.</source>
+        <target>Ältere Firewall- und Netzwerkänderungen werden aus dem Verlauf gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-setting-description-BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Parallel network state requests.</source>
+        <target>Parallele Abfragen des Netzwerkzustands.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-setting-description-BILLING_NETWORK_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>How often firewall and network state is collected.</source>
+        <target>Wie oft der Zustand von Firewall und Netzwerk abgefragt wird.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-setting-title-BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS" datatype="html">
+        <source>Network change history: retention (days)</source>
+        <target>Verlauf der Netzwerkänderungen: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-setting-title-BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Network state concurrency</source>
+        <target>Netzwerkzustand: Parallelität</target>
+      </trans-unit>
+      <trans-unit id="network-manager-setting-title-BILLING_NETWORK_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>Network state interval (ms)</source>
+        <target>Netzwerkzustand: Intervall (ms)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-settings" datatype="html">
+        <source>Settings</source>
+        <target>Einstellungen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-showList" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="network-manager-sourceHint" datatype="html">
+        <source>An address or network (203.0.113.0/24); empty for any source.</source>
+        <target>Eine Adresse oder ein Netz (203.0.113.0/24); leer für jede Quelle.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-statusApplied" datatype="html">
+        <source>Applied</source>
+        <target>Angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-statusFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-statusPending" datatype="html">
+        <source>Applying</source>
+        <target>Wird angewendet</target>
+      </trans-unit>
+      <trans-unit id="network-manager-statusRollbackPending" datatype="html">
+        <source>Not confirmed</source>
+        <target>Nicht bestätigt</target>
+      </trans-unit>
+      <trans-unit id="network-manager-statusRolledBack" datatype="html">
+        <source>Rolled back</source>
+        <target>Zurückgenommen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-toolingBusy" datatype="html">
+        <source>Installing the tooling. This can take a few minutes; the view refreshes on its own.</source>
+        <target>Die Werkzeuge werden installiert. Das kann einige Minuten dauern; die Ansicht aktualisiert sich selbst.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-toolingMissing" datatype="html">
+        <source>The network tooling is not installed on this server.</source>
+        <target>Die Werkzeuge des Add-ons Netzwerk sind auf diesem Server nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-up" datatype="html">
+        <source>Up</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="network-manager-view" datatype="html">
+        <source>View</source>
+        <target>Ansehen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewFirewall" datatype="html">
+        <source>Firewall rules</source>
+        <target>Firewall-Regeln</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewForwarding" datatype="html">
+        <source>Forwarding and NAT</source>
+        <target>Weiterleitung und NAT</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewHistory" datatype="html">
+        <source>Recent changes</source>
+        <target>Letzte Änderungen</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewIps" datatype="html">
+        <source>Attack detection</source>
+        <target>Angriffserkennung</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewLinks" datatype="html">
+        <source>Bonds and VLANs</source>
+        <target>Bonds und VLANs</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewPolicy" datatype="html">
+        <source>Policy rules</source>
+        <target>Policy-Regeln</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewPorts" datatype="html">
+        <source>Listening ports</source>
+        <target>Offene Ports</target>
+      </trans-unit>
+      <trans-unit id="network-manager-viewRoutes" datatype="html">
+        <source>Routing table</source>
+        <target>Routing-Tabelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-vlanCardTitle" datatype="html">
+        <source>VLAN</source>
+        <target>VLAN</target>
+      </trans-unit>
+      <trans-unit id="network-manager-vlanHint" datatype="html">
+        <source>The parent interface stays as it is. VLANs are kept after reboots; a VLAN on a tunnel that is not up yet is created as soon as the tunnel is up.</source>
+        <target>Die übergeordnete Schnittstelle bleibt unverändert. VLANs bleiben nach Neustarts erhalten; ein VLAN auf einem Tunnel, der noch nicht aktiv ist, wird angelegt, sobald der Tunnel aktiv ist.</target>
+      </trans-unit>
+      <trans-unit id="network-manager-vlanParentUnsupported" datatype="html">
+        <source>The parent interface cannot carry VLANs (Layer 3)</source>
+        <target>Die übergeordnete Schnittstelle kann keine VLANs tragen (Layer 3)</target>
+      </trans-unit>
+      <trans-unit id="network-manager-vlansTitle" datatype="html">
+        <source>VLANs</source>
+        <target>VLANs</target>
+      </trans-unit>
+      <trans-unit id="network-manager-waitingParent" datatype="html">
+        <source>Waiting for the parent interface</source>
+        <target>Wartet auf die übergeordnete Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="network-manager-yes" datatype="html">
+        <source>Yes</source>
+        <target>Ja</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

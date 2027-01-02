@@ -1,0 +1,28 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title" data-testid="network-manager-enable-modal">
+  <p i18n="@@network-manager-enableText">
+    Blocks every incoming connection except the ports selected below. The ports in use on the server are preselected.
+  </p>
+  <fpc-item-card class="d-block" title="Allowed ports" i18n-title="@@network-manager-allowedPorts">
+    <div class="d-flex flex-column gap-1">
+      @for (option of options(); track option.protocol + option.port) {
+        <fpc-form-check
+          [checkId]="'nmEnable-' + option.protocol + '-' + option.port"
+          [name]="'nmEnable-' + option.protocol + '-' + option.port"
+          [ngModel]="option.checked"
+          (ngModelChange)="choose(option, $event)"
+          [disabled]="option.locked"
+          [label]="option.port + '/' + option.protocol + (option.process ? ' (' + option.process + ')' : '')"
+          [attr.data-testid]="'network-manager-enable-port-' + option.protocol + '-' + option.port"
+        />
+      }
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@network-manager-enableRollbackHint">
+    If the server cannot be reached after enabling, the firewall is turned off again automatically.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="primary" (clicked)="submit()" data-testid="network-manager-enable-submit">
+      <span i18n="@@network-manager-enableFirewall">Enable firewall</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

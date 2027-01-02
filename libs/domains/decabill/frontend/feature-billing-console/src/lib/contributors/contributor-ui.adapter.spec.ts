@@ -1,8 +1,12 @@
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { LoadChildrenCallback, Routes } from '@angular/router';
+import { ActivatedRoute, type LoadChildrenCallback, provideRouter, type Routes } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import {
   customerTaskUi,
   defineDecabillContributorUi,
+  dnsAccountSectionUi,
+  dnsZonePageUi,
   serviceTabUi,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import { ContributorInjectorsService } from '@forepath/shared/frontend/util-contributor-ui';
@@ -12,8 +16,14 @@ import type { DecabillNotificationContext } from '../notifications/decabill-noti
 import { toContributorUiModule } from './contributor-ui.adapter';
 import type { ContributorPage } from './contributor-ui.types';
 
+@Component({ template: '' })
+class ZonePage {
+  readonly route = inject(ActivatedRoute).snapshot;
+}
+
 describe('toContributorUiModule', () => {
   const loadTab = jest.fn();
+  const loadSection = jest.fn();
   const pageRoutes: Routes = [{ path: ':id' }];
   const ui = defineDecabillContributorUi({
     key: 'sample',
@@ -33,6 +43,8 @@ describe('toContributorUiModule', () => {
     contributes: [
       serviceTabUi({ id: 'sample', label: () => 'Sample tab', load: loadTab }),
       serviceTabUi({ id: 'plain', load: loadTab }),
+      dnsAccountSectionUi({ load: loadSection }),
+      dnsZonePageUi({ load: async () => ZonePage }),
       customerTaskUi(() => ({ 'sample.open': { title: () => 'Open' } as never })),
     ],
   });
@@ -64,6 +76,37 @@ describe('toContributorUiModule', () => {
 
     expect(loadProviders).toHaveBeenCalledWith(ui);
     expect(routes).toEqual([{ path: '', providers: ['state'], children: pageRoutes }]);
+  });
+
+  it('keeps the section for DNS accounts unloaded and loads the page of a DNS zone together with its state', async () => {
+    const loadProviders = jest.fn().mockResolvedValue(['state']);
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: ContributorInjectorsService, useValue: { loadProviders } }],
+    });
+
+    const loadChildren = module.dnsZoneRoutes?.[0].loadChildren as LoadChildrenCallback;
+
+    expect(module.dnsAccountSections).toEqual([{ ui, load: loadSection }]);
+    expect(loadSection).not.toHaveBeenCalled();
+    expect(await TestBed.runInInjectionContext(() => loadChildren())).toEqual([
+      { path: '', providers: ['state'], children: [{ path: '', component: ZonePage }] },
+    ]);
+  });
+
+  it('tells the page of a DNS zone which zone it is and that it is in the administration', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'dns-zones/:domainId', data: { dnsDomainsAdmin: true }, children: [...(module.dnsZoneRoutes ?? [])] },
+        ]),
+        { provide: ContributorInjectorsService, useValue: { loadProviders: async () => [] } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    const { route } = await harness.navigateByUrl('/dns-zones/z1', ZonePage);
+
+    expect([route.paramMap.get('domainId'), route.data['dnsDomainsAdmin']]).toEqual(['z1', true]);
   });
 
   it('passes on the words', () => {

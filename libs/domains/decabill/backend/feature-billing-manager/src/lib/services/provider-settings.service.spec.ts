@@ -1,8 +1,5 @@
 import { addonSettingsCategory } from '@forepath/decabill/backend/util-contributor-host';
 
-import { BACKUP_SETTINGS } from '../contributors/backup-manager/constants/backup-manager.settings';
-import { NETWORK_MANAGER_SETTINGS } from '../contributors/network-manager/constants/network-manager.settings';
-
 import { buildProviderSettingDefinitions } from './provider-settings.service';
 
 describe('buildProviderSettingDefinitions', () => {
@@ -55,16 +52,22 @@ describe('buildProviderSettingDefinitions', () => {
   });
 
   it('files each add-on module under its own category (one tab per module)', () => {
+    const setting = (key: string) => ({ key, type: 'number' as const, title: key, description: key });
     const definitions = buildProviderSettingDefinitions([
-      { kind: 'addon', group: 'Network', moduleKey: 'network-manager', settings: NETWORK_MANAGER_SETTINGS },
-      { kind: 'addon', group: 'Backups', moduleKey: 'backup-manager', settings: BACKUP_SETTINGS },
+      {
+        kind: 'addon',
+        group: 'DNS',
+        moduleKey: 'dns-manager',
+        settings: [setting('BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER')],
+      },
+      { kind: 'addon', group: 'Backups', moduleKey: 'backup-manager', settings: [setting('BILLING_BACKUPS_INTERVAL')] },
     ]);
     const categoryOf = (key: string) => definitions.find((definition) => definition.key === key)?.category;
 
-    expect(categoryOf('BILLING_NETWORK_MANAGER_COLLECT_INTERVAL')).toBe('addons_network-manager');
+    expect(categoryOf('BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER')).toBe('addons_dns-manager');
     expect(categoryOf('BILLING_BACKUPS_INTERVAL')).toBe('addons_backup-manager');
     expect(new Set(definitions.map((definition) => definition.category))).toEqual(
-      new Set(['addons_network-manager', 'addons_backup-manager']),
+      new Set(['addons_dns-manager', 'addons_backup-manager']),
     );
     expect(definitions.find((definition) => definition.category === 'addons_backup-manager')?.group).toBe('Backups');
   });

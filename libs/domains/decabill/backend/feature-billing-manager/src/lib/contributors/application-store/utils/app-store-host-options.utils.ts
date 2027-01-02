@@ -1,8 +1,8 @@
+import type { BindableAddress } from '@decabill/network-manager-api';
 import { INGRESS_NETWORK_NAME } from '@forepath/decabill/shared/util-app-store';
 
 import { SWARM_DEFAULT_NETWORK } from '../../container-manager/constants/container-swarm.constants';
 import type { ContainerManagerNetworkDto } from '../../container-manager/dto/container-manager.dto';
-import type { BindableAddress } from '../../network-manager/utils/network-manager-detect.utils';
 
 /** Kind of a server address offered for ports published on one address. */
 export type AppStoreAddressKind = 'interconnect' | 'private' | 'public';

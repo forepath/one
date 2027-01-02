@@ -1,0 +1,95 @@
+@if (overview(); as ov) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-manager-panels">
+    <fpc-panel
+      title="Bonds"
+      i18n-title="@@network-manager-bondsTitle"
+      [span]="2"
+      flush
+      data-testid="network-manager-bonds"
+    >
+      <fpc-data-table
+        nested
+        [ariaLabel]="title"
+        [columns]="bondColumns"
+        [rows]="ov.bonds ?? []"
+        [rowId]="rowId"
+        [rowMenu]="rowMenu"
+        (rowAction)="chooseBondAction($event.row, $event.item.id)"
+        emptyIcon="diagram-3"
+      >
+        @if (writable()) {
+          <fpc-button
+            fpcDataTableToolbar
+            variant="dark"
+            iconOnly
+            [disabled]="busy()"
+            [title]="createBondLabel"
+            [ariaLabel]="createBondLabel"
+            (clicked)="openBond(null)"
+            data-testid="network-manager-create-bond"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="diagram-3"
+            i18n-message="@@network-manager-noBonds"
+            message="No bonds yet."
+          />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+    <fpc-panel
+      title="VLANs"
+      i18n-title="@@network-manager-vlansTitle"
+      [span]="2"
+      flush
+      data-testid="network-manager-vlans"
+    >
+      <fpc-data-table
+        nested
+        [ariaLabel]="title"
+        [columns]="vlanColumns"
+        [rows]="ov.vlans ?? []"
+        [rowId]="rowId"
+        [rowMenu]="rowMenu"
+        (rowAction)="chooseVlanAction($event.row, $event.item.id)"
+        emptyIcon="tags"
+      >
+        @if (writable()) {
+          <fpc-button
+            fpcDataTableToolbar
+            variant="dark"
+            iconOnly
+            [disabled]="busy()"
+            [title]="createVlanLabel"
+            [ariaLabel]="createVlanLabel"
+            (clicked)="openVlan(null)"
+            data-testid="network-manager-create-vlan"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <span fpcDataTableEmpty>
+          <fpc-empty-state size="sm" icon="tags" i18n-message="@@network-manager-noVlans" message="No VLANs yet." />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+  </fpc-panel-grid>
+}
+
+<!-- Create / edit bond and VLAN -->
+<decabill-network-bond-modal
+  [(open)]="bondOpen"
+  [overview]="overview()"
+  [bond]="editedBond()"
+  (submitted)="apply($event)"
+/>
+<decabill-network-vlan-modal
+  [(open)]="vlanOpen"
+  [overview]="overview()"
+  [vlan]="editedVlan()"
+  (submitted)="apply($event)"
+/>

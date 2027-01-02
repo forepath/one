@@ -1,3 +1,4 @@
+import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import {
   getProvisioningCredentials,
   hasCompleteProviderCredentials,
@@ -9,14 +10,13 @@ import {
   SUSPENDED_SERVICE_MESSAGE,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { AuthService, getAuthenticationMethod, toSecondFactorProof, UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
 import { CustomerCloudCredentialsService } from '../../../cloud-accounts/services/customer-cloud-credentials.service';
 import type { ServicePlanEntity } from '../../../entities/service-plan.entity';
 import { ServiceLifecycleEventsService } from '../../../lifecycle/services/service-lifecycle-events.service';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import { DOMAIN_MODULE_KEY, MAX_DOMAIN_NAMESERVERS } from '../constants/domain-manager.constants';
 import { domainRenewalLeadDays } from '../constants/domain-manager.settings';
 import type {
@@ -70,7 +70,7 @@ export class DomainsService {
     private readonly lifecycle: DomainLifecycleService,
     private readonly events: DomainEventsService,
     private readonly core: ServiceLifecycleEventsService,
-    private readonly dns: DnsManagerModuleApi,
+    @Inject(DNS_MANAGER_API) private readonly dns: DnsManagerApi,
     private readonly items: SubscriptionItemsRepository,
     private readonly cloudCredentials: CustomerCloudCredentialsService,
     private readonly users: UsersRepository,

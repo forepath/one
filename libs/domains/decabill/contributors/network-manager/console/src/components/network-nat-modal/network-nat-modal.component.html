@@ -1,0 +1,54 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title" data-testid="network-manager-nat-modal">
+  <fpc-item-card class="d-block" title="NAT (masquerade)" i18n-title="@@network-manager-natTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmNatSource"
+          i18n-label="@@network-manager-colSourceNetwork"
+          label="Source network"
+          required
+        >
+          <fpc-form-control
+            controlId="nmNatSource"
+            name="nmNatSource"
+            [(ngModel)]="source"
+            placeholder="10.0.0.0/16"
+            data-testid="network-manager-nat-source"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmNatInterface"
+          i18n-label="@@network-manager-colEgress"
+          label="Outgoing interface"
+          required
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="nmNatInterface"
+            name="nmNatInterface"
+            [(ngModel)]="interfaceName"
+          >
+            @for (name of interfaces(); track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@network-manager-natHint">
+    Hosts of the source network reach other networks with this server's address. Turn on forwarding as well.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!source().trim() || !interfaceName()"
+      (clicked)="submit()"
+      data-testid="network-manager-nat-submit"
+    >
+      <span i18n="@@network-manager-addNat">Add NAT rule</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

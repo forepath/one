@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
+import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
+import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { portRange } from '@forepath/decabill/shared/util-app-store';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
@@ -12,8 +14,6 @@ import {
   type ComposeHostTarget,
 } from '../../container-manager/services/container-manager-module-api.service';
 import { PARALLEL_LIMIT, withinTime } from '../../container-manager/utils/background-work.utils';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
-import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import {
   APP_STORE_MODULE_KEY,
   INGRESS_INSTALLATION_NAME,
@@ -86,8 +86,8 @@ export class AppStoreOperationsService {
     private readonly containerManager: ContainerManagerModuleApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly publisher: BillingNotificationPublisher,
-    @Optional() private readonly dnsApi?: DnsManagerModuleApi,
-    @Optional() private readonly networkApi?: NetworkManagerModuleApi,
+    @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
+    @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkApi?: NetworkManagerApi,
     @Optional() private readonly emailPublisher?: BillingEmailPublisher,
   ) {}
 
@@ -661,7 +661,7 @@ export class AppStoreOperationsService {
 
     const target = { subscriptionId: service.subscription.id, itemId: service.item.id };
 
-    if ((await this.networkApi.peekReadiness(target.subscriptionId, target.itemId)) !== 'ready') {
+    if ((await this.networkApi.peekReadiness(target)) !== 'ready') {
       log.push('Network add-on not ready: firewall openings skipped');
 
       return;

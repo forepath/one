@@ -1,6 +1,7 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { PortClaimsService } from '../../contributor-host/port-claims.service';
 import { AddonEntity } from '../../entities/addon.entity';
 import { BillingAuditLogEntity } from '../../entities/billing-audit-log.entity';
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
@@ -18,7 +19,6 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 import { InterconnectContributorModule } from '../interconnect/interconnect.contributor.module';
 import { registerInterconnectUseRelease } from '../interconnect/utils/interconnect-use-release.utils';
-import { registerHostPortClaims } from '../network-manager/utils/network-manager-port-claims.utils';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import { CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
@@ -145,10 +145,13 @@ export class ContainerManagerContributorModule implements OnModuleInit {
     private readonly swarms: ContainerSwarmsService,
     private readonly swarmReconciler: ContainerSwarmReconcilerService,
     private readonly alertDatasets: ContainerAlertDatasetsService,
+    private readonly portClaims: PortClaimsService,
   ) {}
 
   onModuleInit(): void {
-    registerHostPortClaims(CONTAINER_MANAGER_MODULE_KEY, async (itemId) => await this.swarms.portClaims(itemId));
+    this.portClaims.register(CONTAINER_MANAGER_MODULE_KEY, {
+      listPortClaims: async (serviceId) => await this.swarms.portClaims(serviceId),
+    });
 
     registerInterconnectUseRelease(CONTAINER_MANAGER_MODULE_KEY, (itemId) =>
       this.swarmReconciler.leaveForTeardown(itemId),

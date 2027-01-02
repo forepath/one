@@ -1,0 +1,23 @@
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="t.title" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="network-ips-settings">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (ips().preset; as preset) {
+      <fpc-alert flush variant="info" [message]="presetText(preset.name)" data-testid="network-ips-preset-note" />
+    }
+    <fpc-item-card [title]="t.settings">
+      <decabill-network-ips-fields [form]="form()" [allowlistOnly]="!!ips().preset" [unavailable]="unavailable()" />
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!canSave()"
+      (clicked)="save()"
+      data-testid="network-ips-settings-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

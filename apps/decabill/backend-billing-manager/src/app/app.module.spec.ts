@@ -2,7 +2,6 @@ import {
   BillingModule,
   ContainerManagerContributorModule,
   InterconnectContributorModule,
-  NetworkManagerContributorModule,
 } from '@forepath/decabill/backend';
 
 import { BillingQueueModule } from '../queue/billing-queue.module';
@@ -47,22 +46,14 @@ describe('AppModule.register', () => {
     const billing = findBillingDynamicModule(app.imports);
 
     expect(billing?.imports).toEqual(
-      expect.arrayContaining([
-        ContainerManagerContributorModule,
-        NetworkManagerContributorModule,
-        InterconnectContributorModule,
-      ]),
+      expect.arrayContaining([ContainerManagerContributorModule, InterconnectContributorModule]),
     );
 
     const queue = BillingQueueModule.register();
     const queueBilling = findBillingDynamicModule(queue.imports);
 
     expect(queueBilling?.imports).toEqual(
-      expect.arrayContaining([
-        ContainerManagerContributorModule,
-        NetworkManagerContributorModule,
-        InterconnectContributorModule,
-      ]),
+      expect.arrayContaining([ContainerManagerContributorModule, InterconnectContributorModule]),
     );
   });
 });

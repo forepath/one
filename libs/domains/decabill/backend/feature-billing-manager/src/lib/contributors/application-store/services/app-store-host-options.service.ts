@@ -1,7 +1,7 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
-import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import {
   type AppStoreAddressOption,
   type AppStoreNetworkOption,
@@ -31,7 +31,7 @@ export class AppStoreHostOptionsService {
 
   constructor(
     private readonly containerManager: ContainerManagerModuleApi,
-    @Optional() private readonly networkApi?: NetworkManagerModuleApi,
+    @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkApi?: NetworkManagerApi,
   ) {}
 
   async load(
@@ -53,7 +53,10 @@ export class AppStoreHostOptionsService {
 
     try {
       return toAddressOptions(
-        await this.networkApi.bindableAddresses({ subscriptionId: service.subscription.id, itemId: service.item.id }),
+        await this.networkApi.listBindableAddresses({
+          subscriptionId: service.subscription.id,
+          itemId: service.item.id,
+        }),
       );
     } catch (error) {
       this.logger.debug(`Addresses of ${service.item.id} not read: ${(error as Error).message}`);

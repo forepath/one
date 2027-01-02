@@ -1,9 +1,9 @@
+import type { PortClaim } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import { AddonOfferingService } from '../../../services/addon-offering.service';
 import { InterconnectModuleApi } from '../../interconnect/services/interconnect-module-api.service';
-import type { HostPortClaim } from '../../network-manager/utils/network-manager-port-claims.utils';
 import { CONTAINER_MANAGER_MODULE_KEY } from '../constants/container-manager.constants';
 import {
   isFormerManager,
@@ -531,7 +531,7 @@ export class ContainerSwarmsService {
   }
 
   /** Ports a swarm uses on each of its servers: Docker's own and the published ones (routing mesh). */
-  async portClaims(itemId: string): Promise<HostPortClaim[]> {
+  async portClaims(itemId: string): Promise<PortClaim[]> {
     const [node] = await this.nodes.findByItemIds([itemId]);
     const [swarm] = node ? await this.swarms.findByIds([node.swarmId]) : [];
 

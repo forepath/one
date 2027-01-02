@@ -1,0 +1,71 @@
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="title()" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="network-preset-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (readOnly()) {
+      <fpc-alert flush variant="info" [message]="t.readOnly" data-testid="network-preset-read-only" />
+    }
+    <fpc-item-card [title]="t.general">
+      <div class="row g-3">
+        @if (adminMode() && !preset()) {
+          <div class="col-12">
+            <fpc-form-field forId="nmPresetCustomer" [label]="t.customer" [hint]="t.customerHint">
+              <ng-container
+                decabillCustomerSelect
+                inputId="nmPresetCustomer"
+                [selectedUserId]="form().userId"
+                (selectedUserIdChange)="form().userId = $event"
+              />
+            </fpc-form-field>
+          </div>
+        }
+        <div class="col-12">
+          <fpc-form-field forId="nmPresetName" [label]="t.name" required>
+            <fpc-form-control
+              controlId="nmPresetName"
+              name="nmPresetName"
+              [maxLength]="100"
+              [disabled]="readOnly()"
+              [(ngModel)]="form().name"
+              data-testid="network-preset-name"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-field forId="nmPresetDescription" [label]="t.description">
+            <fpc-form-control
+              controlId="nmPresetDescription"
+              name="nmPresetDescription"
+              [maxLength]="500"
+              [disabled]="readOnly()"
+              [(ngModel)]="form().description"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </fpc-item-card>
+    <fpc-item-card [title]="kind() === 'ips' ? t.settings : t.rules">
+      @if (kind() === 'ips') {
+        <decabill-network-ips-fields [form]="form().ips" [readOnly]="readOnly()" />
+      } @else {
+        <decabill-network-preset-rules [form]="form()" [readOnly]="readOnly()" />
+      }
+    </fpc-item-card>
+    @if (serviceCount() > 0 && !readOnly()) {
+      <p class="small text-body-secondary mb-0" data-testid="network-preset-rollout-hint">{{ t.rolloutHint }}</p>
+    }
+  </div>
+  @if (!readOnly()) {
+    <ng-container *fpcModalFooter>
+      <fpc-button
+        variant="primary"
+        [loading]="busy()"
+        [disabled]="!canSave()"
+        (clicked)="save()"
+        data-testid="network-preset-save"
+        >{{ t.save }}</fpc-button
+      >
+    </ng-container>
+  }
+</fpc-modal>

@@ -6,6 +6,7 @@ import * as cloudProviders from '@forepath/shared/backend/util-cloud-providers';
 import * as containerRuntime from '@forepath/shared/backend/util-container-runtime';
 import * as contributors from '@forepath/shared/backend/util-contributors';
 import * as database from '@forepath/shared/backend/util-database';
+import * as hostnames from '@forepath/shared/backend/util-hostnames';
 import * as settings from '@forepath/shared/backend/util-settings-overrides';
 import * as tcpPort from '@forepath/shared/backend/util-tcp-port';
 import * as contract from '@forepath/shared/shared/util-contributor-contract';
@@ -25,6 +26,7 @@ export const HOST_MODULES: Readonly<Record<string, object>> = {
   '@forepath/shared/backend/util-container-runtime': containerRuntime,
   '@forepath/shared/backend/util-contributors': contributors,
   '@forepath/shared/backend/util-database': database,
+  '@forepath/shared/backend/util-hostnames': hostnames,
   '@forepath/shared/backend/util-settings-overrides': settings,
   '@forepath/shared/backend/util-tcp-port': tcpPort,
   '@forepath/shared/shared/util-contributor-contract': contract,

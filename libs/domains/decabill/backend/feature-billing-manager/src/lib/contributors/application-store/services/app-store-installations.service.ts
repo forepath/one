@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import { isOsImageCompatible } from '@forepath/decabill/backend/util-contributor-host';
 import {
   compareSemVer,
@@ -11,7 +12,14 @@ import {
   templateTargets,
 } from '@forepath/decabill/shared/util-app-store';
 import { generateNameCandidate } from '@forepath/shared/backend/util-hostnames';
-import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import {
@@ -19,7 +27,6 @@ import {
   type OwnedStackInfo,
   type SwarmInfo,
 } from '../../container-manager/services/container-swarm-module-api.service';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import {
   APP_STORE_ERROR_CODES,
   APP_STORE_MODULE_KEY,
@@ -121,7 +128,7 @@ export class AppStoreInstallationsService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly hostOptions: AppStoreHostOptionsService,
     private readonly changes: AppStoreSwarmChangesRepository,
-    @Optional() private readonly dnsApi?: DnsManagerModuleApi,
+    @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
     @Optional() private readonly swarms?: ContainerSwarmModuleApi,
     @Optional() private readonly webEntries?: AppStoreWebEntriesRepository,
   ) {}

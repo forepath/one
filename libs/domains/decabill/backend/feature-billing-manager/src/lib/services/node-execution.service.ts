@@ -7,6 +7,8 @@ import type {
 } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
+import { nodeAgentListenPort } from '../node-agents/node-agent.settings';
+
 import { SshExecutorService } from './ssh-executor.service';
 
 const SSH_PORT = 22;
@@ -50,6 +52,10 @@ export class NodeExecutionService {
   /** Whether commands for this item go through its node agent right now (enrolled and connected). */
   async usesAgent(target: Pick<NodeExecutionTarget, 'id'>): Promise<boolean> {
     return await this.agentOnline(target.id);
+  }
+
+  getAgentPort(): number {
+    return nodeAgentListenPort();
   }
 
   /** Transport that would be used now; null when the node cannot be reached at all. */

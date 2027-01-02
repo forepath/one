@@ -148,7 +148,7 @@ Add-ons können für eigene Zwecke Ports zwischen Mitgliedern öffnen, zum Beisp
 
 ### Zusammenspiel mit dem Add-on Netzwerk
 
-Interconnect fasst Firewall und Netzwerkkonfiguration des Servers nie selbst an. Jede Änderung am Server ist eine eigene Änderung über `NetworkManagerModuleApi.applyOwnedChange` (Besitzermodul `interconnect`, Referenz = ID der Verbindung oder des Mitglieds) und nutzt damit die Sperre je Service, die Sperre auf dem Server `/run/decabill-network-change.lock`, Commit-Confirm mit automatischer Rücknahme und den Änderungsverlauf des Add-ons Netzwerk (Arten `interconnect.*`). Das Add-on Netzwerk hält für Interconnect:
+Interconnect fasst Firewall und Netzwerkkonfiguration des Servers nie selbst an. Jede Änderung am Server ist eine eigene Änderung über `NetworkManagerApi.applyOwnedChange` (Besitzermodul `interconnect`, Referenz = ID der Verbindung oder des Mitglieds) und nutzt damit die Sperre je Service, die Sperre auf dem Server `/run/decabill-network-change.lock`, Commit-Confirm mit automatischer Rücknahme und den Änderungsverlauf des Add-ons Netzwerk (Arten `interconnect.*`). Das Add-on Netzwerk hält für Interconnect:
 
 - eingehende Freigaben für den UDP-Port jeder WireGuard- und VXLAN-Verbindung (Quelle: die Underlay-Adresse der Gegenseite) und für GRE (Protokoll `gre`) bei GRE- und gretap-Verbindungen,
 - das Annehmen von Verkehr auf `dic-*`-Schnittstellen (bei firewalld mit genauen Schnittstellennamen, da firewalld keine Platzhalter kennt),

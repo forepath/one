@@ -177,28 +177,6 @@ function dependencyHealthSeverity(data: Readonly<Record<string, unknown>>): InAp
 export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   Record<BillingNotificationEventType, BillingInAppNotificationRule>
 > = {
-  // Host management add-ons.
-  'network_change.applied': {
-    audience: 'customer',
-    // IDS / IPS put back by itself, for example after a restart of the server: nobody has changed anything.
-    severity: (data) => (data['kind'] === 'ips.repair' ? null : 'success'),
-    params: [...SERVICE_ITEM, 'changeId', 'kind'],
-  },
-  'network_change.rolled_back': {
-    audience: 'customer',
-    severity: 'warning',
-    params: [...SERVICE_ITEM, 'changeId', 'kind'],
-  },
-  'firewall_rule.created': {
-    audience: 'customer',
-    severity: 'info',
-    params: [...SERVICE_ITEM, 'ruleId', 'backend'],
-  },
-  'firewall_rule.deleted': {
-    audience: 'customer',
-    severity: 'info',
-    params: [...SERVICE_ITEM, 'ruleId', 'backend'],
-  },
   // Interconnect (peering events to both sides). Network create / update / delete and a member leaving are confirmed
   // by the console that triggered them; member join / failure and link up / down reach the console as resolvable
   // add-on notices of the service (`interconnect.join_failed`, `interconnect.link_down`): webhooks only here.
@@ -297,13 +275,6 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   },
   // Domains of customers (name only); adding, changing and deleting is confirmed by the console itself.
   'dns_zone.activated': { audience: 'customer', severity: 'success', params: [['zoneId', 'id'], 'name'] },
-  'dns_zone.expiring': { audience: 'customer', severity: 'warning', params: [['zoneId', 'id'], 'name', 'removalAt'] },
-  'dns_zone.expired': { audience: 'customer', severity: 'warning', params: [['zoneId', 'id'], 'name'] },
-  'dns_zone.records_left': {
-    audience: 'customer',
-    severity: 'warning',
-    params: [['zoneId', 'id'], 'name', 'records'],
-  },
   // Own DNS accounts of customers, like the cloud accounts: names and codes only, never credentials.
   // Locked by staff, like suspended services; the unlock ends the notice.
   'customer_dns_account.locked': {

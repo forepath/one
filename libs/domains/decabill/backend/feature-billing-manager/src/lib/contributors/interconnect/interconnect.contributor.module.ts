@@ -2,6 +2,7 @@ import { UserEntity, UsersRepository } from '@forepath/identity/backend';
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { PortClaimsService } from '../../contributor-host/port-claims.service';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { AddonEntity } from '../../entities/addon.entity';
 import { BillingAuditLogEntity } from '../../entities/billing-audit-log.entity';
@@ -21,17 +22,9 @@ import { SubscriptionsRepository } from '../../repositories/subscriptions.reposi
 import { AddonModuleRegistryService } from '../../services/addon-module-registry.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
-import { NetworkManagerContributorModule } from '../network-manager/network-manager.contributor.module';
-import { registerNetworkInterfaceOwner } from '../network-manager/utils/network-manager-interface-owners.utils';
-import { registerHostPortClaims } from '../network-manager/utils/network-manager-port-claims.utils';
-import { registerHostTunnels } from '../network-manager/utils/network-manager-tunnels.utils';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
-import {
-  INTERCONNECT_DISPLAY_NAME,
-  INTERCONNECT_INTERFACE_PREFIX,
-  INTERCONNECT_MODULE_KEY,
-} from './constants/interconnect.constants';
+import { INTERCONNECT_MODULE_KEY } from './constants/interconnect.constants';
 import { AdminInterconnectServiceController } from './controllers/admin-interconnect-service.controller';
 import { AdminInterconnectController } from './controllers/admin-interconnect.controller';
 import { InterconnectServiceController } from './controllers/interconnect-service.controller';
@@ -56,13 +49,11 @@ export const INTERCONNECT_CONTRIBUTOR_KEY = INTERCONNECT_MODULE_KEY;
 
 /**
  * Interconnect add-on contributor: customer networks across servers (API, entities, reconcile and collect jobs, the
- * add-on module). Host changes go through the Network Manager pipeline ({@link NetworkManagerContributorModule}'s
- * module API); tooling, FRR and detection through the global NodeExecutionService. The peering emails use a local
+ * add-on module). Host changes go through the add-on Network (`NETWORK_MANAGER_API`); tooling, FRR and detection through the global NodeExecutionService. The peering emails use a local
  * BillingEmailPublisher (the email dispatcher is provided globally).
  */
 @Module({
   imports: [
-    NetworkManagerContributorModule,
     TypeOrmModule.forFeature([
       SubscriptionEntity,
       SubscriptionItemEntity,
@@ -108,7 +99,12 @@ export const INTERCONNECT_CONTRIBUTOR_KEY = INTERCONNECT_MODULE_KEY;
     InterconnectLifecycleService,
     InterconnectModuleApi,
   ],
-  exports: [InterconnectModuleApi, InterconnectNetworksService, InterconnectReconcilerService],
+  exports: [
+    InterconnectModuleApi,
+    InterconnectNetworksService,
+    InterconnectReconcilerService,
+    InterconnectTopologyService,
+  ],
 })
 export class InterconnectContributorModule implements OnModuleInit {
   constructor(
@@ -118,13 +114,13 @@ export class InterconnectContributorModule implements OnModuleInit {
     private readonly collectService: InterconnectCollectService,
     private readonly addonsRepository: AddonsRepository,
     private readonly topology: InterconnectTopologyService,
+    private readonly portClaims: PortClaimsService,
   ) {}
 
   onModuleInit(): void {
-    // dic-* interfaces are listed with their owner in the Network Manager tab (no hard import there).
-    registerNetworkInterfaceOwner(INTERCONNECT_INTERFACE_PREFIX, INTERCONNECT_MODULE_KEY, INTERCONNECT_DISPLAY_NAME);
-    registerHostPortClaims(INTERCONNECT_MODULE_KEY, async (itemId) => await this.topology.portClaims(itemId));
-    registerHostTunnels(INTERCONNECT_MODULE_KEY, async (itemId) => await this.topology.tunnels(itemId));
+    this.portClaims.register(INTERCONNECT_MODULE_KEY, {
+      listPortClaims: async (serviceId) => await this.topology.portClaims(serviceId),
+    });
 
     for (const module of createBuiltinAddonModules({
       lifecycle: this.lifecycle,

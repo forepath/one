@@ -2,6 +2,7 @@ import { UserEntity, UsersRepository } from '@forepath/identity/backend';
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { PortClaimsService } from '../../contributor-host/port-claims.service';
 import { DnsZoneGrantEntity } from '../../dns/entities/dns-zone-grant.entity';
 import { DnsZoneEntity } from '../../dns/entities/dns-zone.entity';
 import { DnsZoneGrantsRepository } from '../../dns/repositories/dns-zone-grants.repository';
@@ -28,9 +29,6 @@ import { HostnameReservationService } from '../../services/hostname-reservation.
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 import { ContainerManagerContributorModule } from '../container-manager/container-manager.contributor.module';
 import { ContainerManagerModuleApi } from '../container-manager/services/container-manager-module-api.service';
-import { DnsManagerContributorModule } from '../dns-manager/dns-manager.contributor.module';
-import { NetworkManagerContributorModule } from '../network-manager/network-manager.contributor.module';
-import { registerHostPortClaims } from '../network-manager/utils/network-manager-port-claims.utils';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import { APP_STORE_MODULE_KEY } from './constants/application-store.constants';
@@ -67,7 +65,7 @@ export const APP_STORE_CONTRIBUTOR_KEY = APP_STORE_MODULE_KEY;
 /**
  * Application Store add-on contributor: signed template repositories, the catalog, installations as Container
  * Manager compose projects or stacks owned by the store, and the add-on module. Builds on the Container Manager (required) and
- * uses the DNS Manager and Network Manager module APIs when they are active.
+ * uses the DNS Manager and the API of Network when they are active.
  */
 @Module({
   imports: [
@@ -86,8 +84,6 @@ export const APP_STORE_CONTRIBUTOR_KEY = APP_STORE_MODULE_KEY;
       ...APP_STORE_ENTITIES,
     ]),
     ContainerManagerContributorModule,
-    DnsManagerContributorModule,
-    NetworkManagerContributorModule,
   ],
   controllers: [
     ApplicationStoreController,
@@ -143,10 +139,13 @@ export class ApplicationStoreContributorModule implements OnModuleInit {
     private readonly swarmRunner: AppStoreSwarmOperationsService,
     private readonly moduleApi: AppStoreModuleApi,
     private readonly containerManager: ContainerManagerModuleApi,
+    private readonly portClaims: PortClaimsService,
   ) {}
 
   onModuleInit(): void {
-    registerHostPortClaims(APP_STORE_MODULE_KEY, async (itemId) => await this.moduleApi.portClaims(itemId));
+    this.portClaims.register(APP_STORE_MODULE_KEY, {
+      listPortClaims: async (serviceId) => await this.moduleApi.portClaims(serviceId),
+    });
     this.containerManager.registerOwnerLookup(
       APP_STORE_MODULE_KEY,
       async (itemId, project, refs) => await this.moduleApi.ownsProject(itemId, project, refs),

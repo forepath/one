@@ -103,14 +103,14 @@ describe('decabillNotificationPresenters', () => {
   });
 
   it('links service events to the viewer console', () => {
-    const evt = event('network_change.rolled_back', { subscriptionId: 's-1', itemId: 'i-1' });
+    const evt = event('backup.failed', { subscriptionId: 's-1', itemId: 'i-1' });
 
-    expect(set.types['network_change.rolled_back'].link?.(evt)).toEqual({
-      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'network-manager'],
+    expect(set.types['backup.failed'].link?.(evt)).toEqual({
+      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'backups'],
     });
     staff = true;
-    expect(set.types['network_change.rolled_back'].link?.(evt)).toEqual({
-      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'network-manager'],
+    expect(set.types['backup.failed'].link?.(evt)).toEqual({
+      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'backups'],
     });
   });
 
@@ -143,20 +143,18 @@ describe('decabillNotificationPresenters', () => {
     const known = event(
       'addon.notice',
       {
-        moduleKey: 'network-manager',
-        code: 'network_manager.preset_failed',
-        preset: 'Web',
+        moduleKey: 'interconnect',
+        code: 'interconnect.link_down',
+        interfaceName: 'wg0',
         subscriptionId: 's',
         itemId: 'i',
       },
-      { source: 'network-manager' },
+      { source: 'interconnect' },
     );
 
-    expect(text(presenter.title, known)).toBe('Preset not applied');
-    expect(text(presenter.message, known)).toBe(
-      'The preset Web could not be applied to this server. The rollout stopped here.',
-    );
-    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'network-manager'] });
+    expect(text(presenter.title, known)).toBe('Interconnect link down');
+    expect(text(presenter.message, known)).toBe('The Interconnect link wg0 of this server is down.');
+    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'interconnect'] });
 
     const external = event(
       'addon.notice',
@@ -168,7 +166,7 @@ describe('decabillNotificationPresenters', () => {
     expect(text(presenter.message, external)).toBe('Backup failed');
     expect(presenter.link?.(external)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'details'] });
     expect(text(presenter.message, event('addon.notice', { moduleKey: 'x', code: 'x.y' }))).toContain('x.y');
-    expect(set.sources?.['network-manager']).toBe('Network');
+    expect(set.sources?.['interconnect']).toBe('Interconnect');
   });
 
   it('presents the recovery notices of the built-in add-ons', () => {
@@ -180,11 +178,11 @@ describe('decabillNotificationPresenters', () => {
         { severity: 'success', source: moduleKey },
       );
 
-    expect(text(presenter.message, recovery('network-manager', 'network_manager.ips_inactive.resolved'))).toBe(
-      'Attacks on this server are detected again.',
+    expect(text(presenter.message, recovery('interconnect', 'interconnect.link_down.resolved'))).toBe(
+      'All Interconnect links of this server are up again.',
     );
-    expect(presenter.link?.(recovery('network-manager', 'network_manager.preset_failed.resolved'))).toEqual({
-      commands: ['/subscriptions', 's', 'services', 'i', 'network-manager'],
+    expect(presenter.link?.(recovery('interconnect', 'interconnect.join_failed.resolved'))).toEqual({
+      commands: ['/subscriptions', 's', 'services', 'i', 'interconnect'],
     });
   });
 });

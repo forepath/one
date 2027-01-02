@@ -17,6 +17,7 @@ import type {
   ContributorPage,
   ContributorPageTab,
   ContributorUiModule,
+  LazyDnsAccountSection,
   LazyServiceTab,
   OfferPlanFieldsComponent,
   OrderPlanFields,
@@ -44,6 +45,16 @@ export function collectContributorTabComponents(
 /** Tabs of contributor libraries by tab id (first module wins). They are loaded when they are opened. */
 export function collectContributorLazyTabs(modules: readonly ContributorUiModule[]): Record<string, LazyServiceTab> {
   return Object.assign({}, ...[...modules].reverse().map((module) => module.lazyTabs ?? {}));
+}
+
+/** What the modules show on the page of an own DNS account, in their order. */
+export function collectDnsAccountSections(modules: readonly ContributorUiModule[]): readonly LazyDnsAccountSection[] {
+  return modules.flatMap((module) => module.dnsAccountSections ?? []);
+}
+
+/** The page of a DNS zone in the administration (first module wins). */
+export function collectDnsZoneRoutes(modules: readonly ContributorUiModule[]): Route[] {
+  return modules.flatMap((module) => module.dnsZoneRoutes ?? []).slice(0, 1);
 }
 
 /** Localized service tab names by tab id (first module wins). Call after the locale is loaded. */

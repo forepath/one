@@ -1,6 +1,6 @@
 import type { Registration } from '@forepath/shared/backend/util-contributors';
 
-import { alertRules, meters, serviceConditions, serviceTab } from './surface.contributions';
+import { alertRules, meters, portClaims, serviceConditions, serviceTab } from './surface.contributions';
 
 const registration = { key: 'acme' } as Registration;
 const rule = (key: string) => ({
@@ -17,6 +17,10 @@ describe('surfaces of add-ons', () => {
       type: 'decabill.service-tab',
       value: { id: 'acme', label: 'Acme', order: 10 },
     });
+  });
+
+  it('take the ports of an add-on', () => {
+    expect(portClaims({ listPortClaims: async () => [] }).type).toBe('decabill.port-claims');
   });
 
   it('refuse a tab without a name', () => {

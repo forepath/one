@@ -13,7 +13,6 @@ import type { AccountingJournalEntryEntity } from '../accounting/entities/accoun
 import type { AccountingPeriodEntity } from '../accounting/entities/accounting-period.entity';
 import type { AccountingPostingIssueEntity } from '../accounting/entities/accounting-posting-issue.entity';
 import type { AccountingVatReturnEntity } from '../accounting/entities/accounting-vat-return.entity';
-import type { DnsZoneGrantEntity } from '../dns/entities/dns-zone-grant.entity';
 import type { DnsZoneEntity } from '../dns/entities/dns-zone.entity';
 import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import type { AddonEntity } from '../entities/addon.entity';
@@ -886,18 +885,9 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
 
   /** DNS zone administration; never provider credentials. */
   publishDnsZone(
-    type:
-      | 'dns_zone.created'
-      | 'dns_zone.updated'
-      | 'dns_zone.deleted'
-      | 'dns_zone.verified'
-      | 'dns_zone.activated'
-      | 'dns_zone.expiring'
-      | 'dns_zone.expired'
-      | 'dns_zone.records_left',
+    type: 'dns_zone.created' | 'dns_zone.updated' | 'dns_zone.deleted' | 'dns_zone.verified' | 'dns_zone.activated',
     zone: Pick<DnsZoneEntity, 'id' | 'name' | 'kind' | 'providerType' | 'status' | 'isServiceHostnameZone'> &
       Partial<Pick<DnsZoneEntity, 'ownerUserId' | 'customerDnsAccountId'>>,
-    extra: { removalAt?: string; records?: string } = {},
   ): void {
     this.publish(
       type,
@@ -910,43 +900,9 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
         isServiceHostnameZone: zone.isServiceHostnameZone,
         ownerUserId: zone.ownerUserId ?? null,
         customerDnsAccountId: zone.customerDnsAccountId ?? null,
-        ...extra,
       },
       zone.ownerUserId ?? undefined,
     );
-  }
-
-  /** Zone grant of a service (DNS Manager add-on). */
-  publishDnsZoneGrant(
-    type: 'dns_zone.grant.created' | 'dns_zone.grant.updated' | 'dns_zone.grant.deleted',
-    grant: Pick<DnsZoneGrantEntity, 'id' | 'subscriptionId' | 'zoneId' | 'scope' | 'label' | 'access' | 'origin'>,
-  ): void {
-    this.publish(type, {
-      id: grant.id,
-      subscriptionId: grant.subscriptionId,
-      zoneId: grant.zoneId,
-      scope: grant.scope,
-      label: grant.scope === 'subdomain' ? grant.label : null,
-      access: grant.access,
-      origin: grant.origin,
-    });
-  }
-
-  /** Record change through the DNS Manager; never the record content (may hold verification tokens). */
-  publishDnsRecord(
-    type: 'dns_zone.record.created' | 'dns_zone.record.updated' | 'dns_zone.record.deleted',
-    payload: {
-      /** Null: changed on the Domains page, not through a service. */
-      subscriptionId: string | null;
-      grantId: string | null;
-      zoneId: string;
-      recordId: string;
-      recordType: string;
-      name: string;
-      actor: 'admin' | 'customer';
-    },
-  ): void {
-    this.publish(type, payload);
   }
 
   /** Promotion master data; never the description or the advantage configuration. */

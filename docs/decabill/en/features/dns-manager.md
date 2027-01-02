@@ -92,8 +92,9 @@ The DNS add-on is an **integrated add-on**: Decabill keeps its catalog add-on in
 
 The add-on is a **self-contained first-party contributor**, packaged like the Containers add-on:
 
-- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` with the customer and admin DNS controllers, the DNS add-on service, label holds and the add-on module definition. Platform DNS stays in the core (`dns/`): providers, zones, plan zone offers, zone grants and service host names. The DNS provider registry is a host singleton shared by both.
-- **Console** (`contributors/dns-manager`): the `dnsManagerContributorUi` module with the service tab, its HTTP service, types and constants.
+- **Backend** (`libs/domains/decabill/contributors/dns-manager/backend`): a library of its own with the customer and admin DNS controllers, services, label holds, settings, the background job and one root file (`dns-manager.contributor.ts`) that declares everything it adds. Platform DNS stays in the core (`dns/`): providers, zones, plan zone offers, zone grants and service host names. The DNS provider registry is a host singleton shared by both.
+- **Console** (`libs/domains/decabill/contributors/dns-manager/console`): a library of its own with the root file `dns-manager.contributor-ui.ts`, the service tab, the pages of the domains, their NgRx store, HTTP services, types and texts.
+- **For other add-ons** (`libs/domains/decabill/contributors/dns-manager/api`): the interface `DnsManagerApi` behind the token `DNS_MANAGER_API`.
 
 ### Configuration
 
@@ -187,7 +188,7 @@ Record names are entered relative to the grant (`@` for its root). Before an upd
 
 ### Owned records
 
-Records another add-on creates through the DNS add-on's internal module API (`DnsManagerModuleApi.ensureOwnedRecord`, `removeOwnedRecords`), for example the hostnames of [Application Store](./application-store.md) installations, are marked in `billing_dns_owned_records` (grant, provider record id, owner module and reference; no record contents). The tab shows them with a lock and the owner's name and without edit or delete; the API refuses changes with `403` and `code: DNS_RECORD_OWNED_BY_MODULE`, through every grant that covers the zone. The owner acts for the customer: records go only into grants the customer can write, the record quota applies, and an existing record of the same name is never taken over. Releasing a grant removes its rows with its records.
+Records another add-on creates through the DNS add-on's internal API (`DnsManagerApi.ensureOwnedRecord`, `removeOwnedRecords`), for example the hostnames of [Application Store](./application-store.md) installations, are marked in `billing_dns_owned_records` (grant, provider record id, owner module and reference; no record contents). The tab shows them with a lock and the owner's name and without edit or delete; the API refuses changes with `403` and `code: DNS_RECORD_OWNED_BY_MODULE`, through every grant that covers the zone. The owner acts for the customer: records go only into grants the customer can write, the record quota applies, and an existing record of the same name is never taken over. Releasing a grant removes its rows with its records.
 
 ### Security
 

@@ -7,11 +7,14 @@ function nameOf(guard: unknown): string {
   return guard.name || 'configured guard';
 }
 
-async function describePage(route: Route, parentPath: string, parentGuards: string[]): Promise<string[]> {
+/** Runs the function of a lazy route, for example with the services that it injects. */
+export type RunLoad = <T>(load: () => T) => T;
+
+async function describePage(route: Route, parentPath: string, parentGuards: string[], run: RunLoad): Promise<string[]> {
   const path = [parentPath, route.path].filter(Boolean).join('/');
   const guards = [...parentGuards, ...[...(route.canMatch ?? []), ...(route.canActivate ?? [])].map(nameOf)];
   const inherited = [...guards, ...(route.canActivateChild ?? []).map(nameOf)];
-  const children = [...(route.children ?? []), ...(await loadChildren(route))];
+  const children = [...(route.children ?? []), ...(await loadChildren(route, run))];
   const isPage = route.component || route.loadComponent;
   const goesTo =
     route.redirectTo === undefined ? undefined : typeof route.redirectTo === 'string' ? route.redirectTo : '…';
@@ -21,13 +24,13 @@ async function describePage(route: Route, parentPath: string, parentGuards: stri
           `/${path}: ${[...new Set(guards)].join(' + ') || 'open'}${goesTo === undefined ? '' : ` -> /${goesTo.replace(/^\//, '')}`}`,
         ]
       : [];
-  const nested = await Promise.all(children.map((child) => describePage(child, path, inherited)));
+  const nested = await Promise.all(children.map((child) => describePage(child, path, inherited, run)));
 
   return [...own, ...nested.flat()];
 }
 
-async function loadChildren(route: Route): Promise<Routes> {
-  const loaded = (await route.loadChildren?.()) as Routes | { default: Routes } | undefined;
+async function loadChildren(route: Route, run: RunLoad): Promise<Routes> {
+  const loaded = (await run(() => route.loadChildren?.())) as Routes | { default: Routes } | undefined;
 
   return loaded === undefined ? [] : Array.isArray(loaded) ? loaded : loaded.default;
 }
@@ -37,8 +40,8 @@ async function loadChildren(route: Route): Promise<Routes> {
  * with a stored list, so that a page that loses its guard or its address shows up. The guards only keep pages tidy: what
  * somebody may see is decided by the API.
  */
-export async function describePages(routes: Routes): Promise<string[]> {
-  const pages = await Promise.all(routes.map((route) => describePage(route, '', [])));
+export async function describePages(routes: Routes, run: RunLoad = (load) => load()): Promise<string[]> {
+  const pages = await Promise.all(routes.map((route) => describePage(route, '', [], run)));
 
   return [...new Set(pages.flat())].sort();
 }

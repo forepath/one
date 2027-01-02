@@ -18,7 +18,6 @@ import { SubscriptionsRepository } from '../../repositories/subscriptions.reposi
 import { AddonModuleRegistryService } from '../../services/addon-module-registry.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
-import { DnsManagerContributorModule } from '../dns-manager/dns-manager.contributor.module';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import { DOMAIN_MODULE_KEY } from './constants/domain-manager.constants';
@@ -54,7 +53,6 @@ export const DOMAIN_MANAGER_CONTRIBUTOR_KEY = DOMAIN_MODULE_KEY;
       UserEntity,
       ...DOMAIN_MANAGER_ENTITIES,
     ]),
-    DnsManagerContributorModule,
   ],
   controllers: [DomainsController, AdminDomainsController],
   providers: [

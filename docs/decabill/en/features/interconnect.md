@@ -148,7 +148,7 @@ Add-ons can open ports between members for their own use, for example a Docker s
 
 ### Network integration
 
-Interconnect never touches the firewall or the network configuration of the server itself. Every host change is one owned change through `NetworkManagerModuleApi.applyOwnedChange` (owner module `interconnect`, reference = link or member id), so it shares the per-service lock, the host lock `/run/decabill-network-change.lock`, commit-confirm with the automatic rollback and the Network change history (kinds `interconnect.*`). The Network add-on owns for Interconnect:
+Interconnect never touches the firewall or the network configuration of the server itself. Every host change is one owned change through `NetworkManagerApi.applyOwnedChange` (owner module `interconnect`, reference = link or member id), so it shares the per-service lock, the host lock `/run/decabill-network-change.lock`, commit-confirm with the automatic rollback and the Network change history (kinds `interconnect.*`). The Network add-on owns for Interconnect:
 
 - input openings for the UDP port of each WireGuard and VXLAN link (source: the peer's underlay address) and for GRE (protocol `gre`) of GRE and gretap links,
 - accepting traffic on `dic-*` interfaces (exact interface names on firewalld, which has no wildcards),

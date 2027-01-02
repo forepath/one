@@ -6,7 +6,6 @@ import {
   collectContributorRoutes,
   collectContributorTabComponents,
 } from './contributor-ui.registry';
-import { DNS_MANAGER_TAB_ID } from './dns-manager/dns-manager.constants';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './first-party-contributor-ui.modules';
 import { INTERCONNECT_TAB_ID } from './interconnect/interconnect.constants';
 
@@ -24,16 +23,15 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(tabs[CONTAINER_MANAGER_TAB_ID]).toBeDefined();
-    expect(tabs[DNS_MANAGER_TAB_ID]).toBeDefined();
     expect(ngrx.facades).toContain(ContainerManagerFacade);
     expect(ngrx.states.map((state) => state.name)).toContain('containerManager');
-    expect(ngrx.states.map((state) => state.name)).toEqual(expect.arrayContaining(['networkManager', 'interconnect']));
+    expect(ngrx.states.map((state) => state.name)).toContain('interconnect');
     expect(routes.customer).toEqual([]);
     expect(routes.admin).toEqual([]);
   });
 
   it('includes empty first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(22);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(20);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);
@@ -45,11 +43,8 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
 
     expect(Object.keys(pages.customer)).toEqual([
       'swarms',
-      'domains',
       'registered-domains',
       'domain-contacts',
-      'firewall-presets',
-      'ips-presets',
       'networks',
       'application-store',
       'applications',
@@ -60,11 +55,8 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
     ]);
     expect(Object.keys(pages.admin)).toEqual([
       'swarms',
-      'domains',
       'registered-domains',
       'domain-contacts',
-      'firewall-presets',
-      'ips-presets',
       'networks',
       'application-store',
       'applications',
@@ -73,10 +65,6 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
       'backup-targets',
       'alert-channels',
       'alert-presets',
-    ]);
-    // The admin list of the DNS zones is a tab of Providers.
-    expect(pages.admin['domains'].routes).toEqual([
-      expect.objectContaining({ path: '', redirectTo: '/administration/dns-zones' }),
     ]);
     expect(pages.customer['networks'].routes.map((route) => route.path)).toEqual(['', ':networkId']);
     expect(pages.admin['networks'].routes.every((route) => route.data?.['interconnectAdmin'] === true)).toBe(true);

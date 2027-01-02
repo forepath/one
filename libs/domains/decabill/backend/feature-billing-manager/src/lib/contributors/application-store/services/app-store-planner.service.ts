@@ -1,6 +1,8 @@
 import { randomInt } from 'node:crypto';
 import { isIP } from 'node:net';
 
+import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
+import { findPortClaim } from '@forepath/decabill/backend/util-contributor-host';
 import {
   type AppServiceLimits,
   COMPOSE_PROJECT_PREFIX,
@@ -21,16 +23,12 @@ import {
   type ValueContext,
   type WebRoute,
 } from '@forepath/decabill/shared/util-app-store';
-import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Optional } from '@nestjs/common';
 
+import { PortClaimsService } from '../../../contributor-host/port-claims.service';
 import { LeasedHostnameDnsService } from '../../../dns/services/leased-hostname-dns.service';
 import { HostnameReservationService } from '../../../services/hostname-reservation.service';
 import { parseEnvFile } from '../../container-manager/utils/container-compose-document.utils';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
-import {
-  findHostPortClaim,
-  hostPortClaimsOfOthers,
-} from '../../network-manager/utils/network-manager-port-claims.utils';
 import { APP_STORE_ERROR_CODES, APP_STORE_MODULE_KEY } from '../constants/application-store.constants';
 import { appStoreAcmeEmail } from '../constants/application-store.settings';
 import type { AppInstallationBindingsDto } from '../dto/application-store.dto';
@@ -142,7 +140,8 @@ export class AppStorePlannerService {
     private readonly installations: AppStoreInstallationsRepository,
     private readonly access: AppStoreAccessService,
     private readonly hostOptions: AppStoreHostOptionsService,
-    @Optional() private readonly dnsApi?: DnsManagerModuleApi,
+    private readonly portClaimsService: PortClaimsService,
+    @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
     @Optional() private readonly hostnames?: HostnameReservationService,
     @Optional() private readonly leasedDns?: LeasedHostnameDnsService,
     @Optional() private readonly webEntries?: AppStoreWebEntriesRepository,
@@ -183,7 +182,7 @@ export class AppStorePlannerService {
     // In a swarm the Containers add-on checks the ports: they are taken on every server.
     const claims =
       manifest.ports.length > 0 && service && !swarm
-        ? await hostPortClaimsOfOthers(APP_STORE_MODULE_KEY, service.item.id)
+        ? await this.portClaimsService.listClaimsOfOthers(APP_STORE_MODULE_KEY, service.item.id)
         : [];
 
     for (const port of manifest.ports) {
@@ -274,7 +273,7 @@ export class AppStorePlannerService {
         continue;
       }
 
-      const claim = findHostPortClaim(claims, {
+      const claim = findPortClaim(claims, {
         protocol: port.protocol,
         from: hostPort,
         to: hostPort + count - 1,

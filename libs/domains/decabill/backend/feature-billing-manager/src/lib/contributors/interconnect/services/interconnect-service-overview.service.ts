@@ -1,6 +1,6 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
+import { ConflictException, Inject, Injectable, Optional } from '@nestjs/common';
 
-import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import type { InterconnectActionResultDto, InterconnectServiceOverviewDto } from '../dto/interconnect.dto';
 import { InterconnectLinksRepository } from '../repositories/interconnect-links.repository';
 import { InterconnectMembersRepository } from '../repositories/interconnect-members.repository';
@@ -28,7 +28,7 @@ export class InterconnectServiceOverviewService {
     private readonly membersRepository: InterconnectMembersRepository,
     private readonly linksRepository: InterconnectLinksRepository,
     private readonly summariesRepository: InterconnectSummariesRepository,
-    private readonly networkManager: NetworkManagerModuleApi,
+    @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkManager: NetworkManagerApi,
     private readonly host: InterconnectHostService,
     private readonly reconciler: InterconnectReconcilerService,
     private readonly collect: InterconnectCollectService,
@@ -45,7 +45,7 @@ export class InterconnectServiceOverviewService {
       this.summariesRepository.findByItemId(itemId),
       this.membersRepository.findByItemId(itemId),
       // Read path: never starts a Network Manager tooling install (the reconciler and `retry` do).
-      this.networkManager.peekReadiness(subscriptionId, itemId),
+      this.networkManager.peekReadiness({ subscriptionId, itemId }),
     ]);
     const networks = new Map(
       (await this.networksRepository.findByIds([...new Set(members.map((member) => member.networkId))])).map(

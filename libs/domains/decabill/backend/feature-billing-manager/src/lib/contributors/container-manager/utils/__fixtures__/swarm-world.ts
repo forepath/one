@@ -1,6 +1,7 @@
 /** Swarm services over servers, Docker and tables that only exist in memory. */
 import { randomUUID } from 'node:crypto';
 
+import { PortClaimsService } from '../../../../contributor-host/port-claims.service';
 import type { ContainerSwarmChangeEntity } from '../../entities/container-swarm-change.entity';
 import type { ContainerSwarmNodeEntity } from '../../entities/container-swarm-node.entity';
 import type { ContainerSwarmStackEntity } from '../../entities/container-swarm-stack.entity';
@@ -959,6 +960,7 @@ export function setup(world: World) {
     { get: (key: string) => (key === 'application-store' ? { displayName: 'Applications' } : undefined) } as never,
     recovery,
   );
+  const portClaims = new PortClaimsService();
   const workloads = new ContainerSwarmWorkloadsService(
     service,
     nodes as never,
@@ -967,7 +969,21 @@ export function setup(world: World) {
     events,
     files,
     storage,
+    portClaims,
   );
 
-  return { storage, reconciler, service, workloads, interconnect, offering, files, swarms, nodes, stacks, servers };
+  return {
+    storage,
+    reconciler,
+    service,
+    workloads,
+    portClaims,
+    interconnect,
+    offering,
+    files,
+    swarms,
+    nodes,
+    stacks,
+    servers,
+  };
 }

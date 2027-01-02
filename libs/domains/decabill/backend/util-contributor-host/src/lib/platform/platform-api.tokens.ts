@@ -10,8 +10,10 @@ import type {
   CollectionEmailsApi,
   CollectionSettingsApi,
   EventsApi,
+  MetricSamplesApi,
   NoticesApi,
   PlansApi,
+  PortClaimsApi,
   ServicesApi,
   SubscriptionAddonsApi,
   SubscriptionsApi,
@@ -32,3 +34,5 @@ export const EVENTS = areaToken<EventsApi>('decabill', 'events');
 export const NOTICES = areaToken<NoticesApi>('decabill', 'notices');
 export const COLLECTION_EMAILS = areaToken<CollectionEmailsApi>('decabill', 'collection-emails');
 export const COLLECTION_SETTINGS = areaToken<CollectionSettingsApi>('decabill', 'collection-settings');
+export const PORT_CLAIMS = areaToken<PortClaimsApi>('decabill', 'port-claims');
+export const METRIC_SAMPLES = areaToken<MetricSamplesApi>('decabill', 'metric-samples');

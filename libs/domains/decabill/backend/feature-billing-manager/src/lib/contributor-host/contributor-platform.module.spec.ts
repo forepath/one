@@ -1,9 +1,28 @@
 import * as host from '@forepath/decabill/backend/util-contributor-host';
 import { MODULE_METADATA } from '@nestjs/common/constants';
+import { getMetadataArgsStorage } from 'typeorm';
+
+import { DnsZoneGrantEntity } from '../dns/entities/dns-zone-grant.entity';
+import { DnsZoneEntity } from '../dns/entities/dns-zone.entity';
+import { CustomerProfileEntity } from '../entities/customer-profile.entity';
+import { SubscriptionEntity } from '../entities/subscription.entity';
 
 import { ContributorPlatformModule } from './contributor-platform.module';
 
 jest.mock('../contributors/billing-contributor-host.module', () => ({ BillingContributorHostModule: class {} }));
+
+describe('HOST_TABLES', () => {
+  it('are the tables of our entities', () => {
+    const tableOf = (entity: object) => getMetadataArgsStorage().tables.find(({ target }) => target === entity)?.name;
+
+    expect({
+      customerProfiles: tableOf(CustomerProfileEntity),
+      subscriptions: tableOf(SubscriptionEntity),
+      dnsZones: tableOf(DnsZoneEntity),
+      dnsZoneGrants: tableOf(DnsZoneGrantEntity),
+    }).toEqual(host.HOST_TABLES);
+  });
+});
 
 describe('ContributorPlatformModule', () => {
   const read = (key: string): unknown[] => Reflect.getMetadata(key, ContributorPlatformModule);
@@ -23,7 +42,20 @@ describe('ContributorPlatformModule', () => {
     const exported = read(MODULE_METADATA.EXPORTS);
 
     expect(exported).toEqual(
-      expect.arrayContaining([host.SERVICES, host.SUBSCRIPTIONS, host.NODE_EXECUTION, host.NOTICES, host.AUDIT_LOG]),
+      expect.arrayContaining([
+        host.SERVICES,
+        host.SUBSCRIPTIONS,
+        host.NODE_EXECUTION,
+        host.NOTICES,
+        host.AUDIT_LOG,
+        host.DNS_ZONES,
+        host.DNS_ZONE_GRANTS,
+        host.DNS_ZONE_OFFERS,
+        host.DNS_ZONE_HOSTING,
+        host.CUSTOMER_DNS_ACCOUNTS,
+        host.SERVICE_HOSTNAMES,
+        host.USERS,
+      ]),
     );
     expect(new Set(exported).size).toBe(exported.length);
   });

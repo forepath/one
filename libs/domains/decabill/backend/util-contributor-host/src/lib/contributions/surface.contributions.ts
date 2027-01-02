@@ -5,6 +5,7 @@ import type { AddonNavigationEntryDefinition } from '../addons/addon-navigation.
 import type { ServiceTabDefinition } from '../addons/service-detail-tabs.utils';
 import type { AlertDatasetProvider, DeclaredAlertRule } from '../metrics/alert-rules.types';
 import type { DeclaredMeterDefinition } from '../metrics/declared-meter.dto';
+import type { PortClaimSource } from '../servers/port-claims.types';
 import type { QuickSearchSource } from '../search/quick-search.types';
 
 import type { ServiceCondition } from './service-condition.types';
@@ -61,6 +62,11 @@ export const alertDatasets: ContributionType<AlertDatasetProvider> = defineContr
 export const serviceSummary: ContributionType<Part<'getServiceSummary'>> = defineContributionType<
   Part<'getServiceSummary'>
 >({ id: 'decabill.service-summary' });
+
+/** Ports of a server that the contributor takes, so that others choose different ones. */
+export const portClaims: ContributionType<PortClaimSource> = defineContributionType<PortClaimSource>({
+  id: 'decabill.port-claims',
+});
 
 /** Records that the quick search finds. */
 export const quickSearch: ContributionType<QuickSearchSource> = defineContributionType<QuickSearchSource>({

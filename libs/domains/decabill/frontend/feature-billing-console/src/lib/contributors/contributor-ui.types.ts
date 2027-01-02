@@ -1,7 +1,11 @@
 import { InjectionToken, type InputSignal, type Type, type ViewContainerRef } from '@angular/core';
 import type { Route } from '@angular/router';
 import type { ServiceKind, ServicePlanResponse } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { DecabillUi, ServiceTabComponent } from '@forepath/decabill/frontend/util-contributor-host';
+import type {
+  DecabillUi,
+  DnsAccountSectionComponent,
+  ServiceTabComponent,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import type { SettingLabel } from '@forepath/shared/frontend/feature-settings';
 import type { ActionReducer } from '@ngrx/store';
 
@@ -15,11 +19,14 @@ import type { ModuleQuickSearchKinds } from '../quick-search/quick-search-kinds.
 /** Component contract for any contributor-registered service-detail tab. */
 export type ServiceDetailTabComponent = ServiceTabComponent;
 
-/** Service tab that is loaded, with the state of its contributor, when somebody opens it. */
-export interface LazyServiceTab {
+/** Component that is loaded, with the state of its contributor, when somebody opens it. */
+export interface LazyContributorComponent<T extends Type<unknown> = Type<unknown>> {
   ui: Pick<DecabillUi, 'key' | 'state'>;
-  load: () => Promise<ServiceTabComponent>;
+  load: () => Promise<T>;
 }
+
+export type LazyServiceTab = LazyContributorComponent<ServiceTabComponent>;
+export type LazyDnsAccountSection = LazyContributorComponent<DnsAccountSectionComponent>;
 
 export interface ContributorNavItem {
   activePaths: string[];
@@ -62,6 +69,12 @@ export const CONTRIBUTOR_PAGE_TABS = new InjectionToken<Record<string, readonly 
   'CONTRIBUTOR_PAGE_TABS',
   { providedIn: 'root', factory: () => ({}) },
 );
+
+/** What contributors show on the page of an own DNS account. */
+export const DNS_ACCOUNT_SECTIONS = new InjectionToken<readonly LazyDnsAccountSection[]>('DNS_ACCOUNT_SECTIONS', {
+  providedIn: 'root',
+  factory: () => [],
+});
 
 export interface ContributorNgrxRegistration {
   facades: Type<unknown>[];
@@ -112,6 +125,10 @@ export interface ContributorUiModule {
   tabComponents?: Record<string, ServiceDetailTabComponent>;
   /** Tabs of contributors that are libraries of their own. */
   lazyTabs?: Record<string, LazyServiceTab>;
+  /** What the module shows on the page of an own DNS account. */
+  dnsAccountSections?: readonly LazyDnsAccountSection[];
+  /** Routes below the page of a DNS zone in the administration (the first module that has some). */
+  dnsZoneRoutes?: readonly Route[];
   /** Localized service tab names, keyed by tab id (without one the backend's label is shown). */
   tabLabels?: () => Record<string, string>;
   ngrx?: ContributorNgrxRegistration;

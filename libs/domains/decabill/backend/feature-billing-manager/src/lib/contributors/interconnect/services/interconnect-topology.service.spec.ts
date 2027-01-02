@@ -1,7 +1,4 @@
-import {
-  clearHostPortClaims,
-  registerHostPortClaims,
-} from '../../network-manager/utils/network-manager-port-claims.utils';
+import { PortClaimsService } from '../../../contributor-host/port-claims.service';
 
 import {
   ITEM_2,
@@ -27,6 +24,7 @@ describe('InterconnectTopologyService', () => {
   let summaries: Record<string, jest.Mock>;
   let items: Record<string, jest.Mock>;
   let saved: ReturnType<typeof link>[];
+  let portClaims: PortClaimsService;
   let service: InterconnectTopologyService;
   const a = member('a', { itemId: ITEM_ID });
   const b = member('b', { itemId: ITEM_2, subscriptionId: SUB_2, ipv4Address: '10.200.0.2' });
@@ -72,35 +70,34 @@ describe('InterconnectTopologyService', () => {
     items = mockOf(['findByIdAndSubscriptionId'], {
       findByIdAndSubscriptionId: item({ serverInfoSnapshot: { publicIp: '203.0.113.3' } }),
     });
+    portClaims = new PortClaimsService();
     service = new InterconnectTopologyService(
       networks as never,
       members as never,
       links as never,
       summaries as never,
       items as never,
+      portClaims,
     );
   });
 
   it('leaves out UDP ports other add-ons use on the server and reports its own', async () => {
-    registerHostPortClaims('application-store', async (itemId) =>
-      itemId === ITEM_ID
-        ? [
-            { protocol: 'udp', from: 51800, to: 51821, label: 'vpn' },
-            { protocol: 'tcp', from: 51822, to: 51822, label: 'web' },
-          ]
-        : [],
-    );
+    portClaims.register('application-store', {
+      listPortClaims: async (itemId) =>
+        itemId === ITEM_ID
+          ? [
+              { protocol: 'udp', from: 51800, to: 51821, label: 'vpn' },
+              { protocol: 'tcp', from: 51822, to: 51822, label: 'web' },
+            ]
+          : [],
+    });
 
-    try {
-      const change = await service.syncNetwork(NETWORK_ID);
-      const own = (await service.portClaims(ITEM_ID)).map((claim) => claim.from);
+    const change = await service.syncNetwork(NETWORK_ID);
+    const own = (await service.portClaims(ITEM_ID)).map((claim) => claim.from);
 
-      expect(change.created).toHaveLength(3);
-      expect(own).toEqual([51822, 51823]);
-      expect((await service.portClaims(ITEM_2)).map((claim) => claim.from)).toContain(51820);
-    } finally {
-      clearHostPortClaims();
-    }
+    expect(change.created).toHaveLength(3);
+    expect(own).toEqual([51822, 51823]);
+    expect((await service.portClaims(ITEM_2)).map((claim) => claim.from)).toContain(51820);
   });
 
   it('reports its tunnels: WireGuard for any address, VXLAN and GRE only for the other server', async () => {

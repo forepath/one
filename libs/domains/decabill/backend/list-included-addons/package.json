@@ -8,6 +8,8 @@
   "types": "./src/index.d.ts",
   "dependencies": {
     "@decabill/antivirus": "*",
+    "@decabill/dns-manager": "*",
+    "@decabill/network-manager": "*",
     "@decabill/update-manager": "*",
     "@forepath/shared/backend/util-contributors": "*"
   }

@@ -596,6 +596,15 @@
       "@decabill/decabill-billing": [
         "libs/domains/decabill/contributors/decabill-billing/backend/src/index.ts"
       ],
+      "@decabill/dns-manager": [
+        "libs/domains/decabill/contributors/dns-manager/backend/src/index.ts"
+      ],
+      "@decabill/dns-manager-console": [
+        "libs/domains/decabill/contributors/dns-manager/console/src/index.ts"
+      ],
+      "@decabill/dns-manager-api": [
+        "libs/domains/decabill/contributors/dns-manager/api/src/index.ts"
+      ],
       "@agenstra/github": [
         "libs/domains/agenstra/contributors/github/backend/src/index.ts"
       ],
@@ -613,6 +622,15 @@
       ],
       "@agenstra/message-filters-manager": [
         "libs/domains/agenstra/contributors/message-filters/manager/src/index.ts"
+      ],
+      "@decabill/network-manager": [
+        "libs/domains/decabill/contributors/network-manager/backend/src/index.ts"
+      ],
+      "@decabill/network-manager-console": [
+        "libs/domains/decabill/contributors/network-manager/console/src/index.ts"
+      ],
+      "@decabill/network-manager-api": [
+        "libs/domains/decabill/contributors/network-manager/api/src/index.ts"
       ]
     },
     "strict": false,

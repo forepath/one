@@ -178,16 +178,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Network peering accepted: ${asString(ctx.networkName)}`,
     (ctx) => ({ networkName: asString(ctx.networkName) }),
   ),
-  'dns-domain-expiring': subject(
-    'email.dnsDomainExpiring.subject',
-    (ctx) => `Your domain ${asString(ctx.domain)} will be removed`,
-    (ctx) => ({ domain: asString(ctx.domain) }),
-  ),
-  'dns-records-left': subject(
-    'email.dnsRecordsLeft.subject',
-    (ctx) => `DNS records left in ${asString(ctx.domain)}`,
-    (ctx) => ({ domain: asString(ctx.domain) }),
-  ),
   'customer-cloud-account-locked': subject(
     'email.customerCloudAccountLocked.subject',
     (ctx) => `Your cloud account ${asString(ctx.accountName)} was locked`,
@@ -212,11 +202,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     'email.customerDnsAccountInvalid.subject',
     (ctx) => `DNS account credentials rejected: ${asString(ctx.accountName)}`,
     (ctx) => ({ accountName: asString(ctx.accountName) }),
-  ),
-  'dns-domain-expired': subject(
-    'email.dnsDomainExpired.subject',
-    (ctx) => `Your domain ${asString(ctx.domain)} was removed`,
-    (ctx) => ({ domain: asString(ctx.domain) }),
   ),
   'app-installation-failed': subject(
     'email.appInstallationFailed.subject',
@@ -367,9 +352,6 @@ export const BILLING_EMAIL_EVENTS = [
   'domain.verification_required',
   'domain.transfer_out',
   'domain.ended',
-  'dns_zone.expiring',
-  'dns_zone.expired',
-  'dns_zone.records_left',
   'customer_dns_account.verification_failed',
   'customer_dns_account.locked',
   'customer_dns_account.unlocked',

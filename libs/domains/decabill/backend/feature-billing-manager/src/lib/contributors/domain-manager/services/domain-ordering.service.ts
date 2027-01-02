@@ -1,3 +1,4 @@
+import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import {
   type AddonCatalogOffer,
   type AddonInfrastructurePrice,
@@ -9,11 +10,10 @@ import {
   type RegistrarAvailability,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 
 import type { ServicePlanEntity } from '../../../entities/service-plan.entity';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import {
   DOMAIN_ACTIONS,
   DOMAIN_CONFIG,
@@ -44,7 +44,7 @@ export class DomainOrderingService implements AddonOrdering {
     private readonly registrars: DomainRegistrarsService,
     private readonly domains: DomainsRepository,
     private readonly subscriptions: SubscriptionsRepository,
-    private readonly dns: DnsManagerModuleApi,
+    @Inject(DNS_MANAGER_API) private readonly dns: DnsManagerApi,
   ) {}
 
   /** The cheapest registrar (by renewal) that can do what was ordered. */

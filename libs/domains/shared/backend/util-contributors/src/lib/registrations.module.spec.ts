@@ -1,4 +1,4 @@
-import { contributorApi } from '@forepath/shared/shared/util-contributor-contract';
+import { contributorApi, extensionPoint } from '@forepath/shared/shared/util-contributor-contract';
 import { Inject, Injectable, Logger, Module, Optional } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -122,6 +122,25 @@ describe('RegistrationsModule', () => {
 
     expect(registrations.instanceOf(polite, polite.jobs![0].run)).toBeInstanceOf(GreetJob);
     expect(() => registrations.instanceOf(greeting, Words)).toThrow('"greeting" is not running');
+    await module.close();
+  });
+
+  it('lists what was added to the extension point of a contributor, classes as instances', async () => {
+    const choir = extensionPoint<Greeter>('greeting', 'choir');
+    const singer = contributor({
+      key: 'singer',
+      displayName: 'Singer',
+      apiVersion: 1,
+      optional: [GREETING_API],
+      contributes: [choir(PoliteGreeter), choir({ greet: () => 'La' })],
+    });
+    const module = await start([singer, greeting]);
+    const added = module.get(Registrations, { strict: false }).contributions(choir);
+
+    expect(added.map(({ registration, value }) => `${registration.key}: ${value.greet()}`)).toEqual([
+      'singer: Hello!',
+      'singer: La',
+    ]);
     await module.close();
   });
 

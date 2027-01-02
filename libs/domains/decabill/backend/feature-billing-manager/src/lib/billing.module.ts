@@ -124,9 +124,7 @@ import { DECABILL_APPLICATION } from './contributor-host/decabill-application';
 import { AlertManagerContributorModule } from './contributors/alert-manager/alert-manager.contributor.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
 import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
-import { DnsManagerContributorModule } from './contributors/dns-manager/dns-manager.contributor.module';
 import { InterconnectContributorModule } from './contributors/interconnect/interconnect.contributor.module';
-import { NetworkManagerContributorModule } from './contributors/network-manager/network-manager.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
 import { AdminBackordersController } from './controllers/admin-backorders.controller';
@@ -785,8 +783,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingContributorHostModule,
     AddonOfferingModule,
     ContainerManagerContributorModule,
-    DnsManagerContributorModule,
-    NetworkManagerContributorModule,
     InterconnectContributorModule,
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,
@@ -1783,8 +1779,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityNotificationBridgeModule,
     BillingUpdatesModule,
     ContainerManagerContributorModule,
-    DnsManagerContributorModule,
-    NetworkManagerContributorModule,
     InterconnectContributorModule,
   ],
 })
@@ -1816,8 +1810,6 @@ export class BillingModule implements OnModuleInit {
         ...(registrationsModule ? [registrationsModule] : []),
         ContainerManagerContributorModule,
         AlertManagerContributorModule,
-        DnsManagerContributorModule,
-        NetworkManagerContributorModule,
         InterconnectContributorModule,
       ],
     };

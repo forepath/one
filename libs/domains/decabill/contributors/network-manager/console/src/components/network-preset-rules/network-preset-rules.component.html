@@ -1,0 +1,128 @@
+<fpc-list-editor
+  layout="rows"
+  reorderable
+  [ariaLabel]="t.rules"
+  [hint]="t.rulesHint"
+  [addLabel]="t.addRule"
+  [emptyText]="t.noRules"
+  emptyIcon="shield"
+  [itemLabel]="ruleLabel"
+  [max]="maxRules"
+  [newItem]="newRule"
+  [disabled]="readOnly()"
+  [(items)]="form().rules"
+  data-testid="network-preset-rules"
+>
+  <ng-template fpcListEditorItem [fpcListEditorItemOf]="form().rules" let-row let-index="index">
+    <div class="row g-2">
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRuleAction' + index" [label]="t.action">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="'nmRuleAction' + index"
+            [name]="'nmRuleAction' + index"
+            [disabled]="readOnly()"
+            [(ngModel)]="row.action"
+          >
+            @for (option of actions; track option[0]) {
+              <option [value]="option[0]" [selected]="option[0] === row.action">{{ option[1] }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRuleProtocol' + index" [label]="t.protocol">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="'nmRuleProtocol' + index"
+            [name]="'nmRuleProtocol' + index"
+            [disabled]="readOnly()"
+            [(ngModel)]="row.protocol"
+          >
+            @for (option of protocols; track option[0]) {
+              <option [value]="option[0]" [selected]="option[0] === row.protocol">{{ option[1] }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRulePort' + index" [label]="t.port">
+          <fpc-form-control
+            [controlId]="'nmRulePort' + index"
+            [name]="'nmRulePort' + index"
+            [placeholder]="hasPort(row) ? t.allPorts : ''"
+            [disabled]="readOnly() || !hasPort(row)"
+            [(ngModel)]="row.port"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRuleFamily' + index" [label]="t.family">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="'nmRuleFamily' + index"
+            [name]="'nmRuleFamily' + index"
+            [disabled]="readOnly() || !choosesFamily(row)"
+            [(ngModel)]="row.family"
+          >
+            <option value="both" [selected]="row.family === 'both'">{{ t.familyBoth }}</option>
+            <option value="ipv4" [selected]="row.family === 'ipv4'">IPv4</option>
+            <option value="ipv6" [selected]="row.family === 'ipv6'">IPv6</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRuleSource' + index" [label]="t.source">
+          <fpc-form-control
+            [controlId]="'nmRuleSource' + index"
+            [name]="'nmRuleSource' + index"
+            [placeholder]="t.any"
+            [disabled]="readOnly()"
+            [(ngModel)]="row.source"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRuleDestination' + index" [label]="t.destination">
+          <fpc-form-control
+            [controlId]="'nmRuleDestination' + index"
+            [name]="'nmRuleDestination' + index"
+            [placeholder]="t.any"
+            [disabled]="readOnly()"
+            [(ngModel)]="row.destination"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRuleInterface' + index" [label]="t.interface">
+          <fpc-form-control
+            [controlId]="'nmRuleInterface' + index"
+            [name]="'nmRuleInterface' + index"
+            [placeholder]="t.any"
+            [disabled]="readOnly()"
+            [(ngModel)]="row.inInterface"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-md-3">
+        <fpc-form-field [forId]="'nmRuleComment' + index" [label]="t.comment">
+          <fpc-form-control
+            [controlId]="'nmRuleComment' + index"
+            [name]="'nmRuleComment' + index"
+            [disabled]="readOnly()"
+            [(ngModel)]="row.comment"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-switch
+          [switchId]="'nmRuleEnabled' + index"
+          [label]="t.enabled"
+          [checked]="row.enabled"
+          [disabled]="readOnly()"
+          (checkedChange)="row.enabled = $event"
+        />
+      </div>
+    </div>
+  </ng-template>
+</fpc-list-editor>

@@ -1,10 +1,7 @@
 import { parseManifest } from '@forepath/decabill/shared/util-app-store';
 import { BadRequestException } from '@nestjs/common';
 
-import {
-  clearHostPortClaims,
-  registerHostPortClaims,
-} from '../../network-manager/utils/network-manager-port-claims.utils';
+import { PortClaimsService } from '../../../contributor-host/port-claims.service';
 
 import { AppStorePlannerService, secureRandomString } from './app-store-planner.service';
 
@@ -42,6 +39,7 @@ describe('AppStorePlannerService', () => {
   let dnsApi: Record<string, jest.Mock>;
   let hostOptions: { load: jest.Mock };
   let planner: AppStorePlannerService;
+  let portClaims: PortClaimsService;
   const service = {
     subscription: { id: 'sub-1' },
     item: { id: 'item-1', hostname: 'abc', dnsZoneId: null, serverInfoSnapshot: { publicIp: '203.0.113.5' } },
@@ -75,10 +73,12 @@ describe('AppStorePlannerService', () => {
         networks: [{ name: 'shared-net', driver: 'bridge', scope: 'local', internal: false, project: 'mine' }],
       })),
     };
+    portClaims = new PortClaimsService();
     planner = new AppStorePlannerService(
       installations as never,
       access as never,
       hostOptions as never,
+      portClaims,
       dnsApi as never,
     );
   });
@@ -242,17 +242,12 @@ ports:
 
     // Ports of other add-ons on the server (e.g. a link of Interconnect).
     installations.findByItem.mockResolvedValue([]);
-    registerHostPortClaims('interconnect', async () => [
-      { protocol: 'udp', from: 10099, to: 10099, label: 'Interconnect' },
-    ]);
-
-    try {
-      await expect(plan()).rejects.toMatchObject({
-        response: { issues: [{ key: 'ports.media', message: 'host port 10000-10099 is used by Interconnect' }] },
-      });
-    } finally {
-      clearHostPortClaims();
-    }
+    portClaims.register('interconnect', {
+      listPortClaims: async () => [{ protocol: 'udp', from: 10099, to: 10099, label: 'Interconnect' }],
+    });
+    await expect(plan()).rejects.toMatchObject({
+      response: { issues: [{ key: 'ports.media', message: 'host port 10000-10099 is used by Interconnect' }] },
+    });
   });
 
   it('binds ports only to addresses of the server; public ones only when the port is offered publicly', async () => {
@@ -353,6 +348,7 @@ ports:
       installations as never,
       access as never,
       hostOptions as never,
+      portClaims,
       dnsApi as never,
       hostnames as never,
       leasedDns as never,

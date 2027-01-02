@@ -1,4 +1,4 @@
-import type { EventEmailDetails } from '@forepath/decabill/backend/util-contributor-host';
+import type { CustomerEventEmailDetails, EventEmailDetails } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import {
@@ -782,22 +782,19 @@ export class BillingEmailPublisher {
     });
   }
 
-  /** Sends the email that an event of a contributor declares to the owner of the subscription. */
+  /** Sends the email that an event of a contributor declares to the owner of the subscription, or to the customer. */
   async publishDeclaredEvent(
     { type, email }: Pick<EventDefinition, 'type' | 'email'>,
-    { subscription, planName, context }: EventEmailDetails,
+    details: EventEmailDetails | CustomerEventEmailDetails,
   ): Promise<void> {
     if (!email) return;
 
-    const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
-    const recipient = await this.resolveRecipientOf(
-      subscription.userId,
-      profile,
-      email.routing as NotificationRoutingGroup,
-    );
+    const userId = 'subscription' in details ? details.subscription.userId : details.userId;
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipientOf(userId, profile, email.routing as NotificationRoutingGroup);
 
     if (!recipient) {
-      this.logger.warn(`No billing email for user ${subscription.userId}, skipping ${type} email`);
+      this.logger.warn(`No billing email for user ${userId}, skipping ${type} email`);
 
       return;
     }
@@ -810,13 +807,26 @@ export class BillingEmailPublisher {
       ...recipient,
       templateKey: email.template,
       language,
-      templateContext: {
-        ...this.greeting(profile, language),
-        planName,
-        ...context,
-        ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
-      },
+      templateContext: { ...this.greeting(profile, language), ...this.declaredContext(details, language) },
     });
+  }
+
+  private declaredContext(
+    details: EventEmailDetails | CustomerEventEmailDetails,
+    language: OutputLanguage,
+  ): Record<string, unknown> {
+    if ('subscription' in details) {
+      const { planName, context, subscription } = details;
+
+      return { planName, ...context, ...(subscription.number ? { subscriptionNumber: subscription.number } : {}) };
+    }
+
+    return Object.fromEntries(
+      Object.entries(details.context).map(([key, value]) => [
+        key,
+        value instanceof Date ? this.formatDate(value, language) : value,
+      ]),
+    );
   }
 
   /**
@@ -974,40 +984,6 @@ export class BillingEmailPublisher {
     });
   }
 
-  /** An unused domain of a customer that was never delegated is going to be / was removed. */
-  async publishDomainExpiry(
-    eventType: 'dns_zone.expiring' | 'dns_zone.expired',
-    userId: string,
-    details: { domain: string; removalAt: Date | null; inOwnAccount?: boolean },
-  ): Promise<void> {
-    const profile = await this.customerProfilesRepository.findByUserId(userId);
-    const recipient = await this.resolveRecipient(eventType, userId, profile);
-
-    if (!recipient) {
-      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
-
-      return;
-    }
-
-    const language = this.profileLanguage(profile);
-    const removalAt = this.formatDate(details.removalAt, language);
-
-    await this.emailDispatcher.publish({
-      eventType,
-      scopeKey: getTenantIdOrDefault(),
-      ...recipient,
-      templateKey: eventType === 'dns_zone.expiring' ? 'dns-domain-expiring' : 'dns-domain-expired',
-      language,
-      templateContext: {
-        ...this.greeting(profile, language),
-        domain: details.domain,
-        ...(removalAt ? { removalAt } : {}),
-        // The zone in the customer's own DNS account stays: other wording, nothing is deleted there.
-        ...(details.inOwnAccount ? { inOwnAccount: true } : {}),
-      },
-    });
-  }
-
   /** An own DNS account's credentials were rejected (`customer_dns_account.verification_failed`, SERVICE). */
   async publishCustomerDnsAccountInvalid(
     userId: string,
@@ -1030,13 +1006,8 @@ export class BillingEmailPublisher {
     await this.publishServiceNotice(eventType, CUSTOMER_ACCOUNT_LOCK_TEMPLATES[eventType], userId, details);
   }
 
-  /** Records of an ended service could not be removed from a customer's domain (`dns_zone.records_left`, SERVICE). */
-  async publishDnsRecordsLeft(userId: string, details: { domain: string; records: string }): Promise<void> {
-    await this.publishServiceNotice('dns_zone.records_left', 'dns-records-left', userId, details);
-  }
-
   private async publishServiceNotice(
-    eventType: 'customer_dns_account.verification_failed' | 'dns_zone.records_left' | CustomerAccountLockEvent,
+    eventType: 'customer_dns_account.verification_failed' | CustomerAccountLockEvent,
     templateKey: string,
     userId: string,
     context: Record<string, string>,

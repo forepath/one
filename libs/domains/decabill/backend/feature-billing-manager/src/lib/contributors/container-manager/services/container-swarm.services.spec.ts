@@ -1,10 +1,6 @@
 import { runWithTenantId } from '@forepath/shared/backend';
 
 import {
-  clearHostPortClaims,
-  registerHostPortClaims,
-} from '../../network-manager/utils/network-manager-port-claims.utils';
-import {
   actor,
   COMPOSE,
   type DockerNode,
@@ -29,7 +25,6 @@ describe('swarm services', () => {
 
   afterEach(() => {
     t.reconciler.onModuleDestroy();
-    clearHostPortClaims();
     jest.useRealTimers();
   });
 
@@ -364,9 +359,10 @@ describe('swarm services', () => {
     );
     expect(await tenant(() => t.service.swarmOfService({ itemId: hostId }))).toMatchObject({ name: 'shop' });
 
-    registerHostPortClaims('application-store', async (itemId) =>
-      itemId === hostId ? [{ protocol: 'tcp', from: 8080, to: 8080, label: 'Nextcloud' }] : [],
-    );
+    t.portClaims.register('application-store', {
+      listPortClaims: async (itemId) =>
+        itemId === hostId ? [{ protocol: 'tcp', from: 8080, to: 8080, label: 'Nextcloud' }] : [],
+    });
     await expect(
       tenant(() => t.workloads.createStack(id, { name: 'web', composeYaml: COMPOSE }, actor)),
     ).rejects.toMatchObject({

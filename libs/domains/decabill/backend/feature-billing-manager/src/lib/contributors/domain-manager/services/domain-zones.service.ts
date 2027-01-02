@@ -1,7 +1,6 @@
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { DNS_MANAGER_API, type DnsDomainZone, type DnsManagerApi } from '@decabill/dns-manager-api';
+import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 
-import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import type { DomainEntity } from '../entities/domain.entity';
 import { DomainsRepository } from '../repositories/domains.repository';
 import { sameNameservers } from '../utils/domain-name.utils';
@@ -14,7 +13,7 @@ export class DomainZonesService {
   private readonly logger = new Logger(DomainZonesService.name);
 
   constructor(
-    private readonly dns: DnsManagerModuleApi,
+    @Inject(DNS_MANAGER_API) private readonly dns: DnsManagerApi,
     private readonly domains: DomainsRepository,
   ) {}
 
@@ -52,7 +51,7 @@ export class DomainZonesService {
   }
 
   /** The zone of the domain, created when it does not exist yet. */
-  async createZone(domain: DomainEntity): Promise<DnsZoneEntity> {
+  async createZone(domain: DomainEntity): Promise<DnsDomainZone> {
     const zone = await this.dns.ensureDomainZone({
       userId: domain.userId,
       subscriptionId: domain.subscriptionId,
@@ -68,7 +67,7 @@ export class DomainZonesService {
     return zone;
   }
 
-  async find(domain: DomainEntity): Promise<DnsZoneEntity | null> {
+  async find(domain: DomainEntity): Promise<DnsDomainZone | null> {
     return domain.dnsZoneId ? await this.dns.findOwnZone(domain.userId, domain.dnsZoneId) : null;
   }
 }

@@ -1,7 +1,7 @@
 import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
-import { hostPortClaimsOfOthers } from '../../network-manager/utils/network-manager-port-claims.utils';
+import { PortClaimsService } from '../../../contributor-host/port-claims.service';
 import {
   CONTAINER_MANAGER_MODULE_KEY,
   CONTAINER_MANAGER_OWNED_BY_MODULE_CODE,
@@ -93,6 +93,7 @@ export class ContainerSwarmWorkloadsService {
     private readonly events: ContainerSwarmEventsService,
     private readonly composeFiles: ContainerComposeFilesService,
     private readonly storage: ContainerSwarmStorageService,
+    private readonly portClaimsService: PortClaimsService,
   ) {}
 
   // ---- stacks ----
@@ -585,7 +586,9 @@ export class ContainerSwarmWorkloadsService {
       ...SWARM_PORTS.map((port) => ({ protocol: port.protocol, from: port.portFrom, to: port.portTo, label: 'Swarm' })),
       ...used,
       ...(
-        await Promise.all(nodes.map((node) => hostPortClaimsOfOthers(CONTAINER_MANAGER_MODULE_KEY, node.itemId)))
+        await Promise.all(
+          nodes.map((node) => this.portClaimsService.listClaimsOfOthers(CONTAINER_MANAGER_MODULE_KEY, node.itemId)),
+        )
       ).flat(),
     ];
 

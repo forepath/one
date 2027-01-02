@@ -1,0 +1,33 @@
+{
+  "name": "decabill-contributor-network-manager-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/network-manager/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:network-manager",
+    "license:busl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/network-manager/backend",
+        "main": "libs/domains/decabill/contributors/network-manager/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/network-manager/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/network-manager/backend/README.md",
+          "libs/domains/decabill/contributors/network-manager/backend/LICENSE",
+          {
+            "input": "libs/domains/decabill/contributors/network-manager/backend/src",
+            "glob": "{i18n,spec,templates}/**/!(*.ts)",
+            "output": "./src"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,9 @@
 import { inject } from '@angular/core';
+import type { Route, Routes } from '@angular/router';
 import {
   customerTaskUi,
+  dnsAccountSectionUi,
+  dnsZonePageUi,
   type DecabillNotificationContext,
   type DecabillUi,
   serviceTabUi,
@@ -13,24 +16,24 @@ import {
 
 import type { ContributorPage, ContributorUiModule } from './contributor-ui.types';
 
+/** Loads the pages together with the state of the contributor. */
+function toLazyRoute(ui: DecabillUi, load: () => Promise<Routes>): Route {
+  return {
+    path: '',
+    loadChildren: async () => {
+      const [providers, children] = await Promise.all([inject(ContributorInjectorsService).loadProviders(ui), load()]);
+
+      return [{ path: '', providers, children }];
+    },
+  };
+}
+
 function toPage(ui: DecabillUi, { area, label, title, load }: ContributorPageRoute): ContributorPage {
   return {
     area,
     label: label?.(),
     title: title?.() ?? label?.(),
-    routes: [
-      {
-        path: '',
-        loadChildren: async () => {
-          const [providers, children] = await Promise.all([
-            inject(ContributorInjectorsService).loadProviders(ui),
-            load(),
-          ]);
-
-          return [{ path: '', providers, children }];
-        },
-      },
-    ],
+    routes: [toLazyRoute(ui, load)],
   };
 }
 
@@ -53,6 +56,10 @@ export function toContributorUiModule(ui: DecabillUi): ContributorUiModule {
   return {
     lazyTabs: Object.fromEntries(tabs.map(({ id, load }) => [id, { ui, load }])),
     tabLabels: () => Object.fromEntries(tabs.flatMap(({ id, label }) => (label ? [[id, label()]] : []))),
+    dnsAccountSections: listContributions(ui, dnsAccountSectionUi).map(({ load }) => ({ ui, load })),
+    dnsZoneRoutes: listContributions(ui, dnsZonePageUi).map(({ load }) =>
+      toLazyRoute(ui, async () => [{ path: '', component: await load() }]),
+    ),
     pages: toPages(ui),
     settingLabels: { ...ui.labels?.settings },
     notificationPresenters: (context: DecabillNotificationContext) => ui.notices?.(context).events ?? {},

@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-network-manager-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/network-manager/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "contributor:network-manager",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/network-manager/api",
+        "main": "libs/domains/decabill/contributors/network-manager/api/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/network-manager/api/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/network-manager/api/README.md",
+          "libs/domains/decabill/contributors/network-manager/api/LICENSE"
+        ]
+      }
+    }
+  }
+}

@@ -56,4 +56,6 @@ export interface NodeExecutionApi {
   canExecute(target: NodeExecutionTarget, sshHost?: string): Promise<boolean>;
   /** Whether commands go through the node agent right now. */
   usesAgent(target: Pick<NodeExecutionTarget, 'id'>): Promise<boolean>;
+  /** Port that the node agent listens on. Firewalls have to keep it open. */
+  getAgentPort(): number;
 }

@@ -6,6 +6,7 @@ import {
   customerTasks,
   meters,
   navigationEntry,
+  portClaims,
   quickSearch,
   serviceConditions,
   serviceSummary,
@@ -14,6 +15,7 @@ import {
 import { accept, type AnyContributionHandler, type ContributionType } from '@forepath/shared/backend/util-contributors';
 
 import { AddonModuleRegistryService } from '../../services/addon-module-registry.service';
+import { PortClaimsService } from '../port-claims.service';
 
 /** Adds a contribution to the add-on of the same contributor. */
 const surface = <T>(
@@ -40,6 +42,7 @@ export const ADDON_SURFACES: readonly AnyContributionHandler[] = [
   })),
   surface(serviceSummary, (source) => ({ getServiceSummary: source.getServiceSummary.bind(source) })),
   surface(customerTasks, (source) => ({ getCustomerTasks: source.getCustomerTasks.bind(source) })),
+  accept(portClaims, ({ registration, get }, source) => get(PortClaimsService).register(registration.key, source)),
   // The action center and the tasks of customers read them directly, see `listServiceConditions`
   accept(serviceConditions, () => undefined),
 ];

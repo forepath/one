@@ -92,12 +92,8 @@ describe('quick search kinds of the modules', () => {
       'backup-manager.plan',
       'backup-manager.target',
       'container-manager.swarm',
-      'dns-manager.subdomain',
-      'dns-manager.zone',
       'domain-manager.domain',
       'interconnect.network',
-      'network-manager.firewall-preset',
-      'network-manager.ips-preset',
     ]);
   });
 
@@ -111,16 +107,12 @@ describe('quick search kinds of the modules', () => {
   it.each([
     ['domain-manager.domain', 'customer', '/addons/registered-domains/id-1'],
     ['domain-manager.domain', 'admin', '/administration/extensions/registered-domains/id-1'],
-    ['dns-manager.zone', 'customer', '/addons/domains/id-1'],
-    ['dns-manager.zone', 'admin', '/administration/dns-zones/id-1'],
-    ['dns-manager.subdomain', 'customer', '/subscriptions/parent-1/services/item-1/dns-manager'],
     ['interconnect.network', 'customer', '/addons/networks/id-1'],
     ['container-manager.swarm', 'admin', '/administration/extensions/swarms/id-1'],
     ['backup-manager.plan', 'admin', '/administration/subscriptions/parent-1/services/item-1/backups'],
     ['backup-manager.target', 'customer', '/addons/backup-targets'],
     ['application-store.installation', 'customer', '/subscriptions/parent-1/services/item-1/application-store'],
     ['alert-manager.preset', 'admin', '/administration/extensions/alert-presets'],
-    ['network-manager.ips-preset', 'customer', '/addons/ips-presets'],
   ] as const)('%s (%s)', (type, area, expected) => {
     expect(moduleUrl(type, area)).toBe(expected);
   });

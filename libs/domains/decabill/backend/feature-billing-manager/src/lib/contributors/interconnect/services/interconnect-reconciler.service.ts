@@ -1,8 +1,20 @@
 import { createHash } from 'node:crypto';
 
+import {
+  NETWORK_MANAGER_API,
+  type NetworkManagerApi,
+  type NetworkManagerTarget,
+  type NetworkOwnedEntryInput,
+  type NetworkOwnedRuleInput,
+  type NetworkHostState,
+  isValidationError,
+  normalizeFirewallRule,
+  type NetworkFirewallRuleSpec,
+  sameRule,
+} from '@decabill/network-manager-api';
 import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
-import { ConflictException, Injectable, Logger, Optional, type OnModuleDestroy } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, Logger, Optional, type OnModuleDestroy } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
@@ -10,21 +22,6 @@ import { SubscriptionAddonsRepository } from '../../../repositories/subscription
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonRuntimeGuardService } from '../../../services/addon-runtime-guard.service';
-import {
-  NetworkManagerModuleApi,
-  type NetworkManagerTarget,
-} from '../../network-manager/services/network-manager-module-api.service';
-import type {
-  NetworkOwnedEntryInput,
-  NetworkOwnedRuleInput,
-} from '../../network-manager/services/network-manager.service';
-import type { NetworkHostState } from '../../network-manager/utils/network-manager-overview.utils';
-import {
-  isValidationError,
-  normalizeFirewallRule,
-  type NetworkFirewallRuleSpec,
-} from '../../network-manager/utils/network-manager-validation.utils';
-import { sameRule } from '../../network-manager/utils/network-presets.utils';
 import {
   INTERCONNECT_MODULE_KEY,
   INTERCONNECT_NM_OWNER_MODULE,
@@ -128,7 +125,7 @@ export class InterconnectReconcilerService implements OnModuleDestroy {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
-    private readonly networkManager: NetworkManagerModuleApi,
+    @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkManager: NetworkManagerApi,
     private readonly guards: AddonRuntimeGuardService,
     private readonly host: InterconnectHostService,
     private readonly topology: InterconnectTopologyService,

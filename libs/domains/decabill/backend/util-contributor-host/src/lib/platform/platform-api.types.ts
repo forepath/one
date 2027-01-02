@@ -1,9 +1,11 @@
 import type { AddonLifecycleContext, AddonReadiness, BillingAddonModule } from '../addons/addon-module.types';
+import type { MetricChart } from '../metrics/service-metrics.types';
 import type {
   BillingModuleNotice,
   BillingModuleNoticeResolution,
   BillingNotificationSink,
 } from '../notices/billing-notification-sink.types';
+import type { PortClaim } from '../servers/port-claims.types';
 
 import type {
   AddonRecord,
@@ -114,13 +116,25 @@ export interface EventEmailDetails {
   context: Record<string, string>;
 }
 
+/** An email about something that belongs to a customer and to no subscription. */
+export interface CustomerEventEmailDetails {
+  userId: string;
+  /** Dates are written in the language of the customer. */
+  context: Record<string, string | true | Date>;
+}
+
 /** Sends events to webhooks, to the consoles and by email. */
 export interface EventsApi {
   /**
    * Never secrets in `data`. `userId` is the customer it is about. The email only goes out when the event declares one
    * and the details are given.
    */
-  publish(type: string, data: Record<string, unknown>, userId?: string, email?: EventEmailDetails): void;
+  publish(
+    type: string,
+    data: Record<string, unknown>,
+    userId?: string,
+    email?: EventEmailDetails | CustomerEventEmailDetails,
+  ): void;
 }
 
 /** Emails about unpaid claims that somebody else takes over. */
@@ -172,4 +186,39 @@ export interface NoticesApi {
   ): Promise<number>;
   /** Something changed that tasks for people depend on, so consoles load them again. */
   signalStateChange(tenantId?: string): void;
+}
+
+/** Ports that contributors take on servers, see the contribution `portClaims`. */
+export interface PortClaimsApi {
+  /** Claims of all contributors except the one that asks. */
+  listClaimsOfOthers(ownKey: string, serviceId: string): Promise<PortClaim[]>;
+}
+
+/** One value that was measured on a server. */
+export interface MetricSample {
+  chartKey: string;
+  chartTitle: string;
+  unit: string;
+  seriesKey: string;
+  seriesLabel: string;
+  value: number;
+  collectedAt: Date;
+}
+
+/** The add-on of a service that measured something. */
+export interface MetricSampleTarget {
+  subscriptionId: string;
+  itemId: string;
+  subscriptionAddonId: string;
+}
+
+/** Keeps measured values for charts. The host removes old ones. */
+export interface MetricSamplesApi {
+  addSamples(target: MetricSampleTarget, samples: readonly MetricSample[]): Promise<void>;
+  /** Charts of the values in a period, or `null` without values. */
+  findCharts(
+    target: Pick<MetricSampleTarget, 'itemId' | 'subscriptionAddonId'>,
+    from: Date,
+    to: Date,
+  ): Promise<MetricChart[] | null>;
 }

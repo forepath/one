@@ -61,7 +61,8 @@ export interface QuickSearchSource<
   domainNames?: boolean;
 }
 
-export type QuickSearchEntity = new () => ObjectLiteral;
+/** An entity of the contributor, or one of the `HOST_TABLES`. */
+export type QuickSearchEntity = (new () => ObjectLiteral) | string;
 
 /** Records with `tenant_id` and `user_id` columns that customers and the administration have a page for. */
 export interface CustomerRecordsDefinition<TType extends string = ContributedSearchType> {

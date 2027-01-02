@@ -1,11 +1,11 @@
+import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
+import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
 import type { AddonGuardContext, AddonGuardResult } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
 import { inBackground, inParallel, JobRuns } from '../../container-manager/utils/background-work.utils';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
-import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import { APP_STORE_ERROR_CODES, APP_STORE_MODULE_KEY } from '../constants/application-store.constants';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
 import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
@@ -31,8 +31,8 @@ export class AppStoreLifecycleService {
     private readonly runner: AppStoreOperationsService,
     private readonly containerManager: ContainerManagerModuleApi,
     private readonly planner: AppStorePlannerService,
-    @Optional() private readonly dnsApi?: DnsManagerModuleApi,
-    @Optional() private readonly networkApi?: NetworkManagerModuleApi,
+    @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
+    @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkApi?: NetworkManagerApi,
     @Optional() private readonly webEntries?: AppStoreWebEntriesRepository,
     @Optional() private readonly webEntry?: AppStoreWebEntryService,
   ) {}

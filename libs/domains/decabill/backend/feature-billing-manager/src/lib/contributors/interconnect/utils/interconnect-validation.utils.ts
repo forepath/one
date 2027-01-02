@@ -9,7 +9,8 @@ import {
   type NetworkCidr,
   type NetworkFamily,
   type ValidationResult,
-} from '../../network-manager/utils/network-manager-validation.utils';
+} from '@decabill/network-manager-api';
+
 import {
   INTERCONNECT_ASN_MAX,
   INTERCONNECT_ASN_MIN,

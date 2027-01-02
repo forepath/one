@@ -1,15 +1,12 @@
 import { createHash } from 'crypto';
 
+import { NETWORK_APPLY_LINKS_COMMAND, type NetworkChangeFile } from '@decabill/network-manager-api';
 import {
   buildHostPackageLockScript,
   buildHostPackageManagerScript,
   shellSingleQuote,
 } from '@forepath/decabill/backend/util-contributor-host';
 
-import {
-  NETWORK_APPLY_LINKS_COMMAND,
-  type NetworkChangeFile,
-} from '../../network-manager/utils/network-manager-scripts.utils';
 import {
   INTERCONNECT_APPLY_BIN,
   INTERCONNECT_CONF_FILE,

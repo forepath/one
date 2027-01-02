@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 
+import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import { renderWebGateway, swarmWebNetworkName, webGatewayProject } from '@forepath/decabill/shared/util-app-store';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
 import { ContainerSwarmModuleApi } from '../../container-manager/services/container-swarm-module-api.service';
 import { inBackground, inParallel } from '../../container-manager/utils/background-work.utils';
-import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
 import { APP_STORE_MODULE_KEY, INGRESS_INSTALLATION_NAME } from '../constants/application-store.constants';
 import type { AppStoreInstallationEntity, AppStoreSwarmInstallation } from '../entities/app-store-installation.entity';
 import type { AppStoreWebCleanupEntity, WebCleanupKind } from '../entities/app-store-web-cleanup.entity';
@@ -65,7 +65,7 @@ export class AppStoreWebEntryService {
     private readonly runner: AppStoreOperationsService,
     private readonly containers: ContainerManagerModuleApi,
     private readonly swarms: ContainerSwarmModuleApi,
-    @Optional() private readonly dnsApi?: DnsManagerModuleApi,
+    @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
   ) {}
 
   /**

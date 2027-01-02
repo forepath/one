@@ -1,0 +1,17 @@
+@if (overview(); as ov) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-manager-panels">
+    <fpc-panel [title]="title" [span]="2" flush data-testid="network-manager-history">
+      <fpc-data-table nested [ariaLabel]="title" [columns]="columns" [rows]="ov.changes" emptyIcon="clock-history">
+        <ng-template fpcTableCell="createdAt" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="clock-history"
+            i18n-message="@@network-manager-noChanges"
+            message="No changes yet."
+          />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+  </fpc-panel-grid>
+}

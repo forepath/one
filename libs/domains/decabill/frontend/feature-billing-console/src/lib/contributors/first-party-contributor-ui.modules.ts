@@ -11,13 +11,11 @@ import type { ContributorUiModule } from './contributor-ui.types';
 import { dataforestContributorUi } from './dataforest.contributor-ui';
 import { decabillBillingContributorUi } from './decabill-billing/decabill-billing.contributor-ui';
 import { digitalOceanContributorUi } from './digital-ocean.contributor-ui';
-import { dnsManagerContributorUi } from './dns-manager/dns-manager.contributor-ui';
 import { domainManagerContributorUi } from './domain-manager/domain-manager.contributor-ui';
 import { dynadotContributorUi } from './dynadot.contributor-ui';
 import { hetznerContributorUi } from './hetzner.contributor-ui';
 import { interconnectContributorUi } from './interconnect/interconnect.contributor-ui';
 import { linodeContributorUi } from './linode.contributor-ui';
-import { networkManagerContributorUi } from './network-manager/network-manager.contributor-ui';
 import { opensrsContributorUi } from './opensrs.contributor-ui';
 import { resellerInterfaceContributorUi } from './resellerinterface.contributor-ui';
 import { vultrContributorUi } from './vultr.contributor-ui';
@@ -36,9 +34,7 @@ export const FIRST_PARTY_CONTRIBUTOR_UI_MODULES: readonly ContributorUiModule[] 
   resellerInterfaceContributorUi,
   cloudflareRegistrarContributorUi,
   containerManagerContributorUi,
-  dnsManagerContributorUi,
   domainManagerContributorUi,
-  networkManagerContributorUi,
   interconnectContributorUi,
   applicationStoreContributorUi,
   backupManagerContributorUi,

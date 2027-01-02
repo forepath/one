@@ -25,9 +25,8 @@ describe('service detail contributor UI host merge', () => {
       }),
     ).toBe('Netzwerk');
     expect(collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)).toMatchObject({
-      'dns-manager': 'DNS',
       'container-manager': 'Containers',
-      'network-manager': 'Network',
+      'alert-manager': 'Alerts',
     });
     expect(resolveServiceDetailTabLabel({ id: 'acme-ops', label: 'Acme Ops' }, 'Details')).toBe('Acme Ops');
   });

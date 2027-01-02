@@ -1,12 +1,12 @@
+import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
 import type {
   AddonGuardContext,
   AddonGuardResult,
   AddonReadiness,
 } from '@forepath/decabill/backend/util-contributor-host';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import { INTERCONNECT_IN_USE_CODE, INTERCONNECT_NM_OWNER_MODULE } from '../constants/interconnect.constants';
 import { InterconnectLinksRepository } from '../repositories/interconnect-links.repository';
 import { InterconnectMembersRepository } from '../repositories/interconnect-members.repository';
@@ -34,7 +34,7 @@ export class InterconnectLifecycleService {
     private readonly linksRepository: InterconnectLinksRepository,
     private readonly summariesRepository: InterconnectSummariesRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
-    private readonly networkManager: NetworkManagerModuleApi,
+    @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkManager: NetworkManagerApi,
     private readonly host: InterconnectHostService,
     private readonly networks: InterconnectNetworksService,
     private readonly reconciler: InterconnectReconcilerService,

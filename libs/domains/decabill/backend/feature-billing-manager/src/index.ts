@@ -186,10 +186,6 @@ export * from './lib/services/server-teardown.service';
 export * from './lib/services/node-execution.service';
 export * from './lib/metrics/addon-metrics-collector.service';
 export * from './lib/dns/entities/dns-zone-grant.entity';
-export * from './lib/contributors/dns-manager/entities/dns-label-hold.entity';
-export * from './lib/contributors/dns-manager/entities/dns-owned-record.entity';
-export * from './lib/contributors/dns-manager/entities/dns-record-cleanup.entity';
-export * from './lib/contributors/dns-manager/constants/dns-manager.constants';
 export * from './lib/dns/entities/service-plan-dns-zone.entity';
 export * from './lib/entities/contributor-job-run.entity';
 export * from './lib/contributors/container-manager/entities/container-stats-sample.entity';
@@ -374,28 +370,6 @@ export * from './lib/utils/contributor-nest-loader';
 export * from './lib/utils/legacy-env-aliases.utils';
 export * from './lib/utils/contributor-nest-registration';
 export * from './lib/contributors/container-manager/container-manager.contributor.module';
-export * from './lib/contributors/dns-manager/dns-manager.contributor.module';
-export * from './lib/contributors/network-manager/network-manager.contributor.module';
-export * from './lib/contributors/network-manager/constants/network-manager.constants';
-export * from './lib/contributors/network-manager/dto/network-manager.dto';
-export * from './lib/contributors/network-manager/entities/network-manager-summary.entity';
-export * from './lib/contributors/network-manager/entities/network-manager-rule.entity';
-export * from './lib/contributors/network-manager/entities/network-manager-entry.entity';
-export * from './lib/contributors/network-manager/entities/network-manager-change.entity';
-export * from './lib/contributors/network-manager/entities/network-manager-ips.entity';
-export * from './lib/contributors/network-manager/entities/network-manager-preset-assignment.entity';
-export * from './lib/contributors/network-manager/entities/network-manager-preset-rollout.entity';
-export * from './lib/contributors/network-manager/entities/network-manager-preset.entity';
-export * from './lib/contributors/network-manager/services/network-manager-module-api.service';
-export * from './lib/contributors/network-manager/utils/network-manager-interface-owners.utils';
-export type {
-  NetworkOwner,
-  NetworkOwnedChangePlan,
-  NetworkOwnedEntryInput,
-  NetworkOwnedEntryRow,
-  NetworkOwnedRuleInput,
-  NetworkOwnedRuleRow,
-} from './lib/contributors/network-manager/services/network-manager.service';
 export * from './lib/contributors/application-store/entities/app-store-repository.entity';
 export * from './lib/contributors/application-store/entities/app-store-template-version.entity';
 export * from './lib/contributors/application-store/entities/app-store-installation.entity';

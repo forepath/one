@@ -215,17 +215,6 @@ describe('interconnect rules', () => {
   });
 });
 
-describe('network change rules', () => {
-  it('skips IDS / IPS that was put back by itself but reports changes of the customer', () => {
-    expect(resolveBillingInAppNotification('network_change.applied', { kind: 'ips.repair', itemId: 'i' })).toBeNull();
-    expect(
-      resolveBillingInAppNotification('network_change.applied', { kind: 'ips.update', itemId: 'i' }),
-    ).toMatchObject({
-      severity: 'success',
-    });
-  });
-});
-
 describe('BillingInAppNotificationRegistrar', () => {
   function setup() {
     const publisher = new BillingNotificationPublisher({ publishFireAndForget: jest.fn() } as never);
@@ -315,8 +304,8 @@ describe('BillingInAppNotificationRegistrar', () => {
     );
     expect(relay.publish.mock.calls[0][1].resolveKey).toBeUndefined();
 
-    // IDS / IPS that was put back by itself has no live notification and resolves nothing.
-    await registrar.relayEvent('network_change.applied', 'tenant-a', { itemId: 'i-1', kind: 'ips.repair' }, 'u-1');
+    // A successful action, which the console confirms, has no live notification and resolves nothing.
+    await registrar.relayEvent('addon.action_performed', 'tenant-a', { itemId: 'i-1', status: 'applied' }, 'u-1');
     expect(relay.resolve).toHaveBeenCalledTimes(1);
     expect(relay.publish).toHaveBeenCalledTimes(1);
   });

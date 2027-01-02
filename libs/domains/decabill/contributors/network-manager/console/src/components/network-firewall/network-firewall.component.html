@@ -1,0 +1,126 @@
+@if (overview(); as ov) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-manager-panels">
+    <fpc-panel
+      title="Firewall"
+      i18n-title="@@network-manager-groupFirewall"
+      [span]="2"
+      data-testid="network-manager-firewall"
+    >
+      @if (writable()) {
+        <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="labels.actions">
+          @if (ov.firewall.active) {
+            <fpc-button
+              variant="danger"
+              iconOnly
+              [title]="disableLabel"
+              [ariaLabel]="disableLabel"
+              [disabled]="busy()"
+              (clicked)="askToDisable()"
+              data-testid="network-manager-disable-firewall"
+            >
+              <i class="bi bi-shield-slash" aria-hidden="true"></i>
+            </fpc-button>
+          } @else {
+            <fpc-button
+              variant="primary"
+              iconOnly
+              [title]="enableLabel"
+              [ariaLabel]="enableLabel"
+              [disabled]="busy()"
+              [loading]="pendingChange() === 'enableFirewall'"
+              (clicked)="enableOpen.set(true)"
+              data-testid="network-manager-enable-firewall"
+            >
+              <i class="bi bi-shield-check" aria-hidden="true"></i>
+            </fpc-button>
+          }
+        </fpc-button-group>
+      }
+      @if (ov.dockerDetected) {
+        <fpc-alert
+          flush
+          variant="warning"
+          i18n-message="@@network-manager-dockerCaveat"
+          message="Docker is installed: ports published by containers bypass ufw and firewalld rules. Bind them to 127.0.0.1 or filter them in the DOCKER-USER chain."
+          data-testid="network-manager-docker-caveat"
+        />
+      }
+      @if (!ov.firewall.active) {
+        <fpc-alert
+          flush
+          variant="warning"
+          i18n-message="@@network-manager-firewallInactive"
+          message="No firewall filters incoming traffic on this server."
+          data-testid="network-manager-firewall-inactive"
+        />
+      }
+      <fpc-key-value-list [items]="facts()" [columns]="2" />
+    </fpc-panel>
+    @if (ov.firewall.rulesBackend) {
+      <decabill-network-service-presets kind="firewall" [ref]="ref()" [writable]="writable() && !busy()" />
+    }
+    <fpc-panel title="Rules" i18n-title="@@network-manager-rulesTitle" [span]="2" flush>
+      @if (!ov.firewall.active && ov.firewall.rulesBackend) {
+        <fpc-alert
+          [flush]="true"
+          variant="info"
+          i18n-message="@@network-manager-rulesStaged"
+          message="The firewall is disabled. Rules take effect when it is enabled."
+          data-testid="network-manager-rules-staged"
+        />
+      }
+      <fpc-data-table
+        nested
+        [ariaLabel]="title"
+        [columns]="columns"
+        [rows]="ov.firewall.rules"
+        [rowMenu]="rowMenu"
+        (rowAction)="chooseAction($event.row, $event.item.id)"
+        persistKey="decabill-network-rules"
+        emptyIcon="shield"
+        data-testid="network-manager-rules"
+      >
+        @if (writable() && ov.firewall.rulesBackend) {
+          <fpc-button
+            fpcDataTableToolbar
+            variant="dark"
+            iconOnly
+            [disabled]="busy()"
+            [title]="labels.add.rule"
+            [ariaLabel]="labels.add.rule"
+            (clicked)="ruleOpen.set(true)"
+            data-testid="network-manager-add-rule"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <ng-template fpcTableCell="owner" let-row>
+          @if (row.owner) {
+            <fpc-badge size="sm" tone="info" data-testid="network-manager-rule-owner"
+              ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ row.owner.label }}</fpc-badge
+            >
+          } @else if (row.preset) {
+            <fpc-badge
+              size="sm"
+              tone="info"
+              [title]="presetTitle(row.preset.name)"
+              data-testid="network-manager-rule-preset"
+              ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ row.preset.name }}</fpc-badge
+            >
+          }
+        </ng-template>
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="shield"
+            i18n-message="@@network-manager-noRules"
+            message="No firewall rules."
+          />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+  </fpc-panel-grid>
+}
+
+<decabill-network-rule-modal [(open)]="ruleOpen" [overview]="overview()" (submitted)="apply($event)" />
+<decabill-network-enable-firewall-modal [(open)]="enableOpen" [overview]="overview()" (submitted)="apply($event)" />

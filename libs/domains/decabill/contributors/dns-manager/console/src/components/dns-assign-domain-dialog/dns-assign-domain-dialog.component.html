@@ -1,0 +1,56 @@
+<fpc-modal [(open)]="open" size="lg" [title]="title" data-testid="dns-domain-assign-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="dns-domain-assign-error" />
+  }
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (assignable().length === 0) {
+    <p class="mb-0" i18n="@@dns-manager-noAssignableService" data-testid="dns-domain-assign-none">
+      There is no service with the DNS add-on this domain can be assigned to.
+    </p>
+  } @else {
+    <fpc-item-card class="d-block" title="Service" i18n-title="@@dns-manager-colService">
+      <fpc-form-field forId="dnsAssignService" i18n-label="@@dns-manager-colService" label="Service" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="dnsAssignService"
+          name="dnsAssignService"
+          [ngModel]="itemId()"
+          (ngModelChange)="itemId.set($event)"
+          data-testid="dns-domain-assign-service"
+        >
+          @for (service of assignable(); track service.itemId) {
+            <option [value]="service.itemId">
+              {{ service.name }}{{ service.subscriptionNumber ? ' (' + service.subscriptionNumber + ')' : '' }}
+            </option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      @if (adminMode()) {
+        <fpc-form-field forId="dnsAssignAccess" i18n-label="@@dns-manager-customerAccessLabel" label="Customer access">
+          <fpc-form-control
+            controlType="select"
+            controlId="dnsAssignAccess"
+            name="dnsAssignAccess"
+            [ngModel]="access()"
+            (ngModelChange)="access.set($event)"
+          >
+            <option value="write">{{ accessLabels.write }}</option>
+            <option value="read">{{ accessLabels.read }}</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      }
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="busy() || !itemId()"
+      [loading]="busy()"
+      (clicked)="submit()"
+      data-testid="dns-domain-assign-submit"
+    >
+      <span i18n="@@dns-manager-assignSubmit">Assign</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

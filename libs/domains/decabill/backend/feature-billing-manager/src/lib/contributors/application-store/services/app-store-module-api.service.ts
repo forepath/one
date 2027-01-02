@@ -1,8 +1,8 @@
+import type { PortClaim } from '@forepath/decabill/backend/util-contributor-host';
 import { webGatewayProject } from '@forepath/decabill/shared/util-app-store';
 import { Injectable } from '@nestjs/common';
 import { isUUID } from 'class-validator';
 
-import type { HostPortClaim } from '../../network-manager/utils/network-manager-port-claims.utils';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
 import { AppStoreWebCleanupsRepository } from '../repositories/app-store-web-cleanups.repository';
 import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
@@ -72,7 +72,7 @@ export class AppStoreModuleApi {
   }
 
   /** Ports the applications (and the shared ingress) publish on the server. */
-  async portClaims(itemId: string): Promise<HostPortClaim[]> {
+  async portClaims(itemId: string): Promise<PortClaim[]> {
     return (await this.installations.findByItem(itemId)).flatMap((installation) =>
       Object.values(installation.bindings?.ports ?? {}).flatMap((binding) =>
         binding.mode === 'private' || binding.hostPort === null

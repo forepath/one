@@ -508,11 +508,13 @@ import {
   collectContributorPages,
   collectContributorPageTabs,
   collectContributorRoutes,
+  collectDnsAccountSections,
+  collectDnsZoneRoutes,
   type ContributorPagesByArea,
   withContributorSettingLabels,
 } from './contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from './contributors/contributor-ui.tokens';
-import { CONTRIBUTOR_PAGE_TABS } from './contributors/contributor-ui.types';
+import { CONTRIBUTOR_PAGE_TABS, DNS_ACCOUNT_SECTIONS } from './contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
 import {
   ADMIN_DOCUMENTS_SECTION_KEY,
@@ -877,12 +879,9 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
             {
               path: 'dns-zones/:domainId',
               canActivate: [authGuard, billingAdminGuard],
-              loadComponent: () =>
-                import('./contributors/dns-manager/dns-domain-detail-page/dns-domain-detail-page.component').then(
-                  (m) => m.DnsDomainDetailPageComponent,
-                ),
               data: { dnsDomainsAdmin: true },
               title: () => buildPageTitle($localize`:@@featureContainer-dnsZonePage:DNS zone`),
+              children: collectDnsZoneRoutes(contributors),
             },
             {
               // Renamed from "Cloud-Init configs".
@@ -1560,6 +1559,7 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
         ...VEHICLE_STATE_PROVIDERS,
         ...INVENTORY_STATE_PROVIDERS,
         { provide: CONTRIBUTOR_PAGE_TABS, useValue: collectContributorPageTabs(contributors) },
+        { provide: DNS_ACCOUNT_SECTIONS, useValue: collectDnsAccountSections(contributors) },
         {
           provide: SETTINGS_ADMIN_LABELS,
           useValue: withContributorSettingLabels(BILLING_SETTINGS_LABELS, contributors),

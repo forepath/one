@@ -1,0 +1,76 @@
+@if (overview(); as ov) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-manager-panels">
+    <fpc-panel
+      title="Forwarding"
+      i18n-title="@@network-manager-forwardingTitle"
+      [span]="2"
+      data-testid="network-manager-forwarding"
+    >
+      <div class="d-flex flex-column gap-2">
+        <fpc-form-switch
+          switchId="nmForwardIpv4"
+          i18n-label="@@network-manager-forwardIpv4"
+          label="Forward IPv4 packets between interfaces"
+          [checked]="ov.forwarding.ipv4"
+          [disabled]="!writable() || busy() || !!forwardingOwners().ipv4"
+          (checkedChange)="setForwarding('ipv4', $event)"
+          data-testid="network-manager-forward-ipv4"
+        />
+        <fpc-form-switch
+          switchId="nmForwardIpv6"
+          i18n-label="@@network-manager-forwardIpv6"
+          label="Forward IPv6 packets between interfaces"
+          [checked]="ov.forwarding.ipv6"
+          [disabled]="!writable() || busy() || !!forwardingOwners().ipv6"
+          (checkedChange)="setForwarding('ipv6', $event)"
+          data-testid="network-manager-forward-ipv6"
+        />
+        @for (family of families; track family) {
+          @if (forwardingOwners()[family]; as owner) {
+            <p class="small text-body-secondary mb-0" data-testid="network-manager-forwarding-owner">
+              <i class="bi bi-lock me-1" aria-hidden="true"></i>{{ familyLabels[family] }}:
+              {{ ownedTitle(owner) }}
+            </p>
+          }
+        }
+      </div>
+    </fpc-panel>
+    <fpc-panel title="NAT (masquerade)" i18n-title="@@network-manager-natTitle" [span]="2" flush>
+      <fpc-data-table
+        nested
+        [ariaLabel]="labels.add.nat"
+        [columns]="columns"
+        [rows]="ov.masquerades"
+        [rowMenu]="rowMenu"
+        (rowAction)="chooseAction($event.row, $event.item.id)"
+        emptyIcon="arrow-left-right"
+        data-testid="network-manager-nat"
+      >
+        @if (writable()) {
+          <fpc-button
+            fpcDataTableToolbar
+            variant="dark"
+            iconOnly
+            [disabled]="busy()"
+            [title]="labels.add.nat"
+            [ariaLabel]="labels.add.nat"
+            (clicked)="natOpen.set(true)"
+            data-testid="network-manager-add-nat"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="arrow-left-right"
+            i18n-message="@@network-manager-noNat"
+            message="No NAT rules."
+          />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+  </fpc-panel-grid>
+}
+
+<decabill-network-nat-modal [(open)]="natOpen" [overview]="overview()" (submitted)="apply($event)" />

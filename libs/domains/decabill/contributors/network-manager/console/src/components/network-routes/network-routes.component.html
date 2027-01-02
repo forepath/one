@@ -1,0 +1,50 @@
+@if (overview(); as ov) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-manager-panels">
+    <fpc-panel [title]="title" [span]="2" flush data-testid="network-manager-routes">
+      <fpc-data-table
+        nested
+        [ariaLabel]="title"
+        [columns]="columns"
+        [rows]="ov.routes"
+        [rowId]="rowId"
+        [rowMenu]="rowMenu"
+        (rowAction)="chooseAction($event.row, $event.item.id)"
+        emptyIcon="signpost-split"
+      >
+        @if (writable()) {
+          <fpc-button
+            fpcDataTableToolbar
+            variant="dark"
+            iconOnly
+            [disabled]="busy()"
+            [title]="labels.add.route"
+            [ariaLabel]="labels.add.route"
+            (clicked)="routeOpen.set(true)"
+            data-testid="network-manager-add-route"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <ng-template fpcTableCell="origin" let-row>
+          @if (row.owner; as owner) {
+            <fpc-badge size="sm" tone="info" [title]="ownedTitle(owner)" data-testid="network-manager-route-owner"
+              ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ owner.label }}</fpc-badge
+            >
+          } @else {
+            {{ originLabel(row) }}
+          }
+        </ng-template>
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="signpost-split"
+            i18n-message="@@network-manager-noRoutes"
+            message="No routes."
+          />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+  </fpc-panel-grid>
+}
+
+<decabill-network-route-modal [(open)]="routeOpen" [overview]="overview()" (submitted)="apply($event)" />

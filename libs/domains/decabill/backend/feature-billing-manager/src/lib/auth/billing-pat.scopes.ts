@@ -45,11 +45,6 @@ export const BILLING_PAT_SCOPES = [
   // agent, script output, install / update / probe / revoke
   'nodes:read',
   'nodes:admin',
-  // Host management add-ons (Network Manager): read = status and rules of the caller's services, write = their
-  // firewall and network changes, admin = every service.
-  'network:read',
-  'network:write',
-  'network:admin',
   // Interconnect (private networks across servers): read = own networks, members, links, policy, peerings and the
   // service tab, write = change them (join servers, external devices, routing, peering invitations), admin = every
   // customer's networks and services

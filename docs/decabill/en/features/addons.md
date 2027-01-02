@@ -172,7 +172,7 @@ Builtin first-party contributor module (`ContainerManagerContributorModule` + co
 
 ## First-party module: DNS
 
-Builtin first-party contributor module (`DnsManagerContributorModule` + compile-time UI module), registered like the Containers add-on; module key `dns-manager`; an [integrated add-on](#integrated-add-ons) (catalog addon registered automatically, always active, not deletable). Declares the service-details tab `DNS` (`id: dns-manager`, order `110`) where customers manage records of subdomains and own domains. `provision` creates the generated subdomains of the plan's DNS zone offers; `teardown` releases subdomains (records deleted) and detaches customer zones. Its config fields (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) are admin defaults only and hidden from the order form; order-time values are never used for limits. Details: [DNS](./dns-manager.md).
+Included contributor (`@decabill/dns-manager`, with its console part `@decabill/dns-manager-console`); module key `dns-manager`; an [integrated add-on](#integrated-add-ons) (catalog addon registered automatically, always active, not deletable). Declares the service-details tab `DNS` (`id: dns-manager`, order `110`) where customers manage records of subdomains and own domains. `provision` creates the generated subdomains of the plan's DNS zone offers; `teardown` releases subdomains (records deleted) and detaches customer zones. Its config fields (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) are admin defaults only and hidden from the order form; order-time values are never used for limits. Details: [DNS](./dns-manager.md).
 
 ## First-party module: Domain
 
