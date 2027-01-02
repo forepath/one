@@ -62,3 +62,14 @@ regexTarget = 'secret'
 regexes = [
   '''^dns/getZoneDetails$''',
 ]
+
+[[allowlists]]
+description = 'Recorded fingerprints (shortened SHA-256) of what every notification sends, misread as generic-api-key next to "Access"'
+condition = 'AND'
+paths = [
+  '''^apps/decabill/backend-billing-manager/src/notifications/notification-outputs\.testing\.json$''',
+]
+regexTarget = 'secret'
+regexes = [
+  '''^[0-9a-f]{16}$''',
+]

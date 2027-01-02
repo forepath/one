@@ -1,4 +1,4 @@
-import type { DnsGrantAccess } from '@forepath/decabill/backend/util-contributor-host';
+import type { AddonNavigationEntryDefinition, DnsGrantAccess } from '@forepath/decabill/backend/util-contributor-host';
 
 /** Module key of the DNS Manager add-on (catalog add-ons with `implementationType: module` reference it). */
 export const DNS_MANAGER_MODULE_KEY = 'dns-manager';
@@ -27,6 +27,23 @@ export const MAX_DNS_CUSTOMER_ZONES_PER_SERVICE = 5;
 /** Navigation entry (customer page "Domains", `/addons/domains`). */
 export const DNS_MANAGER_NAVIGATION_ENTRY_ID = 'domains';
 export const DNS_MANAGER_NAVIGATION_ICON = 'globe2';
+/** Both pages have no own rule: shown like those of all other add-ons. */
+export const DNS_MANAGER_PAGES: readonly AddonNavigationEntryDefinition[] = [
+  {
+    id: DNS_MANAGER_NAVIGATION_ENTRY_ID,
+    area: 'customer',
+    label: 'DNS',
+    icon: DNS_MANAGER_NAVIGATION_ICON,
+    order: 99,
+  },
+  {
+    id: DNS_MANAGER_NAVIGATION_ENTRY_ID,
+    area: 'admin',
+    label: 'DNS zones',
+    icon: DNS_MANAGER_NAVIGATION_ICON,
+    order: 99,
+  },
+];
 
 /** Compares customer domains with the provider and removes unused ones that were never delegated. */
 export const DNS_MANAGER_CHECK_JOB = 'domain-checks';

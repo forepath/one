@@ -55,7 +55,11 @@ import { addonRatedPrice, restorePriceChangeRates } from '../utils/first-rate.ut
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolveProvisioningRegion } from '../utils/provider-location.utils';
-import { assertServerTypeAllowed, normalizeAllowedServerTypes } from '../utils/provider-server-type.utils';
+import {
+  allowsAnyServerType,
+  assertServerTypeAllowed,
+  normalizeAllowedServerTypes,
+} from '../utils/provider-server-type.utils';
 import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 

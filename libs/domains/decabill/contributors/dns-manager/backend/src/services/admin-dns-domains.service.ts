@@ -45,11 +45,6 @@ export class AdminDnsDomainsService {
     @Inject(DNS_MANAGER_SETTINGS.token) private readonly settings: SettingsOf<typeof DNS_MANAGER_SETTINGS>,
   ) {}
 
-  /** Admin area: shown once the tenant has a zone. */
-  async hasZones(): Promise<boolean> {
-    return (await this.zones.findAll()).length > 0;
-  }
-
   /** A zone with its customer, services and the subdomains in use. */
   async get(zoneId: string): Promise<DnsAdminZoneView> {
     const zone = await this.zones.findByIdOrThrow(zoneId);

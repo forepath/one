@@ -67,15 +67,6 @@ export class DnsDomainsService {
     @Inject(DNS_MANAGER_SETTINGS.token) private readonly settings: SettingsOf<typeof DNS_MANAGER_SETTINGS>,
   ) {}
 
-  /** Shown in the sidebar when there is something to see or to add. */
-  async isVisible(userId: string): Promise<boolean> {
-    const state = await this.ownDomains.customerState(userId);
-
-    if (state.allowDnsAccounts || (state.available && state.allowCustomerZones)) return true;
-
-    return (await this.zones.findByOwner(userId)).length > 0 || (await this.grants.findByUserId(userId)).length > 0;
-  }
-
   async list(userId: string): Promise<DnsDomainListView> {
     const [zones, grants, state] = await Promise.all([
       this.zones.findByOwner(userId),

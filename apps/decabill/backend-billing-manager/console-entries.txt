@@ -11,6 +11,8 @@ page backup-manager /addons/backup-targets
 page backup-manager /addons/backups
 page backup-manager /administration/extensions/backup-targets
 page backup-manager /administration/extensions/backups
+page dns-manager /addons/domains
+page dns-manager /administration/extensions/domains
 page interconnect /addons/networks
 page interconnect /administration/extensions/networks
 page network-manager /addons/firewall-presets

@@ -47,7 +47,13 @@ import { partitionAddonsByProviderCompatibility } from '../utils/addon-compatibi
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
 import { resolveDefaultGeographyForProvider } from '../utils/provider-location.utils';
-import { normalizeAllowedServerTypes, resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
+import {
+  allowsAnyServerType,
+  isServerTypeSelectable,
+  normalizeServerTypeByProvider,
+  resolveDefaultServerTypeForProvider,
+  SERVER_TYPE_BY_PROVIDER_KEY,
+} from '../utils/provider-server-type.utils';
 import { resolvePlanProvisioningOptions } from '../utils/scripts/plan-provisioning-options.utils';
 import { isUsablePrice } from '../utils/server-type-billing.utils';
 

@@ -14,11 +14,10 @@ import {
   DNS_MANAGER_CHECK_INTERVAL_MS,
   DNS_MANAGER_CHECK_JOB,
   DNS_MANAGER_MODULE_KEY,
+  DNS_MANAGER_PAGES,
   DNS_MANAGER_TAB_ID,
 } from './constants/dns-manager.constants';
 import { DNS_MANAGER_SETTINGS } from './constants/dns-manager.settings';
-import { AdminDomainsNavigation } from './contributions/admin-domains.navigation';
-import { CustomerDomainsNavigation } from './contributions/customer-domains.navigation';
 import { DnsManagerAddon } from './contributions/dns-manager.addon';
 import { AdminDnsDomainsController } from './controllers/admin-dns-domains.controller';
 import { AdminDnsManagerController } from './controllers/admin-dns-manager.controller';
@@ -85,8 +84,7 @@ export default defineDecabillContributor({
   contributes: [
     addon(DnsManagerAddon),
     serviceTab({ id: DNS_MANAGER_TAB_ID, label: 'DNS', order: 110 }),
-    navigationEntry(CustomerDomainsNavigation),
-    navigationEntry(AdminDomainsNavigation),
+    ...DNS_MANAGER_PAGES.map((page) => navigationEntry(page)),
     ...DNS_QUICK_SEARCH.map((source) => quickSearch(source)),
   ],
 });

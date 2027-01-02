@@ -65,13 +65,6 @@ describe('AdminDnsDomainsService', () => {
     );
   });
 
-  it('has zones as soon as the tenant has one', async () => {
-    zones.findAll.mockResolvedValue([]);
-    await expect(service.hasZones()).resolves.toBe(false);
-    zones.findAll.mockResolvedValue([zone()]);
-    await expect(service.hasZones()).resolves.toBe(true);
-  });
-
   it('shows the customer and the services of a domain', async () => {
     grants.findByZoneIdWithSubscription.mockResolvedValue([grant()]);
 
